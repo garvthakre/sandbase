@@ -1136,6 +1136,8 @@ def write_platform_pages(records: dict[str, dict], generated_at: str) -> int:
             lines += ["", "Back to [all platforms](README.md).", ""]
         (base / f"{stems[vendor]}.md").write_text("\n".join(lines), encoding="utf-8")
         count = f"[Search {len(recs)}]({search})" if searchable else str(len(recs))
+        if eligible:
+            count += f" · [{eligible} quota-eligible](../browse/free-quota.md#quota-{stems[vendor]})"
         index.append(f"| [{md_escape(vendor)}]({stems[vendor]}.md) | {count} | {', '.join(types)} |")
     (base / "README.md").write_text("\n".join(index) + "\n", encoding="utf-8")
     return len(groups)
@@ -1488,22 +1490,28 @@ def nice(n: int) -> str:
 
 
 def update_readme_counts(index: dict):
-    cfg = json.loads((ROOT / "config" / "categories.json").read_text(encoding="utf-8"))
+    def exact(n: int) -> str:
+        return f"{n:,}"
+
+    cfg = json.loads((ROOT / "config" / "categories.json").read_text())
     models = index["models"]
     by_type = Counter(m["type"] for m in models)
-    ai = {t: by_type.get(t, 0) for t in ("llm", "video", "image", "audio")}
+    ai = {
+        "llm": ("LLMs", "语言模型"), "video": ("video", "视频"), "image": ("image", "图像"),
+        "audio": ("audio", "音频"), "embedding": ("embedding models", "嵌入"),
+    }
     n_ai = sum(n for t, n in by_type.items() if t != "api")
     apis = [m for m in models if m["type"] == "api"]
     vendors = Counter(m["vendor"] for m in apis)
     fq = index.get("free_quota") or {}
 
-    en = (f"<b>{nice(index['count'])} models &amp; APIs</b> · {nice(n_ai)} AI models · {nice(len(apis))} data APIs "
-          f"from {nice(len(vendors))} platforms<br>"
+    en = (f"<b>{exact(index['count'])} models &amp; APIs</b> · {exact(n_ai)} AI models · {exact(len(apis))} data APIs "
+          f"from {exact(len(vendors))} platforms<br>"
           '<a href="https://sandbaseai.github.io/cli/catalog/#filters=q=free+API">'
           f"<b>{fq.get('daily_calls_per_org', 100)} free data API calls/day per organization</b></a>"
           " · <b>Free sandboxes</b> · <b>Free agents</b>")
-    zh = (f"<b>{nice(index['count'])} 个模型和 API</b> · {nice(n_ai)} 个 AI 模型 · {nice(len(apis))} 个数据 API，"
-          f"来自 {nice(len(vendors))} 个平台<br>"
+    zh = (f"<b>{exact(index['count'])} 个模型和 API</b> · {exact(n_ai)} 个 AI 模型 · {exact(len(apis))} 个数据 API，"
+          f"来自 {exact(len(vendors))} 个平台<br>"
           '<a href="https://sandbaseai.github.io/cli/zh/catalog/#filters=q=free+API">'
           f"<b>每个组织每天 {fq.get('daily_calls_per_org', 100)} 次免费数据 API 调用</b></a>"
           " · <b>沙箱免费</b> · <b>Agent 免费</b>")
@@ -1516,23 +1524,38 @@ def update_readme_counts(index: dict):
     cats: dict[str, Counter] = {c: Counter() for c in cfg["order"]}
     for v, n in vendors.items():
         cats[owner.get(v, "more")][v] += n
-    rows_en = [f"| **AI models** | {nice(n_ai)} | {nice(ai['llm'])} LLMs, {nice(ai['video'])} video, {nice(ai['image'])} image, "
-               f"{nice(ai['audio'])} audio: {top_media}, … |"]
-    rows_zh = [f"| **AI 模型** | {nice(n_ai)} | LLM {nice(ai['llm'])}、视频 {nice(ai['video'])}、图像 {nice(ai['image'])}、"
-               f"音频 {nice(ai['audio'])}：{top_media} 等 |"]
+    types_en, types_zh = [], []
+    for kind, (label_en, label_zh) in ai.items():
+        if not by_type[kind]:
+            continue
+        total = exact(by_type[kind])
+        route = f"catalog/#filters=type={kind}"
+        types_en.append(f"[{total} {label_en}](https://sandbaseai.github.io/cli/{route})")
+        types_zh.append(f"[{label_zh} {total}](https://sandbaseai.github.io/cli/zh/{route})")
+    rows_en = [f"| **AI models** | {exact(n_ai)} | {', '.join(types_en)} · {top_media}, … |"]
+    rows_zh = [f"| **AI 模型** | {exact(n_ai)} | {'、'.join(types_zh)} · {top_media} 等 |"]
     for c in cfg["order"]:
         cnt = cats[c]
         if not cnt:
             continue
         examples = ", ".join(alias.get(v, v) for v, _ in cnt.most_common(10))
         en_label, zh_label = cfg["labels"][c]
-        rows_en.append(f"| {en_label} | {nice(sum(cnt.values()))} | {examples}, … |")
-        rows_zh.append(f"| {zh_label} | {nice(sum(cnt.values()))} | {examples} 等 |")
-    table_en = "\n".join(["| | Count | Includes |", "|---|---|---|", *rows_en])
-    table_zh = "\n".join(["| | 数量 | 包括 |", "|---|---|---|", *rows_zh])
+        rows_en.append(f"| {en_label} | {exact(sum(cnt.values()))} | {examples}, … |")
+        rows_zh.append(f"| {zh_label} | {exact(sum(cnt.values()))} | {examples} 等 |")
+    table_en = "\n".join(["| Category | Count | Includes |", "|---|---|---|", *rows_en])
+    table_zh = "\n".join(["| 类别 | 数量 | 包括 |", "|---|---|---|", *rows_zh])
 
-    # inline counts in hand-written prose: <!-- n:total -->2,900+<!-- /n:total -->, <!-- n:platforms -->150+<!-- /n:platforms -->
-    inline = {"total": nice(index["count"]), "platforms": nice(len(vendors))}
+    date = index["generated_at"][:10]
+    planned = sum(planned_model(m) for m in models)
+    note_en = f"Catalog snapshot · {date} UTC"
+    note_zh = f"目录快照 · {date} UTC"
+    if planned:
+        note_en += f" · Includes {planned:,} marked “Coming soon”"
+        note_zh += f" · 含 {planned:,} 条即将上线的记录"
+    table_en = f"{note_en}\n\n{table_en}"
+    table_zh = f"{note_zh}\n\n{table_zh}"
+
+    inline = {"total": exact(index["count"]), "platforms": exact(len(vendors))}
     for fname, tag, text, table in (("README.md", "en", en, table_en), ("README.zh-CN.md", "zh", zh, table_zh)):
         path = ROOT / fname
         if not path.exists():

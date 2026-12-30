@@ -1,0 +1,68 @@
+{
+  "name": "golfnow/tee-time-rates",
+  "display_name": "GolfNow US Tee Time Rates",
+  "type": "api",
+  "vendor": "GolfNow US",
+  "vendor_slug": "golfnow",
+  "description": "Expand `has_more_rates` on a `facility_tee_times` row.",
+  "tags": [
+    "api",
+    "golfnow",
+    "places"
+  ],
+  "capabilities": [
+    "api",
+    "golfnow",
+    "places"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/golfnow/tee-time-rates"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "facility_id"
+    ],
+    "properties": {
+      "date": {
+        "type": "string",
+        "example": "tee_time_id",
+        "description": "Play date used when `tee_time_id` is omitted, `YYYY-MM-DD` (default tomorrow, UTC). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "players": {
+        "type": "number",
+        "example": 4,
+        "description": "Players to price for, 1-4 (default 2)."
+      },
+      "facility_id": {
+        "type": "number",
+        "example": 877,
+        "description": "Facility id."
+      },
+      "tee_time_id": {
+        "type": "number",
+        "example": 10,
+        "description": "`tee_time_id` from `facility_tee_times` (may be negative). Omit to use the day's first tee time."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# GolfNow US Tee Time Rates API\n\nThis API returns the full list of available pricing tiers and booking variants—such as resident status, 9- or 18-hole options, and cart inclusions—for a single tee time. It requires a facility identifier and optionally accepts a specific tee time identifier, play date, and player count. If no tee time is specified, it returns rate options for the earliest tee time on the given date.\n\n## Use cases\n\n- Expanding full pricing details when a tee time listing indicates additional rates are available.\n- Comparing resident versus non-resident rates and discounts for a group booking.\n- Checking whether a cart is included or charged separately for 9-hole and 18-hole options.\n- Auditing fee breakdowns including greens fees, taxes, and transaction charges per player.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/golfnow/tee-time-rates\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"facility_id\": 877}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `date` | string | No | Play date used when `tee_time_id` is omitted, `YYYY-MM-DD` (default tomorrow, UTC). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `facility_id` | number | Yes | Facility id. |\n| `players` | number | No | Players to price for, 1-4 (default 2). |\n| `tee_time_id` | number | No | `tee_time_id` from `facility_tee_times` (may be negative). Omit to use the day's first tee time. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 4,\n  \"country\": \"US\",\n  \"facility_id\": 877,\n  \"facility_name\": \"Dubsdread Golf Course\",\n  \"group_size_limit\": 6,\n  \"holes\": 0,\n  \"is_pay_now\": false,\n  \"is_rate_restricted\": false,\n  \"is_reservation_restricted\": false,\n  \"local_time\": \"2026-12-29T08:40:00\",\n  \"observed_at_ms\": 1798478271250,\n  \"player_rule\": \"OneTwo\",\n  \"players\": 2,\n  \"rates\": [\n    {\n      \"cart_included\": true,\n      \"currency\": \"USD\",\n      \"detail_url\": null,\n      \"due_at_course\": 0,\n      \"due_online\": 0,\n      \"greens_fee\": 60,\n      \"holes\": 18,\n      \"is_hot_deal\": false,\n      \"name\": \"Resident\",\n      \"percent_discount\": 12,\n      \"player_rule\": \"OneTwo\",\n      \"rate_id\": -1058706728,\n      \"rate_set_type\": \"Course\",\n      \"regular_price\": 68,\n      \"sales_tax\": 0,\n      \"tags\": [\n        \"18\"\n      ],\n      \"taxes_and_fees\": 0,\n      \"transaction_fees\": 2.99,\n      \"transportation\": \"Cart Included\"\n    }\n  ],\n  \"source\": \"golfnow.com\",\n  \"tee_time_id\": -1058706728,\n  \"url\": \"https://www.golfnow.com/tee-times/facility/877/tee-time/-1058706728\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `facility_id` | Unique numeric identifier for the golf facility. |\n| `local_time` | Local start date and time of the round formatted as an ISO 8601 string. |\n| `rates[].name` | Title of the rate variant, such as Resident or Non Resident. |\n| `rates[].holes` | Number of holes included in the rate option, typically 9 or 18. |\n| `rates[].greens_fee` | Base greens fee charged per player in the listed currency. |\n| `rates[].cart_included` | Boolean indicating whether riding cart rental is bundled into the rate. |\n| `rates[].transaction_fees` | Per-player transaction processing fee charged in the listed currency. |\n| `rates[].percent_discount` | Integer percentage discount applied relative to the rate's regular price. |\n\n## Notes\n\n- The `tee_time_id` value can be negative and matches the IDs provided by [golfnow/facility-tee-times](/apis/golfnow/facility-tee-times).\n- If `tee_time_id` is omitted, the API returns rates for the first tee time matching `date` (formatted `YYYY-MM-DD`, defaulting to tomorrow UTC).\n- The `players` parameter accepts an integer between 1 and 4, defaulting to 2 if not provided.\n- All pricing fields inside the `rates` array represent amounts per individual player.\n- Data comes from GolfNow US and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/golfnow/tee-time-rates",
+  "created_at": "2026-12-28T14:43:23.732Z"
+}

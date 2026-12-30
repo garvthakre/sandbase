@@ -1,0 +1,88 @@
+{
+  "name": "lgy-va/condos-search-condos",
+  "display_name": "VA Loan Guaranty Hub Condos Search Condos",
+  "type": "api",
+  "vendor": "VA Loan Guaranty Hub",
+  "vendor_slug": "lgy-va",
+  "description": "Find VA-approved or reviewed condominium developments in a US state or territory by name, city, county, or 6-character VA condo ID.",
+  "tags": [
+    "api",
+    "lgy-va",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "lgy-va",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/lgy-va/condos-search-condos"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "state_code"
+    ],
+    "properties": {
+      "city": {
+        "type": "string",
+        "description": "City name filter."
+      },
+      "limit": {
+        "type": "number",
+        "example": 50,
+        "description": "Maximum number of condo records to return in this page."
+      },
+      "county": {
+        "type": "string",
+        "description": "County name filter."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Zero-based offset into the matching condo list."
+      },
+      "station": {
+        "type": "string",
+        "description": "VA Regional Loan Center station number (e.g. 317)."
+      },
+      "condo_id": {
+        "type": "string",
+        "description": "VA condominium development business ID (typically 6 characters, e.g. 003903)."
+      },
+      "condo_name": {
+        "type": "string",
+        "description": "Partial or full condominium development name."
+      },
+      "state_code": {
+        "type": "string",
+        "example": "FL",
+        "description": "Two-letter US state or territory code (e.g. FL, CA, TX, DC, PR). Pattern: ^[A-Za-z]{2}$."
+      },
+      "approved_only": {
+        "type": "boolean",
+        "example": false,
+        "description": "When true, return only VA-approved condominiums."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# VA Loan Guaranty Hub Condos Search Condos API\n\nThis endpoint returns VA condominium approval and review reports filtered by US state or territory and optional parameters such as city, county, development name, or VA condo ID. It provides review histories, location details, and approval statuses for developments assessed for VA-guaranteed home loans.\n\n## Use cases\n\n- Verify if a specific condominium development is approved for VA home loan financing.\n- Retrieve all reviewed condominium developments within a target city or county.\n- Look up a condominium record using its 6-character VA condo ID.\n- Monitor recent VA condo review dispositions and received dates across a state.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/lgy-va/condos-search-condos\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"state_code\": \"FL\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `approved_only` | boolean | No | When true, return only VA-approved condominiums. |\n| `city` | string | No | City name filter. |\n| `condo_id` | string | No | VA condominium development business ID (typically 6 characters, e.g. 003903). |\n| `condo_name` | string | No | Partial or full condominium development name. |\n| `county` | string | No | County name filter. |\n| `limit` | number | No | Maximum number of condo records to return in this page. |\n| `offset` | number | No | Zero-based offset into the matching condo list. |\n| `state_code` | string | Yes | Two-letter US state or territory code (e.g. FL, CA, TX, DC, PR). Pattern: ^[A-Za-z]{2}$. |\n| `station` | string | No | VA Regional Loan Center station number (e.g. 317). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"condos\": [\n    {\n      \"address\": \"191 SE 20TH AVE\",\n      \"approval_request_received_date\": \"2026-02-12\",\n      \"city\": \"DEERFIELD BEACH\",\n      \"condo_id\": \"003903\",\n      \"county\": \"BROWARD\",\n      \"development_code\": \"C\",\n      \"disposition_code\": \"Rejected\",\n      \"id\": 643383,\n      \"name\": \"1 OCEAN BOULEVARD CONDOMINIUM\",\n      \"review_completed_date\": \"2026-03-05\",\n      \"state\": \"FL\",\n      \"zip_code\": \"33441\",\n      \"zip_plus_four\": null\n    }\n  ],\n  \"continuation\": {\n    \"has_more\": true,\n    \"next_offset\": 50\n  },\n  \"returned_count\": 50,\n  \"state_code\": \"FL\",\n  \"total_count\": 6394\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `condos[].id` | Internal numeric identifier for the specific condominium review record. |\n| `condos[].condo_id` | Six-character alphanumeric VA condominium development identifier. |\n| `condos[].name` | Full legal or registered name of the condominium development. |\n| `condos[].disposition_code` | Status of the VA review outcome, such as 'Accepted Without Conditions' or 'Rejected'. |\n| `condos[].approval_request_received_date` | Date the VA received the condominium approval request, formatted as YYYY-MM-DD. |\n| `condos[].review_completed_date` | Date the VA completed its condominium review, formatted as YYYY-MM-DD. |\n| `condos[].city` | City where the condominium development is located. |\n| `condos[].county` | County where the condominium development is located. |\n| `continuation.has_more` | Boolean flag indicating whether more matching records exist beyond the current page. |\n| `total_count` | Total number of condominium records matching the search criteria. |\n\n## Notes\n\n- The `state_code` parameter requires a two-letter US state or territory abbreviation (e.g., 'FL', 'CA', 'PR').\n- Pagination uses `limit` to control page size and `offset` to skip records, with `continuation.next_offset` indicating the offset for the next page.\n- Set `approved_only` to `true` to filter out records with rejected or pending dispositions.\n- To retrieve full details for a specific complex after searching, query [lgy-va/condos-get-condo](/apis/lgy-va/condos-get-condo) using the development's ID.\n- Data comes from VA Loan Guaranty Hub and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/lgy-va/condos-search-condos",
+  "created_at": "2026-12-28T14:56:01.084Z"
+}

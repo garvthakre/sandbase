@@ -1,0 +1,68 @@
+{
+  "name": "zenodo/record-versions",
+  "display_name": "Zenodo Record Versions",
+  "type": "api",
+  "vendor": "Zenodo",
+  "vendor_slug": "zenodo",
+  "description": "See the release history of a dataset or software deposit, find the latest version of a cited record, or pick the version matching a paper.",
+  "tags": [
+    "api",
+    "zenodo",
+    "search"
+  ],
+  "capabilities": [
+    "api",
+    "zenodo",
+    "search"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/zenodo/record-versions"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "id": {
+        "type": "string",
+        "example": "10470033",
+        "description": "Zenodo record id (e.g. 10470033; a concept id resolves to the latest version) or a DOI."
+      },
+      "doi": {
+        "type": "string",
+        "description": "A DOI such as 10.5281/zenodo.10470033 or https://doi.org/...; non-Zenodo DOIs are looked up by search."
+      },
+      "url": {
+        "type": "string",
+        "description": "A zenodo.org/records/<id>, zenodo.org/record/<id>, zenodo.org/doi/<doi> or doi.org URL, used when id and doi are absent."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Versions per page; default 25."
+      },
+      "continuation": {
+        "type": "string",
+        "description": "Cursor from a previous call."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Zenodo Record Versions API\n\nThis API retrieves the version history for any Zenodo record, ordered from newest to oldest. It accepts a specific record ID, concept ID, DOI, or Zenodo URL to locate the complete deposit lineage. Each entry provides version identifiers, DOIs, release labels, publication dates, and access permissions.\n\n## Use cases\n\n- Find the latest release of a cited software package or dataset using an older version's DOI.\n- Inspect the full chronological changelog and publication dates across all versions of a deposit.\n- Locate the exact version of data or code corresponding to a specific academic paper citation.\n- Verify whether a specific Zenodo record version is currently marked as the most recent release.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/zenodo/record-versions\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"id\": \"10470033\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `continuation` | string | No | Cursor from a previous call. |\n| `doi` | string | No | A DOI such as 10.5281/zenodo.10470033 or https://doi.org/...; non-Zenodo DOIs are looked up by search. |\n| `id` | string | No | Zenodo record id (e.g. 10470033; a concept id resolves to the latest version) or a DOI. |\n| `limit` | number | No | Versions per page; default 25. |\n| `url` | string | No | A zenodo.org/records/<id>, zenodo.org/record/<id>, zenodo.org/doi/<doi> or doi.org URL, used when id and doi are absent. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"attribution\": \"Metadata from Zenodo (zenodo.org, operated by CERN), CC0 except email addresses. Files carry each record's own licence; cite the record's DOI.\",\n  \"concept_doi\": \"10.5281/zenodo.1169739\",\n  \"concept_id\": \"1169739\",\n  \"count\": 25,\n  \"observed_at_ms\": 1798442331420,\n  \"page\": 1,\n  \"page_size\": 25,\n  \"record_id\": 10470033,\n  \"source_url\": \"https://zenodo.org/api/records/10470033/versions?sort=version&size=25&page=1\",\n  \"total\": 40,\n  \"versions\": [\n    {\n      \"access_right\": \"open\",\n      \"created_at\": \"2026-11-15T08:06:38Z\",\n      \"doi\": \"10.5281/zenodo.24242035\",\n      \"file_count\": 1,\n      \"id\": 24242035,\n      \"is_latest_version\": true,\n      \"publication_date\": \"2026-11-15\",\n      \"record_url\": \"https://zenodo.org/records/24242035\",\n      \"title\": \"scikit-hep/pyhf: v0.8.0\",\n      \"version\": \"v0.8.0\",\n      \"version_index\": 39\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `concept_id` | The overarching Zenodo concept identifier that links all versions of this record together. |\n| `concept_doi` | The concept DOI that resolves to the latest version of the deposit. |\n| `total` | The total number of versions published across the entire record history. |\n| `versions[].id` | The unique integer ID for this specific version of the record. |\n| `versions[].doi` | The digital object identifier assigned specifically to this version. |\n| `versions[].version` | The version label or tag assigned to the deposit, such as 'v0.8.0'. |\n| `versions[].version_index` | The zero-based sequential position of this version within the full deposit history. |\n| `versions[].is_latest_version` | A boolean indicating whether this entry is the most recent release in the concept group. |\n| `versions[].publication_date` | The calendar date when this version was published, formatted as YYYY-MM-DD. |\n| `versions[].access_right` | The access level configured for the record files, such as 'open'. |\n\n## Notes\n\n- You can identify the record using `id`, `doi`, or `url`; if providing a concept ID, it automatically resolves to the latest version and returns the history.\n- Results are paginated up to 25 items per page by default, controllable with the `limit` parameter and navigable using `continuation` cursors.\n- To retrieve individual record metadata and file links for a specific version ID found here, call [zenodo/record](/apis/zenodo/record).\n- Data comes from Zenodo and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/zenodo/record-versions",
+  "created_at": "2026-12-28T05:31:04.827Z"
+}

@@ -1,0 +1,84 @@
+{
+  "name": "rrcsearch3-neubus/filings-search",
+  "display_name": "Railroad Commission of Texas Filings Search",
+  "type": "api",
+  "vendor": "Railroad Commission of Texas",
+  "vendor_slug": "rrcsearch3-neubus",
+  "description": "Finding a Texas Railroad Commission filing by company, such as a gas utility's annual report (profile 13) or an operator's P-5 organization report (profile 77).",
+  "tags": [
+    "api",
+    "rrcsearch3-neubus",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "rrcsearch3-neubus",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/rrcsearch3-neubus/filings-search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "company_name",
+      "profile_id"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "Results page, from 1 (default 1)."
+      },
+      "match": {
+        "type": "string",
+        "example": "exact",
+        "description": "exact (default): records whose field equals company_name, case and punctuation included. contains: what the portal's own search returns for the text."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 10,
+        "description": "Records per page (default 25)."
+      },
+      "profile_id": {
+        "type": "number",
+        "example": 3,
+        "description": "The portal's search profile: 3 Surface Commingling Permits (P-17); 5 Disposal Permits (W-14); 7 Injection-Storage Test Reports; 9 Dry Holes; 11 Oil & Gas Hearings; 12 Pipeline Permits (T-4); 13 Gas Utility Annual Report; 14 Gas Services Dockets; 15 Well Log (WL); 17 Oil and Gas Well Records; 20 Injection/Disposal & Reservoir Gas Storage Permits (H-1); 23 Groundwater Protection Determination Letters; 27 District Office; 28 Skim Oil Reports (P-18); 29 Transportation/Storage Reports (T-1); 45 RRC Site Remediation; 53 Hydrogen Sulfide (H-9); 77 P5 Organization Report; 79 EPS Permits & Facilities (R9/STF/PITS/LF/LT/LA/WHP) LOA/Minor Permits; 81 Special Injection Permits - Class III and V; 82 Hydrocarbon Storage Cavern Permits (H-4); 83 Historical Single Signature P-4; 96 Brine Mining & Cavern Storage Report (H-10H); 97 Enhanced Oil Recovery Projects: H-12, H-13, H-14 Records; 2570 Special Injection Permits - Class VI. Profiles 18, 19 and 84 have no company field."
+      },
+      "company_name": {
+        "type": "string",
+        "example": "ATMOS ENERGY CORP., MID-TEX DIV.",
+        "description": "The company name as the portal files it, such as ATMOS ENERGY CORP., MID-TEX DIV. No * or %."
+      },
+      "company_field": {
+        "type": "string",
+        "example": "applicant_name",
+        "description": "The profile's field to match; required only on profiles 45 (applicant_name or operator_name) and 83 (first_operator or second_operator)."
+      },
+      "include_files": {
+        "type": "boolean",
+        "example": false,
+        "description": "List each record's files (default true); false returns index fields only and is faster."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.001)",
+    "formula_variables": [],
+    "reference_price": 0.001
+  },
+  "readme": "# Railroad Commission of Texas Filings Search API\n\nThis API searches imaged regulatory filings submitted to the Railroad Commission of Texas (RRC) for a specified company. It requires a target company name and a numeric profile ID corresponding to the specific filing category, such as gas utility annual reports or pipeline permits. The response returns the indexed metadata fields for each matching record and optionally includes file details such as file IDs, names, and sizes.\n\n## Use cases\n\n- Retrieve annual financial and operational reports for a gas utility using profile ID 13.\n- Look up operator P-5 Organization Report filings using profile ID 77 to confirm active organizational status.\n- Search for historical surface commingling permits (Form P-17) associated with an oil and gas operator.\n- Locate environmental site remediation records filed under an applicant or operator name in profile 45.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/rrcsearch3-neubus/filings-search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"company_name\": \"ATMOS ENERGY CORP., MID-TEX DIV.\", \"profile_id\": 3}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `company_field` | string | No | The profile's field to match; required only on profiles 45 (applicant_name or operator_name) and 83 (first_operator or second_operator). |\n| `company_name` | string | Yes | The company name as the portal files it, such as ATMOS ENERGY CORP., MID-TEX DIV. No * or %. |\n| `include_files` | boolean | No | List each record's files (default true); false returns index fields only and is faster. |\n| `match` | string | No | exact (default): records whose field equals company_name, case and punctuation included. contains: what the portal's own search returns for the text. |\n| `page` | number | No | Results page, from 1 (default 1). |\n| `page_size` | number | No | Records per page (default 25). |\n| `profile_id` | number | Yes | The portal's search profile: 3 Surface Commingling Permits (P-17); 5 Disposal Permits (W-14); 7 Injection-Storage Test Reports; 9 Dry Holes; 11 Oil & Gas Hearings; 12 Pipeline Permits (T-4); 13 Gas Utility Annual Report; 14 Gas Services Dockets; 15 Well Log (WL); 17 Oil and Gas Well Records; 20 Injection/Disposal & Reservoir Gas Storage Permits (H-1); 23 Groundwater Protection Determination Letters; 27 District Office; 28 Skim Oil Reports (P-18); 29 Transportation/Storage Reports (T-1); 45 RRC Site Remediation; 53 Hydrogen Sulfide (H-9); 77 P5 Organization Report; 79 EPS Permits & Facilities (R9/STF/PITS/LF/LT/LA/WHP) LOA/Minor Permits; 81 Special Injection Permits - Class III and V; 82 Hydrocarbon Storage Cavern Permits (H-4); 83 Historical Single Signature P-4; 96 Brine Mining & Cavern Storage Report (H-10H); 97 Enhanced Oil Recovery Projects: H-12, H-13, H-14 Records; 2570 Special Injection Permits - Class VI. Profiles 18, 19 and 84 have no company field. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"company_field\": \"operator_name\",\n  \"company_name\": \"ATMOS ENERGY CORP., MID-TEX DIV.\",\n  \"has_more\": false,\n  \"match\": \"exact\",\n  \"page\": 1,\n  \"page_size\": 25,\n  \"profile_id\": 3,\n  \"profile_name\": \"Surface Commingling Permits (P-17)\",\n  \"records\": [],\n  \"source_url\": \"https://rrcsearch3.neubus.com/search-profile?profileId=3\",\n  \"total\": 0\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `company_field` | The specific metadata field in the selected profile matched against the company query, such as operator_name. |\n| `company_name` | The query string used to match the company name in the RRC portal. |\n| `has_more` | A boolean indicating whether additional records exist beyond the current page. |\n| `match` | The matching strategy applied during the query, typically exact or contains. |\n| `page` | The current page number of the returned result set, starting at 1. |\n| `page_size` | The maximum number of records requested per response page. |\n| `profile_id` | The numeric identifier of the RRC imaged-records search profile queried. |\n| `profile_name` | The human-readable title of the search profile, such as Surface Commingling Permits (P-17). |\n| `records` | An array of filing records matching the search criteria, containing index fields and attached file lists. |\n| `total` | The total count of filing records matching the search parameters across all pages. |\n\n## Notes\n\n- Wildcard characters such as * or % are not supported in company_name; use match: \"contains\" for substring queries.\n- Profiles 45 and 83 require specifying company_field (such as applicant_name or operator_name), whereas profiles 18, 19, and 84 have no company field and cannot be searched with this endpoint.\n- Setting include_files to false excludes attached document metadata to decrease response times.\n- To download or inspect the actual documents identified in the records list, pass their file IDs to [rrcsearch3-neubus/filings-file](/apis/rrcsearch3-neubus/filings-file).\n- Data comes from Railroad Commission of Texas and is returned as the source publishes it.\n\n## Pricing\n\n$0.001 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/rrcsearch3-neubus/filings-search",
+  "created_at": "2026-12-28T15:21:23.022Z"
+}

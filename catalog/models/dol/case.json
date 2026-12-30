@@ -1,0 +1,77 @@
+{
+  "name": "dol/case",
+  "display_name": "US DOL Labor Certification Case",
+  "type": "api",
+  "vendor": "US DOL Labor Certification",
+  "vendor_slug": "dol",
+  "description": "You have an OFLC case number and need its status, employer, job, worksite and wages.",
+  "tags": [
+    "api",
+    "dol",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "dol",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/dol/case"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "case_number"
+    ],
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page. Repeat the same other inputs."
+      },
+      "program": {
+        "type": "string",
+        "example": "lca",
+        "description": "lca: H-1B, H-1B1 and E-3 labor condition applications. perm: permanent labor certifications. pw: prevailing wage determinations."
+      },
+      "quarter": {
+        "type": "number",
+        "example": 4,
+        "description": "Fiscal quarter of the file. Default: the newest for the fiscal year."
+      },
+      "variant": {
+        "type": "string",
+        "example": "new_form",
+        "description": "Layout variant where OFLC published two files for one period."
+      },
+      "case_number": {
+        "type": "string",
+        "example": "I-200-25266-329729",
+        "description": "OFLC case number, e.g. I-200-25267-123456."
+      },
+      "fiscal_year": {
+        "type": "number",
+        "example": 2025,
+        "description": "Federal fiscal year (October to September). Default: the newest published."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# US DOL Labor Certification Case API\n\nThis API retrieves a single Office of Foreign Labor Certification (OFLC) record by its case number from a specific disclosure file. It requires an OFLC case number and can optionally target a specific program, federal fiscal year, quarter, or file layout variant. If the record is not located in the initial scan batch, the endpoint returns a cursor to resume the search in subsequent calls.\n\n## Use cases\n\n- Verify the certification status and decision date for an H-1B, PERM, or prevailing wage case number.\n- Look up employer details and worksite addresses associated with a specific foreign labor filing.\n- Extract offered wages and prevailing wage levels approved for an individual foreign worker petition.\n- Confirm the Standard Occupational Classification (SOC) code and job title filed under a known case ID.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/dol/case\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"case_number\": \"I-200-25266-329729\", \"fiscal_year\": 2025, \"quarter\": 4}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `case_number` | string | Yes | OFLC case number, e.g. I-200-25267-123456. |\n| `cursor` | string | No | next_cursor from the previous page. Repeat the same other inputs. |\n| `fiscal_year` | number | No | Federal fiscal year (October to September). Default: the newest published. |\n| `program` | string | No | lca: H-1B, H-1B1 and E-3 labor condition applications. perm: permanent labor certifications. pw: prevailing wage determinations. |\n| `quarter` | number | No | Fiscal quarter of the file. Default: the newest for the fiscal year. |\n| `variant` | string | No | Layout variant where OFLC published two files for one period. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"file\": {\n    \"fiscal_year\": 2025,\n    \"name\": \"LCA_Disclosure_Data_FY2025_Q4.xlsx\",\n    \"period\": \"FY2025 Q4\",\n    \"program\": \"lca\",\n    \"quarter\": 4,\n    \"size_bytes\": 79134156,\n    \"url\": \"https://www.dol.gov/sites/dolgov/files/ETA/oflc/pdfs/LCA_Disclosure_Data_FY2025_Q4.xlsx\",\n    \"variant\": null\n  },\n  \"fiscal_year\": 2025,\n  \"found\": true,\n  \"next_cursor\": null,\n  \"period\": \"FY2025 Q4\",\n  \"program\": \"lca\",\n  \"program_name\": \"H-1B, H-1B1 and E-3 Labor Condition Applications (LCA)\",\n  \"quarter\": 4,\n  \"query\": {\n    \"case_number\": \"I-200-25266-329729\",\n    \"city\": null,\n    \"employer\": null,\n    \"fiscal_year\": 2025,\n    \"job_title\": null,\n    \"limit\": 1,\n    \"program\": \"lca\",\n    \"quarter\": 4,\n    \"soc_code\": null,\n    \"state\": null,\n    \"variant\": null\n  },\n  \"record\": {\n    \"begin_date\": \"2025-11-01\",\n    \"case_number\": \"I-200-25266-329729\",\n    \"case_status\": \"Certified\",\n    \"decision_date\": \"2025-09-30\",\n    \"employer\": {\n      \"city\": \"Mountain View\",\n      \"naics_code\": \"541512\",\n      \"name\": \"Google LLC\",\n      \"postal_code\": \"94043\",\n      \"state\": \"CA\",\n      \"trade_name\": null\n    },\n    \"end_date\": \"2028-10-31\",\n    \"fiscal_year\": 2025,\n    \"full_time\": \"Y\",\n    \"h1b_dependent\": \"No\",\n    \"job_title\": \"Software Engineer\",\n    \"offered_wage\": {\n      \"annual_from\": 230000,\n      \"annual_to\": null,\n      \"from\": 230000,\n      \"to\": null,\n      \"unit\": \"Year\"\n    },\n    \"period\": \"FY2025 Q4\",\n    \"prevailing_wage\": {\n      \"amount\": 226138,\n      \"annual\": 226138,\n      \"level\": \"III\",\n      \"source\": null,\n      \"unit\": \"Year\"\n    },\n    \"program\": \"lca\",\n    \"quarter\": 4,\n    \"received_date\": \"2025-09-23\",\n    \"required_education\": null,\n    \"required_experience_months\": null,\n    \"soc_code\": \"15-1252.00\",\n    \"soc_title\": \"Software Developers\",\n    \"source_file\": \"LCA_Disclosure_Data_FY2025_Q4.xlsx\",\n    \"visa_class\": \"H-1B\",\n    \"willful_violator\": \"No\",\n    \"worker_positions\": 1,\n    \"worksite\": {\n      \"bls_area\": null,\n      \"city\": \"Sunnyvale\",\n      \"county\": null,\n      \"postal_code\": \"94089\",\n      \"state\": \"CA\"\n    }\n  },\n  \"scan\": {\n    \"complete\": true,\n    \"compressed_bytes_scanned\": 508962,\n    \"compressed_bytes_total\": 74525043,\n    \"percent_complete\": 0.7,\n    \"resolved_from_string_table\": false,\n    \"rows_scanned\": 1114\n  },\n  \"source\": {\n    \"license\": \"U.S. Government work; public domain (DOL web policies: https://www.dol.gov/general/aboutdol/copyright). Values are employer-reported as published by OFLC.\",\n    \"name\": \"U.S. Department of Labor, Employment and Training Administration, Office of Foreign Labor Certification (OFLC) disclosure data\",\n    \"publisher\": \"U.S. Department of Labor\",\n    \"url\": \"https://www.dol.gov/agencies/eta/foreign-labor/performance\"\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `found` | Boolean flag indicating whether the requested case was found in the inspected disclosure file. |\n| `next_cursor` | Pagination cursor string to pass in the subsequent request if the search file scan is incomplete, or null when complete. |\n| `record.case_status` | Current adjudication status of the filing, such as 'Certified'. |\n| `record.employer.name` | Legal business name of the petitioning employer. |\n| `record.offered_wage.from` | Starting base wage offered to the worker, expressed in units defined by offered_wage.unit. |\n| `record.offered_wage.unit` | Pay frequency for the offered wage, such as 'Year' or 'Hour'. |\n| `record.prevailing_wage.amount` | Regulatory prevailing wage threshold determined for the position and location. |\n| `record.worksite.city` | City where the employment will physically take place. |\n| `scan.complete` | Boolean indicating whether the disclosure file scan finished evaluating rows. |\n\n## Notes\n\n- Case number prefixes indicate the default program: 'I-200' for LCA (H-1B, H-1B1, E-3), 'G-100' for PERM, and 'P-100' for prevailing wage determinations.\n- If 'scan.complete' is false and 'next_cursor' is provided, pass the cursor string alongside the original parameters to continue scanning the dataset.\n- If you need to query across multiple filings using criteria like employer name or job title instead of a single case number, use [dol/search-filings](/apis/dol/search-filings).\n- Data comes from US DOL Labor Certification and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/dol/case",
+  "created_at": "2026-12-28T05:08:40.25Z"
+}

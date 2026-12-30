@@ -1,0 +1,86 @@
+{
+  "name": "sdmx-oecd/records-list",
+  "display_name": "OECD Data Explorer SDMX API Records List",
+  "type": "api",
+  "vendor": "OECD Data Explorer SDMX API",
+  "vendor_slug": "sdmx-oecd",
+  "description": "Get OECD numbers for a country and period: G20 or national quarterly exports/imports (DF_IMTS, DF_BOP), tax revenue as % of GDP (DF_RSOECD), social spending (DF_SOCX_AGG), household saving or sector accounts (DF_QSA).",
+  "tags": [
+    "api",
+    "sdmx-oecd",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "sdmx-oecd",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/sdmx-oecd/records-list"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "dataflow"
+    ],
+    "properties": {
+      "key": {
+        "type": "string",
+        "example": "+",
+        "description": "Raw SDMX series key in dimension order (see structure_get); empty position = wildcard, `+` joins codes. Prefer `filters`, which cannot get the positions wrong. Pattern: ^(all|[A-Za-z0-9_@+.-]*)$."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "`next_cursor` from the previous page; pins the dataflow version and segment hash."
+      },
+      "filters": {
+        "type": "object",
+        "example": {
+          "FREQ": "Q",
+          "REF_AREA": "G20",
+          "TRADE_FLOW": "M"
+        },
+        "description": "Codes per dimension id, e.g. {\"REF_AREA\": \"USA\", \"FREQ\": \"Q\", \"TRADE_FLOW\": [\"X\", \"M\"]}. Countries go in REF_AREA as ISO3 codes; dimensions left out are wildcards. structure_get lists the dimension ids and the codes with data. Use instead of `key`."
+      },
+      "dataflow": {
+        "type": "string",
+        "example": "OECD.SDD.TPS:DSD_IMTS@DF_IMTS",
+        "description": "AGENCY:ID(VERSION) or AGENCY:ID (latest), e.g. OECD.CTP.TPS:DSD_REV_COMP_OECD@DF_RSOECD."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 1000,
+        "description": "Page size."
+      },
+      "end_period": {
+        "type": "string",
+        "example": "2023-Q4",
+        "description": "Pattern: ^[0-9]{4}(-(0[1-9]|1[0-2]|Q[1-4]|S[12]|W[0-5][0-9])(-(0[1-9]|[12][0-9]|3[01]))?)?$."
+      },
+      "start_period": {
+        "type": "string",
+        "example": "2023-Q1",
+        "description": "Pattern: ^[0-9]{4}(-(0[1-9]|1[0-2]|Q[1-4]|S[12]|W[0-5][0-9])(-(0[1-9]|[12][0-9]|3[01]))?)?$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# OECD Data Explorer SDMX API Records List API\n\nThis endpoint returns statistical observation records from an OECD SDMX dataflow. Queries require a dataflow identifier and accept dimension criteria either through a structured `filters` map or a raw SDMX series `key`. Optional `start_period` and `end_period` parameters restrict the time horizon of returned data.\n\n## Use cases\n\n- Retrieve quarterly merchandise export and import growth figures for G20 economies and individual member states.\n- Fetch annual tax revenue as a percentage of GDP across multiple countries from Revenue Statistics dataflows.\n- Extract social expenditure aggregates to compare welfare spending across OECD member nations.\n- Monitor quarterly sector accounts and household savings rates over designated multi-quarter ranges.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/sdmx-oecd/records-list\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"dataflow\": \"OECD.SDD.TPS:DSD_IMTS@DF_IMTS\", \"end_period\": \"2023-Q4\", \"filters\": {\"FREQ\": \"Q\", \"REF_AREA\": \"G20\", \"TRADE_FLOW\": \"M\"}, \"start_period\": \"2023-Q1\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | `next_cursor` from the previous page; pins the dataflow version and segment hash. |\n| `dataflow` | string | Yes | AGENCY:ID(VERSION) or AGENCY:ID (latest), e.g. OECD.CTP.TPS:DSD_REV_COMP_OECD@DF_RSOECD. |\n| `end_period` | string | No | Pattern: ^[0-9]{4}(-(0[1-9]/1[0-2]/Q[1-4]/S[12]/W[0-5][0-9])(-(0[1-9]/[12][0-9]/3[01]))?)?$. |\n| `filters` | object | No | Codes per dimension id, e.g. {\"REF_AREA\": \"USA\", \"FREQ\": \"Q\", \"TRADE_FLOW\": [\"X\", \"M\"]}. Countries go in REF_AREA as ISO3 codes; dimensions left out are wildcards. structure_get lists the dimension ids and the codes with data. Use instead of `key`. |\n| `key` | string | No | Raw SDMX series key in dimension order (see structure_get); empty position = wildcard, `+` joins codes. Prefer `filters`, which cannot get the positions wrong. Pattern: ^(all/[A-Za-z0-9_@+.-]*)$. |\n| `page_size` | number | No | Page size. |\n| `start_period` | string | No | Pattern: ^[0-9]{4}(-(0[1-9]/1[0-2]/Q[1-4]/S[12]/W[0-5][0-9])(-(0[1-9]/[12][0-9]/3[01]))?)?$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"attribution\": \"Source: OECD Data Explorer, https://data-explorer.oecd.org/ (SDMX API https://sdmx.oecd.org/public/rest/). OECD terms: https://www.oecd.org/en/about/terms-co...\",\n  \"count\": 16,\n  \"dataflow_ref\": \"OECD.SDD.TPS:DSD_IMTS@DF_IMTS(1.0)\",\n  \"end_period\": \"2023-Q4\",\n  \"key\": \"G20..M..Q...\",\n  \"next_cursor\": null,\n  \"obs_count\": 16,\n  \"observed_at_ms\": 1798476787644,\n  \"offset\": 0,\n  \"publication_id\": \"OECD.SDD.TPS:DSD_IMTS@DF_IMTS(1.0)|sha256:cd99afb814132186a51cc837aa1a4b86b37496146c129207a8c69dd27f33896b\",\n  \"records\": [\n    {\n      \"attributes\": {\n        \"CURRENCY\": \"_Z\",\n        \"DECIMALS\": \"2\",\n        \"OBS_STATUS\": \"A\",\n        \"PRICES\": \"V\",\n        \"UNIT_MULT\": \"0\"\n      },\n      \"dataflow_ref\": \"OECD.SDD.TPS:DSD_IMTS@DF_IMTS(1.0)\",\n      \"dimensions\": {\n        \"ADJUSTMENT\": \"Y\",\n        \"COUNTERPART_AREA\": \"W\",\n        \"FREQ\": \"Q\",\n        \"PRODUCT_TYPE\": \"C\",\n        \"REF_AREA\": \"G20\",\n        \"TRADE_FLOW\": \"M\",\n        \"TRANSFORMATION\": \"G1\",\n        \"UNIT_MEASURE\": \"PC\"\n      },\n      \"mapped\": null,\n      \"obs_value\": -0.5615981,\n      \"publication_id\": \"OECD.SDD.TPS:DSD_IMTS@DF_IMTS(1.0)|sha256:cd99afb814132186a51cc837aa1a4b86b37496146c129207a8c69dd27f33896b\",\n      \"retrieved_at\": \"2026-12-28T16:53:07Z\",\n      \"series_key\": \"G20.W.M.C.Q.PC.Y.G1\",\n      \"source_record_id\": \"oecd:OECD.SDD.TPS:DSD_IMTS@DF_IMTS(1.0):G20.W.M.C.Q.PC.Y.G1:2023-Q1\",\n      \"source_url\": \"https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_IMTS@DF_IMTS,1.0/G20.W.M.C.Q.PC.Y.G1?startPeriod=2023-Q1&endPeriod=2023-Q1\",\n      \"time_period\": \"2023-Q1\"\n    }\n  ],\n  \"retrieved_at\": \"2026-12-28T16:53:07Z\",\n  \"segment_hash\": \"cd99afb814132186a51cc837aa1a4b86b37496146c129207a8c69dd27f33896b\",\n  \"source_url\": \"https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_IMTS@DF_IMTS,1.0/G20..M..Q...?startPeriod=2023-Q1&endPeriod=2023-Q4\",\n  \"start_period\": \"2023-Q1\",\n  \"total_records\": 16,\n  \"version\": \"1.0\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `dataflow_ref` | Identifier and version of the queried OECD dataflow. |\n| `publication_id` | Composite identifier of the dataflow release and segment hash, used to detect underlying publication updates. |\n| `records[].series_key` | Canonical dot-separated SDMX dimension key identifying the time series. |\n| `records[].time_period` | Observation period for the record, formatted as a year, quarter (such as `2023-Q1`), or month. |\n| `records[].obs_value` | Reported numerical measurement value for the observation. |\n| `records[].dimensions` | Object mapping all SDMX dimension names to their active codes for this series, including `REF_AREA` and `FREQ`. |\n| `records[].attributes` | Object containing observation-level metadata codes such as `OBS_STATUS`, `UNIT_MULT`, and `DECIMALS`. |\n| `records[].source_record_id` | Unique record identifier referencing the agency, dataflow version, series key, and observation time period. |\n\n## Notes\n\n- To identify valid dataflow IDs and their dimension codes prior to querying, consult [sdmx-oecd/dataflows-list](/apis/sdmx-oecd/dataflows-list) and [sdmx-oecd/codelist-get](/apis/sdmx-oecd/codelist-get).\n- Selections exceeding 50,000 observations are rejected; narrow queries by adding dimension codes to `filters` or narrowing `start_period` and `end_period`.\n- Pagination is handled via `cursor`, which encodes the `next_cursor` value and pins the dataflow version to prevent data mixing if the dataset is refreshed during paging.\n- Invalid dimension names or codes without observations return an `invalid_input` error listing valid alternatives, while valid filter combinations that yield no observations return `not_found`.\n- Data comes from OECD Data Explorer SDMX API and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/sdmx-oecd/records-list",
+  "created_at": "2026-12-28T15:23:56.548Z"
+}

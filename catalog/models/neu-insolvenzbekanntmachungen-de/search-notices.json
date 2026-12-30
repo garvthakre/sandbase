@@ -1,0 +1,93 @@
+{
+  "name": "neu-insolvenzbekanntmachungen-de/search-notices",
+  "display_name": "German insolvency notices Search Notices",
+  "type": "api",
+  "vendor": "German insolvency notices",
+  "vendor_slug": "neu-insolvenzbekanntmachungen-de",
+  "description": "You want the recent notices of an insolvency court or state, or need to find the file number (Aktenzeichen) and court of a debtor, company or register entry before reading the notice texts with get_case_notices.",
+  "tags": [
+    "api",
+    "neu-insolvenzbekanntmachungen-de",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "neu-insolvenzbekanntmachungen-de",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/neu-insolvenzbekanntmachungen-de/search-notices"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "Company name or debtor surname (form field Firma/Nachname). Exact match against the court's spelling unless the wildcard character is used, e.g. 'Asteria Gastro*'."
+      },
+      "seat": {
+        "type": "string",
+        "description": "Company seat or debtor residence (Sitz/Wohnsitz), e.g. 'Berlin'; wildcard allowed."
+      },
+      "date_to": {
+        "type": "string",
+        "description": "Last publication date (YYYY-MM-DD, inclusive). Omitted: today. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "gericht": {
+        "type": "string",
+        "description": "Insolvency court code from list_courts (e.g. F1103 Charlottenburg (Berlin), R1101 Düsseldorf, D2102 Augsburg). Requires `bundesland`; the code must belong to that state. Pattern: ^[A-Z][0-9]{4}[A-Z]{0,2}$."
+      },
+      "register": {
+        "type": "object",
+        "description": "Commercial-register entry of the debtor company (form section Registereintrag)."
+      },
+      "wildcard": {
+        "type": "string",
+        "example": "*",
+        "description": "Which character acts as the wildcard in name, first_name and seat (the form's Wildcard select)."
+      },
+      "date_from": {
+        "type": "string",
+        "description": "First publication date (YYYY-MM-DD, inclusive). Omitted together with date_to: the portal searches from 1999-01-01; omitted alone: the portal's default (14 days before today). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "bundesland": {
+        "type": "string",
+        "example": "BW",
+        "description": "German state code as the form uses it: BW Baden-Württemberg, BY Bayern, BE Berlin, BB Brandenburg, HB Bremen, HH Hamburg, HE Hessen, MV Mecklenburg-Vorpommern, NI Niedersachsen, NW Nordrhein-Westfalen, RP Rheinland-Pfalz, SL Saarland, SN Sachsen, ST Sachsen-Anhalt, SH Schleswig-Holstein, TH Thüringen."
+      },
+      "first_name": {
+        "type": "string",
+        "description": "Debtor first name (Vorname); wildcard allowed."
+      },
+      "gegenstand": {
+        "type": "string",
+        "example": "ABWMASS",
+        "description": "Subject of the decision (form field Gegenstand): ABWMASS dismissals for lack of assets, ENT_RSB discharge-of-residual-debt decisions, ENT_VERF decisions in the proceedings, ENT_AUF_VERF decisions after termination, EROEFF openings, SICHMASS protective measures, SONST other, VERTVERZ distribution lists (paragraph 188 InsO), INSO_PLAN supervised insolvency plans."
+      },
+      "aktenzeichen": {
+        "type": "string",
+        "description": "Court file number as the portal prints it: '<Abteilung> <Registerzeichen> <laufende Nummer>/<Jahr>', e.g. '36a IN 6130/23' or '3617 IN 3088/26'; the Abteilung may be omitted ('IN 6130/23'). Registerzeichen is IN (regular), IK (consumer), IE (EU secondary) or AR (general)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# German insolvency notices Search Notices API\n\nThis API queries the German public insolvency notice register and returns a list of matching notices containing publication dates, court file numbers, debtor names, locations, and courts. All query parameters are optional, allowing searches across states, courts, date ranges, debtor names, and proceeding types. If no date parameters are provided, the query spans from January 1, 1999 to the current date.\n\n## Use cases\n\n- Monitoring recent insolvency publications within a specific German federal state or court.\n- Finding the court code and file number (Aktenzeichen) for a debtor before retrieving full notice texts.\n- Checking whether a specific company has active insolvency proceedings using its name or commercial register entry.\n- Filtering insolvency filings by procedural phase, such as protective measures or opening decisions.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/neu-insolvenzbekanntmachungen-de/search-notices\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `aktenzeichen` | string | No | Court file number as the portal prints it: '<Abteilung> <Registerzeichen> <laufende Nummer>/<Jahr>', e.g. '36a IN 6130/23' or '3617 IN 3088/26'; the Abteilung may be omitted ('IN 6130/23'). Registerzeichen is IN (regular), IK (consumer), IE (EU secondary) or AR (general). |\n| `bundesland` | string | No | German state code as the form uses it: BW Baden-Württemberg, BY Bayern, BE Berlin, BB Brandenburg, HB Bremen, HH Hamburg, HE Hessen, MV Mecklenburg-Vorpommern, NI Niedersachsen, NW Nordrhein-Westfalen, RP Rheinland-Pfalz, SL Saarland, SN Sachsen, ST Sachsen-Anhalt, SH Schleswig-Holstein, TH Thüringen. |\n| `date_from` | string | No | First publication date (YYYY-MM-DD, inclusive). Omitted together with date_to: the portal searches from 1999-01-01; omitted alone: the portal's default (14 days before today). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `date_to` | string | No | Last publication date (YYYY-MM-DD, inclusive). Omitted: today. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `first_name` | string | No | Debtor first name (Vorname); wildcard allowed. |\n| `gegenstand` | string | No | Subject of the decision (form field Gegenstand): ABWMASS dismissals for lack of assets, ENT_RSB discharge-of-residual-debt decisions, ENT_VERF decisions in the proceedings, ENT_AUF_VERF decisions after termination, EROEFF openings, SICHMASS protective measures, SONST other, VERTVERZ distribution lists (paragraph 188 InsO), INSO_PLAN supervised insolvency plans. |\n| `gericht` | string | No | Insolvency court code from list_courts (e.g. F1103 Charlottenburg (Berlin), R1101 Düsseldorf, D2102 Augsburg). Requires `bundesland`; the code must belong to that state. Pattern: ^[A-Z][0-9]{4}[A-Z]{0,2}$. |\n| `name` | string | No | Company name or debtor surname (form field Firma/Nachname). Exact match against the court's spelling unless the wildcard character is used, e.g. 'Asteria Gastro*'. |\n| `register` | object | No | Commercial-register entry of the debtor company (form section Registereintrag). |\n| `seat` | string | No | Company seat or debtor residence (Sitz/Wohnsitz), e.g. 'Berlin'; wildcard allowed. |\n| `wildcard` | string | No | Which character acts as the wildcard in name, first_name and seat (the form's Wildcard select). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 0,\n  \"criteria\": [\n    {\n      \"label\": \"Bundesland\",\n      \"value\": \"Alle Bundesländer\"\n    }\n  ],\n  \"notices\": [],\n  \"observed_at_ms\": 1798441173991,\n  \"search_time\": \"28.12.2026 07:59:33 MEZ\",\n  \"source_url\": \"https://neu.insolvenzbekanntmachungen.de/ap/suche.jsf\",\n  \"truncated\": true\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Total number of notice records returned in this response. |\n| `criteria[].label` | German label for an applied search filter field. |\n| `criteria[].value` | Value or range evaluated for the corresponding search filter. |\n| `notices` | List of published notice entries matching the search criteria. |\n| `observed_at_ms` | Unix epoch timestamp in milliseconds when the portal search was executed. |\n| `search_time` | Timestamp indicating when the search ran, formatted as DD.MM.YYYY HH:MM:SS with time zone. |\n| `source_url` | Web URL of the search form queried on the insolvency portal. |\n| `truncated` | Flag indicating if the query matched more than 1,000 records, which causes the portal to return zero results. |\n\n## Notes\n\n- Queries matching more than 1,000 notices return zero items with `truncated` set to true; narrow the search window using `date_from`, `date_to`, or court filters.\n- Specifying a court (`gericht`) requires providing its state code (`bundesland`); valid court codes can be looked up using [neu-insolvenzbekanntmachungen-de/list-courts](/apis/neu-insolvenzbekanntmachungen-de/list-courts).\n- Consumer insolvency notices older than two weeks are withheld unless `bundesland`, `gericht`, and at least one identifier (`name`, `seat`, or `aktenzeichen`) are provided.\n- Retrieve full decision texts for identified proceedings by passing court and case details to [neu-insolvenzbekanntmachungen-de/get-case-notices](/apis/neu-insolvenzbekanntmachungen-de/get-case-notices).\n- Data comes from German insolvency notices and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/neu-insolvenzbekanntmachungen-de/search-notices",
+  "created_at": "2026-12-28T05:24:01.17Z"
+}

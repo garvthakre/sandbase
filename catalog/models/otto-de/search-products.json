@@ -1,0 +1,82 @@
+{
+  "name": "otto-de/search-products",
+  "display_name": "OTTO Search Products",
+  "type": "api",
+  "vendor": "OTTO",
+  "vendor_slug": "otto-de",
+  "description": "Find OTTO products for a query, category, brand or seller, or page through a pasted otto.de search or category url.",
+  "tags": [
+    "api",
+    "otto-de",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "otto-de",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/otto-de/search-products"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "An otto.de search page (/suche/<term>/) or category page; sortiertnach and marke query parameters carry over."
+      },
+      "page": {
+        "type": "number",
+        "example": 0,
+        "description": "Zero-based page."
+      },
+      "sort": {
+        "type": "string",
+        "example": "relevance",
+        "description": "Sort."
+      },
+      "brand": {
+        "type": "string",
+        "description": "Brand name or slug, e.g. Philips, De'Longhi (de-longhi)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 24,
+        "description": "Products per page."
+      },
+      "query": {
+        "type": "string",
+        "example": "kaffeemaschine",
+        "description": "Search text, as typed into the OTTO search box (German works best)."
+      },
+      "seller": {
+        "type": "string",
+        "description": "Marketplace seller name or slug, e.g. otto, magicholz."
+      },
+      "category": {
+        "type": "string",
+        "description": "Category slug, the last path segment of an OTTO category page, e.g. kaffeemaschinen, kuehlschraenke, sofas."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# OTTO Search Products API\n\nThis API searches product listings on OTTO.de based on text queries, category slugs, brand names, seller slugs, or full OTTO search URLs. It returns matching items with their product IDs, variation IDs, article numbers, and search ranking positions. Search results do not include item prices or inventory status.\n\n## Use cases\n\n- Collecting product and variation IDs for specific search queries on OTTO.de.\n- Extracting catalog listings filtered by category slugs, brands, or third-party sellers.\n- Monitoring search result positions and organic versus sponsored rankings for target keywords.\n- Paginating through existing OTTO.de category or search URLs to build product indexes.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/otto-de/search-products\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"kaffeemaschine\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `brand` | string | No | Brand name or slug, e.g. Philips, De'Longhi (de-longhi). |\n| `category` | string | No | Category slug, the last path segment of an OTTO category page, e.g. kaffeemaschinen, kuehlschraenke, sofas. |\n| `limit` | number | No | Products per page. |\n| `page` | number | No | Zero-based page. |\n| `query` | string | No | Search text, as typed into the OTTO search box (German works best). |\n| `seller` | string | No | Marketplace seller name or slug, e.g. otto, magicholz. |\n| `sort` | string | No | Sort. |\n| `url` | string | No | An otto.de search page (/suche/<term>/) or category page; sortiertnach and marke query parameters carry over. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"brand\": null,\n  \"category\": null,\n  \"country\": \"DE\",\n  \"currency\": \"EUR\",\n  \"display_count\": 2712,\n  \"items\": [\n    {\n      \"article_number\": \"10252319\",\n      \"name\": \"Kapselmaschine FINESSE friendly TAS162E, intensiverer Kaffee auf Kopfdruck, aus Recyclingmaterial, mehr Intensität per Knopfdruck, schwarz\",\n      \"position\": 1,\n      \"product_id\": \"1834075885\",\n      \"sponsored\": false,\n      \"url\": \"https://www.otto.de/p/kapselmaschine-finesse-friendly-tas162e-intensiverer-kaffee-auf-kopfdruck-aus-recyclingmaterial-mehr-intensitaet-per-knopfdruck-schwarz...\",\n      \"variation_id\": \"1834075886\"\n    }\n  ],\n  \"limit\": 24,\n  \"observed_at_ms\": 1798477270563,\n  \"page\": 0,\n  \"query\": \"kaffeemaschine\",\n  \"seller\": null,\n  \"sort\": \"relevance\",\n  \"total\": 3083\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | Total number of products matching the search or filter criteria. |\n| `display_count` | Number of products accessible across the navigable result set. |\n| `page` | Zero-based index of the current results page. |\n| `items[].product_id` | The primary unique product identifier string on OTTO. |\n| `items[].variation_id` | Unique identifier for the specific variant displayed in search results. |\n| `items[].article_number` | Catalog article number assigned to the item. |\n| `items[].name` | The full title or description of the product. |\n| `items[].position` | One-based ordinal position of the product in the search results. |\n| `items[].sponsored` | Boolean flag indicating whether the item is a paid or sponsored listing. |\n\n## Notes\n\n- Pagination uses zero-based indexing via the `page` parameter, with results configurable up to 120 items per page using `limit`.\n- Search terms in `query` work best in German, matching the native catalog indexing of OTTO.de.\n- Prices, inventory levels, and reviews are not provided in search responses; pass the retrieved IDs to [otto-de/get-product](/apis/otto-de/get-product) to fetch these details.\n- Data comes from OTTO and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/otto-de/search-products",
+  "created_at": "2026-12-28T15:12:27.862Z"
+}

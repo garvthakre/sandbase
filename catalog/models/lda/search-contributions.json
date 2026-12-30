@@ -1,0 +1,141 @@
+{
+  "name": "lda/search-contributions",
+  "display_name": "Lobbying Disclosure Act filings Search Contributions",
+  "type": "api",
+  "vendor": "Lobbying Disclosure Act filings",
+  "vendor_slug": "lda",
+  "description": "Which members of Congress a lobbyist or firm gave to, contributions to a campaign committee by registered lobbyists, a firm's PAC giving.",
+  "tags": [
+    "api",
+    "lda",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "lda",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/lda/search-contributions"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "sort": {
+        "type": "string",
+        "example": "newest_posted",
+        "description": "Order by posting time. Omit for lda.gov's default order."
+      },
+      "payee": {
+        "type": "string",
+        "description": "Payee name on an item (e.g. a campaign committee), substring."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page of the same search; keep every other input unchanged. Pattern: ^[0-9]{1,6}$."
+      },
+      "honoree": {
+        "type": "string",
+        "description": "Honoree name on an item (e.g. a member of Congress), substring."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 25,
+        "description": "Results per page (lda.gov caps pages at 25)."
+      },
+      "amount_max": {
+        "type": "number",
+        "example": 10,
+        "description": "An item of at most this amount, US dollars."
+      },
+      "amount_min": {
+        "type": "number",
+        "example": 10,
+        "description": "An item of at least this amount, US dollars."
+      },
+      "contributor": {
+        "type": "string",
+        "description": "Contributor name on an item, substring."
+      },
+      "filing_type": {
+        "type": "string",
+        "example": "MM",
+        "description": "MM mid-year, MA mid-year amendment, YY year-end, YA year-end amendment."
+      },
+      "filing_year": {
+        "type": "number",
+        "example": 2008,
+        "description": "Reporting year (LD-203 reports exist from 2008)."
+      },
+      "lobbyist_id": {
+        "type": "number",
+        "example": 10,
+        "description": "Lobbyist id."
+      },
+      "posted_after": {
+        "type": "string",
+        "description": "Report posted on or after this date. Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      },
+      "filing_period": {
+        "type": "string",
+        "example": "mid_year",
+        "description": "Filing period."
+      },
+      "lobbyist_name": {
+        "type": "string",
+        "description": "Lobbyist name, case-insensitive substring."
+      },
+      "posted_before": {
+        "type": "string",
+        "description": "Report posted on or before this date. Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      },
+      "registrant_id": {
+        "type": "number",
+        "example": 682,
+        "description": "Registrant id from search_registrants."
+      },
+      "registrant_name": {
+        "type": "string",
+        "description": "Registrant name, case-insensitive substring; matches the registrant's own report and its lobbyists' reports."
+      },
+      "contribution_type": {
+        "type": "string",
+        "example": "feca",
+        "description": "Item type: feca (FECA contribution), he (honorary expenses), me (meeting expenses), ple (presidential library), pic (presidential inaugural committee)."
+      },
+      "contribution_date_after": {
+        "type": "string",
+        "description": "An item dated on or after this date. Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      },
+      "contribution_date_before": {
+        "type": "string",
+        "description": "An item dated on or before this date. Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      },
+      "exclude_lobbyist_reports": {
+        "type": "boolean",
+        "example": false,
+        "description": "true keeps only reports filed by organizations (registrants), dropping individual lobbyists' reports."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Lobbying Disclosure Act filings Search Contributions API\n\nThis API searches federal Lobbying Disclosure Act LD-203 contribution reports filed semiannually by registered organizations and individual lobbyists. It accepts filters such as registrant ID, lobbyist name, reporting year, contribution amounts, dates, and specific honorees or payees. Each matching record includes filing metadata, filer details, associated PACs, and itemized political or honorary contributions.\n\n## Use cases\n\n- Identify campaign committee contributions made by specific registered lobbyists.\n- Track political action committee (PAC) disbursements associated with a lobbying firm.\n- Search for honorary or meeting expense payments directed toward specific members of Congress.\n- Filter semiannual political contributions by minimum and maximum dollar amounts within a date range.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/lda/search-contributions\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"registrant_id\": 682}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `amount_max` | number | No | An item of at most this amount, US dollars. |\n| `amount_min` | number | No | An item of at least this amount, US dollars. |\n| `contribution_date_after` | string | No | An item dated on or after this date. Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `contribution_date_before` | string | No | An item dated on or before this date. Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `contribution_type` | string | No | Item type: feca (FECA contribution), he (honorary expenses), me (meeting expenses), ple (presidential library), pic (presidential inaugural committee). |\n| `contributor` | string | No | Contributor name on an item, substring. |\n| `cursor` | string | No | next_cursor from the previous page of the same search; keep every other input unchanged. Pattern: ^[0-9]{1,6}$. |\n| `exclude_lobbyist_reports` | boolean | No | true keeps only reports filed by organizations (registrants), dropping individual lobbyists' reports. |\n| `filing_period` | string | No | Filing period. |\n| `filing_type` | string | No | MM mid-year, MA mid-year amendment, YY year-end, YA year-end amendment. |\n| `filing_year` | number | No | Reporting year (LD-203 reports exist from 2008). |\n| `honoree` | string | No | Honoree name on an item (e.g. a member of Congress), substring. |\n| `lobbyist_id` | number | No | Lobbyist id. |\n| `lobbyist_name` | string | No | Lobbyist name, case-insensitive substring. |\n| `page_size` | number | No | Results per page (lda.gov caps pages at 25). |\n| `payee` | string | No | Payee name on an item (e.g. a campaign committee), substring. |\n| `posted_after` | string | No | Report posted on or after this date. Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `posted_before` | string | No | Report posted on or before this date. Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `registrant_id` | number | No | Registrant id from search_registrants. |\n| `registrant_name` | string | No | Registrant name, case-insensitive substring; matches the registrant's own report and its lobbyists' reports. |\n| `sort` | string | No | Order by posting time. Omit for lda.gov's default order. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 2975,\n  \"next_cursor\": \"2\",\n  \"notice\": \"Source: U.S. Senate Office of Public Records, Lobbying Disclosure Act database (lda.gov), retrieved at observed_at_ms. Senate Office of Public Records cannot...\",\n  \"observed_at_ms\": 1798442549604,\n  \"page\": 1,\n  \"page_size\": 25,\n  \"results\": [\n    {\n      \"address_1\": \"AKIN GUMP STRAUSS HAUER & FELD\",\n      \"address_2\": \"1333 NEW HAMPSHIRE AVENUE, N.W.\",\n      \"city\": \"WASHINGTON, D.C.\",\n      \"comments\": null,\n      \"contact_name\": null,\n      \"contribution_items\": [],\n      \"country\": \"US\",\n      \"country_display\": \"United States of America\",\n      \"dt_posted\": \"2008-07-12T09:59:19-04:00\",\n      \"filer_type\": \"lobbyist\",\n      \"filer_type_display\": \"Lobbyist\",\n      \"filing_document_content_type\": \"text/html\",\n      \"filing_document_url\": \"https://lda.gov/filings/public/contribution/cae91c7f-f7b6-40dc-ba88-d7776884d063/print/\",\n      \"filing_period\": \"mid_year\",\n      \"filing_period_display\": \"Mid-Year (Jan 1 - Jun 30)\",\n      \"filing_type\": \"MM\",\n      \"filing_type_display\": \"Mid-Year Report\",\n      \"filing_uuid\": \"cae91c7f-f7b6-40dc-ba88-d7776884d063\",\n      \"filing_year\": 2008,\n      \"lobbyist\": {\n        \"first_name\": \"PETER\",\n        \"id\": 43793,\n        \"last_name\": \"HUTT\",\n        \"middle_name\": \"BARTON\",\n        \"nickname\": null,\n        \"prefix\": \"mr\",\n        \"prefix_display\": \"MR.\",\n        \"suffix\": \"ii\",\n        \"suffix_display\": \"II\"\n      },\n      \"no_contributions\": true,\n      \"pacs\": [],\n      \"registrant\": {\n        \"address_1\": \"2001 K St NW\",\n        \"address_2\": null,\n        \"address_3\": null,\n        \"address_4\": null,\n        \"city\": \"WASHINGTON\",\n        \"contact_name\": \"BRIAN POMPER\",\n        \"contact_telephone\": \"+1 202-887-4000\",\n        \"country\": \"US\",\n        \"country_display\": \"United States of America\",\n        \"description\": \"Law firm\",\n        \"dt_updated\": \"2026-07-30T23:00:42.376033-04:00\",\n        \"house_registrant_id\": 31784,\n        \"id\": 682,\n        \"name\": \"AKIN GUMP STRAUSS HAUER & FELD\",\n        \"ppb_country\": \"US\",\n        \"ppb_country_display\": \"United States of America\",\n        \"state\": \"DC\",\n        \"state_display\": \"District of Columbia\",\n        \"url\": \"https://lda.gov/api/v1/registrants/682/\",\n        \"zip\": \"20006\"\n      },\n      \"state\": \"DC\",\n      \"state_display\": \"District of Columbia\",\n      \"url\": \"https://lda.gov/api/v1/contributions/cae91c7f-f7b6-40dc-ba88-d7776884d063/\",\n      \"zip\": \"20036-1564\"\n    }\n  ],\n  \"source_url\": \"https://lda.gov/api/v1/contributions/?registrant_id=682&page_size=25\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Total number of LD-203 contribution reports matching the query criteria across all pages. |\n| `next_cursor` | Opaque pagination string to provide in the cursor parameter of the next request, or null when on the last page. |\n| `results[].filing_uuid` | Unique identifier string for the specific contribution filing. |\n| `results[].filer_type` | Category of the filing entity, such as 'lobbyist' or 'registrant'. |\n| `results[].dt_posted` | Timestamp indicating when the report was submitted and posted, in ISO 8601 format with timezone offset. |\n| `results[].no_contributions` | Boolean flag indicating whether the filer reported zero qualifying contributions for the period. |\n| `results[].contribution_items` | List of individual reported contribution entries, including amounts, payees, honorees, and dates. |\n| `results[].lobbyist.id` | Unique integer identifier assigned to the individual lobbyist who filed the report. |\n| `results[].registrant.id` | Unique integer identifier assigned to the lobbying organization or firm. |\n| `results[].filing_document_url` | Direct URL to the official printable HTML version of the filed LD-203 report. |\n\n## Notes\n\n- Pagination is handled via cursor tokens; pass the next_cursor value from the response into the cursor parameter while keeping all other filters identical.\n- Page sizes are capped at 25 results per request.\n- Date filters for contributions and posting windows must use the YYYY-MM-DD format.\n- To obtain a registrant ID for filtering, use [lda/search-registrants](/apis/lda/search-registrants), or retrieve detailed filing data with [lda/get-contribution-report](/apis/lda/get-contribution-report).\n- Data comes from Lobbying Disclosure Act filings and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/lda/search-contributions",
+  "created_at": "2026-12-28T05:20:46.289Z"
+}

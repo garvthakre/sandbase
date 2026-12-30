@@ -1,0 +1,60 @@
+{
+  "name": "tradingeconomics/get-indicator",
+  "display_name": "Trading Economics Get Indicator",
+  "type": "api",
+  "vendor": "Trading Economics",
+  "vendor_slug": "tradingeconomics",
+  "description": "Read the latest print, the next release date and the recent consensus/actual pairs for one indicator; use the returned symbol with get_indicator_history for the full series, or with get_market_history when it is a…",
+  "tags": [
+    "api",
+    "tradingeconomics",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "tradingeconomics",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/tradingeconomics/get-indicator"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Indicator page URL, e.g. https://tradingeconomics.com/united-states/inflation-cpi. Alternative to country + indicator."
+      },
+      "country": {
+        "type": "string",
+        "example": "united-states",
+        "description": "Country slug as in the URL, e.g. united-states, euro-area, united-kingdom. Pattern: ^[a-z0-9-]+$."
+      },
+      "indicator": {
+        "type": "string",
+        "example": "inflation-cpi",
+        "description": "Indicator slug as in the URL, e.g. inflation-cpi, non-farm-payrolls, gdp-growth. Pattern: ^[a-z0-9-]+$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Trading Economics Get Indicator API\n\nThis API retrieves metadata, high-level historical summary metrics, and recent calendar release dates for a specified economic indicator or market page. It requires either a country slug and indicator slug pair or a direct page URL.\n\n## Use cases\n\n- Check the latest reported value against consensus estimates for an economic indicator.\n- Retrieve the next scheduled release date and time for planning calendar events.\n- Obtain historical high, low, and date-range summary figures for an indicator.\n- Extract the chart symbol needed to fetch full time-series data from historical endpoints.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/tradingeconomics/get-indicator\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"country\": \"united-states\", \"indicator\": \"inflation-cpi\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `country` | string | No | Country slug as in the URL, e.g. united-states, euro-area, united-kingdom. Pattern: ^[a-z0-9-]+$. |\n| `indicator` | string | No | Indicator slug as in the URL, e.g. inflation-cpi, non-farm-payrolls, gdp-growth. Pattern: ^[a-z0-9-]+$. |\n| `url` | string | No | Indicator page URL, e.g. https://tradingeconomics.com/united-states/inflation-cpi. Alternative to country + indicator. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"category\": \"Inflation Rate\",\n  \"country\": \"united-states\",\n  \"country_name\": \"United States\",\n  \"definition\": \"In the United States, unadjusted Consumer Price Index for All Urban Consumers is based on the prices of a market basket of: Food (14% of total weight); Energ...\",\n  \"frequency\": \"Monthly\",\n  \"indicator\": \"inflation-cpi\",\n  \"last_update\": \"2026-12-10T13:43:37\",\n  \"next_event_id\": \"422232\",\n  \"observed_at_ms\": 1798478568660,\n  \"releases\": [\n    {\n      \"actual\": \"3.7%\",\n      \"consensus\": \"3.6%\",\n      \"date\": \"2026-10-14\",\n      \"event\": \"Inflation Rate YoY\",\n      \"event_id\": \"399075\",\n      \"previous\": \"3.4%\",\n      \"reference\": \"Sep\",\n      \"te_forecast\": \"3.6%\",\n      \"time_gmt\": \"12:30 PM\"\n    }\n  ],\n  \"summary\": {\n    \"actual\": 3.7,\n    \"dates\": \"1914 - 2026\",\n    \"frequency\": \"Monthly\",\n    \"highest\": 23.7,\n    \"lowest\": -15.8,\n    \"note\": \"NSA\",\n    \"previous\": 3.7,\n    \"unit\": \"percent\"\n  },\n  \"symbol\": \"cpi yoy\",\n  \"title\": \"United States Inflation Rate\",\n  \"url\": \"https://tradingeconomics.com/united-states/inflation-cpi\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `symbol` | Identifier used to plot the chart or query full time-series data. |\n| `summary.actual` | Most recent recorded numeric value for the indicator. |\n| `summary.highest` | Highest numeric value recorded across the tracked date range. |\n| `summary.lowest` | Lowest numeric value recorded across the tracked date range. |\n| `summary.unit` | Unit of measurement for the summary values, such as percent. |\n| `releases[].date` | Calendar date of the release event in YYYY-MM-DD format. |\n| `releases[].actual` | Reported value for the release period as a string with unit suffixes, or null if upcoming. |\n| `releases[].consensus` | Market consensus forecast value for the release event, or null if unavailable. |\n| `next_event_id` | Identifier corresponding to the next upcoming scheduled release. |\n\n## Notes\n\n- Provide either both `country` and `indicator` slugs (lowercase letters, numbers, and hyphens) or the full `url` string.\n- Market pages (such as currencies, bonds, and commodities) return an empty `releases` array and a `{ticker}:{type}` formatted `symbol`.\n- Use the returned `symbol` with [tradingeconomics/get-indicator-history](/apis/tradingeconomics/get-indicator-history) for economic data or [tradingeconomics/get-market-history](/apis/tradingeconomics/get-market-history) for market assets.\n- Invalid or unrecognized indicator slugs return HTTP 200 with generic fallback content or a not_found indication.\n- Data comes from Trading Economics and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/tradingeconomics/get-indicator",
+  "created_at": "2026-12-28T15:34:33.961Z"
+}

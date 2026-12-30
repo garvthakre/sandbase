@@ -1,0 +1,90 @@
+{
+  "name": "boursorama/list-bonds",
+  "display_name": "Boursorama List Bonds",
+  "type": "api",
+  "vendor": "Boursorama",
+  "vendor_slug": "boursorama",
+  "description": "Search European bonds by market code, maturity, category, and coupon nature. Get yield to maturity, duration, coupon rates, and pricing metrics.",
+  "tags": [
+    "api",
+    "boursorama",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "boursorama",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/boursorama/list-bonds"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Page."
+      },
+      "letter": {
+        "type": "string",
+        "description": "Initial letter of the issuer name. Pattern: ^[A-Z]$."
+      },
+      "market": {
+        "type": "string",
+        "example": "PAR",
+        "description": "Market code: PAR Paris, AMS Amsterdam, BEL Bruxelles, LIS Lisbonne, ESP Madrid, IBS Xetra, ZRH Zurich, ISE LSE domestic, NYS Nyse, NYA Nyse Arca, NAS Nasdaq, NAP Nasdaq OTC, ASE Amex, TOR Toronto, VAN TSX Venture."
+      },
+      "nature": {
+        "type": "string",
+        "example": "all",
+        "description": "Coupon nature."
+      },
+      "activity": {
+        "type": "string",
+        "example": "all",
+        "description": "Recent trading activity filter."
+      },
+      "category": {
+        "type": "string",
+        "example": "corporate",
+        "description": "Issuer category: corporate (`Emprunt d'Entreprise`) or government (`Emprunt d'Etat`)."
+      },
+      "issuance": {
+        "type": "string",
+        "example": "all",
+        "description": "Issuance age bucket."
+      },
+      "maturity": {
+        "type": "string",
+        "example": "all",
+        "description": "Maturity bucket."
+      },
+      "bond_type": {
+        "type": "string",
+        "example": "all",
+        "description": "Bond type."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Boursorama List Bonds API\n\nThis API returns a paginated list of bonds quoted on European and global exchanges, defaulting to Euronext Paris (PAR). It accepts optional screening filters such as market code, issuer category, maturity range, coupon nature, trading activity, and issuer initial letter. Each entry includes pricing metrics, yield to maturity, coupon rates, duration, and maturity dates.\n\n## Use cases\n\n- Screen for corporate bonds on Euronext Paris matching specific maturity and yield criteria.\n- Identify zero-coupon or fixed-rate debt instruments issued by specific financial institutions.\n- Monitor short-duration sovereign or corporate debt approaching maturity.\n- Retrieve valid bond symbols to inspect order books and eligibility via the [boursorama/get-bond](/apis/boursorama/get-bond) endpoint.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/boursorama/list-bonds\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `activity` | string | No | Recent trading activity filter. |\n| `bond_type` | string | No | Bond type. |\n| `category` | string | No | Issuer category: corporate (`Emprunt d'Entreprise`) or government (`Emprunt d'Etat`). |\n| `issuance` | string | No | Issuance age bucket. |\n| `letter` | string | No | Initial letter of the issuer name. Pattern: ^[A-Z]$. |\n| `market` | string | No | Market code: PAR Paris, AMS Amsterdam, BEL Bruxelles, LIS Lisbonne, ESP Madrid, IBS Xetra, ZRH Zurich, ISE LSE domestic, NYS Nyse, NYA Nyse Arca, NAS Nasdaq, NAP Nasdaq OTC, ASE Amex, TOR Toronto, VAN TSX Venture. |\n| `maturity` | string | No | Maturity bucket. |\n| `nature` | string | No | Coupon nature. |\n| `page` | number | No | Page. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"bonds\": [\n    {\n      \"coupon_rate_pct\": 0,\n      \"duration\": 8.53,\n      \"issue_price_pct\": 100,\n      \"last\": 95.4,\n      \"maturity_date\": \"2035-07-09\",\n      \"name\": \"CRED AG CIB FIN 0% 09/07/35 EUR\",\n      \"symbol\": \"1rPFR1CIBLU0838\",\n      \"url\": \"https://www.boursorama.com/bourse/obligations/cours/1rPFR1CIBLU0838/\",\n      \"variation_pct\": -0.09,\n      \"yield_to_maturity_pct\": 4.65\n    }\n  ],\n  \"count\": 20,\n  \"filters\": {\n    \"activity\": \"all\",\n    \"bond_type\": \"all\",\n    \"category\": \"corporate\",\n    \"issuance\": \"all\",\n    \"letter\": null,\n    \"market\": \"PAR\",\n    \"maturity\": \"all\",\n    \"nature\": \"all\"\n  },\n  \"has_next_page\": true,\n  \"last_page\": 54,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798474676090,\n  \"page\": 1,\n  \"source_url\": \"https://www.boursorama.com/bourse/taux/obligations/palmares?bonds_filter%5Bcategory%5D=1&bonds_filter%5Bmarket%5D=PAR&bonds_filter%5Btype%5D=0&bonds_filter%5...\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `bonds[].symbol` | Unique instrument identifier used to query detailed bond data in related endpoints. |\n| `bonds[].name` | Full descriptive name of the bond, typically including issuer, coupon rate, maturity date, and currency. |\n| `bonds[].last` | Last traded price expressed as a percentage of the bond's nominal value. |\n| `bonds[].variation_pct` | Daily price change expressed as a percentage. |\n| `bonds[].issue_price_pct` | Original issuance price expressed as a percentage of nominal value. |\n| `bonds[].coupon_rate_pct` | Annual coupon interest rate expressed as a percentage. |\n| `bonds[].yield_to_maturity_pct` | Estimated annual rate of return if held until maturity, expressed as a percentage. |\n| `bonds[].duration` | Macaulay or modified duration in years, measuring bond price sensitivity to interest rate changes. |\n| `bonds[].maturity_date` | Bond redemption date formatted as YYYY-MM-DD. |\n| `has_next_page` | Boolean flag indicating whether further pages of results exist. |\n\n## Notes\n\n- Results are returned in pages of 20 items; traverse pages using the `page` query parameter alongside `has_next_page` and `last_page`.\n- The `letter` parameter requires a single uppercase alphabetical character (`^[A-Z]$`) to filter by issuer name.\n- To retrieve full details like nominal amount, PEA eligibility, or the order book for a given bond, pass `bonds[].symbol` to [boursorama/get-bond](/apis/boursorama/get-bond).\n- Data comes from Boursorama and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/boursorama/list-bonds",
+  "created_at": "2026-12-28T14:11:06.963Z"
+}

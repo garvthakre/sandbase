@@ -1,8 +1,8 @@
-# SandBase data APIs · `unsplash/search-photos` to `wechat-channels/video-share-url`
+# SandBase data APIs · `instagram/v3/user-following` to `kalshi/candlesticks`
 
-Page 26 of 30 · [All api ranges](../INDEX.md#api) · [Previous page](api-25.md) · [Next page](api-27.md)
+Page 26 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-25.md) · [Next page](api-27.md)
 
-[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1845 of 4384)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
+[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1882 of 7680)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
 
 Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https://sandbaseai.github.io/cli/#inspect) before running a request.
 
@@ -10,155 +10,155 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
-| [`unsplash/search-photos`](../models/unsplash/search-photos.md) | ~0.0033 | sync | Search Unsplash for free stock photos by keyword. Returns image URLs in several sizes, dimensions, alt text, the… |
-| [`upspring/ads-breakdown`](../models/upspring/ads-breakdown.md) | ~0.05 | sync | Use for how a market advertises: the share of hooks, personas, offers or formats across a vertical, brand or filter. |
-| [`upspring/ads-browse`](../models/upspring/ads-browse.md) | ~0.05 | sync | Use to list a brand's or a vertical's ads by filter: what an advertiser is running now (advertiser_id +… |
-| [`upspring/ads-detail`](../models/upspring/ads-detail.md) | ~0.1 | sync | Use for everything about one ad: its scored creative dimensions, hook, offer, landing page URL and product data. |
-| [`upspring/ads-landing-page`](../models/upspring/ads-landing-page.md) | ~0.1 | sync | Use for one landing page in full, with comparable pages from other brands. |
-| [`upspring/ads-landing-pages`](../models/upspring/ads-landing-pages.md) | ~0.05 | sync | Use to find the landing pages brands return their Meta ads to, by type, market or language. |
-| [`upspring/ads-search`](../models/upspring/ads-search.md) | ~0.05 | sync | Use to find Meta ads matching a free-text idea, relevance-ranked across Upspring's competitor ad corpus, optionally in… |
-| [`upspring/ads-similar`](../models/upspring/ads-similar.md) | ~0.05 | sync | Use to find ads creatively like one ad, from the same brand and from its competitors. |
-| [`upspring/advertisers-brief`](../models/upspring/advertisers-brief.md) | ~0.1 | sync | Use for a brand's ad strategy at a glance: size grades, Facebook and Instagram followers, Reddit sentiment, its… |
-| [`upspring/advertisers-by-domain`](../models/upspring/advertisers-by-domain.md) | ~0.1 | sync | Use when all you have is a company's website: resolves it to one advertiser and returns the same brief as… |
-| [`upspring/advertisers-request`](../models/upspring/advertisers-request.md) | ~0.001 | sync | Use when advertisers/brief answers not found or status unavailable for an advertiser id you know exists: asks Upspring… |
-| [`upspring/advertisers-search`](../models/upspring/advertisers-search.md) | ~0.05 | sync | Use to find a brand's advertiser id by name, website or Facebook page, or to list and rank the advertisers in a… |
-| [`upspring/advertisers-similar`](../models/upspring/advertisers-similar.md) | ~0.05 | sync | Use for lookalike advertisers in one country: a brand's direct competitors (match_on=competitors), or brands built… |
-| [`upspring/taxonomy-vertical`](../models/upspring/taxonomy-vertical.md) | ~0.001 | sync | Use, free, before filtering ads by persona, hook or another dimension: lists the valid ids in one vertical. |
-| [`upspring/taxonomy-verticals`](../models/upspring/taxonomy-verticals.md) | ~0.001 | sync | Use first, free, to learn the vertical and category ids the ads and advertiser filters accept. |
-| [`upwork/freelancers`](../models/upwork/freelancers.md) | examples: 0.002084–0.04168 | sync | Search Upwork freelancer profiles by keyword, continent, and rating status. Returns profile summaries, hourly rates,… |
-| [`upwork/job-detail`](../models/upwork/job-detail.md) | example: 0.001188 | sync | Get detailed information about a single public Upwork job posting using its URL or job ID. |
-| [`upwork/jobs`](../models/upwork/jobs.md) | ~0.007 | sync | Search Upwork job postings by keyword, with up to 25 fresh listings per request. |
-| [`us-regulations/agencies`](../models/us-regulations/agencies.md) | example: 0.0045 | sync | List and search federal agencies cataloged in the Federal Register by keyword. Results include agency names,… |
-| [`us-regulations/agency-stats`](../models/us-regulations/agency-stats.md) | example: 0.045 | sync | List document counts and rankings for federal agencies with optional keyword and date filters. |
-| [`us-regulations/cfr-part`](../models/us-regulations/cfr-part.md) | example: 0.031667 | sync | Get ordered regulatory section text within a specified Code of Federal Regulations title and part. |
-| [`us-regulations/cfr-section`](../models/us-regulations/cfr-section.md) | example: 0.002876 | sync | Get the text and heading of a specific Code of Federal Regulations section using its title number and section… |
-| [`us-regulations/document-detail`](../models/us-regulations/document-detail.md) | example: 0.001667 | sync | Look up metadata, regulatory citations, and full-text links for a single Federal Register filing using its document… |
-| [`us-regulations/open-comments`](../models/us-regulations/open-comments.md) | example: 0.033584 | sync | List federal regulatory documents whose public comment periods remain open, with optional filtering by agency slug or… |
-| [`us-regulations/presidential-documents`](../models/us-regulations/presidential-documents.md) | example: 0.033584 | sync | List presidential executive orders, proclamations, determinations, and memoranda with optional filters for president,… |
-| [`us-regulations/public-inspection`](../models/us-regulations/public-inspection.md) | example: 0.033584 | sync | List documents filed for public inspection ahead of printing in the Federal Register, with optional filters for… |
-| [`us-regulations/publication-trend`](../models/us-regulations/publication-trend.md) | example: 0.045 | sync | Get counts of Federal Register documents grouped by day or month across a specified date range. Filter results by… |
-| [`us-regulations/sanctions-detail`](../models/us-regulations/sanctions-detail.md) | example: 0.002396 | sync | Look up full details for a specific OFAC sanctions entry using its numeric identifier. Returns complete alias,… |
-| [`us-regulations/sanctions-vessels`](../models/us-regulations/sanctions-vessels.md) | example: 0.002501 | sync | List and search OFAC-sanctioned vessels and aircraft by name, flag country, call sign, or sanctions program. |
-| [`us-regulations/search`](../models/us-regulations/search.md) | example: 0.033584 | sync | Search Federal Register documents across agencies, document categories, CFR titles, keywords, and publication dates.… |
-| [`usaspending/agencies-agency`](../models/usaspending/agencies-agency.md) | ~0.01 | sync | Toptier agency overview for a fiscal year by CGAC/FREC code (097 Department of Defense, 075 Health and Human Services,… |
-| [`usaspending/awards-award`](../models/usaspending/awards-award.md) | ~0.01 | sync | One USAspending prime award by generated_unique_award_id (CONT_AWD_…, CONT_IDV_…, ASST_NON_…, ASST_AGG_…) or numeric… |
-| [`usaspending/awards-award-search`](../models/usaspending/awards-award-search.md) | ~0.01 | sync | Search US federal contract awards and other USAspending prime awards (who won a federal contract, tender or RFP, for… |
-| [`usaspending/awards-idv-children`](../models/usaspending/awards-idv-children.md) | ~0.01 | sync | Awards issued under an indefinite delivery vehicle: child awards (orders), child IDVs or grandchild awards, newest… |
-| [`usaspending/awards-subawards`](../models/usaspending/awards-subawards.md) | ~0.01 | sync | Subawards reported under one prime award (FSRS data), newest first: subaward number, sub-recipient name, amount,… |
-| [`usaspending/awards-transactions`](../models/usaspending/awards-transactions.md) | ~0.01 | sync | Transactions (individual actions and modifications) of one award, newest action first: obligation per action (negative… |
-| [`usaspending/recipients-recipient`](../models/usaspending/recipients-recipient.md) | ~0.01 | sync | Recipient profile by USAspending recipient_id (hash with -C/-P/-R level) or 12-character UEI: names, identifiers,… |
-| [`usda-fooddata/get-food`](../models/usda-fooddata/get-food.md) | ~0.01 | sync | After `search_foods` or `search_foods_by_nutrient` returned an FDC id, or when the user pastes a food-details URL. |
-| [`usda-fooddata/list-food-categories`](../models/usda-fooddata/list-food-categories.md) | ~0.01 | sync | To see how FoodData Central groups foods of a data type, or to resolve a category code. |
-| [`usda-fooddata/list-nutrients`](../models/usda-fooddata/list-nutrients.md) | ~0.01 | sync | To find a nutrient id or unit before `search_foods_by_nutrient`, or to see which nutrients the database tracks at all. |
-| [`usda-fooddata/search-foods`](../models/usda-fooddata/search-foods.md) | ~0.01 | sync | Start here to find FDC ids by name, brand, UPC or to enumerate a data type; then call `get_food` for the full record. |
-| [`usda-fooddata/search-foods-by-nutrient`](../models/usda-fooddata/search-foods-by-nutrient.md) | ~0.01 | sync | To find which foods have data for a specific nutrient, or the richest sources of it; `get_food` then gives the full… |
-| [`uspto/assignments`](../models/uspto/assignments.md) | ~0.01 | sync | You need who owns or has a security interest in a patent or trademark, or the reel/frame of a recorded assignment. |
-| [`uspto/patent-document`](../models/uspto/patent-document.md) | ~0.01 | sync | You have a patent number, publication number or ppubs guid and need the record itself. |
-| [`uspto/patent-search`](../models/uspto/patent-search.md) | ~0.01 | sync | Start here to find patents or publications by title, number, assignee, inventor or classification; pass… |
-| [`uspto/trademark-search`](../models/uspto/trademark-search.md) | ~0.01 | sync | Find trademark serial numbers by mark text; for brand screening use `match: phrase` with `status` and `classes` to… |
-| [`uspto/trademark-status`](../models/uspto/trademark-status.md) | ~0.01 | sync | You have a serial or registration number and need the current status and parties of the mark. |
-| [`v2ex/comments`](../models/v2ex/comments.md) | example: 0.045 | sync | Get all replies from a specific V2EX discussion topic in chronological order using a topic URL or numeric ID. |
-| [`v2ex/node-posts`](../models/v2ex/node-posts.md) | example: 0.012 | sync | List the newest topics from a specific V2EX node using its short name identifier. |
-| [`v2ex/post-detail`](../models/v2ex/post-detail.md) | example: 0.001188 | sync | Get detailed metadata and body text for a single V2EX topic using its URL or numeric identifier. |
-| [`v2ex/profile`](../models/v2ex/profile.md) | example: 0.009 | sync | Look up public profile information for a V2EX member using their username or profile URL. |
-| [`v2ex/search`](../models/v2ex/search.md) | example: 0.025022 | sync | Search V2EX forum topics by keyword across all nodes or within a specific category. Returns matching threads with text… |
-| [`v2ex/trending`](../models/v2ex/trending.md) | example: 0.010791 | sync | List current hot discussions on V2EX including titles, post text, node categories, author profiles, and comment… |
-| [`vaquill/count`](../models/vaquill/count.md) | 0.01 / call | async | Count the law sections in a jurisdiction, corpus, code, title, chapter, or part. |
-| [`vaquill/coverage`](../models/vaquill/coverage.md) | example: 0 | async | List which US law corpora are queryable in each jurisdiction, with live section counts. |
-| [`vaquill/divisions`](../models/vaquill/divisions.md) | 0.01 / call | async | Walk a US legal code level by level: titles, chapters, parts, then sections. |
-| [`vaquill/resolve`](../models/vaquill/resolve.md) | ~0.02 | async | Resolve up to 50 Bluebook citation strings to the exact US law sections they name. |
-| [`vehicle-data/complaint-stats`](../models/vehicle-data/complaint-stats.md) | example: 0.045 | sync | List aggregated safety complaints, crashes, fires, injuries, and fatalities grouped by vehicle make, model, or… |
-| [`vehicle-data/complaints`](../models/vehicle-data/complaints.md) | example: 0.024 | sync | List vehicle safety complaints filed by owners with NHTSA by make, model, model year, or component. |
-| [`vehicle-data/dimensions`](../models/vehicle-data/dimensions.md) | example: 0.045 | sync | Look up physical body dimensions and curb weights for vehicles by make and model year. Returns measurements such as… |
-| [`vehicle-data/investigations`](../models/vehicle-data/investigations.md) | example: 0.072 | sync | List and search NHTSA vehicle defect investigations by investigation number, make, model, model year, or keyword. |
-| [`vehicle-data/makes`](../models/vehicle-data/makes.md) | example: 0.0045 | sync | List and search vehicle makes registered with the NHTSA, including passenger cars, motorcycles, and trailers. Filter… |
-| [`vehicle-data/manufacturer-detail`](../models/vehicle-data/manufacturer-detail.md) | example: 0.002876 | sync | Look up registration records, headquarters location, and supported vehicle categories for an automotive manufacturer… |
-| [`vehicle-data/manufacturer-wmis`](../models/vehicle-data/manufacturer-wmis.md) | example: 0.003 | sync | List World Manufacturer Identifiers (WMIs) assigned to an automaker using a manufacturer name or ID. |
-| [`vehicle-data/manufacturers`](../models/vehicle-data/manufacturers.md) | example: 0.288 | sync | List vehicle and equipment manufacturers registered with NHTSA for vehicles sold or registered in the United States.… |
-| [`vehicle-data/models`](../models/vehicle-data/models.md) | example: 0.0045 | sync | List vehicle models associated with a specific manufacturer, with optional filters for model year and vehicle type. |
-| [`vehicle-data/recall-detail`](../models/vehicle-data/recall-detail.md) | example: 0.001188 | sync | Look up detailed safety recall records by NHTSA campaign number, including defect descriptions, safety hazards,… |
-| [`vehicle-data/recall-stats`](../models/vehicle-data/recall-stats.md) | example: 0.045 | sync | Get aggregated safety recall statistics grouped by vehicle make, component, or model year for vehicles sold in the… |
-| [`vehicle-data/recalls`](../models/vehicle-data/recalls.md) | example: 0.024 | sync | Search NHTSA safety recall campaigns for vehicles sold in the United States by make, model, model year, component, or… |
-| [`vehicle-data/safety-ratings`](../models/vehicle-data/safety-ratings.md) | example: 0.02302 | sync | List NHTSA 5-Star Safety Ratings, driver-assistance evaluations, and curb weights for vehicles sold in the United… |
-| [`vehicle-data/vehicle-types`](../models/vehicle-data/vehicle-types.md) | example: 0.0045 | sync | List all registered vehicle classifications associated with a specified make name. Provide a manufacturer make to view… |
-| [`vehicle-data/vehicle-variables`](../models/vehicle-data/vehicle-variables.md) | example: 0.0045 | sync | List vehicle specification attributes defined in the NHTSA dataset with optional filtering by group or keyword. |
-| [`vehicle-data/vin-batch-decode`](../models/vehicle-data/vin-batch-decode.md) | example: 0.018584 | sync | Decode up to 25 vehicle identification numbers simultaneously to retrieve technical specifications, safety equipment,… |
-| [`vehicle-data/vin-decode`](../models/vehicle-data/vin-decode.md) | example: 0.001 | sync | Decode a 17-character or partial Vehicle Identification Number into vehicle specifications, including make, model,… |
-| [`vehicle-data/vin-safety-summary`](../models/vehicle-data/vin-safety-summary.md) | example: 0.012 | sync | Look up recall counts, owner complaints, defect investigations, and crash test ratings for a vehicle make, model, and… |
-| [`vehicle-data/wmi-decode`](../models/vehicle-data/wmi-decode.md) | example: 0.003 | sync | Look up vehicle manufacturer details, vehicle types, and makes matching a World Manufacturer Identifier code. |
-| [`velabreakout/breakouts`](../models/velabreakout/breakouts.md) | 0.02 / call | async | Rank the fastest-growing AI apps, models, dev tools, software or companies in one group. |
-| [`velabreakout/company`](../models/velabreakout/company.md) | 0.01 / call | async | Get every measured growth signal for one company by name or web domain. |
-| [`velabreakout/groups`](../models/velabreakout/groups.md) | example: 0 | async | List the groups growth can be ranked in, with each one's measure, unit and caveat. |
-| [`velabreakout/ideas`](../models/velabreakout/ideas.md) | 0.02 / call | async | List AI research ideas gaining or losing share of new papers, with who publishes on each. |
-| [`velabreakout/rising-companies`](../models/velabreakout/rising-companies.md) | 0.02 / call | async | List companies growing faster than 90% of peers on two or more measures at once. |
-| [`vk/community-info`](../models/vk/community-info.md) | example: 0.001791 | sync | Look up public profile data for a VK community using its numeric identifier or standard URL. |
-| [`vk/community-posts`](../models/vk/community-posts.md) | example: 0.018 | sync | List the latest posts from a public VK community wall using its numeric identifier or link. Returns up to 10 recent… |
-| [`vk/user-posts`](../models/vk/user-posts.md) | examples: 0.007645–0.038225 | sync | Retrieve wall posts from a specific VK profile or community by handle, numeric ID, or page URL. Returns post content,… |
-| [`vk/video-search`](../models/vk/video-search.md) | examples: 0.024–0.12 | sync | Search for videos on VK using text queries and retrieve video metadata, metrics, and owner details. |
-| [`vrbo/listing`](../models/vrbo/listing.md) | ~0.00085 | sync | Get one Vrbo vacation rental by its property ID: name, link, address, coordinates, bedrooms, bathrooms, beds and guest… |
-| [`vrbo/property`](../models/vrbo/property.md) | 0.01 / call | sync | Retrieve comprehensive listing information for a specific Vrbo property, including room arrangements, amenities, host… |
-| [`vrbo/search`](../models/vrbo/search.md) | ~0.00085 | sync | Search Vrbo vacation rentals by destination and dates, with guest, bedroom, bed, bathroom and price filters, and get… |
-| [`vulnerabilities/advisory-detail`](../models/vulnerabilities/advisory-detail.md) | example: 0.001146 | sync | Get detailed security advisory records from the OSV database using an advisory identifier or link. |
-| [`vulnerabilities/cve-detail`](../models/vulnerabilities/cve-detail.md) | example: 0.001667 | sync | Look up detailed records for a specific CVE identifier, including CVSS ratings, EPSS probabilities, CISA KEV status,… |
-| [`vulnerabilities/cve-history`](../models/vulnerabilities/cve-history.md) | example: 0.045 | sync | List chronological modifications recorded for a specific CVE identifier. Each response provides timestamps, event… |
-| [`vulnerabilities/cve-triage`](../models/vulnerabilities/cve-triage.md) | example: 0.001791 | sync | Look up remediation priorities for up to 20 CVE IDs using CVSS scores, EPSS probabilities, and CISA KEV listings. |
-| [`vulnerabilities/epss-history`](../models/vulnerabilities/epss-history.md) | example: 0.039042 | sync | Get daily Exploit Prediction Scoring System (EPSS) scores and percentiles for a specified CVE across the past 31 days. |
-| [`vulnerabilities/epss-scores`](../models/vulnerabilities/epss-scores.md) | example: 0.001249 | sync | Look up Exploit Prediction Scoring System (EPSS) scores and percentiles for an array of up to 50 CVE identifiers. |
-| [`vulnerabilities/epss-top`](../models/vulnerabilities/epss-top.md) | example: 0.025188 | sync | List Common Vulnerabilities and Exposures (CVEs) with the highest Exploit Prediction Scoring System (EPSS) scores for… |
-| [`vulnerabilities/kev-vendors`](../models/vulnerabilities/kev-vendors.md) | example: 0.045 | sync | List known exploited vulnerability counts grouped by vendor, with options to filter by vendor name and sort by risk… |
-| [`vulnerabilities/kev-weaknesses`](../models/vulnerabilities/kev-weaknesses.md) | example: 0.045 | sync | List Common Weakness Enumeration (CWE) categories ranked by the number of known exploited vulnerabilities linked to… |
-| [`vulnerabilities/packages-batch`](../models/vulnerabilities/packages-batch.md) | example: 0.001 | sync | Look up known advisory counts and security advisory identifiers for up to 20 software packages by ecosystem, name, and… |
-| [`vulnerabilities/product-search`](../models/vulnerabilities/product-search.md) | example: 0.038395 | sync | Search the NVD Common Platform Enumeration dictionary for software and hardware records matching a vendor or product… |
-| [`walmart/bestsellers`](../models/walmart/bestsellers.md) | example: 0.001 | sync | List ranked bestseller products for a specific Walmart US category. Provide a category ID and an optional page token… |
-| [`walmart/categories`](../models/walmart/categories.md) | example: 0.001 | sync | List categories from the Walmart US store taxonomy one level at a time using an optional category identifier. |
-| [`walmart/category-products`](../models/walmart/category-products.md) | example: 0.001 | sync | List product listings from a Walmart US category by category identifier, with options to sort and paginate through… |
-| [`walmart/product`](../models/walmart/product.md) | ~0.001 | sync | Fetch a Walmart product page by URL and get full product details (title, price, availability, ratings, images, and… |
-| [`walmart/product-reviews`](../models/walmart/product-reviews.md) | 0.015 / call | async | Get Walmart product reviews by product ID: overall rating, ratings histogram, top positive and negative reviews, and… |
-| [`walmart/scrape/product`](../models/walmart/scrape/product.md) | 0.01 / call | async | Extract structured data from a Walmart product page URL: name, current and list price, stock, delivery estimate,… |
-| [`walmart/search`](../models/walmart/search.md) | 0.015 / call | async | Search Walmart products by keyword with price, rating, reviews, seller and fulfillment badges, plus sorting, price… |
-| [`walmart/search-suggest`](../models/walmart/search-suggest.md) | example: 0.001 | sync | Get search autocomplete suggestions and their rankings from the Walmart US store based on a partial keyword query. |
-| [`walmart/seller`](../models/walmart/seller.md) | 0.01 / call | sync | Get a Walmart marketplace seller page by seller ID, with seller profile, rating, review count and the seller's product… |
-| [`watsons/scrape/category`](../models/watsons/scrape/category.md) | 0.021 / call | async | Extract product listings from a Watsons category page URL, including names, prices and promotions. |
-| [`waveinflu/creator-search`](../models/waveinflu/creator-search.md) | examples: 0.004977–0.4977 | sync | Finds creators from a natural-language brief instead of a seed account. `platform` and `query` are required; add… |
-| [`waveinflu/email-lookup`](../models/waveinflu/email-lookup.md) | 0.001991 / call | sync | Looks up the contact email for one Instagram, TikTok, or YouTube creator from a profile URL. |
-| [`waveinflu/similar-creators`](../models/waveinflu/similar-creators.md) | examples: 0.004977–0.4977 | sync | Finds creators similar to a seed account on Instagram, TikTok, or YouTube. |
-| [`wayback-machine/content`](../models/wayback-machine/content.md) | ~0.01 | sync | Retrieve readable static text and title from an exact archived HTML capture, or the verbatim text of a plain-text,… |
-| [`wayback-machine/history`](../models/wayback-machine/history.md) | ~0.01 | sync | Oldest indexed snapshots (default 5, maximum 20), or the snapshot closest to midnight UTC on date YYYYMMDD; earlier… |
-| [`wayback-machine/oldest`](../models/wayback-machine/oldest.md) | ~0.01 | sync | Find when a website first appeared in the Internet Archive, or get its oldest archived page. |
-| [`wayfair/search`](../models/wayfair/search.md) | 0.00015 / call | async | Search Wayfair products by keyword and get listings with price, rating, review count and product URL, page by page. |
-| [`weather-underground/historical-airport-temperature-series`](../models/weather-underground/historical-airport-temperature-series.md) | 0.01 / call | async | Retrieve a complete year-scale airport observation temperature series for settlement calibration. Returns every… |
-| [`web-reader/check-robots`](../models/web-reader/check-robots.md) | example: 0.001 | sync | Look up crawler access permissions for a public web address based on the host site's robots.txt directives. |
-| [`web-reader/crawl-site`](../models/web-reader/crawl-site.md) | example: 0.002937 | sync | Get Markdown content from multiple linked pages on a single domain starting from a base URL. |
-| [`web-reader/read-url`](../models/web-reader/read-url.md) | example: 0.001 | sync | Get clean Markdown text and metadata from a public web page by providing its URL. |
-| [`web-reader/read-urls`](../models/web-reader/read-urls.md) | example: 0.001791 | sync | Get parsed Markdown content and metadata for up to 20 public web addresses in a single call. |
-| [`web3-career/company-jobs`](../models/web3-career/company-jobs.md) | 0.01 / call | async | Fetch all job listings for a specific company by its URL slug. Returns paginated job listings posted by the company. |
-| [`web3-career/intelligence-report`](../models/web3-career/intelligence-report.md) | 0.01 / call | async | Fetch the Web3 Career Intelligence Report content and statistics. Returns the report title, full text content, key… |
-| [`web3-career/job-detail`](../models/web3-career/job-detail.md) | 0.01 / call | async | Fetch full details for a single job listing by URL. Returns the job title, company name, full description text, salary… |
-| [`web3-career/job-listings`](../models/web3-career/job-listings.md) | 0.01 / call | async | Fetch general job listings from the homepage with pagination. Returns Web3 job postings including title, company,… |
-| [`web3-career/jobs-by-tag`](../models/web3-career/jobs-by-tag.md) | 0.01 / call | async | Fetch job listings filtered by a skill or category tag. Returns paginated results for the given tag. |
-| [`web3-career/remote-jobs`](../models/web3-career/remote-jobs.md) | 0.01 / call | async | Fetch remote-only job listings with pagination. Filters to positions explicitly tagged as remote work opportunities. |
-| [`web3-career/search-jobs`](../models/web3-career/search-jobs.md) | 0.01 / call | async | Search for jobs using a keyword query. Returns paginated job listings matching the search term. |
-| [`web3-career/web3-companies`](../models/web3-career/web3-companies.md) | 0.01 / call | async | Fetch a paginated list of Web3 companies hiring on the platform. Each company includes its name and profile page URL. |
-| [`web3-career/web3-salaries`](../models/web3-career/web3-salaries.md) | 0.01 / call | async | Fetch average salaries for various Web3 roles. Returns a list of roles with their average salary and a link to the… |
-| [`wechat-channels/account-videos`](../models/wechat-channels/account-videos.md) | 0.071429 / call | sync | Get a paginated WeChat Channels account feed by v2Name with continuation-buffer support. Use it to browse videos and… |
-| [`wechat-channels/convert-export-id`](../models/wechat-channels/convert-export-id.md) | 0.021429 / call | sync | Convert an encrypted WeChat Channels export ID from search results into a usable video object identity. Use it to… |
-| [`wechat-channels/search-account`](../models/wechat-channels/search-account.md) | 0.071429 / call | sync | Looks up a specific WeChat Channels account identity by keyword. Use it to resolve a creator name or account term to… |
-| [`wechat-channels/search-video`](../models/wechat-channels/search-video.md) | 0.114286 / call | sync | Search WeChat Channels videos by keyword with publish-time, sort, page, offset, and continuation-state controls. Use… |
-| [`wechat-channels/v2/channel-id-to-username`](../models/wechat-channels/v2/channel-id-to-username.md) | 0.01 / call | sync | Convert a public WeChat Channels Channel ID (sph… short ID) into the finder username (v2_…@finder) required by the… |
-| [`wechat-channels/v2/channel-info`](../models/wechat-channels/v2/channel-info.md) | 0.01 / call | sync | Get the public "More info" panel of a WeChat Channels account: Channel ID, IP and profile location, and verification… |
-| [`wechat-channels/v2/collection-videos`](../models/wechat-channels/v2/collection-videos.md) | 0.01 / call | sync | Returns videos contained within a WeChat Channels collection using a collection ID. Provides video media URLs,… |
-| [`wechat-channels/v2/live-detail`](../models/wechat-channels/v2/live-detail.md) | 0.01 / call | sync | Returns live-room details including anchor info, status, online count, and replay data using a live ID. Allows… |
-| [`wechat-channels/v2/live-history`](../models/wechat-channels/v2/live-history.md) | 0.01 / call | sync | Returns a creator's broadcast replay list, including media download URLs and decryption keys. Supports cursor… |
-| [`wechat-channels/v2/search-channel-videos`](../models/wechat-channels/v2/search-channel-videos.md) | 0.01 / call | sync | Search one WeChat Channels creator's videos by keyword, within that channel only. Returns matching video IDs and titles. |
-| [`wechat-channels/v2/user-collections`](../models/wechat-channels/v2/user-collections.md) | 0.01 / call | sync | Returns the video collections displayed on a creator homepage by username. Includes collection metadata and… |
-| [`wechat-channels/v2/user-profile`](../models/wechat-channels/v2/user-profile.md) | 0.01 / call | sync | Get a WeChat Channels creator's profile and stats: nickname, bio, region, follower, video, like and favorite counts,… |
-| [`wechat-channels/v2/user-videos`](../models/wechat-channels/v2/user-videos.md) | 0.01 / call | sync | Get the videos on a WeChat Channels account's homepage with descriptions, publish time, like, comment, share and… |
-| [`wechat-channels/v2/video-comments`](../models/wechat-channels/v2/video-comments.md) | 0.01 / call | sync | Returns first-level comments or nested replies for a WeChat Channels video, including like counts and IP regions,… |
-| [`wechat-channels/v2/video-detail`](../models/wechat-channels/v2/video-detail.md) | 0.01 / call | sync | Get the full detail of a WeChat Channels video: description, author, engagement counts and the media URL with decode… |
-| [`wechat-channels/v2/video-share-url`](../models/wechat-channels/v2/video-share-url.md) | 0.01 / call | sync | Returns the share URL for a specific WeChat Channels video using its numeric object ID. Supports both raw and… |
-| [`wechat-channels/video-comment`](../models/wechat-channels/video-comment.md) | 0.021429 / call | sync | Get first-level comments for a WeChat Channels video by object ID with continuation-buffer pagination. Use it to… |
-| [`wechat-channels/video-download-url`](../models/wechat-channels/video-download-url.md) | 0.042857 / call | sync | Get a downloadable media URL for a WeChat Channels video by object ID and optional nonce ID. Use it to download or… |
-| [`wechat-channels/video-metrics`](../models/wechat-channels/video-metrics.md) | 0.021429 / call | sync | Get interaction metrics for a WeChat Channels video by object ID with optional continuation-buffer input. Use it to… |
-| [`wechat-channels/video-share-url`](../models/wechat-channels/video-share-url.md) | 0.028571 / call | sync | Generates a share link for a WeChat Channels video identified by objectId. Use it to share a known Channels video or… |
+| [`instagram/v3/user-following`](../models/instagram/v3/user-following.md) | 0.008 / call | sync | Returns a paginated list of accounts followed by a specified Instagram user. Supports filtering by username and custom… |
+| [`instagram/v3/user-highlights`](../models/instagram/v3/user-highlights.md) | 0.008 / call | sync | Returns profile highlights for a specified Instagram account. Supports forward and backward cursor-based pagination to… |
+| [`instagram/v3/user-id-by-username`](../models/instagram/v3/user-id-by-username.md) | 0.008 / call (free quota) | sync | Convert an Instagram username into its numeric user ID, the internal identifier needed by most Instagram profile,… |
+| [`instagram/v3/user-id-to-username`](../models/instagram/v3/user-id-to-username.md) | 0.008 / call | sync | Returns an Instagram profile's details, including username, full name, follower count, and media metrics using an… |
+| [`instagram/v3/user-posts`](../models/instagram/v3/user-posts.md) | 0.008 / call | sync | Returns a list of posts from a specific Instagram account. Supports bidirectional cursor pagination using the account… |
+| [`instagram/v3/user-profile`](../models/instagram/v3/user-profile.md) | 0.008 / call | sync | Returns complete profile details for an Instagram account, including follower counts, media metrics, and bio links… |
+| [`instagram/v3/user-reels`](../models/instagram/v3/user-reels.md) | 0.008 / call | sync | Returns a list of Reels for a specific Instagram user. Supports cursor-based forward and backward pagination alongside… |
+| [`instagram/v3/user-stories`](../models/instagram/v3/user-stories.md) | 0.008 / call | sync | Returns active Instagram stories posted by a user within the last 24 hours. Queries data using the target profile… |
+| [`instagram/v3/user-tagged-posts`](../models/instagram/v3/user-tagged-posts.md) | 0.008 / call | sync | Returns a list of posts where a specified Instagram account is tagged by other users. Supports both forward and… |
+| [`instatus/get-help-doc`](../models/instatus/get-help-doc.md) | ~0.002 | sync | Reading a specific Instatus Help or API documentation page by path or URL. |
+| [`instatus/get-service-status`](../models/instatus/get-service-status.md) | ~0.002 | sync | Get operational status, outage report counts, and active incidents for third-party services using a service slug or… |
+| [`instatus/list-help-docs`](../models/instatus/list-help-docs.md) | ~0.001 | sync | Discovering Instatus documentation articles on status pages, API endpoints, monitors, webhooks, and integrations. |
+| [`instatus/list-outages`](../models/instatus/list-outages.md) | ~0.002 | sync | Discovering active internet outages, degraded services, or spiking outage reports right now. |
+| [`internet-archive/get-audio`](../models/internet-archive/get-audio.md) | ~0.01 | sync | After search_audio, or for a pasted archive.org/details/... |
+| [`internet-archive/get-text`](../models/internet-archive/get-text.md) | ~0.01 | sync | After search_text, or for a pasted archive.org/details/... |
+| [`internet-archive/search-audio`](../models/internet-archive/search-audio.md) | ~0.01 | sync | Find recordings on archive.org: "CC-BY field recordings of rain from radio aporee", "public-domain 78rpm jazz", "live… |
+| [`internet-archive/search-collections`](../models/internet-archive/search-collections.md) | ~0.01 | sync | Discover where recordings live: "field recordings collections", "old-time radio", "netlabels". |
+| [`internet-archive/search-text`](../models/internet-archive/search-text.md) | ~0.01 | sync | Find where words or a phrase appear inside scanned texts: "Melody Maker interview 1995 Oasis", "a review of a 1966… |
+| [`ipinfo/get-asn`](../models/ipinfo/get-asn.md) | ~0.002 | sync | Look up metadata and announced IP prefix ranges for any Autonomous System Number by providing an ASN identifier and an… |
+| [`ipinfo/list-countries`](../models/ipinfo/list-countries.md) | ~0.002 | sync | Browsing or searching country-level IP space pages on ipinfo.io. |
+| [`ipinfo/lookup-ip`](../models/ipinfo/lookup-ip.md) | ~0.001 | sync | Enriching an IPv4 or IPv6 address with geographic location and network ownership. |
+| [`iqair/city-air-quality`](../models/iqair/city-air-quality.md) | 0.01 / call | async | Full air quality details for a specific city including current conditions, pollutant breakdown with concentrations,… |
+| [`iqair/live-city-ranking`](../models/iqair/live-city-ranking.md) | 0.01 / call | async | Real-time global city air quality rankings sorted by AQI descending. Returns up to 122 major cities with current AQI… |
+| [`iqair/map-data`](../models/iqair/map-data.md) | 0.01 / call | async | Air quality station clusters for map visualization. Returns geographic clusters with aggregated AQI values and station… |
+| [`iqair/world-air-quality`](../models/iqair/world-air-quality.md) | 0.01 / call | async | Global air quality overview returning the top 15 most polluted and top 15 cleanest major cities worldwide. Each city… |
+| [`iqiyi/album`](../models/iqiyi/album.md) | examples: 0.002084–0.01042 | sync | Search for iQIYI movies, series, and variety show albums using keywords, titles, or cast names. Returns localized… |
+| [`iqiyi/album-episodes`](../models/iqiyi/album-episodes.md) | example: 0.002146 | sync | List episodes for an iQIYI show album, including episode titles, descriptions, durations, and streaming URLs. |
+| [`iqiyi/hot-lists`](../models/iqiyi/hot-lists.md) | example: 0.011749 | sync | List trending titles across iQIYI search categories, including TV series, movies, and animations. Filter by category… |
+| [`iqiyi/library`](../models/iqiyi/library.md) | example: 0.061791 | sync | List titles from the iQIYI catalog filtered by category, release year, access tier, and sorting preference. Returns… |
+| [`iqiyi/search`](../models/iqiyi/search.md) | examples: 0.002084–0.006252 | sync | Search iQIYI for videos matching keyword queries with optional filters for category, upload date, quality, and source… |
+| [`iqiyi/search-suggest`](../models/iqiyi/search-suggest.md) | example: 0.0045 | sync | Search iQIYI for autocomplete suggestions and recommended video titles using a text query. |
+| [`iqiyi/toplist`](../models/iqiyi/toplist.md) | example: 0.054 | sync | List ranked video titles from the iQIYI live popularity chart based on category and row count. |
+| [`iqiyi/trending-searches`](../models/iqiyi/trending-searches.md) | example: 0.0045 | sync | List current trending search queries on iQIYI along with their ranks and click counts. An optional limit parameter… |
+| [`iqiyi/video`](../models/iqiyi/video.md) | example: 0.002084 | sync | Get metadata, engagement metrics, cast listings, and series context for an iQIYI video using its playback URL. |
+| [`iqiyi/video-heat`](../models/iqiyi/video-heat.md) | example: 0.001 | sync | Look up iQIYI popularity heat scores for specified video and album identifiers. |
+| [`ironplanet/get-equipment-preview`](../models/ironplanet/get-equipment-preview.md) | ~0.01 | sync | Fetch what the site exposes anonymously for an item found with `list_equipment` or `list_auction_lots`. |
+| [`ironplanet/list-auction-lots`](../models/ironplanet/list-auction-lots.md) | ~0.01 | sync | List the lots of an auction found with `list_upcoming_auctions`. |
+| [`ironplanet/list-equipment`](../models/ironplanet/list-equipment.md) | ~0.01 | sync | Browse or filter equipment for sale by category or make; discover filter values via `include_facets`; paginate with… |
+| [`ironplanet/list-upcoming-auctions`](../models/ironplanet/list-upcoming-auctions.md) | ~0.01 | sync | Find the sale group ids of upcoming online auctions before listing their lots. |
+| [`ironplanet/suggest`](../models/ironplanet/suggest.md) | ~0.01 | sync | Turn a free-text equipment keyword into the category slug / make filter that `list_equipment` needs. |
+| [`irs/form990-changes`](../models/irs/form990-changes.md) | ~0.01 | sync | Incremental collection: pass the last batch already collected; page until next_cursor is null. |
+| [`irs/form990-get`](../models/irs/form990-get.md) | ~0.01 | sync | Look up one return (a funder's 990-PF with its grants and application info, or a 990 with Schedule I) when the… |
+| [`irs/form990-list`](../models/irs/form990-list.md) | ~0.01 | sync | Bulk collection of grants paid by private foundations (form 990PF) or public charities (form 990, Schedule I) for one… |
+| [`irs/form990-status`](../models/irs/form990-status.md) | ~0.01 | sync | Before form990_list to learn the batch ids of a year, or between runs to see whether a new monthly batch appeared… |
+| [`irs/forms-search`](../models/irs/forms-search.md) | ~0.01 | sync | Find the current or a prior-year PDF of a form, instruction or publication and when it was posted. |
+| [`irs/page-get`](../models/irs/page-get.md) | ~0.01 | sync | Get structured content, revision timestamps, language variants, and links from any irs.gov webpage by providing a full… |
+| [`irs/records-get`](../models/irs/records-get.md) | ~0.01 | sync | Look up one geography and AGI stub for a table and tax year. |
+| [`irs/records-list`](../models/irs/records-list.md) | ~0.01 | sync | Bulk collection of a table. |
+| [`irs/site-search`](../models/irs/site-search.md) | ~0.01 | sync | Discover which IRS page, FAQ fact sheet or PDF covers a topic before reading it with page_get. |
+| [`irs/source-status`](../models/irs/source-status.md) | ~0.01 | sync | Before or between records_list runs, to learn the latest tax year per table and whether the publication changed. |
+| [`irs/tac-offices`](../models/irs/tac-offices.md) | ~0.01 | sync | Find the nearest IRS walk-in offices for a place. |
+| [`irs/teos-get`](../models/irs/teos-get.md) | ~0.01 | sync | Check a charity's deductibility status and code, revocation and reinstatement dates, or list its filed 990-series… |
+| [`irs/teos-search`](../models/irs/teos-search.md) | ~0.01 | sync | Find a charity or exempt organization and its EIN, see which TEOS databases list it, or enumerate organizations by… |
+| [`isrctn/search`](../models/isrctn/search.md) | ~0.01 | sync | Find ISRCTN studies on a topic, from a sponsor or funder, in a country or with a recruitment status, before calling… |
+| [`itch/autocomplete`](../models/itch/autocomplete.md) | ~0.01 | sync | Resolve a partial name to project ids and canonical URLs cheaply before calling get_project. |
+| [`itch/browse-projects`](../models/itch/browse-projects.md) | ~0.01 | sync | Start here to find projects by category filters (for example free game assets tagged furniture). |
+| [`itch/get-project`](../models/itch/get-project.md) | ~0.01 | sync | After browse_projects, search_projects or autocomplete returned a project URL, or when the caller pastes one. |
+| [`itch/list-creator-projects`](../models/itch/list-creator-projects.md) | ~0.01 | sync | List all games, assets, and projects published by a specific itch.io creator with pricing, active sales, and metadata… |
+| [`itch/list-tags`](../models/itch/list-tags.md) | ~0.01 | sync | Find the exact tag slug to pass to browse_projects. |
+| [`itch/search-projects`](../models/itch/search-projects.md) | ~0.01 | sync | Find projects by name or keyword. |
+| [`jd/answers`](../models/jd/answers.md) | example: 0.003666 | sync | List all user and seller answers for a specific question on JD.com using its question ID. |
+| [`jd/hot-search-words`](../models/jd/hot-search-words.md) | example: 0.0045 | sync | Get real-time trending search keywords on JD.com, either platform-wide or filtered by a specific seed term. |
+| [`jd/item/comments`](../models/jd/item/comments.md) | 0.028571 / call | sync | Get paginated customer comments for a JD.com product by item ID, for buyer feedback and product quality research. |
+| [`jd/item/description-images`](../models/jd/item/description-images.md) | 0.021429 / call | sync | Get the description images and product attributes of a JD.com product by item ID. |
+| [`jd/item/detail`](../models/jd/item/detail.md) | 0.028571 / call | sync | Get a JD.com product by item ID: title, price, promotion price, brand, shop and images. |
+| [`jd/item/price`](../models/jd/item/price.md) | 0.021429 / call | sync | Get current JD.com prices for up to 10 product IDs in one call; pass the IDs comma-separated. One call costs the same… |
+| [`jd/product-review-overview`](../models/jd/product-review-overview.md) | example: 0.025001 | sync | Get aggregate review metrics, rating scores, and feedback volume labels for a JD.com product using its item ID or page… |
+| [`jd/products-category`](../models/jd/products-category.md) | example: 0.0045 | sync | List the public three-level product category hierarchy from JD.com. Accepts an optional parameter to restrict the… |
+| [`jd/question-answers`](../models/jd/question-answers.md) | example: 0.003666 | sync | Get seller answers submitted for a specific question on a JD.com product using the item ID and question ID. |
+| [`jd/questions`](../models/jd/questions.md) | example: 0.003666 | sync | Get user-submitted questions and community or seller answers for a specific JD.com product using its item ID. Retrieve… |
+| [`jd/search-suggest`](../models/jd/search-suggest.md) | example: 0.0045 | sync | Get keyword autocomplete suggestions from the JD.com search box based on a text prompt. Returns recommended search… |
+| [`jd/search/items`](../models/jd/search/items.md) | 0.021429 / call | sync | Search JD.com products by keyword with item IDs, titles, images, categories and shop names, with page-based pagination. |
+| [`jd/shop-info`](../models/jd/shop-info.md) | example: 0.003666 | sync | Retrieve store metadata, follower metrics, and operational status for a JD.com merchant using a shop ID or storefront… |
+| [`jd/shop/items`](../models/jd/shop/items.md) | 0.028571 / call | sync | List products from a JD.com shop by shop ID, page by page, to collect item IDs for follow-up lookups. |
+| [`jd/skus`](../models/jd/skus.md) | examples: 0.003666–0.3666 | sync | List all SKU variants, inventory levels, and prices for a JD.com product using an item ID or product link. |
+| [`jlcpcb/get-part`](../models/jlcpcb/get-part.md) | ~0.01 | sync | After search_parts, or when the caller already has a C-number, MPN or a JLCPCB part URL. |
+| [`jlcpcb/list-categories`](../models/jlcpcb/list-categories.md) | ~0.01 | sync | Discover category names and ids before a category search. |
+| [`jlcpcb/search-parts`](../models/jlcpcb/search-parts.md) | ~0.01 | sync | Find candidate parts for a keyword, part number or category; page through a category; then call get_part with a… |
+| [`jlcpcb/suggest-parts`](../models/jlcpcb/suggest-parts.md) | ~0.01 | sync | Expand a partial part number or keyword before a search. |
+| [`jma-go-jp/get-forecast`](../models/jma-go-jp/get-forecast.md) | ~0.002 | sync | Get weather forecasts, precipitation probabilities, wind and wave conditions, and regional overviews for Japan by… |
+| [`jma-go-jp/get-warnings`](../models/jma-go-jp/get-warnings.md) | ~0.002 | sync | Checking active meteorological warnings, special warnings, and advisories for a Japanese prefecture. |
+| [`jma-go-jp/list-areas`](../models/jma-go-jp/list-areas.md) | ~0.001 | sync | Finding the 6-digit JMA area code for a Japanese prefecture or city before calling get_forecast or get_warnings. |
+| [`jma-go-jp/list-earthquakes`](../models/jma-go-jp/list-earthquakes.md) | ~0.002 | sync | Checking recent seismic activity in Japan with epicenter names, magnitudes, maximum JMA seismic intensities, and… |
+| [`jmty-jp/listing`](../models/jmty-jp/listing.md) | ~0.01 | sync | After search, or for a pasted jmty.jp listing URL (…/article-{id}); not_found when the listing was removed. |
+| [`jmty-jp/search`](../models/jmty-jp/search.md) | ~0.01 | sync | Start here to find used items people sell or give away locally in Japan (bicycles, furniture, appliances); then call… |
+| [`job-medley/get-facility`](../models/job-medley/get-facility.md) | ~0.001 | sync | Inspecting a hospital, clinic, pharmacy, or care facility's profile and all open roles it is currently recruiting for. |
+| [`job-medley/get-job`](../models/job-medley/get-job.md) | ~0.001 | sync | Reading complete compensation, schedule, requirements, facility link, and description for a specific JobMedley job… |
+| [`job-medley/list-occupations`](../models/job-medley/list-occupations.md) | ~0.001 | sync | List JobMedley healthcare and welfare occupations, slugs, and current job counts. Filter roles by Japanese keyword… |
+| [`job-medley/search-jobs`](../models/job-medley/search-jobs.md) | ~0.002 | sync | Finding open healthcare or medical job postings in Japan by occupation, prefecture, or keyword, returning job IDs,… |
+| [`jobleads/get-job`](../models/jobleads/get-job.md) | ~0.01 | sync | Given a jobleads.com job URL such as https://www.jobleads.com/us/job/{title}--{city}--{id}, or a URL from search_jobs,… |
+| [`jobleads/search-jobs`](../models/jobleads/search-jobs.md) | ~0.01 | sync | Search JobLeads for job listings by keyword, location, and country code. Get up to 10 results with job IDs, titles,… |
+| [`jobs-fraunhofer-de/get-job`](../models/jobs-fraunhofer-de/get-job.md) | ~0.01 | sync | After search_jobs or list_jobs_by_location, to read the full posting. |
+| [`jobs-fraunhofer-de/list-facets`](../models/jobs-fraunhofer-de/list-facets.md) | ~0.01 | sync | To discover valid institute, state and entry-level filter values (and how many postings each has) before search_jobs. |
+| [`jobs-fraunhofer-de/list-jobs-by-location`](../models/jobs-fraunhofer-de/list-jobs-by-location.md) | ~0.01 | sync | For every posting at a place with its date and institute; pass job_id to get_job for the full text. |
+| [`jobs-fraunhofer-de/list-locations`](../models/jobs-fraunhofer-de/list-locations.md) | ~0.01 | sync | To see where Fraunhofer is hiring, or to get cluster coordinates for list_jobs_by_location. |
+| [`jobs-fraunhofer-de/search-jobs`](../models/jobs-fraunhofer-de/search-jobs.md) | ~0.01 | sync | Start here for a keyword or filtered search; pass a row's job_id or url to get_job. |
+| [`join/categories`](../models/join/categories.md) | ~0.01 | sync | To find category ids for jobs, or to name the category ids in jobs aggregations. |
+| [`join/company`](../models/join/company.md) | ~0.01 | sync | To resolve an employer slug (the segment after join.com/companies/) to its numeric company id and city ids before… |
+| [`join/job`](../models/join/job.md) | ~0.01 | sync | When you have a job id or last_id from jobs, or a pasted ad URL (join.com/companies/<slug>/<id_param> or… |
+| [`join/jobs`](../models/join/jobs.md) | ~0.01 | sync | Start here with an employer slug (or company_id from company) to enumerate its openings; pass next_page back as page. |
+| [`joinhoney/search-stores`](../models/joinhoney/search-stores.md) | ~0.01 | sync | Resolving a store name to the Honey label before store_coupons, or checking whether Honey covers a store. |
+| [`joinhoney/stores-on-sale`](../models/joinhoney/stores-on-sale.md) | ~0.01 | sync | Discovering which stores have broad sales right now, then pulling details with store_coupons. |
+| [`joinhoney/top-stores`](../models/joinhoney/top-stores.md) | ~0.01 | sync | Which stores Honey members shop most right now, or a starting list of popular stores to pull coupons for. |
+| [`jp-mercari/item`](../models/jp-mercari/item.md) | ~0.01 | sync | A pasted jp.mercari.com item or Mercari Shops product URL, or an item id, when price, condition, sold state, seller or… |
+| [`jp-mercari/search`](../models/jp-mercari/search.md) | ~0.01 | sync | Discovery and price research on Mercari Japan, including sold listings for realised prices. |
+| [`jp-mercari/seller`](../models/jp-mercari/seller.md) | ~0.01 | sync | Vet the seller behind a listing (seller_id from `search` or `item.seller.id`). |
+| [`jp-mercari/seller-items`](../models/jp-mercari/seller-items.md) | ~0.01 | sync | What one seller offers now or has sold. |
+| [`jp-mercari/suggest`](../models/jp-mercari/suggest.md) | ~0.01 | sync | Turn a partial or vague product name into the keywords and category ids the site itself proposes, before `search`. |
+| [`jra-go-jp/horse-history`](../models/jra-go-jp/horse-history.md) | ~0.01 | sync | For a JRA horse's form or career by its 10-digit horse_id (from race_card or results) or a jra.go.jp horse page URL. |
+| [`jra-go-jp/odds`](../models/jra-go-jp/odds.md) | ~0.01 | sync | For a JRA race's win and place odds or implied probabilities (1/odds), live on race day or final afterwards. |
+| [`jra-go-jp/race-calendar`](../models/jra-go-jp/race-calendar.md) | ~0.01 | sync | To find which JRA races ran or run on a date or at a racecourse, and their race_ids for race_card, odds and results. |
+| [`jra-go-jp/results`](../models/jra-go-jp/results.md) | ~0.01 | sync | For results, finishing order, cancellations or payouts of a JRA race, or the full field of a past race. |
+| [`jra-go-jp/track-condition`](../models/jra-go-jp/track-condition.md) | ~0.01 | sync | For the current going, cushion value or moisture of a JRA racecourse racing this week. |
+| [`juejin/article-detail`](../models/juejin/article-detail.md) | example: 0.025001 | sync | Get full article content, metadata, and author information from Juejin using an article URL or ID. |
+| [`juejin/articles`](../models/juejin/articles.md) | example: 0.021584 | sync | List recommended articles from Juejin's main feed with rank, engagement metrics, and author details using cursor-based… |
+| [`juejin/comments`](../models/juejin/comments.md) | example: 0.025001 | sync | List comments from a Juejin article by providing the article URL or article ID. |
+| [`juejin/search`](../models/juejin/search.md) | example: 0.024 | sync | Search Juejin articles by keyword with rankings, engagement metrics, and tag metadata. Supports sorting by relevance,… |
+| [`justice/list-blog-entries`](../models/justice/list-blog-entries.md) | ~0.002 | sync | Retrieving official DOJ blog posts (Justice Blog, FOIA Post, etc.) or filtering them by title. |
+| [`justice/list-press-releases`](../models/justice/list-press-releases.md) | ~0.002 | sync | Retrieving DOJ press releases, enforcement announcements, indictments, settlements, or filtering them by title. |
+| [`justjoin-it/companies`](../models/justjoin-it/companies.md) | ~0.01 | sync | Find an employer's profile slug for company_profile / company_offers, or list the employers hiring in a city or… |
+| [`justjoin-it/company-offers`](../models/justjoin-it/company-offers.md) | ~0.01 | sync | Everything one company currently advertises on justjoin.it; the slugs feed get_offer. |
+| [`justjoin-it/company-profile`](../models/justjoin-it/company-profile.md) | ~0.01 | sync | Employer background for a company found through search_offers (company_profile_slug), companies or get_offer. |
+| [`justjoin-it/get-offer`](../models/justjoin-it/get-offer.md) | ~0.01 | sync | Full detail and live open status of one offer found through search_offers, company_offers or a justjoin.it link. |
+| [`justjoin-it/job-categories`](../models/justjoin-it/job-categories.md) | ~0.01 | sync | Look up the category keys that search_offers, suggest and offer_facets accept. |
+| [`justjoin-it/offer-facets`](../models/justjoin-it/offer-facets.md) | ~0.01 | sync | Get active job posting counts aggregated by category, experience, contract, and location using keyword, salary, and… |
+| [`justjoin-it/search-offers`](../models/justjoin-it/search-offers.md) | ~0.01 | sync | Current open vacancies for a keyword, category, city or seniority on the Polish IT market; the slugs it returns feed… |
+| [`justjoin-it/suggest`](../models/justjoin-it/suggest.md) | ~0.01 | sync | Turn a free-text idea into the titles, skills or employers the site knows before calling search_offers. |
+| [`justwatch/browse-titles`](../models/justwatch/browse-titles.md) | ~0.01 | sync | Catalog questions such as 'top Netflix movies in Germany' or 'what is streaming free in the UK'. |
+| [`justwatch/new-titles`](../models/justwatch/new-titles.md) | ~0.01 | sync | 'What came to Netflix in the US today', 'what arrives on Apple TV next week'. |
+| [`justwatch/providers`](../models/justwatch/providers.md) | ~0.01 | sync | To pick provider short names for browse_titles and new_titles, or to list a country's streaming services. |
+| [`justwatch/search-titles`](../models/justwatch/search-titles.md) | ~0.01 | sync | Start here to find a title id (tm…/ts…) or to check IMDb/TMDB ids; use title_offers for several countries at once and… |
+| [`justwatch/season-episodes`](../models/justwatch/season-episodes.md) | ~0.01 | sync | With a tss… season id from title_detail `seasons`. |
+| [`justwatch/title-detail`](../models/justwatch/title-detail.md) | ~0.01 | sync | After search_titles, or with a pasted justwatch.com URL. |
+| [`justwatch/title-offers`](../models/justwatch/title-offers.md) | ~0.01 | sync | The issue's core question: where can this movie or show be watched, per country. |
+| [`kabum-com-br/get-product`](../models/kabum-com-br/get-product.md) | ~0.002 | sync | Reading a specific KaBuM! |
+| [`kabum-com-br/list-category-products`](../models/kabum-com-br/list-category-products.md) | ~0.002 | sync | Listing products in a specific KaBuM! |
+| [`kabum-com-br/search-products`](../models/kabum-com-br/search-products.md) | ~0.002 | sync | Searching Brazilian hardware, PC components, peripherals, or electronics listings and pricing on KaBuM! |
+| [`kaggle/competition`](../models/kaggle/competition.md) | ~0.01 | sync | Rules, deadlines, evaluation, submission limits, publication or license terms of a named competition. |
+| [`kaggle/competitions`](../models/kaggle/competitions.md) | ~0.01 | sync | Finding competitions, open ones, prizes and deadlines. |
+| [`kaggle/dataset`](../models/kaggle/dataset.md) | ~0.01 | sync | License, description, size or freshness of a named dataset. |
+| [`kaggle/dataset-files`](../models/kaggle/dataset-files.md) | ~0.01 | sync | What files a dataset holds and how large they are, and finding a file for dataset_preview. |
+| [`kaggle/dataset-preview`](../models/kaggle/dataset-preview.md) | ~0.01 | sync | Checking columns, sample rows, labels or annotation format before choosing a dataset. |
+| [`kaggle/datasets`](../models/kaggle/datasets.md) | ~0.01 | sync | Finding datasets on a subject. |
+| [`kaggle/discussion`](../models/kaggle/discussion.md) | ~0.01 | sync | The text of a discussion, or comments on a notebook or report-up. |
+| [`kaggle/discussions`](../models/kaggle/discussions.md) | ~0.01 | sync | Finding discussions, announcements and reports. |
+| [`kaggle/leaderboard`](../models/kaggle/leaderboard.md) | ~0.01 | sync | Who won, team ranks and scores, and finding teams' solution reports with their ranks. |
+| [`kaggle/notebook`](../models/kaggle/notebook.md) | ~0.01 | sync | Code, version, score, inputs or output files of a named notebook. |
+| [`kaggle/notebooks`](../models/kaggle/notebooks.md) | ~0.01 | sync | Finding notebooks for a competition or dataset, the best scoring or most voted. |
+| [`kaggle/writeup`](../models/kaggle/writeup.md) | ~0.01 | sync | How a team solved a competition. |
+| [`kalshi/candlesticks`](../models/kalshi/candlesticks.md) | example: 0.010209 | sync | Get historical price candlesticks and trade volume for a specific Kalshi market ticker over time. |
 
-Page 26 of 30 · [All api ranges](../INDEX.md#api) · [Previous page](api-25.md) · [Next page](api-27.md)
+Page 26 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-25.md) · [Next page](api-27.md)

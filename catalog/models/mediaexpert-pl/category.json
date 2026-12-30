@@ -1,0 +1,58 @@
+{
+  "name": "mediaexpert-pl/category",
+  "display_name": "Media Expert Category",
+  "type": "api",
+  "vendor": "Media Expert",
+  "vendor_slug": "mediaexpert-pl",
+  "description": "Browse or monitor prices across a mediaexpert.pl category (for example smartphones or TVs) page by page, then pass an item `url` to `product`.",
+  "tags": [
+    "api",
+    "mediaexpert-pl",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "mediaexpert-pl",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/mediaexpert-pl/category"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "url"
+    ],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "https://www.mediaexpert.pl/smartfony-i-zegarki/smartfony",
+        "description": "A mediaexpert.pl category listing URL, e.g. https://www.mediaexpert.pl/smartfony-i-zegarki/smartfony. Filters and sort orders in the query are ignored; a `page` query is used when `page` is not given."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page of 30 products; pass the previous `next_page`."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Media Expert Category API\n\nThis API retrieves a single page of 30 product listings from a specified mediaexpert.pl category URL in its default sort order. It requires a valid category listing URL and supports an optional page number for pagination. Responses provide structured product identifiers, pricing details, availability, ratings, and category breadcrumbs.\n\n## Use cases\n\n- Scrape product identifiers and catalog listings across entire Media Expert department categories.\n- Monitor regular and promotional PLN price changes on consumer electronics over time.\n- Collect product listing URLs to feed downstream item-level scraping pipelines.\n- Track store availability and customer rating trends across specific brands within a category.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/mediaexpert-pl/category\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"page\": 1, \"url\": \"https://www.mediaexpert.pl/smartfony-i-zegarki/smartfony\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `page` | number | No | 1-based page of 30 products; pass the previous `next_page`. |\n| `url` | string | Yes | A mediaexpert.pl category listing URL, e.g. https://www.mediaexpert.pl/smartfony-i-zegarki/smartfony. Filters and sort orders in the query are ignored; a `page` query is used when `page` is not given. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"category_id\": 13170,\n  \"category_path\": [\n    {\n      \"name\": \"Smartfony i zegarki\",\n      \"url\": \"https://www.mediaexpert.pl/smartfony-i-zegarki\"\n    }\n  ],\n  \"country\": \"PL\",\n  \"items\": [\n    {\n      \"availability\": {\n        \"in_store\": true,\n        \"label\": \"Dostępny od ręki\",\n        \"status\": \"available\"\n      },\n      \"brand\": \"MOTOROLA\",\n      \"ean\": \"0840493614847\",\n      \"image\": \"https://www.mediaexpert.pl/media/cache/resolve/gallery/images/94/9436318/Smartfon-MOTOROLA-Moto-G87-5G-12-256GB-6-78-120Hz-Stalowy-1.jpg\",\n      \"name\": \"Smartfon MOTOROLA Moto G87 5G 8/256GB 6.78\\\" 120Hz Stalowy\",\n      \"offer_id\": \"2152691696\",\n      \"price\": {\n        \"currency\": \"PLN\",\n        \"current\": 1699.99,\n        \"list\": null,\n        \"lowest_30_days\": null,\n        \"with_code\": null\n      },\n      \"product_id\": \"9436320\",\n      \"rating\": {\n        \"average\": 4.8,\n        \"count\": 43\n      },\n      \"seller\": {\n        \"id\": \"0\",\n        \"name\": \"Media Expert\"\n      },\n      \"sku\": \"2111799\",\n      \"url\": \"https://www.mediaexpert.pl/smartfony-i-zegarki/smartfony/smartfon-motorola-moto-g87-5g-8-256gb-6-78-120hz-stalowy\"\n    }\n  ],\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798477321507,\n  \"page\": 1,\n  \"page_size\": 30,\n  \"pages\": 77,\n  \"total\": 2307,\n  \"url\": \"https://www.mediaexpert.pl/smartfony-i-zegarki/smartfony\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `category_id` | Internal numeric identifier for the queried category. |\n| `category_path[].name` | Display label for a category level within the navigation hierarchy. |\n| `items[].product_id` | Unique numeric string identifier for the product. |\n| `items[].sku` | Stock keeping unit identifier used by Media Expert. |\n| `items[].ean` | European Article Number barcode string for the item. |\n| `items[].price.current` | Current sale price for the product in Polish Zloty (PLN). |\n| `items[].availability.status` | Inventory status code indicating item availability (such as 'available'). |\n| `items[].rating.average` | Average customer review score for the product on a 5-point scale. |\n| `next_page` | Integer index of the subsequent page, or null if the final page has been reached. |\n| `total` | Total count of items available across all pages in the category. |\n\n## Notes\n\n- Search result URLs and custom query parameter filters or sort orders are ignored by the endpoint.\n- Pagination is 1-based with 30 items per page; advance by passing the returned `next_page` value to the `page` input parameter.\n- You can take the `items[].url` field from this response and pass it directly to [mediaexpert-pl/product](/apis/mediaexpert-pl/product) to extract full item specifications.\n- Data comes from Media Expert and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/mediaexpert-pl/category",
+  "created_at": "2026-12-28T14:57:28.27Z"
+}

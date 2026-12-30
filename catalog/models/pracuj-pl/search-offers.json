@@ -1,0 +1,149 @@
+{
+  "name": "pracuj-pl/search-offers",
+  "display_name": "Pracuj.pl Search Offers",
+  "type": "api",
+  "vendor": "Pracuj.pl",
+  "vendor_slug": "pracuj-pl",
+  "description": "Start here to find offers and their offer_id values; pass the same criteria with the next page number to paginate.",
+  "tags": [
+    "api",
+    "pracuj-pl",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "pracuj-pl",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/pracuj-pl/search-offers"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "city": {
+        "type": "string",
+        "description": "City name as Pracuj.pl spells it, e.g. \"Warszawa\" (use `suggest` with kind=location)."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page number."
+      },
+      "sort": {
+        "type": "string",
+        "example": "hybrid",
+        "description": "Sort order: the site's default relevance blend (hybrid), newest first (date), best match (accuracy) or highest salary (salary). Omitted: the site default."
+      },
+      "remote": {
+        "type": "boolean",
+        "example": false,
+        "description": "true: only offers flagged as remote work (`rw`)."
+      },
+      "keyword": {
+        "type": "string",
+        "description": "Job title, skill or employer keywords (the site's `kw` box)."
+      },
+      "language": {
+        "type": "string",
+        "example": "pl",
+        "description": "Language of the labels and summaries returned by the site."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 50,
+        "description": "Groups per page; the site accepts up to 100."
+      },
+      "radius_km": {
+        "type": "number",
+        "example": 0,
+        "description": "Search radius around `city` in kilometres; the site offers 0, 10, 20, 30, 50 and 100 (default 30 when a city is given)."
+      },
+      "region_ids": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "description": "Voivodeship (region) ids (`r`), e.g. 7 for mazowieckie; the ids that `get_offer` reports as `workplaces[].region_id`. Not covered by `facets` or `dictionary` (the site exposes no public region table)."
+      },
+      "subservice": {
+        "type": "string",
+        "example": "all",
+        "description": "Pracuj.pl sub-site to search: all offers (www.pracuj.pl), IT (it.pracuj.pl), blue collar, sales or engineering."
+      },
+      "work_modes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"full-office\"]"
+        ],
+        "description": "Work mode codes (`wm`)."
+      },
+      "employer_id": {
+        "type": "number",
+        "example": 10,
+        "description": "Restrict to one employer's offers (`eid`; the employer id from search or offer results)."
+      },
+      "with_salary": {
+        "type": "boolean",
+        "example": false,
+        "description": "true: only offers that display a salary (`hs`)."
+      },
+      "category_ids": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "description": "Category ids (`cc`), from `dictionary` name=categories or `facets`."
+      },
+      "contract_type_ids": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "description": "Contract type ids (`tc`), keys from `facets` dimension contract_types."
+      },
+      "work_schedule_ids": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "description": "Work schedule ids (`ws`), keys from `facets` dimension work_schedules."
+      },
+      "position_level_ids": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "description": "Position level (seniority) ids (`et`), from `dictionary` name=position_levels."
+      },
+      "include_whole_poland": {
+        "type": "boolean",
+        "example": false,
+        "description": "With a city: also include offers advertised for the whole of Poland (the site's `iwhpl` switch)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Pracuj.pl Search Offers API\n\nThe Pracuj.pl Search Offers API retrieves paginated job listings grouped by posting, including employer details, workplace locations, salary text, and contract metadata. It accepts search keywords, target cities, and various filter IDs such as categories, position levels, and work modes. Use this endpoint to find matching positions and obtain offer identifiers for detailed inspection.\n\n## Use cases\n\n- Discover job postings matching specific technical keywords and city locations.\n- Filter active job listings by work mode such as remote work or contract type.\n- Track newly published vacancies from a specific employer ID over time.\n- Collect offer IDs to fetch comprehensive posting data using the offer lookup endpoint.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/pracuj-pl/search-offers\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `category_ids` | array<number> | No | Category ids (`cc`), from `dictionary` name=categories or `facets`. |\n| `city` | string | No | City name as Pracuj.pl spells it, e.g. \"Warszawa\" (use `suggest` with kind=location). |\n| `contract_type_ids` | array<number> | No | Contract type ids (`tc`), keys from `facets` dimension contract_types. |\n| `employer_id` | number | No | Restrict to one employer's offers (`eid`; the employer id from search or offer results). |\n| `include_whole_poland` | boolean | No | With a city: also include offers advertised for the whole of Poland (the site's `iwhpl` switch). |\n| `keyword` | string | No | Job title, skill or employer keywords (the site's `kw` box). |\n| `language` | string | No | Language of the labels and summaries returned by the site. |\n| `page` | number | No | 1-based page number. |\n| `page_size` | number | No | Groups per page; the site accepts up to 100. |\n| `position_level_ids` | array<number> | No | Position level (seniority) ids (`et`), from `dictionary` name=position_levels. |\n| `radius_km` | number | No | Search radius around `city` in kilometres; the site offers 0, 10, 20, 30, 50 and 100 (default 30 when a city is given). |\n| `region_ids` | array<number> | No | Voivodeship (region) ids (`r`), e.g. 7 for mazowieckie; the ids that `get_offer` reports as `workplaces[].region_id`. Not covered by `facets` or `dictionary` (the site exposes no public region table). |\n| `remote` | boolean | No | true: only offers flagged as remote work (`rw`). |\n| `sort` | string | No | Sort order: the site's default relevance blend (hybrid), newest first (date), best match (accuracy) or highest salary (salary). Omitted: the site default. |\n| `subservice` | string | No | Pracuj.pl sub-site to search: all offers (www.pracuj.pl), IT (it.pracuj.pl), blue collar, sales or engineering. |\n| `with_salary` | boolean | No | true: only offers that display a salary (`hs`). |\n| `work_modes` | array<string> | No | Work mode codes (`wm`). |\n| `work_schedule_ids` | array<number> | No | Work schedule ids (`ws`), keys from `facets` dimension work_schedules. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"country\": \"PL\",\n  \"language\": \"pl\",\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798437211328,\n  \"page\": 1,\n  \"page_size\": 50,\n  \"results\": [\n    {\n      \"ai_summary_html\": \"<ul><li>Masz doświadczenie w montażu i serwisie <b>systemów zabezpieczeń</b> (SSWIN, CCTV, SKD, DSO, SSP) i chcesz realizować instalacje oraz uruchomienia.</...\",\n      \"attributes\": [\n        \"ukrainian-friendly\"\n      ],\n      \"contract_types\": [\n        \"Umowa o pracę\"\n      ],\n      \"description\": \"Twój zakres obowiązków, Montaż i uruchamianie systemów zabezpieczeń elektronicznych : SSWIN, SKD,CCTV, DSO,SSP, Konfiguracja, testowanie oraz optymalizacja d...\",\n      \"employer\": {\n        \"id\": 20273309,\n        \"logo_url\": \"https://logos.gpcdn.pl/loga-firm/20273309/c0370000-56be-0050-4e59-08df5ff22c57_280x280.jpg\",\n        \"name\": \"ADW Projekt Sp. z o. o.\",\n        \"profile_url\": \"https://pracodawcy.pracuj.pl/company/20273309\"\n      },\n      \"expires_at\": \"2027-01-27T22:59:59Z\",\n      \"first_published_at\": \"2026-12-28T05:49:21.56Z\",\n      \"group_id\": \"ac390000-56be-0050-0e4d-08df64a51494\",\n      \"last_published_at\": \"2026-12-28T05:49:21.56Z\",\n      \"offers\": [\n        {\n          \"coordinates\": null,\n          \"distance_km\": null,\n          \"offer_id\": 1005290839,\n          \"url\": \"https://www.pracuj.pl/praca/instalator-systemow-zabezpieczen-warszawa,oferta,1005290839\",\n          \"whole_poland\": false,\n          \"workplace\": \"Warszawa\"\n        }\n      ],\n      \"one_click_apply\": true,\n      \"optional_cv\": true,\n      \"position_levels\": [\n        \"Pracownik fizyczny / Pracowniczka fizyczna\"\n      ],\n      \"remote_work_allowed\": false,\n      \"salary_text\": null,\n      \"super_offer\": false,\n      \"title\": \"Instalator systemów zabezpieczeń\",\n      \"work_modes\": [\n        \"Praca mobilna\"\n      ],\n      \"work_schedules\": [\n        \"Pełny etat\"\n      ]\n    }\n  ],\n  \"subservice\": \"all\",\n  \"total_groups\": 32827,\n  \"total_offers\": 43122\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `results[].group_id` | Unique string identifier for the grouped job posting across all its location variants. |\n| `results[].title` | Job title as displayed on the Pracuj.pl listing. |\n| `results[].employer.name` | Name of the hiring organization or company publishing the offer. |\n| `results[].offers[].offer_id` | Numeric identifier for a specific per-location variant of the posting, used to query details. |\n| `results[].offers[].workplace` | City or location name where the specific job variant is based. |\n| `results[].salary_text` | Display string showing the salary range and period, or null when not disclosed. |\n| `results[].first_published_at` | ISO 8601 timestamp representing when the job posting was first published. |\n| `results[].expires_at` | ISO 8601 timestamp indicating when the listing is scheduled to expire. |\n| `total_groups` | Total count of unique posting groups matching the applied search criteria. |\n| `next_page` | Page number to use in the subsequent request for pagination, or null if on the last page. |\n\n## Notes\n\n- Filter identifiers for parameters like categories, contract types, and position levels can be found using [pracuj-pl/facets](/apis/pracuj-pl/facets) or [pracuj-pl/dictionary](/apis/pracuj-pl/dictionary).\n- Pagination is handled via 1-based indexing using `page` and `page_size` (up to 100), with the following page index indicated by `next_page`.\n- Cities passed in `city` should match Pracuj.pl naming conventions, discoverable via [pracuj-pl/suggest](/apis/pracuj-pl/suggest).\n- To retrieve full job descriptions, application links, and live posting status, pass `results[].offers[].offer_id` into [pracuj-pl/get-offer](/apis/pracuj-pl/get-offer).\n- Data comes from Pracuj.pl and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/pracuj-pl/search-offers",
+  "created_at": "2026-12-28T05:27:57.839Z"
+}

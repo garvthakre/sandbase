@@ -1,0 +1,68 @@
+{
+  "name": "bcb-gov-br/payment-statistics",
+  "display_name": "Banco Central do Brasil open data Payment Statistics",
+  "type": "api",
+  "vendor": "Banco Central do Brasil open data",
+  "vendor_slug": "bcb-gov-br",
+  "description": "SPI settlement volumes, payment-instrument mix, cash in circulation.",
+  "tags": [
+    "api",
+    "bcb-gov-br",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "bcb-gov-br",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/bcb-gov-br/payment-statistics"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "dataset"
+    ],
+    "properties": {
+      "top": {
+        "type": "number",
+        "example": 100,
+        "description": "Top."
+      },
+      "skip": {
+        "type": "number",
+        "example": 0,
+        "description": "Rows to skip; only `dinheiro_em_circulacao` accepts a non-zero value (SPI and MPV answer 500 to $skip)."
+      },
+      "ano_mes": {
+        "type": "string",
+        "example": "meios_pagamento_mensal",
+        "description": "First month yyyyMM (inclusive); required by `meios_pagamento_mensal`, which returns that month and the later ones newest first. Pattern: ^[0-9]{6}$."
+      },
+      "dataset": {
+        "type": "string",
+        "example": "spi_pix_liquidados",
+        "description": "Dataset."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Banco Central do Brasil open data Payment Statistics API\n\nThis API provides payment system and cash circulation statistics from the Central Bank of Brazil, covering daily Pix settlements, intraday volumes, SPI network availability, monthly payment instrument totals, and physical currency. Requests require specifying a target dataset, along with an optional row limit and a required starting month parameter for monthly payment instrument queries.\n\n## Use cases\n\n- Tracking daily settled transaction counts, values, and average ticket sizes processed through the Pix SPI network.\n- Analyzing the historical volume shift among payment instruments such as Pix, TED, boleto, and cheques over monthly intervals.\n- Monitoring the operational availability index of the SPI settlement system against minimum regulatory targets.\n- Measuring the quantity and value of physical banknotes and coins in circulation categorized by denomination.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/bcb-gov-br/payment-statistics\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"dataset\": \"spi_pix_liquidados\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `ano_mes` | string | No | First month yyyyMM (inclusive); required by `meios_pagamento_mensal`, which returns that month and the later ones newest first. Pattern: ^[0-9]{6}$. |\n| `dataset` | string | Yes | Dataset. |\n| `skip` | number | No | Rows to skip; only `dinheiro_em_circulacao` accepts a non-zero value (SPI and MPV answer 500 to $skip). |\n| `top` | number | No | Top. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 100,\n  \"entity\": \"PixLiquidadosAtual\",\n  \"next_skip\": null,\n  \"observed_at_ms\": 1798474797923,\n  \"rows\": [\n    {\n      \"CanalPrimario\": 172947391,\n      \"CanalSecundario\": 587385,\n      \"Data\": \"2026-12-27\",\n      \"Media\": 124.22,\n      \"Quantidade\": 173534776,\n      \"Total\": 21556401.79,\n      \"ValorCanalPrimario\": 21191120.02,\n      \"ValorCanalSecundario\": 365281.77\n    }\n  ],\n  \"servico\": \"SPI\",\n  \"skip\": 0,\n  \"top\": 100,\n  \"url\": \"https://olinda.bcb.gov.br/olinda/servico/SPI/versao/v1/odata/PixLiquidadosAtual?$orderby=Data%20desc&$top=100&$format=json\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Number of records returned in the current response page. |\n| `entity` | Name of the target data entity queried, such as PixLiquidadosAtual. |\n| `servico` | Name of the underlying service category, such as SPI. |\n| `rows[].Data` | Settlement date in YYYY-MM-DD format. |\n| `rows[].Quantidade` | Total count of transactions settled on that date. |\n| `rows[].Total` | Total value of settled transactions in thousands of BRL. |\n| `rows[].Media` | Average ticket value per transaction in BRL. |\n| `rows[].CanalPrimario` | Number of transactions settled via the primary communication channel. |\n| `rows[].ValorCanalPrimario` | Total transaction value processed through the primary channel in thousands of BRL. |\n\n## Notes\n\n- Pagination via `skip` is only supported on `dinheiro_em_circulacao`; other datasets return server errors if `skip` is greater than 0, requiring users to increase `top` (up to 1000) to fetch more rows.\n- The `ano_mes` parameter is required when querying `meios_pagamento_mensal` and must follow the six-digit `yyyyMM` format.\n- For related data feeds from the central bank, refer to [bcb-gov-br/pix-statistics](/apis/bcb-gov-br/pix-statistics) and [bcb-gov-br/sgs-series](/apis/bcb-gov-br/sgs-series).\n- Data comes from Banco Central do Brasil open data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/bcb-gov-br/payment-statistics",
+  "created_at": "2026-12-28T14:08:37.145Z"
+}

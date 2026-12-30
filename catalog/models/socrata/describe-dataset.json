@@ -1,0 +1,58 @@
+{
+  "name": "socrata/describe-dataset",
+  "display_name": "Socrata open-data portals Describe Dataset",
+  "type": "api",
+  "vendor": "Socrata open-data portals",
+  "vendor_slug": "socrata",
+  "description": "Before query_dataset, to learn the exact field names and types for select/where/order, and to size a dataset.",
+  "tags": [
+    "api",
+    "socrata",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "socrata",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/socrata/describe-dataset"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "dataset_id",
+      "portal"
+    ],
+    "properties": {
+      "portal": {
+        "type": "string",
+        "description": "The portal: its hostname (data.cityofchicago.org, data.ny.gov, www.dallasopendata.com) or any URL on it. Must be a Socrata domain served by the Socrata Discovery API (US or EU region); anything else fails with invalid_input not_socrata_portal before the host is contacted."
+      },
+      "dataset_id": {
+        "type": "string",
+        "example": "ydr8-5enu",
+        "description": "The dataset's Socrata 4x4 id (for example ydr8-5enu, from search_datasets) or a dataset URL on the same portal: /d/<id>, /<Category>/<Name>/<id>, /resource/<id>.json."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Socrata open-data portals Describe Dataset API\n\nThis endpoint returns the schema, total row count, and descriptive metadata for a specific dataset hosted on a Socrata open-data portal. It requires the dataset's identifier or URL alongside the portal's domain name. You can use it to inspect field names and types before writing queries.\n\n## Use cases\n\n- Inspect column field names and datatypes to construct valid SoQL queries in [socrata/query-dataset](/apis/socrata/query-dataset).\n- Determine the exact row count of a dataset to plan batch pagination or gauge table size.\n- Check update timestamps such as `rows_updated_at` to verify if data has changed since the last fetch.\n- Retrieve dataset ownership, license terms, and update frequency to assess data governance and source attribution.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/socrata/describe-dataset\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"dataset_id\": \"ydr8-5enu\", \"portal\": \"data.cityofchicago.org\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `dataset_id` | string | Yes | The dataset's Socrata 4x4 id (for example ydr8-5enu, from search_datasets) or a dataset URL on the same portal: /d/<id>, /<Category>/<Name>/<id>, /resource/<id>.json. |\n| `portal` | string | Yes | The portal: its hostname (data.cityofchicago.org, data.ny.gov, www.dallasopendata.com) or any URL on it. Must be a Socrata domain served by the Socrata Discovery API (US or EU region); anything else fails with invalid_input not_socrata_portal before the host is contacted. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"api_url\": \"https://data.cityofchicago.org/resource/ydr8-5enu.json\",\n  \"asset_type\": \"dataset\",\n  \"attribution\": \"City of Chicago\",\n  \"attribution_link\": \"http://www.cityofchicago.org\",\n  \"category\": \"Buildings\",\n  \"column_count\": 123,\n  \"columns\": [\n    {\n      \"datatype\": \"text\",\n      \"description\": \"Unique database record identifier\",\n      \"field_name\": \"id\",\n      \"name\": \"ID\"\n    }\n  ],\n  \"created_at\": \"2011-09-30T12:00:08Z\",\n  \"custom_fields\": [\n    {\n      \"field\": \"Changes and Other Historical Information Useful to Understanding This Dataset\",\n      \"section\": \"Metadata\",\n      \"value\": \"https://www.google.com/search?q=site:data.cityofchicago.org/stories+\\\"Related+dataset+ID+s\\\"+\\\"ydr8-5enu\\\"\"\n    }\n  ],\n  \"description\": \"Building permits issued by the City of Chicago from 2006 to the present, excluding permits that have been voided or revoked after issuance. Most types of per...\",\n  \"id\": \"ydr8-5enu\",\n  \"license\": {\n    \"id\": \"SEE_TERMS_OF_USE\",\n    \"name\": \"See Terms of Use\",\n    \"terms_link\": null\n  },\n  \"metadata_url\": \"https://data.cityofchicago.org/api/views/ydr8-5enu.json\",\n  \"name\": \"Building Permits\",\n  \"observed_at_ms\": 1798441651018,\n  \"permalink\": \"https://data.cityofchicago.org/d/ydr8-5enu\",\n  \"portal\": \"data.cityofchicago.org\",\n  \"provenance\": \"official\",\n  \"publication_date\": \"2026-10-26T23:37:11Z\",\n  \"row_count\": 856155,\n  \"rows_updated_at\": \"2026-12-26T13:21:16Z\",\n  \"tags\": [\n    \"permits\"\n  ],\n  \"view_last_modified\": \"2026-11-30T19:52:17Z\",\n  \"view_type\": \"tabular\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `id` | The 4x4 alphanumeric identifier assigned to the dataset on the Socrata portal. |\n| `row_count` | The total number of rows currently stored in the dataset. |\n| `column_count` | The total number of columns defined in the dataset schema. |\n| `columns[].field_name` | The programmatic column identifier used in SoQL query parameters such as select, where, and order. |\n| `columns[].datatype` | The Socrata data type for the column, such as text, number, or calendar_date. |\n| `rows_updated_at` | An ISO 8601 UTC timestamp indicating when data rows were last added, deleted, or updated. |\n| `custom_fields[].value` | The text content of a portal-specific metadata field, such as update frequency or owning department. |\n| `license.name` | The formal name of the license governing reuse of the dataset. |\n\n## Notes\n\n- The `portal` parameter must resolve to a valid Socrata portal domain, or the request fails with an `invalid_input` error.\n- The `dataset_id` accepts either the raw 4x4 identifier (e.g., `ydr8-5enu`, discoverable via [socrata/search-datasets](/apis/socrata/search-datasets)) or a full dataset URL from the target portal.\n- Private datasets or nonexistent IDs return a `not_found` error.\n- Data comes from Socrata open-data portals and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/socrata/describe-dataset",
+  "created_at": "2026-12-28T05:30:34.865Z"
+}

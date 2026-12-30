@@ -1,0 +1,58 @@
+{
+  "name": "store-supermicro/configurator-options",
+  "display_name": "Supermicro eStore Configurator Options",
+  "type": "api",
+  "vendor": "Supermicro eStore",
+  "vendor_slug": "store-supermicro",
+  "description": "Before price_configuration: which CPUs, DIMMs, drives and NICs fit a system, and what the default build costs.",
+  "tags": [
+    "api",
+    "store-supermicro",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "store-supermicro",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/store-supermicro/configurator-options"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "sku"
+    ],
+    "properties": {
+      "sku": {
+        "type": "string",
+        "example": "SYS-112H-TN",
+        "description": "Supermicro part or system SKU, as the store shows it (e.g. SYS-112H-TN, AS -1115CS-TNR; AS- is read as AS -)."
+      },
+      "config_num": {
+        "type": "number",
+        "example": 10,
+        "description": "Configuration (chassis layout) from product.configurations; defaults to the first configurable one."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Supermicro eStore Configurator Options API\n\nThis API returns the server configurator option groups, default component selections, and base pricing for a single Supermicro system node. It requires a system SKU and accepts an optional configuration layout number. The response details compatible hardware options across categories like CPUs, memory, drives, and slots, along with allowed selection quantities and inventory levels.\n\n## Use cases\n\n- Determine which CPUs, DIMMs, and storage controllers are physically compatible with a specific chassis layout.\n- Retrieve the store's default parts list and baseline price for a server SKU.\n- Validate component quantities and stock levels prior to building a custom server order.\n- Collect required accessory part numbers that must be bundled with a specific configuration.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/store-supermicro/configurator-options\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"sku\": \"SYS-112H-TN\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `config_num` | number | No | Configuration (chassis layout) from product.configurations; defaults to the first configurable one. |\n| `sku` | string | Yes | Supermicro part or system SKU, as the store shows it (e.g. SYS-112H-TN, AS -1115CS-TNR; AS- is read as AS -). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"config_num\": 1,\n  \"configurations\": [\n    {\n      \"components\": [],\n      \"config_num\": 1,\n      \"description\": [\n        \"8x 2.5\\\" NVMe/SATA/SAS (SAS controller require for SATA/SAS option)\"\n      ],\n      \"fixed\": false,\n      \"name\": null,\n      \"ship_description\": null\n    }\n  ],\n  \"currency\": \"USD\",\n  \"default_build\": [\n    {\n      \"group\": \"cpu\",\n      \"name\": \"Intel® Xeon® 6505P Processor 12-Core 2.20GHz 48MB Cache (150W)\",\n      \"quantity\": 1,\n      \"sku\": \"P4X-GNR6505P-SRVU7-LCC\"\n    }\n  ],\n  \"default_unit_price\": 9386.98,\n  \"groups\": [\n    {\n      \"controller\": null,\n      \"group\": \"cpu\",\n      \"options\": [\n        {\n          \"allowed_quantities\": [\n            1\n          ],\n          \"badge\": \"New!\",\n          \"category\": null,\n          \"default_quantity\": 1,\n          \"inventory\": 986,\n          \"name\": \"Intel® Xeon® 6505P Processor 12-Core 2.20GHz 48MB Cache (150W)\",\n          \"saleable\": true,\n          \"sku\": \"P4X-GNR6505P-SRVU7-LCC\",\n          \"warranty_percentage\": null\n        }\n      ],\n      \"slot\": null\n    }\n  ],\n  \"observed_at_ms\": 1798477573768,\n  \"region\": \"US\",\n  \"required_accessories\": [\n    {\n      \"name\": \"CBL-MCIO-1330M5L - MCIO x8 to MCIO x8 30cm Cable (Required Accessory)\",\n      \"quantity\": 2,\n      \"sku\": \"CBL-MCIO-1330M5L\"\n    }\n  ],\n  \"sku\": \"SYS-112H-TN\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `config_num` | The numeric ID of the active chassis and backplane layout. |\n| `configurations[].description` | List of string specifications describing a chassis layout, such as drive bay types and PCIe slot counts. |\n| `default_build[].sku` | The part SKU assigned to a component included in the store's baseline build. |\n| `default_unit_price` | The total purchase price of the default build in the specified currency. |\n| `groups[].group` | The component classification name, such as cpu, memory, or drives. |\n| `groups[].options[].allowed_quantities` | An array of integer counts indicating valid quantities that can be selected for this option. |\n| `groups[].options[].inventory` | Available warehouse stock count for the specific component option. |\n| `required_accessories[].sku` | Part number of a required auxiliary item, such as an air shroud or internal cable. |\n| `observed_at_ms` | Unix timestamp in milliseconds representing when the configuration data was retrieved. |\n\n## Notes\n\n- Applies only to single-node complete systems; individual parts and components do not have configurator layouts.\n- Supermicro SKU formatting requires standard store conventions, including spaces in prefixes such as 'AS -' instead of 'AS-'.\n- Individual option prices are omitted; submit chosen components to [store-supermicro/price-configuration](/apis/store-supermicro/price-configuration) to calculate custom totals and option price deltas.\n- Available configuration layout numbers for a system can be retrieved using [store-supermicro/product](/apis/store-supermicro/product).\n- Data comes from Supermicro eStore and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/store-supermicro/configurator-options",
+  "created_at": "2026-12-28T15:29:32.056Z"
+}

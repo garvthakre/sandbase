@@ -8,7 +8,7 @@ Call 5 Forex Factory endpoints through SandBase with one API key: no separate ac
 | [`forexfactory/event-graph`](../models/forexfactory/event-graph.md) | For charting or computing over an indicator's history; event_history gives the same releases as paged strings with links. | variable (reference: $0.01) |
 | [`forexfactory/event-history`](../models/forexfactory/event-history.md) | To read an indicator's release history further back than the five rows event_detail returns; event_graph gives the same values as numbers… | variable (reference: $0.01) |
 | [`forexfactory/list-events`](../models/forexfactory/list-events.md) | To see what is scheduled or was released in a date window, or to find an event_id to pass to event_detail, event_history or event_graph. | variable (reference: $0.01) |
-| [`forexfactory/search-events`](../models/forexfactory/search-events.md) | To find an indicator series (e.g. | variable (reference: $0.01) |
+| [`forexfactory/search-events`](../models/forexfactory/search-events.md) | Search Forex Factory indicators by name fragment with a text query. Retrieve matching series identifiers, slugs, impact levels, and page… | variable (reference: $0.01) |
 
 ## Quick start
 

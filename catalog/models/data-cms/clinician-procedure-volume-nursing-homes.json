@@ -1,0 +1,79 @@
+{
+  "name": "data-cms/clinician-procedure-volume-nursing-homes",
+  "display_name": "CMS data.cms.gov Clinician Procedure Volume Nursing Homes",
+  "type": "api",
+  "vendor": "CMS data.cms.gov",
+  "vendor_slug": "data-cms",
+  "description": "Find Medicare/Medicaid nursing homes and compare their CMS five-star ratings.",
+  "tags": [
+    "api",
+    "data-cms",
+    "health"
+  ],
+  "capabilities": [
+    "api",
+    "data-cms",
+    "health"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-cms/clinician-procedure-volume-nursing-homes"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "city": {
+        "type": "string",
+        "example": "ROCHESTER",
+        "description": "City name, exact match, case-insensitive."
+      },
+      "name": {
+        "type": "string",
+        "description": "Case-insensitive substring of the nursing home name."
+      },
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Results per page."
+      },
+      "state": {
+        "type": "string",
+        "example": "MN",
+        "description": "Two-letter USPS state or territory code. Pattern: ^[A-Za-z]{2}$."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Results to skip; pass next_offset from the previous page."
+      },
+      "zip_code": {
+        "type": "string",
+        "description": "Five-digit ZIP code, exact match. Pattern: ^[0-9]{5}$."
+      },
+      "star_rating": {
+        "type": "number",
+        "example": 1,
+        "description": "Only facilities with exactly this star rating."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# CMS data.cms.gov Clinician Procedure Volume Nursing Homes API\n\nThis API searches CMS Nursing Home Care Compare provider records by location, facility name, or overall star rating. Each result includes the facility's CMS Certification Number (CCN), address, certified bed count, ratings across multiple care categories, Special Focus Facility status, and abuse flag indicators. Requests require at least one geographic or name filter: state, city, zip_code, or name.\n\n## Use cases\n\n- Filter nursing homes within a specific ZIP code or city by minimum overall star rating.\n- Identify facilities designated as Special Focus Facility candidates or flagged with an abuse icon in a given state.\n- Retrieve facility CCNs to look up detailed inspection and staffing history in companion endpoints.\n- Audit bed capacities and ownership structures across non-profit and for-profit nursing homes in a region.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-cms/clinician-procedure-volume-nursing-homes\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"city\": \"ROCHESTER\", \"state\": \"MN\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `city` | string | No | City name, exact match, case-insensitive. |\n| `limit` | number | No | Results per page. |\n| `name` | string | No | Case-insensitive substring of the nursing home name. |\n| `offset` | number | No | Results to skip; pass next_offset from the previous page. |\n| `star_rating` | number | No | Only facilities with exactly this star rating. |\n| `state` | string | No | Two-letter USPS state or territory code. Pattern: ^[A-Za-z]{2}$. |\n| `zip_code` | string | No | Five-digit ZIP code, exact match. Pattern: ^[0-9]{5}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"limit\": 25,\n  \"next_offset\": null,\n  \"offset\": 0,\n  \"results\": [\n    {\n      \"abuse_icon\": false,\n      \"address\": \"4001 19TH AVENUE NORTHWEST\",\n      \"ccn\": \"245153\",\n      \"certified_beds\": 62,\n      \"city\": \"ROCHESTER\",\n      \"county\": \"Olmsted\",\n      \"health_inspection_rating\": 3,\n      \"name\": \"MADONNA TOWERS OF ROCHESTER\",\n      \"overall_rating\": 3,\n      \"ownership_type\": \"Non profit - Corporation\",\n      \"phone\": \"5072883911\",\n      \"provider_type\": \"Medicare and Medicaid\",\n      \"quality_measure_rating\": 2,\n      \"special_focus_status\": null,\n      \"staffing_rating\": 4,\n      \"state\": \"MN\",\n      \"zip_code\": \"55901\"\n    }\n  ],\n  \"source_url\": \"https://data.cms.gov/provider-data/api/1/datastore/query/4pq5-n9py/0?conditions%5B0%5D%5Bproperty%5D=state&conditions%5B0%5D%5Bvalue%5D=MN&conditions%5B1%5D%...\",\n  \"total\": 7\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `results[].ccn` | The six-digit CMS Certification Number uniquely identifying the nursing home provider. |\n| `results[].name` | The legal or operating name of the nursing home facility. |\n| `results[].certified_beds` | The total number of federally certified Medicare and Medicaid beds at the facility. |\n| `results[].overall_rating` | The overall CMS star rating on a scale from 1 (lowest) to 5 (highest). |\n| `results[].health_inspection_rating` | The CMS star rating evaluating state health inspection and survey findings, from 1 to 5. |\n| `results[].staffing_rating` | The CMS star rating based on reported nurse staffing hours per resident day, from 1 to 5. |\n| `results[].abuse_icon` | Boolean flag indicating whether the facility was cited for abuse violations on recent inspection cycles. |\n| `results[].special_focus_status` | The Special Focus Facility designation status, such as 'SFF Candidate', or null if not applicable. |\n| `total` | The total number of nursing homes matching the search criteria across all pages. |\n| `next_offset` | The pagination offset value to pass into the next query, or null if there are no additional pages. |\n\n## Notes\n\n- Queries require at least one of `state` (two-letter code), `city`, `zip_code` (five digits), or `name`.\n- Pagination is controlled using `limit` and `offset`, with `next_offset` pointing to the subsequent page.\n- Use the returned CCN with [data-cms/clinician-procedure-volume-nursing-home](/apis/data-cms/clinician-procedure-volume-nursing-home) to fetch detailed staffing, inspection penalties, and chain ownership.\n- Data comes from CMS data.cms.gov and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-cms/clinician-procedure-volume-nursing-homes",
+  "created_at": "2026-12-28T14:25:59.343Z"
+}

@@ -1,0 +1,66 @@
+{
+  "name": "airportinfo-live/flight-status",
+  "display_name": "Airport Flight Boards Flight Status",
+  "type": "api",
+  "vendor": "Airport Flight Boards",
+  "vendor_slug": "airportinfo-live",
+  "description": "Status, delay, cancellation or diversion of a specific flight into or out of a given airport on a given day.",
+  "tags": [
+    "api",
+    "airportinfo-live",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "airportinfo-live",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/airportinfo-live/flight-status"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "flight"
+    ],
+    "properties": {
+      "date": {
+        "type": "string",
+        "description": "Board date in the airport's local time, YYYY-MM-DD. Default: the airport's today. Past days stay listed; future days list the schedule. Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      },
+      "flight": {
+        "type": "string",
+        "example": "BA117",
+        "description": "Two-character airline code and flight number, e.g. UA702 or BA 285."
+      },
+      "airport": {
+        "type": "string",
+        "description": "Airport IATA code (SFO, JFK, LHR). A US ICAO code (KSFO) also works; other ICAO codes do not, as the site has no ICAO lookup. Optional: without it the flight's page on the site names its departure airport and the flight is read from that airport's departure board."
+      },
+      "direction": {
+        "type": "string",
+        "example": "arrival",
+        "description": "Only arrivals or only departures; both when omitted. Without airport the departure board is used."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Airport Flight Boards Flight Status API\n\nThis API retrieves real-time and scheduled status details for a specific flight designator from airport flight boards. It requires a flight designator (airline code plus flight number) and accepts optional parameters to filter by airport code, date, and flight direction.\n\n## Use cases\n\n- Check whether an inbound flight is on time, delayed, or diverted before heading to pick up passengers.\n- Monitor departure board schedule changes and status flags for airline operational alerts.\n- Identify operating carriers and shared itineraries by cross-referencing codeshare flight numbers.\n- Look up scheduled arrival and departure times for a flight on a past or future calendar date.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/airportinfo-live/flight-status\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"flight\": \"BA117\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `airport` | string | No | Airport IATA code (SFO, JFK, LHR). A US ICAO code (KSFO) also works; other ICAO codes do not, as the site has no ICAO lookup. Optional: without it the flight's page on the site names its departure airport and the flight is read from that airport's departure board. |\n| `date` | string | No | Board date in the airport's local time, YYYY-MM-DD. Default: the airport's today. Past days stay listed; future days list the schedule. Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `direction` | string | No | Only arrivals or only departures; both when omitted. Without airport the departure board is used. |\n| `flight` | string | Yes | Two-character airline code and flight number, e.g. UA702 or BA 285. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"airport\": {\n    \"iata\": \"LHR\",\n    \"icao\": \"EGLL\",\n    \"name\": null,\n    \"timezone\": \"Europe/London\"\n  },\n  \"boards\": [\n    {\n      \"age_minutes\": 104,\n      \"direction\": \"departure\",\n      \"sources\": null,\n      \"updated_at\": \"2026-12-28 05:20:58\",\n      \"url\": \"https://airportinfo.live/departures/lhr/airport-london-heathrow?date=2026-12-28&hour=24\"\n    }\n  ],\n  \"count\": 1,\n  \"date\": \"2026-12-28\",\n  \"flights\": [\n    {\n      \"airline\": \"British Airways\",\n      \"airline_code\": \"BA\",\n      \"arrival\": {\n        \"delay_minutes\": null,\n        \"latest\": null,\n        \"scheduled\": \"11:20\"\n      },\n      \"codeshares\": [\n        \"AY5517\"\n      ],\n      \"delayed\": false,\n      \"departure\": {\n        \"date\": null,\n        \"delay_minutes\": null,\n        \"latest\": null,\n        \"scheduled\": \"08:20\"\n      },\n      \"direction\": \"departure\",\n      \"diverted_airport\": null,\n      \"diverted_to_origin\": false,\n      \"flight\": \"BA117\",\n      \"flight_date\": null,\n      \"number\": \"117\",\n      \"operated_by\": \"BA117\",\n      \"operator_listed\": true,\n      \"other_airport\": {\n        \"iata\": \"JFK\",\n        \"name\": \"New York\"\n      },\n      \"punctuality\": null,\n      \"status\": \"scheduled\",\n      \"status_detail\": null,\n      \"status_text\": \"SCHEDULED\",\n      \"url\": \"https://airportinfo.live/flight/ba117\"\n    }\n  ],\n  \"local_time\": \"2026-12-28 07:04:37\",\n  \"observed_at_ms\": 1798441482098,\n  \"query\": \"BA117\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `airport.iata` | Three-letter IATA code of the queried airport. |\n| `flights[].flight` | The standard airline designator and flight number, such as BA117. |\n| `flights[].status` | Normalized flight status label, such as scheduled, active, or cancelled. |\n| `flights[].delayed` | Boolean indicating whether the flight is currently marked as delayed. |\n| `flights[].departure.scheduled` | Scheduled departure time in local 24-hour HH:MM format. |\n| `flights[].arrival.scheduled` | Scheduled arrival time in local 24-hour HH:MM format. |\n| `flights[].codeshares[]` | List of partner airline flight designators mapped to this flight. |\n| `flights[].other_airport.iata` | Three-letter IATA code of the origin or destination airport at the other end of the route. |\n| `flights[].diverted_to_origin` | Boolean indicating if the aircraft turned back to its departure airport. |\n\n## Notes\n\n- The airport parameter accepts 3-letter IATA codes and 4-letter US ICAO codes (e.g., KSFO); non-US ICAO codes are not supported.\n- If the airport parameter is omitted, the API identifies the default departure airport for the flight designator and queries its board.\n- Dates must be formatted as YYYY-MM-DD in the target airport's local timezone, defaulting to the airport's current date when omitted.\n- The flights array can return multiple results if both an arrival and a departure share the same flight designator on the selected board.\n- Data comes from Airport Flight Boards and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/airportinfo-live/flight-status",
+  "created_at": "2026-12-28T04:11:05.893Z"
+}

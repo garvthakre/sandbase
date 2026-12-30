@@ -1,0 +1,56 @@
+{
+  "name": "regulations/federal-register-lookup",
+  "display_name": "Regulations.gov Federal Register Lookup",
+  "type": "api",
+  "vendor": "Regulations.gov",
+  "vendor_slug": "regulations",
+  "description": "You start from a Federal Register citation and need the authoritative regulations.gov docket before calling `docket`, `documents` or `comments`.",
+  "tags": [
+    "api",
+    "regulations",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "regulations",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/regulations/federal-register-lookup"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "fr_doc_num"
+    ],
+    "properties": {
+      "fr_doc_num": {
+        "type": "string",
+        "description": "Federal Register document number, e.g. `2024-31227`. Pattern: ^[A-Za-z0-9]{1,4}-[0-9]{1,7}$."
+      },
+      "expected_docket_id": {
+        "type": "string",
+        "description": "Docket id you expect (as printed in the FR document); compared with what regulations.gov returns. Pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]{1,79}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Regulations.gov Federal Register Lookup API\n\nThis API resolves a Federal Register document number to its corresponding Regulations.gov docket IDs and document records. It requires a valid Federal Register document number and can optionally evaluate an expected docket ID to flag publishing errors or mismatches. You can use the returned docket and document identifiers to query full docket details, document metadata, or public comments.\n\n## Use cases\n\n- Find authoritative Regulations.gov docket IDs starting only from a Federal Register citation.\n- Verify whether a docket ID printed in the Federal Register text matches the actual docket on Regulations.gov.\n- Retrieve document identifiers and public comment deadlines for proposed rules or notices.\n- Map Federal Register publication numbers to Regulations.gov documents before fetching public submissions.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/regulations/federal-register-lookup\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"fr_doc_num\": \"2024-31227\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `expected_docket_id` | string | No | Docket id you expect (as printed in the FR document); compared with what regulations.gov returns. Pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]{1,79}$. |\n| `fr_doc_num` | string | Yes | Federal Register document number, e.g. `2024-31227`. Pattern: ^[A-Za-z0-9]{1,4}-[0-9]{1,7}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"docket_id_mismatch\": null,\n  \"docket_ids\": [\n    \"EPA-HQ-OAR-2024-0358\"\n  ],\n  \"documents\": [\n    {\n      \"agency_id\": \"EPA\",\n      \"comment_end_date\": \"2025-03-04T04:59:59Z\",\n      \"docket_id\": \"EPA-HQ-OAR-2024-0358\",\n      \"document_id\": \"EPA-HQ-OAR-2024-0358-0001\",\n      \"document_type\": \"Proposed Rule\",\n      \"object_id\": \"09000064868c0258\",\n      \"posted_date\": \"2025-01-15T05:00:00Z\",\n      \"title\": \"Standards of Performance for New, Reconstructed, and Modified Sources and Emissions Guidelines for Existing Sources: Oil and Natural Gas Sector Climate Review\",\n      \"url\": \"https://www.regulations.gov/document/EPA-HQ-OAR-2024-0358-0001\"\n    }\n  ],\n  \"expected_docket_id\": null,\n  \"fr_doc_num\": \"2024-31227\",\n  \"match_count\": 1,\n  \"observed_at_ms\": 1798473455778\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `fr_doc_num` | The Federal Register document number queried, formatted as year and sequence number (such as '2024-31227'). |\n| `expected_docket_id` | The docket identifier provided in the request to compare against official records, or null if not specified. |\n| `docket_id_mismatch` | Indicates whether the official docket differs from the requested expected_docket_id, or null when no expected ID is provided. |\n| `docket_ids[]` | Array of Regulations.gov docket identifier strings linked to the Federal Register document. |\n| `match_count` | The total number of Regulations.gov documents matching the Federal Register document number. |\n| `documents[].document_id` | The unique Regulations.gov document identifier string. |\n| `documents[].document_type` | The filing classification of the record, such as 'Proposed Rule' or 'Notice'. |\n| `documents[].posted_date` | The date and time the document was posted to Regulations.gov, in ISO 8601 UTC format. |\n| `documents[].comment_end_date` | The closing date and time for public comment submissions, in ISO 8601 UTC format. |\n| `observed_at_ms` | The Unix timestamp in milliseconds when the lookup was processed. |\n\n## Notes\n\n- The 'fr_doc_num' parameter must match the pattern of 1 to 4 alphanumeric characters followed by a hyphen and 1 to 7 digits (e.g., '2024-31227').\n- If Regulations.gov has no document registered for the provided number, the request fails with a 'not_found' error.\n- Use the returned docket identifier with [regulations/docket](/apis/regulations/docket) or [regulations/comments](/apis/regulations/comments) to inspect docket metadata and fetch submitted public feedback.\n- Data comes from Regulations.gov and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/regulations/federal-register-lookup",
+  "created_at": "2026-12-28T15:20:38.863Z"
+}

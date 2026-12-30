@@ -1,0 +1,60 @@
+{
+  "name": "mydealz-de/list-deals",
+  "display_name": "mydealz List Deals",
+  "type": "api",
+  "vendor": "mydealz",
+  "vendor_slug": "mydealz-de",
+  "description": "Start here for current German deals or deals in a category.",
+  "tags": [
+    "api",
+    "mydealz-de",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "mydealz-de",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/mydealz-de/list-deals"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page of 30 threads."
+      },
+      "sort": {
+        "type": "string",
+        "example": "trending",
+        "description": "trending: rising now (/trending); new: newest (/alles); hottest: highest temperature recently (/heisseste)."
+      },
+      "group": {
+        "type": "string",
+        "description": "Group slug from /gruppe/<slug>, e.g. elektronik, gaming, lebensmittel; not combined with sort. Pattern: ^[a-z0-9][a-z0-9.-]*$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# mydealz List Deals API\n\nThis API retrieves a paginated list of 30 deals from mydealz.de based on sorting preferences or category groups. It accepts parameters for sort order (trending, new, or hottest), category group slugs, and page numbers.\n\n## Use cases\n\n- Monitor trending consumer discounts across Germany in real time.\n- Track newly posted deals in specific product categories like electronics or groceries.\n- Collect high-engagement deals sorted by community temperature scores.\n- Extract deal and merchant identifiers to fetch extended details from related endpoints.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/mydealz-de/list-deals\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `group` | string | No | Group slug from /gruppe/<slug>, e.g. elektronik, gaming, lebensmittel; not combined with sort. Pattern: ^[a-z0-9][a-z0-9.-]*$. |\n| `page` | number | No | 1-based page of 30 threads. |\n| `sort` | string | No | trending: rising now (/trending); new: newest (/alles); hottest: highest temperature recently (/heisseste). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 30,\n  \"deals\": [\n    {\n      \"author\": \"enuri\",\n      \"comment_count\": 1,\n      \"deal_id\": \"2903022\",\n      \"discount_percent\": null,\n      \"ends_at\": null,\n      \"group\": {\n        \"name\": \"Elektronik\",\n        \"slug\": \"elektronik\"\n      },\n      \"image_url\": \"https://static.mydealz.de/threads/raw/ZHfvP/2903022_1/re/300x300/qt/60/2903022_1.jpg\",\n      \"is_expired\": false,\n      \"is_hot\": true,\n      \"is_local\": false,\n      \"link_host\": \"www.alibaba.com\",\n      \"merchant\": {\n        \"id\": \"4337\",\n        \"name\": \"Alibaba\",\n        \"slug\": \"german-alibaba-com\"\n      },\n      \"next_best_price\": 56.12,\n      \"posted_at\": \"2026-12-28T14:23:45Z\",\n      \"price\": 38.8,\n      \"share_url\": \"https://www.mydealz.de/share-deal/2903022\",\n      \"shipping_free\": false,\n      \"shipping_price\": null,\n      \"starts_at\": null,\n      \"temperature\": 101.49,\n      \"temperature_level\": \"Hot2\",\n      \"title\": \"Keyestudio Smart Little Turtle Robot V3.0: STEM-Roboterbausatz für Arduino mit Bluetooth, Ultraschallsensor, App- & IR-Steuerung | Neukunden\",\n      \"type\": \"deal\",\n      \"updated_at\": \"2026-12-28T14:31:32Z\",\n      \"url\": \"https://www.mydealz.de/deals/keyestudio-smart-little-turtle-robot-v30-arduino-stem-bausatz-mit-bluetooth-ultraschallsensor-app-ir-steuerung-ohne-loten-neukun...\",\n      \"voucher_code\": null\n    }\n  ],\n  \"group\": null,\n  \"last_page\": 334,\n  \"listing\": \"trending\",\n  \"merchant_id\": null,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798476038888,\n  \"page\": 1,\n  \"query\": null,\n  \"total_count\": 10000\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `deals[].deal_id` | Unique string identifier for the deal thread. |\n| `deals[].title` | Full title and promotional description of the deal. |\n| `deals[].price` | Offer price in EUR. |\n| `deals[].next_best_price` | Comparison reference price in EUR, or null if unavailable. |\n| `deals[].temperature` | Community voting score representing deal popularity. |\n| `deals[].merchant.id` | Unique numeric identifier for the merchant selling the item. |\n| `deals[].group.slug` | URL-friendly category group identifier, such as elektronik. |\n| `deals[].is_expired` | Boolean flag indicating whether the deal is no longer active. |\n| `deals[].posted_at` | ISO 8601 timestamp indicating when the deal was submitted. |\n| `next_page` | 1-based index of the following page of results, or null if on the last page. |\n\n## Notes\n\n- The `group` parameter cannot be combined with `sort`; it filters deals strictly by the category group slug.\n- Pagination uses 1-based indexing via the `page` parameter, returning 30 threads per page up to `last_page`.\n- Use `deals[].deal_id` with [mydealz-de/get-deal](/apis/mydealz-de/get-deal) to fetch full thread details, or pass `deals[].merchant.id` to [mydealz-de/search-deals](/apis/mydealz-de/search-deals) to filter deals by vendor.\n- Data comes from mydealz and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/mydealz-de/list-deals",
+  "created_at": "2026-12-28T15:01:54.05Z"
+}

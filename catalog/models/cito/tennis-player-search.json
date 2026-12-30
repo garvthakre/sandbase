@@ -1,0 +1,53 @@
+{
+  "name": "cito/tennis-player-search",
+  "display_name": "Cito Tennis Player Search",
+  "type": "api",
+  "vendor": "Cito",
+  "vendor_slug": "cito",
+  "description": "Find an ATP or WTA player's Cito id by name, for the other tennis capabilities.",
+  "tags": [
+    "api",
+    "cito",
+    "sports"
+  ],
+  "capabilities": [
+    "api",
+    "cito",
+    "sports"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/cito/tennis-player-search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "q"
+    ],
+    "properties": {
+      "q": {
+        "type": "string",
+        "example": "sinner",
+        "description": "Name to search for, such as sinner."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.004)",
+    "formula_variables": [],
+    "reference_price": 0.004
+  },
+  "readme": "# Cito Tennis Player Search API\n\nThis API searches ATP and WTA tennis players by name or keyword query. It returns a paginated list of matching player profiles containing biographical data, career achievements, ranking history, and Elo ratings across multiple surfaces.\n\n## Use cases\n\n- Look up a player's canonical identifier using their name to query downstream tennis endpoints.\n- Check a player's current and career-high singles or doubles rankings and ranking points.\n- Retrieve physical attributes and biographical information such as age, height, weight, dominant hand, and country code.\n- Evaluate a player's surface-specific Elo ratings across clay, grass, hard, and indoor courts.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/cito/tennis-player-search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"q\": \"sinner\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `q` | string | Yes | Name to search for, such as sinner. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"has_next\": true,\n  \"page\": 1,\n  \"page_size\": 10,\n  \"players\": [\n    {\n      \"age\": 25,\n      \"backhand\": \"2H\",\n      \"birthplace\": \"Innichen, Italy\",\n      \"canonical_id\": \"atp_206173\",\n      \"career_high_date\": \"2024-06-10\",\n      \"career_high_doubles_date\": \"2021-09-27\",\n      \"career_high_doubles_rank\": 124,\n      \"career_high_rank\": 1,\n      \"career_titles\": 30,\n      \"coach\": \"Simone Vagnozzi, Magnus Norman\",\n      \"country_code\": \"ITA\",\n      \"country_name\": \"Italy\",\n      \"current_doubles_rank\": null,\n      \"current_rank\": 2,\n      \"current_rank_points\": 7950,\n      \"dob\": \"2001-08-16\",\n      \"elo\": {\n        \"clay\": 2568.9,\n        \"effective\": {\n          \"clay\": 2707.3,\n          \"grass\": 2536.9,\n          \"hard\": 2789.9,\n          \"indoor\": 2621.4,\n          \"overall\": 2845.8\n        },\n        \"grass\": 2227.9,\n        \"hard\": 2733.9,\n        \"indoor\": 2397,\n        \"matches_rated\": 580,\n        \"overall\": 2845.8,\n        \"ytd\": 2220.2,\n        \"ytd_matches\": 47,\n        \"ytd_season\": 2026\n      },\n      \"first_name\": \"Jannik\",\n      \"full_name\": \"Jannik Sinner\",\n      \"grand_slam_titles\": 5,\n      \"hand\": \"R\",\n      \"height_cm\": 191,\n      \"id\": \"atp_206173\",\n      \"ioc\": \"ITA\",\n      \"is_active\": true,\n      \"iso_alpha2\": \"IT\",\n      \"iso_alpha3\": \"ITA\",\n      \"last_match_date\": \"2026-07-12\",\n      \"last_name\": \"Sinner\",\n      \"last_rank\": 2,\n      \"last_rank_date\": \"2026-12-28\",\n      \"last_rank_points\": 7950,\n      \"legal_name\": null,\n      \"name\": \"Jannik Sinner\",\n      \"nationality\": \"Italy\",\n      \"prize_money_usd\": 70675661,\n      \"retired_year\": null,\n      \"status\": \"active\",\n      \"status_basis\": \"on_latest_list\",\n      \"titles_count\": 36\n    }\n  ],\n  \"total\": 25,\n  \"total_pages\": 3\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `players[].id` | Unique player identifier used in related tennis endpoints, prefixed by tour (such as 'atp_' or 'wta_'). |\n| `players[].canonical_id` | Standard canonical identifier for the player profile. |\n| `players[].tour` | Professional tennis circuit the player belongs to, such as 'ATP' or 'WTA'. |\n| `players[].current_rank` | Current singles ranking position, or null if unranked or inactive. |\n| `players[].career_high_rank` | Highest singles ranking position achieved in the player's career. |\n| `players[].prize_money_usd` | Total career prize money earned expressed in USD. |\n| `players[].elo.overall` | Player's overall calculated Elo rating across all surfaces. |\n| `players[].ytd_record.ytd_wl` | Year-to-date win-loss record represented as a string formatted as 'wins-losses'. |\n| `has_next` | Boolean flag indicating whether additional pages of search results are available. |\n| `total` | Total number of matching player records found for the search query. |\n\n## Notes\n\n- Search queries are submitted via the 'q' parameter, accepting partial or full player names.\n- Responses are paginated, showing the current page number in 'page', page size in 'page_size', total count in 'total', and availability of more records in 'has_next'.\n- Use the returned 'id' to query detailed profiles in [cito/tennis-player](/apis/cito/tennis-player) or match histories in [cito/tennis-player-matches](/apis/cito/tennis-player-matches).\n- Data comes from Cito and is returned as the source publishes it.\n\n## Pricing\n\n$0.004 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/cito/tennis-player-search",
+  "created_at": "2026-12-28T14:25:40.974Z"
+}

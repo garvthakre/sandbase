@@ -1,0 +1,53 @@
+{
+  "name": "govtribe/get-vendor",
+  "display_name": "GovTribe Get Vendor",
+  "type": "api",
+  "vendor": "GovTribe",
+  "vendor_slug": "govtribe",
+  "description": "You have a govtribe.com/vendors/...",
+  "tags": [
+    "api",
+    "govtribe",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "govtribe",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/govtribe/get-vendor"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "url"
+    ],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "https://govtribe.com/vendors/canadian-commercial-corporation-98247",
+        "description": "govtribe.com/vendors/<slug> URL, or a vendor slug."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# GovTribe Get Vendor API\n\nThe GovTribe Get Vendor API retrieves a detailed federal contractor profile from GovTribe, including identification codes, SAM.gov registration details, financial obligations, and award history. It accepts a GovTribe vendor URL or slug as its input. Use this endpoint to look up entity details when given vendor links from other GovTribe contract or opportunity endpoints.\n\n## Use cases\n\n- Verify a contractor's active SAM.gov registration status and expiration date before teaming.\n- Retrieve entity identifiers like CAGE code, UEI, and primary NAICS for compliance checks.\n- Analyze a vendor's annual federal contract obligations and top contracting agencies.\n- Inspect recent federal prime contract awards tied to an awardee discovered through search results.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/govtribe/get-vendor\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"url\": \"https://govtribe.com/vendors/canadian-commercial-corporation-98247\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `url` | string | Yes | govtribe.com/vendors/<slug> URL, or a vendor slug. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"cage\": \"98247\",\n  \"facts\": [\n    {\n      \"code\": null,\n      \"date\": null,\n      \"details\": [],\n      \"label\": \"UEI\",\n      \"links\": [],\n      \"share\": null,\n      \"value\": \"FA38CTVQM319\"\n    }\n  ],\n  \"location\": \"Ottawa, ON\",\n  \"name\": \"Canadian Commercial Corporation\",\n  \"obligations_by_year\": [\n    {\n      \"fiscal_year\": \"FY2027\",\n      \"note\": \"To date\",\n      \"obligated\": \"$0\",\n      \"obligated_usd\": 0\n    }\n  ],\n  \"parent\": {\n    \"name\": \"Government Of Canada\",\n    \"url\": \"https://govtribe.com/vendors/government-of-canada\"\n  },\n  \"primary_naics\": {\n    \"code\": \"921190\",\n    \"name\": \"Other General Government Support\",\n    \"url\": \"https://govtribe.com/category/naics/921190-other-general-government-support\"\n  },\n  \"quick_answers\": [\n    {\n      \"answer\": \"Yes. Canadian Commercial Corporation's SAM.gov registration is active through December 22, 2027.\",\n      \"question\": \"Is Canadian Commercial Corporation registered in SAM.gov?\"\n    }\n  ],\n  \"recent_awards\": [\n    {\n      \"agency\": \"Land and Maritime (DLA)\",\n      \"awarded\": \"2026-09-29\",\n      \"contract_number\": \"SPE7LX26F17AM\",\n      \"obligated\": \"$2,515\",\n      \"obligated_usd\": 2515,\n      \"title\": \"Tube assembly, metal\",\n      \"url\": \"https://govtribe.com/award/federal-contract-award/delivery-order-spe7lx26d0069-spe7lx26f17am\"\n    }\n  ],\n  \"sam_registration\": {\n    \"expires\": \"2027-12-22\",\n    \"status\": \"Active\"\n  },\n  \"summary\": \"Canadian Commercial Corporation, a Crown corporation of the Government of Canada, operates as a foreign government entity prime contractor facilitating gover...\",\n  \"top_agencies\": [\n    {\n      \"agency\": \"Department of the Army\",\n      \"obligated\": \"$1,233,612,176\",\n      \"obligated_usd\": 1233612176,\n      \"rank\": 1,\n      \"share\": \"79%\",\n      \"url\": \"https://govtribe.com/agency/federal-agency/department-of-the-army\"\n    }\n  ],\n  \"uei\": \"FA38CTVQM319\",\n  \"url\": \"https://govtribe.com/vendors/canadian-commercial-corporation-98247\",\n  \"website\": \"https://ccc.ca\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `name` | The legal business name of the federal contractor. |\n| `uei` | The Unique Entity ID assigned to the vendor in SAM.gov. |\n| `cage` | The Commercial and Government Entity (CAGE) code for the vendor. |\n| `sam_registration.status` | The current status of the vendor's registration in SAM.gov, such as Active. |\n| `sam_registration.expires` | The expiration date of the vendor's SAM.gov registration in YYYY-MM-DD format. |\n| `primary_naics.code` | The 6-digit primary North American Industry Classification System (NAICS) code for the vendor. |\n| `obligations_by_year[].obligated_usd` | Total contract funding obligated to the vendor in the specified fiscal year, expressed as an integer in USD. |\n| `top_agencies[].agency` | The federal department or agency funding the vendor's contracts. |\n| `top_agencies[].share` | The percentage share of total obligations coming from the agency, represented as a string with a percent sign. |\n| `recent_awards[].contract_number` | The procurement instrument identifier or delivery order number for the awarded contract. |\n\n## Notes\n\n- The `url` parameter accepts either a full GovTribe vendor profile URL (e.g., `https://govtribe.com/vendors/canadian-commercial-corporation-98247`) or just the vendor slug (e.g., `canadian-commercial-corporation-98247`).\n- Vendor slugs can be discovered via awardee links returned by [govtribe/get-award](/apis/govtribe/get-award) or [govtribe/list-opportunities](/apis/govtribe/list-opportunities).\n- Financial figures are provided in dual formats: human-readable strings with currency symbols and numeric integers in USD (`obligated_usd`).\n- Data comes from GovTribe and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/govtribe/get-vendor",
+  "created_at": "2026-12-28T14:43:40.901Z"
+}

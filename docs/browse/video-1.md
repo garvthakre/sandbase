@@ -1,8 +1,8 @@
-# SandBase video models · `alibaba/flashvsr` to `kwaivgi/kling-video/o3/standard/reference-to-video`
+# SandBase video models · `alibaba/flashvsr` to `kwaivgi/kling-video/o3/standard/image-to-video`
 
 Page 1 of 3 · [All video ranges](../INDEX.md#video) · [Next page](video-2.md)
 
-[Search all video models](https://sandbaseai.github.io/cli/catalog/#filters=type=video) · [Compare USD per call (3 of 318)](https://sandbaseai.github.io/cli/catalog/#filters=type=video&sort=call)
+[Search all video models](https://sandbaseai.github.io/cli/catalog/#filters=type=video) · [Compare USD per call (3 of 323)](https://sandbaseai.github.io/cli/catalog/#filters=type=video&sort=call)
 
 [Choose an image or video model](../guides/media-selection.md) · [选择图片或视频模型](../guides/media-selection.zh-CN.md)
 
@@ -73,6 +73,7 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`alibaba/wan/3.0/video-extend`](../models/alibaba/wan/3.0/video-extend.md) | ~2 | async | Wan 3.0 Video Extend by Alibaba continues an input video forward from a text instruction, optionally guided by… |
 | [`bfl/flux-3/image-to-video`](../models/bfl/flux-3/image-to-video.md) | examples: 0.85–2.9 | async | Flux 3 Image to Video by BFL animates a first-frame image into a 5 to 20 second clip from a text prompt, at 720p or… |
 | [`bfl/flux-3/text-to-video`](../models/bfl/flux-3/text-to-video.md) | examples: 0.85–2.9 | async | Flux 3 by BFL - generate cinematic videos from text descriptions with AI. Create high-quality video content with… |
+| [`bria/video/background-removal/3.0`](../models/bria/video/background-removal/3.0.md) | ~0.25 | async | Video Background Removal 3.0 by Bria - AI-powered video editing and transformation. Apply style transfer, motion… |
 | [`bria/video/increase-resolution`](../models/bria/video/increase-resolution.md) | ~0.7 | async | Video Increase Resolution by Bria enlarges a video under 30 seconds by 2× or 4×, optionally keeping its audio, and… |
 | [`bytedance/dreamactor/2.0`](../models/bytedance/dreamactor/2.0.md) | ~0.25 | async | DreamActor 2.0 by ByteDance transfers motion, facial expressions and lip movement from a driving video to the… |
 | [`bytedance/omnihuman/1.5`](../models/bytedance/omnihuman/1.5.md) | ~0.8 | async | ByteDance OmniHuman 1.5 animates the person in a single image into a talking or performing video driven by an audio… |
@@ -161,6 +162,5 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`kwaivgi/kling-video/o3/pro/video-to-video`](../models/kwaivgi/kling-video/o3/pro/video-to-video.md) | examples: 0.504–1.344 | async | Kling O3 Pro Video Reference by Kuaishou generates a new 1080p shot that follows the style and camera motion of a… |
 | [`kwaivgi/kling-video/o3/standard/edit`](../models/kwaivgi/kling-video/o3/standard/edit.md) | ~0.63 | async | Kling O3 Standard Video Edit by Kuaishou edits an input video from a text instruction, optionally guided by reference… |
 | [`kwaivgi/kling-video/o3/standard/image-to-video`](../models/kwaivgi/kling-video/o3/standard/image-to-video.md) | examples: 0.252–0.896 | async | Kling O3 Standard Image to Video by Kuaishou animates a start image, optionally toward an end image, into a 3-15… |
-| [`kwaivgi/kling-video/o3/standard/reference-to-video`](../models/kwaivgi/kling-video/o3/standard/reference-to-video.md) | examples: 0.252–0.896 | async | Kling O3 Standard Reference to Video by Kuaishou generates a 3-15 second 720p video that keeps characters and objects… |
 
 Page 1 of 3 · [All video ranges](../INDEX.md#video) · [Next page](video-2.md)

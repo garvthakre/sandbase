@@ -1,0 +1,78 @@
+{
+  "name": "legistar/meeting-agenda",
+  "display_name": "Legistar Meeting Agenda",
+  "type": "api",
+  "vendor": "Legistar",
+  "vendor_slug": "legistar",
+  "description": "Agenda items of one meeting by its numeric Legistar EventId (event_id from meetings, or the LEGID= parameter of a MeetingDetail.aspx URL): every item with title, linked legislative file and its page, action taken,…",
+  "tags": [
+    "api",
+    "legistar",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "legistar",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/legistar/meeting-agenda"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "client",
+      "event_id"
+    ],
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Case-insensitive keyword; only items whose title, file, type, action or notes contain it are returned. total_items still counts every item."
+      },
+      "client": {
+        "type": "string",
+        "example": "seattle",
+        "description": "Legistar client slug: the subdomain of the city's or county's legistar.com portal (seattle for seattle.legistar.com). Open clients verified 2026-10-27 include seattle, denver, pittsburgh, baltimore, oakland, milwaukee, mecklenburg, sanjose, cabq, boston, metro, nashville, columbus, kingcounty, louisville, stpaul, pima, phoenix, alexandria, sonoma-county and madison. nyc and phila need a Legistar token (upstream_blocked); an unknown slug is not_found. Pattern: ^[a-z0-9][a-z0-9-]{1,39}$."
+      },
+      "event_id": {
+        "type": "number",
+        "example": 6968,
+        "description": "Legistar EventId of the meeting."
+      },
+      "include_notes": {
+        "type": "boolean",
+        "example": false,
+        "description": "Fetch agenda and minutes notes (converted from RTF to plain text)."
+      },
+      "include_votes": {
+        "type": "boolean",
+        "example": false,
+        "description": "Fetch each member's vote for items with a recorded result, one request per item, at most 20 items per call (the rest keep votes null and the result is marked partial). Combine with query."
+      },
+      "include_attachments": {
+        "type": "boolean",
+        "example": false,
+        "description": "Fetch attachment links for each linked file."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Legistar Meeting Agenda API\n\nThis API retrieves the full list of agenda items and metadata for a specific local government meeting using its Legistar Event ID. It returns item details such as agenda sequences, titles, linked legislative files, actions taken, and voting outcomes. Requests require a municipal client slug and a numeric event ID.\n\n## Use cases\n\n- Displaying the ordered agenda schedule and discussion topics for an upcoming city council session.\n- Tracking final legislative votes, movers, and seconders for items heard during a specific meeting.\n- Filtering meeting records for specific keywords like zoning amendments or property addresses.\n- Accessing converted plain-text agenda and minutes notes alongside formal committee actions.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/legistar/meeting-agenda\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"client\": \"seattle\", \"event_id\": 6968}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `client` | string | Yes | Legistar client slug: the subdomain of the city's or county's legistar.com portal (seattle for seattle.legistar.com). Open clients verified 2026-10-27 include seattle, denver, pittsburgh, baltimore, oakland, milwaukee, mecklenburg, sanjose, cabq, boston, metro, nashville, columbus, kingcounty, louisville, stpaul, pima, phoenix, alexandria, sonoma-county and madison. nyc and phila need a Legistar token (upstream_blocked); an unknown slug is not_found. Pattern: ^[a-z0-9][a-z0-9-]{1,39}$. |\n| `event_id` | number | Yes | Legistar EventId of the meeting. |\n| `include_attachments` | boolean | No | Fetch attachment links for each linked file. |\n| `include_notes` | boolean | No | Fetch agenda and minutes notes (converted from RTF to plain text). |\n| `include_votes` | boolean | No | Fetch each member's vote for items with a recorded result, one request per item, at most 20 items per call (the rest keep votes null and the result is marked partial). Combine with query. |\n| `query` | string | No | Case-insensitive keyword; only items whose title, file, type, action or notes contain it are returned. total_items still counts every item. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"client\": \"seattle\",\n  \"count\": 34,\n  \"event_id\": 6968,\n  \"items\": [\n    {\n      \"action\": null,\n      \"action_text\": null,\n      \"agenda_note\": \"Members of the public may register for remote or in-person Public Comment to address the Council. Speakers must be registered in order to be recognized by th...\",\n      \"agenda_number\": null,\n      \"agenda_sequence\": 1,\n      \"attachments\": [],\n      \"consent\": false,\n      \"event_id\": 6968,\n      \"event_item_id\": 127912,\n      \"last_modified_utc\": \"2026-12-21T15:40:00.927Z\",\n      \"license\": {\n        \"attribution\": \"seattle legislative records, published through the Legistar Web API (Granicus)\",\n        \"name\": \"Public record\",\n        \"url\": \"https://seattle.legistar.com\"\n      },\n      \"matter_file\": null,\n      \"matter_id\": null,\n      \"matter_name\": null,\n      \"matter_status\": null,\n      \"matter_type\": null,\n      \"matter_url\": null,\n      \"minutes_note\": null,\n      \"minutes_sequence\": 1,\n      \"mover\": null,\n      \"passed\": null,\n      \"passed_label\": null,\n      \"roll_call\": false,\n      \"seconder\": null,\n      \"tally\": null,\n      \"title\": null,\n      \"votes\": null\n    }\n  ],\n  \"license\": {\n    \"attribution\": \"seattle legislative records, published through the Legistar Web API (Granicus)\",\n    \"name\": \"Public record\",\n    \"url\": \"https://seattle.legistar.com\"\n  },\n  \"meeting\": {\n    \"agenda_file_url\": null,\n    \"agenda_published_utc\": null,\n    \"agenda_status\": \"Final\",\n    \"api_url\": \"https://webapi.legistar.com/v1/seattle/events/6968\",\n    \"body_id\": 138,\n    \"body_name\": \"City Council\",\n    \"comment\": null,\n    \"date\": \"2027-01-12\",\n    \"event_id\": 6968,\n    \"guid\": \"BF6F9370-8C12-4BC3-85C7-3ADC258C0025\",\n    \"insite_url\": \"https://seattle.legistar.com/MeetingDetail.aspx?LEGID=6968&GID=393&G=FFE3B678-CEF6-4197-84AC-5204EA4CFC0C\",\n    \"last_modified_utc\": \"2026-12-21T15:27:11.24Z\",\n    \"license\": {\n      \"attribution\": \"seattle legislative records, published through the Legistar Web API (Granicus)\",\n      \"name\": \"Public record\",\n      \"url\": \"https://seattle.legistar.com\"\n    },\n    \"location\": \"Council Chamber, City Hall\\r\\n600 4th Avenue\\r\\nSeattle, WA 98104\",\n    \"minutes_file_url\": null,\n    \"minutes_published_utc\": null,\n    \"minutes_status\": \"Draft\",\n    \"source_url\": \"https://seattle.legistar.com/MeetingDetail.aspx?LEGID=6968&GID=393&G=FFE3B678-CEF6-4197-84AC-5204EA4CFC0C\",\n    \"time\": \"2:00 PM\",\n    \"video_status\": \"Public\",\n    \"video_url\": null\n  },\n  \"observed_at_ms\": 1798442316917,\n  \"operation\": \"meeting_agenda\",\n  \"query\": null,\n  \"schema_version\": \"1.1.0\",\n  \"source_url\": \"https://seattle.legistar.com/MeetingDetail.aspx?LEGID=6968&GID=393&G=FFE3B678-CEF6-4197-84AC-5204EA4CFC0C\",\n  \"total_items\": 34\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `event_id` | The unique numeric identifier of the meeting event within the Legistar system. |\n| `total_items` | Total count of agenda items recorded for this meeting, regardless of any active search query filter. |\n| `meeting.body_name` | The name of the governing body or committee holding the meeting, such as City Council. |\n| `meeting.date` | The scheduled date of the meeting formatted as YYYY-MM-DD. |\n| `meeting.location` | Physical address or chamber room location where the meeting is held. |\n| `items[].event_item_id` | Unique numeric identifier for the individual agenda item entry. |\n| `items[].agenda_sequence` | The numeric sort order of the item as it appears on the official agenda. |\n| `items[].title` | The header or descriptive title of the agenda item. |\n| `items[].agenda_note` | Plain text notes or public instructions associated with the agenda entry. |\n| `items[].votes` | Array of individual member votes recorded for the item, or null if unrecorded or not requested. |\n\n## Notes\n\n- To obtain the numeric `event_id`, query meetings using [legistar/meetings](/apis/legistar/meetings) or read the `LEGID=` parameter from a meeting's Legistar URL.\n- Filtering by `query` performs a case-insensitive search across item titles, files, types, actions, and notes while leaving `total_items` unchanged.\n- Setting `include_votes` to true fetches individual voter roll calls for up to 20 items per request; additional items retain null vote values.\n- Linked legislative matters can be analyzed further by passing their identifiers to [legistar/legislation-detail](/apis/legistar/legislation-detail).\n- Data comes from Legistar and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/legistar/meeting-agenda",
+  "created_at": "2026-12-28T05:21:30.992Z"
+}

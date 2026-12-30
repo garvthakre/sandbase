@@ -6,7 +6,7 @@
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 
-To find an indicator series (e.g.
+Search Forex Factory indicators by name fragment with a text query. Retrieve matching series identifiers, slugs, impact levels, and page URLs.
 
 ## Pricing
 

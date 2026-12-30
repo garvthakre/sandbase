@@ -1,0 +1,109 @@
+{
+  "name": "banks-data-fdic/summary",
+  "display_name": "FDIC BankFind Suite Summary",
+  "type": "api",
+  "vendor": "FDIC BankFind Suite",
+  "vendor_slug": "banks-data-fdic",
+  "description": "State or national banking totals by year: how many banks a state had, total industry assets or deposits, net income, new charters or failures per year.",
+  "tags": [
+    "api",
+    "banks-data-fdic",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "banks-data-fdic",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/banks-data-fdic/summary"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "year": {
+        "type": "number",
+        "example": 1934,
+        "description": "One year. Not combinable with `from_year` / `to_year`."
+      },
+      "state": {
+        "type": "string",
+        "description": "State or territory code matched against `STALP`; `USA` for all states and territories, `US` for the 50 states and DC, `OT` for the territories. Pattern: ^[A-Za-z]{2,3}$."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page of the same query (the record offset)."
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Projection: column names to return instead of the default set, e.g. [\"BANKS\", \"ASSET\", \"DEP\", \"NETINC\"]. The identity columns are always added and every record carries `ID`. An unknown name is ignored. The FDIC's column definitions are at https://api.fdic.gov/banks/docs/."
+      },
+      "filters": {
+        "type": "string",
+        "example": "FIELD:value",
+        "description": "Raw BankFind filter, ANDed with the other inputs. Lucene-style: `FIELD:value`, `FIELD:\"two words\"`, `FIELD:(\"A\",\"B\")` for any of several, `FIELD:[low TO high]` for an inclusive range (`*` open), `!(FIELD:value)` to exclude, `AND`/`OR` between terms. Column names are upper case and values match exactly as stored, case included. An unknown column matches nothing (an empty result, not an error); a syntax error is invalid_input."
+      },
+      "sort_by": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Columns to sort by, in priority order, e.g. [\"ASSET\"]. Defaults to `YEAR` descending (latest first). Unique tiebreak columns are always appended so offset paging is stable. An unsortable or unknown column is invalid_input."
+      },
+      "to_year": {
+        "type": "number",
+        "example": 1934,
+        "description": "Latest year to include."
+      },
+      "from_year": {
+        "type": "number",
+        "example": 1934,
+        "description": "Earliest year to include."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 25,
+        "description": "Records per page."
+      },
+      "sort_order": {
+        "type": "string",
+        "example": "asc",
+        "description": "Direction for every sort column. Defaults to the direction of the default sort."
+      },
+      "charter_group": {
+        "type": "string",
+        "example": "CB",
+        "description": "CB for commercial banks, SI for savings institutions. Omit for both (two records per state and year)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FDIC BankFind Suite Summary API\n\nThis API returns annual aggregate financial and operational statistics for FDIC-insured institutions grouped by state or territory and year since 1934. Results break down metrics such as institution counts, branch numbers, failures, assets, deposits, and income between commercial banks and savings institutions. Queries can filter by state code, year or year range, charter type, and custom field expressions.\n\n## Use cases\n\n- Tracking historical changes in total bank counts, office branches, and new charters within a specific state.\n- Evaluating aggregate commercial bank assets, deposits, and loan volumes across the United States over time.\n- Analyzing annual net income and net interest margin trends across savings institutions.\n- Comparing year-over-year bank failure and merger volumes by state or territory.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/banks-data-fdic/summary\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `charter_group` | string | No | CB for commercial banks, SI for savings institutions. Omit for both (two records per state and year). |\n| `cursor` | string | No | next_cursor from the previous page of the same query (the record offset). |\n| `fields` | array<string> | No | Projection: column names to return instead of the default set, e.g. [\"BANKS\", \"ASSET\", \"DEP\", \"NETINC\"]. The identity columns are always added and every record carries `ID`. An unknown name is ignored. The FDIC's column definitions are at https://api.fdic.gov/banks/docs/. |\n| `filters` | string | No | Raw BankFind filter, ANDed with the other inputs. Lucene-style: `FIELD:value`, `FIELD:\"two words\"`, `FIELD:(\"A\",\"B\")` for any of several, `FIELD:[low TO high]` for an inclusive range (`*` open), `!(FIELD:value)` to exclude, `AND`/`OR` between terms. Column names are upper case and values match exactly as stored, case included. An unknown column matches nothing (an empty result, not an error); a syntax error is invalid_input. |\n| `from_year` | number | No | Earliest year to include. |\n| `page_size` | number | No | Records per page. |\n| `sort_by` | array<string> | No | Columns to sort by, in priority order, e.g. [\"ASSET\"]. Defaults to `YEAR` descending (latest first). Unique tiebreak columns are always appended so offset paging is stable. An unsortable or unknown column is invalid_input. |\n| `sort_order` | string | No | Direction for every sort column. Defaults to the direction of the default sort. |\n| `state` | string | No | State or territory code matched against `STALP`; `USA` for all states and territories, `US` for the 50 states and DC, `OT` for the territories. Pattern: ^[A-Za-z]{2,3}$. |\n| `to_year` | number | No | Latest year to include. |\n| `year` | number | No | One year. Not combinable with `from_year` / `to_year`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 25,\n  \"dataset\": \"summary\",\n  \"filters\": null,\n  \"index_created_at\": \"2026-09-16T13:42:38Z\",\n  \"next_cursor\": \"25\",\n  \"observed_at_ms\": 1798474958392,\n  \"offset\": 0,\n  \"records\": [\n    {\n      \"ACEPT\": 0,\n      \"ADDITIONS\": 0,\n      \"ALLOTHER\": 0,\n      \"ASSET\": 1002912,\n      \"ASSISTED_PAYOUT_FLAG\": 0,\n      \"BANKS\": 2,\n      \"BKPREM\": 23207,\n      \"BRANCHES\": 6,\n      \"BRANCHIN\": 2,\n      \"BRO\": 0,\n      \"BRWDMONY\": 0,\n      \"CALLYM\": \"202512\",\n      \"CALLYMD\": \"20251231\",\n      \"CB_SI\": \"SI\",\n      \"CHARTER_COM_TO_OTHER_FLAG\": 0,\n      \"CHARTER_COM_TO_OTS_FLAG\": 0,\n      \"CHARTER_OTHER_TO_COM_FLAG\": 0,\n      \"CHARTER_OTS_TO_COM_FLAG\": 0,\n      \"CHBAL\": 39703,\n      \"CHBALI\": 32792,\n      \"CONS\": 0,\n      \"CORPBNDS\": 179,\n      \"COUNT\": 2,\n      \"CRLNLS\": 214,\n      \"CUSLI\": 0,\n      \"DDT\": 384591,\n      \"DELETIONS\": 0,\n      \"DEP\": 867607,\n      \"DEPDOM\": 867607,\n      \"DEPFOR\": 0,\n      \"DEPI\": 740822,\n      \"DEPIFOR\": 0,\n      \"DEPIPCCF\": 0,\n      \"DEPIPCF\": 0,\n      \"DEPNI\": 126785,\n      \"DEPNIFOR\": 0,\n      \"DRLNLS\": 1081,\n      \"EAMINTAN\": 0,\n      \"EDEP\": 18648,\n      \"EDEPDOM\": 18648\n    }\n  ],\n  \"search\": null,\n  \"sort_by\": [\n    \"YEAR\"\n  ],\n  \"sort_order\": \"desc\",\n  \"source_url\": \"https://api.fdic.gov/banks/summary?sort_by=YEAR%2CSTNAME%2CCB_SI&sort_order=DESC&limit=25&offset=0\",\n  \"total_count\": 8107\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of records returned in the current page. |\n| `next_cursor` | Cursor string representing the record offset to pass into subsequent requests for the next page. |\n| `records[].ID` | Unique record identifier combining charter group, year, and state code, such as 'SI_2025_WY'. |\n| `records[].STALP` | Two-letter state or territory abbreviation, or summary region code such as 'USA', 'US', or 'OT'. |\n| `records[].YEAR` | The four-digit reporting year represented as a string. |\n| `records[].CB_SI` | Charter group category, either 'CB' for commercial banks or 'SI' for savings institutions. |\n| `records[].BANKS` | Total count of active reporting institutions for the given year, state, and charter group. |\n| `records[].ASSET` | Total year-end assets across reporting institutions, expressed in thousands of dollars. |\n| `records[].DEP` | Total year-end deposits across reporting institutions, expressed in thousands of dollars. |\n| `records[].NETINC` | Total net income for the reporting year, expressed in thousands of dollars. |\n\n## Notes\n\n- Monetary fields (such as ASSET, DEP, and NETINC) are reported in thousands of dollars.\n- Setting `state` to 'USA' returns data for all states and territories combined, 'US' returns the 50 states plus DC, and 'OT' returns US territories.\n- The `year` parameter cannot be combined with `from_year` or `to_year`.\n- For individual bank-level balance sheet and income data rather than state aggregates, use [banks-data-fdic/financials](/apis/banks-data-fdic/financials).\n- Data comes from FDIC BankFind Suite and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/banks-data-fdic/summary",
+  "created_at": "2026-12-28T14:07:14.068Z"
+}

@@ -1,0 +1,53 @@
+{
+  "name": "uhaul/get-location",
+  "display_name": "U-Haul Get Location",
+  "type": "api",
+  "vendor": "U-Haul",
+  "vendor_slug": "uhaul",
+  "description": "You have an `entity_id` from `list_locations` (or a pasted uhaul.com/Locations/.../{id}/ URL) and need the location's profile.",
+  "tags": [
+    "api",
+    "uhaul",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "uhaul",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/uhaul/get-location"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "entity_id"
+    ],
+    "properties": {
+      "entity_id": {
+        "type": "string",
+        "example": "002131",
+        "description": "Numeric U-Haul location id, padded (`002131`) or not (`2131`). Pattern: ^[0-9]{1,9}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# U-Haul Get Location API\n\nThis endpoint returns the profile and operational details for a specific U-Haul rental location, including its physical address, coordinates, hours of operation, customer rating, and advertised in-town base rates. It requires a numeric `entity_id` identifying the facility.\n\n## Use cases\n\n- Displaying facility addresses, phone numbers, and daily hours on a local services directory.\n- Plotting equipment pickup locations on a map using exact latitude and longitude coordinates.\n- Extracting advertised starting rates for different truck and van model codes at a target dealer.\n- Evaluating customer satisfaction metrics by inspecting location review scores and counts.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/uhaul/get-location\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"entity_id\": \"002131\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `entity_id` | string | Yes | Numeric U-Haul location id, padded (`002131`) or not (`2131`). Pattern: ^[0-9]{1,9}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"address\": {\n    \"city\": \"Phoenix\",\n    \"country\": \"US\",\n    \"postal_code\": \"85043\",\n    \"region\": \"AZ\",\n    \"street\": \"6403 W Van Buren St\"\n  },\n  \"currencies_accepted\": \"USD\",\n  \"dealer_type\": \"U-Haul Neighborhood Dealer\",\n  \"departments\": [\n    {\n      \"name\": \"U-Haul: Moving Truck Rental in Phoenix, AZ at Westside Rentals Inc\",\n      \"url\": \"https://www.uhaul.com/Locations/Truck-Rentals-near-Phoenix-AZ-85043/002131/\"\n    }\n  ],\n  \"description\": \"Reserve a moving truck rental, cargo van or pickup truck in Phoenix, AZ. Your truck rental reservation is guaranteed on all rental trucks. Rent a moving truc...\",\n  \"entity_id\": \"002131\",\n  \"google_maps_url\": \"https://maps.google.com/maps?cid=16864758874241064044\",\n  \"in_town_base_rates\": [\n    {\n      \"availability\": \"https://schema.org/InStock\",\n      \"body_type\": \"Pickup Truck\",\n      \"currency\": \"USD\",\n      \"model_code\": \"BP\",\n      \"name\": \"Pickup Truck Rental\",\n      \"offer_url\": \"https://www.uhaul.com/Locations/Truck-Rentals-near-Phoenix-AZ-85043/002131/\",\n      \"price\": 19.95,\n      \"price_valid_until\": \"2027-10-05\",\n      \"url\": \"https://www.uhaul.com/Truck-Rentals/Pickup-Truck/\"\n    }\n  ],\n  \"latitude\": 33.45144615,\n  \"longitude\": -112.19734428,\n  \"name\": \"Westside Rentals Inc\",\n  \"observed_at_ms\": 1798473231667,\n  \"opening_hours\": [\n    \"Mon - Fri: 9 am - 4 pm\"\n  ],\n  \"payment_accepted\": [\n    \"Cash\"\n  ],\n  \"photo_url\": \"https://www.uhaul.com/Locations/GetPhoto.ashx?id=1066714&size=5\",\n  \"rating\": {\n    \"count\": 171,\n    \"value\": 3\n  },\n  \"reviews_url\": \"https://www.uhaul.com/Locations/Customer-reviews-for-location/002131/\",\n  \"source_url\": \"https://www.uhaul.com/Locations/Truck-Rentals-near-Phoenix-AZ-85043/002131/\",\n  \"telephone\": \"+16239361029\",\n  \"url\": \"https://www.uhaul.com/Locations/Truck-Rentals-near-Phoenix-AZ-85043/002131/\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `dealer_type` | The classification of the rental location, such as an independent neighborhood dealer or moving center. |\n| `address.street` | The street address of the physical facility. |\n| `latitude` | The geographic latitude coordinate in decimal degrees. |\n| `longitude` | The geographic longitude coordinate in decimal degrees. |\n| `opening_hours[]` | A string describing business hours for specific days of the week. |\n| `in_town_base_rates[].model_code` | The short code representing the vehicle type, such as 'BP' or 'TM'. |\n| `in_town_base_rates[].price` | The advertised starting rental base rate for the vehicle model. |\n| `rating.value` | The aggregate average customer rating score. |\n| `rating.count` | The total count of customer reviews submitted for this facility. |\n| `observed_at_ms` | The Unix timestamp in milliseconds indicating when the location profile was captured. |\n\n## Notes\n\n- The `entity_id` parameter accepts a string of 1 to 9 digits and supports both zero-padded values (such as `002131`) and non-padded values.\n- If you do not have an `entity_id`, search for nearby facilities using [uhaul/suggest-locations](/apis/uhaul/suggest-locations).\n- To access detailed user feedback and full comment text for a location, use [uhaul/get-location-reviews](/apis/uhaul/get-location-reviews).\n- Data comes from U-Haul and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/uhaul/get-location",
+  "created_at": "2026-12-28T15:35:48.025Z"
+}

@@ -1,0 +1,65 @@
+{
+  "name": "redflagdeals/get-deal",
+  "display_name": "RedFlagDeals Get Deal",
+  "type": "api",
+  "vendor": "RedFlagDeals",
+  "vendor_slug": "redflagdeals",
+  "description": "Reading a deal's details and what the community says about it (price-match notes, stock, YMMV reports).",
+  "tags": [
+    "api",
+    "redflagdeals",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "redflagdeals",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/redflagdeals/get-deal"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Topic URL, such as https://forums.redflagdeals.com/some-deal-2828619/ or a viewtopic.php?t= link."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page."
+      },
+      "per_page": {
+        "type": "number",
+        "example": 20,
+        "description": "Items per page (the API accepts 6 to 40)."
+      },
+      "topic_id": {
+        "type": "number",
+        "example": 2837494,
+        "description": "Topic id from hot_deals or search_deals."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# RedFlagDeals Get Deal API\n\nThis API retrieves detailed metadata and community forum posts for a specific RedFlagDeals deal thread. It requires either a numeric thread identifier or a forum URL to look up the discussion. The response includes core deal attributes—such as the retailer, current price, and vote score—alongside paginated forum replies.\n\n## Use cases\n\n- Extracting community comments to verify stock availability or price-match feasibility across retail stores.\n- Monitoring price history and sentiment shifts by analyzing reply timestamps and community upvote counts.\n- Retrieving outbound store deal links and thumbnail images for specific consumer promotions.\n- Tracking deal engagement metrics such as total views, reply counts, and community scores over time.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/redflagdeals/get-deal\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"topic_id\": 2837494}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `page` | number | No | 1-based page. |\n| `per_page` | number | No | Items per page (the API accepts 6 to 40). |\n| `topic_id` | number | No | Topic id from hot_deals or search_deals. |\n| `url` | string | No | Topic URL, such as https://forums.redflagdeals.com/some-deal-2828619/ or a viewtopic.php?t= link. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 20,\n  \"description\": \"Last gen now, but ANC model for $119.00 is very good. Airpods 5 have built in ANC but are around $170. So if you're looking for airpods with ANC, this is you...\",\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798477327801,\n  \"page\": 1,\n  \"post_total\": 33,\n  \"posts\": [\n    {\n      \"author\": \"BigDealsGuy\",\n      \"body_text\": \"Last gen now, but ANC model for $119.00 is very good. Airpods 5 have built in ANC but are around $170. So if you're looking for airpods with ANC, this is you...\",\n      \"edited_at\": null,\n      \"links\": [],\n      \"number\": 1,\n      \"post_id\": 41445704,\n      \"posted_at\": \"2026-12-21T08:41:50+00:00\",\n      \"votes_down\": 1,\n      \"votes_up\": 44\n    }\n  ],\n  \"source_url\": \"https://forums.redflagdeals.com/api/topics/2837494\",\n  \"topic\": {\n    \"author\": \"BigDealsGuy\",\n    \"deal_url\": \"http://click.linksynergy.com/deeplink?id=CAqD7bLWUPI&mid=36751&murl=https%3A%2F%2Fwww.walmart.ca%2Fen%2Fip%2FApple-AirPods-4-with-Active-Noise-Cancellation%2...\",\n    \"dealer\": \"Walmart\",\n    \"expires_at\": null,\n    \"forum\": \"hot_deals\",\n    \"forum_id\": 9,\n    \"image_url\": \"https://f.dam-img.rfdcontent.com/cms/012/210/275/600x600_smart_fit.jpg\",\n    \"label\": null,\n    \"last_post_at\": \"2026-12-24T01:20:05+00:00\",\n    \"original_price\": null,\n    \"pinned\": false,\n    \"posted_at\": \"2026-12-21T08:41:50+00:00\",\n    \"price\": \"CA $119.00\",\n    \"replies\": 32,\n    \"sale_info\": null,\n    \"savings\": null,\n    \"score\": 43,\n    \"title\": \"Apple AirPods 4 with Active Noise Cancellation - $119.00\",\n    \"topic_id\": 2837494,\n    \"url\": \"https://forums.redflagdeals.com/walmart-apple-airpods-4-active-noise-cancellation-119-00-2837494/\",\n    \"views\": 7148,\n    \"votes_down\": 1,\n    \"votes_up\": 44\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `post_total` | The total number of posts published in the discussion thread. |\n| `next_page` | The page number for the subsequent batch of posts, or null if on the final page. |\n| `posts[].post_id` | The unique numeric identifier for an individual post within the thread. |\n| `posts[].body_text` | The plain text content of the user post. |\n| `posts[].posted_at` | The publication date and time of the post in ISO 8601 UTC format. |\n| `topic.dealer` | The name of the retailer or merchant offering the deal. |\n| `topic.deal_url` | The external destination URL linking to the product on the retailer's website. |\n| `topic.score` | The net community rating of the deal, calculated as upvotes minus downvotes. |\n| `topic.views` | The total number of views accumulated by the deal thread. |\n\n## Notes\n\n- Provide either `topic_id` or `url` to identify the deal thread; topic IDs can be discovered using [redflagdeals/hot-deals](/apis/redflagdeals/hot-deals) or [redflagdeals/search-deals](/apis/redflagdeals/search-deals).\n- Pagination for replies uses 1-based indexing via `page`, and `per_page` accepts integers between 6 and 40.\n- Pricing, savings, and expiration fields inside the `topic` object return `null` if not specified by the original poster.\n- Data comes from RedFlagDeals and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/redflagdeals/get-deal",
+  "created_at": "2026-12-28T15:19:47.829Z"
+}

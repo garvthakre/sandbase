@@ -1,0 +1,78 @@
+{
+  "name": "data-nola/building-permits-contractor-activity",
+  "display_name": "City of New Orleans Building Permits Contractor Activity",
+  "type": "api",
+  "vendor": "City of New Orleans",
+  "vendor_slug": "data-nola",
+  "description": "Who builds the most in New Orleans (overall, for new construction, demolition, solar or a land use), how active a named contractor was in a period, or a shortlist of contractors to look up with search_permits.",
+  "tags": [
+    "api",
+    "data-nola",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "data-nola",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-nola/building-permits-contractor-activity"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "issued_since"
+    ],
+    "properties": {
+      "sort": {
+        "type": "string",
+        "example": "permits_desc",
+        "description": "permits_desc (permit count) or valuation_desc (total construction value)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Rows per page."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page; repeat the same filters with it. Pattern: ^[0-9]+$."
+      },
+      "contractor": {
+        "type": "string",
+        "description": "Contractor name words, case-insensitive, in order."
+      },
+      "permit_type": {
+        "type": "string",
+        "description": "Words of the permit type or land use, or a type code, as in search_permits."
+      },
+      "issued_since": {
+        "type": "string",
+        "description": "Window start, YYYY-MM-DD (inclusive). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "issued_until": {
+        "type": "string",
+        "description": "Window end, YYYY-MM-DD (inclusive); open-ended when omitted. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# City of New Orleans Building Permits Contractor Activity API\n\nThis API returns ranked lists of building contractors active in the City of New Orleans, aggregate permit totals, and cumulative construction valuations. Results can be ordered by total permits or valuation and filtered by issue date ranges, permit or land use types, and contractor names. Permits lacking an assigned contractor are omitted, and spelling variations are ranked as distinct entities.\n\n## Use cases\n\n- Identify the highest-volume residential or commercial builders in New Orleans within a specific calendar year.\n- Rank contractors handling specialized work like solar installations or demolitions using the permit type filter.\n- Assess the recent activity level and total construction value of a named contractor over a set time window.\n- Generate a candidate list of active contractors to cross-reference against [data-nola/building-permits-search-permits](/apis/data-nola/building-permits-search-permits).\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-nola/building-permits-contractor-activity\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"issued_since\": \"2025-01-01\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `contractor` | string | No | Contractor name words, case-insensitive, in order. |\n| `cursor` | string | No | next_cursor from the previous page; repeat the same filters with it. Pattern: ^[0-9]+$. |\n| `issued_since` | string | Yes | Window start, YYYY-MM-DD (inclusive). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `issued_until` | string | No | Window end, YYYY-MM-DD (inclusive); open-ended when omitted. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `limit` | number | No | Rows per page. |\n| `permit_type` | string | No | Words of the permit type or land use, or a type code, as in search_permits. |\n| `sort` | string | No | permits_desc (permit count) or valuation_desc (total construction value). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"contractors\": [\n    {\n      \"contractor\": \"Keefe John Ditta\",\n      \"contractors\": [\n        {\n          \"company\": null,\n          \"license_number\": null,\n          \"name\": \"Keefe John Ditta\",\n          \"phone\": null,\n          \"role\": \"contractor\"\n        }\n      ],\n      \"first_issued\": \"2025-01-08\",\n      \"last_issued\": \"2026-12-23\",\n      \"license\": {\n        \"attribution\": \"City of New Orleans, Department of Safety and Permits\",\n        \"name\": \"Creative Commons 1.0 Universal (Public Domain Dedication)\",\n        \"url\": \"http://creativecommons.org/publicdomain/zero/1.0/legalcode\"\n      },\n      \"permits\": 1237,\n      \"rank\": 1,\n      \"source_url\": \"https://data.nola.gov/resource/rcm3-fn58.json?%24where=contractors+%3D+%27Keefe+John+Ditta%27+AND+issuedate+%3E%3D+%272025-01-01T00%3A00%3A00%27&%24order=iss...\",\n      \"total_valuation_usd\": 19535029,\n      \"valued_permits\": 1234\n    }\n  ],\n  \"count\": 25,\n  \"dataset\": {\n    \"id\": \"rcm3-fn58\",\n    \"name\": \"Permits\",\n    \"portal\": \"data.nola.gov\",\n    \"updated_at\": \"2026-12-28T05:52:55Z\",\n    \"url\": \"https://data.nola.gov/d/rcm3-fn58\"\n  },\n  \"jurisdiction\": {\n    \"county\": \"Orleans Parish\",\n    \"name\": \"City of New Orleans\",\n    \"state\": \"LA\"\n  },\n  \"license\": {\n    \"attribution\": \"City of New Orleans, Department of Safety and Permits\",\n    \"name\": \"Creative Commons 1.0 Universal (Public Domain Dedication)\",\n    \"url\": \"http://creativecommons.org/publicdomain/zero/1.0/legalcode\"\n  },\n  \"next_cursor\": \"25\",\n  \"observed_at_ms\": 1798473895816,\n  \"source_url\": \"https://data.nola.gov/resource/rcm3-fn58.json?%24select=contractors%2Ccount%28*%29+AS+permits%2Csum%28case%28constrval+%3E+0%2C+1%2C+true%2C+0%29%29+AS+value...\",\n  \"window\": {\n    \"issued_since\": \"2025-01-01\",\n    \"issued_until\": null\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `contractors[].rank` | The integer rank of the contractor based on the requested sort order within the filter criteria. |\n| `contractors[].contractor` | The exact raw contractor name string recorded on the issued permits. |\n| `contractors[].contractors[].name` | The parsed individual or entity name derived from the raw contractor record. |\n| `contractors[].permits` | The total number of building permits issued to this contractor during the specified date window. |\n| `contractors[].valued_permits` | The count of permits issued to this contractor that reported a positive construction valuation. |\n| `contractors[].total_valuation_usd` | The total reported construction value of all permits issued to the contractor, denominated in whole US dollars. |\n| `contractors[].first_issued` | The earliest permit issuance date recorded for this contractor in the query window, in YYYY-MM-DD format. |\n| `contractors[].last_issued` | The most recent permit issuance date recorded for this contractor in the query window, in YYYY-MM-DD format. |\n| `next_cursor` | An opaque numeric string passed to the cursor parameter to retrieve the next page of results. |\n| `dataset.updated_at` | The ISO 8601 UTC timestamp showing when the underlying New Orleans permits dataset was last updated. |\n\n## Notes\n\n- Date filter parameters `issued_since` and `issued_until` require dates formatted as YYYY-MM-DD.\n- Pagination is handled using the `cursor` parameter populated with the `next_cursor` value from the preceding response alongside the original filter parameters.\n- Results can be ordered by volume using `permits_desc` or by cumulative project value using `valuation_desc`.\n- To view individual permit records associated with a contractor, query [data-nola/building-permits-search-permits](/apis/data-nola/building-permits-search-permits) or retrieve specific filings via [data-nola/building-permits-get-permit](/apis/data-nola/building-permits-get-permit).\n- Data comes from City of New Orleans and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-nola/building-permits-contractor-activity",
+  "created_at": "2026-12-28T14:27:29.363Z"
+}

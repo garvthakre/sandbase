@@ -1,0 +1,65 @@
+{
+  "name": "us-forums-blizzard/list-categories",
+  "display_name": "Blizzard US Forums List Categories",
+  "type": "api",
+  "vendor": "Blizzard US Forums",
+  "vendor_slug": "us-forums-blizzard",
+  "description": "Discovery: find the category ids to pass to list_topics (for example the WoW: Forever categories on en/wow) or to read a site's structure.",
+  "tags": [
+    "api",
+    "us-forums-blizzard",
+    "social-media"
+  ],
+  "capabilities": [
+    "api",
+    "us-forums-blizzard",
+    "social-media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/us-forums-blizzard/list-categories"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "site": {
+        "type": "string",
+        "example": "wow",
+        "description": "Forum site prefix on us.forums.blizzard.com. Known prefixes (robots.txt, 2026-09-22): wow, blizzard, blizzcon, d2r, d3, d4, diablo-immortal, hearthstone, heroes, overwatch, sc2, starcraft, warcraft3, warcraftrumble (en); d3, hearthstone, heroes, overwatch, sc2, warcraftrumble, wow (es); blizzard, d3, hearthstone, heroes, overwatch, sc2, warcraftrumble, wow (pt). Each locale/site pair is a separate Discourse forum with its own category, topic, post and user ids. Default `wow`. Pattern: ^[a-z0-9-]{1,32}$."
+      },
+      "query": {
+        "type": "string",
+        "description": "Case-insensitive substring of the category name."
+      },
+      "locale": {
+        "type": "string",
+        "example": "en",
+        "description": "Locale path prefix: en, es or pt. Default `en`. Locales are separate forums, not translations."
+      },
+      "parent_id": {
+        "type": "number",
+        "example": 10,
+        "description": "Keep only the direct children of this category id; not_found when the id does not exist on the site."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Blizzard US Forums List Categories API\n\nThis API retrieves a flattened list of categories and subcategories for a specified Blizzard forum site and locale. It allows filtering by parent category ID or by text search against the category name. The resulting category identifiers can be used to query forum topics directly.\n\n## Use cases\n\n- Discover category IDs needed to fetch topic listings from specific forum sections.\n- Map the full hierarchical category structure of a Blizzard game forum.\n- Search for targeted sub-forums matching specific keywords like game modes or regions.\n- Monitor category activity levels using monthly and weekly topic creation metrics.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/us-forums-blizzard/list-categories\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `locale` | string | No | Locale path prefix: en, es or pt. Default `en`. Locales are separate forums, not translations. |\n| `parent_id` | number | No | Keep only the direct children of this category id; not_found when the id does not exist on the site. |\n| `query` | string | No | Case-insensitive substring of the category name. |\n| `site` | string | No | Forum site prefix on us.forums.blizzard.com. Known prefixes (robots.txt, 2026-09-22): wow, blizzard, blizzcon, d2r, d3, d4, diablo-immortal, hearthstone, heroes, overwatch, sc2, starcraft, warcraft3, warcraftrumble (en); d3, hearthstone, heroes, overwatch, sc2, warcraftrumble, wow (es); blizzard, d3, hearthstone, heroes, overwatch, sc2, warcraftrumble, wow (pt). Each locale/site pair is a separate Discourse forum with its own category, topic, post and user ids. Default `wow`. Pattern: ^[a-z0-9-]{1,32}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"categories\": [\n    {\n      \"description\": \"Discuss World of Warcraft\",\n      \"id\": 170,\n      \"name\": \"Community\",\n      \"parent_category_id\": null,\n      \"path\": \"community\",\n      \"post_count\": 0,\n      \"read_restricted\": false,\n      \"slug\": \"community\",\n      \"subcategory_ids\": [\n        171\n      ],\n      \"topic_count\": 0,\n      \"topics_month\": 1657,\n      \"topics_week\": 259,\n      \"url\": \"https://us.forums.blizzard.com/en/wow/c/community/170\"\n    }\n  ],\n  \"count\": 213,\n  \"locale\": \"en\",\n  \"observed_at_ms\": 1798441760387,\n  \"parent_id\": null,\n  \"query\": null,\n  \"site\": \"wow\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `categories[].id` | Unique integer identifier for the forum category. |\n| `categories[].name` | Display name of the category or subcategory. |\n| `categories[].slug` | URL-friendly slug representing the category name. |\n| `categories[].path` | Full relative URL hierarchy path including parent slugs. |\n| `categories[].parent_category_id` | Integer ID of the parent category, or null if it is a top-level category. |\n| `categories[].subcategory_ids` | Array of integer IDs representing the immediate child subcategories. |\n| `categories[].topic_count` | Total cumulative count of topics created in this category. |\n| `categories[].post_count` | Total cumulative count of posts authored across topics in this category. |\n| `categories[].topics_month` | Number of new topics created within the category over the last 30 days. |\n| `count` | Total number of categories returned in the response array. |\n\n## Notes\n\n- Each combination of `site` and `locale` represents an independent forum instance with distinct category and topic IDs.\n- Filtering by `parent_id` returns only direct child categories and responds with `not_found` if the ID does not exist on the target site.\n- Obtained category IDs can be passed directly to [us-forums-blizzard/list-topics](/apis/us-forums-blizzard/list-topics) to retrieve forum threads.\n- Data comes from Blizzard US Forums and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/us-forums-blizzard/list-categories",
+  "created_at": "2026-12-28T05:28:41.605Z"
+}

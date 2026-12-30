@@ -1,0 +1,80 @@
+{
+  "name": "tweakers/search",
+  "display_name": "Tweakers Pricewatch Search",
+  "type": "api",
+  "vendor": "Tweakers Pricewatch",
+  "vendor_slug": "tweakers",
+  "description": "Finding products sold in the Netherlands and their lowest prices by keyword, then narrowing: call once, pick a category from `categories` and/or values from `filters`, and call again with `category_id`, `filters`…",
+  "tags": [
+    "api",
+    "tweakers",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "tweakers",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/tweakers/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Result page, 40 products per page."
+      },
+      "sort": {
+        "type": "string",
+        "example": "popularity",
+        "description": "Result order (Tweakers' sort menu): most viewed, price low to high, price high to low, user score, newest or oldest available. Default is Tweakers' own order."
+      },
+      "query": {
+        "type": "string",
+        "example": "iphone 15",
+        "description": "Search keywords as typed in the Pricewatch search box, e.g. 'iphone 15' or 'rtx 5070'. Optional when category_id is given."
+      },
+      "filters": {
+        "type": "object",
+        "description": "Chosen filters as Tweakers query parameters, passed through untouched: keys are a returned filter's `param`, `min_param` or `max_param`, values one of its `values[].value` (or an array of them for checkbox filters; for range filters any value on the filter's scale). Example: {\"b\": [\"122\", \"1006\"], \"f764\": \"13263\", \"i763\": \"6.1\"}."
+      },
+      "max_price": {
+        "type": "number",
+        "example": 10,
+        "description": "Highest price in whole euros (Tweakers' `pa`)."
+      },
+      "min_price": {
+        "type": "number",
+        "example": 10,
+        "description": "Lowest price in whole euros (Tweakers' `pi`)."
+      },
+      "category_id": {
+        "type": "number",
+        "example": 10,
+        "description": "Pricewatch category id from `categories` (or a category filter value). Reads that category's listing, which offers its specification filters."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Tweakers Pricewatch Search API\n\nThis API searches the Dutch price comparison platform Tweakers Pricewatch and returns up to 40 products per page along with available facets and filters. It requires either a search query string, a category identifier, or both. Results include product IDs, names, lowest available prices in EUR, shop counts, and applicable filter parameters for refining subsequent queries.\n\n## Use cases\n\n- Search consumer hardware by keyword to retrieve current minimum market prices across Dutch retailers.\n- Browse product listings within a specific category using category IDs returned from initial keyword searches.\n- Refine broad product catalogs using dynamically returned specification and price filters.\n- Discover product IDs to pass to the product details endpoint for individual retailer offers.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/tweakers/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"iphone 15\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `category_id` | number | No | Pricewatch category id from `categories` (or a category filter value). Reads that category's listing, which offers its specification filters. |\n| `filters` | object | No | Chosen filters as Tweakers query parameters, passed through untouched: keys are a returned filter's `param`, `min_param` or `max_param`, values one of its `values[].value` (or an array of them for checkbox filters; for range filters any value on the filter's scale). Example: {\"b\": [\"122\", \"1006\"], \"f764\": \"13263\", \"i763\": \"6.1\"}. |\n| `max_price` | number | No | Highest price in whole euros (Tweakers' `pa`). |\n| `min_price` | number | No | Lowest price in whole euros (Tweakers' `pi`). |\n| `page` | number | No | Result page, 40 products per page. |\n| `query` | string | No | Search keywords as typed in the Pricewatch search box, e.g. 'iphone 15' or 'rtx 5070'. Optional when category_id is given. |\n| `sort` | string | No | Result order (Tweakers' sort menu): most viewed, price low to high, price high to low, user score, newest or oldest available. Default is Tweakers' own order. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"categories\": [\n    {\n      \"category_id\": 1010,\n      \"count\": 24,\n      \"name\": \"Opladers\"\n    }\n  ],\n  \"category_id\": null,\n  \"count\": 40,\n  \"country\": \"NL\",\n  \"currency\": \"EUR\",\n  \"filters\": [\n    {\n      \"id\": \"priceFilter\",\n      \"label\": \"Prijs\",\n      \"max_param\": \"pa\",\n      \"min_param\": \"pi\",\n      \"param\": null,\n      \"type\": \"range\",\n      \"values\": [\n        {\n          \"count\": null,\n          \"label\": \"Prijsloos\",\n          \"value\": \"-1\"\n        }\n      ],\n      \"values_truncated\": false\n    }\n  ],\n  \"has_more\": true,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798477272950,\n  \"page\": 1,\n  \"query\": \"iphone 15\",\n  \"results\": [\n    {\n      \"image_url\": \"https://tweakers.net/i/NWT757ap4gPDZYl3Nzzk_Yxf54Q=/fit-in/84x63/filters:strip_icc():fill(white):strip_exif()/i/2006486222.jpeg?f=thumbsmall\",\n      \"lowest_price\": 36.95,\n      \"lowest_price_refurbished\": false,\n      \"name\": \"i-Blason IPHONE 15 PRO 6.1 INCH UNICORN BEETLE MAG XT MAGSAFE CASE (iPhone 15 Pro) Zwart\",\n      \"product_id\": 2048498,\n      \"rating\": null,\n      \"review_count\": 0,\n      \"shop_count\": 2,\n      \"specs_summary\": \"Soft case (TPU) • Apple compatible\",\n      \"tested\": false,\n      \"url\": \"https://tweakers.net/pricewatch/2048498/i-blason-iphone-15-pro-61-inch-unicorn-beetle-mag-xt-magsafe-case-iphone-15-pro-zwart.html\"\n    }\n  ],\n  \"url\": \"https://tweakers.net/pricewatch/zoeken/?keyword=iphone+15\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `results[].product_id` | Unique numeric identifier for the product on Tweakers Pricewatch. |\n| `results[].name` | Full display name of the product, including model and variant details. |\n| `results[].lowest_price` | Lowest available offer price for the product, represented in EUR. |\n| `results[].shop_count` | Number of retailers currently offering the product. |\n| `results[].specs_summary` | Bullet-delimited string summarizing key technical specifications or features. |\n| `categories[].category_id` | Category identifier that can be supplied in the `category_id` parameter to isolate results. |\n| `filters[].min_param` | Query parameter key used by Tweakers for setting the lower bound of a range filter. |\n| `filters[].values[].value` | Exact value string to pass inside the `filters` object to activate this option. |\n| `has_more` | Boolean flag indicating whether additional pages of results are available. |\n\n## Notes\n\n- At least one of `query` or `category_id` must be provided; supplying a `category_id` exposes category-specific technical specification filters in the response.\n- Pagination is controlled via the `page` parameter up to a maximum of 50, returning 40 items per page.\n- The `filters` object expects keys matching a filter's `param`, `min_param`, or `max_param` mapped to selected `values[].value` strings or arrays of strings.\n- You can pass `results[].product_id` to [tweakers/product](/apis/tweakers/product) to inspect per-shop pricing, availability, and delivery conditions.\n- Data comes from Tweakers Pricewatch and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/tweakers/search",
+  "created_at": "2026-12-28T15:36:52.683Z"
+}

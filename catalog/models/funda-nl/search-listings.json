@@ -1,0 +1,120 @@
+{
+  "name": "funda-nl/search-listings",
+  "display_name": "Funda Search Listings",
+  "type": "api",
+  "vendor": "Funda",
+  "vendor_slug": "funda-nl",
+  "description": "To find Dutch homes for sale or rent in a place, monitor new listings, or check recent sales; follow up with get_listing for the full detail of one result.",
+  "tags": [
+    "api",
+    "funda-nl",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "funda-nl",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/funda-nl/search-listings"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A funda.nl search URL (https://www.funda.nl/zoeken/koop?... or /zoeken/huur?...) to read as-is, with every filter it carries. Use instead of areas and the filter fields."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Result page, 15 listings per page."
+      },
+      "sort": {
+        "type": "string",
+        "example": "relevance",
+        "description": "Order of results; Funda's default is relevance."
+      },
+      "areas": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "amsterdam"
+        ],
+        "description": "Places to search, as Funda names them in its search URLs: a city or village (amsterdam, den-haag, 's-hertogenbosch), a municipality (gemeente-amsterdam), a province (provincie-utrecht), a neighbourhood (amsterdam/geuzenhofbuurt) or a postcode (1056, 1056jw). Plain names are lowercased and spaces become hyphens."
+      },
+      "price_max": {
+        "type": "number",
+        "example": 10,
+        "description": "Highest asking price in EUR (rent: per month)."
+      },
+      "price_min": {
+        "type": "number",
+        "example": 10,
+        "description": "Lowest asking price in EUR (rent: per month)."
+      },
+      "object_type": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"house\"]"
+        ],
+        "description": "Limit to houses and/or apartments."
+      },
+      "availability": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"available\"]"
+        ],
+        "description": "available, negotiations (under bid or option) and/or unavailable (sold or rented). Funda's default is available and negotiations."
+      },
+      "bedrooms_min": {
+        "type": "number",
+        "example": 10,
+        "description": "Bedrooms min."
+      },
+      "offering_type": {
+        "type": "string",
+        "example": "buy",
+        "description": "Homes for sale (buy, the default) or for rent."
+      },
+      "floor_area_min": {
+        "type": "number",
+        "example": 10,
+        "description": "Smallest living area in m²."
+      },
+      "published_within_days": {
+        "type": "number",
+        "example": 1,
+        "description": "Only listings published in the last 1, 3, 5, 10 or 30 days."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Funda Search Listings API\n\nThis API returns residential property listings for sale or rent on Funda alongside total match counts and pagination metadata. It accepts location identifiers—such as cities, municipalities, or postcodes—combined with filters for price, property type, rooms, and availability, or a full Funda search URL.\n\n## Use cases\n\n- Find active properties for sale or rent in a specific Dutch city or neighbourhood.\n- Monitor newly published listings within the last 1 to 30 days.\n- Track recently sold or rented properties by filtering for unavailable listings.\n- Export listing results directly from an existing web search URL generated on funda.nl.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/funda-nl/search-listings\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"areas\": [\"amsterdam\"]}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `areas` | array<string> | No | Places to search, as Funda names them in its search URLs: a city or village (amsterdam, den-haag, 's-hertogenbosch), a municipality (gemeente-amsterdam), a province (provincie-utrecht), a neighbourhood (amsterdam/geuzenhofbuurt) or a postcode (1056, 1056jw). Plain names are lowercased and spaces become hyphens. |\n| `availability` | array<string> | No | available, negotiations (under bid or option) and/or unavailable (sold or rented). Funda's default is available and negotiations. |\n| `bedrooms_min` | number | No | Bedrooms min. |\n| `floor_area_min` | number | No | Smallest living area in m². |\n| `object_type` | array<string> | No | Limit to houses and/or apartments. |\n| `offering_type` | string | No | Homes for sale (buy, the default) or for rent. |\n| `page` | number | No | Result page, 15 listings per page. |\n| `price_max` | number | No | Highest asking price in EUR (rent: per month). |\n| `price_min` | number | No | Lowest asking price in EUR (rent: per month). |\n| `published_within_days` | number | No | Only listings published in the last 1, 3, 5, 10 or 30 days. |\n| `sort` | string | No | Order of results; Funda's default is relevance. |\n| `url` | string | No | A funda.nl search URL (https://www.funda.nl/zoeken/koop?... or /zoeken/huur?...) to read as-is, with every filter it carries. Use instead of areas and the filter fields. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"areas\": [\n    {\n      \"id\": \"amsterdam\",\n      \"name\": \"Amsterdam\",\n      \"type\": \"city\"\n    }\n  ],\n  \"count\": 15,\n  \"listings\": [\n    {\n      \"address\": {\n        \"city\": \"Amsterdam\",\n        \"house_number\": \"47\",\n        \"house_number_suffix\": null,\n        \"municipality\": \"Amsterdam\",\n        \"neighbourhood\": \"Nieuw-Sloten-Zuidwest\",\n        \"postal_code\": \"1066WH\",\n        \"province\": \"Noord-Holland\",\n        \"street\": \"Schaarbeekstraat\",\n        \"wijk\": \"Sloten/Nieuw-Sloten\"\n      },\n      \"agent\": {\n        \"association\": \"NVM\",\n        \"id\": 24704,\n        \"name\": \"Bleij Makelaardij\",\n        \"url\": \"https://www.funda.nl/makelaar/24704-bleij-makelaardij/\"\n      },\n      \"bedrooms\": 4,\n      \"construction_type\": \"resale\",\n      \"energy_label\": \"A\",\n      \"global_id\": 8269766,\n      \"id\": \"44614129\",\n      \"living_area_m2\": 156,\n      \"object_type\": \"house\",\n      \"offering_type\": \"buy\",\n      \"photo_count\": 12,\n      \"plot_area_m2\": 119,\n      \"price\": 795000,\n      \"price_condition\": \"kosten_koper\",\n      \"promo_text\": \"Heerlijk ruim, licht en luxe woonhuis in rustige woonomgeving\",\n      \"published_at\": \"2026-12-25T09:24:00.5508514+01:00\",\n      \"rooms\": 6,\n      \"status\": \"available\",\n      \"url\": \"https://www.funda.nl/detail/koop/amsterdam/huis-schaarbeekstraat-47/44614129/\"\n    }\n  ],\n  \"observed_at_ms\": 1798442339618,\n  \"offering_type\": \"buy\",\n  \"page\": 1,\n  \"page_size\": 15,\n  \"source_url\": \"https://www.funda.nl/zoeken/koop/?selected_area=amsterdam\",\n  \"total\": 5921\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | Total number of properties matching the search criteria across all pages. |\n| `listings[].id` | Unique Funda listing identifier string. |\n| `listings[].price` | Asking price as an integer in EUR (total purchase price or monthly rent). |\n| `listings[].status` | Current listing state, such as available, negotiations, or unavailable. |\n| `listings[].address.postal_code` | Dutch postal code in standard four-digit and two-letter format (e.g., 1066WH). |\n| `listings[].living_area_m2` | Total usable interior living area measured in square meters. |\n| `listings[].plot_area_m2` | Total outdoor land plot area in square meters, or null for apartments. |\n| `listings[].published_at` | ISO 8601 timestamp with time zone offset indicating when the listing was published. |\n| `listings[].agent.name` | Name of the real estate brokerage representing the listing. |\n\n## Notes\n\n- Results are paginated with a fixed page size of 15 listings; request further results by incrementing the page parameter.\n- The areas array expects lowercase identifiers with hyphens in place of spaces, such as amsterdam, den-haag, or postcode strings.\n- Passing a search link into url overrides individual filter parameters and reads all filter states encoded in that link.\n- To retrieve full property descriptions, features, and media for a specific result, pass the listing id to [funda-nl/get-listing](/apis/funda-nl/get-listing).\n- Data comes from Funda and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/funda-nl/search-listings",
+  "created_at": "2026-12-28T05:12:10.863Z"
+}

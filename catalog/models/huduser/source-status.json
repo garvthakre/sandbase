@@ -1,0 +1,58 @@
+{
+  "name": "huduser/source-status",
+  "display_name": "HUD USER Fair Market Source Status",
+  "type": "api",
+  "vendor": "HUD USER Fair Market",
+  "vendor_slug": "huduser",
+  "description": "Before or between records_list runs, to see whether the publication moved; to get the file URL and size as a hand-off.",
+  "tags": [
+    "api",
+    "huduser",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "huduser",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/huduser/source-status"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "dataset"
+    ],
+    "properties": {
+      "dataset": {
+        "type": "string",
+        "example": "fmr",
+        "description": "fmr: county/metro Fair Market Rents (FY{YY}_FMRs[_revised].xlsx, 4,764 rows); safmr: Small Area FMRs by ZIP (fy{YYYY}_safmrs[_revised].xlsx / FY{YY}_safmrs.xlsx, ~51,900 rows); fmr_history: FMR_All_1983_{YYYY}.csv unpivoted to one record per area and fiscal year (segment key: fiscal_year); income_limits: Section 8 income limits (il/il{YY}/Section8-FY{YY}.xlsx, 4,764 rows)."
+      },
+      "fiscal_year": {
+        "type": "number",
+        "example": 1983,
+        "description": "Fiscal year. fmr/safmr: 2018 or later (the file published for that year, the newest `_revised` file winning); income_limits: 2020 or later; fmr_history: the year column group to unpivot (FY1983 onwards; default the newest year in the file). Omitted: the current publication."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# HUD USER Fair Market Source Status API\n\nThis API checks the availability, current URL, and metadata of a specific HUD USER bulk dataset file for a given fiscal year. It accepts a dataset identifier and an optional fiscal year, returning the resolved publication file URL, publication ID, file size, and HTTP check results for candidate file paths.\n\n## Use cases\n\n- Verify whether a dataset file or revision has been updated before triggering data syncs with [huduser/records-list](/apis/huduser/records-list).\n- Obtain the direct file download URL and file size in bytes for bulk data pipelines.\n- Monitor HTTP status codes across potential standard and revised file paths for a given fiscal year.\n- Track publication version identifiers using the dataset ETag and Last-Modified headers.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/huduser/source-status\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"dataset\": \"fmr\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `dataset` | string | Yes | fmr: county/metro Fair Market Rents (FY{YY}_FMRs[_revised].xlsx, 4,764 rows); safmr: Small Area FMRs by ZIP (fy{YYYY}_safmrs[_revised].xlsx / FY{YY}_safmrs.xlsx, ~51,900 rows); fmr_history: FMR_All_1983_{YYYY}.csv unpivoted to one record per area and fiscal year (segment key: fiscal_year); income_limits: Section 8 income limits (il/il{YY}/Section8-FY{YY}.xlsx, 4,764 rows). |\n| `fiscal_year` | number | No | Fiscal year. fmr/safmr: 2018 or later (the file published for that year, the newest `_revised` file winning); income_limits: 2020 or later; fmr_history: the year column group to unpivot (FY1983 onwards; default the newest year in the file). Omitted: the current publication. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"candidates\": [\n    {\n      \"etag\": \"257195c16735dd1:0\",\n      \"last_modified\": \"Wed, 26 Aug 2026 14:32:43 GMT\",\n      \"published_at\": \"2026-08-26T14:32:43Z\",\n      \"size_bytes\": 375708,\n      \"status\": 200,\n      \"url\": \"https://www.huduser.gov/portal/datasets/fmr/fmr2027/FY27_FMRs.xlsx\"\n    }\n  ],\n  \"changes_supported\": false,\n  \"content_hash\": \"257195c16735dd1:0\",\n  \"dataset\": \"fmr\",\n  \"file_fiscal_year\": 2027,\n  \"file_url\": \"https://www.huduser.gov/portal/datasets/fmr/fmr2027/FY27_FMRs.xlsx\",\n  \"fiscal_year\": 2027,\n  \"hash_source\": \"etag\",\n  \"index_url\": \"https://www.huduser.gov/portal/datasets/fmr.html\",\n  \"last_modified\": \"Wed, 26 Aug 2026 14:32:43 GMT\",\n  \"observed_at_ms\": 1798473385092,\n  \"publication_id\": \"fmr:2027:257195c16735dd1:0\",\n  \"published_at\": \"2026-08-26T14:32:43Z\",\n  \"record_count\": null,\n  \"size_bytes\": 375708,\n  \"source_url\": \"https://www.huduser.gov/portal/datasets/fmr/fmr2027/FY27_FMRs.xlsx\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `publication_id` | Unique publication identifier formatted as dataset, fiscal year, and ETag. |\n| `file_url` | Direct URL to the active file, preferring revised workbooks if present. |\n| `fiscal_year` | The fiscal year evaluated for the dataset as an integer. |\n| `size_bytes` | Total size of the active dataset file in bytes. |\n| `published_at` | Timestamp indicating when the active file was last modified, formatted as an ISO 8601 UTC string. |\n| `candidates[].url` | The specific candidate URL evaluated during the file lookup. |\n| `candidates[].status` | HTTP status code returned when probing the candidate URL (such as 200 or 404). |\n| `candidates[].etag` | HTTP ETag header value returned by the candidate URL, or null if the file was not found. |\n\n## Notes\n\n- Valid `dataset` values are `fmr`, `safmr`, `fmr_history`, and `income_limits`.\n- If `fiscal_year` is omitted, the API checks the latest publication available for the dataset.\n- Use this status check before running [huduser/records-list](/apis/huduser/records-list) to determine if your downstream cache is out of date.\n- Data comes from HUD USER Fair Market and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/huduser/source-status",
+  "created_at": "2026-12-28T14:49:42.015Z"
+}

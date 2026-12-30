@@ -1,0 +1,110 @@
+{
+  "name": "npiregistry-cms-hhs/search",
+  "display_name": "NPI Registry Search",
+  "type": "api",
+  "vendor": "NPI Registry",
+  "vendor_slug": "npiregistry-cms-hhs",
+  "description": "Search the CMS NPPES NPI Registry for healthcare providers (individuals or organizations) by name, organization, taxonomy/specialty, city, state, postal code or country.",
+  "tags": [
+    "api",
+    "npiregistry-cms-hhs",
+    "health"
+  ],
+  "capabilities": [
+    "api",
+    "npiregistry-cms-hhs",
+    "health"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/npiregistry-cms-hhs/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "city": {
+        "type": "string",
+        "example": "New York",
+        "description": "City of the mailing or practice address. Up to 100 ASCII characters (NPPES rejects accented letters; O'Brien, Smith-Jones and St. John are fine); one trailing `*` wildcard is allowed after at least two characters."
+      },
+      "skip": {
+        "type": "number",
+        "example": 0,
+        "description": "Records to skip; pass next_skip from the previous page. NPPES allows at most 1200."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Records per page."
+      },
+      "state": {
+        "type": "string",
+        "example": "NY",
+        "description": "Two-letter US state/territory code. Needs another criterion. Pattern: ^[A-Za-z]{2}$."
+      },
+      "last_name": {
+        "type": "string",
+        "example": "*",
+        "description": "Individual provider last name (NPI-1 only). Up to 100 ASCII characters (NPPES rejects accented letters; O'Brien, Smith-Jones and St. John are fine); one trailing `*` wildcard is allowed after at least two characters."
+      },
+      "first_name": {
+        "type": "string",
+        "example": "*",
+        "description": "Individual provider first name (NPI-1 only). Up to 100 ASCII characters (NPPES rejects accented letters; O'Brien, Smith-Jones and St. John are fine); one trailing `*` wildcard is allowed after at least two characters."
+      },
+      "postal_code": {
+        "type": "string",
+        "example": "*",
+        "description": "5- or 9-digit ZIP, or a prefix followed by `*` (e.g. 941*)."
+      },
+      "country_code": {
+        "type": "string",
+        "description": "Two-letter country code; US is the default in NPPES. Pattern: ^[A-Za-z]{2}$."
+      },
+      "address_purpose": {
+        "type": "string",
+        "example": "location",
+        "description": "Which address the city/state/postal_code filters apply to. Default: any."
+      },
+      "enumeration_type": {
+        "type": "string",
+        "example": "individual",
+        "description": "individual (NPI-1) or organization (NPI-2). Omit for both."
+      },
+      "organization_name": {
+        "type": "string",
+        "example": "*",
+        "description": "Organization legal name or other name (NPI-2 only); also matches Doing Business As names. Up to 100 ASCII characters (NPPES rejects accented letters; O'Brien, Smith-Jones and St. John are fine); one trailing `*` wildcard is allowed after at least two characters."
+      },
+      "taxonomy_description": {
+        "type": "string",
+        "example": "Dermatology",
+        "description": "Specialty / taxonomy description such as Cardiology, Dermatology, Family Medicine, Hospice Care, Community Based, or a taxonomy code like 208800000X. Up to 100 ASCII characters (NPPES rejects accented letters; O'Brien, Smith-Jones and St. John are fine); one trailing `*` wildcard is allowed after at least two characters."
+      },
+      "use_first_name_alias": {
+        "type": "boolean",
+        "example": false,
+        "description": "Also match common first-name aliases (Bob for Robert). Requires first_name. NPPES default is true."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NPI Registry Search API\n\nThis API queries the CMS NPPES NPI Registry for individual healthcare providers and healthcare organizations. It returns paginated provider profiles containing NPIs, primary and secondary taxonomies, practice and mailing addresses, and authorized official information. Requests require at least one core search field: first name, last name, organization name, taxonomy description, or postal code.\n\n## Use cases\n\n- Verify active NPI numbers and state license details for medical credentialing workflows.\n- Find medical practices and individual specialists operating within a specific city or ZIP code.\n- Look up healthcare organization records by legal business name or doing-business-as (DBA) name.\n- Locate contact details and physical practice locations for physician outreach directories.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/npiregistry-cms-hhs/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"city\": \"New York\", \"limit\": 10, \"state\": \"NY\", \"taxonomy_description\": \"Dermatology\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `address_purpose` | string | No | Which address the city/state/postal_code filters apply to. Default: any. |\n| `city` | string | No | City of the mailing or practice address. Up to 100 ASCII characters (NPPES rejects accented letters; O'Brien, Smith-Jones and St. John are fine); one trailing `*` wildcard is allowed after at least two characters. |\n| `country_code` | string | No | Two-letter country code; US is the default in NPPES. Pattern: ^[A-Za-z]{2}$. |\n| `enumeration_type` | string | No | individual (NPI-1) or organization (NPI-2). Omit for both. |\n| `first_name` | string | No | Individual provider first name (NPI-1 only). Up to 100 ASCII characters (NPPES rejects accented letters; O'Brien, Smith-Jones and St. John are fine); one trailing `*` wildcard is allowed after at least two characters. |\n| `last_name` | string | No | Individual provider last name (NPI-1 only). Up to 100 ASCII characters (NPPES rejects accented letters; O'Brien, Smith-Jones and St. John are fine); one trailing `*` wildcard is allowed after at least two characters. |\n| `limit` | number | No | Records per page. |\n| `organization_name` | string | No | Organization legal name or other name (NPI-2 only); also matches Doing Business As names. Up to 100 ASCII characters (NPPES rejects accented letters; O'Brien, Smith-Jones and St. John are fine); one trailing `*` wildcard is allowed after at least two characters. |\n| `postal_code` | string | No | 5- or 9-digit ZIP, or a prefix followed by `*` (e.g. 941*). |\n| `skip` | number | No | Records to skip; pass next_skip from the previous page. NPPES allows at most 1200. |\n| `state` | string | No | Two-letter US state/territory code. Needs another criterion. Pattern: ^[A-Za-z]{2}$. |\n| `taxonomy_description` | string | No | Specialty / taxonomy description such as Cardiology, Dermatology, Family Medicine, Hospice Care, Community Based, or a taxonomy code like 208800000X. Up to 100 ASCII characters (NPPES rejects accented letters; O'Brien, Smith-Jones and St. John are fine); one trailing `*` wildcard is allowed after at least two characters. |\n| `use_first_name_alias` | boolean | No | Also match common first-name aliases (Bob for Robert). Requires first_name. NPPES default is true. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 10,\n  \"has_more\": true,\n  \"limit\": 10,\n  \"next_skip\": 10,\n  \"observed_at_ms\": 1798478760796,\n  \"query\": {\n    \"city\": \"New York\",\n    \"limit\": 10,\n    \"skip\": 0,\n    \"state\": \"NY\",\n    \"taxonomy_description\": \"Dermatology\"\n  },\n  \"results\": [\n    {\n      \"addresses\": [\n        {\n          \"address_1\": \"203 E 72ND ST APT 8B\",\n          \"address_2\": null,\n          \"city\": \"NEW YORK\",\n          \"country_code\": \"US\",\n          \"country_name\": \"United States\",\n          \"fax\": \"938-201-7899\",\n          \"postal_code\": \"100214562\",\n          \"purpose\": \"MAILING\",\n          \"state\": \"NY\",\n          \"telephone\": \"212-644-4440\",\n          \"type\": \"DOM\"\n        }\n      ],\n      \"authorized_official\": {\n        \"credential\": \"MD\",\n        \"first_name\": \"ROBIN\",\n        \"last_name\": \"RUBELL\",\n        \"middle_name\": \"MICHELLE\",\n        \"name_prefix\": \"Dr.\",\n        \"name_suffix\": null,\n        \"telephone\": \"9172090108\",\n        \"title\": \"Owner\"\n      },\n      \"certification_date\": \"2026-12-16\",\n      \"created_at_ms\": 1233328174000,\n      \"credential\": null,\n      \"deactivation_date\": null,\n      \"deactivation_reason_code\": null,\n      \"endpoints\": [],\n      \"entity_type\": \"organization\",\n      \"enumeration_date\": \"2009-01-30\",\n      \"enumeration_type\": \"NPI-2\",\n      \"first_name\": null,\n      \"identifiers\": [],\n      \"last_name\": null,\n      \"last_updated\": \"2026-12-16\",\n      \"last_updated_at_ms\": 1797473661000,\n      \"middle_name\": null,\n      \"name\": \"21ST CENTURY DERMATOLOGY, P.L.L.C.\",\n      \"name_prefix\": null,\n      \"name_suffix\": null,\n      \"npi\": \"1558509448\",\n      \"organization_name\": \"21ST CENTURY DERMATOLOGY, P.L.L.C.\",\n      \"organizational_subpart\": false,\n      \"other_names\": [],\n      \"parent_organization_ein\": null,\n      \"parent_organization_legal_business_name\": null,\n      \"practice_locations\": [],\n      \"primary_taxonomy\": {\n        \"code\": \"207N00000X\",\n        \"description\": \"Dermatology\",\n        \"license\": \"231240\",\n        \"primary\": true,\n        \"state\": \"NY\",\n        \"taxonomy_group\": \"193400000X - Single Specialty Group\"\n      },\n      \"reactivation_date\": null,\n      \"sex\": null,\n      \"sole_proprietor\": null,\n      \"source_status\": \"A\",\n      \"source_url\": \"https://npiregistry.cms.hhs.gov/provider-view/1558509448\",\n      \"status\": \"active\",\n      \"taxonomies\": [\n        {\n          \"code\": \"207N00000X\",\n          \"description\": \"Dermatology\",\n          \"license\": \"231240\",\n          \"primary\": true,\n          \"state\": \"NY\",\n          \"taxonomy_group\": \"193400000X - Single Specialty Group\"\n        }\n      ]\n    }\n  ],\n  \"skip\": 0,\n  \"source_url\": \"https://npiregistry.cms.hhs.gov/api/?version=2.1&taxonomy_description=Dermatology&city=New+York&state=NY&limit=10&skip=0\",\n  \"warnings\": []\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of provider records returned in the current response page. |\n| `has_more` | Boolean indicating whether additional records match the query beyond the current page. |\n| `next_skip` | The offset integer to pass into the skip parameter to retrieve the next page of results. |\n| `results[].npi` | The standard 10-digit National Provider Identifier assigned to the provider or organization. |\n| `results[].enumeration_type` | The entity classification, returning NPI-1 for individual providers or NPI-2 for organizations. |\n| `results[].status` | The active status of the NPI record, such as active. |\n| `results[].addresses[].purpose` | The role of the address record, designated as MAILING or LOCATION. |\n| `results[].authorized_official.title` | The corporate or professional title of the designated authorized official for organizational NPIs. |\n| `results[].primary_taxonomy.code` | The 10-character Healthcare Provider Taxonomy code designating the provider's primary specialty. |\n| `results[].primary_taxonomy.license` | The state medical license number associated with the provider's primary taxonomy. |\n\n## Notes\n\n- Text search filters (such as names, cities, and taxonomies) support a single trailing wildcard (`*`) after at least two characters, but accented characters are rejected.\n- Pagination is controlled using `limit` (up to 200) and `skip`, with a maximum allowed `skip` offset of 1200 records.\n- If you already have a specific provider's 10-digit identifier, look up their complete profile directly using [npiregistry-cms-hhs/provider](/apis/npiregistry-cms-hhs/provider).\n- Data comes from NPI Registry and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/npiregistry-cms-hhs/search",
+  "created_at": "2026-12-28T15:07:48.333Z"
+}

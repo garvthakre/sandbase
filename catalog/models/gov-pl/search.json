@@ -1,0 +1,67 @@
+{
+  "name": "gov-pl/search",
+  "display_name": "Gov.pl Search",
+  "type": "api",
+  "vendor": "Gov.pl",
+  "vendor_slug": "gov-pl",
+  "description": "Finding Polish government services, legal guides, or ministry announcements by keyword.",
+  "tags": [
+    "api",
+    "gov-pl",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "gov-pl",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/gov-pl/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "1-based page number (default 1)."
+      },
+      "size": {
+        "type": "number",
+        "example": 10,
+        "description": "Number of results per page (default 10, max 50)."
+      },
+      "query": {
+        "type": "string",
+        "example": "paszport",
+        "description": "Search keywords (Polish or English, e.g. 'paszport', 'podatki', 'PESEL')."
+      },
+      "continuation": {
+        "type": "string",
+        "description": "Opaque page cursor from a previous call."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Gov.pl Search API\n\nThis API searches Poland's central government portal (gov.pl) for official citizen guides, public administration procedures, and ministry notices. It takes a search keyword query in Polish or English and returns matching article titles, URLs, and publication metadata. Requests can be filtered by page number, continuation cursor, and page size.\n\n## Use cases\n\n- Locating official procedures and requirements for citizen services such as passport and PESEL applications.\n- Finding regulatory announcements and tax filing guidelines issued by Polish ministries.\n- Searching business registration steps and legal requirements for foreign or local entrepreneurs in Poland.\n- Retrieving gov.pl document paths and URLs to pass downstream to content extraction services.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/gov-pl/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"paszport\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `continuation` | string | No | Opaque page cursor from a previous call. |\n| `page` | number | No | 1-based page number (default 1). |\n| `query` | string | Yes | Search keywords (Polish or English, e.g. 'paszport', 'podatki', 'PESEL'). |\n| `size` | number | No | Number of results per page (default 10, max 50). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"continuation\": \"2\",\n  \"has_more\": true,\n  \"items\": [\n    {\n      \"intro\": null,\n      \"path\": \"/web/gov/uzyskaj-paszport-dla-dziecka\",\n      \"publish_date\": \"2019-09-27T12:16:32.736Z\",\n      \"title\": \"Uzyskaj paszport dla dziecka\",\n      \"unit\": \"gov\",\n      \"url\": \"https://www.gov.pl/web/gov/uzyskaj-paszport-dla-dziecka\"\n    }\n  ],\n  \"page\": 1,\n  \"query\": \"paszport\",\n  \"size\": 10,\n  \"source_url\": \"https://www.gov.pl/api/data/search?query=paszport&page=1&size=10\",\n  \"total_count\": 1962\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total_count` | Total number of search results matching the query. |\n| `has_more` | Boolean indicating whether additional result pages exist. |\n| `continuation` | Opaque cursor string to pass into subsequent calls for the next page of results. |\n| `items[].title` | The official title or headline of the government service or article. |\n| `items[].url` | The canonical web URL for the resource on gov.pl. |\n| `items[].path` | The relative URL path of the resource on the gov.pl portal. |\n| `items[].publish_date` | The date and time the item was published, formatted as an ISO 8601 UTC timestamp. |\n| `items[].unit` | The administrative unit or department slug that published the resource. |\n| `items[].intro` | Introductory summary text for the search result, or null if no excerpt is provided. |\n\n## Notes\n\n- Pagination is 1-based using the `page` parameter, or sequentially using the `continuation` cursor token provided in the response.\n- The default page size is 10 items, and the maximum allowed `size` per request is 50.\n- You can use the resulting `path` with [gov-pl/get-page](/apis/gov-pl/get-page) to retrieve the full body content of an article or service guide.\n- Data comes from Gov.pl and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/gov-pl/search",
+  "created_at": "2026-12-28T05:11:41.129Z"
+}

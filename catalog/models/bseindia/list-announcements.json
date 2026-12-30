@@ -1,0 +1,72 @@
+{
+  "name": "bseindia/list-announcements",
+  "display_name": "BSE India List Announcements",
+  "type": "api",
+  "vendor": "BSE India",
+  "vendor_slug": "bseindia",
+  "description": "Filings for one company over a period, or everything filed on a given day.",
+  "tags": [
+    "api",
+    "bseindia",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "bseindia",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/bseindia/list-announcements"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page of 50 rows."
+      },
+      "segment": {
+        "type": "string",
+        "example": "C",
+        "description": "BSE segment: C equity, EQFO equity derivatives, D debt, M mutual funds, UNLMF unlisted MF."
+      },
+      "to_date": {
+        "type": "string",
+        "description": "End of the window, YYYY-MM-DD, inclusive. Defaults to from_date. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "category": {
+        "type": "string",
+        "description": "BSE announcement category name exactly as BSE prints it, e.g. 'Result', 'Board Meeting', 'Company change', 'AGM/EGM', 'Corp. Action', 'New Listing', 'Insider Trading / SAST'. Omit for all."
+      },
+      "from_date": {
+        "type": "string",
+        "description": "Start of the window, YYYY-MM-DD. Defaults to today (UTC). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "scripcode": {
+        "type": "string",
+        "description": "6-digit BSE scrip code, e.g. 500325 (Reliance Industries). Get it from search_securities. Pattern: ^[0-9]{6}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# BSE India List Announcements API\n\nReturns corporate announcements and exchange filings disseminated by BSE, ordered from newest to oldest. Requests can be filtered by 6-digit scrip code, announcement category, segment, and date range. Results are paginated at 50 records per page and include metadata, text summaries, and direct links to filing PDF attachments.\n\n## Use cases\n\n- Tracking material disclosures and board decisions for a specific company over a custom date range.\n- Downloading official PDF filings for regulatory compliance and audit record-keeping.\n- Monitoring market-wide insider trading notifications and trading window closures disseminated on a given day.\n- Ingesting real-time corporate action notices and earnings updates across BSE-listed equities.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/bseindia/list-announcements\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `category` | string | No | BSE announcement category name exactly as BSE prints it, e.g. 'Result', 'Board Meeting', 'Company change', 'AGM/EGM', 'Corp. Action', 'New Listing', 'Insider Trading / SAST'. Omit for all. |\n| `from_date` | string | No | Start of the window, YYYY-MM-DD. Defaults to today (UTC). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `page` | number | No | 1-based page of 50 rows. |\n| `scripcode` | string | No | 6-digit BSE scrip code, e.g. 500325 (Reliance Industries). Get it from search_securities. Pattern: ^[0-9]{6}$. |\n| `segment` | string | No | BSE segment: C equity, EQFO equity derivatives, D debt, M mutual funds, UNLMF unlisted MF. |\n| `to_date` | string | No | End of the window, YYYY-MM-DD, inclusive. Defaults to from_date. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"announcements\": [\n    {\n      \"announcement_type\": \"A\",\n      \"attachment_bytes\": 546084,\n      \"attachment_url\": \"https://www.bseindia.com/xml-data/corpfiling/AttachLive/c75e689d-87cf-4c54-8543-5a9cd0642281.pdf\",\n      \"category\": \"Company Update\",\n      \"company\": \"HFCL Ltd\",\n      \"disseminated_at\": \"2026-12-28T21:45:31.21\",\n      \"headline\": \"In compliance with Regulation 29(2) of SEBI (Substantial Acquisition of Shares and Takeovers) Regulations, 2011 ('SAST Regulations'), as amended, please find...\",\n      \"news_id\": \"3806ba3d-00c4-43c5-8895-c22f875670f5\",\n      \"scripcode\": \"500183\",\n      \"security_url\": \"https://www.bseindia.com/stock-share-price/hfcl-ltd/hfcl/500183/\",\n      \"subcategory\": \"General\",\n      \"subject\": \"HFCL Ltd - 500183 - Disclosures Under Regulation 29(2) Of SEBI (Substantial Acquisition Of Shares And Takeovers) Regulations, 2011\",\n      \"submitted_at\": \"2026-12-28T21:45:31\"\n    }\n  ],\n  \"category\": null,\n  \"count\": 50,\n  \"from_date\": \"2026-12-28\",\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798474664019,\n  \"page\": 1,\n  \"page_size\": 50,\n  \"scripcode\": null,\n  \"segment\": \"C\",\n  \"to_date\": \"2026-12-28\",\n  \"total\": 1626\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `announcements[].news_id` | Unique UUID string identifying the specific corporate announcement. |\n| `announcements[].scripcode` | Six-digit BSE security identification code for the issuing company. |\n| `announcements[].category` | Filing category assigned by BSE, such as 'Company Update' or 'Insider Trading / SAST'. |\n| `announcements[].headline` | Text excerpt or initial summary sentence of the filing content. |\n| `announcements[].attachment_url` | Direct HTTPS URL to download the original PDF attachment submitted by the company. |\n| `announcements[].attachment_bytes` | File size of the attached PDF document in bytes. |\n| `announcements[].disseminated_at` | ISO 8601 timestamp with millisecond precision indicating when BSE published the filing. |\n| `total` | Total count of announcements matching the query filters across all pages. |\n| `next_page` | Integer of the subsequent 1-based page number, or null when on the final page. |\n\n## Notes\n\n- Dates must be provided in YYYY-MM-DD format; if omitted, `from_date` defaults to today and `to_date` defaults to `from_date`.\n- When querying without a `scripcode` or `category` filter, restrict requests to a single day at a time to prevent truncation or empty responses.\n- Valid 6-digit scrip codes can be discovered using the [bseindia/search-securities](/apis/bseindia/search-securities) API.\n- Results are paginated with a fixed `page_size` of 50 records; pass incrementing integers into `page` to retrieve additional rows.\n- Data comes from BSE India and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/bseindia/list-announcements",
+  "created_at": "2026-12-28T14:12:00.279Z"
+}

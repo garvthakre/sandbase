@@ -1,0 +1,58 @@
+{
+  "name": "api-weather-gc-ca/climate-normals",
+  "display_name": "Environment and Climate Change Climate Normals",
+  "type": "api",
+  "vendor": "Environment and Climate Change",
+  "vendor_slug": "api-weather-gc-ca",
+  "description": "Typical climate of a place by month: normal January temperature, average annual snowfall, frost-free period.",
+  "tags": [
+    "api",
+    "api-weather-gc-ca",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "api-weather-gc-ca",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/api-weather-gc-ca/climate-normals"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "climate_id"
+    ],
+    "properties": {
+      "lang": {
+        "type": "string",
+        "example": "en",
+        "description": "Language of names and texts: en (English) or fr (French). Numbers are the same in both."
+      },
+      "climate_id": {
+        "type": "string",
+        "example": "6158355",
+        "description": "ECCC Climate ID of a climate station (7 characters, e.g. 6158355 TORONTO CITY, 6158350 TORONTO, 1108447 VANCOUVER INTL A). Find ids with climate_stations. Pattern: ^[0-9A-Za-z]+$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Environment and Climate Change Climate Normals API\n\nThis API returns the 1981–2010 Canadian Climate Normals for an Environment and Climate Change Canada (ECCC) monitoring station. It requires a 7-character station climate_id and accepts an optional lang parameter for English or French labels. The response includes station metadata and monthly and annual statistical averages for climate elements such as temperatures, precipitation, sunshine, and frost dates.\n\n## Use cases\n\n- Estimating baseline heating and cooling degree days to project seasonal building energy demand.\n- Assessing 30-year average monthly precipitation and frost dates for agricultural crop planning.\n- Benchmarking current daily or monthly temperatures against historical 30-year station averages.\n- Analyzing historical local snowfall and temperature thresholds for civil engineering and site selection.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/api-weather-gc-ca/climate-normals\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"climate_id\": \"6158355\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `climate_id` | string | Yes | ECCC Climate ID of a climate station (7 characters, e.g. 6158355 TORONTO CITY, 6158350 TORONTO, 1108447 VANCOUVER INTL A). Find ids with climate_stations. Pattern: ^[0-9A-Za-z]+$. |\n| `lang` | string | No | Language of names and texts: en (English) or fr (French). Numbers are the same in both. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"attribution\": \"Data Source: Environment and Climate Change Canada\",\n  \"count\": 0,\n  \"elements\": [],\n  \"lang\": \"en\",\n  \"licence_url\": \"https://eccc-msc.github.io/open-data/licence/readme_en/\",\n  \"observed_at_ms\": 1798476124934,\n  \"period\": \"1981-2010\",\n  \"source_url\": \"https://api.weather.gc.ca/collections/climate-normals/items?f=json&CLIMATE_IDENTIFIER=6158355&skipGeometry=true&limit=3000\",\n  \"station\": {\n    \"climate_id\": \"6158355\",\n    \"daily_first_date\": \"2002-06-04\",\n    \"daily_last_date\": \"2026-12-26\",\n    \"distance_km\": null,\n    \"elevation_m\": 112.5,\n    \"first_date\": \"2002-06-04\",\n    \"has_hourly\": true,\n    \"has_monthly_summary\": true,\n    \"has_normals\": false,\n    \"hourly_first_date\": \"2002-06-04\",\n    \"hourly_last_date\": \"2026-12-26\",\n    \"last_date\": \"2026-12-26\",\n    \"latitude\": 43.665,\n    \"longitude\": -79.395,\n    \"monthly_first_date\": \"2003-07-01\",\n    \"monthly_last_date\": \"2006-12-01\",\n    \"name\": \"TORONTO CITY\",\n    \"operator\": \"Environment and Climate Change Canada - Meteorological Service of Canada\",\n    \"province\": \"ON\",\n    \"province_name\": \"ONTARIO\",\n    \"station_id\": 31688,\n    \"tc_id\": \"XTO\",\n    \"timezone\": \"EST\",\n    \"wmo_id\": \"71508\"\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `period` | The 30-year baseline observation period for the climate normals, fixed to 1981-2010. |\n| `count` | The total number of climate normal element records returned in the elements array. |\n| `elements` | List of climate elements, each detailing 12 monthly values, an annual value, and measurement quality codes. |\n| `station.climate_id` | The 7-character alphanumeric identifier assigned to the climate station by ECCC. |\n| `station.name` | The official operational name of the climate station. |\n| `station.elevation_m` | The station elevation above sea level in meters. |\n| `station.latitude` | The latitude of the station in decimal degrees. |\n| `station.longitude` | The longitude of the station in decimal degrees. |\n| `station.has_normals` | Boolean flag indicating whether 1981–2010 climate normals exist for the specified station. |\n\n## Notes\n\n- Station identifiers can be retrieved via the [api-weather-gc-ca/climate-stations](/apis/api-weather-gc-ca/climate-stations) API.\n- Stations without calculated normals return an empty elements array and have station.has_normals set to false.\n- Data is limited to the 1981–2010 climate normals period; 1991–2020 normals are not available.\n- Submitting an unrecognized climate_id returns a not_found error response.\n- Data comes from Environment and Climate Change and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/api-weather-gc-ca/climate-normals",
+  "created_at": "2026-12-28T13:59:07.391Z"
+}

@@ -1,0 +1,102 @@
+{
+  "name": "offerup/search-listings",
+  "display_name": "OfferUp Search Listings",
+  "type": "api",
+  "vendor": "OfferUp",
+  "vendor_slug": "offerup",
+  "description": "Find local used items: pass the query, the coordinates of the place to search around and optional filters; take listing_id into `listing` to verify availability and read the full record.",
+  "tags": [
+    "api",
+    "offerup",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "offerup",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/offerup/search-listings"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "latitude",
+      "longitude"
+    ],
+    "properties": {
+      "sort": {
+        "type": "string",
+        "example": "best_match",
+        "description": "Sort order as OfferUp names it: best_match, -posted (newest first), distance (closest first), price (low to high), -price (high to low)."
+      },
+      "query": {
+        "type": "string",
+        "example": "table tennis",
+        "description": "Free-text search, e.g. `table tennis`. Optional when `category_id` is given."
+      },
+      "latitude": {
+        "type": "number",
+        "example": 47.608013,
+        "description": "Latitude of the point to search around (OfferUp is US-only)."
+      },
+      "condition": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"NEW\"]"
+        ],
+        "description": "Condition filter values as OfferUp's condition filter names them (BROKEN is shown as `For parts`)."
+      },
+      "longitude": {
+        "type": "number",
+        "example": -122.335167,
+        "description": "Longitude of the point to search around."
+      },
+      "price_max": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum price in whole US dollars."
+      },
+      "price_min": {
+        "type": "number",
+        "example": 10,
+        "description": "Minimum price in whole US dollars."
+      },
+      "category_id": {
+        "type": "string",
+        "description": "OfferUp taxonomy id from `categories` (dotted: `6` = Toys, Games & Hobbies, `6.1` = Toys). Sent as the `cid` search parameter. Pattern: ^[0-9]{1,4}(\\.[0-9]{1,4}){0,2}$."
+      },
+      "continuation": {
+        "type": "string",
+        "description": "Opaque `continuation` from a previous page of the same search. return it together with the same query, coordinates and filters."
+      },
+      "radius_miles": {
+        "type": "number",
+        "example": 30,
+        "description": "Search radius in miles; the values OfferUp's distance filter offers. 50 is OfferUp's maximum."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# OfferUp Search Listings API\n\nReturns one page of OfferUp item listings matching a text query or category near specified geographic coordinates. Accepts search radius, price bounds, item condition, and sort order as optional filters. Each result includes item metadata, pricing in USD, fulfillment options, and a continuation token for fetching subsequent pages.\n\n## Use cases\n\n- Search for specific used goods available for local pickup within a given radius of a US location.\n- Monitor newly posted items in a specific OfferUp category by sorting by newest listings.\n- Track second-hand market prices for products by querying with minimum and maximum price thresholds.\n- Extract listing IDs to retrieve full item details and seller information using the listing endpoint.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/offerup/search-listings\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"latitude\": 47.608013, \"longitude\": -122.335167, \"query\": \"table tennis\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `category_id` | string | No | OfferUp taxonomy id from `categories` (dotted: `6` = Toys, Games & Hobbies, `6.1` = Toys). Sent as the `cid` search parameter. Pattern: ^[0-9]{1,4}(\\.[0-9]{1,4}){0,2}$. |\n| `condition` | array<string> | No | Condition filter values as OfferUp's condition filter names them (BROKEN is shown as `For parts`). |\n| `continuation` | string | No | Opaque `continuation` from a previous page of the same search. return it together with the same query, coordinates and filters. |\n| `latitude` | number | Yes | Latitude of the point to search around (OfferUp is US-only). |\n| `longitude` | number | Yes | Longitude of the point to search around. |\n| `price_max` | number | No | Maximum price in whole US dollars. |\n| `price_min` | number | No | Minimum price in whole US dollars. |\n| `query` | string | No | Free-text search, e.g. `table tennis`. Optional when `category_id` is given. |\n| `radius_miles` | number | No | Search radius in miles; the values OfferUp's distance filter offers. 50 is OfferUp's maximum. |\n| `sort` | string | No | Sort order as OfferUp names it: best_match, -posted (newest first), distance (closest first), price (low to high), -price (high to low). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"applied_query\": null,\n  \"category_id\": null,\n  \"continuation\": \"H4sIAAAAAAAAAI1WTY9ctxH8K8ac1QDJJpukboq0MgTIlmHJh8ArLJpkczPQemYyH7FlY_-7i7MKYjs55LT73jT7o6q6-H7bnEyP_R_v7XTa7ndvxub55oTnXv2cs7bGrLFVa8UV18bsHPoMs2yefTn42my8v...\",\n  \"count\": 49,\n  \"currency\": \"USD\",\n  \"filters\": [\n    {\n      \"lower_bound\": null,\n      \"name\": \"DISTANCE\",\n      \"options\": [\n        {\n          \"default\": false,\n          \"label\": \"5 miles\",\n          \"selected\": false,\n          \"value\": \"5\"\n        }\n      ],\n      \"title\": \"Local distance\",\n      \"type\": \"slider\",\n      \"upper_bound\": null\n    }\n  ],\n  \"latitude\": 47.608013,\n  \"listings\": [\n    {\n      \"condition_text\": null,\n      \"flags\": [\n        \"LOCAL_PICKUP\"\n      ],\n      \"image_url\": \"https://images.offerup.com/yFyXw7IJmldnNKuB0zXirU1Tyk0=/250x333/9f0d/9f0d8f42243245f0b7bbe087709cc2e5.jpg\",\n      \"is_firm_price\": null,\n      \"listing_id\": \"6b13d9b9-acc5-3a22-bea5-127b5f992e88\",\n      \"location_name\": \"Auburn, WA\",\n      \"price\": \"75\",\n      \"price_amount\": 75,\n      \"title\": \"Ping Pong Table\",\n      \"url\": \"https://offerup.com/item/detail/6b13d9b9-acc5-3a22-bea5-127b5f992e88\",\n      \"vehicle_miles\": null\n    }\n  ],\n  \"longitude\": -122.335167,\n  \"observed_at_ms\": 1798477217335,\n  \"query\": \"table tennis\",\n  \"radius_miles\": 30,\n  \"skipped_tiles\": 1,\n  \"sort\": \"best_match\",\n  \"suggested_query\": null,\n  \"url\": \"https://offerup.com/search?q=table+tennis&radius=30\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of listings returned on the current page. |\n| `continuation` | Opaque pagination cursor string to pass into subsequent requests to retrieve the next page of results, or null when results are exhausted. |\n| `listings[].listing_id` | The UUID of the listing, used to look up full item details. |\n| `listings[].title` | The listing title as entered by the seller. |\n| `listings[].price_amount` | The item price as an integer amount in US dollars. |\n| `listings[].location_name` | The city and state where the item is located. |\n| `listings[].flags[]` | Fulfillment methods available for the item, such as LOCAL_PICKUP or SHIPPING. |\n| `listings[].url` | The public web URL for the item detail page on OfferUp. |\n| `filters[].options[].value` | The parameter value accepted by the search endpoint for a specific filter choice. |\n\n## Notes\n\n- Latitude and longitude coordinates are required and must represent locations within the United States.\n- To paginate, pass the string from `continuation` into the `continuation` parameter alongside the exact same query, coordinates, and filters from the initial request.\n- Category taxonomy IDs can be discovered using [offerup/categories](/apis/offerup/categories).\n- Pass `listings[].listing_id` into [offerup/listing](/apis/offerup/listing) to retrieve complete item descriptions, seller profiles, and availability status.\n- Data comes from OfferUp and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/offerup/search-listings",
+  "created_at": "2026-12-28T15:08:29.454Z"
+}

@@ -1,0 +1,109 @@
+{
+  "name": "data-sanjoseca/planning-permits-search-planning-permits",
+  "display_name": "San José Open Data Planning Permits Search Planning Permits",
+  "type": "api",
+  "vendor": "San José Open Data",
+  "vendor_slug": "data-sanjoseca",
+  "description": "Use for land-use decisions in San José: what the city approved recently (issued_since the last day you checked, period last_30_days), development or conditional use permits for a project (permit_type Development…",
+  "tags": [
+    "api",
+    "data-sanjoseca",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "data-sanjoseca",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-sanjoseca/planning-permits-search-planning-permits"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "zip": {
+        "type": "string",
+        "description": "5-digit ZIP code (95131). Pattern: ^[0-9]{5}$."
+      },
+      "sort": {
+        "type": "string",
+        "example": "issued_desc",
+        "description": "issued_desc: newest issued first; issued_asc: oldest first."
+      },
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Rows per page."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page; repeat the same filters with it. Pattern: ^[0-9]+$."
+      },
+      "period": {
+        "type": "string",
+        "example": "any",
+        "description": "Which published list to read: any (default, both), last_30_days or days_60_to_180."
+      },
+      "zoning": {
+        "type": "string",
+        "description": "Case-insensitive substring of the zoning district (IP, PD, CG)."
+      },
+      "applicant": {
+        "type": "string",
+        "description": "Case-insensitive substring of the applicant as published, company or contact (Kimco, Summerhill, Eden Housing)."
+      },
+      "parcel_id": {
+        "type": "string",
+        "description": "Santa Clara County APN, 23046055 or 230-46-055; matches any parcel a permit lists. Pattern: ^[0-9]{3}-?[0-9]{2}-?[0-9]{3}$."
+      },
+      "description": {
+        "type": "string",
+        "description": "Case-insensitive substring of the folder name, often a project title (BOFA ATM, franchise)."
+      },
+      "file_number": {
+        "type": "string",
+        "description": "Planning file number, exact and case-insensitive (H26-008, PD25-004, AD26-686). Pattern: ^[A-Za-z0-9-]+$."
+      },
+      "permit_type": {
+        "type": "string",
+        "description": "Case-insensitive substring over folder type, subtype and work: Development Permit, Conditional Use, Site Development, Planned Development, Permit Adjustment, Sign Permit, Tree Removal, Zoning Verification, Environmental Review, Residential, Mixed Use."
+      },
+      "issued_since": {
+        "type": "string",
+        "description": "Only permits issued on or after this day, YYYY-MM-DD. To poll for new permits, pass the last day you checked. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "issued_until": {
+        "type": "string",
+        "description": "Only permits issued on or before this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "address_param": {
+        "type": "string",
+        "description": "Street line (988 Rock Avenue, 1123 Coleman Ave). Text after a comma is ignored and a trailing Avenue, Street, Drive, Court, Way, Boulevard, Circle, Expressway and similar becomes the city's abbreviation (AV, ST, DR, CT, WY, BL, CL, EX). A line starting with a house number matches from the start of the address, so 988 Rock AV does not match 1988 Rock AV; directional prefixes are part of the line (1024 S De Anza Blvd)."
+      },
+      "permit_number": {
+        "type": "string",
+        "description": "Folder number, exact (2026-107638-DEV). Pattern: ^[0-9]{4}-[0-9]{3,8}-[A-Za-z]{1,6}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# San José Open Data Planning Permits Search Planning Permits API\n\nThis API searches City of San José planning and land-use permits published on San José Open Data across the last 30 days and 60 to 180 days. It returns permit details including planning file numbers, folder numbers, zoning districts, and applicant names. Queries can be filtered by address, parcel APN, file or folder number, applicant, zoning, permit type, and issue-date ranges.\n\n## Use cases\n\n- Monitor recently approved land-use and development projects by polling for permits issued since a specific date.\n- Check historical planning and zoning verification approvals for a specific Santa Clara County parcel ID.\n- Track conditional use or site development applications filed by a particular developer or applicant.\n- Look up zoning codes and folder statuses associated with a specific planning file number.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-sanjoseca/planning-permits-search-planning-permits\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `address_param` | string | No | Street line (988 Rock Avenue, 1123 Coleman Ave). Text after a comma is ignored and a trailing Avenue, Street, Drive, Court, Way, Boulevard, Circle, Expressway and similar becomes the city's abbreviation (AV, ST, DR, CT, WY, BL, CL, EX). A line starting with a house number matches from the start of the address, so 988 Rock AV does not match 1988 Rock AV; directional prefixes are part of the line (1024 S De Anza Blvd). |\n| `applicant` | string | No | Case-insensitive substring of the applicant as published, company or contact (Kimco, Summerhill, Eden Housing). |\n| `cursor` | string | No | next_cursor from the previous page; repeat the same filters with it. Pattern: ^[0-9]+$. |\n| `description` | string | No | Case-insensitive substring of the folder name, often a project title (BOFA ATM, franchise). |\n| `file_number` | string | No | Planning file number, exact and case-insensitive (H26-008, PD25-004, AD26-686). Pattern: ^[A-Za-z0-9-]+$. |\n| `issued_since` | string | No | Only permits issued on or after this day, YYYY-MM-DD. To poll for new permits, pass the last day you checked. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `issued_until` | string | No | Only permits issued on or before this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `limit` | number | No | Rows per page. |\n| `parcel_id` | string | No | Santa Clara County APN, 23046055 or 230-46-055; matches any parcel a permit lists. Pattern: ^[0-9]{3}-?[0-9]{2}-?[0-9]{3}$. |\n| `period` | string | No | Which published list to read: any (default, both), last_30_days or days_60_to_180. |\n| `permit_number` | string | No | Folder number, exact (2026-107638-DEV). Pattern: ^[0-9]{4}-[0-9]{3,8}-[A-Za-z]{1,6}$. |\n| `permit_type` | string | No | Case-insensitive substring over folder type, subtype and work: Development Permit, Conditional Use, Site Development, Planned Development, Permit Adjustment, Sign Permit, Tree Removal, Zoning Verification, Environmental Review, Residential, Mixed Use. |\n| `sort` | string | No | issued_desc: newest issued first; issued_asc: oldest first. |\n| `zip` | string | No | 5-digit ZIP code (95131). Pattern: ^[0-9]{5}$. |\n| `zoning` | string | No | Case-insensitive substring of the zoning district (IP, PD, CG). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 25,\n  \"dataset\": {\n    \"id\": \"711a7de0-217c-4bd7-98b9-e1b1d02ea187,a6df12fb-ca4b-49e8-8cde-d444b112877b\",\n    \"name\": \"Last 30 days Planning Permits + Last 60-180 days Planning Permits\",\n    \"portal\": \"data.sanjoseca.gov\",\n    \"updated_at\": \"2026-12-28T10:00:25Z\",\n    \"url\": \"https://data.sanjoseca.gov/organization/planning-building-code-enforcement\"\n  },\n  \"jurisdiction\": {\n    \"county\": \"Santa Clara\",\n    \"name\": \"San Jose\",\n    \"state\": \"CA\"\n  },\n  \"license\": {\n    \"attribution\": \"City of San José Planning, Building and Code Enforcement, via San José Open Data (data.sanjoseca.gov)\",\n    \"name\": \"Creative Commons CCZero\",\n    \"url\": \"https://creativecommons.org/publicdomain/zero/1.0/\"\n  },\n  \"next_cursor\": \"25\",\n  \"observed_at_ms\": 1798473468021,\n  \"records\": [\n    {\n      \"address\": \"3047 ORCHARD PY\",\n      \"applied_date\": null,\n      \"city\": \"SAN JOSE\",\n      \"completed_date\": null,\n      \"contractors\": [\n        {\n          \"company\": \"Studio G Architects, Inc.\",\n          \"license_number\": null,\n          \"name\": \"Alex Smith\",\n          \"phone\": null,\n          \"role\": \"applicant\"\n        }\n      ],\n      \"description\": \"AD26-925\",\n      \"expires_date\": null,\n      \"file_number\": \"AD26-925\",\n      \"housing_units\": null,\n      \"issued_date\": \"2026-12-23\",\n      \"latitude\": null,\n      \"license\": {\n        \"attribution\": \"City of San José Planning, Building and Code Enforcement, via San José Open Data (data.sanjoseca.gov)\",\n        \"name\": \"Creative Commons CCZero\",\n        \"url\": \"https://creativecommons.org/publicdomain/zero/1.0/\"\n      },\n      \"longitude\": null,\n      \"parcel_id\": \"10129002\",\n      \"period\": \"last_30_days\",\n      \"permit_class\": \"Permit Adjustment\",\n      \"permit_number\": \"2026-153384-CO\",\n      \"permit_type\": \"Over the Counter\",\n      \"source_url\": \"https://data.sanjoseca.gov/api/3/action/datastore_search?resource_id=711a7de0-217c-4bd7-98b9-e1b1d02ea187&filters=%7B%22FOLDERNUMBER%22%3A%222026-153384-CO%2...\",\n      \"square_feet\": null,\n      \"state\": \"CA\",\n      \"status\": \"Issued\",\n      \"valuation_usd\": null,\n      \"work_class\": \"Other\",\n      \"zip\": null,\n      \"zoning\": \"IP\"\n    }\n  ],\n  \"source_url\": \"https://data.sanjoseca.gov/api/3/action/datastore_search?resource_id=711a7de0-217c-4bd7-98b9-e1b1d02ea187&fields=Status%2Cgx_location%2CASSESSORS_PARCEL_NUMB...\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `records[].permit_number` | The city's internal folder identifier for the permit, formatted like 2026-153384-CO. |\n| `records[].file_number` | The planning file number assigned to the land-use project, such as AD26-925. |\n| `records[].issued_date` | The date the planning permit was officially issued, in YYYY-MM-DD format. |\n| `records[].parcel_id` | The Santa Clara County Assessor's Parcel Number (APN) tied to the permit location. |\n| `records[].zoning` | The zoning district abbreviation assigned to the property, such as IP or CIC. |\n| `records[].permit_class` | The specific classification of the planning action, such as Permit Adjustment or ABC License Verification. |\n| `records[].contractors[].company` | The company name of the applicant or associated entity on file, or null if an individual. |\n| `records[].period` | The published dataset bucket the permit falls into: either last_30_days or days_60_to_180. |\n| `next_cursor` | An integer cursor string to supply in the subsequent request to fetch the next page of results. |\n\n## Notes\n\n- The underlying data source does not publish permits issued 31 to 59 days ago, nor permits older than 180 days; poll at least once every 30 days to ensure complete coverage.\n- Paginate by setting the cursor parameter to the value returned in next_cursor while keeping other filter parameters identical.\n- For building, electrical, or structural construction permits rather than land-use approvals, use [data-sanjoseca/building-permits-search-permits](/apis/data-sanjoseca/building-permits-search-permits).\n- Data comes from San José Open Data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-sanjoseca/planning-permits-search-planning-permits",
+  "created_at": "2026-12-28T14:27:52.079Z"
+}

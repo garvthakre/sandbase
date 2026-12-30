@@ -1,0 +1,70 @@
+{
+  "name": "spreaker/list-show-episodes",
+  "display_name": "Spreaker List Show Episodes",
+  "type": "api",
+  "vendor": "Spreaker",
+  "vendor_slug": "spreaker",
+  "description": "Enumerate a show's episodes after get_show or search_shows.",
+  "tags": [
+    "api",
+    "spreaker",
+    "media"
+  ],
+  "capabilities": [
+    "api",
+    "spreaker",
+    "media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/spreaker/list-show-episodes"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "--",
+        "description": "A www.spreaker.com/podcast/{slug}--{show_id} URL (the id after the final `--` is used)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 20,
+        "description": "Page size, 1-100 (Spreaker caps pages at 100). Default 20."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque continuation from a previous page's next_cursor (cursor-based on this endpoint). Pattern: ^last_id:[0-9]{1,12}$."
+      },
+      "show_id": {
+        "type": "number",
+        "example": 6292482,
+        "description": "Spreaker show id."
+      },
+      "sorting": {
+        "type": "string",
+        "example": "newest",
+        "description": "Order of the listing. Keep the same value when passing a cursor."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Spreaker List Show Episodes API\n\nThis endpoint returns a paginated list of episodes for a specific podcast show, including audio stream URLs, download links, transcripts, and metadata. It requires either a numeric show ID (`show_id`) or a full Spreaker podcast URL (`url`). Requests can optionally configure sorting order, page size, and pagination cursors.\n\n## Use cases\n\n- Enumerate all episodes belonging to a podcast after identifying the show with get-show.\n- Retrieve direct MP3 playback and download URLs to power custom audio players.\n- Extract transcript URLs and text metadata for search indexing and content analysis.\n- Synchronize and archive episode publication history and durations into an external database.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/spreaker/list-show-episodes\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"show_id\": 6292482}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | Opaque continuation from a previous page's next_cursor (cursor-based on this endpoint). Pattern: ^last_id:[0-9]{1,12}$. |\n| `limit` | number | No | Page size, 1-100 (Spreaker caps pages at 100). Default 20. |\n| `show_id` | number | No | Spreaker show id. |\n| `sorting` | string | No | Order of the listing. Keep the same value when passing a cursor. |\n| `url` | string | No | A www.spreaker.com/podcast/{slug}--{show_id} URL (the id after the final `--` is used). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 20,\n  \"items\": [\n    {\n      \"ai_generated\": false,\n      \"author_id\": 17978507,\n      \"description\": \"The latest in finance, economics and investment. Watch Tom and Paul LIVE every day on YouTube: http://bit.ly/3vTiACF. Bloomberg Surveillance hosted by Tom Ke...\",\n      \"description_html\": \"The latest in finance, economics and investment. Watch Tom and Paul LIVE every day on YouTube: http://bit.ly/3vTiACF. Bloomberg Surveillance hosted by Tom Ke...\",\n      \"download_enabled\": true,\n      \"download_url\": \"https://api.spreaker.com/v2/episodes/77277715/download.mp3\",\n      \"duration_ms\": 1728210,\n      \"episode_id\": 77277715,\n      \"explicit\": false,\n      \"image_original_url\": \"https://d3wo5wojvuv7l.cloudfront.net/images.spreaker.com/original/ef48eeae71a31b6293138910e3c2d311.jpg\",\n      \"image_url\": \"https://d3wo5wojvuv7l.cloudfront.net/t_square_limited_160/images.spreaker.com/original/ef48eeae71a31b6293138910e3c2d311.jpg\",\n      \"playback_url\": \"https://api.spreaker.com/v2/episodes/77277715/play.mp3\",\n      \"published_at\": \"2026-12-28T13:27:59Z\",\n      \"rss_guid\": \"4a9878ab-b7f6-47e3-9733-b52e00dab88b\",\n      \"show_id\": 6292482,\n      \"site_url\": \"https://www.spreaker.com/episode/markets-react-to-cuba-and-geopolitical-tensions--77277715\",\n      \"slug\": \"markets-react-to-cuba-and-geopolitical-tensions\",\n      \"title\": \"Markets React to Cuba and Geopolitical Tensions\",\n      \"transcript_type\": \"application/x-subrip\",\n      \"transcript_url\": \"https://api.omny.fm/orgs/e73c998e-6e60-432f-8610-ae210140c5b1/clips/4a9878ab-b7f6-47e3-9733-b52e00dab88b/transcript?format=SubRip&t=1798464059\",\n      \"type\": \"RECORDED\",\n      \"waveform_url\": \"https://d3770qakewhkht.cloudfront.net/episode_77277715.gz.json?v=QGKDqc\"\n    }\n  ],\n  \"next_cursor\": \"last_id:77052365\",\n  \"observed_at_ms\": 1798478144599\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `items[].episode_id` | Unique numeric identifier for the episode. |\n| `items[].title` | Title of the episode. |\n| `items[].duration_ms` | Length of the episode audio in milliseconds. |\n| `items[].published_at` | Publication timestamp in ISO 8601 UTC format. |\n| `items[].playback_url` | Direct URL for streaming the episode MP3 audio. |\n| `items[].download_url` | Direct URL for downloading the MP3 file when download_enabled is true. |\n| `items[].transcript_url` | URL to the episode transcript file, formatted according to transcript_type (such as SubRip). |\n| `items[].waveform_url` | URL to a gzipped JSON file containing audio waveform visualization data. |\n| `next_cursor` | Opaque string token used in the cursor parameter to fetch the next page of results. |\n\n## Notes\n\n- Specify the show either by passing a numeric `show_id` or a Spreaker podcast URL in `url` ending with `--{show_id}`.\n- Pagination uses `next_cursor`; pass this string into the `cursor` parameter on the next request while retaining the same `sorting` value.\n- The `limit` parameter supports values from 1 to 100 and defaults to 20.\n- To look up metadata for an individual episode ID returned in this list, use [spreaker/get-episode](/apis/spreaker/get-episode).\n- Data comes from Spreaker and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/spreaker/list-show-episodes",
+  "created_at": "2026-12-28T15:28:16.653Z"
+}

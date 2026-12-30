@@ -1,0 +1,76 @@
+{
+  "name": "legistar/bodies",
+  "display_name": "Legistar Bodies",
+  "type": "api",
+  "vendor": "Legistar",
+  "vendor_slug": "legistar",
+  "description": "The bodies a city tracks in Legistar: council, committees, planning and zoning boards, commissions and departments, with type, active flag, member count and contact.",
+  "tags": [
+    "api",
+    "legistar",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "legistar",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/legistar/bodies"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "client"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page; has_more says whether the next page exists."
+      },
+      "type": {
+        "type": "string",
+        "description": "Substring of the body type name (City Council, Council Committee, Department, Board)."
+      },
+      "query": {
+        "type": "string",
+        "description": "Substring of the body name (Planning, Land Use, Zoning, Committee)."
+      },
+      "client": {
+        "type": "string",
+        "example": "seattle",
+        "description": "Legistar client slug: the subdomain of the city's or county's legistar.com portal (seattle for seattle.legistar.com). Open clients verified 2026-10-27 include seattle, denver, pittsburgh, baltimore, oakland, milwaukee, mecklenburg, sanjose, cabq, boston, metro, nashville, columbus, kingcounty, louisville, stpaul, pima, phoenix, alexandria, sonoma-county and madison. nyc and phila need a Legistar token (upstream_blocked); an unknown slug is not_found. Pattern: ^[a-z0-9][a-z0-9-]{1,39}$."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 20,
+        "description": "Records per page, 1 to 100."
+      },
+      "active_only": {
+        "type": "boolean",
+        "example": false,
+        "description": "Only bodies flagged active."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Legistar Bodies API\n\nThis API retrieves municipal and county bodies tracked in Legistar, including city councils, committees, commissions, and departments. It requires a Legistar client slug and allows optional filtering by active status, body name, or body type. The returned body identifiers can be used across other legislative endpoints.\n\n## Use cases\n\n- Find the numeric identifier for a specific city council or committee to query its upcoming meetings.\n- List all active municipal boards and commissions for a target jurisdiction.\n- Filter local government bodies by type substring, such as departments or council committees.\n- Look up public contact links and member counts for local legislative committees.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/legistar/bodies\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"client\": \"seattle\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `active_only` | boolean | No | Only bodies flagged active. |\n| `client` | string | Yes | Legistar client slug: the subdomain of the city's or county's legistar.com portal (seattle for seattle.legistar.com). Open clients verified 2026-10-27 include seattle, denver, pittsburgh, baltimore, oakland, milwaukee, mecklenburg, sanjose, cabq, boston, metro, nashville, columbus, kingcounty, louisville, stpaul, pima, phoenix, alexandria, sonoma-county and madison. nyc and phila need a Legistar token (upstream_blocked); an unknown slug is not_found. Pattern: ^[a-z0-9][a-z0-9-]{1,39}$. |\n| `page` | number | No | 1-based page; has_more says whether the next page exists. |\n| `page_size` | number | No | Records per page, 1 to 100. |\n| `query` | string | No | Substring of the body name (Planning, Land Use, Zoning, Committee). |\n| `type` | string | No | Substring of the body type name (City Council, Council Committee, Department, Board). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"client\": \"seattle\",\n  \"count\": 19,\n  \"has_more\": false,\n  \"license\": {\n    \"attribution\": \"seattle legislative records, published through the Legistar Web API (Granicus)\",\n    \"name\": \"Public record\",\n    \"url\": \"https://seattle.legistar.com\"\n  },\n  \"observed_at_ms\": 1798437253018,\n  \"operation\": \"bodies\",\n  \"page\": 1,\n  \"page_size\": 20,\n  \"records\": [\n    {\n      \"active\": true,\n      \"api_url\": \"https://webapi.legistar.com/v1/seattle/bodies/138\",\n      \"body_id\": 138,\n      \"contact_email\": null,\n      \"contact_name\": null,\n      \"contact_phone\": null,\n      \"description\": \"http://www.seattle.gov/council\",\n      \"guid\": \"A88A4B29-1569-4262-AAB4-5E928687DEBF\",\n      \"last_modified_utc\": \"2014-05-27T22:02:38.02Z\",\n      \"license\": {\n        \"attribution\": \"seattle legislative records, published through the Legistar Web API (Granicus)\",\n        \"name\": \"Public record\",\n        \"url\": \"https://seattle.legistar.com\"\n      },\n      \"meets\": true,\n      \"name\": \"City Council\",\n      \"number_of_members\": 9,\n      \"source_url\": \"https://seattle.legistar.com/DepartmentDetail.aspx?ID=138\",\n      \"type\": \"City Council\",\n      \"type_id\": 42\n    }\n  ],\n  \"schema_version\": \"1.1.0\",\n  \"source_url\": \"https://webapi.legistar.com/v1/seattle/bodies?%24filter=BodyActiveFlag+eq+1&%24orderby=BodyName+asc%2CBodyId+asc&%24top=21&%24skip=0\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `records[].body_id` | Unique integer identifier for the body in Legistar. |\n| `records[].name` | Full display name of the body, such as a committee or council name. |\n| `records[].type` | Category or classification of the body, such as City Council or Council Committee. |\n| `records[].type_id` | Integer identifier for the body classification type. |\n| `records[].active` | Boolean flag indicating whether the body is currently active. |\n| `records[].number_of_members` | Total count of official members seated on the body. |\n| `records[].meets` | Boolean flag indicating whether the body holds formal meetings. |\n| `records[].source_url` | Web URL to the body's public detail page on the jurisdiction's Legistar portal. |\n| `records[].last_modified_utc` | Timestamp of the last record update in ISO 8601 UTC format. |\n| `has_more` | Boolean indicating whether additional records exist beyond the current page. |\n\n## Notes\n\n- The `client` parameter must match the jurisdiction's Legistar subdomain (for example, `seattle` for seattle.legistar.com).\n- Pagination is controlled using 1-based `page` and `page_size` (1 to 100), with `has_more` indicating additional pages.\n- Pass the resulting `body_id` into [legistar/meetings](/apis/legistar/meetings) or [legistar/legislation-search](/apis/legistar/legislation-search) to filter events and bills by committee.\n- Data comes from Legistar and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/legistar/bodies",
+  "created_at": "2026-12-28T05:21:24.763Z"
+}

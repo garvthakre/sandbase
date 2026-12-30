@@ -1,0 +1,109 @@
+{
+  "name": "data-wa/search-contractors",
+  "display_name": "Washington L&I contractor registrations Search Contractors",
+  "type": "api",
+  "vendor": "Washington L&I contractor registrations",
+  "vendor_slug": "data-wa",
+  "description": "Find or verify a Washington contractor, list contractors by trade and place, or poll for new registrations (effective_after) and suspensions (suspended_after).",
+  "tags": [
+    "api",
+    "data-wa",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "data-wa",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-wa/search-contractors"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "zip": {
+        "type": "string",
+        "description": "Five-digit ZIP of the mailing address. Pattern: ^[0-9]{5}$."
+      },
+      "city": {
+        "type": "string",
+        "description": "City of the mailing address, exact and case-insensitive (Spokane does not match Spokane Valley)."
+      },
+      "name": {
+        "type": "string",
+        "description": "Business or primary principal name. Every word must appear (case-insensitive) in the business name or the principal's name, e.g. 'merit electric' or 'carlos guerrero'."
+      },
+      "sort": {
+        "type": "string",
+        "example": "effective_desc",
+        "description": "effective_desc: newest registrations first (default). expiration_asc: soonest expiry first. suspend_desc: latest suspension first. name_asc: business name A-Z. Ties break on the registration number."
+      },
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Limit."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor of the previous page, with the same filters and sort. Pattern: ^[0-9]{1,9}\\.[0-9a-f]{8}$."
+      },
+      "status": {
+        "type": "string",
+        "example": "active",
+        "description": "active (default) is L&I status ACTIVE; inactive is every other status (expired, suspended, re-licensed, out of business, ...). Defaults to all when suspended_after is set."
+      },
+      "specialty": {
+        "type": "string",
+        "description": "Substring of either specialty (e.g. roofing, general, limited energy, hvac)."
+      },
+      "registry_id": {
+        "type": "string",
+        "description": "Exact Washington UBI, nine digits, spaces or hyphens allowed (e.g. 602 569 922). One UBI can hold several registrations. Pattern: ^[0-9]{3}[ -]?[0-9]{3}[ -]?[0-9]{3}$."
+      },
+      "license_type": {
+        "type": "string",
+        "description": "Substring of the licence type (construction, electrical, plumbing, elevator) or its code (CC, EC, PC, LC)."
+      },
+      "expires_after": {
+        "type": "string",
+        "description": "Registrations expiring on or after this date (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "expires_before": {
+        "type": "string",
+        "description": "Registrations expiring on or before this date (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "license_number": {
+        "type": "string",
+        "description": "Exact L&I registration number, case-insensitive (e.g. MCKINCL942DW). Pattern: ^[A-Za-z0-9*]{6,20}$."
+      },
+      "effective_after": {
+        "type": "string",
+        "description": "Registrations that took effect on or after this date (YYYY-MM-DD). Poll with it for new registrations. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "suspended_after": {
+        "type": "string",
+        "description": "Registrations with a suspension or status change dated on or after this date (YYYY-MM-DD). Poll with it for new suspensions. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Washington L&I contractor registrations Search Contractors API\n\nThis API searches Washington State Department of Labor & Industries (L&I) contractor registrations for construction, electrical, plumbing, and elevator trades. It accepts filters such as business or principal names, license numbers, state Unified Business Identifiers (UBI), geographic locations, trades, and registration dates. It returns basic registration records with direct verification links, sorting by newest effective dates by default.\n\n## Use cases\n\n- Verify whether a contractor holds an active Washington State L&I registration before hiring or issuing permits.\n- List registered contractors within a specific city or ZIP code filtered by trade specialty such as roofing or electrical.\n- Poll for newly active contractor registrations using the effective_after date filter.\n- Track recently suspended or status-altered contractor licenses using the suspended_after date filter.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-wa/search-contractors\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `city` | string | No | City of the mailing address, exact and case-insensitive (Spokane does not match Spokane Valley). |\n| `cursor` | string | No | next_cursor of the previous page, with the same filters and sort. Pattern: ^[0-9]{1,9}\\.[0-9a-f]{8}$. |\n| `effective_after` | string | No | Registrations that took effect on or after this date (YYYY-MM-DD). Poll with it for new registrations. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `expires_after` | string | No | Registrations expiring on or after this date (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `expires_before` | string | No | Registrations expiring on or before this date (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `license_number` | string | No | Exact L&I registration number, case-insensitive (e.g. MCKINCL942DW). Pattern: ^[A-Za-z0-9*]{6,20}$. |\n| `license_type` | string | No | Substring of the licence type (construction, electrical, plumbing, elevator) or its code (CC, EC, PC, LC). |\n| `limit` | number | No | Limit. |\n| `name` | string | No | Business or primary principal name. Every word must appear (case-insensitive) in the business name or the principal's name, e.g. 'merit electric' or 'carlos guerrero'. |\n| `registry_id` | string | No | Exact Washington UBI, nine digits, spaces or hyphens allowed (e.g. 602 569 922). One UBI can hold several registrations. Pattern: ^[0-9]{3}[ -]?[0-9]{3}[ -]?[0-9]{3}$. |\n| `sort` | string | No | effective_desc: newest registrations first (default). expiration_asc: soonest expiry first. suspend_desc: latest suspension first. name_asc: business name A-Z. Ties break on the registration number. |\n| `specialty` | string | No | Substring of either specialty (e.g. roofing, general, limited energy, hvac). |\n| `status` | string | No | active (default) is L&I status ACTIVE; inactive is every other status (expired, suspended, re-licensed, out of business, ...). Defaults to all when suspended_after is set. |\n| `suspended_after` | string | No | Registrations with a suspension or status change dated on or after this date (YYYY-MM-DD). Poll with it for new suspensions. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `zip` | string | No | Five-digit ZIP of the mailing address. Pattern: ^[0-9]{5}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 25,\n  \"dataset\": {\n    \"id\": \"m8qx-ubtq\",\n    \"name\": \"L&I Contractor License Data - General\",\n    \"portal\": \"data.wa.gov\",\n    \"updated_at\": \"2026-12-28T01:36:23Z\",\n    \"url\": \"https://data.wa.gov/d/m8qx-ubtq\"\n  },\n  \"license\": {\n    \"attribution\": \"Washington State Department of Labor & Industries (L&I), published on data.wa.gov\",\n    \"name\": \"Open Data Commons Public Domain Dedication and License (PDDL)\",\n    \"url\": \"http://opendatacommons.org/licenses/pddl/1.0/\"\n  },\n  \"next_cursor\": \"25.2bd068c8\",\n  \"observed_at_ms\": 1798441788552,\n  \"records\": [\n    {\n      \"address\": \"PO BOX 224\",\n      \"bonds\": null,\n      \"business_name\": \"BICKFERN FENCING & LANDSCAPING\",\n      \"business_type\": \"Limited Liability Company\",\n      \"city\": \"LAKE STEVENS\",\n      \"county\": null,\n      \"discipline\": null,\n      \"effective_date\": \"2026-12-24\",\n      \"expiration_date\": \"2028-12-24\",\n      \"insurance\": null,\n      \"issue_date\": null,\n      \"license\": {\n        \"attribution\": \"Washington State Department of Labor & Industries (L&I), published on data.wa.gov\",\n        \"name\": \"Open Data Commons Public Domain Dedication and License (PDDL)\",\n        \"url\": \"http://opendatacommons.org/licenses/pddl/1.0/\"\n      },\n      \"license_number\": \"BICKFFL741R4\",\n      \"license_type\": \"CONSTRUCTION CONTRACTOR\",\n      \"person_name\": \"ESTUDILLO CONTRERAS, LUIS ALBE\",\n      \"phone\": \"3606026582\",\n      \"principals\": null,\n      \"registry_id\": \"606291778\",\n      \"source_url\": \"https://secure.lni.wa.gov/verify/Detail.aspx?LIC=BICKFFL741R4\",\n      \"specialties\": [\n        \"GENERAL\"\n      ],\n      \"state\": \"WA\",\n      \"status\": \"ACTIVE\",\n      \"suspend_date\": null,\n      \"zip\": \"98258\"\n    }\n  ],\n  \"source_url\": \"https://data.wa.gov/resource/m8qx-ubtq.json?%24where=statuscode+%3D+%27A%27&%24order=licenseeffectivedate+DESC+NULL+LAST%2C+contractorlicensenumber+ASC&%24li...\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of contractor registration records returned in the current response page. |\n| `next_cursor` | Opaque pagination cursor string to pass into the cursor parameter of the next request. |\n| `records[].license_number` | The exact Washington L&I registration or license identifier (e.g., BICKFFL741R4). |\n| `records[].registry_id` | The nine-digit Washington Unified Business Identifier (UBI) associated with the contractor. |\n| `records[].business_name` | The registered legal or operating name of the contracting business. |\n| `records[].person_name` | The primary principal or individual name associated with the registration. |\n| `records[].effective_date` | The date the current registration took effect, formatted as YYYY-MM-DD. |\n| `records[].expiration_date` | The date the current registration expires, formatted as YYYY-MM-DD. |\n| `records[].status` | The registration status with L&I, such as ACTIVE. |\n| `records[].source_url` | The direct URL to view the official license verification details on the Washington L&I website. |\n\n## Notes\n\n- Results return between 1 and 100 records per page, using the `next_cursor` value with identical filter parameters to fetch subsequent pages.\n- Date filters (`effective_after`, `expires_after`, `expires_before`, and `suspended_after`) must be formatted as YYYY-MM-DD strings.\n- Detailed relation arrays like `principals`, `insurance`, and `bonds` are null in search responses; use [data-wa/get-license](/apis/data-wa/get-license) with a `license_number` to retrieve full bonding, insurance, and officer details.\n- Data comes from Washington L&I contractor registrations and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-wa/search-contractors",
+  "created_at": "2026-12-28T05:05:21.258Z"
+}

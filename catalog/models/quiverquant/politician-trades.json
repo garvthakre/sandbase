@@ -1,0 +1,58 @@
+{
+  "name": "quiverquant/politician-trades",
+  "display_name": "Quiver Quantitative Politician Trades",
+  "type": "api",
+  "vendor": "Quiver Quantitative",
+  "vendor_slug": "quiverquant",
+  "description": "Everything one member traded; key is the bioguide_id from politician_search or congress_trades.",
+  "tags": [
+    "api",
+    "quiverquant",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "quiverquant",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/quiverquant/politician-trades"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "bioguide_id"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 100,
+        "description": "Maximum number of trades to return (default 100)."
+      },
+      "bioguide_id": {
+        "type": "string",
+        "example": "A000372",
+        "description": "Congress bioguide id (P000197), from politician_search or the bioguide_id of a trade. Case-insensitive. Pattern: ^[A-Za-z][0-9]{6}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Quiver Quantitative Politician Trades API\n\nThis API returns the disclosed trading profile and transaction history for a specific member of the United States Congress. It requires a congressional bioguide ID and accepts an optional limit parameter to control the number of trades returned. The response includes total trade volume, annual breakdown, sector distributions, net worth estimates, and individual trade details.\n\n## Use cases\n\n- Audit all stock and bond transactions reported by a specific lawmaker over their legislative tenure.\n- Evaluate annual buy versus sell transaction volumes to track changes in a politician's trading activity.\n- Identify which market sectors a congressional member trades most frequently.\n- Compare trade execution dates against filing dates to assess compliance with reporting disclosure timelines.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/quiverquant/politician-trades\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"bioguide_id\": \"A000372\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `bioguide_id` | string | Yes | Congress bioguide id (P000197), from politician_search or the bioguide_id of a trade. Case-insensitive. Pattern: ^[A-Za-z][0-9]{6}$. |\n| `limit` | number | No | Maximum number of trades to return (default 100). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"bioguide_id\": \"A000372\",\n  \"chamber\": \"House\",\n  \"name\": \"Rick W. Allen\",\n  \"net_worth_estimate_usd\": 24130346.8670845,\n  \"observed_at_ms\": 1798474620043,\n  \"party\": \"Republican\",\n  \"returned\": 100,\n  \"sector_trade_counts\": [\n    {\n      \"sector\": \"Financials\",\n      \"trade_count\": 42\n    }\n  ],\n  \"state\": \"Georgia\",\n  \"trade_count\": 279,\n  \"trade_volume_by_year\": [\n    {\n      \"buy_usd\": 619000,\n      \"sell_usd\": 881500,\n      \"year\": 2026\n    }\n  ],\n  \"trade_volume_total_usd\": 12653500,\n  \"trades\": [\n    {\n      \"amount_midpoint_usd\": 8000,\n      \"amount_range\": \"$1,001 - $15,000\",\n      \"asset_name\": \"SHERWIN-WILLIAMS COMPANY\",\n      \"asset_type\": \"Stock\",\n      \"chamber\": \"House\",\n      \"description\": null,\n      \"excess_return_pct\": 13.480070030150998,\n      \"filed_date\": \"2026-11-11\",\n      \"party\": \"R\",\n      \"sector\": \"Materials\",\n      \"ticker\": \"SHW\",\n      \"trade_id\": \"House-A000372-316\",\n      \"trade_url\": \"https://www.quiverquant.com/congresstrading/trade/House-A000372-316\",\n      \"traded_date\": \"2026-10-09\",\n      \"transaction\": \"Sale\"\n    }\n  ],\n  \"url\": \"https://www.quiverquant.com/congresstrading/politician/Rick%20W.%20Allen-A000372\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `net_worth_estimate_usd` | Estimated net worth of the politician in US dollars. |\n| `trade_volume_total_usd` | Cumulative transaction volume across all recorded trades in US dollars. |\n| `sector_trade_counts[].sector` | Name of the industry sector categorized for the traded assets. |\n| `trade_volume_by_year[].buy_usd` | Total estimated purchase volume in US dollars for the given calendar year. |\n| `trades[].ticker` | Stock ticker symbol or security identifier, such as a CUSIP for debt instruments. |\n| `trades[].amount_midpoint_usd` | Midpoint value in US dollars calculated from the politician's reported disclosure bracket. |\n| `trades[].amount_range` | Reported transaction value bracket disclosed in congressional filings. |\n| `trades[].traded_date` | Date the transaction took place, formatted as YYYY-MM-DD. |\n| `trades[].filed_date` | Date the periodic transaction report was filed, formatted as YYYY-MM-DD. |\n| `trades[].excess_return_pct` | Calculated percentage return above benchmark performance, or null if not applicable. |\n\n## Notes\n\n- The required `bioguide_id` is case-insensitive and follows the standard format of one letter followed by six digits (for example, `A000372`); valid IDs can be discovered using [quiverquant/politician-search](/apis/quiverquant/politician-search) or [quiverquant/congress-trades](/apis/quiverquant/congress-trades).\n- The `limit` parameter defaults to 100 and restricts the count of trade records returned in the `trades` array.\n- Non-equity assets, such as Treasury notes and government debt, generally report `null` for `sector` and `excess_return_pct`.\n- Data comes from Quiver Quantitative and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/quiverquant/politician-trades",
+  "created_at": "2026-12-28T15:17:59.591Z"
+}

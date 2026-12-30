@@ -6,7 +6,7 @@
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 
-Metadata record for one EU legal act identified by CELEX number or by type/year/number (e.g.
+Look up EU legal act metadata, validity status, ELI identifiers, and dates by CELEX ID, document type, year, and number, or direct EUR-Lex URL.
 
 ## Pricing
 

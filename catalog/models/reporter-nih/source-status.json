@@ -1,0 +1,57 @@
+{
+  "name": "reporter-nih/source-status",
+  "display_name": "NIH RePORTER Source Status",
+  "type": "api",
+  "vendor": "NIH RePORTER",
+  "vendor_slug": "reporter-nih",
+  "description": "Before and between records_list pages, to see whether the segment moved; to plan FY x IC segments; to hand bulk ExPORTER files to a downloader.",
+  "tags": [
+    "api",
+    "reporter-nih",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "reporter-nih",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/reporter-nih/source-status"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "fiscal_year"
+    ],
+    "properties": {
+      "fiscal_year": {
+        "type": "number",
+        "example": 1985,
+        "description": "Federal fiscal year of the award records (October to September), e.g. 2025."
+      },
+      "agency_ic_admin": {
+        "type": "string",
+        "description": "Administering institute or center abbreviation as RePORTER spells it, e.g. NIGMS, NCI, NIAID (criteria.agencies with is_agency_admin). Pattern: ^[A-Za-z]{2,10}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NIH RePORTER Source Status API\n\nThis API returns versioning and partition status for an NIH RePORTER project segment, along with bulk annual export file URLs and index build dates. It calculates whether the selected record segment exceeds RePORTER's 15,000-row pagination limit and provides a monthly split plan if it does. A target federal fiscal year is required, with an optional administering institute or center code.\n\n## Use cases\n\n- Verify whether a dataset segment has added new records before paging through results with the records-list API.\n- Retrieve a monthly partition plan when a fiscal year segment exceeds the 15,000-record query limit.\n- Fetch direct download URLs and file metadata for bulk annual ExPORTER CSV zip archives.\n- Monitor when the RePORTER search index was last rebuilt and track the latest weekly data additions.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/reporter-nih/source-status\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"fiscal_year\": 1985}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `agency_ic_admin` | string | No | Administering institute or center abbreviation as RePORTER spells it, e.g. NIGMS, NCI, NIAID (criteria.agencies with is_agency_admin). Pattern: ^[A-Za-z]{2,10}$. |\n| `fiscal_year` | number | Yes | Federal fiscal year of the award records (October to September), e.g. 2025. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"agency_ic_admin\": null,\n  \"changes_note\": \"RePORTER exposes additions only (criteria.date_added, weekly batches sharing one timestamp; see records_changes). It publishes no update or delete feed: diff...\",\n  \"exporter_files\": [\n    {\n      \"created_date\": \"2026-07-09T15:06:16\",\n      \"display_name\": \"FY 2025 RePORTER Project Data\",\n      \"doc_type_code\": \"EXPPRJ\",\n      \"file_name\": \"RePORTER_PRJ_C_FY2025.zip\",\n      \"file_type\": \"CSV\",\n      \"fiscal_year\": 2025,\n      \"size_approx\": \"~63MB\",\n      \"to_fiscal_year\": null,\n      \"url\": \"https://reporter.nih.gov/services/exporter/DownloadFromDocService?DocType=EXPPRJ&KeyId=2025\"\n    }\n  ],\n  \"exporter_list_url\": \"https://reporter.nih.gov/exporter\",\n  \"fiscal_year\": 1985,\n  \"index_built_on\": \"2026-12-20\",\n  \"listable_whole\": false,\n  \"max_listable\": 15000,\n  \"newest_date_added\": \"2011-03-09T00:00:00\",\n  \"observed_at_ms\": 1798473339451,\n  \"publication_id\": \"1985:ALL:49745:2011-03-09T00:00:00\",\n  \"search_url\": \"https://reporter.nih.gov/search/b8_l22jwfE2ccJgB5aJHvQ/projects\",\n  \"split_plan\": {\n    \"by\": \"award_notice_month\",\n    \"covered\": 0,\n    \"sub_segments\": [\n      {\n        \"award_notice_month\": \"1984-10\",\n        \"listable_whole\": true,\n        \"total\": 0\n      }\n    ],\n    \"uncovered\": 49745\n  },\n  \"total\": 49745\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `publication_id` | A composite string of fiscal year, agency filter, total count, and newest addition timestamp acting as a version identifier. |\n| `total` | Total count of award records matching the query segment. |\n| `listable_whole` | Boolean indicating whether the total record count is within the maximum offset limit. |\n| `max_listable` | The maximum record offset supported for direct pagination, fixed at 15000. |\n| `newest_date_added` | ISO 8601 timestamp of the most recently added project record in this segment. |\n| `index_built_on` | Date in YYYY-MM-DD format showing when the RePORTER search index was last generated. |\n| `split_plan.sub_segments[].award_notice_month` | Year and month in YYYY-MM format representing a partition segment for paginated queries. |\n| `exporter_files[].url` | Download URL for the corresponding fiscal year bulk project data CSV zip file. |\n\n## Notes\n\n- Omitting agency_ic_admin evaluates the entire fiscal year, which usually exceeds the 15,000-record limit and returns a split plan.\n- RePORTER does not provide an update or delete feed; track new weekly additions through [reporter-nih/records-changes](/apis/reporter-nih/records-changes).\n- When listable_whole is false, execute partitioned queries on [reporter-nih/records-list](/apis/reporter-nih/records-list) using the award_notice_month values from the split plan.\n- Data comes from NIH RePORTER and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/reporter-nih/source-status",
+  "created_at": "2026-12-28T15:20:55.746Z"
+}

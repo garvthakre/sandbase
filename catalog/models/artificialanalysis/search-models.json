@@ -1,0 +1,84 @@
+{
+  "name": "artificialanalysis/search-models",
+  "display_name": "Artificial Analysis Search Models",
+  "type": "api",
+  "vendor": "Artificial Analysis",
+  "vendor_slug": "artificialanalysis",
+  "description": "Start here to find a model's `slug` and `id` for get_model (pass both to read a specific reasoning effort) or list_model_providers, to rank models by intelligence, price or speed, or with `slug` to fetch the rows of…",
+  "tags": [
+    "api",
+    "artificialanalysis",
+    "gen-ai"
+  ],
+  "capabilities": [
+    "api",
+    "artificialanalysis",
+    "gen-ai"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/artificialanalysis/search-models"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "slug": {
+        "type": "string",
+        "example": "claude-fable-5-1",
+        "description": "Exact model slug, or a pasted https://artificialanalysis.ai/models/{slug} URL. Older leaderboards key one reasoning effort (`claude-fable-5-1` vs `claude-fable-5-1-high`). Since 2026-11 the slug is the release slug (`claude-fable-5-2`), shared by every effort of that release: one slug can return several rows, told apart by `id` and the effort in `name`. Implies `include_deprecated: true`; a deprecated slug matches only while the page lists deprecated rows (use get_model for it otherwise). Combines with the other filters. Pattern: ^[A-Za-z0-9./:_-]+$."
+      },
+      "limit": {
+        "type": "number",
+        "example": 20,
+        "description": "Results per page (1-100)."
+      },
+      "query": {
+        "type": "string",
+        "example": "deepseek-v3",
+        "description": "Case-insensitive terms matched against model name, short name, slug and creator; every whitespace-separated term must match (substring: `deepseek-v3` also matches `deepseek-v3-0324`; use `slug` for an exact row). Punctuation is folded on both sides, so `Claude Sonnet 5.5`, `claude-sonnet-5.5` and `claude-sonnet-5-5` find the same rows. One model per call: a list of several names matches nothing."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque `next_cursor` from the previous page. Pattern: ^[0-9]+$."
+      },
+      "creator": {
+        "type": "string",
+        "description": "Creator name filter, case-insensitive substring (e.g. `anthropic`, `openai`)."
+      },
+      "reasoning": {
+        "type": "boolean",
+        "example": false,
+        "description": "Only reasoning (true) or non-reasoning (false) models."
+      },
+      "open_weights": {
+        "type": "boolean",
+        "example": false,
+        "description": "Only open-weights (true) or proprietary (false) models."
+      },
+      "include_deprecated": {
+        "type": "boolean",
+        "example": false,
+        "description": "Include models the site marks deprecated. Since 2026-10-17 the leaderboard page serves only current models, so deprecated rows are usually absent and the result is reported as partial coverage. Implied true when `slug` is given."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Artificial Analysis Search Models API\n\nThis API returns model entries from the Artificial Analysis leaderboard, including Intelligence Index ratings, individual benchmark scores, list token rates, and latency and throughput metrics. All input parameters are optional. Requests can filter models by creator, open-weights status, reasoning support, text search, or exact release slug, and results are paginated using cursors.\n\n## Use cases\n\n- Find model slugs and IDs required to fetch detailed metrics or provider listings.\n- Retrieve all reasoning-effort variants and benchmark scores for a specific model release.\n- Filter for open-weights or reasoning-capable models from a specific creator.\n- Compare models across Intelligence Index scores, token generation speeds, and context window sizes.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/artificialanalysis/search-models\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `creator` | string | No | Creator name filter, case-insensitive substring (e.g. `anthropic`, `openai`). |\n| `cursor` | string | No | Opaque `next_cursor` from the previous page. Pattern: ^[0-9]+$. |\n| `include_deprecated` | boolean | No | Include models the site marks deprecated. Since 2026-10-17 the leaderboard page serves only current models, so deprecated rows are usually absent and the result is reported as partial coverage. Implied true when `slug` is given. |\n| `limit` | number | No | Results per page (1-100). |\n| `open_weights` | boolean | No | Only open-weights (true) or proprietary (false) models. |\n| `query` | string | No | Case-insensitive terms matched against model name, short name, slug and creator; every whitespace-separated term must match (substring: `deepseek-v3` also matches `deepseek-v3-0324`; use `slug` for an exact row). Punctuation is folded on both sides, so `Claude Sonnet 5.5`, `claude-sonnet-5.5` and `claude-sonnet-5-5` find the same rows. One model per call: a list of several names matches nothing. |\n| `reasoning` | boolean | No | Only reasoning (true) or non-reasoning (false) models. |\n| `slug` | string | No | Exact model slug, or a pasted https://artificialanalysis.ai/models/{slug} URL. Older leaderboards key one reasoning effort (`claude-fable-5-1` vs `claude-fable-5-1-high`). Since 2026-11 the slug is the release slug (`claude-fable-5-2`), shared by every effort of that release: one slug can return several rows, told apart by `id` and the effort in `name`. Implies `include_deprecated: true`; a deprecated slug matches only while the page lists deprecated rows (use get_model for it otherwise). Combines with the other filters. Pattern: ^[A-Za-z0-9./:_-]+$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 20,\n  \"intelligence_index_version\": \"5.1.1\",\n  \"next_cursor\": \"20\",\n  \"observed_at_ms\": 1798475616731,\n  \"query\": {\n    \"creator\": null,\n    \"cursor\": null,\n    \"include_deprecated\": false,\n    \"limit\": 20,\n    \"open_weights\": null,\n    \"query\": null,\n    \"reasoning\": null,\n    \"slug\": null\n  },\n  \"results\": [\n    {\n      \"benchmarks\": {\n        \"automation_bench\": 0.9176161779137652,\n        \"briefcase_elo\": 1755.55,\n        \"critpt_v2_hard\": 0.705,\n        \"frontiercode_2_0\": 0.508742171717172,\n        \"frontierphysics\": 0.343767402484084,\n        \"gdp_pdf_all_pass\": 0.42,\n        \"gdpval\": 1768.84,\n        \"harvey_lab\": 0.06666666666666667,\n        \"hle_diamond\": 0.759,\n        \"mlcr_overall\": 0.588888888888889,\n        \"omniscience\": 68.83333333333333,\n        \"omniscience_accuracy\": 0.762,\n        \"omniscience_non_hallucination\": 0.6904761904761905,\n        \"terminal_bench_4_1\": 0.737373737373737,\n        \"terminal_bench_science\": 0.8\n      },\n      \"context_window_tokens\": 1000000,\n      \"creator_name\": \"Anthropic\",\n      \"deprecated\": false,\n      \"id\": \"a2357475-4e83-47bf-91a7-bf69f9c24c90\",\n      \"intelligence_index\": 65.2297308162856,\n      \"intelligence_index_cost_per_task_usd\": 11.535681983331164,\n      \"intelligence_index_is_estimated\": null,\n      \"is_open_weights\": false,\n      \"is_reasoning\": true,\n      \"name\": \"Claude Opus 5.6 (Max, Default Fallback)\",\n      \"performance\": {\n        \"end_to_end_response_time_s\": null,\n        \"output_speed_tokens_per_s\": {\n          \"median\": 121.062545330769,\n          \"p05\": null,\n          \"p95\": null,\n          \"q25\": null,\n          \"q75\": null\n        },\n        \"reasoning_time_s\": null,\n        \"time_to_first_answer_token_s\": 178.863890495464,\n        \"time_to_first_token_s\": {\n          \"median\": 178.863890495464,\n          \"p05\": null,\n          \"p95\": null,\n          \"q25\": null,\n          \"q75\": null\n        }\n      },\n      \"price_class\": \"high\",\n      \"pricing_usd_per_1m_tokens\": {\n        \"cache_hit\": 0.2,\n        \"cache_write\": 5,\n        \"input\": 4,\n        \"output\": 20\n      },\n      \"short_name\": \"Claude Opus 5.6 (max)\",\n      \"size_class\": null,\n      \"slug\": \"claude-opus-5-6\",\n      \"url\": \"https://artificialanalysis.ai/models/claude-opus-5-6\"\n    }\n  ],\n  \"source_url\": \"https://artificialanalysis.ai/leaderboards/models\",\n  \"table_size\": 315,\n  \"total_matches\": 315\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `results[].id` | Unique UUID for the specific model configuration and reasoning effort. |\n| `results[].slug` | URL-safe release identifier shared by all reasoning efforts of that model. |\n| `results[].intelligence_index` | Composite intelligence score assigned to the model on the leaderboard. |\n| `results[].intelligence_index_cost_per_task_usd` | Estimated cost in USD per standard benchmark task, or null if unmeasured. |\n| `results[].benchmarks` | Map of benchmark names to evaluated float scores or Elo ratings. |\n| `results[].pricing_usd_per_1m_tokens` | List rates in USD per one million tokens for input, output, cache write, and cache hit. |\n| `results[].performance.output_speed_tokens_per_s.median` | Median generation throughput measured in tokens per second. |\n| `results[].performance.time_to_first_token_s.median` | Median latency in seconds until the first output token is generated. |\n| `next_cursor` | Opaque numeric token passed to the cursor parameter to fetch the next page of results. |\n\n## Notes\n\n- Pagination is handled with limit (1 to 100) and the string value from next_cursor.\n- A single slug often yields multiple records because different reasoning-effort configurations share the same base release slug.\n- Reported token rates reflect general model list pricing; use [artificialanalysis/list-model-providers](/apis/artificialanalysis/list-model-providers) or [artificialanalysis/search-provider-endpoints](/apis/artificialanalysis/search-provider-endpoints) to inspect specific host provider pricing.\n- Pass the returned slug and id into [artificialanalysis/get-model](/apis/artificialanalysis/get-model) to view detailed metrics for a single reasoning effort.\n- Data comes from Artificial Analysis and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/artificialanalysis/search-models",
+  "created_at": "2026-12-28T14:01:25.66Z"
+}

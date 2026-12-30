@@ -1,0 +1,63 @@
+{
+  "name": "oecd/get-dataset",
+  "display_name": "OECD data and publications Get Dataset",
+  "type": "api",
+  "vendor": "OECD data and publications",
+  "vendor_slug": "oecd",
+  "description": "After search_datasets, before get_observations: learn the dimension order (key_template) and the valid codes to build a key.",
+  "tags": [
+    "api",
+    "oecd",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "oecd",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/oecd/get-dataset"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "agency_id",
+      "dataflow_id"
+    ],
+    "properties": {
+      "version": {
+        "type": "string",
+        "example": "latest",
+        "description": "Dataflow version such as 1.0, or `latest` (default). Pattern: ^(latest|[0-9]+(\\.[0-9]+)*)$."
+      },
+      "agency_id": {
+        "type": "string",
+        "description": "SDMX agency of the dataflow, as returned by search_datasets (for example OECD.SDD.TPS). Pattern: ^[A-Za-z0-9_.\\-]{1,128}$."
+      },
+      "dataflow_id": {
+        "type": "string",
+        "example": "DSD_BIMTS@DF_BIMTS_HS2017_4D",
+        "description": "Dataflow id, as returned by search_datasets (for example DSD_BIMTS_6D@DF_BIMTS_HS2017_6D). Pattern: ^[A-Za-z0-9_.@\\-]{1,128}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# OECD data and publications Get Dataset API\n\nThis endpoint returns the structural metadata of a specific OECD dataflow, including its dimensions, attributes, time coverage, observation count, and key template. It requires an agency ID, a dataflow ID, and an optional version string.\n\n## Use cases\n\n- Determine the exact ordering of dimensions defined in the key template before requesting observations.\n- Inspect available dimension codelists and preview valid codes for filtering data.\n- Check dataset temporal bounds and total observation count to evaluate data availability.\n- Resolve the `latest` tag to a specific dataflow version and locate its SDMX source space.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/oecd/get-dataset\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"agency_id\": \"OECD.SDD.TPS\", \"dataflow_id\": \"DSD_BIMTS@DF_BIMTS_HS2017_4D\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `agency_id` | string | Yes | SDMX agency of the dataflow, as returned by search_datasets (for example OECD.SDD.TPS). Pattern: ^[A-Za-z0-9_.\\-]{1,128}$. |\n| `dataflow_id` | string | Yes | Dataflow id, as returned by search_datasets (for example DSD_BIMTS_6D@DF_BIMTS_HS2017_6D). Pattern: ^[A-Za-z0-9_.@\\-]{1,128}$. |\n| `version` | string | No | Dataflow version such as 1.0, or `latest` (default). Pattern: ^(latest/[0-9]+(\\.[0-9]+)*)$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"agency_id\": \"OECD.SDD.TPS\",\n  \"attributes\": [\n    {\n      \"attached_to\": \"observation\",\n      \"codelist\": \"CL_OBS_STATUS\",\n      \"dimensions\": [],\n      \"id\": \"OBS_STATUS\",\n      \"mandatory\": false,\n      \"name\": \"Observation status\"\n    }\n  ],\n  \"data_explorer_url\": \"https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_BIMTS@DF_BIMTS_HS2017_4D&df[ag]=OECD.SDD.TPS&df[vs]=1.0\",\n  \"data_structure\": {\n    \"agency_id\": \"OECD.SDD.TPS\",\n    \"id\": \"DSD_BIMTS\",\n    \"name\": \"Balanced international merchandise trade statistics\",\n    \"version\": \"1.1\"\n  },\n  \"dataflow_id\": \"DSD_BIMTS@DF_BIMTS_HS2017_4D\",\n  \"description\": \"The OECD Balanced International Merchandise Trade Statistics (BIMTS) dataset provides a complete, consistent, and balanced matrix of international merchandis...\",\n  \"dimensions\": [\n    {\n      \"availability_known\": true,\n      \"code_count\": 205,\n      \"codelist\": {\n        \"agency_id\": \"OECD\",\n        \"id\": \"CL_AREA\",\n        \"version\": \"1.9\"\n      },\n      \"codes\": [\n        {\n          \"code\": \"IDN\",\n          \"name\": \"Indonesia\",\n          \"parent\": \"WXOECD\"\n        }\n      ],\n      \"codes_truncated\": true,\n      \"id\": \"REF_AREA\",\n      \"name\": \"Reference area\",\n      \"position\": 0\n    }\n  ],\n  \"is_final\": true,\n  \"key_template\": \"REF_AREA.COUNTERPART_AREA.TRADE_FLOW.PRODUCT_TYPE.PRODUCT_CPA.PRODUCT_HS.FREQ.UNIT_MEASURE.ADJUSTMENT\",\n  \"name\": \"Balanced international merchandise trade statistics (BIMTS) - HS2017-4D\",\n  \"observation_count\": 286523484,\n  \"observed_at_ms\": 1798475037694,\n  \"primary_measure\": \"OBS_VALUE\",\n  \"source_url\": \"https://sdmx.oecd.org/sti-public/rest/dataflow/OECD.SDD.TPS/DSD_BIMTS@DF_BIMTS_HS2017_4D/1.0?references=all&detail=referencepartial\",\n  \"space\": \"sti-public\",\n  \"time_dimension\": \"TIME_PERIOD\",\n  \"time_period_end\": \"2025-12-31\",\n  \"time_period_start\": \"1995-01-01\",\n  \"version\": \"1.0\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `key_template` | Period-delimited list of dimension IDs representing the required order for constructing an SDMX series key. |\n| `version` | Exact version of the dataflow resolved from the request, such as '1.0'. |\n| `observation_count` | Total count of data points contained in the dataflow. |\n| `time_period_start` | Earliest available date in the dataset formatted as YYYY-MM-DD. |\n| `time_period_end` | Latest available date in the dataset formatted as YYYY-MM-DD. |\n| `dimensions[].id` | Identifier for the dimension, matching its token in the key template. |\n| `dimensions[].position` | Zero-indexed integer indicating the position of the dimension in the key structure. |\n| `dimensions[].codes[].code` | Alphanumeric code value used to filter on this dimension. |\n| `dimensions[].codes_truncated` | Boolean flag indicating whether the returned list of codes is only a preview rather than the full codelist. |\n| `attributes[].id` | Identifier for dataset-level or observation-level metadata attributes, such as status or unit multipliers. |\n\n## Notes\n\n- Use identifiers found via [oecd/search-datasets](/apis/oecd/search-datasets) for the `agency_id` and `dataflow_id` parameters.\n- The `version` parameter defaults to `latest` but accepts explicit version numbers matching semver-like formats.\n- When `codes_truncated` is true, query [oecd/list-codes](/apis/oecd/list-codes) to fetch the complete set of valid codes for that dimension.\n- Construct the query key using `key_template` before requesting data via [oecd/get-observations](/apis/oecd/get-observations).\n- Data comes from OECD data and publications and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/oecd/get-dataset",
+  "created_at": "2026-12-28T15:07:54.012Z"
+}

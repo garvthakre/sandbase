@@ -1,0 +1,63 @@
+{
+  "name": "luma/discover-events",
+  "display_name": "Luma Discover Events",
+  "type": "api",
+  "vendor": "Luma",
+  "vendor_slug": "luma",
+  "description": "Find upcoming tech, AI, crypto, or local city events listed on Luma Discover.",
+  "tags": [
+    "api",
+    "luma",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "luma",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/luma/discover-events"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Limit."
+      },
+      "continuation": {
+        "type": "string",
+        "description": "Continuation."
+      },
+      "place_api_id": {
+        "type": "string",
+        "description": "Optional Luma discover place API ID (e.g. discplace-Izx1rQVSh8njYpP for NYC)."
+      },
+      "category_slug": {
+        "type": "string",
+        "description": "Optional Luma discover category slug (e.g. ai, tech, crypto, climate)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Luma Discover Events API\n\nThis API retrieves public upcoming events listed on Luma Discover. It supports filtering by event category slug or city place identifier, along with cursor-based pagination. Requests can be submitted with an empty body to fetch general upcoming events.\n\n## Use cases\n\n- Find upcoming tech, AI, and crypto meetups filtered by category.\n- Track public Luma events scheduled within a specific city or region.\n- Aggregate local networking sessions and workshops for an event discovery calendar.\n- Monitor registration counts and host details for competitive event research.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/luma/discover-events\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `category_slug` | string | No | Optional Luma discover category slug (e.g. ai, tech, crypto, climate). |\n| `continuation` | string | No | Continuation. |\n| `limit` | number | No | Limit. |\n| `place_api_id` | string | No | Optional Luma discover place API ID (e.g. discplace-Izx1rQVSh8njYpP for NYC). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"category_slug\": null,\n  \"count\": 9,\n  \"has_more\": true,\n  \"items\": [\n    {\n      \"api_id\": \"evt-nJnV70jyGcFsQQT\",\n      \"calendar_name\": \"Personal\",\n      \"calendar_slug\": null,\n      \"cover_url\": \"https://images.lumacdn.com/uploads/xe/49f09c3d-2fd8-4588-8149-be967598c4bc.png\",\n      \"end_at\": \"2026-12-29T00:00:00.000Z\",\n      \"guest_count\": 39,\n      \"hosts\": [\n        {\n          \"api_id\": \"usr-YhzP9qNKGUJaaHT\",\n          \"avatar_url\": \"https://images.lumacdn.com/avatars/tz/ff8e440e-8491-44b2-ace1-66ca7672f0ed.jpg\",\n          \"is_verified\": false,\n          \"name\": \"Chris Ewing\"\n        }\n      ],\n      \"is_free\": true,\n      \"location\": {\n        \"address\": \"BJ's Restaurant & Brewhouse\",\n        \"city\": \"Columbia\",\n        \"country\": \"United States\",\n        \"country_code\": \"US\",\n        \"full_address\": \"BJ's Restaurant & Brewhouse, 6181 Columbia Crossing Cir, Columbia, MD 21045, USA\",\n        \"latitude\": 39.195334599999995,\n        \"location_type\": \"offline\",\n        \"longitude\": -76.8142824,\n        \"region\": \"Maryland\"\n      },\n      \"name\": \"Founders & Friends — A Year-End Happy Hour\",\n      \"require_approval\": false,\n      \"slug\": \"r0a6nm63\",\n      \"start_at\": \"2026-12-28T21:00:00.000Z\",\n      \"ticket_count\": 39,\n      \"timezone\": \"America/New_York\",\n      \"url\": \"https://luma.com/r0a6nm63\",\n      \"visibility\": \"public\"\n    }\n  ],\n  \"limit\": 10,\n  \"place_api_id\": null,\n  \"source_url\": \"https://api2.luma.com/discover/get-paginated-events?pagination_limit=10\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `items[].api_id` | Unique Luma identifier for the event, prefixed with evt-. |\n| `items[].name` | Title of the event. |\n| `items[].start_at` | Event start time formatted as an ISO 8601 UTC timestamp. |\n| `items[].end_at` | Event end time formatted as an ISO 8601 UTC timestamp. |\n| `items[].timezone` | IANA timezone identifier for the event location, such as America/New_York. |\n| `items[].is_free` | Boolean indicating whether the event is free to attend. |\n| `items[].guest_count` | Total number of registered attendees. |\n| `items[].location.full_address` | Complete street address and venue location string for offline events. |\n| `items[].hosts[].name` | Display name of the event host. |\n| `has_more` | Boolean indicating if additional events are available on subsequent pages. |\n\n## Notes\n\n- Pagination is controlled using the continuation token and the limit parameter.\n- The place_api_id parameter requires a Luma place identifier (e.g. discplace-Izx1rQVSh8njYpP), which can be discovered using [luma/list-discover-places](/apis/luma/list-discover-places).\n- Category filtering uses lowercase slugs such as 'ai', 'tech', 'crypto', or 'climate'.\n- Data comes from Luma and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/luma/discover-events",
+  "created_at": "2026-12-28T05:17:11.086Z"
+}

@@ -1,0 +1,79 @@
+{
+  "name": "bls/bls-series",
+  "display_name": "BLS labor statistics Bls Series",
+  "type": "api",
+  "vendor": "BLS labor statistics",
+  "vendor_slug": "bls",
+  "description": "Retrieving the numbers once the series ids are known (from bls_top_picks, bls_series_search or the id conventions).",
+  "tags": [
+    "api",
+    "bls",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "bls",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/bls/bls-series"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "series_ids"
+    ],
+    "properties": {
+      "latest": {
+        "type": "boolean",
+        "example": true,
+        "description": "Only the newest observation of each series. Not combined with a year window."
+      },
+      "end_year": {
+        "type": "number",
+        "example": 1900,
+        "description": "Last year; requires start_year."
+      },
+      "series_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "LNS14000000",
+          "CUUR0000SA0"
+        ],
+        "description": "BLS series ids as shown on data.bls.gov/timeseries/<id>."
+      },
+      "start_year": {
+        "type": "number",
+        "example": 1900,
+        "description": "First year; requires end_year, at most 10 years apart."
+      },
+      "annual_average": {
+        "type": "boolean",
+        "example": false,
+        "description": "Also return annual averages (period M13) for surveys that post them."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# BLS labor statistics Bls Series API\n\nThis API retrieves time-series observations for 1 to 25 specified Bureau of Labor Statistics (BLS) series IDs. It accepts an array of series identifiers along with an optional date range spanning up to 10 years, or a flag to return only the most recent data point. Values are provided as parsed numbers alongside the original string representations.\n\n## Use cases\n\n- Fetch the most recent national unemployment rate and CPI-U index values for a macroeconomic dashboard.\n- Retrieve historical monthly payroll counts over a five-year period to analyze employment trends.\n- Track quarterly changes in regional county-level labor force figures.\n- Extract annual average inflation figures across multiple consumer expenditure categories.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/bls/bls-series\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"latest\": true, \"series_ids\": [\"LNS14000000\", \"CUUR0000SA0\"]}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `annual_average` | boolean | No | Also return annual averages (period M13) for surveys that post them. |\n| `end_year` | number | No | Last year; requires start_year. |\n| `latest` | boolean | No | Only the newest observation of each series. Not combined with a year window. |\n| `series_ids` | array<string> | Yes | BLS series ids as shown on data.bls.gov/timeseries/<id>. |\n| `start_year` | number | No | First year; requires end_year, at most 10 years apart. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 2,\n  \"messages\": [],\n  \"observed_at_ms\": 1798477730123,\n  \"request\": {\n    \"annual_average\": false,\n    \"end_year\": null,\n    \"latest\": true,\n    \"series_ids\": [\n      \"LNS14000000\"\n    ],\n    \"start_year\": null,\n    \"url\": \"https://api.bls.gov/publicAPI/v2/timeseries/data/\"\n  },\n  \"series\": [\n    {\n      \"count\": 1,\n      \"exists\": true,\n      \"first_date\": \"2026-11-01\",\n      \"last_date\": \"2026-11-01\",\n      \"latest\": {\n        \"date\": \"2026-11-01\",\n        \"footnotes\": [],\n        \"latest\": true,\n        \"period\": \"M11\",\n        \"period_name\": \"November\",\n        \"raw_value\": \"4.0\",\n        \"value\": 4,\n        \"year\": 2026\n      },\n      \"observations\": [\n        {\n          \"date\": \"2026-11-01\",\n          \"footnotes\": [],\n          \"latest\": true,\n          \"period\": \"M11\",\n          \"period_name\": \"November\",\n          \"raw_value\": \"4.0\",\n          \"value\": 4,\n          \"year\": 2026\n        }\n      ],\n      \"series_id\": \"LNS14000000\",\n      \"source_url\": \"https://data.bls.gov/timeseries/LNS14000000\"\n    }\n  ],\n  \"source_url\": \"https://api.bls.gov/publicAPI/v2/timeseries/data/\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of series returned in the response. |\n| `series[].series_id` | The BLS series identifier matching the request, such as LNS14000000 or CUUR0000SA0. |\n| `series[].exists` | Boolean indicating whether the series ID was recognized and found by the BLS database. |\n| `series[].latest.date` | The calendar date corresponding to the latest available observation, formatted as YYYY-MM-DD. |\n| `series[].latest.period` | The BLS survey period code, such as M11 for November or M13 for annual averages. |\n| `series[].latest.value` | The observed numerical metric parsed as a floating-point number or integer. |\n| `series[].latest.raw_value` | The original numeric value as formatted by BLS, preserved as a string. |\n| `series[].observations[]` | An array of observation objects matching the requested time frame, ordered chronologically. |\n\n## Notes\n\n- You can pass between 1 and 25 identifiers in `series_ids`; you can discover valid IDs via [bls/bls-series-search](/apis/bls/bls-series-search) or [bls/bls-top-picks](/apis/bls/bls-top-picks).\n- If specified, `start_year` and `end_year` must both be provided and can span at most 10 years; omitting both defaults to the last 3 years.\n- Setting `latest` to `true` returns only the newest data point and cannot be combined with `start_year` and `end_year`.\n- If none of the requested series IDs exist, the API returns a `not_found` error; unrecognized individual IDs return with `exists` set to `false`.\n- Data comes from BLS labor statistics and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/bls/bls-series",
+  "created_at": "2026-12-28T14:09:21.704Z"
+}

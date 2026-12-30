@@ -1,0 +1,73 @@
+{
+  "name": "learn-chatgpt/list-changelog",
+  "display_name": "ChatGPT and Codex docs List Changelog",
+  "type": "api",
+  "vendor": "ChatGPT and Codex docs",
+  "vendor_slug": "learn-chatgpt",
+  "description": "To answer what changed in ChatGPT or Codex and when (model retirements, new features, app releases), with dates and source URLs.",
+  "tags": [
+    "api",
+    "learn-chatgpt",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "learn-chatgpt",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/learn-chatgpt/list-changelog"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "q": {
+        "type": "string",
+        "description": "Words that must all appear in title, summary or content (case-insensitive)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Limit."
+      },
+      "since": {
+        "type": "string",
+        "description": "Earliest entry date, inclusive (YYYY-MM-DD). Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      },
+      "until": {
+        "type": "string",
+        "description": "Latest entry date, inclusive (YYYY-MM-DD). Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Offset."
+      },
+      "max_chars": {
+        "type": "number",
+        "example": 100,
+        "description": "Truncate each entry content to this many characters."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# ChatGPT and Codex docs List Changelog API\n\nThis API returns release notes and changelog entries for ChatGPT and Codex, covering updates to applications, CLI versions, models, and administrative tools. Requests accept optional parameters to search by keyword, filter by date ranges, paginate via offsets, or truncate entry text.\n\n## Use cases\n\n- Tracking when specific model retirements or default model changes took effect.\n- Auditing newly released Codex CLI commands and configuration flags over a specific date range.\n- Displaying recent ChatGPT app feature announcements inside an internal developer dashboard.\n- Searching past release notes for specific keywords or error fixes.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/learn-chatgpt/list-changelog\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Limit. |\n| `max_chars` | number | No | Truncate each entry content to this many characters. |\n| `offset` | number | No | Offset. |\n| `q` | string | No | Words that must all appear in title, summary or content (case-insensitive). |\n| `since` | string | No | Earliest entry date, inclusive (YYYY-MM-DD). Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `until` | string | No | Latest entry date, inclusive (YYYY-MM-DD). Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 10,\n  \"entries\": [\n    {\n      \"content\": \"<h2>New Features</h2>\\n<ul>\\n<li>Set reasoning effort with <code>--effort</code> in <code>codex exec</code> and <code>codex review</code>. Local runs also supp...\",\n      \"content_chars\": 121381,\n      \"date\": \"2026-12-23\",\n      \"id\": \"github-release-493867928\",\n      \"source_url\": \"https://developers.openai.com/codex/changelog/#github-release-493867928\",\n      \"summary\": \"0.180.0\",\n      \"title\": \"Codex CLI Release: 0.180.0\",\n      \"truncated\": false,\n      \"url\": \"https://learn.chatgpt.com/docs/changelog#github-release-493867928\"\n    }\n  ],\n  \"feed_title\": \"ChatGPT & Codex changelog\",\n  \"matched\": 200,\n  \"newest_date\": \"2026-12-23\",\n  \"next_offset\": 10,\n  \"observed_at_ms\": 1798475168826,\n  \"query\": {\n    \"limit\": 10,\n    \"max_chars\": null,\n    \"offset\": 0,\n    \"q\": null,\n    \"since\": null,\n    \"until\": null\n  },\n  \"source_url\": \"https://learn.chatgpt.com/docs/changelog/rss.xml\",\n  \"total_entries\": 200\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Number of changelog entries returned in the current response page. |\n| `entries[].id` | Unique string identifier for the changelog entry. |\n| `entries[].date` | Publication date of the release note in YYYY-MM-DD format. |\n| `entries[].title` | Headline or release name of the changelog entry. |\n| `entries[].summary` | Brief summary or version tag for the update. |\n| `entries[].content` | Full text of the changelog entry, formatted as HTML. |\n| `entries[].truncated` | Boolean indicating whether the content field was cut short by the max_chars parameter. |\n| `entries[].source_url` | Canonical web URL linking directly to the specific release anchor. |\n| `matched` | Total number of changelog entries that satisfy the applied query filters. |\n| `next_offset` | Offset integer to pass in subsequent requests for fetching the next page of entries, or null if no further entries exist. |\n\n## Notes\n\n- Date filters ('since' and 'until') require dates formatted as YYYY-MM-DD.\n- Pagination uses 'offset' and 'limit', with 'next_offset' indicating the next record index to retrieve.\n- The 'q' parameter searches case-insensitively across entry titles, summaries, and body content.\n- To search general documentation guides instead of release notes, use [learn-chatgpt/search-docs](/apis/learn-chatgpt/search-docs).\n- Data comes from ChatGPT and Codex docs and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/learn-chatgpt/list-changelog",
+  "created_at": "2026-12-28T14:55:15.038Z"
+}

@@ -1,0 +1,112 @@
+{
+  "name": "banks-data-fdic/history",
+  "display_name": "FDIC BankFind Suite History",
+  "type": "api",
+  "vendor": "FDIC BankFind Suite",
+  "vendor_slug": "banks-data-fdic",
+  "description": "What happened to a bank or its branches over time: when it opened, merged, changed its name or charter, or opened and closed branches.",
+  "tags": [
+    "api",
+    "banks-data-fdic",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "banks-data-fdic",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/banks-data-fdic/history"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "to": {
+        "type": "string",
+        "description": "Latest effective date to include, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "cert": {
+        "type": "number",
+        "example": 10,
+        "description": "FDIC certificate number, the institution id shared by every BankFind dataset (3511 = Wells Fargo Bank, N.A.; 628 = JPMorgan Chase Bank, N.A.). Find it with `institutions`. A number no institution has ever held is not_found."
+      },
+      "from": {
+        "type": "string",
+        "description": "Earliest effective date to include, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "name": {
+        "type": "string",
+        "example": "search=NAME:...",
+        "description": "Fuzzy institution name search (BankFind `search=NAME:...`). Pattern: ^[^\"\\\\]+$."
+      },
+      "state": {
+        "type": "string",
+        "description": "Two-letter state or territory code, matched against `PSTALP`, the institution's headquarters state. Pattern: ^[A-Za-z]{2,3}$."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page of the same query (the record offset)."
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Projection: column names to return instead of the default set, e.g. [\"INSTNAME\", \"EFFDATE\", \"CHANGECODE_DESC\", \"ACQ_INSTNAME\", \"OFF_NAME\"]. The identity columns are always added and every record carries `ID`. An unknown name is ignored. The FDIC's column definitions are at https://api.fdic.gov/banks/docs/."
+      },
+      "filters": {
+        "type": "string",
+        "example": "FIELD:value",
+        "description": "Raw BankFind filter, ANDed with the other inputs. Lucene-style: `FIELD:value`, `FIELD:\"two words\"`, `FIELD:(\"A\",\"B\")` for any of several, `FIELD:[low TO high]` for an inclusive range (`*` open), `!(FIELD:value)` to exclude, `AND`/`OR` between terms. Column names are upper case and values match exactly as stored, case included. An unknown column matches nothing (an empty result, not an error); a syntax error is invalid_input."
+      },
+      "sort_by": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Columns to sort by, in priority order, e.g. [\"PROCDATE\"]. Defaults to `EFFDATE` descending (most recent first). Unique tiebreak columns are always appended so offset paging is stable. An unsortable or unknown column is invalid_input."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 25,
+        "description": "Records per page."
+      },
+      "sort_order": {
+        "type": "string",
+        "example": "asc",
+        "description": "Direction for every sort column. Defaults to the direction of the default sort."
+      },
+      "change_code": {
+        "type": "number",
+        "example": 10,
+        "description": "Event code: 110 new institution, 211 failure of the whole institution, 213 assisted merger, 221 absorption, 223 merger without assistance, 240 voluntary closing, 420 change of chartering agency, 510 legal name change, 520 relocation, 711 branch opening, 712 branch purchased, 721 branch closing, 722 branch sold, 810 participated in a merger, among others. CHANGECODE_DESC says each in words."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FDIC BankFind Suite History API\n\nThis API returns historical structure change events for FDIC-insured financial institutions and their individual branches. Records cover events such as new bank charters, mergers and acquisitions, failures, relocations, name updates, and branch openings or closings. Queries can be run without parameters or filtered by institution certificate number, change code, name, state, and effective date ranges.\n\n## Use cases\n\n- Track historical branch openings, sales, and closings across specific metropolitan areas or states.\n- Monitor bank merger and acquisition activity to trace successor institutions and outgoing entities.\n- Audit legal name changes and charter agency conversions for a specific bank over time.\n- Analyze bank failure timelines and assisted liquidations across historic economic downturns.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/banks-data-fdic/history\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cert` | number | No | FDIC certificate number, the institution id shared by every BankFind dataset (3511 = Wells Fargo Bank, N.A.; 628 = JPMorgan Chase Bank, N.A.). Find it with `institutions`. A number no institution has ever held is not_found. |\n| `change_code` | number | No | Event code: 110 new institution, 211 failure of the whole institution, 213 assisted merger, 221 absorption, 223 merger without assistance, 240 voluntary closing, 420 change of chartering agency, 510 legal name change, 520 relocation, 711 branch opening, 712 branch purchased, 721 branch closing, 722 branch sold, 810 participated in a merger, among others. CHANGECODE_DESC says each in words. |\n| `cursor` | string | No | next_cursor from the previous page of the same query (the record offset). |\n| `fields` | array<string> | No | Projection: column names to return instead of the default set, e.g. [\"INSTNAME\", \"EFFDATE\", \"CHANGECODE_DESC\", \"ACQ_INSTNAME\", \"OFF_NAME\"]. The identity columns are always added and every record carries `ID`. An unknown name is ignored. The FDIC's column definitions are at https://api.fdic.gov/banks/docs/. |\n| `filters` | string | No | Raw BankFind filter, ANDed with the other inputs. Lucene-style: `FIELD:value`, `FIELD:\"two words\"`, `FIELD:(\"A\",\"B\")` for any of several, `FIELD:[low TO high]` for an inclusive range (`*` open), `!(FIELD:value)` to exclude, `AND`/`OR` between terms. Column names are upper case and values match exactly as stored, case included. An unknown column matches nothing (an empty result, not an error); a syntax error is invalid_input. |\n| `from` | string | No | Earliest effective date to include, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `name` | string | No | Fuzzy institution name search (BankFind `search=NAME:...`). Pattern: ^[^\"\\\\]+$. |\n| `page_size` | number | No | Records per page. |\n| `sort_by` | array<string> | No | Columns to sort by, in priority order, e.g. [\"PROCDATE\"]. Defaults to `EFFDATE` descending (most recent first). Unique tiebreak columns are always appended so offset paging is stable. An unsortable or unknown column is invalid_input. |\n| `sort_order` | string | No | Direction for every sort column. Defaults to the direction of the default sort. |\n| `state` | string | No | Two-letter state or territory code, matched against `PSTALP`, the institution's headquarters state. Pattern: ^[A-Za-z]{2,3}$. |\n| `to` | string | No | Latest effective date to include, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 25,\n  \"dataset\": \"history\",\n  \"filters\": null,\n  \"index_created_at\": \"2026-12-25T11:26:15Z\",\n  \"next_cursor\": \"25\",\n  \"observed_at_ms\": 1798474949737,\n  \"offset\": 0,\n  \"records\": [\n    {\n      \"ACQDATE\": \"2004-11-13T00:00:00\",\n      \"ACQYEAR\": \"2004\",\n      \"ACQ_UNINUM\": 0,\n      \"ASSISTED_PAYOUT_FLAG\": 0,\n      \"BANK_INSURED\": \"Y\",\n      \"CERT\": 628,\n      \"CHANGECODE\": 721,\n      \"CHANGECODE_DESC\": \"Branch Closing\",\n      \"CHARTAGENT\": \"OCC\",\n      \"CHARTER_COM_TO_OTHER_FLAG\": 0,\n      \"CHARTER_COM_TO_OTS_FLAG\": 0,\n      \"CHARTER_OTHER_TO_COM_FLAG\": 0,\n      \"CHARTER_OTS_TO_COM_FLAG\": 0,\n      \"CLASS\": \"N\",\n      \"CLASS_CHANGE_FLAG\": 0,\n      \"CLASS_TYPE\": \"C\",\n      \"CLASS_TYPE_DESC\": \"Commercial\",\n      \"CLCODE\": 3,\n      \"CNTYNAME\": \"Delaware\",\n      \"CNTYNUM\": 41,\n      \"EFFDATE\": \"2026-12-18T00:00:00\",\n      \"EFFYEAR\": \"2026\",\n      \"ENDDATE\": \"9999-12-31T00:00:00\",\n      \"ENDYEAR\": \"9999\",\n      \"ESTDATE\": \"1985-04-29T00:00:00\",\n      \"ESTYEAR\": \"1985\",\n      \"FAILED_COM_TO_COM_FLAG\": 0,\n      \"FAILED_OTHER_TO_COM_FLAG\": 0,\n      \"FAILED_OTS_TO_COM_FLAG\": 0,\n      \"FAILED_OTS_TO_OTS_FLAG\": 0,\n      \"FAILED_RTC_FLAG\": 0,\n      \"FDICREGION\": 16,\n      \"FDICREGION_DESC\": \"COMPLEX FINANCIAL INSTITUTIONS\",\n      \"FI_EFFDATE\": \"2026-10-02T00:00:00\",\n      \"FI_EFFYEAR\": \"2026\",\n      \"FI_UNINUM\": 417,\n      \"FRM_CLASS\": \"N\",\n      \"FRM_CLASS_TYPE\": \"C\",\n      \"FRM_CLASS_TYPE_DESC\": \"Commercial\",\n      \"FRM_CLCODE\": 0\n    }\n  ],\n  \"search\": null,\n  \"sort_by\": [\n    \"EFFDATE\"\n  ],\n  \"sort_order\": \"desc\",\n  \"source_url\": \"https://api.fdic.gov/banks/history?sort_by=EFFDATE%2CTRANSNUM%2CCHANGECODE%2CUNINUM&sort_order=DESC&limit=25&offset=0\",\n  \"total_count\": 586442\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `records[].CERT` | FDIC certificate number identifying the primary financial institution involved in the change event. |\n| `records[].CHANGECODE` | Numeric event identifier indicating the type of structural change (e.g., 721 for branch closing, 110 for new institution). |\n| `records[].CHANGECODE_DESC` | Text description corresponding to the event code, such as 'Branch Closing' or 'Merger without assistance'. |\n| `records[].EFFDATE` | The date the structural event officially took effect, formatted as an ISO timestamp. |\n| `records[].INSTNAME` | Legal name of the institution associated with the event at the time of processing. |\n| `records[].OFF_NUM` | Branch or office number assigned by the institution where the event took place. |\n| `records[].OFF_PADDR` | Street address of the specific branch or office location. |\n| `records[].PROCDATE` | The date the event was recorded and processed by the regulator, formatted as an ISO timestamp. |\n| `next_cursor` | Opaque pagination token representing the record offset to pass into the `cursor` parameter for the next page. |\n| `count` | The number of change event records returned in the current response page. |\n\n## Notes\n\n- Pagination is offset-based; pass the string returned in `next_cursor` into the `cursor` parameter to fetch subsequent records.\n- Dates for `from` and `to` filters must use the `YYYY-MM-DD` format.\n- To obtain an institution's certificate number (`cert`) prior to querying history, search by name or location using the [banks-data-fdic/institutions](/apis/banks-data-fdic/institutions) API.\n- Advanced queries can be constructed using Lucene-style filter syntax in the `filters` parameter using uppercase field names (e.g., `OFF_PSTALP:\"TX\"`).\n- Data comes from FDIC BankFind Suite and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/banks-data-fdic/history",
+  "created_at": "2026-12-28T14:07:04.211Z"
+}

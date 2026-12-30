@@ -1,0 +1,62 @@
+{
+  "name": "apps-fcc/lookup-fcc-id",
+  "display_name": "FCC Equipment Authorization Lookup Fcc ID",
+  "type": "api",
+  "vendor": "FCC Equipment Authorization",
+  "vendor_slug": "apps-fcc",
+  "description": "When you have an FCC ID (from a device label) and want its filings and their application_id for exhibits and grant detail.",
+  "tags": [
+    "api",
+    "apps-fcc",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "apps-fcc",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/apps-fcc/lookup-fcc-id"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "fcc_id"
+    ],
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Continuation from a previous page (meta.page.next_cursor): the site's 1-based FromRec offset of the next page."
+      },
+      "fcc_id": {
+        "type": "string",
+        "example": "IPH-10A154",
+        "description": "FCC ID: grantee code (3 characters, or 5 when it starts with 2) followed by the product code, hyphen included when the ID has one, e.g. IPH-10A154, BCG-E9187A, 2AAMI-XYZ1."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 50,
+        "description": "Rows per page (the form's show_records; 500 accepted by the site)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FCC Equipment Authorization Lookup Fcc ID API\n\nThis API retrieves all equipment authorization filings and frequency bands associated with a specific FCC ID. It requires an `fcc_id` string, which is split into a grantee code and product code to match all application statuses including grants, dismissals, and denials. The response provides application identifiers, applicant location details, operating frequency ranges, and direct links to official documents.\n\n## Use cases\n\n- Look up authorization history and compliance records using an FCC ID found on a hardware device label.\n- Retrieve the `application_id` required to fetch detailed exhibits or test reports for a specific device.\n- Verify the lower and upper operating frequency bands registered for a certified radio product.\n- Access direct URLs to official FCC Form 731 filings, correspondence records, and grant certificates.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/apps-fcc/lookup-fcc-id\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"fcc_id\": \"IPH-10A154\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | Continuation from a previous page (meta.page.next_cursor): the site's 1-based FromRec offset of the next page. |\n| `fcc_id` | string | Yes | FCC ID: grantee code (3 characters, or 5 when it starts with 2) followed by the product code, hyphen included when the ID has one, e.g. IPH-10A154, BCG-E9187A, 2AAMI-XYZ1. |\n| `page_size` | number | No | Rows per page (the form's show_records; 500 accepted by the site). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"fcc_id\": \"IPH-10A154\",\n  \"filings\": [\n    {\n      \"address\": null,\n      \"applicant_name\": \"Garmin International Inc\",\n      \"application_id\": \"q1dhN6Wq1ePi3QQOGoeGRQ==\",\n      \"application_purpose\": \"Original Equipment\",\n      \"city\": \"Olathe\",\n      \"country\": \"United States\",\n      \"fcc_id\": \"IPH-10A154\",\n      \"final_action_date\": \"2026-03-27\",\n      \"grantee_code\": \"IPH\",\n      \"lower_frequency_mhz\": 2402,\n      \"product_code\": \"-10A154\",\n      \"state\": \"KS\",\n      \"upper_frequency_mhz\": 2480,\n      \"urls\": {\n        \"correspondence\": \"https://apps.fcc.gov/oetcf/eas/reports/ViewCorrespondenceReport.cfm?calledFromFrame=N&RequestTimeout=500&application_id=q1dhN6Wq1ePi3QQOGoeGRQ%3D%3D&fcc_id=I...\",\n        \"exhibits\": \"https://apps.fcc.gov/oetcf/eas/reports/ViewExhibitReport.cfm?mode=Exhibits&RequestTimeout=500&calledFromFrame=N&application_id=q1dhN6Wq1ePi3QQOGoeGRQ%3D%3D&f...\",\n        \"exhibits_summary\": \"https://apps.fcc.gov/oetcf/eas/reports/ViewExhibitReport.cfm?mode=Sum&calledFromFrame=N&RequestTimeout=500&application_id=q1dhN6Wq1ePi3QQOGoeGRQ%3D%3D&fcc_id...\",\n        \"form_731_pdf\": \"https://apps.fcc.gov/tcb/GetTcb731Report.do?applicationId=q1dhN6Wq1ePi3QQOGoeGRQ%3D%3D&fcc_id=IPH-10A154\",\n        \"grant\": \"https://apps.fcc.gov/oetcf/eas/reports/Eas731GrantForm.cfm?mode=COPY&RequestTimeout=500&application_id=q1dhN6Wq1ePi3QQOGoeGRQ%3D%3D&fcc_id=IPH-10A154\"\n      },\n      \"zip_code\": \"66062\"\n    }\n  ],\n  \"from_record\": 1,\n  \"grantee_code\": \"IPH\",\n  \"observed_at_ms\": 1798437081607,\n  \"product_code\": \"-10A154\",\n  \"source_url\": \"https://apps.fcc.gov/oetcf/eas/reports/GenericSearchResult.cfm?RequestTimeout=500\",\n  \"to_record\": 2,\n  \"total_count\": 2\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `fcc_id` | The full FCC identifier queried, consisting of the grantee code and product code. |\n| `grantee_code` | The parsed grantee prefix, containing 3 characters or 5 characters when starting with the digit 2. |\n| `product_code` | The parsed product code portion of the FCC ID, including any leading hyphen. |\n| `total_count` | Total number of filing rows returned across all pages for the queried FCC ID. |\n| `filings[].application_id` | Base64-encoded unique identifier for the specific equipment authorization application. |\n| `filings[].applicant_name` | Legal name of the entity or manufacturer holding the equipment authorization. |\n| `filings[].final_action_date` | Date of the final administrative decision on the filing in YYYY-MM-DD format. |\n| `filings[].lower_frequency_mhz` | Bottom edge of the authorized operating frequency band in megahertz (MHz). |\n| `filings[].upper_frequency_mhz` | Top edge of the authorized operating frequency band in megahertz (MHz). |\n| `filings[].urls.exhibits` | Web link to view the associated test reports, user manuals, and technical exhibits. |\n\n## Notes\n\n- Each entry in the `filings` array represents a single (filing, frequency band) pair rather than a consolidated application.\n- An FCC ID with no recorded filings returns a `not_found` result.\n- Pagination is controlled using `page_size` (up to 500 rows) and resumed using the 1-based record offset in `cursor`.\n- Use the returned `filings[].application_id` to retrieve complete documentation via [apps-fcc/get-application-exhibits](/apis/apps-fcc/get-application-exhibits) or [apps-fcc/get-application-grant](/apis/apps-fcc/get-application-grant).\n- Data comes from FCC Equipment Authorization and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/apps-fcc/lookup-fcc-id",
+  "created_at": "2026-12-28T04:11:56.369Z"
+}

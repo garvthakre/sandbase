@@ -1,0 +1,53 @@
+{
+  "name": "banque-france-fr/get-series",
+  "display_name": "Banque de France Get Series",
+  "type": "api",
+  "vendor": "Banque de France",
+  "vendor_slug": "banque-france-fr",
+  "description": "Looking up a known Webstat series key returned by search_series, such as France 10-year Government Bond yields (FM.M.FR.EUR.FR2.BB.FR10YT_RR.YLD) or the euro short-term rate (ESTR.B.EU000A2X2A25.WT).",
+  "tags": [
+    "api",
+    "banque-france-fr",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "banque-france-fr",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/banque-france-fr/get-series"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "series_id"
+    ],
+    "properties": {
+      "series_id": {
+        "type": "string",
+        "example": "FM.M.FR.EUR.FR2.BB.FR10YT_RR.YLD",
+        "description": "Exact Webstat SDMX series_key (e.g. FM.M.FR.EUR.FR2.BB.FR10YT_RR.YLD), its dataset_id form (fm-m-fr-eur-fr2-bb-fr10yt_rr-yld), or a webstat.banque-france.fr catalogue URL. ECB EST keys are accepted as Webstat ESTR. Use search_series to find keys."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.001)",
+    "formula_variables": [],
+    "reference_price": 0.001
+  },
+  "readme": "# Banque de France Get Series API\n\nThis API retrieves metadata, taxonomy paths, date coverage ranges, and the two most recent observation values for a single Banque de France Webstat time series. It requires a series identifier provided as an exact SDMX key, a dataset slug, or a Webstat catalogue URL.\n\n## Use cases\n\n- Looking up current and prior values for sovereign yields, such as the France 10-year Government Bond.\n- Checking the euro short-term rate (€STR) using its standard reference key.\n- Validating the reporting frequency and available historical date ranges before scheduling automated data pulls.\n- Populating dashboard labels and taxonomy paths with official English or French indicator metadata.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/banque-france-fr/get-series\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"series_id\": \"FM.M.FR.EUR.FR2.BB.FR10YT_RR.YLD\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `series_id` | string | Yes | Exact Webstat SDMX series_key (e.g. FM.M.FR.EUR.FR2.BB.FR10YT_RR.YLD), its dataset_id form (fm-m-fr-eur-fr2-bb-fr10yt_rr-yld), or a webstat.banque-france.fr catalogue URL. ECB EST keys are accepted as Webstat ESTR. Use search_series to find keys. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"dataset_description_en\": \"Data on rates and conditions in the financial market.\",\n  \"dataset_description_fr\": \"Données sur les taux et les conditions du marché financier\",\n  \"dataset_group\": \"FM\",\n  \"dataset_id\": \"fm-m-fr-eur-fr2-bb-fr10yt_rr-yld\",\n  \"dataset_title_en\": \"Financial Market Data\",\n  \"dataset_title_fr\": \"Marché financier, taux\",\n  \"dataset_uid\": \"da_q1is0m\",\n  \"decimals\": 4,\n  \"first_period_date\": \"1986-01-31T00:00:00+00:00\",\n  \"frequency\": \"M\",\n  \"last_period_date\": \"2026-11-30T00:00:00+00:00\",\n  \"latest_value\": 4.8177,\n  \"path_en\": \"Rates and prices/Market interest rates\",\n  \"path_fr\": \"Taux et cours/Taux d'intérêt de marché\",\n  \"previous_value\": 4.9016,\n  \"publication_status\": \"up_to_date\",\n  \"publisher\": \"Banque de France\",\n  \"ref_area\": \"FR\",\n  \"series_key\": \"FM.M.FR.EUR.FR2.BB.FR10YT_RR.YLD\",\n  \"series_url\": \"https://webstat.banque-france.fr/fr/catalogue/FM/FM.M.FR.EUR.FR2.BB.FR10YT_RR.YLD\",\n  \"source_url\": \"https://webstat.banque-france.fr/api/explore/v2.1/catalog/datasets/fm-m-fr-eur-fr2-bb-fr10yt_rr-yld\",\n  \"title_en\": \"France - 10 year Government Bond\",\n  \"title_fr\": \"Taux de l'emprunt phare à 10 ans - France\",\n  \"title_long_en\": \"France - 10 year Government Bond\",\n  \"title_long_fr\": \"Taux de l'emprunt phare à 10 ans - France\",\n  \"unit\": \"PC\",\n  \"unit_multiplier\": 0,\n  \"updated_at\": \"2026-12-03T10:01:23+00:00\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `series_key` | The exact SDMX series identifier string composed of dataset, frequency, and dimension codes. |\n| `latest_value` | The numeric observation value recorded for the most recent period. |\n| `previous_value` | The numeric observation value recorded for the period immediately prior to the latest period. |\n| `first_period_date` | ISO 8601 timestamp representing the start date of the series' historical coverage. |\n| `last_period_date` | ISO 8601 timestamp representing the end date or most recent observation period. |\n| `frequency` | Single-letter frequency code of the series, such as 'M' for monthly or 'B' for business daily. |\n| `unit` | Unit code representing the measurement standard of the values, such as 'PC' for percentage. |\n| `publication_status` | Status string indicating the reporting state of the series, such as 'up_to_date'. |\n| `title_en` | The official English name of the series. |\n| `updated_at` | ISO 8601 timestamp indicating when the series was last updated. |\n\n## Notes\n\n- The series_id input accepts standard Webstat SDMX keys, lowercase hyphenated dataset IDs, or full webstat.banque-france.fr catalogue URLs.\n- If you do not have the exact series key, find it using [banque-france-fr/search-series](/apis/banque-france-fr/search-series).\n- ECB EST keys are automatically mapped to Webstat ESTR keys, but note that Webstat does not carry current Euribor data.\n- Data comes from Banque de France and is returned as the source publishes it.\n\n## Pricing\n\n$0.001 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/banque-france-fr/get-series",
+  "created_at": "2026-12-28T14:07:03.562Z"
+}

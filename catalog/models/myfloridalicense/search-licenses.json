@@ -1,0 +1,106 @@
+{
+  "name": "myfloridalicense/search-licenses",
+  "display_name": "Florida DBPR licensing registry Search Licenses",
+  "type": "api",
+  "vendor": "Florida DBPR licensing registry",
+  "vendor_slug": "myfloridalicense",
+  "description": "Start here to find a licensee and its detail_id; then call get_license_detail for the full record.",
+  "tags": [
+    "api",
+    "myfloridalicense",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "myfloridalicense",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/myfloridalicense/search-licenses"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "city": {
+        "type": "string",
+        "description": "City of the main address, as the site spells it (e.g. TAMPA). Name searches only."
+      },
+      "board": {
+        "type": "string",
+        "description": "DBPR board code as used by the site's Board select (e.g. 06 Construction Industry Licensing Board, 25 Real Estate Commission). Name searches only. Pattern: ^[0-9]{1,3}$."
+      },
+      "state": {
+        "type": "string",
+        "description": "Two-letter state of the main address (e.g. FL). Name searches only. Pattern: ^[A-Za-z]{2}$."
+      },
+      "county": {
+        "type": "string",
+        "description": "Florida county code as used by the site's County select (e.g. 39 Hillsborough, 47 Leon, 23 Dade; 79 Out of State, 80 Foreign). Name searches only. Pattern: ^[0-9]{1,2}$."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Continuation from a previous page: `<page>:<total_records>` as returned in `continuation`. return the same search fields again. Pattern: ^[0-9]{1,6}:[0-9]{1,9}$."
+      },
+      "org_name": {
+        "type": "string",
+        "description": "Organization / establishment name or name fragment (e.g. AARDVARK)."
+      },
+      "per_page": {
+        "type": "number",
+        "example": 10,
+        "description": "Rows per page (the site's RecordsPerPage choices)."
+      },
+      "last_name": {
+        "type": "string",
+        "description": "Individual's last name (the site matches from the beginning of the name)."
+      },
+      "first_name": {
+        "type": "string",
+        "description": "First name."
+      },
+      "middle_name": {
+        "type": "string",
+        "description": "Middle name."
+      },
+      "exact_prefix": {
+        "type": "boolean",
+        "example": false,
+        "description": "The site's 'Search Names Beginning with Exactly What You Typed' checkbox (SearchPartName=True). In the recorded samples it did not change the result set."
+      },
+      "license_type": {
+        "type": "string",
+        "description": "The site's LicenseType code within the board (e.g. 0604 with board 06). Name searches only; requires board. Pattern: ^[0-9]{1,6}$."
+      },
+      "license_number": {
+        "type": "string",
+        "example": "CFC056678",
+        "description": "Exact license number as printed by the DBPR (e.g. CFC056678, SL3295874, CAM9515). When given, the name fields and filters are ignored except include_historic and per_page."
+      },
+      "include_historic": {
+        "type": "boolean",
+        "example": false,
+        "description": "SearchHistoric=Y: also return licenses that are no longer current."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Florida DBPR licensing registry Search Licenses API\n\nThis API searches the Florida Department of Business and Professional Regulation (DBPR) licensee registry and returns matching license records, statuses, addresses, and unique record identifiers. Searches run either by exact license number or by individual or business name with optional filters for board, county, city, and license type. It is typically used as the initial discovery step to obtain a license's detail identifier before fetching full records.\n\n## Use cases\n\n- Verify whether a Florida contractor or professional holds an active license using their license number.\n- Look up registered DBPR licenses for an individual by first and last name within a specific county.\n- Find commercial establishments and their operating 'Doing Business As' (DBA) names using an organization name fragment.\n- Retrieve the 32-character detail identifier required to inspect disciplinary complaints or related entities.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/myfloridalicense/search-licenses\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"license_number\": \"CFC056678\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `board` | string | No | DBPR board code as used by the site's Board select (e.g. 06 Construction Industry Licensing Board, 25 Real Estate Commission). Name searches only. Pattern: ^[0-9]{1,3}$. |\n| `city` | string | No | City of the main address, as the site spells it (e.g. TAMPA). Name searches only. |\n| `county` | string | No | Florida county code as used by the site's County select (e.g. 39 Hillsborough, 47 Leon, 23 Dade; 79 Out of State, 80 Foreign). Name searches only. Pattern: ^[0-9]{1,2}$. |\n| `cursor` | string | No | Continuation from a previous page: `<page>:<total_records>` as returned in `continuation`. return the same search fields again. Pattern: ^[0-9]{1,6}:[0-9]{1,9}$. |\n| `exact_prefix` | boolean | No | The site's 'Search Names Beginning with Exactly What You Typed' checkbox (SearchPartName=True). In the recorded samples it did not change the result set. |\n| `first_name` | string | No | First name. |\n| `include_historic` | boolean | No | SearchHistoric=Y: also return licenses that are no longer current. |\n| `last_name` | string | No | Individual's last name (the site matches from the beginning of the name). |\n| `license_number` | string | No | Exact license number as printed by the DBPR (e.g. CFC056678, SL3295874, CAM9515). When given, the name fields and filters are ignored except include_historic and per_page. |\n| `license_type` | string | No | The site's LicenseType code within the board (e.g. 0604 with board 06). Name searches only; requires board. Pattern: ^[0-9]{1,6}$. |\n| `middle_name` | string | No | Middle name. |\n| `org_name` | string | No | Organization / establishment name or name fragment (e.g. AARDVARK). |\n| `per_page` | number | No | Rows per page (the site's RecordsPerPage choices). |\n| `state` | string | No | Two-letter state of the main address (e.g. FL). Name searches only. Pattern: ^[A-Za-z]{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"data_as_of\": \"2026-12-28T02:23:00\",\n  \"observed_at_ms\": 1798442646562,\n  \"page\": 1,\n  \"results\": [\n    {\n      \"addresses\": [\n        {\n          \"address\": \"1515 E KNOLLWOOD STREET TAMPA, FL 33610\",\n          \"label\": \"Main Address\"\n        }\n      ],\n      \"detail_id\": \"E941FBE6942475F84E3177712B2CF505\",\n      \"detail_url\": \"https://www.myfloridalicense.com/portalsearches/VerifyLicensee/LicenseDetail?ID=E941FBE6942475F84E3177712B2CF505\",\n      \"expires\": \"2028-08-31\",\n      \"license_number\": \"CFC056678\",\n      \"license_type\": \"Certified Plumbing Contractor\",\n      \"name\": \"AARDVARK PLUMBING INC\",\n      \"name_type\": \"DBA\",\n      \"primary_status\": \"Current\",\n      \"rank\": \"Cert Plumbing\",\n      \"secondary_status\": \"Active\",\n      \"status\": \"Current, Active\"\n    }\n  ],\n  \"search_type\": \"license_number\",\n  \"source_url\": \"https://www.myfloridalicense.com/portalsearches/VerifyLicensee/Results\",\n  \"total_pages\": 1,\n  \"total_records\": 2\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `data_as_of` | ISO 8601 timestamp representing the registry's most recent nightly database refresh. |\n| `results[].detail_id` | The 32-character hexadecimal identifier used to query detailed records, relations, and complaints for this license. |\n| `results[].license_number` | The official license identifier issued by the DBPR, such as CFC056678. |\n| `results[].name` | The licensee name or entity trade name associated with this result row. |\n| `results[].name_type` | Indicates whether the row reflects the licensee's primary legal name ('Primary') or an alternate business name ('DBA'). |\n| `results[].status` | Combined licensing status string, typically pairing primary and secondary standing such as 'Current, Active'. |\n| `results[].expires` | Expiration date of the license formatted as YYYY-MM-DD. |\n| `results[].addresses[].address` | Single-line physical or mailing street address including city, state, and ZIP code. |\n| `total_records` | Total number of result rows matching the search criteria across all pages. |\n\n## Notes\n\n- Providing `license_number` runs a direct search and ignores any name, city, county, or board filter parameters.\n- Pagination requires passing the `cursor` formatted as `<page>:<total_records>` alongside the original search arguments.\n- A search yielding no matches returns an HTTP 200 response with an empty `results` array and `total_records` set to 0, not an error.\n- Pass the returned `detail_id` into [myfloridalicense/get-license-detail](/apis/myfloridalicense/get-license-detail) or [myfloridalicense/get-license-complaints](/apis/myfloridalicense/get-license-complaints) to access complete licensee profiles and complaint histories.\n- Data comes from Florida DBPR licensing registry and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/myfloridalicense/search-licenses",
+  "created_at": "2026-12-28T05:23:28.265Z"
+}

@@ -6,7 +6,7 @@
 
 **Price:** variable (reference: $0.02) · **Modes:** sync
 
-Public reviews (e.g.
+Get Maps user reviews, star ratings, and owner responses for any business by feature ID. Retrieve paginated review text with sort and language options.
 
 ## Pricing
 

@@ -1,0 +1,74 @@
+{
+  "name": "zockify/gear-items",
+  "display_name": "Zockify Gear Items",
+  "type": "api",
+  "vendor": "Zockify",
+  "vendor_slug": "zockify",
+  "description": "Answer which items are best for a WoW Forever character's slot at its level (for example `level 20 warrior head`), or list upgrade options.",
+  "tags": [
+    "api",
+    "zockify",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "zockify",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/zockify/gear-items"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "class",
+      "slot"
+    ],
+    "properties": {
+      "slot": {
+        "type": "string",
+        "example": "head",
+        "description": "Equipment slot. `finger` and `trinket` cover both slots of that kind."
+      },
+      "class": {
+        "type": "string",
+        "example": "druid",
+        "description": "WoW Forever class."
+      },
+      "level": {
+        "type": "number",
+        "example": 10,
+        "description": "Character level, 1-60. Default 30, the beta level cap."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Items to return, best first. Default 10."
+      },
+      "preset": {
+        "type": "string",
+        "example": "stat_weights",
+        "description": "Stat weight preset id from `stat_weights` (for example `war-fury`, `war-prot`). Default: the class's first preset."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Zockify Gear Items API\n\nThis API returns a ranked list of equippable items for a specified World of Warcraft Forever class, equipment slot, and character level. Items are evaluated against class armor proficiencies and level limits, then sorted by a stat weight scoring preset. Requests require a class name and equipment slot, with optional parameters for character level, item limits, and custom preset IDs.\n\n## Use cases\n\n- Find the best-in-slot gear options for a character at a specific level and slot.\n- Compare item scores and stat distributions across viable upgrade candidates.\n- Retrieve recommended gear tailored to specific class roles by applying custom stat weight presets.\n- Populate gear planning and character optimization tools with accurate client data.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/zockify/gear-items\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"class\": \"druid\", \"slot\": \"head\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `class` | string | Yes | WoW Forever class. |\n| `level` | number | No | Character level, 1-60. Default 30, the beta level cap. |\n| `limit` | number | No | Items to return, best first. Default 10. |\n| `preset` | string | No | Stat weight preset id from `stat_weights` (for example `war-fury`, `war-prot`). Default: the class's first preset. |\n| `slot` | string | Yes | Equipment slot. `finger` and `trinket` cover both slots of that kind. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"candidates\": 76,\n  \"class\": \"druid\",\n  \"data_build\": \"1.60.1.71619\",\n  \"data_generated\": \"2026-12-25T09:20:08Z\",\n  \"items\": [\n    {\n      \"armor\": 40,\n      \"block\": null,\n      \"damage\": null,\n      \"dps\": null,\n      \"equip\": \"Head\",\n      \"id\": 2721,\n      \"item_level\": 32,\n      \"name\": \"Holy Shroud\",\n      \"quality\": \"Rare\",\n      \"required_level\": 27,\n      \"score\": 36.6,\n      \"set_id\": null,\n      \"speed_s\": null,\n      \"stats\": [\n        {\n          \"stat\": \"Spirit\",\n          \"value\": 6\n        }\n      ],\n      \"type\": \"Cloth\"\n    }\n  ],\n  \"level\": 30,\n  \"observed_at_ms\": 1798474544607,\n  \"preset\": {\n    \"class\": \"druid\",\n    \"hit\": {\n      \"cap_pct\": 17,\n      \"dual_wield_cap_pct\": null,\n      \"from_talents_pct\": 0,\n      \"note\": \"Healing does not require hit.\"\n    },\n    \"id\": \"dru-resto\",\n    \"name\": \"Restoration Druid\",\n    \"weights\": [\n      {\n        \"stat\": \"Mana Regeneration per 5 sec\",\n        \"weight\": 2.5\n      }\n    ]\n  },\n  \"slot\": \"head\",\n  \"url\": \"https://www.zockify.com/forever/gear/\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `candidates` | Total number of items matching the class, slot, and level criteria before applying the limit. |\n| `items[].id` | Unique item identifier. |\n| `items[].name` | Display name of the equipment item. |\n| `items[].item_level` | Internal item level (iLvl) value. |\n| `items[].required_level` | Minimum character level required to equip the item. |\n| `items[].score` | Calculated item rating based on the applied stat weight preset. |\n| `items[].stats[].stat` | Name of the attribute, resistance, or combat stat provided by the item. |\n| `items[].stats[].value` | Numerical magnitude of the item stat. |\n| `preset.id` | Identifier of the stat weight preset applied to score and rank the items. |\n| `preset.weights[].weight` | Numerical multiplier assigned to a specific stat when calculating item scores. |\n\n## Notes\n\n- Valid preset identifiers can be retrieved from [zockify/stat-weights](/apis/zockify/stat-weights); passing an unrecognized preset identifier returns a `not_found` status.\n- The `level` parameter accepts values from 1 to 60 and defaults to 30; `limit` defaults to 10.\n- The `finger` and `trinket` slot parameters query all items eligible for either ring or trinket slot.\n- Data comes from Zockify and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/zockify/gear-items",
+  "created_at": "2026-12-28T15:42:33.778Z"
+}

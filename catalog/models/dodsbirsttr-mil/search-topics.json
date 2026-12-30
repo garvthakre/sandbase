@@ -1,0 +1,121 @@
+{
+  "name": "dodsbirsttr-mil/search-topics",
+  "display_name": "DoD SBIR/STTR topics Search Topics",
+  "type": "api",
+  "vendor": "DoD SBIR/STTR topics",
+  "vendor_slug": "dodsbirsttr-mil",
+  "description": "Find topics and their deadlines; take topic_id into get_topic or get_topic_questions.",
+  "tags": [
+    "api",
+    "dodsbirsttr-mil",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "dodsbirsttr-mil",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/dodsbirsttr-mil/search-topics"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "0-based page; default 0. Resume with the returned next_page."
+      },
+      "size": {
+        "type": "number",
+        "example": 10,
+        "description": "Rows per page, 1-100; default 25."
+      },
+      "sort": {
+        "type": "string",
+        "example": "topic_code_asc",
+        "description": "Order of results; default topic_code_asc."
+      },
+      "query": {
+        "type": "string",
+        "description": "Free text matched against topic number, title and keywords (e.g. `hypersonic`, `N241-032`). Omit or null for no text filter."
+      },
+      "statuses": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"open\"]"
+        ],
+        "description": "Topic release statuses to include. Default: open and pre_release for the default cycle scope; all three when cycle_names or all_cycles is given."
+      },
+      "all_cycles": {
+        "type": "boolean",
+        "example": false,
+        "description": "Search every solicitation cycle since 1983 (about 33,000 topics). Cannot be combined with cycle_names."
+      },
+      "components": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"component_filter_not_strict\"]"
+        ],
+        "description": "Component ids from list_filter_values (ARMY, NAVY, USAF, DARPA, MDA, ...). The site applies this filter loosely (rows of other components can appear; a `component_filter_not_strict` warning says how many); filter on each row's `component` when exactness matters."
+      },
+      "cycle_names": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Solicitation cycle names from list_solicitations (e.g. DOD_SBIR_2024_P1_C1). Default `openTopics`, the site's alias for the cycles currently open or in pre-release. Cannot be combined with all_cycles."
+      },
+      "focus_area_ids": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "description": "Focus area (modernization priority) ids from list_filter_values."
+      },
+      "release_numbers": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "description": "Restrict to these release numbers within the selected cycles."
+      },
+      "technology_area_ids": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "description": "Technology area ids from list_filter_values."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# DoD SBIR/STTR topics Search Topics API\n\nThis endpoint searches DoD SBIR and STTR topics and returns list-level metadata including dates, solicitation details, evaluation phases, and document links. It accepts optional filters such as keywords, defense components, solicitation cycles, technology areas, and status designations. By default, it retrieves currently open and pre-release topics without returning full descriptive texts.\n\n## Use cases\n\n- Identify open or upcoming DoD research topics matching a specific technical keyword like hypersonics.\n- Track submission deadlines, pre-release periods, and Q&A closing dates for Army or Navy solicitations.\n- Collect `topic_id` values to fetch complete proposal descriptions and requirements in subsequent requests.\n- Monitor newly published solicitation topics across specific technology focus area IDs.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/dodsbirsttr-mil/search-topics\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `all_cycles` | boolean | No | Search every solicitation cycle since 1983 (about 33,000 topics). Cannot be combined with cycle_names. |\n| `components` | array<string> | No | Component ids from list_filter_values (ARMY, NAVY, USAF, DARPA, MDA, ...). The site applies this filter loosely (rows of other components can appear; a `component_filter_not_strict` warning says how many); filter on each row's `component` when exactness matters. |\n| `cycle_names` | array<string> | No | Solicitation cycle names from list_solicitations (e.g. DOD_SBIR_2024_P1_C1). Default `openTopics`, the site's alias for the cycles currently open or in pre-release. Cannot be combined with all_cycles. |\n| `focus_area_ids` | array<number> | No | Focus area (modernization priority) ids from list_filter_values. |\n| `page` | number | No | 0-based page; default 0. Resume with the returned next_page. |\n| `query` | string | No | Free text matched against topic number, title and keywords (e.g. `hypersonic`, `N241-032`). Omit or null for no text filter. |\n| `release_numbers` | array<number> | No | Restrict to these release numbers within the selected cycles. |\n| `size` | number | No | Rows per page, 1-100; default 25. |\n| `sort` | string | No | Order of results; default topic_code_asc. |\n| `statuses` | array<string> | No | Topic release statuses to include. Default: open and pre_release for the default cycle scope; all three when cycle_names or all_cycles is given. |\n| `technology_area_ids` | array<number> | No | Technology area ids from list_filter_values. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 25,\n  \"filters\": {\n    \"components\": [],\n    \"cycle_names\": [\n      \"openTopics\"\n    ],\n    \"focus_area_ids\": [],\n    \"release_numbers\": [],\n    \"sort\": \"topic_code_asc\",\n    \"statuses\": [\n      \"open\"\n    ],\n    \"technology_area_ids\": []\n  },\n  \"next_page\": 1,\n  \"observed_at_ms\": 1798473523114,\n  \"page\": 0,\n  \"query\": null,\n  \"size\": 25,\n  \"source_url\": \"https://www.dodsbirsttr.mil/topics/api/public/topics/search?searchParam=%7B%22component%22%3Anull%2C%22components%22%3Anull%2C%22modernizationPriorities%22%3...\",\n  \"topics\": [\n    {\n      \"close_date\": \"2027-03-31T16:00:00Z\",\n      \"cmmc_level\": \"Level 1\",\n      \"command\": \"ASA(ALT)\",\n      \"component\": \"ARMY\",\n      \"cycle_name\": \"DOD_SBIR_2026_P1_CBX\",\n      \"instruction_documents\": [\n        {\n          \"file_name\": \"ARMY_SBIR_26BX_R3_v2.pdf\",\n          \"type\": \"COMPONENT_FINAL_DOCUMENT_UPLOAD\",\n          \"updated_at\": \"2026-10-29T14:47:28Z\",\n          \"upload_id\": 1886667,\n          \"version\": 2\n        }\n      ],\n      \"open_date\": \"2027-03-02T13:00:00Z\",\n      \"phases\": [\n        {\n          \"label\": \"D2PII\",\n          \"phase\": \"D2\"\n        }\n      ],\n      \"pre_release_end\": \"2027-03-02T13:00:00Z\",\n      \"pre_release_start\": \"2026-06-03T12:00:00Z\",\n      \"program\": \"SBIR\",\n      \"qa_end\": \"2026-12-09T17:00:00Z\",\n      \"qa_open\": false,\n      \"qa_start\": \"2026-06-03T12:00:00Z\",\n      \"qa_status\": \"NOT_STARTED\",\n      \"question_count\": 4,\n      \"release_number\": 3,\n      \"solicitation_number\": \"26.BX\",\n      \"solicitation_title\": \"DoW SBIR 2026 CSO\",\n      \"source_url\": \"https://www.dodsbirsttr.mil/topics/api/public/topics/16b78fc07a594cf3829915cd1efddf7c_86521/details\",\n      \"status\": \"Pre-Release\",\n      \"title\": \"xTech|Kinetic Reach Competition\",\n      \"topic_code\": \"ARM26BX03-DP007\",\n      \"topic_id\": \"16b78fc07a594cf3829915cd1efddf7c_86521\"\n    }\n  ],\n  \"total\": 134\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | The total number of topics matching the applied search filters. |\n| `next_page` | The zero-based index for the next page of results, or null if on the final page. |\n| `topics[].topic_id` | Unique string identifier for the topic, used for single-topic lookups. |\n| `topics[].topic_code` | Official alphanumeric DoD topic code (e.g., ARM26BX03-DP007). |\n| `topics[].title` | The title of the SBIR or STTR topic. |\n| `topics[].component` | The defense branch or defense agency sponsoring the topic, such as ARMY or NAVY. |\n| `topics[].status` | Current release state of the topic, such as Pre-Release or Open. |\n| `topics[].close_date` | Proposal submission deadline formatted as an ISO 8601 UTC timestamp. |\n| `topics[].instruction_documents[].upload_id` | Numeric ID associated with the specific downloadable instruction document. |\n| `topics[].phases[].label` | The program phase designation allowed under this topic, such as I, II, or D2PII. |\n\n## Notes\n\n- Pagination is 0-based via `page` and configured with `size` (ranging from 1 to 100 results per page, defaulting to 25).\n- Filter IDs for `components`, `focus_area_ids`, and `technology_area_ids` can be retrieved via [dodsbirsttr-mil/list-filter-values](/apis/dodsbirsttr-mil/list-filter-values).\n- The `components` filter is loosely matched by the source platform; verify the `component` field on each returned topic row if strict separation is required.\n- Full topic bodies and requirement descriptions are not returned here; use the extracted `topic_id` with [dodsbirsttr-mil/get-topic](/apis/dodsbirsttr-mil/get-topic) to view complete descriptions.\n- Data comes from DoD SBIR/STTR topics and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/dodsbirsttr-mil/search-topics",
+  "created_at": "2026-12-28T14:31:24.821Z"
+}

@@ -1,0 +1,79 @@
+{
+  "name": "stackexchange/question",
+  "display_name": "Stack Exchange Question",
+  "type": "api",
+  "vendor": "Stack Exchange",
+  "vendor_slug": "stackexchange",
+  "description": "One question identified by `question_id` + `site` or by its URL, with its answers (default: by votes) and the accepted answer surfaced separately.",
+  "tags": [
+    "api",
+    "stackexchange",
+    "social-media"
+  ],
+  "capabilities": [
+    "api",
+    "stackexchange",
+    "social-media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/stackexchange/question"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "key": {
+        "type": "string",
+        "description": "Optional Stack Exchange application key. Raises the per-IP quota from 300 to 10,000 requests per day and unlocks pages above 25, which the API refuses anonymously. Keys are public identifiers, not secrets."
+      },
+      "url": {
+        "type": "string",
+        "description": "HTTPS question URL on any Stack Exchange site, e.g. https://stackoverflow.com/questions/3940128/..., https://ru.stackoverflow.com/questions/1624500/... or https://math.stackexchange.com/q/11. Answer links of the form /questions/<question_id>/<slug>/<answer_id> resolve to their question. The site is derived from the host; an explicit `site` must match it. Question feed URLs (/feeds/question/<id>) are accepted too."
+      },
+      "site": {
+        "type": "string",
+        "example": "stackoverflow",
+        "description": "Stack Exchange site API parameter, e.g. stackoverflow, superuser, math, askubuntu, english, physics. Use `sites` to list them. Pattern: ^[a-z0-9]+(\\.[a-z0-9]+)*$."
+      },
+      "question_id": {
+        "type": "string",
+        "example": "3940128",
+        "description": "Question id."
+      },
+      "answers_page": {
+        "type": "number",
+        "example": 1,
+        "description": "Pages above 25 need `key`: Stack Exchange serves deeper pages only with an application key (`access_denied` otherwise). Without one the last page reports partial coverage."
+      },
+      "answers_sort": {
+        "type": "string",
+        "example": "votes",
+        "description": "Answers sort."
+      },
+      "answers_pagesize": {
+        "type": "number",
+        "example": 30,
+        "description": "0 returns the question only."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Stack Exchange Question API\n\nThis API retrieves a single question from any Stack Exchange network site alongside its answers and highlights the accepted answer separately. It requires either a question URL or a combination of `question_id` and `site`. Deleted or nonexistent questions result in an error.\n\n## Use cases\n\n- Displaying a full Stack Overflow discussion thread including the top-voted solutions and the accepted answer.\n- Importing programming Q&A content into a technical documentation system or internal developer wiki.\n- Extracting paired question text and validated code answers to assemble evaluation datasets for code generation models.\n- Monitoring community answers and vote scores for specific technical questions over time.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/stackexchange/question\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"question_id\": \"3940128\", \"site\": \"stackoverflow\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `answers_page` | number | No | Pages above 25 need `key`: Stack Exchange serves deeper pages only with an application key (`access_denied` otherwise). Without one the last page reports partial coverage. |\n| `answers_pagesize` | number | No | 0 returns the question only. |\n| `answers_sort` | string | No | Answers sort. |\n| `key` | string | No | Optional Stack Exchange application key. Raises the per-IP quota from 300 to 10,000 requests per day and unlocks pages above 25, which the API refuses anonymously. Keys are public identifiers, not secrets. |\n| `question_id` | string | No | Question id. |\n| `site` | string | No | Stack Exchange site API parameter, e.g. stackoverflow, superuser, math, askubuntu, english, physics. Use `sites` to list them. Pattern: ^[a-z0-9]+(\\.[a-z0-9]+)*$. |\n| `url` | string | No | HTTPS question URL on any Stack Exchange site, e.g. https://stackoverflow.com/questions/3940128/..., https://ru.stackoverflow.com/questions/1624500/... or https://math.stackexchange.com/q/11. Answer links of the form /questions/<question_id>/<slug>/<answer_id> resolve to their question. The site is derived from the host; an explicit `site` must match it. Question feed URLs (/feeds/question/<id>) are accepted too. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"accepted_answer\": {\n    \"answer_id\": 3940144,\n    \"body_html\": \"<p>To get a <em>new</em> reversed list, apply the <a href=\\\"https://docs.python.org/3/library/functions.html#reversed\\\" rel=\\\"noreferrer\\\"><code>reversed</code><...\",\n    \"body_markdown\": \"To get a *new* reversed list, apply the [`reversed`][1] function and collect the items into a [`list`][list]:\\r\\n\\r\\n```\\r\\n>>> xs = [0, 10, 20, 40]\\r\\n>>> list(reve...\",\n    \"comment_count\": 8,\n    \"content_license\": \"CC BY-SA 4.0\",\n    \"created_at_ms\": 1287126140000,\n    \"is_accepted\": true,\n    \"last_activity_at_ms\": 1660588390000,\n    \"last_edit_at_ms\": 1660588390000,\n    \"owner\": {\n      \"display_name\": \"codaddict\",\n      \"link\": \"https://stackoverflow.com/users/227665/codaddict\",\n      \"reputation\": 457996,\n      \"user_id\": 227665,\n      \"user_type\": \"registered\"\n    },\n    \"question_id\": 3940128,\n    \"question_title\": \"How do I reverse a list or loop over it backwards?\",\n    \"score\": 1739,\n    \"site\": \"stackoverflow\",\n    \"source_url\": \"https://stackoverflow.com/questions/3940128/how-do-i-reverse-a-list-or-loop-over-it-backwards/3940144#3940144\"\n  },\n  \"answers\": [\n    {\n      \"answer_id\": 3940144,\n      \"body_html\": \"<p>To get a <em>new</em> reversed list, apply the <a href=\\\"https://docs.python.org/3/library/functions.html#reversed\\\" rel=\\\"noreferrer\\\"><code>reversed</code><...\",\n      \"body_markdown\": \"To get a *new* reversed list, apply the [`reversed`][1] function and collect the items into a [`list`][list]:\\r\\n\\r\\n```\\r\\n>>> xs = [0, 10, 20, 40]\\r\\n>>> list(reve...\",\n      \"comment_count\": 8,\n      \"content_license\": \"CC BY-SA 4.0\",\n      \"created_at_ms\": 1287126140000,\n      \"is_accepted\": true,\n      \"last_activity_at_ms\": 1660588390000,\n      \"last_edit_at_ms\": 1660588390000,\n      \"owner\": {\n        \"display_name\": \"codaddict\",\n        \"link\": \"https://stackoverflow.com/users/227665/codaddict\",\n        \"reputation\": 457996,\n        \"user_id\": 227665,\n        \"user_type\": \"registered\"\n      },\n      \"question_id\": 3940128,\n      \"question_title\": \"How do I reverse a list or loop over it backwards?\",\n      \"score\": 1739,\n      \"site\": \"stackoverflow\",\n      \"source_url\": \"https://stackoverflow.com/questions/3940128/how-do-i-reverse-a-list-or-loop-over-it-backwards/3940144#3940144\"\n    }\n  ],\n  \"answers_count\": 18,\n  \"answers_page\": 1,\n  \"has_more_answers\": false,\n  \"observed_at_ms\": 1798442953252,\n  \"question\": {\n    \"accepted_answer_id\": 3940144,\n    \"answer_count\": 18,\n    \"body_html\": \"<p>How do I iterate over a list in reverse in Python?</p>\\n<hr />\\n<p><sub>See also: <a href=\\\"https://stackoverflow.com/questions/4280691/\\\">How can I get a rev...\",\n    \"body_markdown\": \"How do I iterate over a list in reverse in Python?\\r\\n\\r\\n----\\r\\n\\r\\n<sub>See also: https://stackoverflow.com/questions/4280691/</sub>\",\n    \"closed_at_ms\": null,\n    \"closed_reason\": null,\n    \"comment_count\": 2,\n    \"content_license\": null,\n    \"created_at_ms\": 1287125979000,\n    \"is_answered\": true,\n    \"last_activity_at_ms\": 1740798772000,\n    \"last_edit_at_ms\": 1740798772000,\n    \"owner\": {\n      \"display_name\": \"Leo.peis\",\n      \"link\": \"https://stackoverflow.com/users/476595/leo-peis\",\n      \"reputation\": 14541,\n      \"user_id\": 476595,\n      \"user_type\": \"registered\"\n    },\n    \"question_id\": 3940128,\n    \"score\": 1415,\n    \"site\": \"stackoverflow\",\n    \"source_url\": \"https://stackoverflow.com/questions/3940128/how-do-i-reverse-a-list-or-loop-over-it-backwards\",\n    \"tags\": [\n      \"python\"\n    ],\n    \"title\": \"How do I reverse a list or loop over it backwards?\",\n    \"view_count\": 2157425\n  },\n  \"question_id\": 3940128,\n  \"quota\": {\n    \"backoff_seconds\": null,\n    \"max\": 300,\n    \"remaining\": 299\n  },\n  \"site\": \"stackoverflow\",\n  \"source_url\": \"https://api.stackexchange.com/2.3/questions/3940128?site=stackoverflow&filter=%217ry9ouLWcQWrdWSzrv7eT0TX0kxJ.zt0R1\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `question.title` | The title of the question as plain text. |\n| `question.body_markdown` | The raw Markdown content of the question body. |\n| `question.tags[]` | Category tag string applied to the question. |\n| `accepted_answer.answer_id` | Unique integer identifier for the accepted answer. |\n| `accepted_answer.score` | Total net upvotes minus downvotes received by the accepted answer. |\n| `answers[].body_html` | Rendered HTML markup of the answer body. |\n| `answers[].is_accepted` | Boolean flag indicating whether the answer was chosen as the accepted solution. |\n| `answers[].owner.display_name` | Public username of the answer author. |\n| `answers_count` | Total count of answers posted to the question. |\n| `quota.remaining` | Number of requests remaining on the current daily per-IP quota. |\n\n## Notes\n\n- Specify the target discussion using `url` or pair `question_id` with `site` (query valid site identifiers via [stackexchange/sites](/apis/stackexchange/sites)).\n- Setting `answers_pagesize` to 0 returns only the question details without loading the answer list.\n- Requests fetching `answers_page` values above 25 require an application `key`, which also raises daily IP quota limits from 300 to 10,000.\n- To retrieve individual answers across different questions without fetching parent threads, use [stackexchange/answer](/apis/stackexchange/answer).\n- Data comes from Stack Exchange and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/stackexchange/question",
+  "created_at": "2026-12-28T05:25:25.407Z"
+}

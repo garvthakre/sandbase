@@ -1,0 +1,58 @@
+{
+  "name": "apple/product-search",
+  "display_name": "Apple Store Product Search",
+  "type": "api",
+  "vendor": "Apple Store",
+  "vendor_slug": "apple",
+  "description": "Going from a product name to the part numbers product_availability takes, or listing the configurations of a current Apple product in the US store.",
+  "tags": [
+    "api",
+    "apple",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "apple",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/apple/product-search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "product"
+    ],
+    "properties": {
+      "carrier": {
+        "type": "string",
+        "example": "unlocked",
+        "description": "iPhone carrier variant to keep. Apple sells each iPhone configuration under a different part number per carrier; unlocked (default) is the SIM-free one. Ignored for products without carrier variants."
+      },
+      "product": {
+        "type": "string",
+        "example": "iphone duo",
+        "description": "What to look up: a product name (\"iPhone Duo\", \"iphone 18 pro max 256gb black\", \"ipad air 13 inch\", \"apple watch ultra\"), a US buy-page URL (https://www.apple.com/shop/buy-iphone/iphone-duo, optionally with a configuration segment), an apple.com/shop/product URL, or a part number such as MK1F4LL/A. Words after the family name narrow by model, color and storage."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Apple Store Product Search API\n\nThis API resolves Apple product names, store URLs, or part numbers into official US Apple Store part numbers and configuration attributes. It returns variant specifications including color, storage, carrier, buyable status, and list prices in USD. Queries require a product identifier string and accept an optional carrier filter for iPhone models.\n\n## Use cases\n\n- Find the specific part numbers required to query stock levels in [apple/product-availability](/apis/apple/product-availability).\n- List all available storage, color, and model configurations for a current Apple device family.\n- Retrieve current US retail prices for hardware variants across current iPhone, iPad, Mac, and Apple Watch lines.\n- Resolve an Apple Store buy-page URL to its structured product attributes and part number.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/apple/product-search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"product\": \"iphone duo\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `carrier` | string | No | iPhone carrier variant to keep. Apple sells each iPhone configuration under a different part number per carrier; unlocked (default) is the SIM-free one. Ignored for products without carrier variants. |\n| `product` | string | Yes | What to look up: a product name (\"iPhone Duo\", \"iphone 18 pro max 256gb black\", \"ipad air 13 inch\", \"apple watch ultra\"), a US buy-page URL (https://www.apple.com/shop/buy-iphone/iphone-duo, optionally with a configuration segment), an apple.com/shop/product URL, or a part number such as MK1F4LL/A. Words after the family name narrow by model, color and storage. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"family\": {\n    \"line\": \"iphone\",\n    \"slug\": \"iphone-duo\",\n    \"url\": \"https://www.apple.com/shop/buy-iphone/iphone-duo\"\n  },\n  \"observed_at_ms\": 1798473951115,\n  \"product\": \"iphone duo\",\n  \"total_variants\": 8,\n  \"truncated\": false,\n  \"unmatched_terms\": [],\n  \"variants\": [\n    {\n      \"attributes\": {\n        \"color\": \"Night Sky\",\n        \"storage\": \"256GB\"\n      },\n      \"buyable\": true,\n      \"carrier\": \"unlocked\",\n      \"color\": \"Night Sky\",\n      \"model\": null,\n      \"name\": \"iPhone Duo 256GB Night Sky\",\n      \"part_number\": \"MK1F4LL/A\",\n      \"price_usd\": 1999,\n      \"storage\": \"256GB\",\n      \"url\": \"https://www.apple.com/shop/buy-iphone/iphone-duo/7.6-inch-display-256gb-night-sky-unlocked\"\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `family.slug` | Identifier slug for the product family used in Apple Store URLs. |\n| `total_variants` | Total count of hardware configurations matching the search criteria. |\n| `unmatched_terms` | List of words from the input query that did not match any catalog attributes or family names. |\n| `variants[].name` | Full descriptive product title as listed on the US Apple Store. |\n| `variants[].part_number` | Apple part number identifying the specific configuration (for example, MK1F4LL/A). |\n| `variants[].price_usd` | Standard retail price in US dollars as an integer. |\n| `variants[].buyable` | Boolean indicating if the variant is currently available to purchase online. |\n| `variants[].attributes` | Key-value dictionary containing variant-specific traits like color, storage, and display size. |\n\n## Notes\n\n- The product parameter accepts natural language names, US buy-page URLs, or specific part numbers.\n- For iPhone models, carrier configurations default to unlocked unless filtered using the carrier parameter.\n- Part numbers returned in the variants list can be supplied directly to [apple/product-availability](/apis/apple/product-availability) or [apple/store-pickup-availability](/apis/apple/store-pickup-availability).\n- Data comes from Apple Store and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/apple/product-search",
+  "created_at": "2026-12-28T14:00:11.952Z"
+}

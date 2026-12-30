@@ -1,0 +1,63 @@
+{
+  "name": "cito/valorant-event-matches",
+  "display_name": "Cito Valorant Event Matches",
+  "type": "api",
+  "vendor": "Cito",
+  "vendor_slug": "cito",
+  "description": "List the matches of one Valorant event, played and scheduled.",
+  "tags": [
+    "api",
+    "cito",
+    "sports"
+  ],
+  "capabilities": [
+    "api",
+    "cito",
+    "sports"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/cito/valorant-event-matches"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "event"
+    ],
+    "properties": {
+      "event": {
+        "type": "string",
+        "example": "val-event-3177",
+        "description": "Event id or slug, such as val-event-3177, from valorant/events."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Rows to return, 1 to 100."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Rows to skip, for the next page."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.004)",
+    "formula_variables": [],
+    "reference_price": 0.004
+  },
+  "readme": "# Cito Valorant Event Matches API\n\nReturns a paginated list of matches for a specific Valorant tournament or event, covering both scheduled and completed series. It requires an event identifier or slug and supports standard pagination controls.\n\n## Use cases\n\n- Display the complete match schedule and past results on an event tournament page.\n- Extract map veto sequences and final scores for analytical reports on tournament meta.\n- Aggregate live stream URLs across Twitch and YouTube for active event matches.\n- Identify which team advanced by checking match status and winner side designations across tournament stages.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/cito/valorant-event-matches\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"event\": \"val-event-3177\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `event` | string | Yes | Event id or slug, such as val-event-3177, from valorant/events. |\n| `limit` | number | No | Rows to return, 1 to 100. |\n| `offset` | number | No | Rows to skip, for the next page. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"has_more\": true,\n  \"limit\": 50,\n  \"matches\": [\n    {\n      \"best_of\": \"Bo5\",\n      \"event_id\": \"val-event-3177\",\n      \"event_name\": \"VCT 2027: EMEA Kickoff - Türkiye Qualifier\",\n      \"id\": \"val-match-794135\",\n      \"match_date\": \"2026-12-06T00:00:00.000Z\",\n      \"patch\": \"Patch 13.10\",\n      \"score\": {\n        \"team1\": 3,\n        \"team2\": 0\n      },\n      \"slug\": \"galatasaray-esports-vs-eternal-fire-vct-2027-emea-kickoff-t-rkiye-qualifier-playoffs-gf\",\n      \"stage_name\": \"Playoffs–Grand Final\",\n      \"starts_at\": \"2026-12-06T15:00:00.000Z\",\n      \"status\": \"Completed\",\n      \"streams\": [\n        {\n          \"name\": \"VAL TR\",\n          \"platform\": \"twitch\",\n          \"type\": \"stream\",\n          \"url\": \"https://www.twitch.tv/valorant_tur\"\n        }\n      ],\n      \"teams\": {\n        \"team1_id\": \"val-team-4572\",\n        \"team1_name\": \"Galatasaray\",\n        \"team1_slug\": \"galatasaray\",\n        \"team1_tag\": \"GS\",\n        \"team2_id\": \"val-team-6392\",\n        \"team2_name\": \"Eternal Fire\",\n        \"team2_slug\": \"eternal-fire\",\n        \"team2_tag\": \"EF\"\n      },\n      \"veto\": [\n        {\n          \"action\": \"ban\",\n          \"map\": \"Lotus\",\n          \"step\": 1,\n          \"team\": \"GS\"\n        }\n      ],\n      \"veto_text\": \"GS ban Lotus; EF ban Bind; GS pick Haven; EF pick Corrode; GS pick Sunset; EF pick Summit; Abyss remains\",\n      \"winner_side\": \"team1\"\n    }\n  ],\n  \"offset\": 0\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `has_more` | Boolean flag indicating whether additional matches are available beyond the current offset. |\n| `matches[].id` | Unique identifier for the match, formatted with a 'val-match-' prefix. |\n| `matches[].stage_name` | The phase of the tournament where the match takes place, such as 'Playoffs–Grand Final'. |\n| `matches[].starts_at` | Scheduled start time of the match expressed as an ISO 8601 UTC timestamp. |\n| `matches[].score` | Object containing the map win counts for 'team1' and 'team2'. |\n| `matches[].teams` | Object detailing the IDs, names, slugs, and abbreviated tags for both participating teams. |\n| `matches[].streams[].url` | Direct URL to a live stream broadcast of the match on platforms like Twitch or YouTube. |\n| `matches[].veto[]` | Array recording the step-by-step map pick and ban actions, including the step number, map name, team tag, and action type. |\n| `matches[].winner_side` | The winning side of the series, recorded as either 'team1' or 'team2'. |\n\n## Notes\n\n- The required 'event' parameter accepts an event ID or slug, which can be retrieved using [cito/valorant-events](/apis/cito/valorant-events).\n- Pagination is handled using 'limit' (1 to 100, defaulting to 50 in responses) and 'offset' to advance through match rows.\n- For detailed per-map statistics and round breakdowns of an individual match, use [cito/valorant-match-maps](/apis/cito/valorant-match-maps).\n- Data comes from Cito and is returned as the source publishes it.\n\n## Pricing\n\n$0.004 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/cito/valorant-event-matches",
+  "created_at": "2026-12-28T14:27:58.136Z"
+}

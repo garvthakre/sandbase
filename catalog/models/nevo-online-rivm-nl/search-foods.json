@@ -1,0 +1,79 @@
+{
+  "name": "nevo-online-rivm-nl/search-foods",
+  "display_name": "RIVM NEVO-online Search Foods",
+  "type": "api",
+  "vendor": "RIVM NEVO-online",
+  "vendor_slug": "nevo-online-rivm-nl",
+  "description": "Start here to find a NEVO code by food name or to list the foods of a group; pass the code to get_food for the full nutrient table or several codes to compare_foods.",
+  "tags": [
+    "api",
+    "nevo-online-rivm-nl",
+    "places"
+  ],
+  "capabilities": [
+    "api",
+    "nevo-online-rivm-nl",
+    "places"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/nevo-online-rivm-nl/search-foods"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "lang": {
+        "type": "string",
+        "example": "nl",
+        "description": "Label language for food group names and nutrient labels; the data is the same in both."
+      },
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Foods per page."
+      },
+      "query": {
+        "type": "string",
+        "example": "Goudse",
+        "description": "Free text matched case-insensitively against the Dutch name, the English name, the synonym and the NEVO code; every whitespace-separated word must match. Omit it to list a whole food group."
+      },
+      "nutrients": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Nutrient column tags to return per food instead of the default energy and macronutrient set, for example ['SUGAR_g', 'NA_mg', 'VITC_mg']; see list_nutrients. Matching is case-insensitive and 'ug' may stand for 'µg'."
+      },
+      "food_group": {
+        "type": "string",
+        "description": "Exact food group name in the requested language, as returned by list_food_groups (for example 'Kaas' in nl, 'Cheese' in en). Case-insensitive."
+      },
+      "continuation": {
+        "type": "string",
+        "description": "Cursor from a previous page's meta.page.next_cursor."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# RIVM NEVO-online Search Foods API\n\nThis API searches the Dutch NEVO food composition database by food name, synonym, or NEVO code, with optional filtering by food group. It returns paginated food items with their multilingual names, classifications, and nutrient values per 100 grams. A search query or a food group name is required to retrieve matching entries.\n\n## Use cases\n\n- Look up the unique NEVO code for a food item by typing its common Dutch or English name.\n- List all food items classified under a specific food group such as dairy or bread.\n- Retrieve baseline macronutrient and energy values per 100g for multiple matching food products.\n- Find specific fortified foods or trace ingredient markers across a category of items.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/nevo-online-rivm-nl/search-foods\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"Goudse\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `continuation` | string | No | Cursor from a previous page's meta.page.next_cursor. |\n| `food_group` | string | No | Exact food group name in the requested language, as returned by list_food_groups (for example 'Kaas' in nl, 'Cheese' in en). Case-insensitive. |\n| `lang` | string | No | Label language for food group names and nutrient labels; the data is the same in both. |\n| `limit` | number | No | Foods per page. |\n| `nutrients` | array<string> | No | Nutrient column tags to return per food instead of the default energy and macronutrient set, for example ['SUGAR_g', 'NA_mg', 'VITC_mg']; see list_nutrients. Matching is case-insensitive and 'ug' may stand for 'µg'. |\n| `query` | string | No | Free text matched case-insensitively against the Dutch name, the English name, the synonym and the NEVO code; every whitespace-separated word must match. Omit it to list a whole food group. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"attribution\": \"NEVO-online versie 2025/9.0, RIVM, Bilthoven\",\n  \"count\": 7,\n  \"food_group\": null,\n  \"foods\": [\n    {\n      \"food_group\": \"Kaas\",\n      \"fortified_with\": [],\n      \"name\": \"Kaas Goudse 48+ gem\",\n      \"name_en\": \"Cheese Gouda 48+ av\",\n      \"name_nl\": \"Kaas Goudse 48+ gem\",\n      \"nevo_code\": 513,\n      \"nevo_version\": \"NEVO-Online 2025 9.0\",\n      \"nutrients\": [\n        {\n          \"label\": \"kJ (kJ)\",\n          \"tag\": \"ENERCJ_kJ\",\n          \"unit\": \"kJ\",\n          \"value\": 1534\n        }\n      ],\n      \"quantity\": \"per 100g\",\n      \"remark\": null,\n      \"synonym\": \"Kaas 48+ Beemster e.d.\",\n      \"traces_of\": []\n    }\n  ],\n  \"lang\": \"nl\",\n  \"nevo_version\": \"NEVO-Online 2025 9.0\",\n  \"observed_at_ms\": 1798478227514,\n  \"offset\": 0,\n  \"query\": \"Goudse\",\n  \"source_url\": \"https://nevo-online.rivm.nl/Home/GetJsonData?langSetting=nl\",\n  \"total_matches\": 7\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Number of food items returned in the current response page. |\n| `total_matches` | Total number of food records matching the search criteria across all pages. |\n| `foods[].nevo_code` | Unique integer identifier for the food item in the NEVO database. |\n| `foods[].name` | Food item name in the requested language. |\n| `foods[].name_en` | English name of the food item. |\n| `foods[].food_group` | Name of the food group classification the item belongs to. |\n| `foods[].quantity` | Portion reference used for all nutrient values, typically 'per 100g'. |\n| `foods[].nutrients[].tag` | Standard nutrient identifier tag indicating the specific nutrient measured. |\n| `foods[].nutrients[].value` | Numeric quantity of the nutrient present per standard portion. |\n| `foods[].nutrients[].unit` | Unit of measurement for the nutrient value, such as 'kJ', 'kcal', or 'g'. |\n\n## Notes\n\n- When providing a multi-word `query`, every whitespace-separated word must match the entry's Dutch name, English name, synonym, or code.\n- You can pass specific nutrient tags in the `nutrients` parameter found via [nevo-online-rivm-nl/list-nutrients](/apis/nevo-online-rivm-nl/list-nutrients), or filter by food groups retrieved with [nevo-online-rivm-nl/list-food-groups](/apis/nevo-online-rivm-nl/list-food-groups).\n- Pagination uses the `continuation` cursor and `limit` parameter, with results indexed starting at `offset` 0.\n- To retrieve the complete nutrient profile for a discovered food item, pass its `nevo_code` to [nevo-online-rivm-nl/get-food](/apis/nevo-online-rivm-nl/get-food).\n- Data comes from RIVM NEVO-online and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/nevo-online-rivm-nl/search-foods",
+  "created_at": "2026-12-28T15:04:34.159Z"
+}

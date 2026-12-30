@@ -1,0 +1,70 @@
+{
+  "name": "diputados-gob-mx/law-articles",
+  "display_name": "Cámara de Diputados LeyesBiblio Law Articles",
+  "type": "api",
+  "vendor": "Cámara de Diputados LeyesBiblio",
+  "vendor_slug": "diputados-gob-mx",
+  "description": "Quote a specific article of a Mexican federal law (LIVA, LISR, CFF, ...) or regulation with its effective-version dates.",
+  "tags": [
+    "api",
+    "diputados-gob-mx",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "diputados-gob-mx",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/diputados-gob-mx/law-articles"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "code": {
+        "type": "string",
+        "example": "LIVA",
+        "description": "Law code; the consolidated file is https://www.diputados.gob.mx/LeyesBiblio/doc/<CODE upper-cased>.doc. Either `code` or `doc_url` is required. Pattern: ^[A-Za-z0-9_-]{1,40}$."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Articles per page when `article` is not given."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Continuation cursor from a previous page (ignored when `article` is given). Pattern: ^[0-9]{1,6}$."
+      },
+      "article": {
+        "type": "string",
+        "example": "1o.-A",
+        "description": "One article identifier as the law numbers it: `1o.-A`, `1-A`, `9`, `18-J`, `2o.`. Matching ignores case, the `o.` ordinal suffix and punctuation."
+      },
+      "doc_url": {
+        "type": "string",
+        "example": "doc_url",
+        "description": "Exact .doc URL from list_laws (`doc_url`) or law_reforms (`current_text.doc_url`). Either `code` or `doc_url` is required. Pattern: ^https://www\\.diputados\\.gob\\.mx/LeyesBiblio/[A-Za-z0-9_./-]+\\.doc$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Cámara de Diputados LeyesBiblio Law Articles API\n\nThis API retrieves article-level text and paragraph-by-paragraph amendment notes for consolidated Mexican federal laws and regulations from the Cámara de Diputados LeyesBiblio repository. Requests require either a short law code or a full LeyesBiblio document URL, with an optional article identifier to target a specific provision. When fetching an entire legal text, results can be paginated sequentially across articles.\n\n## Use cases\n\n- Look up the current consolidated text of a specific legal article such as Article 1o.-A of the LIVA.\n- Track chronological reform history and DOF publication dates associated with individual statutory articles.\n- Display granular paragraph structures and their inline legislative amendment notes for tax or legal compliance tools.\n- Extract full, consolidated texts of federal laws in sequence while bypassing non-permanent transitory provisions.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/diputados-gob-mx/law-articles\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"article\": \"1o.-A\", \"code\": \"LIVA\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `article` | string | No | One article identifier as the law numbers it: `1o.-A`, `1-A`, `9`, `18-J`, `2o.`. Matching ignores case, the `o.` ordinal suffix and punctuation. |\n| `code` | string | No | Law code; the consolidated file is https://www.diputados.gob.mx/LeyesBiblio/doc/<CODE upper-cased>.doc. Either `code` or `doc_url` is required. Pattern: ^[A-Za-z0-9_-]{1,40}$. |\n| `cursor` | string | No | Continuation cursor from a previous page (ignored when `article` is given). Pattern: ^[0-9]{1,6}$. |\n| `doc_url` | string | No | Exact .doc URL from list_laws (`doc_url`) or law_reforms (`current_text.doc_url`). Either `code` or `doc_url` is required. Pattern: ^https://www\\.diputados\\.gob\\.mx/LeyesBiblio/[A-Za-z0-9_./-]+\\.doc$. |\n| `limit` | number | No | Articles per page when `article` is not given. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"article_count\": 80,\n  \"articles\": [\n    {\n      \"article_id\": \"1o.-A\",\n      \"index\": 1,\n      \"paragraphs\": [\n        {\n          \"notes\": [],\n          \"text\": \"Artículo 1o.-A.- Están obligados a efectuar la retención del impuesto que se les traslade, los contribuyentes que se ubiquen en alguno de los siguientes supu...\"\n        }\n      ],\n      \"reform_dates\": [\n        \"1998-12-31\"\n      ],\n      \"text\": \"Artículo 1o.-A.- Están obligados a efectuar la retención del impuesto que se les traslade, los contribuyentes que se ubiquen en alguno de los siguientes supu...\"\n    }\n  ],\n  \"code\": \"LIVA\",\n  \"doc_url\": \"https://www.diputados.gob.mx/LeyesBiblio/doc/LIVA.doc\",\n  \"last_reform_date\": \"2021-11-12\",\n  \"law_title\": \"LEY DEL IMPUESTO AL VALOR AGREGADO\",\n  \"observed_at_ms\": 1798442455605,\n  \"transitory_omitted\": true\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `article_count` | Total number of non-transitory articles contained in the consolidated document. |\n| `articles[]` | List of matched law articles containing text, paragraphs, and amendment metadata. |\n| `articles[].article_id` | Article identifier as numbered in the source text, such as '1o.-A'. |\n| `articles[].index` | Zero-based or sequential numeric position of the article within the document. |\n| `articles[].paragraphs[].text` | Raw text content of an individual paragraph or subsection within the article. |\n| `articles[].paragraphs[].notes` | List of inline editorial revision notes attached to the paragraph. |\n| `articles[].reform_dates` | List of official publication dates in YYYY-MM-DD format on which the article was amended. |\n| `last_reform_date` | Date of the most recent reform applied to the consolidated document in YYYY-MM-DD format. |\n| `transitory_omitted` | Boolean indicating that transitory provisions (artículos transitorios) are excluded from the output. |\n| `observed_at_ms` | Unix timestamp in milliseconds recording when the document was processed. |\n\n## Notes\n\n- Either `code` or `doc_url` must be supplied; regulations or files without standardized uppercase codes require a `doc_url` obtained from [diputados-gob-mx/list-laws](/apis/diputados-gob-mx/list-laws).\n- The `article` parameter matches case-insensitively and ignores standard punctuation and ordinal markers like `o.` (for example, `1o.-A` and `1-A` resolve identically).\n- When querying an entire statute instead of a specific `article`, navigate the text using the `limit` and `cursor` parameters.\n- Transitory provisions (`TRANSITORIOS`) at the end of laws are explicitly omitted and will not appear in the returned article lists.\n- Data comes from Cámara de Diputados LeyesBiblio and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/diputados-gob-mx/law-articles",
+  "created_at": "2026-12-28T05:06:20.647Z"
+}

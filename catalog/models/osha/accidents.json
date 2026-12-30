@@ -1,0 +1,52 @@
+{
+  "name": "osha/accidents",
+  "display_name": "OSHA enforcement data Accidents",
+  "type": "api",
+  "vendor": "OSHA enforcement data",
+  "vendor_slug": "osha",
+  "description": "Fatality and injury history behind an inspection, typically an Accident or Fatality/catastrophe type.",
+  "tags": [
+    "api",
+    "osha",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "osha",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/osha/accidents"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "activity_nr"
+    ],
+    "properties": {
+      "activity_nr": {
+        "type": "string",
+        "description": "OSHA activity number as DOL's bulk data stores it (347941171) or the inspection number an IMIS page shows (1794117.015 or 1794117). Pattern: ^[0-9]{1,12}(\\.[0-9]{3})?$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# OSHA enforcement data Accidents API\n\nThis API returns OSHA accident investigation records linked to a specific workplace inspection. It provides incident narratives, event dates, fatality flags, and demographic and clinical details for each injured worker. Requests require a single OSHA activity or IMIS inspection number.\n\n## Use cases\n\n- Reviewing workplace injury details and fatality histories linked to an enforcement inspection.\n- Analyzing injury classifications, hospitalizations, and affected body parts for specific workplace incidents.\n- Retrieving OSHA narrative abstracts and descriptive keywords for safety incident case studies.\n- Checking employee demographic profiles and task assignment statuses at the time of an industrial accident.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/osha/accidents\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"activity_nr\": \"343778817\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `activity_nr` | string | Yes | OSHA activity number as DOL's bulk data stores it (347941171) or the inspection number an IMIS page shows (1794117.015 or 1794117). Pattern: ^[0-9]{1,12}(\\.[0-9]{3})?$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"accidents\": [\n    {\n      \"abstract\": \"At 2:30 p.m. on January 31, 2019, an employee was loading the brass shells ontothe conveyor of the shredder machine and several became stuck under a roller.T...\",\n      \"description\": \"Employee fractures arm when caught by shredder conveyor belt\",\n      \"event_date\": \"2019-01-31\",\n      \"fatality\": false,\n      \"imis_url\": \"https://www.osha.gov/ords/imis/accidentsearch.accident_detail?id=221135536\",\n      \"injuries\": [\n        {\n          \"age\": \"41\",\n          \"degree\": \"Hospitalized\",\n          \"environmental_factor_code\": null,\n          \"event_type_code\": \"2\",\n          \"fall_distance_ft\": null,\n          \"fall_height_ft\": null,\n          \"hazardous_substance\": null,\n          \"human_factor_code\": null,\n          \"injury_line_nr\": \"1\",\n          \"nature_of_injury_code\": null,\n          \"occupation_code\": \"779\",\n          \"part_of_body_code\": null,\n          \"sex\": \"M\",\n          \"source_of_injury_code\": null,\n          \"task_regularly_assigned\": false\n        }\n      ],\n      \"keywords\": [\n        \"Arm\"\n      ],\n      \"report_id\": \"0626700\",\n      \"summary_nr\": \"221135536\"\n    }\n  ],\n  \"activity_nr\": \"343778817\",\n  \"attribution\": \"Source: U.S. Department of Labor, OSHA\",\n  \"establishment_name\": \"C&Y GLOBAL INC.\",\n  \"imis_inspection_nr\": \"1377881\",\n  \"imis_url\": \"https://www.osha.gov/ords/imis/establishment.inspection_detail?id=1377881.015\",\n  \"index\": {\n    \"age_hours\": 539,\n    \"built_at\": \"2026-12-05T20:03:37Z\",\n    \"contract\": \"osha-index/v1\",\n    \"source_last_modified\": \"2026-12-04T11:00:58Z\",\n    \"stale\": true,\n    \"vintage\": \"2026-12-05\"\n  },\n  \"notice\": \"U.S. Department of Labor public enforcement data (public domain), rebuilt daily from data.dol.gov bulk files; not an official DOL or OSHA service and implies...\",\n  \"observed_at_ms\": 1798441674993,\n  \"schema_version\": \"1.0.0\",\n  \"source_urls\": [\n    \"https://data.dol.gov/data-catalog/OSHA/accident/OSHA_accident.zip\"\n  ],\n  \"total_count\": 1,\n  \"upstream_requests\": 7,\n  \"warnings\": [\n    \"the OSHA index was built 2026-12-05T20:03:37Z (vintage 2026-12-05); DOL reissues the source daily, so recent changes may be missing\"\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `activity_nr` | The unique OSHA activity identifier for the inspection as stored in federal records. |\n| `accidents[].event_date` | The date when the accident occurred, formatted as YYYY-MM-DD. |\n| `accidents[].fatality` | A boolean flag indicating whether the accident resulted in a worker fatality. |\n| `accidents[].abstract` | The full text summary narrative describing the circumstances and progression of the accident. |\n| `accidents[].keywords[]` | Standardized classification keywords describing the equipment, body parts, or mechanics involved in the incident. |\n| `accidents[].injuries[].degree` | The severity level of the worker's injury, such as 'Hospitalized'. |\n| `accidents[].injuries[].age` | The age of the injured employee in years, returned as a string. |\n| `accidents[].injuries[].task_regularly_assigned` | A boolean indicating whether the employee was performing their routinely assigned job duties when injured. |\n\n## Notes\n\n- The `activity_nr` parameter accepts either an internal OSHA activity number (e.g., '343778817') or an IMIS inspection number with or without a decimal suffix (e.g., '1377881.015' or '1377881').\n- Many injury classification fields such as `part_of_body_code`, `nature_of_injury_code`, or fall heights return `null` if the investigating officer did not report specific codes.\n- To review full violation and penalty records associated with the same incident, query [osha/inspection](/apis/osha/inspection) or [osha/citations](/apis/osha/citations).\n- Data comes from OSHA enforcement data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/osha/accidents",
+  "created_at": "2026-12-28T05:26:08.825Z"
+}

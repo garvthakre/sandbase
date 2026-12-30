@@ -1,0 +1,88 @@
+{
+  "name": "basketball-fantasysports-yahoo/player-rankings",
+  "display_name": "Yahoo Fantasy Basketball Player Rankings",
+  "type": "api",
+  "vendor": "Yahoo Fantasy Basketball",
+  "vendor_slug": "basketball-fantasysports-yahoo",
+  "description": "Compare players by Yahoo's pre-season and actual rank windows in a public league.",
+  "tags": [
+    "api",
+    "basketball-fantasysports-yahoo",
+    "sports"
+  ],
+  "capabilities": [
+    "api",
+    "basketball-fantasysports-yahoo",
+    "sports"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/basketball-fantasysports-yahoo/player-rankings"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "sdir": {
+        "type": "string",
+        "example": "1",
+        "description": "Sort direction as the site encodes it (sdir)."
+      },
+      "sort": {
+        "type": "string",
+        "example": "AR_S",
+        "description": "Rank column to sort by: OR pre-season; AR_S / AR_L30 / AR_L14 / AR_L7 actual rank on total stats (season / last 30 / 14 / 7 days); AR_AS / AR_AL30 / AR_AL14 / AR_AL7 the same windows on average stats."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Row offset; the page serves 25 rows. Use next_offset from the previous page."
+      },
+      "status": {
+        "type": "string",
+        "example": "ALL",
+        "description": "Availability in this league: ALL, A (available), FA (free agents), W (waivers), T (taken), K (keepers), STATE_IL (available, IL eligible). Watch list (WL) needs a login and is not supported."
+      },
+      "nba_team": {
+        "type": "string",
+        "description": "NBA team filter code from the page's team dropdown (ET_2 = Boston, ET_13 = LA Lakers). Pattern: ^ET_[0-9]{1,2}$."
+      },
+      "position": {
+        "type": "string",
+        "example": "P",
+        "description": "Position filter: P (all players), PG, SG, G, SF, PF, F, C, Util."
+      },
+      "league_id": {
+        "type": "string",
+        "example": "10000",
+        "description": "Public league id, the number after /nba/ in a league URL (e.g. 10000). Pattern: ^[0-9]{1,9}$."
+      },
+      "league_url": {
+        "type": "string",
+        "description": "A league page URL; the league id is taken from its /nba/{league_id} segment. Alternative to league_id. Pattern: ^https?://(www\\.)?basketball\\.fantasysports\\.yahoo\\.com/nba/[0-9]{1,9}(/.*)?$."
+      },
+      "fantasy_team_id": {
+        "type": "string",
+        "description": "Fantasy team id in this league (fteam filter). Pattern: ^[0-9]{1,3}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Yahoo Fantasy Basketball Player Rankings API\n\nThis API retrieves a 25-player page of rankings for a public Yahoo Fantasy Basketball league, comparing preseason ranks against actual performance across multiple time windows. Requests require either a numeric public league ID or a full league URL, with optional filters for positions, fantasy teams, NBA teams, and player availability. It returns separate total-stat and average-stat ranking breakdowns alongside ownership and roster status.\n\n## Use cases\n\n- Identify buy-low or sell-high targets by comparing a player's preseason rank against their 7-, 14-, and 30-day performance ranks.\n- Filter for unowned free agents sorted by average rank over the last 14 days to pick up trending waiver wire talent.\n- Audit player values based on a specific public league's unique scoring and roster configuration.\n- Monitor active roster health and short-term trends for opposing fantasy teams within a league.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/basketball-fantasysports-yahoo/player-rankings\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"league_id\": \"10000\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `fantasy_team_id` | string | No | Fantasy team id in this league (fteam filter). Pattern: ^[0-9]{1,3}$. |\n| `league_id` | string | No | Public league id, the number after /nba/ in a league URL (e.g. 10000). Pattern: ^[0-9]{1,9}$. |\n| `league_url` | string | No | A league page URL; the league id is taken from its /nba/{league_id} segment. Alternative to league_id. Pattern: ^https?://(www\\.)?basketball\\.fantasysports\\.yahoo\\.com/nba/[0-9]{1,9}(/.*)?$. |\n| `nba_team` | string | No | NBA team filter code from the page's team dropdown (ET_2 = Boston, ET_13 = LA Lakers). Pattern: ^ET_[0-9]{1,2}$. |\n| `offset` | number | No | Row offset; the page serves 25 rows. Use next_offset from the previous page. |\n| `position` | string | No | Position filter: P (all players), PG, SG, G, SF, PF, F, C, Util. |\n| `sdir` | string | No | Sort direction as the site encodes it (sdir). |\n| `sort` | string | No | Rank column to sort by: OR pre-season; AR_S / AR_L30 / AR_L14 / AR_L7 actual rank on total stats (season / last 30 / 14 / 7 days); AR_AS / AR_AL30 / AR_AL14 / AR_AL7 the same windows on average stats. |\n| `status` | string | No | Availability in this league: ALL, A (available), FA (free agents), W (waivers), T (taken), K (keepers), STATE_IL (available, IL eligible). Watch list (WL) needs a login and is not supported. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"attribution\": \"Rotowire\",\n  \"count\": 25,\n  \"fantasy_team\": null,\n  \"league_id\": \"10000\",\n  \"league_type\": \"public\",\n  \"nba_team\": null,\n  \"next_offset\": 25,\n  \"observed_at_ms\": 1798478305103,\n  \"offset\": 0,\n  \"players\": [\n    {\n      \"actual\": {\n        \"last_14_days\": 3,\n        \"last_30_days\": 1,\n        \"last_7_days\": 97,\n        \"season\": 1\n      },\n      \"average\": {\n        \"last_14_days\": 3,\n        \"last_30_days\": 1,\n        \"last_7_days\": 18,\n        \"season\": 1\n      },\n      \"game_status\": null,\n      \"injury_status\": \"Q\",\n      \"injury_status_title\": \"Questionable\",\n      \"name\": \"Victor Wembanyama\",\n      \"nba_team_abbr\": \"SAS\",\n      \"news_url\": \"https://sports.yahoo.com/nba/players/10094/news\",\n      \"opponent\": null,\n      \"owner_team_id\": \"4\",\n      \"player_id\": \"10094\",\n      \"positions\": \"C\",\n      \"preseason_rank\": 1,\n      \"profile_url\": \"https://sports.yahoo.com/nba/players/10094\",\n      \"roster_status\": \"--- Fuel ---\"\n    }\n  ],\n  \"position\": \"P\",\n  \"rank_windows\": {\n    \"actual\": [\n      \"Season\"\n    ],\n    \"average\": [\n      \"Season\"\n    ]\n  },\n  \"scoring_context\": \"Ranks, availability and ownership are specific to this league's scoring and roster settings; the league's own category or points rules are not part of this r...\",\n  \"scoring_type\": \"head\",\n  \"sdir\": \"1\",\n  \"sort\": \"AR_S\",\n  \"source_url\": \"https://basketball.fantasysports.yahoo.com/nba/10000/players?status=ALL&pos=P&eteam=ALL&fteam=NONE&cut_type=33&stat1=K_K&myteam=0&sort=AR_S&sdir=1&count=0\",\n  \"status\": {\n    \"code\": \"ALL\",\n    \"label\": \"All Players\"\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of player records returned in the current page. |\n| `next_offset` | The offset value to pass into the next request to fetch the subsequent page of players. |\n| `players[].player_id` | The unique Yahoo player identifier string. |\n| `players[].preseason_rank` | The player's baseline rank entering the season based on pre-draft projections. |\n| `players[].actual.season` | The player's overall rank for the entire season based on cumulative total statistics. |\n| `players[].actual.last_14_days` | The player's rank calculated over the previous 14 calendar days using total stats. |\n| `players[].average.season` | The player's rank across the full season based on per-game average stats. |\n| `players[].injury_status` | The player's current short injury designation code, such as 'Q' for questionable, or null if healthy. |\n| `players[].owner_team_id` | The league fantasy team ID that currently rosters the player, or null if unowned. |\n| `scoring_type` | The scoring format of the public league, such as 'head' for head-to-head competition. |\n\n## Notes\n\n- Pagination is handled via 25-row steps using the `offset` parameter; set it to `next_offset` from the previous response to retrieve the next page.\n- Target leagues by passing either `league_id` (a 1-to-9 digit string) or a full `league_url`; watch list (`WL`) status filtering is not supported for public leagues.\n- Sort keys differentiate between total-stat rank windows (`AR_S`, `AR_L30`, `AR_L14`, `AR_L7`) and per-game average rank windows (`AR_AS`, `AR_AL30`, `AR_AL14`, `AR_AL7`).\n- To view full rosters for a specific fantasy team rather than the league-wide pool, use the [basketball-fantasysports-yahoo/public-team-roster](/apis/basketball-fantasysports-yahoo/public-team-roster) API.\n- Data comes from Yahoo Fantasy Basketball and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/basketball-fantasysports-yahoo/player-rankings",
+  "created_at": "2026-12-28T14:08:10.545Z"
+}

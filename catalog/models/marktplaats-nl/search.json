@@ -1,0 +1,104 @@
+{
+  "name": "marktplaats-nl/search",
+  "display_name": "Marktplaats Search",
+  "type": "api",
+  "vendor": "Marktplaats",
+  "vendor_slug": "marktplaats-nl",
+  "description": "Finding second-hand or new items for sale in the Netherlands: call with a query, then narrow with category_id/subcategory_id from categories, filters from filters, min_price/max_price, postcode/distance_km, condition…",
+  "tags": [
+    "api",
+    "marktplaats-nl",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "marktplaats-nl",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/marktplaats-nl/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Result page, 30 listings per page; pass next_page from the previous result. The site serves at most max_page pages."
+      },
+      "sort": {
+        "type": "string",
+        "example": "relevance",
+        "description": "Result order from the site's sort menu: relevance (default), newest or oldest listing date, price low to high, price high to low."
+      },
+      "query": {
+        "type": "string",
+        "example": "fiets",
+        "description": "Search keywords as typed in the Marktplaats search box, e.g. 'fiets' or 'iphone 15'. Optional when category_id is given."
+      },
+      "filters": {
+        "type": "object",
+        "description": "Chosen filters as key/value pairs: keys are a returned filter's key, values one of its values[].value (or an array of them for multi_select filters). Example: {\"delivery\": \"Verzenden\", \"offeredSince\": \"Een week\", \"storage\": [\"128 GB\", \"256 GB\"]}. A key or value the search does not offer is rejected as invalid_input."
+      },
+      "postcode": {
+        "type": "string",
+        "description": "Dutch postcode, e.g. '1012 AB'. Results then carry their distance from it. Pattern: ^[1-9][0-9]{3} ?[A-Za-z]{2}$."
+      },
+      "condition": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"new\"]"
+        ],
+        "description": "Item condition (Nieuw, Zo goed als nieuw, Gebruikt, Refurbished, Niet werkend); several values match any of them. Same as filters {\"condition\": [...]}."
+      },
+      "max_price": {
+        "type": "number",
+        "example": 10,
+        "description": "Highest price in EUR."
+      },
+      "min_price": {
+        "type": "number",
+        "example": 10,
+        "description": "Lowest price in EUR."
+      },
+      "category_id": {
+        "type": "number",
+        "example": 10,
+        "description": "Top-level category id from a previous result's categories (an entry with parent_id null), e.g. 445 Fietsen en Brommers."
+      },
+      "distance_km": {
+        "type": "number",
+        "example": 10,
+        "description": "Only listings within this many km of postcode; needs postcode."
+      },
+      "subcategory_id": {
+        "type": "number",
+        "example": 10,
+        "description": "Subcategory id from categories (an entry whose parent_id is category_id); needs category_id."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Marktplaats Search API\n\nThe Marktplaats Search API retrieves classified listings from Marktplaats.nl along with applicable category trees and search filters. It accepts search keywords, category IDs, geographic boundaries, price limits, and condition filters, returning up to 30 listings per page.\n\n## Use cases\n\n- Monitor newly posted second-hand vehicles or electronics matching specific keywords in the Netherlands.\n- Aggregate local listings within a defined kilometer radius of a Dutch postal code.\n- Track market clearing prices for used goods across fixed-price and auction formats.\n- Extract category facets and dynamic filter options to build nested search interfaces for Marktplaats data.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/marktplaats-nl/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"fiets\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `category_id` | number | No | Top-level category id from a previous result's categories (an entry with parent_id null), e.g. 445 Fietsen en Brommers. |\n| `condition` | array<string> | No | Item condition (Nieuw, Zo goed als nieuw, Gebruikt, Refurbished, Niet werkend); several values match any of them. Same as filters {\"condition\": [...]}. |\n| `distance_km` | number | No | Only listings within this many km of postcode; needs postcode. |\n| `filters` | object | No | Chosen filters as key/value pairs: keys are a returned filter's key, values one of its values[].value (or an array of them for multi_select filters). Example: {\"delivery\": \"Verzenden\", \"offeredSince\": \"Een week\", \"storage\": [\"128 GB\", \"256 GB\"]}. A key or value the search does not offer is rejected as invalid_input. |\n| `max_price` | number | No | Highest price in EUR. |\n| `min_price` | number | No | Lowest price in EUR. |\n| `page` | number | No | Result page, 30 listings per page; pass next_page from the previous result. The site serves at most max_page pages. |\n| `postcode` | string | No | Dutch postcode, e.g. '1012 AB'. Results then carry their distance from it. Pattern: ^[1-9][0-9]{3} ?[A-Za-z]{2}$. |\n| `query` | string | No | Search keywords as typed in the Marktplaats search box, e.g. 'fiets' or 'iphone 15'. Optional when category_id is given. |\n| `sort` | string | No | Result order from the site's sort menu: relevance (default), newest or oldest listing date, price low to high, price high to low. |\n| `subcategory_id` | number | No | Subcategory id from categories (an entry whose parent_id is category_id); needs category_id. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"categories\": [\n    {\n      \"count\": null,\n      \"id\": 445,\n      \"name\": \"Fietsen en Brommers\",\n      \"parent_id\": null,\n      \"selected\": false\n    }\n  ],\n  \"category_id\": null,\n  \"count\": 30,\n  \"country\": \"NL\",\n  \"currency\": \"EUR\",\n  \"filters\": [\n    {\n      \"key\": \"condition\",\n      \"label\": \"Conditie\",\n      \"multi_select\": true,\n      \"values\": [\n        {\n          \"count\": 42819,\n          \"label\": \"Nieuw\",\n          \"selected\": false,\n          \"value\": \"Nieuw\"\n        }\n      ]\n    }\n  ],\n  \"has_more\": true,\n  \"max_page\": 167,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798442053590,\n  \"page\": 1,\n  \"page_size\": 30,\n  \"query\": \"fiets\",\n  \"results\": [\n    {\n      \"category\": \"Fietsen | Dames | Damesfietsen\",\n      \"category_id\": 447,\n      \"condition\": null,\n      \"date\": \"2026-12-28\",\n      \"date_label\": \"Vandaag\",\n      \"description\": \"Wij hebben nieuwe voorraad 2e hands fietsen!!! Terugtraprem fietsen versnellings fietsen transport fietsen oma fietsen dames fietsen heren fietsen zeer grote...\",\n      \"listing_id\": \"m1904947957\",\n      \"location\": {\n        \"city\": \"Utrecht\",\n        \"distance_km\": null,\n        \"latitude\": 52.0930557714375,\n        \"longitude\": 5.12346112523438\n      },\n      \"price\": null,\n      \"price_type\": \"see_description\",\n      \"price_type_raw\": \"SEE_DESCRIPTION\",\n      \"reserved\": false,\n      \"seller\": {\n        \"id\": 39689712,\n        \"name\": \"030 fietsen\",\n        \"type\": null,\n        \"verified\": false\n      },\n      \"shipping\": {\n        \"method\": \"Ophalen of Verzenden\",\n        \"offered\": true\n      },\n      \"sponsored\": false,\n      \"thumbnail_url\": \"https://images.marktplaats.com/api/v1/hz-mp-pro-listing/images/6a/6a31c511-4b82-46b3-a97f-e4215d031ed4?rule=ecg_mp_eps$_82.jpg\",\n      \"title\": \"Oma fiets dames fiets heren fiets terugtraprem fietsen\",\n      \"url\": \"https://www.marktplaats.nl/v/fietsen-en-brommers/fietsen-dames-damesfietsen/m1904947957-oma-fiets-dames-fiets-heren-fiets-terugtraprem-fietsen\"\n    }\n  ],\n  \"subcategory_id\": null,\n  \"suggested_query\": null,\n  \"total_count\": 202461,\n  \"url\": \"https://www.marktplaats.nl/lrp/api/search?query=fiets&limit=30&offset=0&viewOptions=list-view\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `results[].listing_id` | Unique identifier for the listing, used to look up full item details. |\n| `results[].title` | The title of the advertisement as published by the seller. |\n| `results[].price` | The asking or current bid price as a numeric value in EUR, or null if unstated or on request. |\n| `results[].price_type` | Pricing model indicator, such as 'fixed', 'bidding', or 'see_description'. |\n| `results[].location.city` | City or municipality where the item is located. |\n| `results[].location.distance_km` | Distance in kilometers between the item location and the query's postal code, if specified. |\n| `results[].shipping.offered` | Boolean flag indicating whether the seller provides shipping for the item. |\n| `categories[].id` | Numeric category identifier to pass into category_id or subcategory_id in subsequent queries. |\n| `filters[].key` | Identifier key for an available search filter to pass inside the filters request object. |\n| `next_page` | The integer page number to supply in the next request, or null when reaching max_page. |\n\n## Notes\n\n- Pagination is handled by passing the integer from next_page into the page parameter, up to the value defined in max_page (30 listings per page).\n- Postcode filters require a valid Dutch format matching the pattern ^[1-9][0-9]{3} ?[A-Za-z]{2}$ (for example, '1012 AB'), and distance_km only takes effect when a postcode is provided.\n- The filters object accepts key-value pairs matching keys and values returned in the filters array; unsupported options result in an invalid_input error.\n- Pass results[].listing_id into [marktplaats-nl/listing](/apis/marktplaats-nl/listing) to retrieve complete item descriptions, full image sets, and seller profiles.\n- Data comes from Marktplaats and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/marktplaats-nl/search",
+  "created_at": "2026-12-28T05:22:07.336Z"
+}

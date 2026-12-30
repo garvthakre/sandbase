@@ -1,0 +1,68 @@
+{
+  "name": "huduser/records-list",
+  "display_name": "HUD USER Fair Market Records List",
+  "type": "api",
+  "vendor": "HUD USER Fair Market",
+  "vendor_slug": "huduser",
+  "description": "Bulk collection of FMRs, Small Area FMRs, FMR history or income limits.",
+  "tags": [
+    "api",
+    "huduser",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "huduser",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/huduser/records-list"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "dataset"
+    ],
+    "properties": {
+      "dataset": {
+        "type": "string",
+        "example": "fmr",
+        "description": "fmr: county/metro Fair Market Rents (FY{YY}_FMRs[_revised].xlsx, 4,764 rows); safmr: Small Area FMRs by ZIP (fy{YYYY}_safmrs[_revised].xlsx / FY{YY}_safmrs.xlsx, ~51,900 rows); fmr_history: FMR_All_1983_{YYYY}.csv unpivoted to one record per area and fiscal year (segment key: fiscal_year); income_limits: Section 8 income limits (il/il{YY}/Section8-FY{YY}.xlsx, 4,764 rows)."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 500,
+        "description": "Page size."
+      },
+      "fiscal_year": {
+        "type": "number",
+        "example": 1983,
+        "description": "Fiscal year. fmr/safmr: 2018 or later (the file published for that year, the newest `_revised` file winning); income_limits: 2020 or later; fmr_history: the year column group to unpivot (FY1983 onwards; default the newest year in the file). Omitted: the current publication."
+      },
+      "continuation": {
+        "type": "string",
+        "example": "publication_id|file_url|fiscal_year|offset",
+        "description": "next_cursor of the previous page (`publication_id|file_url|fiscal_year|offset`)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# HUD USER Fair Market Records List API\n\nThis API retrieves paginated records from HUD USER bulk datasets, including standard Fair Market Rents, Small Area FMRs, FMR historical series, and Section 8 income limits. Requests require a target dataset and accept optional parameters for fiscal year, page size, and a continuation cursor.\n\n## Use cases\n\n- Downloading complete county- and metro-level Fair Market Rent listings for a specific fiscal year.\n- Extracting Small Area Fair Market Rents by ZIP code for local voucher program administration.\n- Ingesting Section 8 area median income and income limit thresholds across all US housing markets.\n- Reconstructing longitudinal rent trends using unpivoted multi-year FMR history series.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/huduser/records-list\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"dataset\": \"fmr\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `continuation` | string | No | next_cursor of the previous page (`publication_id/file_url/fiscal_year/offset`). |\n| `dataset` | string | Yes | fmr: county/metro Fair Market Rents (FY{YY}_FMRs[_revised].xlsx, 4,764 rows); safmr: Small Area FMRs by ZIP (fy{YYYY}_safmrs[_revised].xlsx / FY{YY}_safmrs.xlsx, ~51,900 rows); fmr_history: FMR_All_1983_{YYYY}.csv unpivoted to one record per area and fiscal year (segment key: fiscal_year); income_limits: Section 8 income limits (il/il{YY}/Section8-FY{YY}.xlsx, 4,764 rows). |\n| `fiscal_year` | number | No | Fiscal year. fmr/safmr: 2018 or later (the file published for that year, the newest `_revised` file winning); income_limits: 2020 or later; fmr_history: the year column group to unpivot (FY1983 onwards; default the newest year in the file). Omitted: the current publication. |\n| `page_size` | number | No | Page size. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"columns\": [\n    \"stusps\"\n  ],\n  \"count\": 500,\n  \"dataset\": \"fmr\",\n  \"file_fiscal_year\": 2027,\n  \"file_url\": \"https://www.huduser.gov/portal/datasets/fmr/fmr2027/FY27_FMRs.xlsx\",\n  \"fiscal_year\": 2027,\n  \"has_more\": true,\n  \"next_offset\": 500,\n  \"observed_at_ms\": 1798473385358,\n  \"offset\": 0,\n  \"publication_id\": \"fmr:2027:257195c16735dd1:0\",\n  \"published_at\": \"2026-08-26T14:32:43Z\",\n  \"records\": [\n    {\n      \"county_town_name\": null,\n      \"countyname\": \"Autauga County\",\n      \"dataset\": \"fmr\",\n      \"fair_market_rent\": [\n        986\n      ],\n      \"fips\": \"0100199999\",\n      \"fiscal_year\": 2027,\n      \"fmr_0\": 986,\n      \"fmr_1\": 1003,\n      \"fmr_2\": 1150,\n      \"fmr_3\": 1476,\n      \"fmr_4\": 1708,\n      \"geo_id\": \"0100199999\",\n      \"hud_area_code\": \"METRO33860M33860\",\n      \"hud_area_name\": \"Montgomery, AL MSA\",\n      \"metro\": 1,\n      \"period\": \"FY2027\",\n      \"population\": 59947,\n      \"population_year\": 2024,\n      \"publication_id\": \"fmr:2027:257195c16735dd1:0\",\n      \"retrieved_at\": \"2026-12-28T15:56:25Z\",\n      \"source_record_id\": \"fmr:2027:0100199999\",\n      \"source_url\": \"https://www.huduser.gov/portal/datasets/fmr/fmr2027/FY27_FMRs.xlsx\",\n      \"state\": \"01\",\n      \"stusps\": \"AL\"\n    }\n  ],\n  \"source_url\": \"https://www.huduser.gov/portal/datasets/fmr/fmr2027/FY27_FMRs.xlsx\",\n  \"total_records\": 4764\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `publication_id` | Unique identifier representing the specific file version and release published by HUD. |\n| `total_records` | Total count of data rows present in the full dataset file. |\n| `has_more` | Boolean indicating whether additional records exist beyond the current page. |\n| `records[].source_record_id` | Unique identifier for the record constructed from dataset, year, and geographic FIPS code. |\n| `records[].fips` | Ten-digit FIPS code for the county or geographic entity. |\n| `records[].hud_area_code` | HUD-defined metropolitan area or non-metropolitan county identifier. |\n| `records[].fair_market_rent[]` | List of monthly rent values in US dollars ordered by bedroom count, typically covering zero through four bedrooms. |\n| `records[].population` | Estimated resident population for the area as reported by the publisher. |\n| `records[].metro` | Metropolitan status flag, where 1 denotes a metropolitan area and 0 denotes a non-metropolitan area. |\n\n## Notes\n\n- Pagination is pinned to a specific file ETag; if HUD replaces the underlying file mid-traversal, requests fail with a publication_changed error and must be restarted from offset 0 without a continuation token.\n- The dataset parameter accepts fmr (FY 2018+), safmr (FY 2018+), fmr_history (FY 1983+), or income_limits (FY 2020+).\n- Passing fmr_history unpivots multi-year historical files to emit one record per geographic area and fiscal year.\n- To look up targeted individual records rather than traversing full listings, use [huduser/records-get](/apis/huduser/records-get), or check upstream publication freshness using [huduser/source-status](/apis/huduser/source-status).\n- Data comes from HUD USER Fair Market and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/huduser/records-list",
+  "created_at": "2026-12-28T14:49:38.755Z"
+}

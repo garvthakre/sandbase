@@ -1,0 +1,102 @@
+{
+  "name": "data-sanjoseca/building-permits-search-permits",
+  "display_name": "San José Open Data Building Permits Search Permits",
+  "type": "api",
+  "vendor": "San José Open Data",
+  "vendor_slug": "data-sanjoseca",
+  "description": "Use for permits at a San José address or parcel, a contractor's permits, large or new-construction projects, or new permits since a day: pass status issued_last_30_days with issued_since set to the last day you checked…",
+  "tags": [
+    "api",
+    "data-sanjoseca",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "data-sanjoseca",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-sanjoseca/building-permits-search-permits"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "zip": {
+        "type": "string",
+        "description": "5-digit ZIP code (95131). Pattern: ^[0-9]{5}$."
+      },
+      "sort": {
+        "type": "string",
+        "example": "issued_desc",
+        "description": "issued_desc: newest issued first; valuation_desc: largest declared valuation first."
+      },
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Rows per page."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page; repeat the same filters with it. Pattern: ^[0-9]+$."
+      },
+      "status": {
+        "type": "string",
+        "example": "any",
+        "description": "Which published list to read. any (default): Active, Expired and permits issued in the last 30 days, each permit once. active: issued and not finaled or expired (includes under inspection); under_inspection: active permits with inspections under way; expired; issued_last_30_days: every permit issued in the last 30 days whatever its state, the list to poll for new permits. Finaled permits older than 30 days are not published."
+      },
+      "parcel_id": {
+        "type": "string",
+        "description": "Santa Clara County APN, 23046055 or 230-46-055; matches any parcel a permit lists. Pattern: ^[0-9]{3}-?[0-9]{2}-?[0-9]{3}$."
+      },
+      "contractor": {
+        "type": "string",
+        "description": "Contractor or applicant as published, company or contact (Sunrun, Devcon, Swenson). Case-insensitive; pass whole words: every plain word must appear as a whole word in the permit (Sunrun matches, Sunr does not), and the text must be a substring of the contractor or applicant."
+      },
+      "description": {
+        "type": "string",
+        "description": "Permit title (FOLDERNAME): stadium, pool, Microsoft, Block A. Case-insensitive; pass whole words (stadium, not stad): every plain word must appear as a whole word in the permit, and the text must be a substring of the title."
+      },
+      "permit_type": {
+        "type": "string",
+        "description": "Folder type, occupancy subtype or work type: New Construction, Solar, ReRoof, Tenant Improvement, Data Center, ADU, Single-Family, Demolition. Case-insensitive; pass whole words (Solar, not Sol): every plain word must appear as a whole word in the permit, and the text must be a substring of one of those fields."
+      },
+      "issued_since": {
+        "type": "string",
+        "description": "Only permits issued on or after this day, YYYY-MM-DD. To poll for new permits, pass the last day you checked. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "issued_until": {
+        "type": "string",
+        "description": "Only permits issued on or before this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "address_param": {
+        "type": "string",
+        "description": "Street line (988 Rock Avenue, 1123 Coleman Ave). Text after a comma is ignored and a trailing Avenue, Street, Drive, Court, Way, Boulevard, Circle, Expressway and similar becomes the city's abbreviation (AV, ST, DR, CT, WY, BL, CL, EX). A line starting with a house number matches from the start of the address, so 988 Rock AV does not match 1988 Rock AV; directional prefixes are part of the line (1024 S De Anza Blvd). Pass whole words (988 Rock, not 988 Ro): every plain word must appear as a whole word in the permit."
+      },
+      "min_valuation": {
+        "type": "number",
+        "example": 10,
+        "description": "Only permits whose declared valuation is at least this many USD."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# San José Open Data Building Permits Search Permits API\n\nThis API searches City of San José building permits published across active, expired, and recent 30-day lists. It accepts queries filtered by street address, Santa Clara County APN, contractor name, ZIP code, permit classification, issuance date ranges, or valuation thresholds. Responses provide a paginated list of permits containing site locations, contractor assignments, project descriptions, and current inspection statuses.\n\n## Use cases\n\n- Find all recent and active building permits associated with a specific parcel APN or street address.\n- Monitor newly issued permits across San José by polling with a status of issued_last_30_days and an issued_since date.\n- Identify high-value construction or commercial renovation projects by setting a minimum valuation filter.\n- Review historical or active jobs tied to a specific general contractor or applicant name.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-sanjoseca/building-permits-search-permits\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `address_param` | string | No | Street line (988 Rock Avenue, 1123 Coleman Ave). Text after a comma is ignored and a trailing Avenue, Street, Drive, Court, Way, Boulevard, Circle, Expressway and similar becomes the city's abbreviation (AV, ST, DR, CT, WY, BL, CL, EX). A line starting with a house number matches from the start of the address, so 988 Rock AV does not match 1988 Rock AV; directional prefixes are part of the line (1024 S De Anza Blvd). Pass whole words (988 Rock, not 988 Ro): every plain word must appear as a whole word in the permit. |\n| `contractor` | string | No | Contractor or applicant as published, company or contact (Sunrun, Devcon, Swenson). Case-insensitive; pass whole words: every plain word must appear as a whole word in the permit (Sunrun matches, Sunr does not), and the text must be a substring of the contractor or applicant. |\n| `cursor` | string | No | next_cursor from the previous page; repeat the same filters with it. Pattern: ^[0-9]+$. |\n| `description` | string | No | Permit title (FOLDERNAME): stadium, pool, Microsoft, Block A. Case-insensitive; pass whole words (stadium, not stad): every plain word must appear as a whole word in the permit, and the text must be a substring of the title. |\n| `issued_since` | string | No | Only permits issued on or after this day, YYYY-MM-DD. To poll for new permits, pass the last day you checked. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `issued_until` | string | No | Only permits issued on or before this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `limit` | number | No | Rows per page. |\n| `min_valuation` | number | No | Only permits whose declared valuation is at least this many USD. |\n| `parcel_id` | string | No | Santa Clara County APN, 23046055 or 230-46-055; matches any parcel a permit lists. Pattern: ^[0-9]{3}-?[0-9]{2}-?[0-9]{3}$. |\n| `permit_type` | string | No | Folder type, occupancy subtype or work type: New Construction, Solar, ReRoof, Tenant Improvement, Data Center, ADU, Single-Family, Demolition. Case-insensitive; pass whole words (Solar, not Sol): every plain word must appear as a whole word in the permit, and the text must be a substring of one of those fields. |\n| `sort` | string | No | issued_desc: newest issued first; valuation_desc: largest declared valuation first. |\n| `status` | string | No | Which published list to read. any (default): Active, Expired and permits issued in the last 30 days, each permit once. active: issued and not finaled or expired (includes under inspection); under_inspection: active permits with inspections under way; expired; issued_last_30_days: every permit issued in the last 30 days whatever its state, the list to poll for new permits. Finaled permits older than 30 days are not published. |\n| `zip` | string | No | 5-digit ZIP code (95131). Pattern: ^[0-9]{5}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 25,\n  \"dataset\": {\n    \"id\": \"761b7ae8-3be1-4ad6-923d-c7af6404a904,df4b8461-0c7a-4d16-b85d-ff7f71c5fed5,045b3678-e923-4002-b696-300955bc6d06\",\n    \"name\": \"Active Building Permits + Expired Building Permits + Last 30 days building permits\",\n    \"portal\": \"data.sanjoseca.gov\",\n    \"updated_at\": \"2026-12-28T10:00:26Z\",\n    \"url\": \"https://data.sanjoseca.gov/organization/planning-building-code-enforcement\"\n  },\n  \"jurisdiction\": {\n    \"county\": \"Santa Clara\",\n    \"name\": \"San Jose\",\n    \"state\": \"CA\"\n  },\n  \"license\": {\n    \"attribution\": \"City of San José Planning, Building and Code Enforcement, via San José Open Data (data.sanjoseca.gov)\",\n    \"name\": \"Creative Commons CCZero\",\n    \"url\": \"https://creativecommons.org/publicdomain/zero/1.0/\"\n  },\n  \"next_cursor\": \"25\",\n  \"observed_at_ms\": 1798473469250,\n  \"records\": [\n    {\n      \"address\": \"3636 PENITENCIA CREEK RD\",\n      \"applied_date\": null,\n      \"city\": \"SAN JOSE\",\n      \"completed_date\": null,\n      \"contractors\": [\n        {\n          \"company\": \"CASTILLO,ANTHONI\",\n          \"license_number\": null,\n          \"name\": \"Sergio Castillo\",\n          \"phone\": null,\n          \"role\": \"contractor\"\n        }\n      ],\n      \"description\": \"(P) RPIP-G/P\",\n      \"expires_date\": null,\n      \"housing_units\": 0,\n      \"issued_date\": \"2026-12-26\",\n      \"latitude\": null,\n      \"license\": {\n        \"attribution\": \"City of San José Planning, Building and Code Enforcement, via San José Open Data (data.sanjoseca.gov)\",\n        \"name\": \"Creative Commons CCZero\",\n        \"url\": \"https://creativecommons.org/publicdomain/zero/1.0/\"\n      },\n      \"list\": \"active\",\n      \"longitude\": null,\n      \"parcel_id\": \"59924059\",\n      \"permit_class\": \"Single-Family\",\n      \"permit_number\": \"2026-153494-RS\",\n      \"permit_type\": \"1 & 2 Family Detached Dwellings\",\n      \"source_url\": \"https://data.sanjoseca.gov/api/3/action/datastore_search?resource_id=761b7ae8-3be1-4ad6-923d-c7af6404a904&filters=%7B%22FOLDERNUMBER%22%3A%222026-153494-RS%2...\",\n      \"square_feet\": 0,\n      \"state\": \"CA\",\n      \"status\": \"Under Inspection\",\n      \"valuation_usd\": 0,\n      \"work_class\": \"Sub-Trades Only\",\n      \"zip\": \"95132\"\n    }\n  ],\n  \"source_url\": \"https://data.sanjoseca.gov/api/3/action/datastore_search?resource_id=761b7ae8-3be1-4ad6-923d-c7af6404a904&fields=FOLDERNUMBER%2CFOLDERRSN%2CISSUEDATE&limit=2...\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of permit records returned in the current response page. |\n| `next_cursor` | An opaque string token passed as the cursor parameter to retrieve the next page of results. |\n| `records[].permit_number` | The unique City of San José permit folder identifier, such as 2026-153494-RS. |\n| `records[].parcel_id` | The 8-digit Santa Clara County Assessor's Parcel Number (APN) associated with the job site. |\n| `records[].status` | The current processing or inspection state of the permit, such as Under Inspection. |\n| `records[].issued_date` | The date the permit was officially issued, formatted as YYYY-MM-DD. |\n| `records[].valuation_usd` | The declared valuation of the permitted work in US dollars. |\n| `records[].contractors[].company` | The business or entity name of the contractor or applicant associated with the permit. |\n| `records[].list` | The originating dataset list for the record: active, expired, or issued_last_30_days. |\n\n## Notes\n\n- The dataset only retains permits that are active, expired, or issued within the last 30 days; permits completed more than 30 days ago are excluded.\n- Text filters like address_param, contractor, and description require full words, as partial word stems do not return substring matches.\n- Use next_cursor in subsequent requests with identical filter parameters to page through full result sets.\n- For complete details on a single permit record, use [data-sanjoseca/building-permits-get-permit](/apis/data-sanjoseca/building-permits-get-permit), or analyze company volumes with [data-sanjoseca/building-permits-contractor-activity](/apis/data-sanjoseca/building-permits-contractor-activity).\n- Data comes from San José Open Data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-sanjoseca/building-permits-search-permits",
+  "created_at": "2026-12-28T14:27:48.337Z"
+}

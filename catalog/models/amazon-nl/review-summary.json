@@ -1,0 +1,55 @@
+{
+  "name": "amazon-nl/review-summary",
+  "display_name": "Amazon Netherlands Review Summary",
+  "type": "api",
+  "vendor": "Amazon Netherlands",
+  "vendor_slug": "amazon-nl",
+  "description": "Get the review summary the public Amazon.nl product page shows: average rating, rating count, the 5-to-1 star histogram and the top reviews on the page, both the Dutch ones and the \"Toprecensies uit andere landen\"…",
+  "tags": [
+    "api",
+    "amazon-nl",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "amazon-nl",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/amazon-nl/review-summary"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "HTTPS amazon.nl /dp/ASIN or /gp/product/ASIN URL. Supply this or asin. Pattern: ^https://(?:www\\.)?amazon\\.nl/(?:[^?#]*/)?(?:dp|gp/product)/[A-Za-z0-9]{10}(?:[/?#]|$)."
+      },
+      "asin": {
+        "type": "string",
+        "example": "B09B8X9RGM",
+        "description": "Amazon.nl ASIN, or ISBN-10 for books. Pattern: ^[A-Za-z0-9]{10}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Amazon Netherlands Review Summary API\n\nThe Amazon Netherlands Review Summary API extracts customer rating metrics and featured reviews from public Amazon.nl product pages. It returns the aggregate rating, total rating count, star rating histogram, and top displayed reviews with reviewer metadata. Requests require either a 10-character ASIN or a direct Amazon.nl product URL.\n\n## Use cases\n\n- Monitor average ratings and review count changes for products on Amazon.nl.\n- Inspect top customer feedback and verified purchase reviews to identify common product defects.\n- Evaluate star rating percentage distributions across competitor listings.\n- Analyze sentiment differences between local Dutch reviewers and international buyers.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/amazon-nl/review-summary\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"asin\": \"B09B8X9RGM\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `asin` | string | No | Amazon.nl ASIN, or ISBN-10 for books. Pattern: ^[A-Za-z0-9]{10}$. |\n| `url` | string | No | HTTPS amazon.nl /dp/ASIN or /gp/product/ASIN URL. Supply this or asin. Pattern: ^https://(?:www\\.)?amazon\\.nl/(?:[^?#]*/)?(?:dp/gp/product)/[A-Za-z0-9]{10}(?:[/?#]/$). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"asin\": \"B09B8X9RGM\",\n  \"asin_redirected\": false,\n  \"count\": 13,\n  \"count_text\": \"(198.440)\",\n  \"country\": \"NL\",\n  \"coverage\": \"histogram_only\",\n  \"histogram\": [\n    {\n      \"percent\": 75,\n      \"stars\": 5\n    }\n  ],\n  \"observed_at_ms\": 1798477254378,\n  \"rating\": 4.5,\n  \"rating_count\": 198440,\n  \"rating_text\": \"4,5 van 5 sterren\",\n  \"requested_asin\": \"B09B8X9RGM\",\n  \"title\": \"Amazon Echo Dot (model 2022) – Imposant geluid – Smartspeaker met wifi, bluetooth en Alexa – spreekt Nederlands – Antraciet, met Alexa+ Early Access\",\n  \"top_reviews\": [\n    {\n      \"author\": \"Fran\",\n      \"country\": \"Nederland\",\n      \"date\": \"2025-12-12\",\n      \"date_text\": \"Beoordeeld in Nederland op 12 december 2025\",\n      \"helpful_votes\": 19,\n      \"id\": \"R1GTM8H8CU4BLH\",\n      \"rating\": 5,\n      \"text\": \"Aaw, ik wilde twee Echo Dots (5e generatie) cadeau geven aan mijn zoons. Omdat ik zelf totaal geen ervaring had met slimme speakers en niet wist of het wel é...\",\n      \"title\": \"Blij verrast – nu al fan van de Echo Dot (5e generatie)!\",\n      \"url\": \"https://www.amazon.nl/gp/customer-reviews/R1GTM8H8CU4BLH\",\n      \"variation\": [\n        \"Kleur: Wit\"\n      ],\n      \"verified_purchase\": true\n    }\n  ],\n  \"url\": \"https://www.amazon.nl/dp/B09B8X9RGM\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `rating` | Average product rating expressed as a decimal out of 5. |\n| `rating_count` | Total count of customer ratings submitted for the product. |\n| `histogram[].stars` | The star tier for the histogram bucket, from 1 to 5. |\n| `histogram[].percent` | Percentage of total ratings falling into the specified star tier. |\n| `coverage` | Indicates the level of data extracted, such as 'histogram_only' when top reviews are omitted. |\n| `top_reviews[].rating` | Star rating assigned by the individual reviewer from 1 to 5. |\n| `top_reviews[].text` | Main text body of the customer review. |\n| `top_reviews[].verified_purchase` | Boolean flag indicating whether the reviewer was verified as having purchased the item on Amazon. |\n| `top_reviews[].country` | Country where the review was submitted, such as 'Nederland'. |\n\n## Notes\n\n- Supply either a 10-character alphanumeric `asin` or a full Amazon.nl `url` containing `/dp/` or `/gp/product/`.\n- Paginated review lists require account authentication and are not retrieved; the response includes only the top reviews visible on the main listing page.\n- When Amazon displays a lightweight product page, review histogram metrics are parsed from the rating popover and `top_reviews` will be empty.\n- For core product details and specifications outside of review metrics, use [amazon-nl/product](/apis/amazon-nl/product).\n- Data comes from Amazon Netherlands and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/amazon-nl/review-summary",
+  "created_at": "2026-12-28T13:58:59.551Z"
+}

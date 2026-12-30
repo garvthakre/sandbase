@@ -1,0 +1,69 @@
+{
+  "name": "startwho/weekly-results",
+  "display_name": "StartWho NFL fantasy projections Weekly Results",
+  "type": "api",
+  "vendor": "StartWho NFL fantasy projections",
+  "vendor_slug": "startwho",
+  "description": "Checking how projections held up, or a week's actual fantasy scores.",
+  "tags": [
+    "api",
+    "startwho",
+    "sports"
+  ],
+  "capabilities": [
+    "api",
+    "startwho",
+    "sports"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/startwho/weekly-results"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "position",
+      "week"
+    ],
+    "properties": {
+      "week": {
+        "type": "number",
+        "example": 10,
+        "description": "NFL week of the current season; 19 to 22 are the playoff rounds."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Return only the first N players. Omit for the whole list."
+      },
+      "scoring": {
+        "type": "string",
+        "example": "PPR",
+        "description": "Scoring format: standard, half-point PPR or full PPR. Default PPR."
+      },
+      "position": {
+        "type": "string",
+        "example": "QB",
+        "description": "Position. DST is team defense, FLX is RB/WR/TE, ALL is every position."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# StartWho NFL fantasy projections Weekly Results API\n\nThe StartWho NFL Fantasy Projections Weekly Results API returns post-game fantasy scores and underlying box score statistics alongside original pre-game projections for a specified NFL week. Requests accept parameters to filter by week number, position, fantasy scoring format, and player count limits. It also includes overall accuracy metrics comparing projections against actual outcomes.\n\n## Use cases\n\n- Evaluate fantasy projection accuracy using mean absolute error and correlation metrics across a specific week.\n- Display actual fantasy point totals and box score statistics alongside projected numbers for review after games conclude.\n- Compare player prop betting lines and expected values with final performance metrics.\n- Audit model performance across standard, half-PPR, and full-PPR scoring systems.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/startwho/weekly-results\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"position\": \"QB\", \"week\": 10}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Return only the first N players. Omit for the whole list. |\n| `position` | string | Yes | Position. DST is team defense, FLX is RB/WR/TE, ALL is every position. |\n| `scoring` | string | No | Scoring format: standard, half-point PPR or full PPR. Default PPR. |\n| `week` | number | Yes | NFL week of the current season; 19 to 22 are the playoff rounds. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"accuracy\": {\n    \"bias\": 0.3,\n    \"correlation\": 0.67,\n    \"dnp\": 14,\n    \"graded\": 279,\n    \"mae\": 5,\n    \"pending\": 0,\n    \"within_three_pct\": 39\n  },\n  \"actuals_synced_at\": \"2026-11-17T10:00:27.290Z\",\n  \"count\": 28,\n  \"first_kickoff_at\": \"2026-11-13T01:00:00.000Z\",\n  \"observed_at_ms\": 1798475917196,\n  \"players\": [\n    {\n      \"actual_points\": 23.3,\n      \"actual_stats\": {\n        \"anytime_td\": 2,\n        \"passing_interceptions\": 1,\n        \"passing_tds\": 1,\n        \"passing_yds\": 196,\n        \"receiving_tds\": 0,\n        \"receiving_yds\": 0,\n        \"receptions\": 0,\n        \"rushing_tds\": 2,\n        \"rushing_yds\": 5\n      },\n      \"game_kickoff_at\": \"2026-11-15T18:00:00.000Z\",\n      \"name\": \"Josh Allen\",\n      \"opponent\": \"@ NYJ\",\n      \"player_id\": \"josh-allen\",\n      \"position\": \"QB\",\n      \"projected_points\": 23.6,\n      \"props\": [\n        {\n          \"ev_value\": 235.77,\n          \"line\": 240,\n          \"projected_points\": 9.4,\n          \"prop_type\": \"passing_yds\",\n          \"source\": \"vegas\"\n        }\n      ],\n      \"status\": \"final\",\n      \"team\": \"Buffalo Bills\",\n      \"vegas_percent\": 100\n    }\n  ],\n  \"position\": \"QB\",\n  \"scoring\": \"PPR\",\n  \"season\": 2026,\n  \"source_url\": \"https://startwho.com/api/week-results?week=10&format=PPR&position=QB\",\n  \"total_count\": 28,\n  \"week\": 10,\n  \"week_label\": \"Week 10\",\n  \"week_status\": \"final\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `accuracy.mae` | Mean absolute error measuring the average absolute difference between projected and actual fantasy points across all graded players. |\n| `accuracy.correlation` | Statistical correlation coefficient between projected and actual point totals for the week. |\n| `players[].player_id` | Unique string identifier for the player formatted as a slug. |\n| `players[].projected_points` | Pre-game fantasy points projected for the player in the selected scoring format. |\n| `players[].actual_points` | Total fantasy points actually earned by the player according to the scoring format. |\n| `players[].actual_stats.passing_yds` | Total actual passing yards recorded by the player during the game. |\n| `players[].props[].prop_type` | Statistical category for the underlying betting prop line, such as passing_yds or passing_tds. |\n| `players[].props[].line` | Sportsbook betting threshold set for the specific statistical prop. |\n| `week_status` | Current processing state of the NFL week, such as final. |\n\n## Notes\n\n- The week parameter accepts integer values for the regular season, with values 19 through 22 representing the NFL playoff rounds.\n- If a requested week has no graded or scheduled players yet, the endpoint returns a not_found response.\n- Allowed values for position include specific offensive positions like QB, aggregations like FLX and ALL, or DST for team defenses.\n- Compare these retrospective results against current forecasts using [startwho/projections](/apis/startwho/projections).\n- Data comes from StartWho NFL fantasy projections and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/startwho/weekly-results",
+  "created_at": "2026-12-28T15:29:13.261Z"
+}

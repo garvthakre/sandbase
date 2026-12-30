@@ -1,0 +1,58 @@
+{
+  "name": "data-eastmoney/leaderboard-stock",
+  "display_name": "Eastmoney data center Leaderboard Stock",
+  "type": "api",
+  "vendor": "Eastmoney data center",
+  "vendor_slug": "data-eastmoney",
+  "description": "After leaderboard_daily, to see which broker branches bought and sold.",
+  "tags": [
+    "api",
+    "data-eastmoney",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "data-eastmoney",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-eastmoney/leaderboard-stock"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "code",
+      "date"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "example": "000504",
+        "description": "6-digit A-share security code as Eastmoney spells it, e.g. 000504 or 600519. Pattern: ^[0-9]{6}$."
+      },
+      "date": {
+        "type": "string",
+        "description": "Trading day, YYYY-MM-DD (China trading calendar). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Eastmoney data center Leaderboard Stock API\n\nReturns China A-share daily Dragon and Tiger leaderboard details for a single security on a specified trading date. It lists each qualification reason alongside overall transaction totals and the top-5 buying and selling brokerage branches. Requests require a 6-digit security code and a date formatted as YYYY-MM-DD.\n\n## Use cases\n\n- Identify which institutional or retail broker seats drove unusual price swings for a stock on a given date.\n- Extract broker seat identifiers (`dept_code`) to query their broader activity in [broker-branch-trades](/apis/data-eastmoney/broker-branch-trades).\n- Analyze net capital flow and total turnover across distinct exchange listing reasons for the same trading day.\n- Assess the 3-day historical post-announcement rise probability for the top broker seats active on the stock.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-eastmoney/leaderboard-stock\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"code\": \"000504\", \"date\": \"2026-09-24\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `code` | string | Yes | 6-digit A-share security code as Eastmoney spells it, e.g. 000504 or 600519. Pattern: ^[0-9]{6}$. |\n| `date` | string | Yes | Trading day, YYYY-MM-DD (China trading calendar). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"code\": \"000504\",\n  \"name\": \"南华生物\",\n  \"observed_at_ms\": 1798474673574,\n  \"reasons\": [\n    {\n      \"buy_ratio_top\": 0.089958291876,\n      \"buyers\": [\n        {\n          \"appearances_3month\": 85,\n          \"buy\": 80396068,\n          \"buy_ratio\": 0.027305090553,\n          \"dept_code\": \"10025390\",\n          \"dept_code_old\": \"80034460\",\n          \"dept_name\": \"国泰海通证券股份有限公司北京知春路证券营业部\",\n          \"net\": 79084439,\n          \"rise_probability_3day_pct\": 49.411764705882,\n          \"sell\": 1311629,\n          \"sell_ratio\": 0.000445471396\n        }\n      ],\n      \"change_pct\": 7.6019,\n      \"change_type\": \"137001002001002\",\n      \"close_price\": 13.73,\n      \"explanation\": \"连续三个交易日内，涨幅偏离值累计达到20%的证券\",\n      \"sell_ratio_top\": 0.084070614239,\n      \"sellers\": [\n        {\n          \"appearances_3month\": 2,\n          \"buy\": 521820,\n          \"buy_ratio\": 0.000177226856,\n          \"dept_code\": \"10023631\",\n          \"dept_code_old\": \"80033914\",\n          \"dept_name\": \"西南证券股份有限公司重庆第二分公司\",\n          \"net\": -53045345,\n          \"rise_probability_3day_pct\": 50,\n          \"sell\": 53567165,\n          \"sell_ratio\": 0.018193132169\n        }\n      ],\n      \"total_buy\": 264869766.2,\n      \"total_net\": 17335453.65,\n      \"total_sell\": 247534312.55,\n      \"trade_id\": \"100418215\",\n      \"turnover_amount\": 2944361889,\n      \"turnover_rate_pct\": 35.0013,\n      \"volume\": 225715674\n    }\n  ],\n  \"secucode\": \"000504.SZ\",\n  \"source_url\": \"https://data.eastmoney.com/stock/lhb/000504.html\",\n  \"trade_date\": \"2026-09-24\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `code` | The 6-digit A-share security code. |\n| `reasons[].explanation` | Official stock exchange reason triggering the leaderboard appearance, such as turnover or price deviation thresholds. |\n| `reasons[].change_pct` | Percentage price change of the security associated with the listing reason. |\n| `reasons[].total_net` | Net transaction value across the top broker seats for this listing reason, denominated in RMB. |\n| `reasons[].buyers[].dept_code` | Brokerage branch identifier, where '0' represents aggregated institutional accounts. |\n| `reasons[].buyers[].dept_name` | Full registered name of the purchasing brokerage operating branch or institutional seat. |\n| `reasons[].buyers[].buy` | Total buy amount executed by the broker branch, denominated in RMB. |\n| `reasons[].buyers[].buy_ratio` | Ratio of the branch's buy amount relative to the security's total turnover amount. |\n| `reasons[].buyers[].rise_probability_3day_pct` | Historical percentage probability that stocks rise over the following 3 trading days after this branch appears on the leaderboard. |\n\n## Notes\n\n- Returns `not_found` if the specified security did not qualify for the Dragon and Tiger leaderboard on the requested trading day.\n- The `code` parameter strictly requires a 6-digit string (e.g., '000504'), and `date` must adhere to the 'YYYY-MM-DD' calendar format.\n- A single stock can qualify under multiple exchange listing criteria on the same day, generating multiple entries in the `reasons[]` array.\n- Pair this endpoint with [leaderboard-daily](/apis/data-eastmoney/leaderboard-daily) to discover which securities appeared on the board before querying specific seat breakdowns.\n- Data comes from Eastmoney data center and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-eastmoney/leaderboard-stock",
+  "created_at": "2026-12-28T14:25:45.598Z"
+}

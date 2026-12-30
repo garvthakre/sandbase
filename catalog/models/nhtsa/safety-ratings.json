@@ -1,0 +1,64 @@
+{
+  "name": "nhtsa/safety-ratings",
+  "display_name": "NHTSA Safety Ratings",
+  "type": "api",
+  "vendor": "NHTSA",
+  "vendor_slug": "nhtsa",
+  "description": "Crash-test ratings for a year/make/model, or for the ncap_id returned by search_vehicles or decode_vin.",
+  "tags": [
+    "api",
+    "nhtsa",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "nhtsa",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/nhtsa/safety-ratings"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "make": {
+        "type": "string",
+        "description": "Make as NHTSA lists it (case-insensitive), e.g. 'toyota'."
+      },
+      "model_year": {
+        "type": "number",
+        "example": 1949,
+        "description": "Model year."
+      },
+      "model_param": {
+        "type": "string",
+        "description": "Model as NHTSA's NCAP ratings list it for that year and make (case-insensitive; spaces and punctuation may differ), e.g. 'camry'. A name NCAP does not rate, or one that matches several rated names, is rejected with the rated names."
+      },
+      "ncap_vehicle_id": {
+        "type": "number",
+        "example": 14720,
+        "description": "NCAP VehicleId (ncap_id in vehicle records)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NHTSA Safety Ratings API\n\nThis API retrieves NHTSA New Car Assessment Program (NCAP) 5-star crash-test safety ratings, test media links, and driver-assistance feature availability. You can query ratings by specifying a single NCAP vehicle ID or by providing a model year, make, and model name. When querying by vehicle attributes, it returns ratings for up to 10 rated variants of that vehicle.\n\n## Use cases\n\n- Displaying official 5-star crash test ratings and safety badges on vehicle listing pages.\n- Retrieving crash-test photo and video URLs for automotive research tools.\n- Checking the availability and standard status of driver-assistance features like lane departure warning.\n- Looking up safety scores using the NCAP ID obtained from VIN decoding tools.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/nhtsa/safety-ratings\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"ncap_vehicle_id\": 14720}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `make` | string | No | Make as NHTSA lists it (case-insensitive), e.g. 'toyota'. |\n| `model_param` | string | No | Model as NHTSA's NCAP ratings list it for that year and make (case-insensitive; spaces and punctuation may differ), e.g. 'camry'. A name NCAP does not rate, or one that matches several rated names, is rejected with the rated names. |\n| `model_year` | number | No | Model year. |\n| `ncap_vehicle_id` | number | No | NCAP VehicleId (ncap_id in vehicle records). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 1,\n  \"make\": \"TOYOTA\",\n  \"model\": \"CAMRY\",\n  \"model_year\": 2020,\n  \"observed_at_ms\": 1798442509560,\n  \"vehicles\": [\n    {\n      \"counts\": {\n        \"complaints\": 281,\n        \"investigations\": 0,\n        \"recalls\": 3\n      },\n      \"description\": \"2020 Toyota CAMRY 4 DR FWD\",\n      \"dynamic_tip_result\": \"No Tip\",\n      \"electronic_stability_control\": \"Standard\",\n      \"forward_collision_warning\": \"Standard\",\n      \"front_crash_driver_side_rating\": \"5\",\n      \"front_crash_passenger_side_rating\": \"5\",\n      \"front_crash_picture_url\": \"https://static.nhtsa.gov/crashTest/images/2020/v10146P080.jpg\",\n      \"front_crash_video_url\": \"https://static.nhtsa.gov/crashTest/videos/2020/v10146C017.wmv\",\n      \"lane_departure_warning\": \"Standard\",\n      \"make\": \"TOYOTA\",\n      \"model\": \"CAMRY\",\n      \"model_year\": 2020,\n      \"ncap_vehicle_id\": 14720,\n      \"overall_front_crash_rating\": \"5\",\n      \"overall_rating\": \"5\",\n      \"overall_side_crash_rating\": \"5\",\n      \"rollover_possibility\": 0.099,\n      \"rollover_rating\": \"5\",\n      \"side_crash_driver_side_rating\": \"5\",\n      \"side_crash_passenger_side_rating\": \"5\",\n      \"side_crash_picture_url\": \"https://static.nhtsa.gov/crashTest/images/2020/v10144P104.jpg\",\n      \"side_crash_video_url\": \"https://static.nhtsa.gov/crashTest/videos/2020/v10144C013.wmv\",\n      \"side_pole_crash_rating\": \"5\",\n      \"side_pole_picture_url\": \"https://static.nhtsa.gov/crashTest/images/2020/v10145P072.jpg\",\n      \"side_pole_video_url\": \"https://static.nhtsa.gov/crashTest/videos/2020/v10145C013.wmv\",\n      \"source_url\": \"https://api.nhtsa.gov/SafetyRatings/VehicleId/14720\"\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of vehicle records returned in the response array. |\n| `observed_at_ms` | The Unix timestamp in milliseconds indicating when the record was observed. |\n| `vehicles[].ncap_vehicle_id` | The unique NHTSA NCAP vehicle identifier. |\n| `vehicles[].description` | A text description of the specific vehicle variant evaluated, including year, make, model, door count, and drivetrain. |\n| `vehicles[].overall_rating` | The composite 5-star safety rating assigned to the vehicle as a string. |\n| `vehicles[].rollover_possibility` | The estimated risk of rollover represented as a decimal fraction between 0 and 1. |\n| `vehicles[].front_crash_picture_url` | The direct URL to an image captured during the frontal crash test. |\n| `vehicles[].front_crash_video_url` | The direct URL to video footage of the frontal crash test. |\n| `vehicles[].counts.recalls` | The total number of safety recalls recorded for the vehicle variant. |\n| `vehicles[].lane_departure_warning` | The availability status of the lane departure warning system, such as 'Standard'. |\n\n## Notes\n\n- Queries require either `ncap_vehicle_id` or the combination of `model_year`, `make`, and `model_param`.\n- If `model_param` does not match an evaluated NCAP model or matches multiple rated variants ambiguously, the request will fail with the list of valid rated names.\n- You can retrieve the `ncap_vehicle_id` from the [nhtsa/decode-vin](/apis/nhtsa/decode-vin) or [nhtsa/search-vehicles](/apis/nhtsa/search-vehicles) APIs.\n- Data comes from NHTSA and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/nhtsa/safety-ratings",
+  "created_at": "2026-12-28T05:20:24.901Z"
+}

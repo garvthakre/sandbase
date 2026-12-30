@@ -1,0 +1,64 @@
+{
+  "name": "destatis-de/list-statistics",
+  "display_name": "Destatis GENESIS-Online List Statistics",
+  "type": "api",
+  "vendor": "Destatis GENESIS-Online",
+  "vendor_slug": "destatis-de",
+  "description": "Discover what Destatis posts without a search term: category 61 = prices, 611 = consumer prices, 12 = population, 4 = economic sectors.",
+  "tags": [
+    "api",
+    "destatis-de",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "destatis-de",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/destatis-de/list-statistics"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 50,
+        "description": "Maximum statistics to return."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Skip this many matching statistics (catalogue order, ascending code)."
+      },
+      "category": {
+        "type": "string",
+        "description": "Subject category code at any depth (1 = territory/population, 6 = prices/earnings, 61 = prices, 611 = consumer prices). A statistic matches when one of its category codes equals it. Pattern: ^[0-9]{1,3}$."
+      },
+      "region_variable": {
+        "type": "string",
+        "description": "Keep only statistics offering this regional breakdown variable, e.g. DLAND (16 Länder), KREISE (districts), DINSG (Germany). Pattern: ^[A-Za-z0-9_]{1,10}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Destatis GENESIS-Online List Statistics API\n\nThis API retrieves entries from the Destatis GENESIS-Online statistical catalogue, returning metadata such as statistic codes, bilingual names, parent categories, variables, and available regional breakdowns. Requests accept optional filters for subject category codes and specific regional granularity variables, with pagination managed through limit and offset parameters.\n\n## Use cases\n\n- Browse all available federal statistics organized by top-level or sub-level subject categories without supplying search keywords.\n- Filter for statistics that provide district-level data by specifying the regional breakdown variable KREISE.\n- Identify the variable codes associated with a specific statistical domain prior to querying table data.\n- Build an automated directory of national datasets covering broad economic sectors or population demographics.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/destatis-de/list-statistics\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `category` | string | No | Subject category code at any depth (1 = territory/population, 6 = prices/earnings, 61 = prices, 611 = consumer prices). A statistic matches when one of its category codes equals it. Pattern: ^[0-9]{1,3}$. |\n| `limit` | number | No | Maximum statistics to return. |\n| `offset` | number | No | Skip this many matching statistics (catalogue order, ascending code). |\n| `region_variable` | string | No | Keep only statistics offering this regional breakdown variable, e.g. DLAND (16 Länder), KREISE (districts), DINSG (Germany). Pattern: ^[A-Za-z0-9_]{1,10}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"category\": null,\n  \"count\": 50,\n  \"next_offset\": 50,\n  \"observed_at_ms\": 1798474805449,\n  \"offset\": 0,\n  \"region_variable\": null,\n  \"statistics\": [\n    {\n      \"categories\": [\n        {\n          \"code\": \"1\",\n          \"name\": {\n            \"de\": \"Gebiet, Bevölkerung, Arbeitsmarkt, Wahlen\",\n            \"en\": \"Territory, population, labour market, elections\"\n          }\n        }\n      ],\n      \"code\": \"11111\",\n      \"name\": {\n        \"de\": \"Feststellung des Gebietsstands\",\n        \"en\": \"Recording of territorial status\"\n      },\n      \"region_variables\": [\n        {\n          \"code\": \"DLAND\",\n          \"name\": {\n            \"de\": \"Bundesländer\",\n            \"en\": \"Länder\"\n          }\n        }\n      ],\n      \"url\": \"https://genesis.destatis.de/datenbank/online/statistic/11111/details\",\n      \"variables\": [\n        {\n          \"code\": \"FLC006\",\n          \"name\": {\n            \"de\": \"Gebietsfläche\",\n            \"en\": \"Size of territory\"\n          }\n        }\n      ]\n    }\n  ],\n  \"total\": 333\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of statistic records returned in the current response page. |\n| `next_offset` | The offset integer to supply in the subsequent request to retrieve the next page of results, or null if no further results exist. |\n| `total` | The total number of statistics matching the applied filters across the entire catalogue. |\n| `statistics[].code` | The unique numeric identifier for the statistic, such as '11111' or '12211'. |\n| `statistics[].name.en` | The English title and description of the statistic. |\n| `statistics[].categories[].code` | The numeric identifier for a subject classification category at a specific hierarchical depth. |\n| `statistics[].region_variables[].code` | The code representing an available regional level breakdown, such as 'DLAND' for federal states or 'KREISE' for administrative districts. |\n| `statistics[].variables[].code` | The technical code for a measured variable or dimension included within the statistic, such as 'FLC006' or 'STAG'. |\n| `statistics[].url` | Direct link to the detail webpage for this statistic on the GENESIS-Online portal. |\n\n## Notes\n\n- Category codes accept between 1 and 3 digits representing hierarchical depth, such as '1' for territory/population, '61' for prices, or '611' for consumer prices.\n- Results are sorted in ascending order by statistic code and paginated using 'offset' and 'limit'.\n- To inspect detailed tables and structures for a returned statistic code, use [destatis-de/statistic](/apis/destatis-de/statistic), or search titles and descriptions directly using [destatis-de/search-statistics](/apis/destatis-de/search-statistics).\n- Data comes from Destatis GENESIS-Online and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/destatis-de/list-statistics",
+  "created_at": "2026-12-28T14:29:57.355Z"
+}

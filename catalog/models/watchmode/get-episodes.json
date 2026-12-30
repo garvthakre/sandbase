@@ -1,0 +1,63 @@
+{
+  "name": "watchmode/get-episodes",
+  "display_name": "Watchmode streaming availability Get Episodes",
+  "type": "api",
+  "vendor": "Watchmode streaming availability",
+  "vendor_slug": "watchmode",
+  "description": "After get_title on a series, to list episodes and tell which are already out and on which service.",
+  "tags": [
+    "api",
+    "watchmode",
+    "media"
+  ],
+  "capabilities": [
+    "api",
+    "watchmode",
+    "media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/watchmode/get-episodes"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "combined_title_id"
+    ],
+    "properties": {
+      "include_sources": {
+        "type": "boolean",
+        "example": false,
+        "description": "Attach each episode's current-region offers (default true)."
+      },
+      "include_unaired": {
+        "type": "boolean",
+        "example": false,
+        "description": "Include episodes that have not aired yet (default true)."
+      },
+      "combined_title_id": {
+        "type": "string",
+        "example": "03230017",
+        "description": "Watchmode combined title id: a two-digit type prefix (01 movie, 02 short film, 03 tv series/miniseries, 05 older tv) followed by the numeric title id, e.g. `03230017` (East of Eden, 2026) or `01114299` (East of Eden, 1955). Returned by search_titles and list_titles; also the poster filename prefix on cdn.watchmode.com. Pattern: ^[0-9]{3,12}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Watchmode streaming availability Get Episodes API\n\nThis API returns the full list of seasons and episodes for a TV series or miniseries, including air dates, synopses, external database IDs, and thumbnail URLs. It requires a Watchmode combined title ID and accepts flags to toggle streaming providers and unaired episodes. Supplying a movie ID yields empty season and episode arrays.\n\n## Use cases\n\n- Displaying an episode guide with titles, overviews, and air dates for a specific television series.\n- Checking which streaming services currently host specific individual episodes of a show.\n- Tracking upcoming release dates for unreleased or currently airing television seasons.\n- Linking local episode records to external identifiers like TMDB IDs and IMDb IDs.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/watchmode/get-episodes\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"combined_title_id\": \"03230017\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `combined_title_id` | string | Yes | Watchmode combined title id: a two-digit type prefix (01 movie, 02 short film, 03 tv series/miniseries, 05 older tv) followed by the numeric title id, e.g. `03230017` (East of Eden, 2026) or `01114299` (East of Eden, 1955). Returned by search_titles and list_titles; also the poster filename prefix on cdn.watchmode.com. Pattern: ^[0-9]{3,12}$. |\n| `include_sources` | boolean | No | Attach each episode's current-region offers (default true). |\n| `include_unaired` | boolean | No | Include episodes that have not aired yet (default true). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"aired_episode_count\": 7,\n  \"combined_title_id\": \"03230017\",\n  \"episode_count\": 7,\n  \"episodes\": [\n    {\n      \"aired\": true,\n      \"episode\": 1,\n      \"episode_id\": 8326567,\n      \"imdb_id\": null,\n      \"imdb_rating\": null,\n      \"overview\": \"Torn apart by a domineering father, brothers Adam and Charles Trask are forced into opposing paths to adulthood — one far away, one close to home.\",\n      \"providers\": [\n        {\n          \"available_episode_count\": 0,\n          \"format\": \"4K\",\n          \"name\": \"Netflix\",\n          \"price\": null,\n          \"provider_id\": 203,\n          \"region\": \"US\",\n          \"season_coverage\": null,\n          \"type\": \"sub\",\n          \"web_link\": \"https://www.netflix.com/title/81611854\"\n        }\n      ],\n      \"release_date\": \"2026-10-01\",\n      \"runtime_minutes\": null,\n      \"season\": 1,\n      \"thumbnail_url\": \"https://cdn.watchmode.com/episode_thumbnails/038326567_thumb_208.jpg\",\n      \"title\": \"Brothers\",\n      \"tmdb_id\": 5445996,\n      \"wm_rating\": null\n    }\n  ],\n  \"include_sources\": true,\n  \"include_unaired\": true,\n  \"observed_at_ms\": 1798475576654,\n  \"season_count\": 1,\n  \"seasons\": [\n    {\n      \"air_date\": \"2026-10-01\",\n      \"aired\": true,\n      \"episode_count\": 7,\n      \"name\": \"Limited Series\",\n      \"overview\": null,\n      \"season_id\": 200619,\n      \"season_number\": 1,\n      \"tmdb_id\": 400373,\n      \"wm_rating\": null\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `combined_title_id` | The queried title identifier consisting of a two-digit type prefix and numeric ID. |\n| `aired_episode_count` | The total number of episodes in the series that have already reached their release date. |\n| `episode_count` | The total count of episodes returned in the response, including unreleased ones if enabled. |\n| `seasons[].season_number` | The sequential number of the season within the television series. |\n| `episodes[].episode` | The sequential episode number within its corresponding season. |\n| `episodes[].release_date` | The original broadcast or release date formatted as YYYY-MM-DD. |\n| `episodes[].providers[].name` | The brand name of the streaming platform offering this episode in the active region. |\n| `episodes[].providers[].web_link` | The direct web URL to watch or access the title on the provider's platform. |\n| `episodes[].thumbnail_url` | The public HTTPS image URL for the episode's preview still image. |\n\n## Notes\n\n- Obtain the required `combined_title_id` by first querying [watchmode/search-titles](/apis/watchmode/search-titles) or [watchmode/get-title](/apis/watchmode/get-title).\n- The `combined_title_id` string requires a numeric prefix indicating type: `03` for series/miniseries and `05` for older TV productions.\n- Providing a movie ID (`01`) returns empty lists for both `seasons` and `episodes`, while invalid IDs return a not found response.\n- Data comes from Watchmode streaming availability and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/watchmode/get-episodes",
+  "created_at": "2026-12-28T15:38:19.965Z"
+}

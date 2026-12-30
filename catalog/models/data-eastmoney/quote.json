@@ -1,0 +1,59 @@
+{
+  "name": "data-eastmoney/quote",
+  "display_name": "Eastmoney data center Quote",
+  "type": "api",
+  "vendor": "Eastmoney data center",
+  "vendor_slug": "data-eastmoney",
+  "description": "Price and trading data for known codes.",
+  "tags": [
+    "api",
+    "data-eastmoney",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "data-eastmoney",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-eastmoney/quote"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "securities"
+    ],
+    "properties": {
+      "securities": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "0.000504",
+          "1.600519"
+        ],
+        "description": "1-20 securities."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Eastmoney data center Quote API\n\nThis API returns current market quote snapshots for Chinese A-share securities, including prices, open-high-low-close (OHLC) values, trading volumes, valuation metrics, and net capital inflows. It requires a list of 1 to 20 prefixed security identifiers. The response indicates whether the returned data is real-time or delayed.\n\n## Use cases\n\n- Displaying live prices, day changes, and trading volumes inside a multi-stock watchlist.\n- Evaluating valuation multiples like trailing P/E (pe_ttm) and P/B across a batch of portfolio stocks.\n- Tracking institutional capital movements through main-force net inflow metrics.\n- Analyzing intraday volatility and turnover rates for specific A-share equities.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-eastmoney/quote\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"securities\": [\"0.000504\", \"1.600519\"]}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `securities` | array<string> | Yes | 1-20 securities. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"delayed\": true,\n  \"missing\": [],\n  \"observed_at_ms\": 1798477713528,\n  \"quotes\": [\n    {\n      \"amplitude_pct\": 3.01,\n      \"change\": -0.01,\n      \"change_pct\": -0.16,\n      \"code\": \"000504\",\n      \"float_market_cap\": 2073471107,\n      \"high\": 6.41,\n      \"low\": 6.22,\n      \"main_net_inflow\": 1355455,\n      \"market\": 0,\n      \"market_cap\": 2079145517,\n      \"name\": \"南华生物\",\n      \"open\": 6.3,\n      \"pb\": 7.89,\n      \"pe_ttm\": -693.07,\n      \"previous_close\": 6.31,\n      \"price\": 6.3,\n      \"quote_id\": \"0.000504\",\n      \"quote_url\": \"https://quote.eastmoney.com/unify/r/0.000504\",\n      \"turnover\": 34321878.8,\n      \"turnover_rate_pct\": 1.65,\n      \"volume_lots\": 54418,\n      \"volume_ratio\": 0.82\n    }\n  ],\n  \"requested\": [\n    \"0.000504\"\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `delayed` | Boolean flag indicating whether the returned market data is delayed. |\n| `observed_at_ms` | Unix epoch timestamp in milliseconds when the snapshot was recorded. |\n| `missing` | List of requested security identifiers that did not return quote data. |\n| `quotes[].code` | The standard six-digit security code. |\n| `quotes[].price` | Current trading price of the security. |\n| `quotes[].change_pct` | Percentage change in price relative to the previous close. |\n| `quotes[].turnover` | Total transaction value traded during the session in RMB. |\n| `quotes[].volume_lots` | Total trading volume measured in lots. |\n| `quotes[].main_net_inflow` | Net capital inflow from large and institutional orders in RMB. |\n| `quotes[].pe_ttm` | Trailing twelve-month price-to-earnings ratio. |\n\n## Notes\n\n- Security identifiers must include the market prefix, such as `0.000504` for Shenzhen and `1.600519` for Shanghai.\n- Each request accepts a minimum of 1 and a maximum of 20 security identifiers in the `securities` array.\n- Invalid or unrecognized identifiers do not fail the request; they are listed in the `missing` array.\n- If you only have a company name or bare ticker symbol, resolve it using [data-eastmoney/search-securities](/apis/data-eastmoney/search-securities) before requesting quotes.\n- Data comes from Eastmoney data center and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-eastmoney/quote",
+  "created_at": "2026-12-28T14:25:54.427Z"
+}

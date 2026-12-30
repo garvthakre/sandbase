@@ -1,6 +1,8 @@
-# Douban API: 13 endpoints with pricing and code examples
+# Douban API: 14 endpoints with pricing and code examples
 
-Call 13 Douban endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
+Call 14 Douban endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
+
+[View 1 endpoint with a shared daily allowance](../browse/free-quota.md#quota-douban) · [Check remaining calls](https://sandbaseai.github.io/cli/api-quota/)
 
 | Endpoint | What it does | Price |
 |---|---|---|
@@ -17,6 +19,7 @@ Call 13 Douban endpoints through SandBase with one API key: no separate account,
 | [`douban/subject-collection`](../models/douban/subject-collection.md) | Retrieve ranked entries from official Douban charts and collections using a collection identifier. | $0.012 per run in this example (actual price may vary) |
 | [`douban/subject-detail`](../models/douban/subject-detail.md) | Get the public detail page data for a Douban movie or TV subject by subject ID. Use it to inspect a known title before requesting its… | $0.014286 per call |
 | [`douban/user-info`](../models/douban/user-info.md) | Look up public profile information for a Douban account using a profile URL, custom username, or numeric user ID. | $0.009 per run in this example (actual price may vary) |
+| [`douban/weekly-reputation-chart`](../models/douban/weekly-reputation-chart.md) | List ranked films from Douban's current weekly movie reputation chart alongside the chart release date. Takes no input parameters. | $0.014286 per call (free daily quota) |
 
 ## Quick start
 

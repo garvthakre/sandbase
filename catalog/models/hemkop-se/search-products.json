@@ -1,0 +1,68 @@
+{
+  "name": "hemkop-se/search-products",
+  "display_name": "Hemköp Search Products",
+  "type": "api",
+  "vendor": "Hemköp",
+  "vendor_slug": "hemkop-se",
+  "description": "Start here for a Swedish grocery price lookup: find a product code, then get_product for full details.",
+  "tags": [
+    "api",
+    "hemkop-se",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "hemkop-se",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/hemkop-se/search-products"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "Zero-based page index; default 0. Use next_page from the previous call."
+      },
+      "size": {
+        "type": "number",
+        "example": 10,
+        "description": "Results per page; default 30."
+      },
+      "sort": {
+        "type": "string",
+        "example": "relevance",
+        "description": "Sort order as offered by the site; default relevance."
+      },
+      "query": {
+        "type": "string",
+        "example": "mjölk",
+        "description": "Free-text search in Swedish, e.g. 'mjölk'."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Hemköp Search Products API\n\nThis API searches Hemköp's grocery assortment by free text and returns product cards with prices, unit comparisons, and active promotions. It accepts a Swedish text query alongside pagination and sorting options. Prices and availability reflect Hemköp's national online store (storeId 4003).\n\n## Use cases\n\n- Look up product codes by search terms like 'mjölk' or 'kaffe' to fetch full item details.\n- Compare unit prices (compare_price per liter or kilogram) across different brands for a grocery category.\n- Identify active product discounts, savings amounts, and manufacturer promotional tags.\n- Check online inventory status and whether specific items are currently out of stock.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/hemkop-se/search-products\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"mjölk\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `page` | number | No | Zero-based page index; default 0. Use next_page from the previous call. |\n| `query` | string | Yes | Free-text search in Swedish, e.g. 'mjölk'. |\n| `size` | number | No | Results per page; default 30. |\n| `sort` | string | No | Sort order as offered by the site; default relevance. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 30,\n  \"country\": \"SE\",\n  \"currency\": \"SEK\",\n  \"language\": \"sv\",\n  \"next_page\": 1,\n  \"observed_at_ms\": 1798474474807,\n  \"page\": 0,\n  \"page_size\": 30,\n  \"products\": [\n    {\n      \"basket_type\": \"ST\",\n      \"category_path\": \"mejeri-ost-och-agg/mjolk/mellanmjolk\",\n      \"code\": \"101233933_ST\",\n      \"compare_price\": \"11,63 kr\",\n      \"compare_price_unit\": \"l\",\n      \"deposit_price\": null,\n      \"display_volume\": \"1,5l\",\n      \"image_url\": \"https://assets.axfood.se/image/upload/f_auto,t_200/07340083443893_C1L1_s06\",\n      \"labels\": [\n        \"swedish_flag\"\n      ],\n      \"lowest_historical_price\": null,\n      \"manufacturer\": \"Garant\",\n      \"name\": \"Mellanmjölk Längre Hållbarhet 1,5%\",\n      \"online\": true,\n      \"out_of_stock\": false,\n      \"price\": \"17,45 kr\",\n      \"price_unit\": \"kr/st\",\n      \"price_value\": 17.45,\n      \"promotions\": [],\n      \"savings_amount\": null,\n      \"url\": \"https://www.hemkop.se/produkt/mellanmjolk-langre-hallbarhet-1-5procent-101233933_ST\"\n    }\n  ],\n  \"query\": \"mjölk\",\n  \"sort\": \"relevance\",\n  \"sorts\": [\n    {\n      \"code\": \"relevance\",\n      \"name\": \"Relevans\"\n    }\n  ],\n  \"spelling_suggestion\": null,\n  \"suggestions\": [\n    \"mjölk\"\n  ],\n  \"total_pages\": 6,\n  \"total_results\": 160\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `products[].code` | Unique product identifier string used to look up detailed product information. |\n| `products[].name` | Full product title including packaging or fat content details. |\n| `products[].price_value` | Current sale price formatted as a numeric float in SEK. |\n| `products[].compare_price` | Comparison unit price formatted as a string including currency, such as '11,63 kr'. |\n| `products[].compare_price_unit` | The unit of measure for the comparison price, such as 'l' for liters or 'kg' for kilograms. |\n| `products[].out_of_stock` | Boolean flag indicating whether the item is unavailable for purchase. |\n| `products[].labels[]` | List of string identifiers for certifications and origin badges, such as 'krav' or 'from_sweden'. |\n| `total_results` | Total count of products matching the search query across all pages. |\n| `next_page` | Zero-based index of the next page of results, or null if on the last page. |\n| `suggestions[]` | Array of alternative or related search query strings in Swedish. |\n\n## Notes\n\n- Queries should be submitted in Swedish (e.g., 'mjölk', 'ost') for accurate results.\n- Pagination is zero-based via the `page` parameter, with page size defaulting to 30 items.\n- You can use the retrieved `products[].code` to fetch complete nutritional and package details via [hemkop-se/get-product](/apis/hemkop-se/get-product).\n- Data comes from Hemköp and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/hemkop-se/search-products",
+  "created_at": "2026-12-28T14:46:38.749Z"
+}

@@ -1,0 +1,109 @@
+{
+  "name": "hibid/search-auctions",
+  "display_name": "HiBid Search Auctions",
+  "type": "api",
+  "vendor": "HiBid",
+  "vendor_slug": "hibid",
+  "description": "Search active and archived HiBid auctions by keyword, location, auctioneer, or date. Returns event dates, locations, lot counts, and company details.",
+  "tags": [
+    "api",
+    "hibid",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "hibid",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/hibid/search-auctions"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "zip": {
+        "type": "string",
+        "description": "Pattern: ^[A-Za-z0-9 -]{3,10}$."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Page."
+      },
+      "miles": {
+        "type": "number",
+        "example": 10,
+        "description": "Radius around zip in miles (default 50 when zip is given). Requires zip."
+      },
+      "query": {
+        "type": "string",
+        "description": "Keyword over auction titles and lots; with archived=true a date range is required."
+      },
+      "state": {
+        "type": "string",
+        "description": "Two-letter US state or Canadian province code. Pattern: ^[A-Za-z]{2}$."
+      },
+      "status": {
+        "type": "string",
+        "example": "OPEN",
+        "description": "OPEN: auctions accepting bids now (default). ALL: open and upcoming current auctions. Ignored when archived=true."
+      },
+      "country": {
+        "type": "string",
+        "example": "United States",
+        "description": "Country."
+      },
+      "archived": {
+        "type": "boolean",
+        "example": false,
+        "description": "Completed auctions from HiBid's archive instead of current ones."
+      },
+      "date_end": {
+        "type": "string",
+        "description": "Archive only: latest closing date (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 20,
+        "description": "Page size."
+      },
+      "date_start": {
+        "type": "string",
+        "description": "Archive only: earliest closing date (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "category_id": {
+        "type": "string",
+        "description": "Pattern: ^[0-9]{1,12}$."
+      },
+      "auctioneer_id": {
+        "type": "string",
+        "description": "Only this auction company's auctions (HiBid company id, from `auctioneers`). Pattern: ^[0-9]{1,12}$."
+      },
+      "shipping_offered": {
+        "type": "boolean",
+        "example": false,
+        "description": "Shipping offered."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# HiBid Search Auctions API\n\nThis endpoint searches HiBid auctions across active sales and completed historical archives. It returns paginated auction summaries including identifiers, event dates, locations, lot counts, and auctioneer details based on criteria like keywords, location radius, company ID, or date ranges.\n\n## Use cases\n\n- Find auction IDs to query specific catalog listings using [hibid/search-lots](/apis/hibid/search-lots).\n- List all active or upcoming auctions hosted by a specific auctioneer ID.\n- Search for auctions within a defined mile radius of a target postal code.\n- Retrieve historical completed auctions over a specific date range by setting archived to true.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/hibid/search-auctions\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `archived` | boolean | No | Completed auctions from HiBid's archive instead of current ones. |\n| `auctioneer_id` | string | No | Only this auction company's auctions (HiBid company id, from `auctioneers`). Pattern: ^[0-9]{1,12}$. |\n| `category_id` | string | No | Pattern: ^[0-9]{1,12}$. |\n| `country` | string | No | Country. |\n| `date_end` | string | No | Archive only: latest closing date (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `date_start` | string | No | Archive only: earliest closing date (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `miles` | number | No | Radius around zip in miles (default 50 when zip is given). Requires zip. |\n| `page` | number | No | Page. |\n| `page_size` | number | No | Page size. |\n| `query` | string | No | Keyword over auction titles and lots; with archived=true a date range is required. |\n| `shipping_offered` | boolean | No | Shipping offered. |\n| `state` | string | No | Two-letter US state or Canadian province code. Pattern: ^[A-Za-z]{2}$. |\n| `status` | string | No | OPEN: auctions accepting bids now (default). ALL: open and upcoming current auctions. Ignored when archived=true. |\n| `zip` | string | No | Pattern: ^[A-Za-z0-9 -]{3,10}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"auctions\": [\n    {\n      \"address\": \"1560 Livingston Avenue Suite 104\",\n      \"auctioneer\": {\n        \"id\": \"149605\",\n        \"name\": \"Treasure Vault, Inc.\"\n      },\n      \"bid_close_at\": \"2026-12-28T08:35:00\",\n      \"bid_open_at\": \"2026-12-27T16:35:00\",\n      \"bid_type\": \"INTERNET_ONLY\",\n      \"city\": \"INDIANAPOLIS\",\n      \"currency\": \"USD\",\n      \"description\": \"Treasure Hunt for Gold, Collectible Coins and Authentic Meteorites..!   There are only 59 lots in this auction....!!!  Massive value hiding in the lots:  Low...\",\n      \"event_date_begin\": \"2026-12-27T00:00:00\",\n      \"event_date_end\": \"2026-12-28T00:00:00\",\n      \"event_date_info\": null,\n      \"id\": \"805737\",\n      \"image_url\": \"https://cdn.hibid.com/img.axd?id=8488743448&wid=&rwl=false&p=&ext=&w=0&h=0&t=&lp=&c=true&wt=false&sz=MAX&checksum=zRm1fu0eQKrUrjOTdibFKLC9xZW5sgcA\",\n      \"lot_count\": 59,\n      \"matching_lot_count\": 0,\n      \"name\": \"12/28 MYSTERY LOT TREASURE HUNT  COINS METEORITES GOLD***A3\",\n      \"open_lot_count\": 26,\n      \"options\": {\n        \"bidding\": true,\n        \"catalog\": true,\n        \"live_catalog\": true,\n        \"preview\": false,\n        \"registration\": true,\n        \"shipping_type\": \"SHIPPING_OFFERED_ALL\",\n        \"webcast\": false\n      },\n      \"source_type\": \"AF_360\",\n      \"state\": \"IN\",\n      \"status\": \"OPEN_LIVE_CATALOG\",\n      \"url\": \"https://hibid.com/catalog/805737\",\n      \"zip\": \"46218\"\n    }\n  ],\n  \"count\": 20,\n  \"filters\": {\n    \"archived\": false,\n    \"auctioneer_id\": null,\n    \"category_id\": null,\n    \"country\": null,\n    \"date_end\": null,\n    \"date_start\": null,\n    \"miles\": null,\n    \"query\": null,\n    \"shipping_offered\": false,\n    \"state\": null,\n    \"status\": \"OPEN\",\n    \"zip\": null\n  },\n  \"has_next\": true,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798473981709,\n  \"page\": 1,\n  \"page_size\": 20,\n  \"total_count\": 2544\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `auctions[].id` | Unique string identifier for the auction sale. |\n| `auctions[].name` | Title or headline name of the auction event. |\n| `auctions[].auctioneer.id` | Unique identifier for the auction company hosting the sale. |\n| `auctions[].auctioneer.name` | Business name of the auctioneer. |\n| `auctions[].bid_type` | Format of bidding accepted, such as INTERNET_ONLY or SIMULCAST. |\n| `auctions[].bid_close_at` | Closing timestamp for bids formatted as an ISO 8601 string. |\n| `auctions[].lot_count` | Total number of inventory lots listed in the auction. |\n| `auctions[].open_lot_count` | Number of lots in the auction currently open for bidding. |\n| `auctions[].options.shipping_type` | Shipping availability setting for the auction, such as SHIPPING_OFFERED_ALL. |\n| `total_count` | Total number of auctions matching the search criteria across all pages. |\n\n## Notes\n\n- When searching past sales with `archived` set to true, both `date_start` and `date_end` are required in YYYY-MM-DD format, and `status` is ignored.\n- Radius searches via `miles` require the `zip` parameter and default to 50 miles if not specified.\n- Use the returned `auctions[].id` with [hibid/auction](/apis/hibid/auction) to fetch complete auction metadata or [hibid/search-lots](/apis/hibid/search-lots) to inspect individual catalog items.\n- Pagination is controlled using `page` and `page_size`, with `has_next` and `next_page` indicating further results.\n- Data comes from HiBid and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/hibid/search-auctions",
+  "created_at": "2026-12-28T14:47:08.882Z"
+}

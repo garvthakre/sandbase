@@ -1,0 +1,104 @@
+{
+  "name": "be-synxis/get-availability",
+  "display_name": "SynXis booking engine (be.synxis.com) Get Availability",
+  "type": "api",
+  "vendor": "SynXis booking engine (be.synxis.com)",
+  "vendor_slug": "be-synxis",
+  "description": "The core question: what can I book at this hotel for these dates and how much does it cost.",
+  "tags": [
+    "api",
+    "be-synxis",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "be-synxis",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/be-synxis/get-availability"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "https://be.synxis.com/?chain=5154&hotel=45755&level=hotel&locale=en-US&arrive=2027-03-10&depart=2027-03-11&adult=2&child=0&rooms=1&currency=USD",
+        "description": "A public booking URL such as https://be.synxis.com/?chain=5154&hotel=45755&arrive=2026-11-10&depart=2026-11-12&adult=2. Its chain, hotel, arrive, depart, adult, child, rooms, currency and locale parameters fill any input not given explicitly."
+      },
+      "rooms": {
+        "type": "number",
+        "example": 1,
+        "description": "Rooms."
+      },
+      "adults": {
+        "type": "number",
+        "example": 2,
+        "description": "Adults."
+      },
+      "arrive": {
+        "type": "string",
+        "description": "Arrival date, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "depart": {
+        "type": "string",
+        "description": "Departure date, YYYY-MM-DD; must be after `arrive`. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "locale": {
+        "type": "string",
+        "example": "en-US",
+        "description": "Content language, e.g. en-US. Only en-US was verified. Pattern: ^[a-z]{2}-[A-Z]{2}$."
+      },
+      "chain_id": {
+        "type": "string",
+        "description": "Numeric SynXis chain id (5154 Design Hotels, 10237 Preferred Hotels and Resorts). Pattern: ^[0-9]{1,8}$."
+      },
+      "children": {
+        "type": "number",
+        "example": 0,
+        "description": "Children."
+      },
+      "currency": {
+        "type": "string",
+        "example": "USD",
+        "description": "ISO 4217 code the prices are quoted in. Pattern: ^[A-Z]{3}$."
+      },
+      "hotel_id": {
+        "type": "string",
+        "description": "Numeric SynXis hotel id (45755 Drift Santa Barbara). Pattern: ^[0-9]{1,8}$."
+      },
+      "child_ages": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "description": "One age per child when the hotel prices by child age; length must equal `children` when given."
+      },
+      "max_products": {
+        "type": "number",
+        "example": 200,
+        "description": "Paging.Size sent to the engine: at most this many room x rate products (sorted rooms then rates). total_products still reports how many the engine priced; coverage is marked partial when it exceeds this."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# SynXis booking engine (be.synxis.com) Get Availability API\n\nThis API retrieves live room availability, rate plans, and nightly pricing for a specific stay at a SynXis-powered hotel. It returns priced bookable room-and-rate products alongside associated booking policies, cancellation terms, and itemized taxes and fees. Requests require either a direct SynXis booking engine URL or explicit stay parameters including hotel ID, chain ID, arrival date, departure date, and guest counts.\n\n## Use cases\n\n- Checking real-time room inventory and rates for specified check-in and check-out dates.\n- Displaying daily and total price breakdowns including local hotel taxes and service fees.\n- Verifying booking deposits, guarantee rules, and cancellation fee deadlines before reservation.\n- Evaluating why a hotel cannot fulfill a requested stay using the least restrictive failure status.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/be-synxis/get-availability\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"url\": \"https://be.synxis.com/?chain=5154&hotel=45755&level=hotel&locale=en-US&arrive=2027-03-10&depart=2027-03-11&adult=2&child=0&rooms=1&currency=USD\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `adults` | number | No | Adults. |\n| `arrive` | string | No | Arrival date, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `chain_id` | string | No | Numeric SynXis chain id (5154 Design Hotels, 10237 Preferred Hotels and Resorts). Pattern: ^[0-9]{1,8}$. |\n| `child_ages` | array<number> | No | One age per child when the hotel prices by child age; length must equal `children` when given. |\n| `children` | number | No | Children. |\n| `currency` | string | No | ISO 4217 code the prices are quoted in. Pattern: ^[A-Z]{3}$. |\n| `depart` | string | No | Departure date, YYYY-MM-DD; must be after `arrive`. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `hotel_id` | string | No | Numeric SynXis hotel id (45755 Drift Santa Barbara). Pattern: ^[0-9]{1,8}$. |\n| `locale` | string | No | Content language, e.g. en-US. Only en-US was verified. Pattern: ^[a-z]{2}-[A-Z]{2}$. |\n| `max_products` | number | No | Paging.Size sent to the engine: at most this many room x rate products (sorted rooms then rates). total_products still reports how many the engine priced; coverage is marked partial when it exceeds this. |\n| `rooms` | number | No | Rooms. |\n| `url` | string | No | A public booking URL such as https://be.synxis.com/?chain=5154&hotel=45755&arrive=2026-11-10&depart=2026-11-12&adult=2. Its chain, hotel, arrive, depart, adult, child, rooms, currency and locale parameters fill any input not given explicitly. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"adults\": 2,\n  \"arrive\": \"2027-03-10\",\n  \"booking_policies\": [\n    {\n      \"code\": \"D50\",\n      \"deposit\": {\n        \"amount\": 1,\n        \"due_days\": 1,\n        \"due_type\": \"NumberDaysAfterBooking\",\n        \"type\": \"NumberNightsOfStay\"\n      },\n      \"description\": \"Reservations must be guaranteed with a deposit of 1 night fee plus tax 24 hours after the booking. The remaining balance will be charged on the 7th day befor...\",\n      \"guarantee_level\": \"Deposit\",\n      \"refundable_stay\": \"Refundable\"\n    }\n  ],\n  \"booking_url\": \"https://be.synxis.com/?chain=5154&hotel=45755&level=hotel&locale=en-US&arrive=2027-03-10&depart=2027-03-11&adult=2&child=0&rooms=1&currency=USD\",\n  \"cancel_policies\": [\n    {\n      \"cancel_fee_type\": \"PercentAmountOfStay\",\n      \"cancel_fee_value\": 100,\n      \"cancel_time_in\": 7,\n      \"charge_type\": \"ChargeWithinDays\",\n      \"code\": \"C7\",\n      \"description\": \"Reservations must be cancelled or modified 7 days prior to arrival day to avoid a full stay fee including tax. No-Show fee: Full stay including tax. Reservat...\",\n      \"no_show_fee_type\": \"% of amt of stay\",\n      \"no_show_fee_value\": 100\n    }\n  ],\n  \"chain_id\": \"5154\",\n  \"charges\": [\n    {\n      \"amount\": 0.195,\n      \"charge_per\": \"FlatCharge\",\n      \"code\": \"STT\",\n      \"description\": \"0.195% State Tourism Tax will be added per room per night on the rate displayed\",\n      \"factor_type\": \"Percentage\",\n      \"frequency\": \"PerNight\",\n      \"is_inclusive\": false,\n      \"level\": \"Hotel\",\n      \"name\": \"State Tourism Tax\",\n      \"type\": \"StateTax\"\n    }\n  ],\n  \"children\": 0,\n  \"currency\": \"USD\",\n  \"depart\": \"2027-03-11\",\n  \"hotel_id\": \"45755\",\n  \"least_restrictive_failure\": {\n    \"additional_information\": \"2\",\n    \"date\": \"2027-03-10\",\n    \"level\": \"ProductControl\",\n    \"status\": \"MinStayArrive\"\n  },\n  \"locale\": \"en-US\",\n  \"nights\": 1,\n  \"observed_at_ms\": 1798442876224,\n  \"products\": [\n    {\n      \"available\": true,\n      \"available_inventory\": 26,\n      \"booking_policy_code\": \"D50\",\n      \"cancel_policy_code\": \"C7\",\n      \"daily\": [\n        {\n          \"amount\": 419,\n          \"amount_with_taxes_fees\": 478.58,\n          \"available_inventory\": 26,\n          \"date\": \"2027-03-10\",\n          \"fees_amount\": 0,\n          \"tax_amount\": 59.58\n        }\n      ],\n      \"is_maximum_priced\": false,\n      \"is_minimum_priced\": false,\n      \"per_night\": {\n        \"amount\": 419,\n        \"amount_payable_now\": null,\n        \"amount_with_taxes_fees\": 478.58,\n        \"currency\": \"USD\",\n        \"fees_amount\": 0,\n        \"tax_amount\": 59.58\n      },\n      \"product_id\": \"6ec1b5e4-fded-44b6-b72a-28e325a17610\",\n      \"rate_code\": \"BAR\",\n      \"room_code\": \"CITY\",\n      \"taxes_fees_included\": false,\n      \"total\": {\n        \"amount\": 419,\n        \"amount_payable_now\": 478.58,\n        \"amount_with_taxes_fees\": 478.58,\n        \"currency\": \"USD\",\n        \"fees_amount\": 0,\n        \"tax_amount\": 59.58\n      }\n    }\n  ],\n  \"rate_plans\": [\n    {\n      \"category_code\": \"RETAIL\",\n      \"code\": \"BAR\",\n      \"currency\": \"USD\",\n      \"description\": \"Our standard nightly rate, with no special offers or promotions applied. Cannot be combined with other offers.\",\n      \"detailed_description\": \"Our standard nightly rate, with no special offers or promotions applied. Cannot be combined with other offers.\",\n      \"display_name\": \"Base Rate\",\n      \"name\": \"Base Rate\",\n      \"rate_class\": \"Rack\"\n    }\n  ],\n  \"result\": \"Success\",\n  \"room_types\": [\n    {\n      \"bedding\": \"1 x Queen\",\n      \"category_code\": \"ROOMS\",\n      \"code\": \"CITY\",\n      \"description\": \"Well-equipped, and comfortable — perfect for solo travelers or an intimate retreat for two.<br><br>\",\n      \"detailed_description\": \"Located in the heart of downtown on lively State Street, Cozy rooms (141–195 sq. ft.) offer an intimate retreat with a queen-sized bed, streaming TV, free Wi...\",\n      \"features\": [\n        \"Telephone\"\n      ],\n      \"guest_limit\": 2,\n      \"images\": [\n        \"https://controlcenter-p1.synxis.com/hotel/45755/Images/Room/city-view-cozy-be-01.jpg\"\n      ],\n      \"name\": \"Cozy\",\n      \"room_class\": \"Deluxe\",\n      \"size\": {\n        \"max\": 195,\n        \"min\": 141,\n        \"units\": \"SquareFeet\"\n      },\n      \"views\": []\n    }\n  ],\n  \"rooms\": 1,\n  \"total_products\": 32\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `result` | Indicates whether priced products were returned ('Success') or if the hotel has no inventory for the stay ('Failure'). |\n| `least_restrictive_failure` | Details the primary constraint preventing booking when result is Failure, such as minimum stay arrival requirements. |\n| `products[].product_id` | A unique UUID identifier for the specific room and rate plan combination. |\n| `products[].daily[].amount_with_taxes_fees` | The total cost for a specific night including both room charges and all applicable taxes and fees. |\n| `products[].total.amount_payable_now` | The portion of the total cost due at the time of booking in the specified currency. |\n| `charges[].amount` | The numeric rate of the tax or fee, interpreted as a percentage or flat fee according to factor_type. |\n| `booking_policies[].deposit.due_type` | The condition determining when the deposit payment must be received, such as NumberDaysAfterBooking. |\n| `cancel_policies[].cancel_time_in` | The number of days prior to arrival by which a reservation must be cancelled to avoid penalties. |\n| `room_types[].size.units` | The measurement unit used for the room dimensions, such as SquareFeet. |\n\n## Notes\n\n- Dates for arrive and depart must follow the YYYY-MM-DD format, with depart set after arrive.\n- Passing a valid booking engine `url` automatically populates omitted parameters including chain_id, hotel_id, dates, guest counts, currency, and locale.\n- If you only need baseline calendar prices across a range of dates instead of full stay quotes, use [be-synxis/get-lead-rates](/apis/be-synxis/get-lead-rates).\n- Product lists can be capped using `max_products`, but coverage is flagged as partial if total priced options exceed this limit.\n- Data comes from SynXis booking engine (be.synxis.com) and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/be-synxis/get-availability",
+  "created_at": "2026-12-28T04:17:37.766Z"
+}

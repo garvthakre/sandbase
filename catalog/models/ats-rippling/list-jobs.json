@@ -1,0 +1,105 @@
+{
+  "name": "ats-rippling/list-jobs",
+  "display_name": "Rippling ATS job boards List Jobs",
+  "type": "api",
+  "vendor": "Rippling ATS job boards",
+  "vendor_slug": "ats-rippling",
+  "description": "Start here with an employer's board slug (the path segment of https://ats.rippling.com/<board_slug>/jobs) or a pasted board URL; pass items[].id to get_job.",
+  "tags": [
+    "api",
+    "ats-rippling",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "ats-rippling",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/ats-rippling/list-jobs"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A pasted board URL https://ats.rippling.com/<board_slug>/jobs (locale-prefixed, /embed/ and ats.us1.rippling.com forms accepted). Its searchQuery, departments, workplaceType, country, state, city, page and pageSize query parameters are used as defaults; explicit properties override them. Pattern: ^https?://."
+      },
+      "city": {
+        "type": "string",
+        "description": "City name exactly as in board_filters locations[].city (e.g. Sunnyvale)."
+      },
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "0-based page index, as on the site. Default 0. Mutually exclusive with continuation."
+      },
+      "query": {
+        "type": "string",
+        "description": "Keyword search (the board's searchQuery), matched by Rippling against the posting title."
+      },
+      "state": {
+        "type": "string",
+        "description": "State or region name exactly as in board_filters locations[].state (e.g. California)."
+      },
+      "country": {
+        "type": "string",
+        "description": "ISO 3166-1 alpha-2 country code (e.g. US, IN), as in board_filters locations[].country_code. Pattern: ^[A-Za-z]{2}$."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 10,
+        "description": "Postings per page, 1 to 1000 (the site's own maximum). Default 20."
+      },
+      "board_slug": {
+        "type": "string",
+        "example": "rippling",
+        "description": "The employer's Rippling board slug: the path segment of https://ats.rippling.com/<board_slug>/jobs (e.g. covalent, swimlane). Case-insensitive. Exactly one of board_slug or url. Pattern: ^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$."
+      },
+      "departments": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Department names to restrict to (exact names as returned by board_filters or items[].department; repeated departments= parameters upstream)."
+      },
+      "continuation": {
+        "type": "string",
+        "description": "The continuation returned by the previous page; resumes with the same filters and page_size. Pattern: ^[0-9]{1,6}$."
+      },
+      "workplace_type": {
+        "type": "string",
+        "example": "REMOTE",
+        "description": "Restrict to one workplace type."
+      },
+      "group_by_location": {
+        "type": "boolean",
+        "example": false,
+        "description": "true (default): one item per posting with every location in locations[]; false: the posting is repeated once per location, as the board does when groupJobsByLocation is off."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Rippling ATS job boards List Jobs API\n\nThis endpoint returns a paginated list of active job postings from an employer's Rippling ATS board, including position titles, departments, locations, and public application URLs. It requires either a company board slug or a complete Rippling board URL. You can optionally filter listings by keyword, workplace type, department, and geographic location.\n\n## Use cases\n\n- Collecting active job listings from an employer's Rippling careers board for an aggregator.\n- Tracking open roles within a specific department such as Engineering or Bizops.\n- Filtering open positions by workplace arrangement, such as remote or on-site roles.\n- Collecting posting IDs to query detailed role specifications and descriptions.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/ats-rippling/list-jobs\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"board_slug\": \"rippling\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `board_slug` | string | No | The employer's Rippling board slug: the path segment of https://ats.rippling.com/<board_slug>/jobs (e.g. covalent, swimlane). Case-insensitive. Exactly one of board_slug or url. Pattern: ^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$. |\n| `city` | string | No | City name exactly as in board_filters locations[].city (e.g. Sunnyvale). |\n| `continuation` | string | No | The continuation returned by the previous page; resumes with the same filters and page_size. Pattern: ^[0-9]{1,6}$. |\n| `country` | string | No | ISO 3166-1 alpha-2 country code (e.g. US, IN), as in board_filters locations[].country_code. Pattern: ^[A-Za-z]{2}$. |\n| `departments` | array<string> | No | Department names to restrict to (exact names as returned by board_filters or items[].department; repeated departments= parameters upstream). |\n| `group_by_location` | boolean | No | true (default): one item per posting with every location in locations[]; false: the posting is repeated once per location, as the board does when groupJobsByLocation is off. |\n| `page` | number | No | 0-based page index, as on the site. Default 0. Mutually exclusive with continuation. |\n| `page_size` | number | No | Postings per page, 1 to 1000 (the site's own maximum). Default 20. |\n| `query` | string | No | Keyword search (the board's searchQuery), matched by Rippling against the posting title. |\n| `state` | string | No | State or region name exactly as in board_filters locations[].state (e.g. California). |\n| `url` | string | No | A pasted board URL https://ats.rippling.com/<board_slug>/jobs (locale-prefixed, /embed/ and ats.us1.rippling.com forms accepted). Its searchQuery, departments, workplaceType, country, state, city, page and pageSize query parameters are used as defaults; explicit properties override them. Pattern: ^https?://. |\n| `workplace_type` | string | No | Restrict to one workplace type. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"board_slug\": \"rippling\",\n  \"board_url\": \"https://ats.rippling.com/rippling/jobs\",\n  \"city\": null,\n  \"continuation\": \"1\",\n  \"count\": 20,\n  \"country\": null,\n  \"departments\": [],\n  \"group_by_location\": true,\n  \"items\": [\n    {\n      \"apply_url\": \"https://ats.rippling.com/rippling/jobs/84d388b6-7656-434c-8862-0312eb6b97ac/apply\",\n      \"department\": \"Bizops\",\n      \"id\": \"84d388b6-7656-434c-8862-0312eb6b97ac\",\n      \"language\": \"en-US\",\n      \"locations\": [\n        {\n          \"city\": \"San Francisco\",\n          \"country\": \"United States\",\n          \"country_code\": \"US\",\n          \"name\": \"San Francisco, CA\",\n          \"state\": \"California\",\n          \"state_code\": \"CA\",\n          \"workplace_type\": \"ON_SITE\"\n        }\n      ],\n      \"title\": \"Business Operations Manager\",\n      \"url\": \"https://ats.rippling.com/rippling/jobs/84d388b6-7656-434c-8862-0312eb6b97ac\"\n    }\n  ],\n  \"observed_at_ms\": 1798442062825,\n  \"page\": 0,\n  \"page_size\": 20,\n  \"query\": null,\n  \"source\": \"ats.rippling.com\",\n  \"source_url\": \"https://ats.rippling.com/api/v2/board/rippling/jobs?groupJobsByLocation=true&page=0&pageSize=20\",\n  \"state\": null,\n  \"total_items\": 431,\n  \"total_pages\": 22,\n  \"workplace_type\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `items[].id` | The unique identifier string for the posting, passed to get detailed job information. |\n| `items[].title` | The official title of the open job listing. |\n| `items[].department` | The organizational department or team assigned to the job position. |\n| `items[].locations[].name` | The human-readable city and state or region combination for the job location. |\n| `items[].locations[].workplace_type` | The working environment setting for the position, such as ON_SITE or REMOTE. |\n| `items[].apply_url` | The direct public web address where applicants can submit their application. |\n| `total_items` | The total number of open job postings matching the query and filter criteria across all pages. |\n| `continuation` | A pagination token string to pass into subsequent requests to fetch the next page of results. |\n| `observed_at_ms` | The Unix timestamp in milliseconds indicating when the board data was captured. |\n\n## Notes\n\n- Requests require exactly one of board_slug or url to specify the target career site.\n- Pagination is 0-based via page or can be iterated using continuation; page_size accepts values up to 1000.\n- Valid filter values for department, workplace type, and location can be retrieved with [ats-rippling/board-filters](/apis/ats-rippling/board-filters).\n- Pass an entry's items[].id to [ats-rippling/get-job](/apis/ats-rippling/get-job) to retrieve the complete job description.\n- Data comes from Rippling ATS job boards and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/ats-rippling/list-jobs",
+  "created_at": "2026-12-28T04:17:04.93Z"
+}

@@ -1,0 +1,65 @@
+{
+  "name": "quiverquant/congress-trades",
+  "display_name": "Quiver Quantitative Congress Trades",
+  "type": "api",
+  "vendor": "Quiver Quantitative",
+  "vendor_slug": "quiverquant",
+  "description": "Start here for 'what did Congress buy or sell recently'.",
+  "tags": [
+    "api",
+    "quiverquant",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "quiverquant",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/quiverquant/congress-trades"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 100,
+        "description": "Maximum number of trades to return (default 100)."
+      },
+      "ticker": {
+        "type": "string",
+        "example": "AAPL",
+        "description": "Ticker as Quiver spells it (NVDA, BRK.B). Case-insensitive. Pattern: ^[A-Za-z0-9.\\-]{1,12}$."
+      },
+      "bioguide_id": {
+        "type": "string",
+        "description": "Congress bioguide id (P000197), from politician_search or the bioguide_id of a trade. Case-insensitive. Pattern: ^[A-Za-z][0-9]{6}$."
+      },
+      "transaction": {
+        "type": "string",
+        "example": "Purchase",
+        "description": "Filter: `buy` or `Sale` (Sale also matches Sale (Full) and Sale (Partial))."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Quiver Quantitative Congress Trades API\n\nThis API returns the most recent stock trade disclosures filed by members of the US Congress under the STOCK Act. It reports on a rolling window of approximately 300 recent disclosures, including transaction details, filing dates, dollar brackets, and politician identifiers. Requests accept optional filter parameters for specific stock tickers, transaction types, and congressional member IDs.\n\n## Use cases\n\n- Monitor recent stock purchases and sales disclosed by US representatives and senators.\n- Track congressional trading activity for a specific ticker like NVDA or AAPL.\n- Identify politician Bioguide IDs to look up their extended trading records.\n- Detect time delays between the trade execution date and the formal disclosure filing date.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/quiverquant/congress-trades\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `bioguide_id` | string | No | Congress bioguide id (P000197), from politician_search or the bioguide_id of a trade. Case-insensitive. Pattern: ^[A-Za-z][0-9]{6}$. |\n| `limit` | number | No | Maximum number of trades to return (default 100). |\n| `ticker` | string | No | Ticker as Quiver spells it (NVDA, BRK.B). Case-insensitive. Pattern: ^[A-Za-z0-9.\\-]{1,12}$. |\n| `transaction` | string | No | Filter: `buy` or `Sale` (Sale also matches Sale (Full) and Sale (Partial)). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"filters\": {\n    \"bioguide_id\": null,\n    \"ticker\": null,\n    \"transaction\": null\n  },\n  \"matched\": 300,\n  \"observed_at_ms\": 1798474617936,\n  \"returned\": 100,\n  \"source_url\": \"https://www.quiverquant.com/congresstrading/\",\n  \"total_recent\": 300,\n  \"trades\": [\n    {\n      \"amount_range\": \"$1,001 - $15,000\",\n      \"asset_name\": \"NVIDIA CORPORATION - COMMON STOCK\",\n      \"asset_type\": \"ST\",\n      \"bioguide_id\": \"E000296\",\n      \"chamber\": \"House\",\n      \"description\": null,\n      \"excess_return_pct\": 6.239496408977056,\n      \"filed_date\": \"2026-12-23\",\n      \"party\": \"D\",\n      \"politician\": \"Dwight Evans\",\n      \"politician_full_name\": \"Dwight Evans\",\n      \"politician_url\": \"https://www.quiverquant.com/congresstrading/politician/Dwight%20Evans-E000296\",\n      \"ticker\": \"NVDA\",\n      \"trade_id\": \"House-E000296-184\",\n      \"trade_url\": \"https://www.quiverquant.com/congresstrading/trade/House-E000296-184\",\n      \"traded_date\": \"2026-12-11\",\n      \"transaction\": \"Sale\"\n    }\n  ],\n  \"window\": \"300 most recent congressional trade disclosures shown on the page\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `matched` | The total number of trades within the current dashboard window that match the request filters. |\n| `returned` | The number of trade records returned in the current response payload. |\n| `trades[].ticker` | The stock ticker symbol of the traded asset, such as NVDA or A. |\n| `trades[].transaction` | The action performed in the trade, such as Purchase or Sale. |\n| `trades[].bioguide_id` | The unique biographical directory identifier assigned to the member of Congress, formatted as an initial letter followed by six digits. |\n| `trades[].traded_date` | The calendar date when the transaction occurred, in YYYY-MM-DD format. |\n| `trades[].filed_date` | The calendar date when the trade disclosure was officially filed, in YYYY-MM-DD format. |\n| `trades[].excess_return_pct` | The calculated percentage excess return relative to a benchmark index. |\n| `trades[].chamber` | The congressional chamber of the politician, specified as House or Senate. |\n\n## Notes\n\n- The dataset reflects a fixed rolling window of approximately 300 recent disclosures rather than full historical records.\n- To retrieve a specific politician's full historical record using their `bioguide_id`, use [quiverquant/politician-trades](/apis/quiverquant/politician-trades).\n- If you do not know a member's ID, search for it by name using [quiverquant/politician-search](/apis/quiverquant/politician-search).\n- The `transaction` parameter accepts values like `buy` or `Sale` (which matches both full and partial sales).\n- Data comes from Quiver Quantitative and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/quiverquant/congress-trades",
+  "created_at": "2026-12-28T15:17:44.408Z"
+}

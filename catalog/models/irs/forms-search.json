@@ -1,0 +1,80 @@
+{
+  "name": "irs/forms-search",
+  "display_name": "IRS Forms Search",
+  "type": "api",
+  "vendor": "IRS",
+  "vendor_slug": "irs",
+  "description": "Find the current or a prior-year PDF of a form, instruction or publication and when it was posted.",
+  "tags": [
+    "api",
+    "irs",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "irs",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/irs/forms-search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "0-based; default 0."
+      },
+      "order": {
+        "type": "string",
+        "example": "product_number",
+        "description": "Default posted_date."
+      },
+      "query": {
+        "type": "string",
+        "example": "1040",
+        "description": "Product number or title fragment (`1040`, `Schedule C`, `publication 17`). Empty lists everything."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Continuation from a previous page; overrides `page`."
+      },
+      "per_page": {
+        "type": "number",
+        "example": 25,
+        "description": "Default 25."
+      },
+      "descending": {
+        "type": "boolean",
+        "example": false,
+        "description": "Default: true for dates, false for product number and title."
+      },
+      "prior_year": {
+        "type": "boolean",
+        "example": false,
+        "description": "Search the prior-year picklist instead; default false."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# IRS Forms Search API\n\nThe IRS Forms Search API searches the IRS forms, instructions, and publications catalog for current and prior-year tax documents. It accepts optional filter parameters such as search queries, sorting preferences, pagination controls, and a toggle for prior-year records. The response returns matching document metadata along with direct URLs to the corresponding official PDF files.\n\n## Use cases\n\n- Locate and download the latest revision of a specific tax form or schedule by product number.\n- Retrieve historical or prior-year instructions and publications for past tax audits or amendments.\n- Monitor newly posted IRS tax forms and publication updates by sorting by posting date.\n- Integrate an automated tax form lookup directly into accounting and tax preparation software.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/irs/forms-search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | Continuation from a previous page; overrides `page`. |\n| `descending` | boolean | No | Default: true for dates, false for product number and title. |\n| `order` | string | No | Default posted_date. |\n| `page` | number | No | 0-based; default 0. |\n| `per_page` | number | No | Default 25. |\n| `prior_year` | boolean | No | Search the prior-year picklist instead; default false. |\n| `query` | string | No | Product number or title fragment (`1040`, `Schedule C`, `publication 17`). Empty lists everything. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"descending\": true,\n  \"items\": [\n    {\n      \"file_name\": \"p596.pdf\",\n      \"file_url\": \"https://www.irs.gov/pub/irs-pdf/p596.pdf\",\n      \"posted_date\": \"2026-12-23\",\n      \"product_number\": \"Publication 596\",\n      \"revision\": \"2026\",\n      \"title\": \"Earned Income Credit (EIC)\"\n    }\n  ],\n  \"next_page\": 1,\n  \"order\": \"posted_date\",\n  \"page\": 0,\n  \"per_page\": 25,\n  \"prior_year\": false,\n  \"query\": \"\",\n  \"retrieved_at\": \"2026-12-28T06:58:06Z\",\n  \"showing_from\": 1,\n  \"showing_to\": 25,\n  \"source_url\": \"https://www.irs.gov/forms-instructions-and-publications?find=&items_per_page=25&order=posted_date&sort=desc&page=0\",\n  \"total\": 3153\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `items[].file_name` | The filename of the PDF on the IRS server, such as p596.pdf. |\n| `items[].file_url` | The absolute URL pointing directly to the downloadable IRS PDF file. |\n| `items[].posted_date` | The date the document was published by the IRS, formatted as YYYY-MM-DD. |\n| `items[].product_number` | The official product identifier, including the document type and number like 'Publication 596' or 'Form 1120-S (Schedule K-2)'. |\n| `items[].revision` | The revision year or revision month and year assigned to the document release. |\n| `items[].title` | The official title or descriptive name of the form, instruction, or publication. |\n| `next_page` | The index for the subsequent page of results, or null if no further pages exist. |\n| `total` | The total number of documents matching the search criteria across all pages. |\n\n## Notes\n\n- Pagination uses 0-based page indexing with allowed per_page counts of 25, 50, 100, or 200, or you can provide cursor to override page navigation.\n- Set prior_year to true to search historical form archives instead of the active picklist.\n- For broader IRS website content beyond standard forms and publication picklists, use [irs/site-search](/apis/irs/site-search).\n- Data comes from IRS and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/irs/forms-search",
+  "created_at": "2026-12-28T05:41:24.68Z"
+}

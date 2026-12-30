@@ -1,0 +1,114 @@
+{
+  "name": "ironplanet/list-equipment",
+  "display_name": "IronPlanet List Equipment",
+  "type": "api",
+  "vendor": "IronPlanet",
+  "vendor_slug": "ironplanet",
+  "description": "Browse or filter equipment for sale by category or make; discover filter values via `include_facets`; paginate with `continuation`.",
+  "tags": [
+    "api",
+    "ironplanet",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "ironplanet",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/ironplanet/list-equipment"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Alternatively a pasted listing URL such as https://www.ironplanet.com/Excavators?c=3&sm=0&m=Bobcat; its slug and recognised query parameters are used."
+      },
+      "make": {
+        "type": "string",
+        "description": "Make filter (`m`), e.g. `Bobcat`, `John Deere`."
+      },
+      "sort": {
+        "type": "string",
+        "example": "bm asc",
+        "description": "Sort key as the site encodes it: `bm asc` Best Match, `p asc`/`p desc` price, `d asc` closest to the exit IP (not reproducible), `ad asc`/`ad desc` ending sooner/later, `yr desc` year (newest first)."
+      },
+      "type_id": {
+        "type": "number",
+        "example": 10,
+        "description": "Sub-type id within the category (`t`), e.g. 12912 Tracked Excavator; discover via `include_facets`."
+      },
+      "location": {
+        "type": "string",
+        "example": "l2",
+        "description": "Location code (`l2`): a country (`USA`, `CAN`, `MEX`) or country-region (`USA-TX`). Pattern: ^[A-Z]{2,3}(-[A-Z0-9]{2,3})?$."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 20,
+        "description": "Items per page (`prows`)."
+      },
+      "marketplace": {
+        "type": "string",
+        "example": "I",
+        "description": "Marketplace (`ms`): I IronPlanet, M Marketplace-E, T TruckPlanet, G GovPlanet, R Ritchie Bros. Auctioneers, S SalvageSale."
+      },
+      "sale_format": {
+        "type": "string",
+        "example": "D",
+        "description": "Buying format (`fp`): D any auction, A online auction, L on-site auction, S sealed auction, B Buy Now, M Make Offer."
+      },
+      "year_bucket": {
+        "type": "number",
+        "example": 2020,
+        "description": "Model-year bucket (`yr`): 2020 = 2020 and newer, 2015 = 2015-2019, 2010 = 2010-2014, 2000 = 2000-2009, 1900 = before 2000."
+      },
+      "continuation": {
+        "type": "string",
+        "example": "next_offset",
+        "description": "Continuation cursor: the `next_offset` of the previous page as a decimal string. Pattern: ^[0-9]{1,7}$."
+      },
+      "price_bucket": {
+        "type": "number",
+        "example": 10,
+        "description": "USD price bucket lower bound (`p_us`): -1 any USD price, 1000, 5000, 10000, 50000, 100000, 500000, 1000000."
+      },
+      "category_slug": {
+        "type": "string",
+        "example": "Excavators",
+        "description": "Path segment of a category or make listing page, as in the site's URLs: `Excavators`, `Bobcat`, `Truck+Tractors`, `Skid+Steer+Loaders`, `Cat-Excavators`. Spaces are accepted and encoded as `+`. Pattern: ^[A-Za-z0-9][A-Za-z0-9 +._&',()-]*$."
+      },
+      "include_facets": {
+        "type": "boolean",
+        "example": false,
+        "description": "Also return the page's facet links (type, buying format, make, location, year, price, marketplace) with counts."
+      },
+      "ironclad_assurance": {
+        "type": "boolean",
+        "example": false,
+        "description": "Only items with (true) or without (false) IronClad Assurance (`ica`)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# IronPlanet List Equipment API\n\nThis API retrieves a page of equipment listings from IronPlanet based on a category or make slug, or an existing listing URL. Results contain item metadata such as prices, locations, operational hours, photos, and auction formats, with optional facet counts for available filters. Keyword-based searching is not directly supported and requires resolving search terms via a suggestion endpoint first.\n\n## Use cases\n\n- Retrieve active excavator listings to compare equipment hours and price ranges.\n- Filter industrial assets by location and buying format to identify immediate buy-now opportunities.\n- Collect image URLs and technical features for inventory aggregation dashboards.\n- Fetch category facet counts to dynamically populate filter menus on an equipment marketplace.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/ironplanet/list-equipment\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"category_slug\": \"Excavators\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `category_slug` | string | No | Path segment of a category or make listing page, as in the site's URLs: `Excavators`, `Bobcat`, `Truck+Tractors`, `Skid+Steer+Loaders`, `Cat-Excavators`. Spaces are accepted and encoded as `+`. Pattern: ^[A-Za-z0-9][A-Za-z0-9 +._&',()-]*$. |\n| `continuation` | string | No | Continuation cursor: the `next_offset` of the previous page as a decimal string. Pattern: ^[0-9]{1,7}$. |\n| `include_facets` | boolean | No | Also return the page's facet links (type, buying format, make, location, year, price, marketplace) with counts. |\n| `ironclad_assurance` | boolean | No | Only items with (true) or without (false) IronClad Assurance (`ica`). |\n| `location` | string | No | Location code (`l2`): a country (`USA`, `CAN`, `MEX`) or country-region (`USA-TX`). Pattern: ^[A-Z]{2,3}(-[A-Z0-9]{2,3})?$. |\n| `make` | string | No | Make filter (`m`), e.g. `Bobcat`, `John Deere`. |\n| `marketplace` | string | No | Marketplace (`ms`): I IronPlanet, M Marketplace-E, T TruckPlanet, G GovPlanet, R Ritchie Bros. Auctioneers, S SalvageSale. |\n| `page_size` | number | No | Items per page (`prows`). |\n| `price_bucket` | number | No | USD price bucket lower bound (`p_us`): -1 any USD price, 1000, 5000, 10000, 50000, 100000, 500000, 1000000. |\n| `sale_format` | string | No | Buying format (`fp`): D any auction, A online auction, L on-site auction, S sealed auction, B Buy Now, M Make Offer. |\n| `sort` | string | No | Sort key as the site encodes it: `bm asc` Best Match, `p asc`/`p desc` price, `d asc` closest to the exit IP (not reproducible), `ad asc`/`ad desc` ending sooner/later, `yr desc` year (newest first). |\n| `type_id` | number | No | Sub-type id within the category (`t`), e.g. 12912 Tracked Excavator; discover via `include_facets`. |\n| `url` | string | No | Alternatively a pasted listing URL such as https://www.ironplanet.com/Excavators?c=3&sm=0&m=Bobcat; its slug and recognised query parameters are used. |\n| `year_bucket` | number | No | Model-year bucket (`yr`): 2020 = 2020 and newer, 2015 = 2015-2019, 2010 = 2010-2014, 2000 = 2000-2009, 1900 = before 2000. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"canonical_url\": \"https://www.ironplanet.com/Excavators\",\n  \"category_slug\": \"Excavators\",\n  \"items\": [\n    {\n      \"bid_count\": null,\n      \"bid_url\": \"https://www.ironplanet.com/jsp/equip/bidPage.jsp?equipId=16442573\",\n      \"buy_it_now\": true,\n      \"buy_it_now_text\": \"Place Bid\",\n      \"catalog_notes\": null,\n      \"country_code\": \"USA\",\n      \"currency\": \"USD\",\n      \"equip_id\": \"16442573\",\n      \"features\": [\n        \"Enclosed Cab\"\n      ],\n      \"ironclad_assurance\": true,\n      \"latitude\": 35.3363,\n      \"location\": \"Arkansas\",\n      \"longitude\": -94.3712,\n      \"marketplace\": \"I\",\n      \"marketplace_name\": \"IronPlanet\",\n      \"meter\": \"2,222 hrs\",\n      \"photo\": \"https://cdn.ironpla.net/i/23753/514/6acfbfef-5098-4242-ae2f-17f7db7a6d5c-nowater.jpg\",\n      \"photo_large\": \"https://cdn.ironpla.net/i/23753/514/6acfbfef-5098-4242-ae2f-17f7db7a6d5c-full.jpg\",\n      \"photo_thumb\": \"https://cdn.ironpla.net/i/23753/514/6acfbfef-5098-4242-ae2f-17f7db7a6d5c-small.jpg\",\n      \"price_amount\": 24000,\n      \"price_display\": \"US $24,000\",\n      \"realm_id\": 1,\n      \"registration_number\": \"73121\",\n      \"sale_date\": \"Dec 28\",\n      \"sale_format\": \"Online Auction\",\n      \"seller_currency\": \"USD\",\n      \"status_code\": 31,\n      \"title\": \"2022 Volvo ECR88D Mini Excavator\",\n      \"url\": \"https://www.ironplanet.com/for-sale/Excavators-2022-Volvo-ECR88D-Mini-Excavator-Arkansas/16442573\"\n    }\n  ],\n  \"next_offset\": 20,\n  \"observed_at_ms\": 1798477543101,\n  \"offset\": 0,\n  \"page_size\": 20,\n  \"resolved\": {\n    \"category_id\": 3,\n    \"make\": null\n  },\n  \"source_url\": \"https://www.ironplanet.com/Excavators?sm=0&prows=20\",\n  \"title\": \"Trackhoes & Excavators for Sale\",\n  \"total\": 4090\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `category_slug` | The listing path segment used for the query, matching the category or manufacturer. |\n| `canonical_url` | The normalized IronPlanet URL for the retrieved listing page. |\n| `total` | The total number of available listings matching the applied filters. |\n| `next_offset` | The integer offset to pass into the continuation parameter to fetch the next page of results. |\n| `items[].equip_id` | The unique numerical string identifier assigned to the piece of equipment. |\n| `items[].title` | The headline title of the equipment listing, usually containing the year, make, and model. |\n| `items[].price_amount` | The numeric current bid or listing price in the designated currency. |\n| `items[].meter` | The recorded usage reading for the equipment, typically expressed in operational hours. |\n| `items[].features` | An array of strings noting key specifications, equipment attachments, or certification labels. |\n| `items[].ironclad_assurance` | A boolean indicating whether the item has been inspected under the IronClad Assurance standard. |\n\n## Notes\n\n- To paginate through results, pass the value of `next_offset` into the `continuation` request parameter.\n- Free-text keyword searches cannot be run directly; use [ironplanet/suggest](/apis/ironplanet/suggest) to map search terms to a valid category or make slug first.\n- Check `canonical_url` and `resolved` in the response to confirm how the site handled spelling variations or redirected category slugs.\n- Data comes from IronPlanet and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/ironplanet/list-equipment",
+  "created_at": "2026-12-28T14:51:14.787Z"
+}

@@ -1,0 +1,77 @@
+{
+  "name": "sos-nh/race-results",
+  "display_name": "New Hampshire Secretary of Race Results",
+  "type": "api",
+  "vendor": "New Hampshire Secretary of",
+  "vendor_slug": "sos-nh",
+  "description": "NH vote counts and winners for a specific race.",
+  "tags": [
+    "api",
+    "sos-nh",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "sos-nh",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/sos-nh/race-results"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "office"
+    ],
+    "properties": {
+      "year": {
+        "type": "number",
+        "example": 2016,
+        "description": "Even state election year, 2016 to 2026. Defaults to 2026."
+      },
+      "party": {
+        "type": "string",
+        "example": "democratic",
+        "description": "Party primary; required for state_primary results."
+      },
+      "county": {
+        "type": "string",
+        "description": "NH county for its town and ward file, e.g. Hillsborough. Omit for the statewide summary."
+      },
+      "office": {
+        "type": "string",
+        "example": "governor",
+        "description": "Office or race, e.g. governor, US senator, representative in congress district 1, executive council district 2, state senate district 9, state representatives hillsborough, county offices belknap."
+      },
+      "election": {
+        "type": "string",
+        "example": "general",
+        "description": "general (November) or state_primary (September). Defaults to general."
+      },
+      "include_areas": {
+        "type": "boolean",
+        "example": false,
+        "description": "Include per county or town rows. Defaults to true."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# New Hampshire Secretary of Race Results API\n\nThis API returns official New Hampshire election results for a specified office, covering general elections and state primaries from 2016 through 2026. It outputs candidate vote totals, parties, identified race leaders, and per-county or per-town vote breakdowns. Requests require an office name, along with optional parameters to specify the election year, election type, party, or county.\n\n## Use cases\n\n- Retrieve statewide vote totals and winners for the New Hampshire gubernatorial race.\n- Pull town-by-town vote breakdowns for a specific county by providing the county name.\n- Check whether recount numbers or election-night figures have been certified for a contest.\n- Collect historical general and state primary tallies for legislative and congressional districts.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/sos-nh/race-results\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"office\": \"governor\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `county` | string | No | NH county for its town and ward file, e.g. Hillsborough. Omit for the statewide summary. |\n| `election` | string | No | general (November) or state_primary (September). Defaults to general. |\n| `include_areas` | boolean | No | Include per county or town rows. Defaults to true. |\n| `office` | string | Yes | Office or race, e.g. governor, US senator, representative in congress district 1, executive council district 2, state senate district 9, state representatives hillsborough, county offices belknap. |\n| `party` | string | No | Party primary; required for state_primary results. |\n| `year` | number | No | Even state election year, 2016 to 2026. Defaults to 2026. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"contests\": [\n    {\n      \"areas\": [\n        {\n          \"name\": \"Belknap\",\n          \"votes\": [\n            11152\n          ],\n          \"write_ins\": 46\n        }\n      ],\n      \"candidate_order\": [\n        \"Cinde Warmington\"\n      ],\n      \"candidates\": [\n        {\n          \"name\": \"Kelly Ayotte\",\n          \"party\": \"r\",\n          \"party_name\": \"Republican\",\n          \"votes\": 324734,\n          \"write_in\": false\n        }\n      ],\n      \"leaders\": [\n        \"Kelly Ayotte\"\n      ],\n      \"name\": \"Governor\",\n      \"seats\": 1,\n      \"total_votes\": 632943,\n      \"write_ins\": 745\n    }\n  ],\n  \"date\": \"2026-11-03\",\n  \"election\": \"general\",\n  \"file\": {\n    \"format\": \"xlsx\",\n    \"group\": \"Governor\",\n    \"label\": \"Governor Summnary\",\n    \"url\": \"https://www.sos.nh.gov/sites/g/files/ehbemt561/files/media/media_document/2026-ge-governor-summary.xlsx\"\n  },\n  \"listing_url\": \"https://www.sos.nh.gov/2026-general-election-results\",\n  \"note\": \"Official NH Secretary of State tallies as reported by town and city clerks; subject to amendments and recounts.\",\n  \"observed_at_ms\": 1798473759999,\n  \"party\": null,\n  \"title\": \"Governor\",\n  \"year\": 2026\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `contests[]` | List of election contests returned for the queried office. |\n| `contests[].areas[]` | Geographic breakdown of results by county or town, detailing individual vote counts and write-ins. |\n| `contests[].candidate_order[]` | List of candidate names matching the index positions of vote counts inside each area's votes array. |\n| `contests[].candidates[].name` | Full name of the running candidate. |\n| `contests[].candidates[].votes` | Total certified votes received by the candidate across the entire contest. |\n| `contests[].leaders[]` | List of candidate names currently leading or declared winners of the contest. |\n| `contests[].total_votes` | Total number of votes cast across all candidates and write-ins for the contest. |\n| `file` | Metadata detailing the source Excel workbook published by the Secretary of State, including file URL and format. |\n| `listing_url` | Direct URL to the official Secretary of State web page hosting the election results. |\n| `observed_at_ms` | Timestamp in Unix milliseconds indicating when the result data was recorded. |\n\n## Notes\n\n- When querying `state_primary` elections, the `party` parameter is required.\n- Provide a `county` name to receive local town and ward figures; omitting it returns the statewide summary with county-level areas.\n- Before clerks report or post results for an election, the API returns a `not_found` status with a 'not posted yet' message.\n- To find available contests or verify election dates, refer to [sos-nh/election-results-index](/apis/sos-nh/election-results-index) and [sos-nh/election-calendar](/apis/sos-nh/election-calendar).\n- Data comes from New Hampshire Secretary of and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/sos-nh/race-results",
+  "created_at": "2026-12-28T15:27:13.106Z"
+}

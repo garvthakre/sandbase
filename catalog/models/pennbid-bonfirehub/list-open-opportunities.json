@@ -1,0 +1,68 @@
+{
+  "name": "pennbid-bonfirehub/list-open-opportunities",
+  "display_name": "PennBid public procurement portal List Open Opportunities",
+  "type": "api",
+  "vendor": "PennBid public procurement portal",
+  "vendor_slug": "pennbid-bonfirehub",
+  "description": "Find currently open bids/RFPs on PennBid by keyword (project name or awarding agency) or closing window, then pass `project_id` to `get_opportunity`.",
+  "tags": [
+    "api",
+    "pennbid-bonfirehub",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "pennbid-bonfirehub",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/pennbid-bonfirehub/list-open-opportunities"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "q": {
+        "type": "string",
+        "description": "Case-insensitive substring matched against the project name and the reference (awarding agency / county) text."
+      },
+      "limit": {
+        "type": "number",
+        "example": 50,
+        "description": "Page size applied locally (default 50)."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Zero-based position in the filtered, sorted list; pass `next_offset` from the previous page."
+      },
+      "closing_to": {
+        "type": "string",
+        "description": "Keep opportunities closing at or before this UTC instant. A date alone means the end of that day (23:59:59Z). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)?$."
+      },
+      "closing_from": {
+        "type": "string",
+        "description": "Keep opportunities closing at or after this UTC instant. A date alone means the start of that day (00:00:00Z). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)?$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# PennBid public procurement portal List Open Opportunities API\n\nThis API returns a list of currently open public procurement opportunities and bids published on PennBid. It supports optional query parameters for text searches across titles and agencies, submission closing date windows, and pagination limits.\n\n## Use cases\n\n- Monitor upcoming Pennsylvania municipal contract deadlines across specific date ranges.\n- Search for open public works bids matching specific keywords such as roofing or road repair.\n- Filter active solicitations by awarding agency, authority, or county.\n- Collect project IDs to retrieve detailed bid documents and requirements using the opportunity detail endpoint.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/pennbid-bonfirehub/list-open-opportunities\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `closing_from` | string | No | Keep opportunities closing at or after this UTC instant. A date alone means the start of that day (00:00:00Z). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)?$. |\n| `closing_to` | string | No | Keep opportunities closing at or before this UTC instant. A date alone means the end of that day (23:59:59Z). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)?$. |\n| `limit` | number | No | Page size applied locally (default 50). |\n| `offset` | number | No | Zero-based position in the filtered, sorted list; pass `next_offset` from the previous page. |\n| `q` | string | No | Case-insensitive substring matched against the project name and the reference (awarding agency / county) text. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 50,\n  \"items\": [\n    {\n      \"date_close\": \"2026-12-28T16:00:00Z\",\n      \"department_id\": \"15449\",\n      \"name\": \"Coleman Court Roof Replacement Project\",\n      \"private_project_id\": \"625c2fa9826000ba4268f7b803b3284a\",\n      \"project_id\": \"264333\",\n      \"reference\": \"Better Homes Inc. of Bucks County, PA\",\n      \"status_id\": 2,\n      \"sub_status_id\": 1,\n      \"url\": \"https://pennbid.bonfirehub.com/opportunities/264333\",\n      \"visibility_id\": 1\n    }\n  ],\n  \"limit\": 50,\n  \"matched\": 146,\n  \"next_offset\": 50,\n  \"observed_at_ms\": 1798473546644,\n  \"offset\": 0,\n  \"total\": 146\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of opportunity records returned in the current response page. |\n| `items[].project_id` | The public identifier for the opportunity, used to query details or construct the portal link. |\n| `items[].name` | The title or description of the procurement project. |\n| `items[].reference` | The issuing agency, municipality, or county reference for the bid. |\n| `items[].date_close` | The bid submission deadline as an ISO 8601 UTC timestamp. |\n| `items[].url` | The direct public web address to view the opportunity on the PennBid Bonfire portal. |\n| `items[].department_id` | The internal PennBid department identifier associated with the procurement. |\n| `matched` | The total number of opportunities matching the query and date filters. |\n| `next_offset` | The offset value to pass into the next request to fetch the subsequent page of results. |\n| `observed_at_ms` | The Unix millisecond timestamp recording when the data was retrieved. |\n\n## Notes\n\n- Date filters `closing_from` and `closing_to` accept UTC strings in YYYY-MM-DD or full ISO 8601 format (YYYY-MM-DDTHH:MM:SSZ).\n- Pagination is controlled by `limit` (defaulting to 50) and `offset`, with `next_offset` indicating the position for the next page.\n- Results are sorted by closing deadline in ascending order, followed by `project_id`.\n- Use the `project_id` from the results to look up comprehensive details via [pennbid-bonfirehub/get-opportunity](/apis/pennbid-bonfirehub/get-opportunity).\n- Data comes from PennBid public procurement portal and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/pennbid-bonfirehub/list-open-opportunities",
+  "created_at": "2026-12-28T15:13:31.255Z"
+}

@@ -1,0 +1,75 @@
+{
+  "name": "cpsc/list-recalls",
+  "display_name": "U.S. CPSC (cpsc.gov) List Recalls",
+  "type": "api",
+  "vendor": "U.S. CPSC (cpsc.gov)",
+  "vendor_slug": "cpsc",
+  "description": "Browse or filter recalls by hazard or product category (ids from recall_filter_options), keyword or date window; pass each row's url to get_recall for the full notice.",
+  "tags": [
+    "api",
+    "cpsc",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "cpsc",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/cpsc/list-recalls"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 0,
+        "description": "Zero-based page index; the response's next_page or meta continuation gives the next one."
+      },
+      "query": {
+        "type": "string",
+        "description": "Keyword matched against title, product name, hazard, description and company fields (the site's combined-fields search)."
+      },
+      "date_to": {
+        "type": "string",
+        "description": "Latest recall date, YYYY-MM-DD (inclusive). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "date_from": {
+        "type": "string",
+        "description": "Earliest recall date, YYYY-MM-DD (inclusive). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "hazard_id": {
+        "type": "string",
+        "description": "Hazard taxonomy term id from recall_filter_options (kind hazard), e.g. 807 = Burn. Pattern: ^[0-9]+$."
+      },
+      "manufactured_in": {
+        "type": "string",
+        "description": "Country of manufacture as printed on the notice, e.g. China."
+      },
+      "product_category_id": {
+        "type": "string",
+        "description": "Product-category taxonomy term id from recall_filter_options (kind product_category), e.g. 3133 = Air Fryer. Pattern: ^[0-9]+$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# U.S. CPSC (cpsc.gov) List Recalls API\n\nThis endpoint lists product safety recalls published by the U.S. Consumer Product Safety Commission (CPSC), sorted with the newest notices first. It accepts optional filters for keywords, date ranges, manufacturing country, and specific hazard or product category taxonomy IDs. Each result provides recall summary details including the hazard description, remedy, units affected, and consumer contact channels.\n\n## Use cases\n\n- Monitor consumer recalls within a specific date window for regulatory compliance tracking.\n- Filter recalls by taxonomy ID to analyze recurring hazard types like burns or fall risks.\n- Search recall notices by country of manufacture to assess supply chain risk.\n- Retrieve official recall URLs and pass them to cpsc/get-recall to extract full notice details.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/cpsc/list-recalls\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `date_from` | string | No | Earliest recall date, YYYY-MM-DD (inclusive). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `date_to` | string | No | Latest recall date, YYYY-MM-DD (inclusive). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `hazard_id` | string | No | Hazard taxonomy term id from recall_filter_options (kind hazard), e.g. 807 = Burn. Pattern: ^[0-9]+$. |\n| `manufactured_in` | string | No | Country of manufacture as printed on the notice, e.g. China. |\n| `page` | number | No | Zero-based page index; the response's next_page or meta continuation gives the next one. |\n| `product_category_id` | string | No | Product-category taxonomy term id from recall_filter_options (kind product_category), e.g. 3133 = Air Fryer. Pattern: ^[0-9]+$. |\n| `query` | string | No | Keyword matched against title, product name, hazard, description and company fields (the site's combined-fields search). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 10,\n  \"filters\": {\n    \"date_from\": null,\n    \"date_to\": null,\n    \"hazard_id\": null,\n    \"manufactured_in\": null,\n    \"product_category_id\": null,\n    \"query\": null\n  },\n  \"last_page\": 1019,\n  \"next_page\": 1,\n  \"observed_at_ms\": 1798441376090,\n  \"page\": 0,\n  \"recalls\": [\n    {\n      \"consumer_contact\": {\n        \"email\": \"LiCBCoinBatteryrecall@outlook.com\",\n        \"phone\": null,\n        \"website\": null\n      },\n      \"date\": \"2026-12-17\",\n      \"fiscal_year\": 2027,\n      \"hazard\": \"The lithium button cell and coin batteries are not in child-resistant packaging and do not bear the warning labels required under Reese’s Law. When button ce...\",\n      \"image_url\": \"https://www.cpsc.gov/s3fs-public/LiCB1.png?VersionId=Wo5pqzI9qtpj8BS0UJSjmu8R9VW9cCjP\",\n      \"remedy\": \"Consumers should stop using the batteries immediately, place them in an area that children cannot access and contact LiCB for a full refund. Consumers should...\",\n      \"title\": \"LiCB Expands Recall of Button Cell and Coin Batteries Due to Risk of Serious Injury or Death from Battery Ingestion; Violate Federal Statute for Child-Resist...\",\n      \"units\": \"About 107,701 (including about 94,000 that were previously recalled on May 14, 2026)\",\n      \"url\": \"https://www.cpsc.gov/Recalls/2027/LiCB-Expands-Recall-of-Button-Cell-and-Coin-Batteries-Due-to-Risk-of-Serious-Injury-or-Death-from-Battery-Ingestion-Violate...\"\n    }\n  ],\n  \"source_url\": \"https://www.cpsc.gov/Recalls?search_combined_fields=&field_rc_date_value=&field_rc_date_value_1=&field_rc_hazards_target_id=All&field_rc_recall_by_product_ta...\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Number of recall records returned in the current page. |\n| `page` | Zero-based index of the current page. |\n| `next_page` | Zero-based index of the next page, or null if on the last page. |\n| `last_page` | Zero-based index of the final available page of results. |\n| `recalls[].title` | Headline of the recall notice describing the affected product and danger. |\n| `recalls[].date` | Official publication date of the recall in YYYY-MM-DD format. |\n| `recalls[].hazard` | Summary explanation of the danger posed by the recalled product. |\n| `recalls[].remedy` | Action required by the consumer, such as returning the item or receiving a replacement. |\n| `recalls[].units` | Estimated count of affected product units sold or distributed. |\n| `recalls[].url` | Full web URL to the official CPSC recall notice page. |\n\n## Notes\n\n- Pagination is zero-based; increment `page` or use `next_page` to fetch subsequent batches.\n- Date parameters `date_from` and `date_to` require the `YYYY-MM-DD` format.\n- Taxonomy terms for `hazard_id` and `product_category_id` can be looked up using [cpsc/recall-filter-options](/apis/cpsc/recall-filter-options).\n- To fetch the full text and metadata of an individual notice, pass `recalls[].url` to [cpsc/get-recall](/apis/cpsc/get-recall).\n- Data comes from U.S. CPSC (cpsc.gov) and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/cpsc/list-recalls",
+  "created_at": "2026-12-28T05:04:15.206Z"
+}

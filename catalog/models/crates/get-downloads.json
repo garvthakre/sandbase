@@ -1,0 +1,57 @@
+{
+  "name": "crates/get-downloads",
+  "display_name": "crates.io Get Downloads",
+  "type": "api",
+  "vendor": "crates.io",
+  "vendor_slug": "crates",
+  "description": "Chart or compare recent download activity; `search_crates` and `get_crate` already carry all-time and 90-day totals.",
+  "tags": [
+    "api",
+    "crates",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "crates",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/crates/get-downloads"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "name"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "example": "syn",
+        "description": "Crate name exactly as published on crates.io (case-sensitive; `-` and `_` are distinct). Pattern: ^[A-Za-z0-9_-]+$."
+      },
+      "version": {
+        "type": "string",
+        "description": "Exact version string as published (e.g. `1.0.229`). Pattern: ^[0-9A-Za-z.+-]+$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# crates.io Get Downloads API\n\nReturns daily download statistics and totals over a 90-day window for a specified crate or version. It requires a crate name and accepts an optional exact version string to scope the results. When requested for an entire crate, it also provides a download breakdown for the top versions.\n\n## Use cases\n\n- Plotting a crate's daily download trajectory over the trailing 90 days.\n- Evaluating the adoption rate of a specific new version compared to older releases.\n- Auditing recent traffic shifts across a crate's top five published versions.\n- Comparing recent 90-day download momentum between alternative crates.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/crates/get-downloads\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\": \"syn\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `name` | string | Yes | Crate name exactly as published on crates.io (case-sensitive; `-` and `_` are distinct). Pattern: ^[A-Za-z0-9_-]+$. |\n| `version` | string | No | Exact version string as published (e.g. `1.0.229`). Pattern: ^[0-9A-Za-z.+-]+$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"crate\": \"syn\",\n  \"days\": [\n    {\n      \"date\": \"2026-09-30\",\n      \"downloads\": 10687655\n    }\n  ],\n  \"end_date\": \"2026-12-28\",\n  \"observed_at_ms\": 1798477963350,\n  \"per_version\": [\n    {\n      \"downloads\": 144439700,\n      \"version\": \"3.0.10\",\n      \"version_id\": 3756967\n    }\n  ],\n  \"source_url\": \"https://crates.io/api/v1/crates/syn/downloads?include=versions\",\n  \"start_date\": \"2026-09-30\",\n  \"total\": 1224526954,\n  \"version\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `crate` | The exact name of the requested crate as a string. |\n| `start_date` | The earliest UTC calendar date included in the 90-day metrics window, formatted as YYYY-MM-DD. |\n| `end_date` | The most recent UTC calendar date included in the metrics window, formatted as YYYY-MM-DD. |\n| `total` | Total count of downloads recorded across the entire 90-day window. |\n| `days[].date` | The UTC calendar date for the specific daily download count, formatted as YYYY-MM-DD. |\n| `days[].downloads` | The integer number of downloads recorded on that specific calendar day. |\n| `per_version[].version` | The semantic version string for one of the crate's top-downloaded versions in this period. |\n| `per_version[].downloads` | Total downloads attributed to this specific version during the 90-day window. |\n| `version` | The specific version string filtered by the request, or null if querying crate-level downloads. |\n\n## Notes\n\n- Crate names are case-sensitive, and hyphens and underscores are treated as distinct characters.\n- For crate-level requests, the `per_version` list reports up to the five most-downloaded versions, grouping remaining versions into an aggregate count.\n- If you only require aggregate all-time or standard 90-day download counts without daily time-series data, consider using [crates/get-crate](/apis/crates/get-crate) or [crates/search-crates](/apis/crates/search-crates).\n- Data comes from crates.io and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/crates/get-downloads",
+  "created_at": "2026-12-28T14:23:38.626Z"
+}

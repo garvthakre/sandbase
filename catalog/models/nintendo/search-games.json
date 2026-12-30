@@ -1,0 +1,82 @@
+{
+  "name": "nintendo/search-games",
+  "display_name": "Nintendo Search Games",
+  "type": "api",
+  "vendor": "Nintendo",
+  "vendor_slug": "nintendo",
+  "description": "Finding Nintendo console games, checking sale prices, or filtering the eShop catalog by platform or genre.",
+  "tags": [
+    "api",
+    "nintendo",
+    "media"
+  ],
+  "capabilities": [
+    "api",
+    "nintendo",
+    "media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/nintendo/search-games"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "0-based page index (default 0)."
+      },
+      "sort": {
+        "type": "string",
+        "example": "relevance",
+        "description": "Sort order (default relevance)."
+      },
+      "genre": {
+        "type": "string",
+        "description": "Optional genre label filter (e.g. Action, Adventure, Puzzle, Simulation, Shooting)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Number of games per page (default 20, max 50)."
+      },
+      "query": {
+        "type": "string",
+        "description": "Optional search keywords (e.g. zelda, mario kart, metroid). Leave omitted or empty to browse with filters."
+      },
+      "on_sale": {
+        "type": "boolean",
+        "example": false,
+        "description": "When true, restrict results to currently discounted eShop deals."
+      },
+      "platform": {
+        "type": "string",
+        "description": "Optional platform filter (e.g. Nintendo Switch, Nintendo Switch 2)."
+      },
+      "availability": {
+        "type": "string",
+        "description": "Optional availability filter (e.g. Available now, New releases, Coming soon, Pre-order)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Nintendo Search Games API\n\nThis API searches the Nintendo US eShop catalog and returns matching games with their pricing, platforms, release dates, and availability statuses. It accepts an optional text search query alongside filters for platform, genre, availability status, discount state, and sorting order.\n\n## Use cases\n\n- Locating games currently discounted on the Nintendo eShop.\n- Filtering the catalog for games released or scheduled for Nintendo Switch 2.\n- Searching for titles by keyword to retrieve identifiers, cover images, and store URLs.\n- Browsing upcoming releases and pre-orders within specific genres.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/nintendo/search-games\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `availability` | string | No | Optional availability filter (e.g. Available now, New releases, Coming soon, Pre-order). |\n| `genre` | string | No | Optional genre label filter (e.g. Action, Adventure, Puzzle, Simulation, Shooting). |\n| `limit` | number | No | Number of games per page (default 20, max 50). |\n| `on_sale` | boolean | No | When true, restrict results to currently discounted eShop deals. |\n| `page` | number | No | 0-based page index (default 0). |\n| `platform` | string | No | Optional platform filter (e.g. Nintendo Switch, Nintendo Switch 2). |\n| `query` | string | No | Optional search keywords (e.g. zelda, mario kart, metroid). Leave omitted or empty to browse with filters. |\n| `sort` | string | No | Sort order (default relevance). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"games\": [\n    {\n      \"availability\": [\n        \"Pre-order\"\n      ],\n      \"developer\": null,\n      \"discounted\": false,\n      \"esrb_rating\": \"E10\",\n      \"final_price\": 69.99,\n      \"genres\": [],\n      \"has_dlc\": false,\n      \"image_url\": \"https://assets.nintendo.com/image/upload/store/software/switch2/70010000135065/eb70e658b976eace2e7028f4c2fe1dd8a431919403bb3ed03c1c2fb4f69d8dd6\",\n      \"nsuid\": \"70010000135065\",\n      \"object_id\": \"7100135065\",\n      \"percent_off\": null,\n      \"platform\": \"Nintendo Switch 2\",\n      \"platforms\": [\n        \"Nintendo Switch 2\"\n      ],\n      \"player_count\": \"2+\",\n      \"publisher\": \"Nintendo\",\n      \"regular_price\": 69.99,\n      \"release_date\": \"2027-03-04T00:00:00.000Z\",\n      \"release_date_display\": \"03/04/2027\",\n      \"sale_price\": null,\n      \"title\": \"Kirby™ and the World Beyond\",\n      \"url\": \"https://www.nintendo.com/us/store/products/kirby-and-the-world-beyond-switch-2/\",\n      \"url_key\": \"kirby-and-the-world-beyond-switch-2\"\n    }\n  ],\n  \"page\": 0,\n  \"query\": \"\",\n  \"source_url\": \"https://u3b6gr4ua3-dsn.algolia.net/1/indexes/store_game_en_us/query\",\n  \"total\": 37750,\n  \"total_pages\": 50\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `games[].title` | Full title of the game. |\n| `games[].nsuid` | Unique numeric string identifier for the game on the Nintendo eShop. |\n| `games[].final_price` | Current purchase price in USD, reflecting discounts if active. |\n| `games[].regular_price` | Standard retail price in USD before discounts. |\n| `games[].discounted` | Boolean indicating whether the game is currently on sale below its regular price. |\n| `games[].platform` | Primary platform designation, such as Nintendo Switch or Nintendo Switch 2. |\n| `games[].release_date` | Release date formatted as an ISO 8601 UTC timestamp. |\n| `games[].availability` | List of current availability flags, such as Pre-order, Coming soon, or Available now. |\n| `total` | Total number of games matching the query and filter parameters. |\n| `page` | Current zero-based page number of the results. |\n\n## Notes\n\n- Pagination uses a 0-based index via the `page` parameter, and the maximum allowed `limit` per page is 50.\n- The `query` parameter can be omitted or left blank to browse titles using category, availability, or platform filters.\n- To view full product details for an individual title, use [nintendo/get-game](/apis/nintendo/get-game) with the game's slug or identifier.\n- Data comes from Nintendo and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/nintendo/search-games",
+  "created_at": "2026-12-28T15:05:38.723Z"
+}

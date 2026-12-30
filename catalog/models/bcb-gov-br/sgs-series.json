@@ -1,0 +1,67 @@
+{
+  "name": "bcb-gov-br/sgs-series",
+  "display_name": "Banco Central do Brasil open data Sgs Series",
+  "type": "api",
+  "vendor": "Banco Central do Brasil open data",
+  "vendor_slug": "bcb-gov-br",
+  "description": "Get the numbers for a known SGS code.",
+  "tags": [
+    "api",
+    "bcb-gov-br",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "bcb-gov-br",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/bcb-gov-br/sgs-series"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "codigo"
+    ],
+    "properties": {
+      "codigo": {
+        "type": "string",
+        "example": "433",
+        "description": "SGS series code (e.g. 432), or a pasted https://api.bcb.gov.br/dados/serie/bcdata.sgs.<code>/... URL; the URL's own `/ultimos/N` or `dataInicial`/`dataFinal` apply unless `ultimos`/`data_inicial`/`data_final` are given."
+      },
+      "ultimos": {
+        "type": "number",
+        "example": 10,
+        "description": "Return only the last N observations (server maximum 20). Mutually exclusive with the date window."
+      },
+      "data_final": {
+        "type": "string",
+        "example": "data_inicial",
+        "description": "Last observation date (inclusive), YYYY-MM-DD. Defaults to today on the server. At most 10 years after `data_inicial`. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "data_inicial": {
+        "type": "string",
+        "description": "First observation date (inclusive), YYYY-MM-DD. Required by the server for daily series. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Banco Central do Brasil open data Sgs Series API\n\nReturns time-series observations from the Banco Central do Brasil (BCB) Sistema Gerenciador de Séries Temporais (SGS) system. Requests require an SGS series code (`codigo`) alongside either a recent record count (`ultimos`) or an inclusive date range (`data_inicial` and `data_final`). Monthly and lower-frequency series return their complete historical record if no range or count is provided.\n\n## Use cases\n\n- Track the latest Brazilian benchmark interest rate target (Selic) or CDI rates.\n- Retrieve historical inflation index values such as monthly IPCA or IGP-M for contract adjustments.\n- Monitor daily USD/BRL PTAX exchange rates over specific historical date windows.\n- Pull economic activity indicators like the IBC-Br index for macroeconomic analysis.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/bcb-gov-br/sgs-series\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"codigo\": \"433\", \"ultimos\": 10}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `codigo` | string | Yes | SGS series code (e.g. 432), or a pasted https://api.bcb.gov.br/dados/serie/bcdata.sgs.<code>/... URL; the URL's own `/ultimos/N` or `dataInicial`/`dataFinal` apply unless `ultimos`/`data_inicial`/`data_final` are given. |\n| `data_final` | string | No | Last observation date (inclusive), YYYY-MM-DD. Defaults to today on the server. At most 10 years after `data_inicial`. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `data_inicial` | string | No | First observation date (inclusive), YYYY-MM-DD. Required by the server for daily series. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `ultimos` | number | No | Return only the last N observations (server maximum 20). Mutually exclusive with the date window. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"codigo\": 433,\n  \"count\": 10,\n  \"data_final\": null,\n  \"data_inicial\": null,\n  \"observations\": [\n    {\n      \"data\": \"01/02/2026\",\n      \"date\": \"2026-02-01\",\n      \"valor\": \"0.70\",\n      \"value\": 0.7\n    }\n  ],\n  \"observed_at_ms\": 1798477729550,\n  \"ultimos\": 10,\n  \"url\": \"https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados/ultimos/10?formato=json\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `codigo` | The numeric identifier of the requested SGS time series. |\n| `count` | The total number of observation records returned in the response array. |\n| `data_final` | The end date of the requested observation window in YYYY-MM-DD format, or null when using the 'ultimos' parameter. |\n| `data_inicial` | The start date of the requested observation window in YYYY-MM-DD format, or null when using the 'ultimos' parameter. |\n| `observations[].data` | The observation date represented in Brazilian DD/MM/YYYY string format. |\n| `observations[].date` | The observation date normalized to ISO 8601 YYYY-MM-DD format. |\n| `observations[].valor` | The raw observation value as a decimal string returned by the upstream registry. |\n| `observations[].value` | The observation value parsed as a numeric float, or null if the original string is non-numeric. |\n| `observed_at_ms` | The Unix timestamp in milliseconds indicating when the observation batch was retrieved. |\n| `url` | The canonical upstream BCB URL used to fetch the time series data. |\n\n## Notes\n\n- The `ultimos` parameter accepts an integer between 1 and 20 and cannot be combined with `data_inicial` or `data_final`.\n- Daily series require `data_inicial` and enforce a maximum window size of 10 years between `data_inicial` and `data_final`.\n- To locate specific series codes by keyword or category, query [bcb-gov-br/datasets-search](/apis/bcb-gov-br/datasets-search) to inspect the `codigo_sgs` metadata field.\n- Data comes from Banco Central do Brasil open data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/bcb-gov-br/sgs-series",
+  "created_at": "2026-12-28T14:08:51.835Z"
+}

@@ -1,0 +1,55 @@
+{
+  "name": "tenderned-nl/get-notice-documents",
+  "display_name": "TenderNed Get Notice Documents",
+  "type": "api",
+  "vendor": "TenderNed",
+  "vendor_slug": "tenderned-nl",
+  "description": "After get_notice, when the caller needs the tender documents.",
+  "tags": [
+    "api",
+    "tenderned-nl",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "tenderned-nl",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/tenderned-nl/get-notice-documents"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A pasted https://www.tenderned.nl/aankondigingen/overzicht/{publicatieId} URL (tabs, query strings and fragments are ignored)."
+      },
+      "publication_id": {
+        "type": "string",
+        "example": "443070",
+        "description": "TenderNed `publicatieId` of one notice version, e.g. `443070` (from a search_notices row or the public URL). Pattern: ^[0-9]{1,12}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# TenderNed Get Notice Documents API\n\nReturns the list of public documents attached to a specific TenderNed procurement notice, including direct download links and an archive URL for all files. It requires either a numerical publication ID or the full TenderNed notice URL.\n\n## Use cases\n\n- Downloading procurement specifications and appendices after discovering a notice via the search API.\n- Checking for updated documents or information notices (nota van inlichtingen) issued during an active tender.\n- Fetching the all-documents ZIP archive for offline processing or archiving.\n- Retrieving the official notice publication PDF for compliance records.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/tenderned-nl/get-notice-documents\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"publication_id\": \"443070\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `publication_id` | string | No | TenderNed `publicatieId` of one notice version, e.g. `443070` (from a search_notices row or the public URL). Pattern: ^[0-9]{1,12}$. |\n| `url` | string | No | A pasted https://www.tenderned.nl/aankondigingen/overzicht/{publicatieId} URL (tabs, query strings and fragments are ignored). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 59,\n  \"country\": \"NL\",\n  \"documents\": [\n    {\n      \"category\": {\n        \"code\": \"DOC\",\n        \"label\": \"Aanbestedingsdocumenten\"\n      },\n      \"document_id\": \"a32d0a7ea1f629cb30cc75c6e8b39fcc\",\n      \"download_id\": \"15076286\",\n      \"download_url\": \"https://www.tenderned.nl/papi/tenderned-rs-tns/v2/publicaties/443070/documenten/15076286/content\",\n      \"file_type\": {\n        \"code\": \"xlsx\",\n        \"label\": \"Excel 2007\"\n      },\n      \"name\": \"Bijlage B.2 - Prijzenblad Totaal prijs Uitwerking centrumplannen Teylingen 20261019\",\n      \"published_date\": \"2026-10-19\",\n      \"size_bytes\": 14872,\n      \"virus_flagged\": false\n    }\n  ],\n  \"language\": \"nl\",\n  \"observed_at_ms\": 1798476632044,\n  \"publication_id\": \"443070\",\n  \"source_url\": \"https://www.tenderned.nl/aankondigingen/overzicht/443070/documenten\",\n  \"time_zone\": \"Europe/Amsterdam\",\n  \"zip_url\": \"https://www.tenderned.nl/papi/tenderned-rs-tns/v2/publicaties/443070/documenten/zip\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Total number of public documents available for this notice publication. |\n| `documents[].category.code` | Internal short code representing the document type, such as DOC, NVI, or ANK. |\n| `documents[].name` | The filename or descriptive title of the document as uploaded to TenderNed. |\n| `documents[].download_url` | Direct HTTPS URL to download the individual file without authentication. |\n| `documents[].file_type.code` | File extension and format code, such as xlsx or pdf. |\n| `documents[].published_date` | The date the file was published, formatted as YYYY-MM-DD. |\n| `documents[].size_bytes` | Total size of the document file in bytes. |\n| `documents[].virus_flagged` | Boolean flag indicating whether the file was marked as infected during malware scanning. |\n| `zip_url` | Direct HTTPS URL to download all public documents for this notice in a single ZIP file. |\n\n## Notes\n\n- Provide either `publication_id` (a 1 to 12 digit string) or a full TenderNed URL; extra URL fragments or query parameters are stripped automatically.\n- Typically invoked after identifying notices with [tenderned-nl/search-notices](/apis/tenderned-nl/search-notices) or retrieving publication details with [tenderned-nl/get-notice](/apis/tenderned-nl/get-notice).\n- If a valid notice has no public documents attached, the response returns an empty `documents` array with a `count` of 0; invalid IDs return a not found error.\n- `download_url` and `zip_url` point to external binary endpoints on tenderned.nl and do not require authentication headers.\n- Data comes from TenderNed and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/tenderned-nl/get-notice-documents",
+  "created_at": "2026-12-28T15:32:17.655Z"
+}

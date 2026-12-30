@@ -6,7 +6,7 @@
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 
-After search_jobs, with the company slug from a card's company_url (e.g.
+Find open positions and total listing counts for a specified employer by company slug, target US city and state, and optional search radius.
 
 ## Pricing
 

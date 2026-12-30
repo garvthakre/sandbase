@@ -1,0 +1,63 @@
+{
+  "name": "nseindia/financial-results",
+  "display_name": "NSE India Financial Results",
+  "type": "api",
+  "vendor": "NSE India",
+  "vendor_slug": "nseindia",
+  "description": "Results history for a known symbol, latest quarter first.",
+  "tags": [
+    "api",
+    "nseindia",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "nseindia",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/nseindia/financial-results"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "symbol"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Maximum rows to return."
+      },
+      "period": {
+        "type": "string",
+        "example": "Quarterly",
+        "description": "Result period."
+      },
+      "symbol": {
+        "type": "string",
+        "example": "RELIANCE",
+        "description": "NSE ticker symbol, e.g. RELIANCE, TCS, M&M, BAJAJ-AUTO (case-insensitive). Pattern: ^[A-Za-z0-9&\\-]+$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NSE India Financial Results API\n\nThis API returns financial result filings for an individual NSE-listed stock, ordered from newest to oldest. It covers Integrated Filing (Financials) submissions starting from March 2025 as well as historical legacy disclosures. Requests require a stock symbol and optionally accept period filters and row count limits.\n\n## Use cases\n\n- Retrieving links to XBRL and iXBRL financial statements for automated earnings extraction.\n- Verifying whether a company filed standalone or consolidated quarterly statements.\n- Checking the audit status of financial reports submitted to the exchange.\n- Tracking historical financial reporting dates and submission timestamps over multiple fiscal periods.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/nseindia/financial-results\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"symbol\": \"RELIANCE\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Maximum rows to return. |\n| `period` | string | No | Result period. |\n| `symbol` | string | Yes | NSE ticker symbol, e.g. RELIANCE, TCS, M&M, BAJAJ-AUTO (case-insensitive). Pattern: ^[A-Za-z0-9&\\-]+$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 25,\n  \"country\": \"IN\",\n  \"exchange\": \"NSE\",\n  \"observed_at_ms\": 1798474535584,\n  \"period\": \"Quarterly\",\n  \"results\": [\n    {\n      \"audited\": \"Un-Audited\",\n      \"broadcast_date\": \"30-Oct-2026 21:32:55\",\n      \"company_name\": \"Reliance Industries Limited\",\n      \"consolidated\": \"Consolidated\",\n      \"cumulative\": null,\n      \"description\": \"Integrated Filing- Financials\",\n      \"filing_date\": \"30-Oct-2026 21:32:55\",\n      \"financial_year\": \"01-Apr-2026 To 31-Mar-2027\",\n      \"format\": null,\n      \"from_date\": \"2026-07-01\",\n      \"ind_as\": null,\n      \"industry\": null,\n      \"is_bank\": null,\n      \"isin\": null,\n      \"ixbrl_url\": \"https://nsearchives.nseindia.in/corporate/ixbrl/INTEGRATED_FILING_INDAS_207709_30102026213255_iXBRL_WEB.html\",\n      \"old_new_flag\": null,\n      \"params\": null,\n      \"pdf_url\": null,\n      \"period\": \"Quarterly\",\n      \"re_ind\": null,\n      \"relating_to\": \"Second Quarter\",\n      \"revision_remark\": null,\n      \"seq_number\": \"207709\",\n      \"source\": \"integrated_filing\",\n      \"submission_type\": \"Original\",\n      \"symbol\": \"RELIANCE\",\n      \"to_date\": \"2026-09-30\",\n      \"xbrl_url\": \"https://nsearchives.nseindia.in/corporate/xbrl/INTEGRATED_FILING_INDAS_1750537_30102026093254_WEB.xml\"\n    }\n  ],\n  \"source_url\": \"https://www.nseindia.com/api/integrated-filing-results?index=equities&symbol=RELIANCE&type=Integrated+Filing-+Financials\",\n  \"symbol\": \"RELIANCE\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Total number of filing records returned in the response. |\n| `period` | The reporting period filter applied to the request, such as 'Quarterly' or 'Annual'. |\n| `symbol` | The NSE ticker symbol matching the queried company. |\n| `results[].audited` | Audit status of the filing, typically 'Audited' or 'Un-Audited'. |\n| `results[].consolidated` | Scope of the financial statement, indicating whether results are 'Consolidated' or 'Standalone'. |\n| `results[].filing_date` | Timestamp when the filing was submitted to the exchange, formatted as 'DD-Mon-YYYY HH:mm:ss'. |\n| `results[].financial_year` | The fiscal year range covered by the report, such as '01-Apr-2026 To 31-Mar-2027'. |\n| `results[].relating_to` | Quarter or period name the report pertains to, such as 'First Quarter' or 'Second Quarter'. |\n| `results[].ixbrl_url` | Direct URL to the interactive HTML iXBRL viewer for the filing on NSE archives. |\n| `results[].xbrl_url` | Direct URL to download the raw XML XBRL file for the filing. |\n\n## Notes\n\n- The `symbol` parameter is case-insensitive and accepts standard NSE equity tickers such as 'RELIANCE' or 'BAJAJ-AUTO'.\n- The `period` parameter defaults to 'Quarterly'; 'Half-Yearly' and 'Others' options only yield data for legacy listings prior to December 2024.\n- The `limit` parameter sets the maximum number of results returned (default is 25).\n- To find valid equity symbols or inspect current market prices around earnings releases, use [nseindia/search](/apis/nseindia/search) and [nseindia/quote](/apis/nseindia/quote).\n- Data comes from NSE India and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/nseindia/financial-results",
+  "created_at": "2026-12-28T15:07:45.374Z"
+}

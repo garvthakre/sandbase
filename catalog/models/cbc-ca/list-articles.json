@@ -1,0 +1,91 @@
+{
+  "name": "cbc-ca/list-articles",
+  "display_name": "CBC News List Articles",
+  "type": "api",
+  "vendor": "CBC News",
+  "vendor_slug": "cbc-ca",
+  "description": "Browse a section or region, optionally within a date range (for example everything CBC Edmonton published last week).",
+  "tags": [
+    "api",
+    "cbc-ca",
+    "search"
+  ],
+  "capabilities": [
+    "api",
+    "cbc-ca",
+    "search"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/cbc-ca/list-articles"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "category_slugs"
+    ],
+    "properties": {
+      "to": {
+        "type": "string",
+        "description": "Latest post date, YYYY-MM-DD, inclusive through 23:59:59 UTC. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "from": {
+        "type": "string",
+        "description": "Earliest post date, YYYY-MM-DD, inclusive from 00:00 UTC. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page. Pass the `next_cursor` of the previous call to continue."
+      },
+      "sort": {
+        "type": "string",
+        "example": "published",
+        "description": "Newest first by post time (default) or by last-change time."
+      },
+      "types": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"story\"]"
+        ],
+        "description": "Content types to include. Defaults to stories only."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 20,
+        "description": "Page size."
+      },
+      "category_slugs": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "edmonton"
+        ],
+        "description": "CBC category slugs, for example [\"edmonton\"] or [\"politics\"]. Items in any of them are listed."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# CBC News List Articles API\n\nThis API lists article and media metadata published under one or more CBC News categories or regional sections, such as politics, world, or edmonton. It accepts an array of category slugs along with optional UTC date filters, pagination parameters, and content type filters. Results are ordered newest first, returning titles, summary decks, URLs, and publication timestamps without full article body text.\n\n## Use cases\n\n- Fetch recent news headlines and summaries for a specific geographic region like Edmonton or Calgary.\n- Monitor newly published political stories across defined calendar date windows.\n- Collect article URLs and IDs to retrieve full story text using [cbc-ca/get-article](/apis/cbc-ca/get-article).\n- Filter CBC regional feeds specifically for video or story content types.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/cbc-ca/list-articles\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"category_slugs\": [\"edmonton\"]}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `category_slugs` | array<string> | Yes | CBC category slugs, for example [\"edmonton\"] or [\"politics\"]. Items in any of them are listed. |\n| `from` | string | No | Earliest post date, YYYY-MM-DD, inclusive from 00:00 UTC. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `page` | number | No | 1-based page. Pass the `next_cursor` of the previous call to continue. |\n| `page_size` | number | No | Page size. |\n| `sort` | string | No | Newest first by post time (default) or by last-change time. |\n| `to` | string | No | Latest post date, YYYY-MM-DD, inclusive through 23:59:59 UTC. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `types` | array<string> | No | Content types to include. Defaults to stories only. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"category_ids\": [\n    46\n  ],\n  \"category_slugs\": [\n    \"edmonton\"\n  ],\n  \"count\": 20,\n  \"filters_applied\": \"types=[story], categoryIds=[46], inlineOptions=[], referencedItemsInlineOptions=[], orderBy=published_at DESC\",\n  \"from\": null,\n  \"items\": [\n    {\n      \"categories\": [\n        {\n          \"id\": 20,\n          \"name\": \"News\",\n          \"path\": \"News\",\n          \"slug\": \"news\"\n        }\n      ],\n      \"contains_audio\": false,\n      \"contains_photogallery\": false,\n      \"contains_video\": true,\n      \"deck\": \"Alberta's official Opposition leader says U.S.  midterm rebuke of Republicans gives him hope\",\n      \"description\": \"With less than a year before  runs in his first provincial general election, the Alberta NDP leader says he is confident in the party's strategy to defeat th...\",\n      \"flag\": null,\n      \"id\": 7456345,\n      \"image_url\": \"https://i.cbc.ca/ais/bf01630e-9f20-4720-be16-cac7a67a1eea,1796939421309/full/max/0/default.jpg?im=Crop%2Crect%3D%280%2C0%2C1920%2C1080%29%3BResize%3D%28620%29\",\n      \"media_duration_s\": null,\n      \"published_at\": \"2026-12-28T12:00:00.000Z\",\n      \"published_at_ms\": 1798459200000,\n      \"show\": null,\n      \"source_id\": \"9.7456345\",\n      \"title\": \"Q&A with NDP Leader Naheed Nenshi: On rural support, nasty politics and winning the 2027 election\",\n      \"type\": \"story\",\n      \"updated_at\": \"2026-12-28T12:00:00.000Z\",\n      \"updated_at_ms\": 1798459200000,\n      \"url\": \"https://www.cbc.ca/news/canada/edmonton/naheed-nenshi-interview-alberta-2027-provincial-election-9.7456345\"\n    }\n  ],\n  \"observed_at_ms\": 1798476415561,\n  \"page\": 1,\n  \"page_size\": 20,\n  \"sort\": \"published\",\n  \"source_url\": \"https://www.cbc.ca/aggregate_api/v1/items?categorySlugs=edmonton&types=story&sort=-publishedAt&pageSize=20&page=1\",\n  \"to\": null,\n  \"types\": [\n    \"story\"\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `category_slugs[]` | String category slugs applied to filter the feed, such as 'edmonton'. |\n| `count` | Integer count of items returned in the current response page. |\n| `items[].id` | Unique integer identifier for the content item. |\n| `items[].title` | Headline title of the article or media item. |\n| `items[].deck` | Short summary or sub-headline text displayed below the title. |\n| `items[].url` | Canonical web URL for the story on cbc.ca. |\n| `items[].published_at` | Initial publication timestamp formatted as an ISO 8601 UTC string. |\n| `items[].contains_video` | Boolean flag indicating whether the item includes embedded video content. |\n| `items[].categories[].slug` | Category path identifier assigned to the item, matching section paths like 'news', 'canada', or 'edmonton'. |\n| `page` | Current 1-based page number returned in the response. |\n\n## Notes\n\n- Category slugs can be identified via [cbc-ca/search-articles](/apis/cbc-ca/search-articles), resolved with [cbc-ca/lookup-region](/apis/cbc-ca/lookup-region), or extracted from cbc.ca section URLs.\n- Date filters `from` and `to` require the `YYYY-MM-DD` format and operate inclusively against UTC calendar days.\n- To retrieve the full article body text, pass the returned item URL or ID to [cbc-ca/get-article](/apis/cbc-ca/get-article).\n- Unrecognized category slugs return a `not_found` error rather than matching the general site feed.\n- Data comes from CBC News and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/cbc-ca/list-articles",
+  "created_at": "2026-12-28T14:19:36.438Z"
+}

@@ -1,0 +1,68 @@
+{
+  "name": "are-na/user-channels",
+  "display_name": "Are.na User Channels",
+  "type": "api",
+  "vendor": "Are.na",
+  "vendor_slug": "are-na",
+  "description": "After user or a search hit on a person: list their channels, then channel_contents for each.",
+  "tags": [
+    "api",
+    "are-na",
+    "social-media"
+  ],
+  "capabilities": [
+    "api",
+    "are-na",
+    "social-media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/are-na/user-channels"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "user"
+    ],
+    "properties": {
+      "per": {
+        "type": "number",
+        "example": 24,
+        "description": "Per."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Page."
+      },
+      "sort": {
+        "type": "string",
+        "example": "updated_at_desc",
+        "description": "Sort."
+      },
+      "user": {
+        "type": "string",
+        "example": "innuendo-by-nguyen-do",
+        "description": "Numeric user id or slug. Pattern: ^[A-Za-z0-9][A-Za-z0-9_-]{0,254}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Are.na User Channels API\n\nReturns a paginated list of Are.na channels owned by a specific user. It requires a numeric user ID or user slug, and accepts optional parameters for page number, items per page, and sort order. Each entry includes channel metadata, descriptions, counts, and owner profile information.\n\n## Use cases\n\n- List all public channels created by a user after finding their profile via search.\n- Fetch a creator's channel slugs to queue up detailed content requests.\n- Display an index of an author's research topics sorted by their latest update.\n- Monitor newly created channels for a specific Are.na user.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/are-na/user-channels\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"user\": \"innuendo-by-nguyen-do\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `page` | number | No | Page. |\n| `per` | number | No | Per. |\n| `sort` | string | No | Sort. |\n| `user` | string | Yes | Numeric user id or slug. Pattern: ^[A-Za-z0-9][A-Za-z0-9_-]{0,254}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"channels\": [\n    {\n      \"api_url\": \"https://api.are.na/v3/channels/jean-luc-godard-1524180259\",\n      \"counts\": {\n        \"blocks\": 0,\n        \"channels\": 0,\n        \"collaborators\": 0,\n        \"contents\": 0\n      },\n      \"created_at\": \"2018-04-19T23:24:19Z\",\n      \"description\": {\n        \"html\": \"<p>The works and influences of director and screenwriter Monsieur Jean-Luc Godard. Compiled by Innuendo by Nguyen Do</p>\",\n        \"markdown\": \"The works and influences of director and screenwriter Monsieur Jean-Luc Godard. Compiled by Innuendo by Nguyen Do\",\n        \"plain\": \"The works and influences of director and screenwriter Monsieur Jean-Luc Godard. Compiled by Innuendo by Nguyen Do\"\n      },\n      \"id\": 182467,\n      \"owner\": {\n        \"avatar\": \"https://static.avatars.are.na/53459/large_fba8819e761c9c85f81b351fd9b84b5d.jpg?1698158947\",\n        \"id\": 53459,\n        \"name\": \"Innuendo by Nguyen Do\",\n        \"slug\": \"innuendo-by-nguyen-do\",\n        \"type\": \"User\",\n        \"url\": \"https://www.are.na/innuendo-by-nguyen-do\",\n        \"username\": \"innuendo-by-nguyen-do\"\n      },\n      \"slug\": \"jean-luc-godard-1524180259\",\n      \"state\": \"available\",\n      \"title\": \"JEAN-LUC GODARD\",\n      \"updated_at\": \"2018-04-21T23:40:59Z\",\n      \"url\": \"https://www.are.na/innuendo-by-nguyen-do/jean-luc-godard-1524180259\",\n      \"visibility\": \"public\"\n    }\n  ],\n  \"next_page\": null,\n  \"observed_at_ms\": 1798473005613,\n  \"page\": 1,\n  \"per\": 24,\n  \"sort\": \"updated_at_desc\",\n  \"total_count\": 15,\n  \"total_pages\": 1,\n  \"user\": \"innuendo-by-nguyen-do\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `channels[].id` | Unique integer identifier for the channel. |\n| `channels[].title` | Display title of the channel. |\n| `channels[].slug` | URL-safe string identifier for the channel. |\n| `channels[].visibility` | Access level of the channel, such as public. |\n| `channels[].counts.contents` | Total count of items contained inside the channel. |\n| `channels[].description.plain` | Channel description rendered as plain text without formatting. |\n| `channels[].updated_at` | Timestamp indicating when the channel was last modified, in ISO 8601 UTC format. |\n| `page` | Current page number of the returned results. |\n| `total_count` | Total number of channels matching the query across all pages. |\n| `next_page` | Next page number, or null if there are no additional pages. |\n\n## Notes\n\n- Identify the user using either their numeric ID or handle slug matching the pattern `^[A-Za-z0-9][A-Za-z0-9_-]{0,254}$`.\n- Navigate multi-page results using `page` and `per`, checking `next_page` to confirm if more results exist.\n- To retrieve the blocks and sub-channels within any listed channel, pass its slug or ID to [are-na/channel-contents](/apis/are-na/channel-contents).\n- Data comes from Are.na and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/are-na/user-channels",
+  "created_at": "2026-12-28T14:02:10.027Z"
+}

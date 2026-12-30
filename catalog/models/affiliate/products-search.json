@@ -1,0 +1,120 @@
+{
+  "name": "affiliate/products-search",
+  "display_name": "Affiliate.com Products Search",
+  "type": "api",
+  "vendor": "Affiliate.com",
+  "vendor_slug": "affiliate",
+  "description": "Search affiliate product listings by keyword, identifier, price, brand, merchant or network.",
+  "tags": [
+    "api",
+    "affiliate",
+    "seo"
+  ],
+  "capabilities": [
+    "api",
+    "affiliate",
+    "seo"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/affiliate/products-search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "Page number, starting at 1."
+      },
+      "after": {
+        "type": "string",
+        "description": "Deep-pagination cursor from the previous response's meta.after, for results past 10,000 on plans that allow it."
+      },
+      "query": {
+        "type": "object",
+        "description": "Rule builder `{ rules_operator: any|all, rules: [{ conditions_operator, conditions: [{ field, operator, value }] }] }`. Exclusive with keyword and search."
+      },
+      "facets": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Aggregations to include: network, merchant, final_price, or dotted sub-fields such as network.name."
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Product fields to return, for example `id`, `name`, `final_price`, `urls`."
+      },
+      "search": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "description": "Filter objects `{ field, value, operator }`, ANDed together. Fields include any, name, brand, category, barcode, sku, asin, merchant.id, network.id, final_price, currency, availability, on_sale, merchant.countries. Operators: =, !=, LIKE, NOT LIKE, >, <, >=, <=, NOT NULL. `||` in value ORs values."
+      },
+      "keyword": {
+        "type": "string",
+        "example": "running shoes",
+        "description": "Plain-text search such as `JBL speaker`; sent as the string form of `search`."
+      },
+      "sort_by": {
+        "type": "string",
+        "example": "relevance",
+        "description": "Sort field: relevance, id, barcode, ean, gtin, upc, isbn, asin, name, currency, regular_price, final_price, sale_discount, stock_quantity, commissionable_status, brand, category, color, gender, size, author, network.id, network.name, merchant.id, merchant.name, added_at, updated_at."
+      },
+      "per_page": {
+        "type": "number",
+        "example": 10,
+        "description": "Products per page, 1 to 50. Defaults to 10 here."
+      },
+      "sort_order": {
+        "type": "string",
+        "example": "asc",
+        "description": "Sort direction."
+      },
+      "exact_total": {
+        "type": "boolean",
+        "example": false,
+        "description": "Count meta.total past 10,000 precisely, at some extra latency."
+      },
+      "balanced_mix": {
+        "type": "object",
+        "description": "`{ field, max_per_value, interleave?, weights? }` to keep one merchant or brand from dominating. Not combinable with duplicate_fields_to_exclude."
+      },
+      "duplicate_fields_to_exclude": {
+        "type": "string",
+        "example": "[N]",
+        "description": "Deduplicate by name, image_url, direct_url, barcode or merchant.id. Comma syntax applies each independently and accepts `[N]` caps (`name,merchant.id[10]`); `a||b` drops a row when either has appeared."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.05)",
+    "formula_variables": [],
+    "reference_price": 0.05
+  },
+  "readme": "# Affiliate.com Products Search API\n\nThe Affiliate.com Products Search API queries affiliate product listings across multiple networks and merchants using text keywords, structured filters, or nested rule objects. It returns matching product records with prices, availability, identifiers, and merchant details, along with pagination metadata and optional aggregation facets. Search requests accept a plain-text keyword string, an array of comparison filters, or a complex query object.\n\n## Use cases\n\n- Search for products matching specific text keywords like \"running shoes\" to display price and merchant options.\n- Filter products by identifier such as SKU, ASIN, or barcode to monitor price variations across affiliate networks.\n- Query items on sale within specific merchant categories to build automated discount and deal feeds.\n- Retrieve products restricted to specific affiliate network IDs or merchant IDs to populate partner-specific storefronts.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/affiliate/products-search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"keyword\": \"running shoes\", \"per_page\": 10}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `keyword` | string | No | Plain-text search such as `JBL speaker`; sent as the string form of `search`. |\n| `search` | array<object> | No | Filter objects `{ field, value, operator }`, ANDed together. Fields include any, name, brand, category, barcode, sku, asin, merchant.id, network.id, final_price, currency, availability, on_sale, merchant.countries. Operators: =, !=, LIKE, NOT LIKE, >, <, >=, <=, NOT NULL. `//` in value ORs values. |\n| `query` | object | No | Rule builder `{ rules_operator: any/all, rules: [{ conditions_operator, conditions: [{ field, operator, value }] }] }`. Exclusive with keyword and search. |\n| `per_page` | number | No | Products per page, 1 to 50. Defaults to 10 here. |\n| `page` | number | No | Page number, starting at 1. |\n| `after` | string | No | Deep-pagination cursor from the previous response's meta.after, for results past 10,000 on plans that allow it. |\n| `exact_total` | boolean | No | Count meta.total past 10,000 precisely, at some extra latency. |\n| `fields` | array<string> | No | Product fields to return, for example `id`, `name`, `final_price`, `urls`. |\n| `sort_order` | string | No | Sort direction. |\n| `duplicate_fields_to_exclude` | string | No | Deduplicate by name, image_url, direct_url, barcode or merchant.id. Comma syntax applies each independently and accepts `[N]` caps (`name,merchant.id[10]`); `a//b` drops a row when either has appeared. |\n| `facets` | array<string> | No | Aggregations to include: network, merchant, final_price, or dotted sub-fields such as network.name. |\n| `sort_by` | string | No | Sort field: relevance, id, barcode, ean, gtin, upc, isbn, asin, name, currency, regular_price, final_price, sale_discount, stock_quantity, commissionable_status, brand, category, color, gender, size, author, network.id, network.name, merchant.id, merchant.name, added_at, updated_at. |\n| `balanced_mix` | object | No | `{ field, max_per_value, interleave?, weights? }` to keep one merchant or brand from dominating. Not combinable with duplicate_fields_to_exclude. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"data\": [\n    {\n      \"added_at\": \"2026-12-27 07:29:56\",\n      \"artist\": null,\n      \"author\": null,\n      \"availability\": \"InStock\",\n      \"barcode\": null,\n      \"brand\": null,\n      \"category\": \"Sports & Outdoors > Camping & Hiking > Hiking and Camping > Hiking Footwear\",\n      \"color\": \"Neon Yuzu/Sunlight-10.5(5a3a9b)\",\n      \"commission_url\": null,\n      \"commissionable_status\": \"assumed_commissionable\",\n      \"condition\": null,\n      \"country\": null,\n      \"currency\": \"USD\",\n      \"description\": \"Thank you very much for your browsing, I hope our products will not let you down\",\n      \"direct_url\": \"https://www.dhgate.com/product/designer-shoes-women-s-running-shoes-comfortable/1118791502.html\",\n      \"final_price\": 45.72,\n      \"gender\": null,\n      \"genre\": null,\n      \"id\": \"1395187405412484059\",\n      \"identifiers\": {\n        \"asin\": null,\n        \"barcode\": null,\n        \"ean\": null,\n        \"gtin\": null,\n        \"isbn\": null,\n        \"mpn\": null,\n        \"sku\": \"1545620071995482208\",\n        \"upc\": null\n      },\n      \"image_url\": \"http://www.dhresource.com/600x600/f3/albu/bw/j/05/1de49c74-7833-4fac-b033-390efdae528f.jpg\",\n      \"manufacturer\": null,\n      \"material\": null,\n      \"merchant\": {\n        \"canonical_id\": \"mer_01kkjrqqj8jm7wa08d9ktrrj2w\",\n        \"canonical_name\": \"DHGate\",\n        \"id\": 139518,\n        \"links\": {\n          \"canonical\": \"https://api.affiliate.com/v1/merchants/mer_01kkjrqqj8jm7wa08d9ktrrj2w?extended=1\",\n          \"view\": \"https://api.affiliate.com/v1/merchants/nmer_01khfn6wf9jtccwrby7jfs8j5s?extended=1\"\n        },\n        \"logo_url\": \"https://img.affiliate.com/logos/canonical_merchants/01kkjrqqj8jm7wa08d9ktrrj2w/logo.png\",\n        \"name\": \"DHGate\",\n        \"object_id\": \"nmer_01khfn6wf9jtccwrby7jfs8j5s\",\n        \"origin_id\": \"12108\",\n        \"origin_name\": \"DHgate\",\n        \"slug\": \"nmer_7jfs8j5s\"\n      },\n      \"model\": null,\n      \"mpn\": null,\n      \"name\": \"Designer Shoes Women's Running Shoes Comfortable Running Shoes Athletic Shoes Sneakers Running Shoes Couples' Shoes\",\n      \"network\": {\n        \"canonical_id\": \"net_01kkgbymywvbf5qjdcdwchxdhm\",\n        \"icon_url\": \"https://img.affiliate.com/logos/groups/10020/64x64.png\",\n        \"id\": 335,\n        \"links\": {\n          \"canonical\": \"https://api.affiliate.com/v1/networks/net_01kkgbymywvbf5qjdcdwchxdhm?extended=1\",\n          \"view\": \"https://api.affiliate.com/v1/networks/rnet_01kkgbyq82ve56ywbmhm7pn95t?extended=1\"\n        },\n        \"logo_url\": \"https://img.affiliate.com/logos/groups/10020/64x64.png\",\n        \"name\": \"Impact\",\n        \"object_id\": \"rnet_01kkgbyq82ve56ywbmhm7pn95t\",\n        \"region\": \"US\",\n        \"slug\": \"rnet_hm7pn95t\"\n      },\n      \"on_sale\": false,\n      \"regular_price\": 45.72,\n      \"sale_discount\": 0,\n      \"seller_party\": \"unknown\",\n      \"size\": \"US11=EU42=Women's\",\n      \"sku\": \"1545620071995482208\",\n      \"stock_quantity\": null,\n      \"tags\": null,\n      \"updated_at\": \"2026-12-27 07:29:56\",\n      \"urls\": {\n        \"affiliate\": null,\n        \"direct\": \"https://www.dhgate.com/product/designer-shoes-women-s-running-shoes-comfortable/1118791502.html\",\n        \"outclick\": null,\n        \"shopnomix\": null\n      }\n    }\n  ],\n  \"links\": {\n    \"first\": \"https://api.affiliate.com/v1/products?page=1\",\n    \"next\": \"https://api.affiliate.com/v1/products?page=2\",\n    \"prev\": null,\n    \"self\": \"https://api.affiliate.com/v1/products\"\n  },\n  \"meta\": {\n    \"after\": null,\n    \"current_page\": 1,\n    \"fields\": [\n      \"id\"\n    ],\n    \"from\": 1,\n    \"last_page\": 1000,\n    \"per_page\": 10,\n    \"sort_by\": \"relevance\",\n    \"sort_order\": \"desc\",\n    \"to\": 10,\n    \"total\": 10000\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `data[].id` | Unique product identifier assigned by the platform as a string of digits. |\n| `data[].name` | Full product title as listed by the source merchant. |\n| `data[].final_price` | Current selling price of the item as a float in the currency specified by `data[].currency`. |\n| `data[].regular_price` | Original undiscounted price of the item as a float. |\n| `data[].direct_url` | Direct URL linking to the original product listing on the merchant's website. |\n| `data[].commission_url` | Affiliate tracking URL containing template placeholders when configured, or null if no template exists. |\n| `data[].merchant.name` | Display name of the merchant selling the product. |\n| `data[].network.name` | Name of the affiliate network providing the product feed, such as Impact or CJ. |\n| `data[].identifiers.sku` | Stock keeping unit identifier provided by the merchant, or null if not supplied. |\n| `meta.current_page` | Current page number returned in the paginated response. |\n\n## Notes\n\n- You can search using either `keyword`, an array of `search` filter conditions, or a structured `query` rule builder; these input modes are mutually exclusive.\n- Page size is configured via `per_page` (between 1 and 50), and pagination past 10,000 items requires using the cursor returned in `meta.after`.\n- Affiliate tracking links in `commission_url` and `urls.affiliate` return `null` unless the querying account has an active link template configured for that network.\n- To resolve or inspect affiliate merchant and network IDs returned in product objects, use [affiliate/merchants-get](/apis/affiliate/merchants-get) or [affiliate/networks-get](/apis/affiliate/networks-get).\n- Data comes from Affiliate.com and is returned as the source publishes it.\n\n## Pricing\n\n$0.05 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/affiliate/products-search",
+  "created_at": "2026-12-28T13:54:17.285Z"
+}

@@ -1,0 +1,60 @@
+{
+  "name": "hotukdeals/list-deals",
+  "display_name": "hotukdeals List Deals",
+  "type": "api",
+  "vendor": "hotukdeals",
+  "vendor_slug": "hotukdeals",
+  "description": "Start here for current UK deals or deals in a category.",
+  "tags": [
+    "api",
+    "hotukdeals",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "hotukdeals",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/hotukdeals/list-deals"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page of 30 threads."
+      },
+      "sort": {
+        "type": "string",
+        "example": "trending",
+        "description": "trending: rising now; new: newest; hottest: highest temperature recently."
+      },
+      "group": {
+        "type": "string",
+        "description": "Group slug from /tag/<slug>, e.g. electronics, gaming, groceries; not combined with sort. Pattern: ^[a-z0-9][a-z0-9.-]*$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# hotukdeals List Deals API\n\nThis API retrieves a paginated list of 30 deal threads from hotukdeals, filtered by sorting preference or category group. It accepts optional parameters to specify the sort order, category slug, and page number. Each item contains thread details including title, price, merchant, voting temperature, and expiration status.\n\n## Use cases\n\n- Monitor trending or newly posted UK discounts across various online and local merchants.\n- Track price drops and promotions within specific categories such as gaming or groceries.\n- Discover deal IDs to fetch full thread details and discussion via [hotukdeals/get-deal](/apis/hotukdeals/get-deal).\n- Extract merchant IDs from current deals to locate related offers using [hotukdeals/search-deals](/apis/hotukdeals/search-deals).\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/hotukdeals/list-deals\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `group` | string | No | Group slug from /tag/<slug>, e.g. electronics, gaming, groceries; not combined with sort. Pattern: ^[a-z0-9][a-z0-9.-]*$. |\n| `page` | number | No | 1-based page of 30 threads. |\n| `sort` | string | No | trending: rising now; new: newest; hottest: highest temperature recently. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 30,\n  \"deals\": [\n    {\n      \"author\": \"ZTS2023\",\n      \"comment_count\": 1,\n      \"deal_id\": \"5076121\",\n      \"discount_percent\": null,\n      \"ends_at\": null,\n      \"group\": {\n        \"name\": \"Fashion & Accessories\",\n        \"slug\": \"fashion\"\n      },\n      \"image_url\": \"https://images.hotukdeals.com/threads/raw/AGUDF/5076121_1/re/300x300/qt/60/5076121_1.avif\",\n      \"is_expired\": false,\n      \"is_hot\": true,\n      \"is_local\": false,\n      \"link_host\": \"www.amazon.co.uk\",\n      \"merchant\": {\n        \"id\": \"1650\",\n        \"name\": \"Amazon\",\n        \"slug\": \"amazon-uk\"\n      },\n      \"next_best_price\": null,\n      \"posted_at\": \"2026-12-28T13:47:35Z\",\n      \"price\": 173.42,\n      \"share_url\": \"https://www.hotukdeals.com/share-deal/5076121\",\n      \"shipping_free\": true,\n      \"shipping_price\": null,\n      \"starts_at\": null,\n      \"temperature\": 101.45,\n      \"temperature_level\": \"Hot2\",\n      \"title\": \"Citizen Men’s Automatic Tsuyosa Watch, Sapphire Crystal, Yellow Dial, Model: NJ0150-56Z\",\n      \"type\": \"deal\",\n      \"updated_at\": \"2026-12-28T13:48:37Z\",\n      \"url\": \"https://www.hotukdeals.com/deals/citizen-mens-automatic-tsuyosa-watch-sapphire-crystal-yellow-dial-model-nj0150-56z-5076121\",\n      \"voucher_code\": null\n    }\n  ],\n  \"group\": null,\n  \"last_page\": 334,\n  \"listing\": \"trending\",\n  \"merchant_id\": null,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798476058046,\n  \"page\": 1,\n  \"query\": null,\n  \"total_count\": 10000\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `deals[].deal_id` | Unique string identifier for the hotukdeals thread. |\n| `deals[].title` | Full title of the posted deal. |\n| `deals[].price` | Current listed deal price in British pounds. |\n| `deals[].temperature` | Community voting score representing how hot or cold the deal is. |\n| `deals[].is_expired` | Boolean flag indicating whether the deal is marked as expired. |\n| `deals[].is_local` | Boolean flag indicating if the deal is limited to an in-store or local purchase. |\n| `deals[].merchant.id` | Unique string identifier of the merchant selling the item. |\n| `deals[].group.slug` | URL-friendly category slug associated with the deal, such as fashion or groceries. |\n| `deals[].posted_at` | ISO 8601 timestamp indicating when the deal thread was published. |\n| `next_page` | Integer indicating the next available 1-based page number, or null if on the last page. |\n\n## Notes\n\n- Pagination uses 1-based page indexing via the page parameter, with each page returning up to 30 threads.\n- The group parameter filters by tag slug (such as electronics or groceries) and cannot be combined with the sort parameter.\n- Pass deals[].deal_id to [hotukdeals/get-deal](/apis/hotukdeals/get-deal) to access full thread content, description, and comments.\n- Data comes from hotukdeals and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/hotukdeals/list-deals",
+  "created_at": "2026-12-28T14:48:22.32Z"
+}

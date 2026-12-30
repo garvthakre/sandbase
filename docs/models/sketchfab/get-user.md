@@ -6,7 +6,7 @@
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 
-Who made a model, or how active a creator or institution (e.g.
+Pull Sketchfab creator profiles, bios, account tiers, and model, collection, and follower counts using a username or profile URL.
 
 ## Pricing
 

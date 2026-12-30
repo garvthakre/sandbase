@@ -1,0 +1,60 @@
+{
+  "name": "applytojob/get-job",
+  "display_name": "JazzHR job boards (applytojob.com) Get Job",
+  "type": "api",
+  "vendor": "JazzHR job boards (applytojob.com)",
+  "vendor_slug": "applytojob",
+  "description": "When you have a job_id from list_jobs or search_jobs, or a pasted https://<employer>.applytojob.com/apply/<job_id>/...",
+  "tags": [
+    "api",
+    "applytojob",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "applytojob",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/applytojob/get-job"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A pasted posting URL https://<employer>.applytojob.com/apply/<job_id>[/<slug>] or the legacy https://<employer>.applytojob.com/apply/jobs/details/<job_id>. Exactly one of url or employer+job_id. Pattern: ^https?://."
+      },
+      "job_id": {
+        "type": "string",
+        "example": "vMHpWDZa3l",
+        "description": "JazzHR board job code from list_jobs/search_jobs items[].job_id or the /apply/<job_id>/<slug> path (e.g. tYWdo4ZyOB). Pattern: ^[A-Za-z0-9]{4,80}$."
+      },
+      "employer": {
+        "type": "string",
+        "example": "easeinc",
+        "description": "The employer's JazzHR subdomain (e.g. vireohealth). Case-insensitive. Pattern: ^[A-Za-z0-9][A-Za-z0-9-]{0,62}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# JazzHR job boards (applytojob.com) Get Job API\n\nThis API retrieves details for a single job posting on a JazzHR job board, including role metadata, formatted job descriptions, and application form requirements. It accepts either a direct job posting URL or the combination of the employer's subdomain and the specific job ID.\n\n## Use cases\n\n- Display full job descriptions and employment terms when a user selects a position from search results.\n- Check whether an open role permits remote work before routing it to specific talent pools.\n- Inspect required application fields and custom screening questions to pre-fill application workflows.\n- Extract structured role requirements and compensation details from a pasted applytojob.com job link.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/applytojob/get-job\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"employer\": \"easeinc\", \"job_id\": \"vMHpWDZa3l\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `employer` | string | No | The employer's JazzHR subdomain (e.g. vireohealth). Case-insensitive. Pattern: ^[A-Za-z0-9][A-Za-z0-9-]{0,62}$. |\n| `job_id` | string | No | JazzHR board job code from list_jobs/search_jobs items[].job_id or the /apply/<job_id>/<slug> path (e.g. tYWdo4ZyOB). Pattern: ^[A-Za-z0-9]{4,80}$. |\n| `url` | string | No | A pasted posting URL https://<employer>.applytojob.com/apply/<job_id>[/<slug>] or the legacy https://<employer>.applytojob.com/apply/jobs/details/<job_id>. Exactly one of url or employer+job_id. Pattern: ^https?://. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"address\": null,\n  \"applicant_location_requirements\": null,\n  \"application_fields\": [\n    {\n      \"label\": \"First Name\",\n      \"name\": \"resumator-firstname-value\",\n      \"options\": [],\n      \"question_id\": null,\n      \"required\": true,\n      \"type\": \"text\"\n    }\n  ],\n  \"apply_url\": \"https://easeinc.applytojob.com/apply/vMHpWDZa3l\",\n  \"base_salary\": null,\n  \"board_url\": \"https://easeinc.applytojob.com/apply/\",\n  \"date_posted\": null,\n  \"description_html\": \"Ease is hiring an Account Executive to help manufacturers improve quality, safety, and operational performance through our category-leading plant floor audit...\",\n  \"description_text\": \"Ease is hiring an Account Executive to help manufacturers improve quality, safety, and operational performance through our category-leading plant floor audit...\",\n  \"employer\": \"easeinc\",\n  \"employer_name\": \"Ease Inc\",\n  \"employer_site\": \"http://www.ease.io\",\n  \"employment_type\": \"Full Time\",\n  \"employment_type_code\": null,\n  \"experience\": \"Mid Level\",\n  \"job_id\": \"vMHpWDZa3l\",\n  \"location\": \"Remote\",\n  \"observed_at_ms\": 1798442038617,\n  \"recaptcha\": true,\n  \"remote\": true,\n  \"share_url\": \"https://easeinc.applytojob.com/app/share/vMHpWDZa3l\",\n  \"source\": \"applytojob.com\",\n  \"title\": \"Account Executive\",\n  \"unique_job_code\": null,\n  \"url\": \"https://easeinc.applytojob.com/apply/vMHpWDZa3l\",\n  \"valid_through\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `title` | The job title as listed by the employer. |\n| `job_id` | The unique JazzHR identifier string for the job posting. |\n| `employer` | The employer's JazzHR subdomain identifier. |\n| `remote` | Boolean indicating whether the position is classified as remote. |\n| `employment_type` | The category of employment, such as Full Time. |\n| `description_html` | The complete job description formatted as an HTML string. |\n| `description_text` | The plain text version of the job description. |\n| `application_fields[]` | List of form inputs and questions required to apply for the position. |\n| `application_fields[].name` | The HTML form input field name used when submitting the application. |\n| `observed_at_ms` | Unix timestamp in milliseconds when the job data was fetched. |\n\n## Notes\n\n- You must provide exactly one input method: either the full `url` or both `employer` and `job_id`.\n- If the requested job is closed, put on hold, or does not exist, the API returns a `not_found` error.\n- To discover valid job IDs or employer subdomains, use [applytojob/list-jobs](/apis/applytojob/list-jobs) or [applytojob/search-jobs](/apis/applytojob/search-jobs).\n- Data comes from JazzHR job boards (applytojob.com) and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/applytojob/get-job",
+  "created_at": "2026-12-28T04:13:08.189Z"
+}

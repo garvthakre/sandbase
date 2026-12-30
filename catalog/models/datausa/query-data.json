@@ -1,0 +1,91 @@
+{
+  "name": "datausa/query-data",
+  "display_name": "Data USA Query Data",
+  "type": "api",
+  "vendor": "Data USA",
+  "vendor_slug": "datausa",
+  "description": "Fetching structured time-series or cross-sectional Census, ACS, BLS, or NCES statistics from Data USA.",
+  "tags": [
+    "api",
+    "datausa",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "datausa",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/datausa/query-data"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "cube",
+      "drilldowns",
+      "measures"
+    ],
+    "properties": {
+      "cube": {
+        "type": "string",
+        "example": "acs_yg_total_population_5",
+        "description": "Tesseract cube name (e.g. acs_yg_total_population_5)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum records to return (default 50, max 500)."
+      },
+      "include": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Optional Tesseract include filters such as State:04000US06."
+      },
+      "measures": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "Population"
+        ],
+        "description": "Measure names to return (e.g. [\"Population\"])."
+      },
+      "drilldowns": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "Year",
+          "Nation"
+        ],
+        "description": "Dimension levels to group by (e.g. [\"Year\", \"Nation\"])."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Data USA Query Data API\n\nThis API retrieves US socioeconomic statistical data from a specified Data USA Tesseract cube. It requires a target cube name along with arrays defining the dimension drilldowns and numeric measures to extract. You can also specify optional entity filters and a record limit.\n\n## Use cases\n\n- Pull historical national population totals to track year-over-year demographic growth.\n- Aggregate Census Bureau and ACS survey metrics across geographic dimension levels.\n- Retrieve annual time-series indicators to populate statistical charts and dashboards.\n- Filter and extract regional labor or education statistics by specific member IDs.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/datausa/query-data\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"cube\": \"acs_yg_total_population_5\", \"drilldowns\": [\"Year\", \"Nation\"], \"measures\": [\"Population\"]}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cube` | string | Yes | Tesseract cube name (e.g. acs_yg_total_population_5). |\n| `drilldowns` | array<string> | Yes | Dimension levels to group by (e.g. [\"Year\", \"Nation\"]). |\n| `include` | array<string> | No | Optional Tesseract include filters such as State:04000US06. |\n| `limit` | number | No | Maximum records to return (default 50, max 500). |\n| `measures` | array<string> | Yes | Measure names to return (e.g. [\"Population\"]). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"columns\": [\n    \"Nation ID\"\n  ],\n  \"cube\": \"acs_yg_total_population_5\",\n  \"dataset_name\": \"ACS 5-year Estimate\",\n  \"record_count\": 12,\n  \"records\": [\n    {\n      \"Nation\": \"United States\",\n      \"Nation ID\": \"01000US\",\n      \"Population\": 311536594,\n      \"Year\": 2013\n    }\n  ],\n  \"source_description\": \"The American Community Survey (ACS) is conducted by the US Census and sent to a portion of the population every year.\",\n  \"source_name\": \"Census Bureau\",\n  \"source_url\": \"https://api.datausa.io/tesseract/data.jsonrecords?cube=acs_yg_total_population_5&drilldowns=Year%2CNation&measures=Population\",\n  \"table_id\": \"B01003\",\n  \"total\": 12\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `cube` | The identifier of the queried Tesseract cube, such as acs_yg_total_population_5. |\n| `dataset_name` | The descriptive title of the underlying statistical dataset, such as ACS 5-year Estimate. |\n| `columns[]` | The list of dimension attribute names included in the response records. |\n| `record_count` | The number of data rows returned in the records array. |\n| `total` | The total number of records matching the query parameters. |\n| `records[].Nation` | The country name corresponding to the geographic level of the observation. |\n| `records[].Nation ID` | The census geographic identifier code for the nation, such as 01000US. |\n| `records[].Year` | The observation year as a four-digit integer. |\n| `records[].Population` | The estimated population count for the designated area and year. |\n| `source_name` | The government agency or organization that published the underlying survey data. |\n\n## Notes\n\n- Results default to 50 records per request and can be adjusted with the limit parameter up to a maximum of 500.\n- Use the include parameter with format strings like Dimension:ID (e.g. State:04000US06) to filter down to specific member entities.\n- To discover available cubes, drilldowns, and measures prior to querying, consult [datausa/list-cubes](/apis/datausa/list-cubes).\n- To find valid entity ID codes for the include filter, use [datausa/list-members](/apis/datausa/list-members).\n- Data comes from Data USA and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/datausa/query-data",
+  "created_at": "2026-12-28T14:28:40.071Z"
+}

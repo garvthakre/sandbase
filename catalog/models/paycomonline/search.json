@@ -1,0 +1,148 @@
+{
+  "name": "paycomonline/search",
+  "display_name": "Paycom career pages Search",
+  "type": "api",
+  "vendor": "Paycom career pages",
+  "vendor_slug": "paycomonline",
+  "description": "To list or search one employer's openings; get filter ids from board first.",
+  "tags": [
+    "api",
+    "paycomonline",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "paycomonline",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/paycomonline/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A pasted employer recruitment URL on paycomonline.net that carries the clientkey: .../v4/ats/web.php/jobs?clientkey=..., .../v4/ats/web.php/portal/{clientkey}/career-page or .../portal/{clientkey}/jobs/{job_id}. Exactly one of clientkey or url. Pattern: ^https?://(www\\.)?paycomonline\\.net/v4/ats/."
+      },
+      "sort": {
+        "type": "string",
+        "example": "newest",
+        "description": "Sort order; the board's default (hot jobs first, then newest) otherwise."
+      },
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Page size (the board's UI offers 10/25/50/100)."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "0-based offset; pass next_offset back here."
+      },
+      "keyword": {
+        "type": "string",
+        "description": "Full-text keyword (matches titles and description text)."
+      },
+      "hot_only": {
+        "type": "boolean",
+        "example": false,
+        "description": "Only postings the employer flags as Hot Jobs."
+      },
+      "clientkey": {
+        "type": "string",
+        "example": "870330F1FA6B5B9A3317D134FFAF1355",
+        "description": "The employer's 32-hex Paycom job-board key, i.e. the {clientkey} in https://www.paycomonline.net/v4/ats/web.php/portal/{clientkey}/career-page or ?clientkey=. Exactly one of clientkey or url. Pattern: ^[0-9A-Fa-f]{32}$."
+      },
+      "location_id": {
+        "type": "string",
+        "description": "A board.locations[].id. Pattern: ^locationId-[0-9]{1,12}$."
+      },
+      "category_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "board.filters.categories[].id values (any of)."
+      },
+      "distance_miles": {
+        "type": "number",
+        "example": 15,
+        "description": "Radius around location_id; needs location_id. Omit for an exact location match."
+      },
+      "shift_type_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "board.filters.shift_types[].id values (any of)."
+      },
+      "travel_type_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "board.filters.travel_types[].id values (any of)."
+      },
+      "position_type_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "board.filters.position_types[].id values (any of)."
+      },
+      "work_environments": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"R\"]"
+        ],
+        "description": "R fully remote, F optional work from home, H hybrid, T temporary remote (board.filters.work_environments)."
+      },
+      "education_level_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "board.filters.education_levels[].id values (any of)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Paycom career pages Search API\n\nThis API returns a paginated list of job openings from a specific employer's Paycom career portal, including job titles, location strings, and description snippets. Requests require either the employer's 32-character hexadecimal client key or a valid Paycom recruitment URL. Results can be filtered by keyword, location, radius, category, position type, education level, shift type, travel requirements, and remote work environment.\n\n## Use cases\n\n- Syncing all current open positions for a target employer hosted on Paycom.\n- Searching an organization's listings by title or description keyword.\n- Filtering openings by specific location identifiers and radius distances.\n- Isolating priority openings flagged by the employer as hot jobs.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/paycomonline/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"clientkey\": \"870330F1FA6B5B9A3317D134FFAF1355\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `category_ids` | array<string> | No | board.filters.categories[].id values (any of). |\n| `clientkey` | string | No | The employer's 32-hex Paycom job-board key, i.e. the {clientkey} in https://www.paycomonline.net/v4/ats/web.php/portal/{clientkey}/career-page or ?clientkey=. Exactly one of clientkey or url. Pattern: ^[0-9A-Fa-f]{32}$. |\n| `distance_miles` | number | No | Radius around location_id; needs location_id. Omit for an exact location match. |\n| `education_level_ids` | array<string> | No | board.filters.education_levels[].id values (any of). |\n| `hot_only` | boolean | No | Only postings the employer flags as Hot Jobs. |\n| `keyword` | string | No | Full-text keyword (matches titles and description text). |\n| `limit` | number | No | Page size (the board's UI offers 10/25/50/100). |\n| `location_id` | string | No | A board.locations[].id. Pattern: ^locationId-[0-9]{1,12}$. |\n| `offset` | number | No | 0-based offset; pass next_offset back here. |\n| `position_type_ids` | array<string> | No | board.filters.position_types[].id values (any of). |\n| `shift_type_ids` | array<string> | No | board.filters.shift_types[].id values (any of). |\n| `sort` | string | No | Sort order; the board's default (hot jobs first, then newest) otherwise. |\n| `travel_type_ids` | array<string> | No | board.filters.travel_types[].id values (any of). |\n| `url` | string | No | A pasted employer recruitment URL on paycomonline.net that carries the clientkey: .../v4/ats/web.php/jobs?clientkey=..., .../v4/ats/web.php/portal/{clientkey}/career-page or .../portal/{clientkey}/jobs/{job_id}. Exactly one of clientkey or url. Pattern: ^https?://(www\\.)?paycomonline\\.net/v4/ats/. |\n| `work_environments` | array<string> | No | R fully remote, F optional work from home, H hybrid, T temporary remote (board.filters.work_environments). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"career_page_url\": \"https://www.paycomonline.net/v4/ats/web.php/portal/870330F1FA6B5B9A3317D134FFAF1355/career-page\",\n  \"clientkey\": \"870330F1FA6B5B9A3317D134FFAF1355\",\n  \"count\": 7,\n  \"jobs\": [\n    {\n      \"description_snippet\": \" \\r\\n\\r\\nThe Center for Family Representation Inc. (CFR) is an award-winning, innovative law and policy organization that serves primarily Black and Brown...\",\n      \"is_hot_job\": true,\n      \"job_id\": 345653,\n      \"locations\": \"Manhattan, Queens, Bronx, Staten Island - New York, NY 10013\",\n      \"position_type\": \"Full-Time\",\n      \"posted_on\": null,\n      \"remote_type\": null,\n      \"title\": \"Internal Legal Counsel\",\n      \"url\": \"https://www.paycomonline.net/v4/ats/web.php/portal/870330F1FA6B5B9A3317D134FFAF1355/jobs/345653\"\n    }\n  ],\n  \"keyword\": null,\n  \"limit\": 25,\n  \"next_offset\": null,\n  \"observed_at_ms\": 1798442279306,\n  \"offset\": 0,\n  \"source\": \"paycomonline.net\",\n  \"total\": 7\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | Total number of job openings on the board matching the supplied search and filter criteria. |\n| `count` | Number of job listings included in the current response page. |\n| `offset` | Zero-based index offset for the current page. |\n| `next_offset` | Zero-based index offset to supply for the next page of results, or null when all results have been retrieved. |\n| `jobs[].job_id` | Numeric identifier for the individual job posting. |\n| `jobs[].title` | Position title of the opening. |\n| `jobs[].description_snippet` | Short plain-text excerpt of the job description. |\n| `jobs[].locations` | Location names, city, state, and postal code string associated with the opening. |\n| `jobs[].is_hot_job` | Boolean flag indicating whether the employer marked the listing as a high-priority hot job. |\n| `jobs[].url` | Web address of the individual job posting on paycomonline.net. |\n\n## Notes\n\n- Requests must include exactly one of 'clientkey' (a 32-character hexadecimal string) or 'url' pointing to the employer's Paycom portal.\n- To paginate through results, pass the returned 'next_offset' into the 'offset' parameter of the next call until 'next_offset' is null.\n- Filter IDs for 'location_id', 'category_ids', and 'position_type_ids' can be obtained from [paycomonline/board](/apis/paycomonline/board).\n- Use [paycomonline/job](/apis/paycomonline/job) with a listing's 'job_id' to retrieve the full posting details and un-truncated description.\n- Data comes from Paycom career pages and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/paycomonline/search",
+  "created_at": "2026-12-28T05:21:15.6Z"
+}

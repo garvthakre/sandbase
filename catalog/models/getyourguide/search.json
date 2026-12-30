@@ -1,0 +1,82 @@
+{
+  "name": "getyourguide/search",
+  "display_name": "GetYourGuide Search",
+  "type": "api",
+  "vendor": "GetYourGuide",
+  "vendor_slug": "getyourguide",
+  "description": "Finding tours, tickets, day trips and transfers, or listing one supplier's or destination's activities.",
+  "tags": [
+    "api",
+    "getyourguide",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "getyourguide",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/getyourguide/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "1-based, 24 results each. GetYourGuide lists at most 30 pages."
+      },
+      "sort": {
+        "type": "string",
+        "example": "recommended",
+        "description": "Default recommended. Only with a location or supplier."
+      },
+      "query": {
+        "type": "string",
+        "description": "Free text, with the place in the words, e.g. cooking class in Rome. Used alone: it cannot be combined with a location, supplier or sort."
+      },
+      "currency": {
+        "type": "string",
+        "description": "Three-letter currency code for prices, e.g. EUR. Default USD. Pattern: ^[A-Z]{3}$."
+      },
+      "location_id": {
+        "type": "number",
+        "example": 33,
+        "description": "Number after -l in a destination URL, e.g. 33 for Rome. Instead of location_url."
+      },
+      "supplier_id": {
+        "type": "number",
+        "example": 10,
+        "description": "Number after -s in a supplier URL. Instead of supplier_url."
+      },
+      "location_url": {
+        "type": "string",
+        "description": "Destination or attraction page, e.g. https://www.getyourguide.com/rome-l33/. Gives every activity there."
+      },
+      "supplier_url": {
+        "type": "string",
+        "description": "Supplier page, e.g. https://www.getyourguide.com/crown-tours-s30741/. Alone or with a location."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.004)",
+    "formula_variables": [],
+    "reference_price": 0.004
+  },
+  "readme": "# GetYourGuide Search API\n\nReturns GetYourGuide activities matching a text search, destination, or supplier. Requests require either a free-text `query`, a destination identifier via `location_id` or `location_url`, or a supplier identifier via `supplier_id` or `supplier_url`. Each response provides up to 24 activity summaries including IDs, ratings, duration, and starting prices.\n\n## Use cases\n\n- List all available tours, transfers, and attractions for a specific city or destination ID.\n- Search for specific types of experiences using free-text queries like 'cooking class in Rome'.\n- Monitor catalog offerings and baseline prices provided by a specific tour operator or supplier.\n- Retrieve basic metadata and review metrics across destinations to feed into tour comparison tools.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/getyourguide/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"location_id\": 33}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `currency` | string | No | Three-letter currency code for prices, e.g. EUR. Default USD. Pattern: ^[A-Z]{3}$. |\n| `location_id` | number | No | Number after -l in a destination URL, e.g. 33 for Rome. Instead of location_url. |\n| `location_url` | string | No | Destination or attraction page, e.g. https://www.getyourguide.com/rome-l33/. Gives every activity there. |\n| `page` | number | No | 1-based, 24 results each. GetYourGuide lists at most 30 pages. |\n| `query` | string | No | Free text, with the place in the words, e.g. cooking class in Rome. Used alone: it cannot be combined with a location, supplier or sort. |\n| `sort` | string | No | Default recommended. Only with a location or supplier. |\n| `supplier_id` | number | No | Number after -s in a supplier URL. Instead of supplier_url. |\n| `supplier_url` | string | No | Supplier page, e.g. https://www.getyourguide.com/crown-tours-s30741/. Alone or with a location. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 24,\n  \"currency\": \"USD\",\n  \"location\": {\n    \"location_id\": 33,\n    \"name\": \"Rome\",\n    \"type\": \"city\"\n  },\n  \"match\": \"exact\",\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798476446433,\n  \"page\": 1,\n  \"page_count\": 30,\n  \"results\": [\n    {\n      \"activity_id\": 195566,\n      \"activity_type\": \"Guided tour\",\n      \"badges\": [\n        \"Top pick\"\n      ],\n      \"duration\": \"2.5 hours\",\n      \"location\": \"Rome\",\n      \"location_id\": 33,\n      \"next_available_at\": \"2026-12-31T09:30:00.000+01:00\",\n      \"price_from\": 52.41,\n      \"price_unit\": \"per person\",\n      \"rating\": 4.76,\n      \"regular_price_from\": 65.51,\n      \"review_count\": 95720,\n      \"summary\": \"Explore the Colosseum, Roman Forum, and Palatine Hill with a licensed guide and timed entry to the Colosseum. Hear stories of gladiators and emperors. Opt fo...\",\n      \"title\": \"Colosseum, Roman Forum & Palatine Hill Guided Tour\",\n      \"url\": \"https://www.getyourguide.com/rome-l33/colosseum-roman-forum-palatine-hill-guided-tour-t195566/\"\n    }\n  ],\n  \"total_count\": 4302\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Number of activity results returned in the current page. |\n| `match` | Matching precision for the search, such as 'exact' for destination filters or 'relevance' for free-text searches. |\n| `results[].activity_id` | Unique integer identifier for the activity. |\n| `results[].title` | Public title of the activity listing. |\n| `results[].duration` | Estimated duration of the activity expressed as a human-readable string. |\n| `results[].rating` | Average user rating on a scale up to 5.0. |\n| `results[].price_from` | Lowest available price across all future dates in the specified currency. |\n| `results[].next_available_at` | ISO 8601 timestamp with timezone offset indicating the next available start time. |\n| `results[].badges[]` | List of promotional or certification labels assigned to the listing, such as 'Top pick' or 'Likely to sell out'. |\n\n## Notes\n\n- The free-text `query` parameter must be used alone and cannot be combined with location, supplier, or `sort` parameters.\n- Pagination is 1-based using `page`, returning 24 items per page up to a hard ceiling of 30 pages (maximum 720 results).\n- Listed `price_from` values represent the absolute lowest rate across any future date; use [getyourguide/activity](/apis/getyourguide/activity) to check pricing and availability for specific dates.\n- Data comes from GetYourGuide and is returned as the source publishes it.\n\n## Pricing\n\n$0.004 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/getyourguide/search",
+  "created_at": "2026-12-28T14:41:45.999Z"
+}

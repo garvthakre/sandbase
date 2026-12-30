@@ -1,0 +1,55 @@
+{
+  "name": "auction/get-valuation",
+  "display_name": "Auction.com Get Valuation",
+  "type": "api",
+  "vendor": "Auction.com",
+  "vendor_slug": "auction",
+  "description": "Pricing context for a listing (AVM, comps, last sale prices, assessed and tax values).",
+  "tags": [
+    "api",
+    "auction",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "auction",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/auction/get-valuation"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "An auction.com /details/{slug}-{listing_id} URL."
+      },
+      "listing_id": {
+        "type": "string",
+        "example": "2204557",
+        "description": "Pattern: ^[0-9]{1,12}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Auction.com Get Valuation API\n\nThis endpoint returns property valuation estimates, local comparable sales, neighborhood pricing trends, tax assessments, and recorded transaction history for a specific Auction.com listing. Requests require either a numeric listing identifier or a valid Auction.com listing detail URL.\n\n## Use cases\n\n- Evaluate an automated composite valuation and expected rental range before bidding on a foreclosure property.\n- Review recent comparable sales within a fraction of a mile to verify local market value.\n- Analyze historical sales and listing records to assess previous transaction amounts and price changes.\n- Check official county tax assessments alongside land and improvement value breakdowns.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/auction/get-valuation\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"listing_id\": \"2204557\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `listing_id` | string | No | Pattern: ^[0-9]{1,12}$. |\n| `url` | string | No | An auction.com /details/{slug}-{listing_id} URL. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"comparables\": [\n    {\n      \"address\": \"280 W FORREST ST\",\n      \"bathrooms\": 4,\n      \"bedrooms\": 6,\n      \"coordinates\": {\n        \"lat\": 33.42018,\n        \"lon\": -82.31614\n      },\n      \"distance_miles\": 0.1,\n      \"land_area_sqft\": 30013,\n      \"living_area_sqft\": 2936,\n      \"rent_date\": null,\n      \"rent_price\": null,\n      \"sold_date\": \"2025-08-27T00:00:00.000Z\",\n      \"sold_price\": 350000,\n      \"source\": \"MLS\",\n      \"type\": \"sold\",\n      \"year_built\": 1950\n    }\n  ],\n  \"country\": \"US\",\n  \"currency\": \"USD\",\n  \"estimates\": [\n    {\n      \"estimated\": 2152,\n      \"high\": 2772,\n      \"low\": 1532,\n      \"type\": \"rental\"\n    }\n  ],\n  \"listing_id\": \"2204557\",\n  \"neighborhood\": {\n    \"location\": \"30814\",\n    \"median_age\": 21,\n    \"median_sold_price\": 319900,\n    \"owner_occupancy_ratio\": 0.7889,\n    \"price_range\": {\n      \"high\": 469000,\n      \"low\": 45000\n    },\n    \"rental_occupancy_ratio\": 0.2111,\n    \"rental_range\": {\n      \"high\": 2772,\n      \"low\": 1532\n    },\n    \"value_trend\": -0.004\n  },\n  \"observed_at_ms\": 1798477305587,\n  \"property_report_hidden\": false,\n  \"rental_estimate_hidden\": false,\n  \"tax_assessment\": {\n    \"assessed_value\": 287837,\n    \"assessed_year\": 2026,\n    \"improvement_value\": 242327,\n    \"land_value\": 45510,\n    \"tax_value\": 3320,\n    \"tax_year\": 2026\n  },\n  \"transactions\": [\n    {\n      \"amount\": 350000,\n      \"date\": \"2026-05-15\",\n      \"source\": \"MLS\",\n      \"type\": \"list\"\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `estimates[].type` | The classification of the valuation estimate, such as rental or composite. |\n| `estimates[].estimated` | The calculated benchmark value or monthly rent in the listing currency (USD). |\n| `comparables[].distance_miles` | The geographic distance between the subject property and the comparable sale in miles. |\n| `comparables[].sold_price` | The final recorded sale price of the comparable property in USD. |\n| `neighborhood.median_sold_price` | The median sale price for homes in the listing's local postal area or market segment. |\n| `neighborhood.owner_occupancy_ratio` | The proportion of housing units in the neighborhood occupied by homeowners, represented as a decimal between 0 and 1. |\n| `tax_assessment.assessed_value` | The total assessed property value for taxation purposes for the recorded tax year. |\n| `transactions[].type` | The transaction event type for the property, such as list or sold. |\n\n## Notes\n\n- Provide either a numeric `listing_id` (1 to 12 digits) or a full Auction.com detail `url` matching `/details/{slug}-{listing_id}`.\n- Comparables include geographic coordinates, MLS or public record sources, and physical characteristics such as living area and year built.\n- Combine this valuation data with property details and bidding information using [auction/get-listing](/apis/auction/get-listing).\n- Data comes from Auction.com and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/auction/get-valuation",
+  "created_at": "2026-12-28T14:03:11.26Z"
+}

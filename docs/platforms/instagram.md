@@ -1,6 +1,6 @@
-# Instagram API: 115 endpoints with pricing and code examples
+# Instagram API: 119 endpoints with pricing and code examples
 
-Call 115 Instagram endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
+Call 119 Instagram endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
 
 [Search Instagram in the CLI catalog](https://sandbaseai.github.io/cli/catalog/#filters=q=platform%3A%22Instagram%22) · Add keywords or filter by type and price. No API key required.
 
@@ -10,6 +10,7 @@ Call 115 Instagram endpoints through SandBase with one API key: no separate acco
 |---|---|---|
 | [`instagram/audio-reels`](../models/instagram/audio-reels.md) | List Instagram reels that use a given audio track by audio id. | variable (reference: $0.0011) |
 | [`instagram/basic-profile`](../models/instagram/basic-profile.md) | Fetch an Instagram account's core public profile fields (followers, posts, bio, verification) by user id. | variable (reference: $0.001) |
+| [`instagram/comment-likers`](../models/instagram/comment-likers.md) | List user accounts that liked a specific Instagram comment using its numeric comment ID. | variable (reference: $0.0011) |
 | [`instagram/comment-replies`](../models/instagram/comment-replies.md) | List the replies to an Instagram comment with cursor pagination (text, author, likes). | variable (reference: $0.0011) |
 | [`instagram/embed`](../models/instagram/embed.md) | Fetch the public embed HTML for an Instagram profile by handle. | variable (reference: $0.0012) |
 | [`instagram/engagement`](../models/instagram/engagement.md) | Look up engagement metrics, posting schedules, and top-performing content for an Instagram profile based on recent posts. | $0.001 per run in this example (actual price may vary) |
@@ -29,11 +30,14 @@ Call 115 Instagram endpoints through SandBase with one API key: no separate acco
 | [`instagram/reel-transcript`](../models/instagram/reel-transcript.md) | Transcribe any public Instagram reel or video post: the full speech transcript, speaker labels, and word-level timestamps, from a reel,… | variable (reference: $0.0083) |
 | [`instagram/resolve-links`](../models/instagram/resolve-links.md) | Resolve an Instagram post URL, shortcode, or numeric media ID into standard platform identifiers. Returns the canonical URL, shortcode,… | $0.001 per run in this example (actual price may vary) |
 | [`instagram/search`](../models/instagram/search.md) | Search Instagram for users, hashtags, or places by keyword and get matching results with names, counts, and links. | variable (reference: $0.0036) |
+| [`instagram/search-followers`](../models/instagram/search-followers.md) | Search the follower list of a public Instagram account using a name or handle keyword. Returns matching user profiles including handles,… | variable (reference: $0.0022) |
+| [`instagram/search-following`](../models/instagram/search-following.md) | Search the accounts followed by a public Instagram user using a name or username query. Returns matching profile identifiers, names,… | variable (reference: $0.0022) |
 | [`instagram/search-locations`](../models/instagram/search-locations.md) | Search Instagram locations by keyword and return each place's id, name, address and coordinates. | variable (reference: $0.0011) |
 | [`instagram/search-profiles`](../models/instagram/search-profiles.md) | Search public Instagram profiles by a bio or caption keyword. | variable (reference: $0.0012) |
 | [`instagram/similar-profiles`](../models/instagram/similar-profiles.md) | List the accounts Instagram recommends as similar to a public profile, with each account's handle, display name, verified flag and avatar. | variable (reference: $0.00175) |
 | [`instagram/stories-full`](../models/instagram/stories-full.md) | Fetch a public Instagram account's currently live stories with media, type, dimensions, posting time, and 24-hour expiry by username. | variable (reference: $0.0022) |
 | [`instagram/stories-thin`](../models/instagram/stories-thin.md) | Fetch a public Instagram account's currently live stories - media URL, owner, and posting time - by username. Lightweight projection; for… | variable (reference: $0.00188) |
+| [`instagram/story`](../models/instagram/story.md) | Get media files, author details, posting time, and stickers from an active Instagram story using its link or numeric ID. | variable (reference: $0.0022) |
 | [`instagram/suggested-profiles`](../models/instagram/suggested-profiles.md) | List accounts that Instagram suggests as similar to a target public profile using its username. Returns recommended profiles with their… | variable (reference: $0.015) |
 | [`instagram/tagged-posts`](../models/instagram/tagged-posts.md) | List the posts an Instagram user is tagged in, with cursor pagination (author, caption, likes, comments). | variable (reference: $0.00188) |
 | [`instagram/trending-reels`](../models/instagram/trending-reels.md) | List currently trending Instagram reels. Instagram does not return play counts on this feed. | variable (reference: $0.0012) |

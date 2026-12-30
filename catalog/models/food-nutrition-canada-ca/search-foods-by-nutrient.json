@@ -1,0 +1,78 @@
+{
+  "name": "food-nutrition-canada-ca/search-foods-by-nutrient",
+  "display_name": "Canadian Nutrient File, Health Canada Search Foods by Nutrient",
+  "type": "api",
+  "vendor": "Canadian Nutrient File, Health Canada",
+  "vendor_slug": "food-nutrition-canada-ca",
+  "description": "To compare foods on one nutrient ('protein across cheeses': nutrient 203, food group 1), or to list the foods of a food group ranked by a nutrient.",
+  "tags": [
+    "api",
+    "food-nutrition-canada-ca",
+    "places"
+  ],
+  "capabilities": [
+    "api",
+    "food-nutrition-canada-ca",
+    "places"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/food-nutrition-canada-ca/search-foods-by-nutrient"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "nutrient_id"
+    ],
+    "properties": {
+      "sort": {
+        "type": "string",
+        "example": "desc",
+        "description": "Order by nutrient amount."
+      },
+      "limit": {
+        "type": "number",
+        "example": 50,
+        "description": "Limit."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Offset."
+      },
+      "nutrient_id": {
+        "type": "number",
+        "example": 339,
+        "description": "CNF `nutrient_name_id` (e.g. 203 Protein, 339 Vitamin D µg, 301 Calcium)."
+      },
+      "food_group_id": {
+        "type": "number",
+        "example": 0,
+        "description": "CNF food group id from `list_food_groups`; 0 (default) searches all food groups."
+      },
+      "include_trace": {
+        "type": "boolean",
+        "example": false,
+        "description": "Also list foods whose recorded amount is zero (by default only foods with a positive amount are listed)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Canadian Nutrient File, Health Canada Search Foods by Nutrient API\n\nThis API returns Canadian Nutrient File (CNF) foods ranked by the amount of a single selected nutrient, optionally filtered by a specific food group. It requires a valid `nutrient_id` and accepts optional parameters for food group filtering, sorting order, zero-amount inclusions, and pagination offsets. Each result provides the nutrient amount measured against a reference portion size and gram weight.\n\n## Use cases\n\n- Identify which foods contain the highest concentration of vitamin D across all food categories.\n- Rank dairy and cheese products by protein content to compare nutritional profiles within a single food group.\n- Find foods with the lowest sodium or sugar content by sorting results in ascending order.\n- Retrieve food codes to look up comprehensive nutritional breakdowns for top-ranking items.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/food-nutrition-canada-ca/search-foods-by-nutrient\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"nutrient_id\": 339}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `food_group_id` | number | No | CNF food group id from `list_food_groups`; 0 (default) searches all food groups. |\n| `include_trace` | boolean | No | Also list foods whose recorded amount is zero (by default only foods with a positive amount are listed). |\n| `limit` | number | No | Limit. |\n| `nutrient_id` | number | Yes | CNF `nutrient_name_id` (e.g. 203 Protein, 339 Vitamin D µg, 301 Calcium). |\n| `offset` | number | No | Offset. |\n| `sort` | string | No | Order by nutrient amount. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"attribution\": \"Canadian Nutrient File, Health Canada. Open Government Licence - Canada.\",\n  \"count\": 50,\n  \"food_group\": {\n    \"food_group_id\": 0,\n    \"name\": \"All Food Groups\"\n  },\n  \"foods\": [\n    {\n      \"amount\": 397.4,\n      \"amount_text\": \"397.4\",\n      \"food_code\": 5850,\n      \"food_name\": \"Fish, burbot (loche), Indigenous, liver, raw\",\n      \"measure_id\": 505791,\n      \"portion\": \"125 g, raw\",\n      \"report_url\": null,\n      \"url\": \"https://food-nutrition.canada.ca/cnf-fce/serving-portion?id=5850\",\n      \"weight_g\": 125\n    }\n  ],\n  \"include_trace\": false,\n  \"limit\": 50,\n  \"next_offset\": 50,\n  \"nutrient\": {\n    \"name\": \"Vitamins: Vitamin D\",\n    \"nutrient_id\": 339,\n    \"unit\": \"µg\"\n  },\n  \"observed_at_ms\": 1798478261866,\n  \"offset\": 0,\n  \"sort\": \"desc\",\n  \"source_url\": \"https://health-infobase.canada.ca/api/cnf/query?q=SELECT+a.Food_Code%2C+f.Food_Description_EN%2C+a.Nutrient_Amount%2C+m.Measure_Code%2C+m.Measure_Weight_Conv...\",\n  \"total_records\": 1902\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total_records` | Total number of foods in the database matching the nutrient and food group filter. |\n| `nutrient.nutrient_id` | The CNF numeric identifier for the queried nutrient. |\n| `nutrient.unit` | The unit of measurement for the reported nutrient amounts, such as µg or g. |\n| `food_group.food_group_id` | Numeric ID of the filtered CNF food group, where 0 represents all groups. |\n| `foods[].food_code` | Unique CNF food identifier used to query full food profiles. |\n| `foods[].food_name` | Full English description of the food item. |\n| `foods[].portion` | Description of the reference serving size evaluated for the nutrient amount. |\n| `foods[].weight_g` | Weight of the reference portion expressed in grams. |\n| `foods[].amount` | Calculated nutrient quantity present in the specified portion weight, measured in the nutrient's unit. |\n| `next_offset` | Offset value to pass in the next request to retrieve the subsequent page of results. |\n\n## Notes\n\n- Valid `nutrient_id` values can be retrieved using [food-nutrition-canada-ca/list-nutrients](/apis/food-nutrition-canada-ca/list-nutrients), and valid `food_group_id` values from [food-nutrition-canada-ca/list-food-groups](/apis/food-nutrition-canada-ca/list-food-groups).\n- Results default to descending sort by `amount` with ties broken by `food_code`; set `sort` to 'asc' to reverse the order.\n- By default, foods with an amount of zero are excluded unless `include_trace` is set to `true`.\n- Nutrient amounts reflect the CNF 2026 data edition and may vary slightly from [food-nutrition-canada-ca/get-food](/apis/food-nutrition-canada-ca/get-food), which uses the 2015 edition.\n- Data comes from Canadian Nutrient File, Health Canada and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/food-nutrition-canada-ca/search-foods-by-nutrient",
+  "created_at": "2026-12-28T14:37:45.311Z"
+}

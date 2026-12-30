@@ -1,0 +1,84 @@
+{
+  "name": "wikidata/get-entity",
+  "display_name": "Wikidata Get Entity",
+  "type": "api",
+  "vendor": "Wikidata",
+  "vendor_slug": "wikidata",
+  "description": "Entity facts for a company or brand: the Wikidata item, official website, identifiers (LEI, CIK, X/LinkedIn/Facebook handles, Crunchbase, ...), Wikipedia sitelinks and how richly the item is described.",
+  "tags": [
+    "api",
+    "wikidata",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "wikidata",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/wikidata/get-entity"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "id": {
+        "type": "string",
+        "example": "Q116758847",
+        "description": "Wikidata entity id: an item `Q312` or a property `P856`. A pasted `https://www.wikidata.org/wiki/Q312`, `/wiki/Property:P856` or `http://www.wikidata.org/entity/Q312` URL is accepted too."
+      },
+      "site": {
+        "type": "string",
+        "description": "Alternative to `id`: a Wikimedia site id (`enwiki`, `dewiki`, `frwikiquote`) whose article `title` names the item. Requires `title`. Pattern: ^[a-z][a-z0-9_]{2,40}$."
+      },
+      "sites": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"enwiki\"]"
+        ],
+        "description": "Sitelinks to return (default `[\"enwiki\"]`, at most 20). `[\"*\"]` returns all of them."
+      },
+      "title": {
+        "type": "string",
+        "description": "Alternative to `id`: the article title on `site`, e.g. `Apple Inc.`. Requires `site`."
+      },
+      "languages": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"en\"]"
+        ],
+        "description": "Languages for labels, descriptions, aliases and property labels (default `[\"en\"]`, at most 10). Wikidata returns only the languages that exist on the entity."
+      },
+      "include_property_labels": {
+        "type": "boolean",
+        "example": false,
+        "description": "Resolve a label (first requested language) for every identifier property with extra batched `wbgetentities` calls (default true). Set false to save requests on very large items."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Wikidata Get Entity API\n\nThis API retrieves a structured summary of a single Wikidata item or property using its entity ID or a Wikipedia article title and site code. It returns localized labels, descriptions, aliases, official websites, external identifier statements, sitelinks, and statement counts. The payload also includes an inventory of present property IDs to facilitate deeper lookups.\n\n## Use cases\n\n- Verify entity existence and gather core organizational data such as official websites and LEI codes.\n- Resolve a Wikipedia article title to its underlying Wikidata item and associated metadata.\n- Extract social media handles and registry identifiers linked to a company or public figure.\n- Discover available property IDs on an item before querying specific claim details.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/wikidata/get-entity\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"id\": \"Q116758847\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `id` | string | No | Wikidata entity id: an item `Q312` or a property `P856`. A pasted `https://www.wikidata.org/wiki/Q312`, `/wiki/Property:P856` or `http://www.wikidata.org/entity/Q312` URL is accepted too. |\n| `include_property_labels` | boolean | No | Resolve a label (first requested language) for every identifier property with extra batched `wbgetentities` calls (default true). Set false to save requests on very large items. |\n| `languages` | array<string> | No | Languages for labels, descriptions, aliases and property labels (default `[\"en\"]`, at most 10). Wikidata returns only the languages that exist on the entity. |\n| `site` | string | No | Alternative to `id`: a Wikimedia site id (`enwiki`, `dewiki`, `frwikiquote`) whose article `title` names the item. Requires `title`. Pattern: ^[a-z][a-z0-9_]{2,40}$. |\n| `sites` | array<string> | No | Sitelinks to return (default `[\"enwiki\"]`, at most 20). `[\"*\"]` returns all of them. |\n| `title` | string | No | Alternative to `id`: the article title on `site`, e.g. `Apple Inc.`. Requires `site`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"aliases\": {\n    \"en\": [\n      \"Anthropic Public Benefit Corporation\"\n    ]\n  },\n  \"concept_uri\": \"http://www.wikidata.org/entity/Q116758847\",\n  \"datatype\": null,\n  \"descriptions\": {\n    \"en\": \"American artificial intelligence corporation\"\n  },\n  \"entity_data_url\": \"https://www.wikidata.org/wiki/Special:EntityData/Q116758847.json\",\n  \"id\": \"Q116758847\",\n  \"identifier_count\": 39,\n  \"identifiers\": [\n    {\n      \"property\": \"P11245\",\n      \"property_label\": \"YouTube handle\",\n      \"rank\": \"normal\",\n      \"value\": \"anthropic-ai\"\n    }\n  ],\n  \"instance_of\": [\n    \"Q4830453\"\n  ],\n  \"labels\": {\n    \"en\": \"Anthropic\"\n  },\n  \"last_revision_id\": 2585320410,\n  \"modified\": \"2026-12-21T16:52:19Z\",\n  \"observed_at_ms\": 1798442323578,\n  \"official_websites\": [\n    {\n      \"language\": \"Q1860\",\n      \"rank\": \"normal\",\n      \"url\": \"https://www.anthropic.com/\"\n    }\n  ],\n  \"page_id\": 111524281,\n  \"property_count\": 78,\n  \"property_ids\": [\n    \"P101\"\n  ],\n  \"sitelink_count\": 1,\n  \"sitelinks\": [\n    {\n      \"badges\": [],\n      \"site\": \"enwiki\",\n      \"title\": \"Anthropic\",\n      \"url\": \"https://en.wikipedia.org/wiki/Anthropic\"\n    }\n  ],\n  \"source_url\": \"https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q116758847&props=info%7Clabels%7Cdescriptions%7Caliases%7Cclaims%7Csitelinks%2Furls&languages=en&...\",\n  \"statement_count\": 125,\n  \"type\": \"item\",\n  \"url\": \"https://www.wikidata.org/wiki/Q116758847\",\n  \"wikipedia_url\": \"https://en.wikipedia.org/wiki/Anthropic\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `id` | The unique Wikidata identifier for the entity, such as Q116758847 for an item or P856 for a property. |\n| `labels` | A map of language codes to the entity's primary display names. |\n| `official_websites[].url` | The URL of an official website recorded on property P856. |\n| `identifiers[].property` | The property ID representing an external identifier, such as P1278 for Legal Entity Identifier. |\n| `identifiers[].value` | The raw identifier string or handle associated with the external ID property. |\n| `instance_of[]` | List of Wikidata entity IDs representing the classes or types the entity belongs to (property P31). |\n| `property_ids[]` | List of all Wikidata property IDs present on the entity. |\n| `sitelinks[].url` | The full URL to the corresponding article on a Wikimedia project, such as English Wikipedia. |\n| `statement_count` | The total number of statements across all properties recorded on the entity. |\n| `modified` | ISO 8601 timestamp indicating when the entity was last updated on Wikidata. |\n\n## Notes\n\n- Lookup requires either an `id` (accepts standard IDs like `Q312` or full Wikidata URLs) or a combined `site` and `title` pair (such as `enwiki` and `Apple Inc.`).\n- The `languages` array accepts up to 10 language codes (defaulting to `[\"en\"]`), while `sites` accepts up to 20 site identifiers or `[\"*\"]` for all available sitelinks.\n- Property labels for external identifiers are resolved automatically by default; set `include_property_labels` to false to reduce upstream requests on large items.\n- To retrieve complete statement records for any ID listed in `property_ids`, query [wikidata/get-claims](/apis/wikidata/get-claims).\n- Data comes from Wikidata and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/wikidata/get-entity",
+  "created_at": "2026-12-28T05:30:15.127Z"
+}

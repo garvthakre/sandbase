@@ -1,0 +1,66 @@
+{
+  "name": "api-weather-gc-ca/air-quality",
+  "display_name": "Environment and Climate Change Air Quality",
+  "type": "api",
+  "vendor": "Environment and Climate Change",
+  "vendor_slug": "api-weather-gc-ca",
+  "description": "Is the air quality safe today in a Canadian city, wildfire smoke, AQHI forecast.",
+  "tags": [
+    "api",
+    "api-weather-gc-ca",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "api-weather-gc-ca",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/api-weather-gc-ca/air-quality"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "lat": {
+        "type": "number",
+        "example": 10,
+        "description": "Latitude in decimal degrees (Canada spans about 41 to 84). Give with lon."
+      },
+      "lon": {
+        "type": "number",
+        "example": 10,
+        "description": "Longitude in decimal degrees, west negative (Canada spans about -142 to -52). Give with lat."
+      },
+      "lang": {
+        "type": "string",
+        "example": "en",
+        "description": "Language of names and texts: en (English) or fr (French). Numbers are the same in both."
+      },
+      "location_id": {
+        "type": "string",
+        "example": "FEUZB",
+        "description": "AQHI location code, e.g. FEUZB Toronto, FTPFT Montreal, EAZBA Vancouver; or use lat/lon. Pattern: ^[A-Za-z0-9]+$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Environment and Climate Change Air Quality API\n\nThis API provides official Environment and Climate Change Canada Air Quality Health Index (AQHI) readings for a single Canadian monitoring site. It returns the latest hourly observation, current health risk classification, special advisories, and the newest published multi-hour and multi-period forecast. Queries require either an alphanumeric AQHI location identifier or geographic coordinates (latitude and longitude) to select the nearest station.\n\n## Use cases\n\n- Check current outdoor air quality and health risk levels before scheduling athletic activities in Canadian municipalities.\n- Track incoming wildfire smoke impacts through projected hourly and multi-day AQHI forecast values.\n- Trigger public health notifications or air filtration systems when AQHI readings exceed low-risk thresholds.\n- Display localized air quality ratings and warning notes alongside local forecasts using geographic coordinates.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/api-weather-gc-ca/air-quality\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"location_id\": \"FEUZB\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `lang` | string | No | Language of names and texts: en (English) or fr (French). Numbers are the same in both. |\n| `lat` | number | No | Latitude in decimal degrees (Canada spans about 41 to 84). Give with lon. |\n| `location_id` | string | No | AQHI location code, e.g. FEUZB Toronto, FTPFT Montreal, EAZBA Vancouver; or use lat/lon. Pattern: ^[A-Za-z0-9]+$. |\n| `lon` | number | No | Longitude in decimal degrees, west negative (Canada spans about -142 to -52). Give with lat. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"attribution\": \"Data Source: Environment and Climate Change Canada\",\n  \"forecast\": {\n    \"hourly\": [\n      {\n        \"aqhi\": 3,\n        \"forecast_at\": \"2026-12-28T11:00:00Z\",\n        \"forecast_at_text\": \"6:00 AM EST Monday 28 December 2026\",\n        \"risk\": \"low\"\n      }\n    ],\n    \"periods\": [\n      {\n        \"aqhi\": 3,\n        \"aqhi_in_smoke\": null,\n        \"name\": \"Today\",\n        \"risk\": \"low\"\n      }\n    ],\n    \"published_at\": \"2026-12-28T11:00:00Z\"\n  },\n  \"forecast_url\": \"https://api.weather.gc.ca/collections/aqhi-forecasts-realtime/items?f=json&location_id=FEUZB&sortby=-publication_datetime&limit=100&skipGeometry=true\",\n  \"lang\": \"en\",\n  \"licence_url\": \"https://eccc-msc.github.io/open-data/licence/readme_en/\",\n  \"location\": {\n    \"distance_km\": null,\n    \"latitude\": 43.7416666666667,\n    \"location_id\": \"FEUZB\",\n    \"longitude\": -79.3733333333333,\n    \"name\": \"Toronto\",\n    \"zone\": \"ont\",\n    \"zone_name\": \"Ontario\"\n  },\n  \"observation\": {\n    \"aqhi\": 1.72,\n    \"aqhi_rounded\": 2,\n    \"observed_at\": \"2026-12-28T16:00:00Z\",\n    \"observed_at_text\": \"11:00 AM EST Monday 28 December 2026\",\n    \"risk\": \"low\",\n    \"special_notes\": null\n  },\n  \"observed_at_ms\": 1798478659099,\n  \"source_url\": \"https://api.weather.gc.ca/collections/aqhi-observations-realtime/items?f=json&location_id=FEUZB&latest=true&skipGeometry=true\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `location.location_id` | The alphanumeric station code identifying the reporting AQHI monitoring location. |\n| `location.name` | The common name of the monitoring city or community. |\n| `observation.aqhi` | The precise unrounded Air Quality Health Index reading recorded during the latest observation. |\n| `observation.risk` | The categorized health risk level associated with the current AQHI reading, such as low, moderate, or high. |\n| `observation.observed_at` | The UTC timestamp in ISO 8601 format when the latest air quality measurement was taken. |\n| `forecast.hourly[].forecast_at` | The UTC timestamp in ISO 8601 format marking the specific hour targeted by the forecast entry. |\n| `forecast.hourly[].aqhi` | The predicted Air Quality Health Index integer value for that forecast hour. |\n| `forecast.periods[].name` | The descriptive label for the broader forecast window, such as Today, Tonight, or Tomorrow. |\n| `forecast.periods[].aqhi_in_smoke` | The expected AQHI level under heavy wildfire smoke conditions, or null if smoke is not a distinct factor. |\n\n## Notes\n\n- Specify either `location_id` directly or provide both `lat` and `lon` together to query the nearest available AQHI station.\n- Textual descriptions and names can be toggled between English (`en`) and French (`fr`) using the `lang` parameter without altering numeric data.\n- An invalid or unknown `location_id` will return a not found response.\n- For general meteorological conditions or municipal weather warnings, use [api-weather-gc-ca/city-weather](/apis/api-weather-gc-ca/city-weather) or [api-weather-gc-ca/weather-alerts](/apis/api-weather-gc-ca/weather-alerts).\n- Data comes from Environment and Climate Change and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/api-weather-gc-ca/air-quality",
+  "created_at": "2026-12-28T13:58:51.06Z"
+}

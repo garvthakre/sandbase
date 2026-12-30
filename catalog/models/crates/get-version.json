@@ -1,0 +1,60 @@
+{
+  "name": "crates/get-version",
+  "display_name": "crates.io Get Version",
+  "type": "api",
+  "vendor": "crates.io",
+  "vendor_slug": "crates",
+  "description": "Inspect a specific version: what it depends on, who published it and when.",
+  "tags": [
+    "api",
+    "crates",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "crates",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/crates/get-version"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "https://crates.io/crates/{name}",
+        "description": "A pasted `https://crates.io/crates/{name}` URL (optionally `/{version}`); alternative to `name`."
+      },
+      "name": {
+        "type": "string",
+        "example": "syn",
+        "description": "Crate name exactly as published on crates.io (case-sensitive; `-` and `_` are distinct). Alternative to `url`. Pattern: ^[A-Za-z0-9_-]+$."
+      },
+      "version": {
+        "type": "string",
+        "description": "Exact version string as published (e.g. `1.0.229`). Pattern: ^[0-9A-Za-z.+-]+$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# crates.io Get Version API\n\nReturns detailed metadata and the full dependency tree for a single published version of a Rust crate from crates.io. Requests require either the exact crate name and version string, or a full crates.io crate URL.\n\n## Use cases\n\n- Audit dependency licenses and version requirements for a specific release.\n- Verify tarball checksums and archive sizes during automated build pipelines.\n- Inspect the publisher identity and trusted publishing status of a release.\n- Check Rust edition compatibility, MSRV (rust_version), and feature flags for a release.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/crates/get-version\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\": \"syn\", \"version\": \"3.0.12\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `name` | string | No | Crate name exactly as published on crates.io (case-sensitive; `-` and `_` are distinct). Alternative to `url`. Pattern: ^[A-Za-z0-9_-]+$. |\n| `url` | string | No | A pasted `https://crates.io/crates/{name}` URL (optionally `/{version}`); alternative to `name`. |\n| `version` | string | No | Exact version string as published (e.g. `1.0.229`). Pattern: ^[0-9A-Za-z.+-]+$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"dependencies\": [\n    {\n      \"crate\": \"anyhow\",\n      \"default_features\": true,\n      \"features\": [],\n      \"kind\": \"dev\",\n      \"optional\": false,\n      \"req\": \"^1\",\n      \"target\": null\n    }\n  ],\n  \"observed_at_ms\": 1798477970876,\n  \"source_url\": \"https://crates.io/api/v1/crates/syn/3.0.12\",\n  \"version\": {\n    \"bin_names\": [],\n    \"checksum\": \"b72eeaa69e2cd64084ba427a92c2838858189ee7942021345e2e5cedf20f3ae5\",\n    \"crate\": \"syn\",\n    \"crate_size\": 314569,\n    \"created_at\": \"2026-12-28T01:22:05.538805Z\",\n    \"description\": \"Parser for Rust source code\",\n    \"documentation\": \"https://docs.rs/syn\",\n    \"download_url\": \"https://crates.io/api/v1/crates/syn/3.0.12/download\",\n    \"downloads\": 470773,\n    \"edition\": \"2021\",\n    \"features\": [\n      {\n        \"enables\": [],\n        \"name\": \"clone-impls\"\n      }\n    ],\n    \"has_lib\": true,\n    \"homepage\": null,\n    \"id\": 4417367,\n    \"license\": \"MIT OR Apache-2.0\",\n    \"lines_of_code\": {\n      \"code\": 43988,\n      \"comments\": 440\n    },\n    \"num\": \"3.0.12\",\n    \"published_by\": {\n      \"avatar\": \"https://avatars.githubusercontent.com/u/1940490?v=4\",\n      \"id\": 3618,\n      \"login\": \"dtolnay\",\n      \"name\": \"David Tolnay\",\n      \"url\": \"https://github.com/dtolnay\"\n    },\n    \"repository\": \"https://github.com/dtolnay/syn\",\n    \"rust_version\": \"1.71\",\n    \"trusted_publishing\": false,\n    \"updated_at\": \"2026-12-28T01:22:05.538805Z\",\n    \"version_url\": \"https://crates.io/crates/syn/3.0.12\",\n    \"yank_message\": null,\n    \"yanked\": false\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `version.num` | The published version string for this crate release. |\n| `version.checksum` | The SHA-256 checksum string for the published crate archive file. |\n| `version.crate_size` | The size of the compressed crate archive in bytes. |\n| `version.rust_version` | The minimum supported Rust version (MSRV) specified for this release. |\n| `version.yanked` | Boolean flag indicating whether this version was yanked from the registry. |\n| `version.published_by.login` | The GitHub username of the account that uploaded this release. |\n| `dependencies[].crate` | The name of the dependent crate. |\n| `dependencies[].req` | The SemVer constraint string specifying which versions of the dependency are accepted. |\n| `dependencies[].kind` | The dependency type, such as 'normal', 'dev', or 'build'. |\n| `version.features[].name` | The name of a feature flag exposed by this crate version. |\n\n## Notes\n\n- You must identify the crate using either its exact `name` (case-sensitive) or by passing a crates.io `url`.\n- Use [crates/list-versions](/apis/crates/list-versions) if you need to discover available version strings before requesting details.\n- The `version.license` field uses standard SPDX expressions (such as 'MIT OR Apache-2.0').\n- Data comes from crates.io and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/crates/get-version",
+  "created_at": "2026-12-28T14:23:51.198Z"
+}

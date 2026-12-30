@@ -1,0 +1,82 @@
+{
+  "name": "sejm-gov-pl/list-mps",
+  "display_name": "Sejm RP & ELI Open Data API List Mps",
+  "type": "api",
+  "vendor": "Sejm RP & ELI Open Data API",
+  "vendor_slug": "sejm-gov-pl",
+  "description": "Retrieving the roster of Polish MPs for a given Sejm term (default term 10) or filtering MPs by party club or region.",
+  "tags": [
+    "api",
+    "sejm-gov-pl",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "sejm-gov-pl",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/sejm-gov-pl/list-mps"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "club": {
+        "type": "string",
+        "description": "Optional case-insensitive parliamentary club filter (e.g. PiS, KO)."
+      },
+      "term": {
+        "type": "number",
+        "example": 10,
+        "description": "Sejm parliamentary term number (default 10)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum items per page (default 50, max 100)."
+      },
+      "query": {
+        "type": "string",
+        "description": "Optional case-insensitive substring match against MP name or district."
+      },
+      "active": {
+        "type": "boolean",
+        "example": false,
+        "description": "Optional filter by active mandate status."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Zero-based item offset (default 0)."
+      },
+      "voivodeship": {
+        "type": "string",
+        "description": "Optional case-insensitive voivodeship filter."
+      },
+      "continuation": {
+        "type": "string",
+        "description": "Opaque offset cursor from a previous page."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Sejm RP & ELI Open Data API List Mps API\n\nThis API lists Members of the Polish Parliament (Sejm) for a specified legislative term, defaulting to term 10. It returns member profiles including biographical details, political affiliation, and constituency data. Requests can be filtered by parliamentary club, voivodeship, mandate status, or text search.\n\n## Use cases\n\n- Auditing all active Members of Parliament representing a specific political club.\n- Listing MPs elected from a particular electoral district or voivodeship.\n- Searching for individual parliamentarians by name or partial district string.\n- Compiling demographic and professional statistics across a legislative term.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/sejm-gov-pl/list-mps\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `active` | boolean | No | Optional filter by active mandate status. |\n| `club` | string | No | Optional case-insensitive parliamentary club filter (e.g. PiS, KO). |\n| `continuation` | string | No | Opaque offset cursor from a previous page. |\n| `limit` | number | No | Maximum items per page (default 50, max 100). |\n| `offset` | number | No | Zero-based item offset (default 0). |\n| `query` | string | No | Optional case-insensitive substring match against MP name or district. |\n| `term` | number | No | Sejm parliamentary term number (default 10). |\n| `voivodeship` | string | No | Optional case-insensitive voivodeship filter. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"continuation\": \"50\",\n  \"items\": [\n    {\n      \"active\": true,\n      \"birth_date\": \"1959-01-04\",\n      \"birth_location\": \"Krzeszowice\",\n      \"club\": \"PiS\",\n      \"district_name\": \"Kraków\",\n      \"district_num\": 13,\n      \"education_level\": \"wyższe\",\n      \"email\": \"Andrzej.Adamczyk@sejm.pl\",\n      \"first_name\": \"Andrzej\",\n      \"full_name\": \"Andrzej Adamczyk\",\n      \"id\": 1,\n      \"last_name\": \"Adamczyk\",\n      \"number_of_votes\": 45171,\n      \"oath_date\": \"2023-11-13\",\n      \"profession\": \"ekonomista\",\n      \"second_name\": \"Mieczysław\",\n      \"source_url\": \"https://api.sejm.gov.pl/sejm/term10/MP/1\",\n      \"voivodeship\": \"małopolskie\"\n    }\n  ],\n  \"limit\": 50,\n  \"offset\": 0,\n  \"source_url\": \"https://api.sejm.gov.pl/sejm/term10/MP\",\n  \"term\": 10,\n  \"total_count\": 499\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `items[].id` | Unique integer identifier for the Member of Parliament within the term. |\n| `items[].full_name` | Full name of the MP, formatted as first name followed by last name. |\n| `items[].active` | Boolean indicating whether the MP currently holds an active parliamentary mandate. |\n| `items[].club` | Acronym or abbreviation of the MP's parliamentary club (e.g., PiS, KO). |\n| `items[].district_num` | Electoral district number where the MP was elected. |\n| `items[].number_of_votes` | Total count of individual votes received by the MP in the parliamentary election. |\n| `items[].oath_date` | Date the MP took the parliamentary oath, in ISO 8601 YYYY-MM-DD format. |\n| `items[].source_url` | Direct URL to the official government open data resource for the specific MP. |\n| `continuation` | Opaque cursor string used to retrieve the next page of results. |\n| `total_count` | Total number of MPs matching the query parameters for the specified term. |\n\n## Notes\n\n- Pagination is controlled using `limit` (default 50, maximum 100), `offset` (default 0), or the cursor string returned in `continuation`.\n- Filters such as `club`, `voivodeship`, and `query` are case-insensitive.\n- Use [sejm-gov-pl/get-mp](/apis/sejm-gov-pl/get-mp) to retrieve comprehensive details for an individual MP using their `id`.\n- Data comes from Sejm RP & ELI Open Data API and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/sejm-gov-pl/list-mps",
+  "created_at": "2026-12-28T15:26:00.337Z"
+}

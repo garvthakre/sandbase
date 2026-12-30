@@ -6,7 +6,7 @@
 
 **Price:** $0.01 per call · **Modes:** async
 
-Retrieve full details for a software product including description, ratings, reviews, features, integrations, pricing, screenshots, and alternatives. The slug is the product URL path (e.g.
+Get full GetApp details for a software product: description, ratings, features, integrations, pricing, screenshots and alternatives.
 
 ## Pricing
 

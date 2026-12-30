@@ -1,0 +1,53 @@
+{
+  "name": "faa/tfr-detail",
+  "display_name": "FAA public records Tfr Detail",
+  "type": "api",
+  "vendor": "FAA public records",
+  "vendor_slug": "faa",
+  "description": "Pull FAA Temporary Flight Restriction details by NOTAM ID. Retrieve full text, effective times, controlling facilities, altitudes, and polygon coordinates.",
+  "tags": [
+    "api",
+    "faa",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "faa",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/faa/tfr-detail"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "notam_id"
+    ],
+    "properties": {
+      "notam_id": {
+        "type": "string",
+        "example": "6/6924",
+        "description": "FDC NOTAM number, e.g. 6/6924 (also FDC 6/6924, 6_6924, or a tfr.faa.gov detail URL)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FAA public records Tfr Detail API\n\nThis API retrieves detailed information for an active FAA Temporary Flight Restriction (TFR) by its NOTAM number. It returns the regulatory authority, controlling facility, effective times, full text, and geometric boundaries including altitude ceilings, floors, and polygon coordinates. Input can be passed as an FDC NOTAM identifier or a direct tfr.faa.gov detail URL.\n\n## Use cases\n\n- Plot airspace restriction polygons and circles on interactive aviation or flight-planning maps.\n- Verify whether a planned flight path intersects altitude floors and ceilings of an active security or space operations TFR.\n- Display the complete verbatim FDC NOTAM text and controlling ARTCC facility for pilot briefings.\n- Monitor active launch hazard areas for spaceflight operations using coordinates and activation schedules.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/faa/tfr-detail\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"notam_id\": \"6/6924\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `notam_id` | string | Yes | FDC NOTAM number, e.g. 6/6924 (also FDC 6/6924, 6_6924, or a tfr.faa.gov detail URL). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"areas\": [\n    {\n      \"ceiling\": {\n        \"feet\": 3000,\n        \"reference\": \"AGL\",\n        \"unit\": \"FT\",\n        \"value\": 3000\n      },\n      \"circle\": {\n        \"center\": {\n          \"latitude\": 28.4125,\n          \"longitude\": -81.57222222\n        },\n        \"radius_nm\": 3\n      },\n      \"floor\": {\n        \"feet\": 0,\n        \"reference\": \"AGL\",\n        \"unit\": \"FT\",\n        \"value\": 0\n      },\n      \"name\": \"Area A\",\n      \"polygon\": [\n        [\n          -81.57222222\n        ]\n      ],\n      \"schedules\": []\n    }\n  ],\n  \"cfr_section\": \"99.7\",\n  \"city\": \"DISNEY WORLD THEME PARK, ORLANDO\",\n  \"detail_url\": \"https://tfr.faa.gov/tfr3/?page=detail_6_6924\",\n  \"effective_end\": null,\n  \"effective_start\": null,\n  \"facility\": \"ZJX\",\n  \"issued_at\": \"2026-11-10T17:43:43Z\",\n  \"local_time_zone\": \"UTC\",\n  \"name\": \"2026 Disney World\",\n  \"notam_id\": \"6/6924\",\n  \"observed_at_ms\": 1798441146498,\n  \"purpose\": null,\n  \"source_url\": \"https://tfr.faa.gov/download/detail_6_6924.xml\",\n  \"state\": \"FLORIDA\",\n  \"text\": \"!FDC 6/6924 ZJX FL..AIRSPACE DISNEY WORLD THEME PARK, ORLANDO, FL..TEMPORARY FLIGHT RESTRICTIONS. THIS NOTAM REPLACES NOTAM 4/3634 TO REFLECT UPDATED LANGUAG...\",\n  \"type\": \"SECURITY\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `notam_id` | The FDC NOTAM identifier for the temporary flight restriction. |\n| `cfr_section` | The Code of Federal Regulations section establishing the legal authority for the restriction, such as 99.7 or 91.143. |\n| `effective_end` | The ISO 8601 UTC timestamp when the restriction expires, or null if it remains in effect until further notice. |\n| `text` | The raw, full text of the FDC NOTAM as published by the FAA. |\n| `areas[].floor.feet` | The lower altitude boundary of the restricted airspace area in feet relative to the reference datum. |\n| `areas[].ceiling.feet` | The upper altitude boundary of the restricted airspace area in feet relative to the reference datum. |\n| `areas[].circle.center` | The latitude and longitude coordinates in decimal degrees for the center point of a circular restriction zone. |\n| `areas[].circle.radius_nm` | The radius of a circular restricted area expressed in nautical miles. |\n| `areas[].polygon` | An array of coordinate pairs representing [longitude, latitude] points that outline the restricted boundary. |\n\n## Notes\n\n- Valid NOTAM identifiers can be discovered by first querying [faa/tfr-list](/apis/faa/tfr-list).\n- The `notam_id` parameter accepts multiple standard formats, such as `6/6924`, `FDC 6/6924`, `6_6924`, or complete tfr.faa.gov detail URLs.\n- Expired, canceled, or invalid TFRs are purged from the source system and will return a `not_found` error.\n- Data comes from FAA public records and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/faa/tfr-detail",
+  "created_at": "2026-12-28T05:10:24.664Z"
+}

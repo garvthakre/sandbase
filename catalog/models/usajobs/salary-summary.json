@@ -1,0 +1,75 @@
+{
+  "name": "usajobs/salary-summary",
+  "display_name": "USAJOBS federal job announcements Salary Summary",
+  "type": "api",
+  "vendor": "USAJOBS federal job announcements",
+  "vendor_slug": "usajobs",
+  "description": "You need typical federal salary for an occupation, for example the salary range of 2210 IT jobs posted in 2025, optionally for one agency, department or salary plan.",
+  "tags": [
+    "api",
+    "usajobs",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "usajobs",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/usajobs/salary-summary"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "opened_from",
+      "position_series"
+    ],
+    "properties": {
+      "max_pages": {
+        "type": "number",
+        "example": 6,
+        "description": "Upstream pages of 500 postings to read, default 4."
+      },
+      "opened_to": {
+        "type": "string",
+        "description": "Last announcement open date; default today (UTC). Pattern: ^\\s*[0-9]{4}-[0-9]{2}-[0-9]{2}\\s*$."
+      },
+      "opened_from": {
+        "type": "string",
+        "description": "First announcement open date (YYYY-MM-DD). Pattern: ^\\s*[0-9]{4}-[0-9]{2}-[0-9]{2}\\s*$."
+      },
+      "position_series": {
+        "type": "string",
+        "example": "2210",
+        "description": "Four-digit OPM occupational series, e.g. 2210. Pattern: ^\\s*[0-9]{4}\\s*$."
+      },
+      "hiring_agency_code": {
+        "type": "string",
+        "description": "Optional hiring agency code. Pattern: ^\\s*[A-Za-z0-9]{2,8}\\s*$."
+      },
+      "hiring_department_code": {
+        "type": "string",
+        "description": "Optional department code. Pattern: ^\\s*[A-Za-z0-9]{2,8}\\s*$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# USAJOBS federal job announcements Salary Summary API\n\nThis API returns aggregated salary statistics for federal job announcements matching a specific OPM occupational series over an open-date window. It calculates minimum, maximum, mean, median, and quartile figures for posted annual salaries, broken down across the top pay scales and grades. Required inputs are the 4-digit occupational series code and the starting date of the announcement range.\n\n## Use cases\n\n- Calculate the typical starting and maximum salary ranges for GS IT specialists (series 2210) over a specific calendar year.\n- Compare federal compensation distributions for an occupation across specific hiring departments or agencies.\n- Identify the most common entry grade levels and corresponding median pay for a given occupational series.\n- Track shifts in published federal wage ceilings and floors over custom historical date ranges.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/usajobs/salary-summary\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"opened_from\": \"2025-01-01\", \"position_series\": \"2210\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `hiring_agency_code` | string | No | Optional hiring agency code. Pattern: ^\\s*[A-Za-z0-9]{2,8}\\s*$. |\n| `hiring_department_code` | string | No | Optional department code. Pattern: ^\\s*[A-Za-z0-9]{2,8}\\s*$. |\n| `max_pages` | number | No | Upstream pages of 500 postings to read, default 4. |\n| `opened_from` | string | Yes | First announcement open date (YYYY-MM-DD). Pattern: ^\\s*[0-9]{4}-[0-9]{2}-[0-9]{2}\\s*$. |\n| `opened_to` | string | No | Last announcement open date; default today (UTC). Pattern: ^\\s*[0-9]{4}-[0-9]{2}-[0-9]{2}\\s*$. |\n| `position_series` | string | Yes | Four-digit OPM occupational series, e.g. 2210. Pattern: ^\\s*[0-9]{4}\\s*$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"by_pay_scale_grade\": [\n    {\n      \"grade_min\": \"12\",\n      \"pay_scale\": \"GS\",\n      \"postings\": 303,\n      \"salary_max_median\": 120282,\n      \"salary_min_median\": 89924\n    }\n  ],\n  \"complete\": false,\n  \"excluded\": {\n    \"no_salary\": 0,\n    \"not_annual\": 23,\n    \"other_pay_scale\": 0\n  },\n  \"hiring_agency_code\": null,\n  \"hiring_department_code\": null,\n  \"observed_at_ms\": 1798441250796,\n  \"opened_from\": \"2025-01-01\",\n  \"opened_to\": \"2026-12-28\",\n  \"pay_scale\": null,\n  \"position_series\": \"2210\",\n  \"postings_counted\": 1977,\n  \"postings_fetched\": 2000,\n  \"salary_max\": {\n    \"max\": 308300,\n    \"mean\": 145095,\n    \"median\": 142488,\n    \"min\": 1,\n    \"p25\": 115613,\n    \"p75\": 175868\n  },\n  \"salary_min\": {\n    \"max\": 210547,\n    \"mean\": 105657,\n    \"median\": 103316,\n    \"min\": 1,\n    \"p25\": 86962,\n    \"p75\": 122857\n  },\n  \"source\": \"USAJOBS (U.S. Office of Personnel Management), Historic JOA public data API at data.usajobs.gov\",\n  \"total_count\": 13142\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `position_series` | The four-digit OPM occupational series code analyzed in the response, such as '2210'. |\n| `salary_min.median` | The median value of the posted minimum annual salaries across analyzed job announcements, in whole US dollars. |\n| `salary_max.median` | The median value of the posted maximum annual salaries across analyzed job announcements, in whole US dollars. |\n| `salary_min.p25` | The 25th percentile of posted minimum annual salaries, in whole US dollars. |\n| `by_pay_scale_grade[].pay_scale` | The federal pay plan abbreviation for the breakdown group, such as 'GS'. |\n| `by_pay_scale_grade[].grade_min` | The minimum starting grade level associated with this pay scale subset, such as '12'. |\n| `by_pay_scale_grade[].postings` | The number of eligible job announcements counted within this specific pay scale and grade bracket. |\n| `excluded.not_annual` | The number of matching announcements excluded from calculation because their compensation was not listed as an annual rate (e.g., hourly or biweekly). |\n| `complete` | A boolean indicating whether all matching records were retrieved, or if the result set was capped by the max_pages limit. |\n| `total_count` | The total number of matching job announcements available in the upstream dataset for the given filters. |\n\n## Notes\n\n- Only announcements with explicit annual pay rates are included in calculations; non-annual or missing rates are tallied separately in the 'excluded' object.\n- The 'complete' field signals whether the sample represents all postings; increase 'max_pages' (which fetches up to 500 records per page) to sample more than the default 2,000 postings.\n- Dates must be passed in 'YYYY-MM-DD' format, and valid series codes can be verified via [usajobs/lookup-occupational-series](/apis/usajobs/lookup-occupational-series).\n- To find specific announcement listings contributing to these salary bands, use [usajobs/search-announcements](/apis/usajobs/search-announcements).\n- Data comes from USAJOBS federal job announcements and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/usajobs/salary-summary",
+  "created_at": "2026-12-28T05:33:13.321Z"
+}

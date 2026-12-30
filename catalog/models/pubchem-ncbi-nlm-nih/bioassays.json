@@ -1,0 +1,84 @@
+{
+  "name": "pubchem-ncbi-nlm-nih/bioassays",
+  "display_name": "PubChem Bioassays",
+  "type": "api",
+  "vendor": "PubChem",
+  "vendor_slug": "pubchem-ncbi-nlm-nih",
+  "description": "Which assays a compound was tested in and what they found, across all PubChem depositors including high-throughput screens ChEMBL does not curate; filter by target for one protein's results.",
+  "tags": [
+    "api",
+    "pubchem-ncbi-nlm-nih",
+    "health"
+  ],
+  "capabilities": [
+    "api",
+    "pubchem-ncbi-nlm-nih",
+    "health"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/pubchem-ncbi-nlm-nih/bioassays"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "cid": {
+        "type": "number",
+        "example": 5291,
+        "description": "A PubChem CID, instead of compound. Pass exactly one of compound or cid."
+      },
+      "kind": {
+        "type": "string",
+        "example": "auto",
+        "description": "How to read compound; auto guesses from its shape. Set smiles for short SMILES that read as formulas or names (\"CO\")."
+      },
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Rows per page."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Rows to skip, from next_offset."
+      },
+      "target": {
+        "type": "string",
+        "description": "Keep rows against this target: a protein accession (UniProt \"P00519\", RefSeq \"NP_005148\", GenBank, PDB chain \"1IEP_A\") or an NCBI Gene ID (\"25\", \"GeneID:25\"). Gene symbols are not accepted; look up the Gene ID in gene-ncbi-nlm-nih-gov."
+      },
+      "outcome": {
+        "type": "string",
+        "example": "active",
+        "description": "Keep rows with this outcome."
+      },
+      "compound": {
+        "type": "string",
+        "description": "The compound: a CID (\"5291\", \"CID 5291\"), a name or synonym PubChem knows exactly (\"imatinib\", \"Ozempic\", a CAS number \"152459-95-5\", \"CHEMBL941\"), an InChIKey, a SMILES, an InChI, or a pubchem.ncbi.nlm.nih.gov/compound/ URL. A name naming several compounds takes PubChem's first and warns with the others."
+      },
+      "assay_type": {
+        "type": "string",
+        "example": "confirmatory",
+        "description": "Keep rows from assays of this type."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# PubChem Bioassays API\n\nThis API returns bioassay test records for a chemical compound in PubChem, detailing observed outcomes, target proteins, and reported activity concentrations. Queries require identifying the compound using either a PubChem CID or an identifier string such as a chemical name, SMILES, InChIKey, or CAS registry number. Results include metadata such as the assay identifier, assay type, test depositor, and literature references.\n\n## Use cases\n\n- Retrieve all confirmatory and primary screening assays where a compound demonstrated biological activity.\n- Look up quantitative potency values such as IC50 or Ki in micromolar concentrations against a specific protein target.\n- Evaluate compound selectivity by querying negative or inactive assay outcomes across different protein families.\n- Trace experimental assay results back to original data depositors such as ChEMBL, NCATS, or BindingDB.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/pubchem-ncbi-nlm-nih/bioassays\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"cid\": 5291}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `assay_type` | string | No | Keep rows from assays of this type. |\n| `cid` | number | No | A PubChem CID, instead of compound. Pass exactly one of compound or cid. |\n| `compound` | string | No | The compound: a CID (\"5291\", \"CID 5291\"), a name or synonym PubChem knows exactly (\"imatinib\", \"Ozempic\", a CAS number \"152459-95-5\", \"CHEMBL941\"), an InChIKey, a SMILES, an InChI, or a pubchem.ncbi.nlm.nih.gov/compound/ URL. A name naming several compounds takes PubChem's first and warns with the others. |\n| `kind` | string | No | How to read compound; auto guesses from its shape. Set smiles for short SMILES that read as formulas or names (\"CO\"). |\n| `limit` | number | No | Rows per page. |\n| `offset` | number | No | Rows to skip, from next_offset. |\n| `outcome` | string | No | Keep rows with this outcome. |\n| `target` | string | No | Keep rows against this target: a protein accession (UniProt \"P00519\", RefSeq \"NP_005148\", GenBank, PDB chain \"1IEP_A\") or an NCBI Gene ID (\"25\", \"GeneID:25\"). Gene symbols are not accepted; look up the Gene ID in gene-ncbi-nlm-nih-gov. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"compound\": {\n    \"cid\": 5291,\n    \"pubchem_url\": \"https://pubchem.ncbi.nlm.nih.gov/compound/5291\",\n    \"title\": \"Imatinib\"\n  },\n  \"counts\": {\n    \"active\": 1028,\n    \"assays\": 4668,\n    \"inactive\": 1019,\n    \"inconclusive\": 167,\n    \"probe\": 0,\n    \"rows\": 5474,\n    \"unspecified\": 3260\n  },\n  \"excluded\": {\n    \"aids\": [\n      2061329\n    ],\n    \"reason\": \"Depositor restricts commercial use: NIAID ChemDB (\\\"cannot be sold and is only to be used for research purposes\\\")\",\n    \"rows\": 1\n  },\n  \"filters\": {\n    \"assay_type\": null,\n    \"outcome\": \"active\",\n    \"target\": null\n  },\n  \"license\": {\n    \"attribution\": \"Data from PubChem, National Center for Biotechnology Information, U.S. National Library of Medicine. Cite: Kim S, Chen J, Cheng T, et al. PubChem 2025 update...\",\n    \"name\": \"NCBI data policy: no NCBI restrictions; depositors' terms apply\",\n    \"terms\": \"Bioassay results are deposited in PubChem by the depositor named on each row, whose terms apply (ChEMBL CC BY-SA 3.0, BindingDB CC BY 3.0, IUPHAR/BPS Guide t...\",\n    \"url\": \"https://www.ncbi.nlm.nih.gov/home/about/policies/\"\n  },\n  \"limit\": 25,\n  \"matched_on\": \"cid\",\n  \"next_offset\": 25,\n  \"observed_at_ms\": 1798478766091,\n  \"offset\": 0,\n  \"results\": [\n    {\n      \"activity_name\": null,\n      \"activity_value_um\": null,\n      \"aid\": 121,\n      \"assay_name\": \"NCI human tumor cell line growth inhibition assay. Data for the K-562 Leukemia cell line\",\n      \"assay_type\": \"confirmatory\",\n      \"assay_url\": \"https://pubchem.ncbi.nlm.nih.gov/bioassay/121\",\n      \"depositor\": \"DTP/NCI\",\n      \"outcome\": \"active\",\n      \"panel_member_id\": null,\n      \"pmid\": null,\n      \"sid\": 91146949,\n      \"target_accession\": null,\n      \"target_accession_type\": null,\n      \"target_gene_id\": null\n    }\n  ],\n  \"total\": 1028\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `counts.rows` | Total count of bioassay result rows recorded for the compound across all outcomes. |\n| `results[].aid` | PubChem BioAssay record identifier (AID). |\n| `results[].assay_type` | Experimental classification of the assay, such as confirmatory, screening, or other. |\n| `results[].outcome` | Reported activity outcome for the compound, such as active, inactive, inconclusive, probe, or unspecified. |\n| `results[].activity_value_um` | Reported activity or potency measurement expressed in micromolar (µM), or null if not reported. |\n| `results[].target_accession` | Accession identifier for the tested target protein, such as a RefSeq, GenBank, or UniProt code. |\n| `results[].target_gene_id` | NCBI Gene ID associated with the assay target. |\n| `results[].depositor` | Organization or database that submitted the bioassay dataset to PubChem. |\n| `next_offset` | Row offset number to pass into subsequent requests to fetch the next page of results. |\n\n## Notes\n\n- Supply exactly one identifier parameter: either `cid` as a number or `compound` as a name, SMILES, InChI, InChIKey, or CAS number.\n- Results filter to `active` outcomes by default; set `outcome` to another status or filter by `target` or `assay_type` to adjust the returned rows.\n- Assays with terms that restrict commercial usage (such as NIAID ChemDB) are excluded from `results` and tallied under `excluded`.\n- For aggregated target profiles instead of raw per-assay screening rows, use [pubchem-ncbi-nlm-nih/targets](/apis/pubchem-ncbi-nlm-nih/targets).\n- Data comes from PubChem and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/pubchem-ncbi-nlm-nih/bioassays",
+  "created_at": "2026-12-28T15:17:09.872Z"
+}

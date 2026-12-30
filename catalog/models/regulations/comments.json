@@ -1,0 +1,99 @@
+{
+  "name": "regulations/comments",
+  "display_name": "Regulations.gov Comments",
+  "type": "api",
+  "vendor": "Regulations.gov",
+  "vendor_slug": "regulations",
+  "description": "Enumerate who commented on a docket or document, then read a comment with `comment`.",
+  "tags": [
+    "api",
+    "regulations",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "regulations",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/regulations/comments"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page number. Regulations.gov serves at most 40 pages per filter set; narrow the filters (dates) to reach deeper records."
+      },
+      "sort": {
+        "type": "string",
+        "example": "-postedDate",
+        "description": "Sort."
+      },
+      "agency_id": {
+        "type": "string",
+        "description": "Agency acronym as regulations.gov uses it (`EPA`, `FDA`, `DOT`); see `agencies`. Pattern: ^[A-Za-z0-9-]{1,20}$."
+      },
+      "docket_id": {
+        "type": "string",
+        "example": "EPA-HQ-OAR-2024-0358",
+        "description": "Regulations.gov docket id, e.g. `EPA-HQ-OAR-2024-0358`. Pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]{1,79}$."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 25,
+        "description": "Records per page, 5-250 (regulations.gov refuses fewer than 5 and more than 250)."
+      },
+      "posted_to": {
+        "type": "string",
+        "example": "YYYY-MM-DD",
+        "description": "`YYYY-MM-DD`, inclusive. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "document_id": {
+        "type": "string",
+        "example": "filter[commentOnId]",
+        "description": "Only comments filed on this document; resolved to `filter[commentOnId]`. Pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]{1,79}$."
+      },
+      "posted_from": {
+        "type": "string",
+        "example": "YYYY-MM-DD",
+        "description": "`YYYY-MM-DD`, inclusive. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "search_term": {
+        "type": "string",
+        "description": "Search term."
+      },
+      "last_modified_from": {
+        "type": "string",
+        "example": "YYYY-MM-DD",
+        "description": "`YYYY-MM-DD` or `YYYY-MM-DD HH:MM:SS` (UTC), inclusive. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}( [0-9]{2}:[0-9]{2}:[0-9]{2})?$."
+      },
+      "comment_on_object_id": {
+        "type": "string",
+        "example": "document.object_id",
+        "description": "The 16-hex objectId of the document commented on (`document.object_id`); alternative to `document_id`. Pattern: ^[0-9a-f]{16}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Regulations.gov Comments API\n\nThis API lists public comments submitted on Regulations.gov filtered by docket, document, agency, keyword, or date range. Every request requires at least one filter parameter, such as docket_id, document_id, or agency_id. Responses include comment metadata, submitter titles, agency breakdowns, and pagination controls.\n\n## Use cases\n\n- Enumerate all public comments submitted on a specific regulatory docket.\n- Monitor new public submissions for a proposed rule using posted or last-modified date filters.\n- Search for public feedback containing specific keywords across agency rulemakings.\n- Collect comment identifiers to retrieve detailed submission text and attachments using [regulations/comment](/apis/regulations/comment).\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/regulations/comments\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"docket_id\": \"EPA-HQ-OAR-2024-0358\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `agency_id` | string | No | Agency acronym as regulations.gov uses it (`EPA`, `FDA`, `DOT`); see `agencies`. Pattern: ^[A-Za-z0-9-]{1,20}$. |\n| `comment_on_object_id` | string | No | The 16-hex objectId of the document commented on (`document.object_id`); alternative to `document_id`. Pattern: ^[0-9a-f]{16}$. |\n| `docket_id` | string | No | Regulations.gov docket id, e.g. `EPA-HQ-OAR-2024-0358`. Pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]{1,79}$. |\n| `document_id` | string | No | Only comments filed on this document; resolved to `filter[commentOnId]`. Pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]{1,79}$. |\n| `last_modified_from` | string | No | `YYYY-MM-DD` or `YYYY-MM-DD HH:MM:SS` (UTC), inclusive. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}( [0-9]{2}:[0-9]{2}:[0-9]{2})?$. |\n| `page` | number | No | 1-based page number. Regulations.gov serves at most 40 pages per filter set; narrow the filters (dates) to reach deeper records. |\n| `page_size` | number | No | Records per page, 5-250 (regulations.gov refuses fewer than 5 and more than 250). |\n| `posted_from` | string | No | `YYYY-MM-DD`, inclusive. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `posted_to` | string | No | `YYYY-MM-DD`, inclusive. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `search_term` | string | No | Search term. |\n| `sort` | string | No | Sort. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"agency_counts\": [\n    {\n      \"agency_id\": \"EPA\",\n      \"count\": 21\n    }\n  ],\n  \"comment_on_object_id\": null,\n  \"comments\": [\n    {\n      \"agency_id\": \"EPA\",\n      \"comment_id\": \"EPA-HQ-OAR-2024-0358-0119\",\n      \"document_type\": \"Public Submission\",\n      \"last_modified_date\": \"2026-11-11T02:08:38Z\",\n      \"object_id\": \"09000064b96d6892\",\n      \"posted_date\": \"2026-11-10T05:00:00Z\",\n      \"title\": \"Comment submitted by Steve Wolff\",\n      \"url\": \"https://www.regulations.gov/comment/EPA-HQ-OAR-2024-0358-0119\",\n      \"withdrawn\": false\n    }\n  ],\n  \"has_next\": false,\n  \"next_page\": null,\n  \"observed_at_ms\": 1798476740687,\n  \"page\": 1,\n  \"page_size\": 25,\n  \"source_url\": \"https://api.regulations.gov/v4/comments?filter%5BdocketId%5D=EPA-HQ-OAR-2024-0358&sort=-postedDate&page%5Bsize%5D=25&page%5Bnumber%5D=1\",\n  \"total_count\": 21,\n  \"total_pages\": 1\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total_count` | Total number of posted comments matching the applied search filters. |\n| `total_pages` | Total number of pagination pages available based on the requested page_size. |\n| `agency_counts[].agency_id` | Acronym of the federal agency that received the comments. |\n| `agency_counts[].count` | Number of matching comments associated with the agency. |\n| `comments[].comment_id` | Unique Regulations.gov identifier for the public comment. |\n| `comments[].title` | Title or submitter description assigned to the comment. |\n| `comments[].posted_date` | UTC timestamp in ISO 8601 format when the comment was published. |\n| `comments[].last_modified_date` | UTC timestamp in ISO 8601 format indicating the last modification time of the comment record. |\n| `comments[].object_id` | Internal 16-character hexadecimal identifier for the comment object. |\n| `comments[].withdrawn` | Boolean indicating whether the comment has been removed or withdrawn from public display. |\n\n## Notes\n\n- At least one filter parameter (such as docket_id, document_id, comment_on_object_id, agency_id, or search_term) must be provided.\n- The page_size parameter must be an integer between 5 and 250.\n- Regulations.gov caps results at 40 pages per query; paginate larger datasets by sorting on lastModifiedDate and advancing last_modified_from.\n- Full comment contents and document attachments can be fetched using the comment_id with [regulations/comment](/apis/regulations/comment).\n- Data comes from Regulations.gov and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/regulations/comments",
+  "created_at": "2026-12-28T15:20:15.513Z"
+}

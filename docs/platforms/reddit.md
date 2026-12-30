@@ -1,6 +1,6 @@
-# Reddit API: 38 endpoints with pricing and code examples
+# Reddit API: 39 endpoints with pricing and code examples
 
-Call 38 Reddit endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
+Call 39 Reddit endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
 
 [Search Reddit in the CLI catalog](https://sandbaseai.github.io/cli/catalog/#filters=q=platform%3A%22Reddit%22) · Add keywords or filter by type and price. No API key required.
 
@@ -32,6 +32,7 @@ Call 38 Reddit endpoints through SandBase with one API key: no separate account,
 | [`reddit/app/user-posts`](../models/reddit/app/user-posts.md) | Returns a list of posts submitted by a specified Reddit user. Results can be sorted by new, top, hot, or controversial order with optional… | $0.001 per call |
 | [`reddit/app/user-profile`](../models/reddit/app/user-profile.md) | Returns detailed profile information for a specified Reddit app user by username. Supports an optional flag to clean and format the output… | $0.001 per call |
 | [`reddit/app/user-trophies`](../models/reddit/app/user-trophies.md) | Returns a list of public trophies and achievements for a specified Reddit account. Users can supply a username and optionally request… | $0.001 per call |
+| [`reddit/comment`](../models/reddit/comment.md) | Get detailed data for a specific Reddit comment using its permalink URL. Returns comment text, author username, score, timestamp, and… | variable (reference: $0.00282) |
 | [`reddit/painpoint`](../models/reddit/painpoint.md) | Get pain point keywords, sentiment counts, and source discussions for any topic or product keyword on Reddit. | $0.108–$0.324 per run in these examples (actual price may fall outside this range) |
 | [`reddit/post`](../models/reddit/post.md) | Fetch a single Reddit post by URL, including its full body text, score, comment count, upvote ratio, and subreddit, as normalized JSON. | variable (reference: $0.0005) |
 | [`reddit/post-comments`](../models/reddit/post-comments.md) | List the comments on a Reddit post by URL (author, body, score, timestamp, parent comment). Replies carry the parentId of the comment they… | variable (reference: $0.0006) |

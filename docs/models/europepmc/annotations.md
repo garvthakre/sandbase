@@ -6,7 +6,7 @@
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 
-After `search` or `get`, to list the genes, diseases, chemicals, organisms or accessions an article discusses with machine-readable IDs, e.g.
+Get text-mined biomedical annotations and relationships from Europe PMC research articles by article ID or URL, filtered by section and entity type.
 
 ## Pricing
 

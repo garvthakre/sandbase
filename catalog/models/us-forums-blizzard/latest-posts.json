@@ -1,0 +1,66 @@
+{
+  "name": "us-forums-blizzard/latest-posts",
+  "display_name": "Blizzard US Forums Latest Posts",
+  "type": "api",
+  "vendor": "Blizzard US Forums",
+  "vendor_slug": "us-forums-blizzard",
+  "description": "A firehose of what is being said right now on a forum (news-style monitoring); filter by category_id or topic on the caller's side.",
+  "tags": [
+    "api",
+    "us-forums-blizzard",
+    "social-media"
+  ],
+  "capabilities": [
+    "api",
+    "us-forums-blizzard",
+    "social-media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/us-forums-blizzard/latest-posts"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "site": {
+        "type": "string",
+        "example": "wow",
+        "description": "Forum site prefix on us.forums.blizzard.com. Known prefixes (robots.txt, 2026-09-22): wow, blizzard, blizzcon, d2r, d3, d4, diablo-immortal, hearthstone, heroes, overwatch, sc2, starcraft, warcraft3, warcraftrumble (en); d3, hearthstone, heroes, overwatch, sc2, warcraftrumble, wow (es); blizzard, d3, hearthstone, heroes, overwatch, sc2, warcraftrumble, wow (pt). Each locale/site pair is a separate Discourse forum with its own category, topic, post and user ids. Default `wow`. Pattern: ^[a-z0-9-]{1,32}$."
+      },
+      "before": {
+        "type": "number",
+        "example": 10,
+        "description": "Only posts with an id below this one (the previous result's `next_before`)."
+      },
+      "locale": {
+        "type": "string",
+        "example": "en",
+        "description": "Locale path prefix: en, es or pt. Default `en`. Locales are separate forums, not translations."
+      },
+      "max_results": {
+        "type": "number",
+        "example": 10,
+        "description": "Trim to at most this many posts, 1-50 (default 50)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Blizzard US Forums Latest Posts API\n\nThis API retrieves a live stream of the newest posts published across a designated Blizzard US forum site, ordered newest first. It returns both raw and rendered post content, author details, topic metadata, and direct forum URLs. The caller can customize the targeted forum site, language locale, result count, and pagination boundary.\n\n## Use cases\n\n- Monitor real-time community sentiment and player reactions immediately following a game patch.\n- Ingest new forum posts into an external data pipeline for moderation or spam tracking.\n- Track live developer or staff responses across active forum categories.\n- Build a real-time newsfeed or desktop notification ticker for specific game communities.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/us-forums-blizzard/latest-posts\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `before` | number | No | Only posts with an id below this one (the previous result's `next_before`). |\n| `locale` | string | No | Locale path prefix: en, es or pt. Default `en`. Locales are separate forums, not translations. |\n| `max_results` | number | No | Trim to at most this many posts, 1-50 (default 50). |\n| `site` | string | No | Forum site prefix on us.forums.blizzard.com. Known prefixes (robots.txt, 2026-09-22): wow, blizzard, blizzcon, d2r, d3, d4, diablo-immortal, hearthstone, heroes, overwatch, sc2, starcraft, warcraft3, warcraftrumble (en); d3, hearthstone, heroes, overwatch, sc2, warcraftrumble, wow (es); blizzard, d3, hearthstone, heroes, overwatch, sc2, warcraftrumble, wow (pt). Each locale/site pair is a separate Discourse forum with its own category, topic, post and user ids. Default `wow`. Pattern: ^[a-z0-9-]{1,32}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 50,\n  \"locale\": \"en\",\n  \"next_before\": 31473134,\n  \"observed_at_ms\": 1798441755431,\n  \"posts\": [\n    {\n      \"admin\": false,\n      \"category_id\": 347,\n      \"character\": \"Silamon Taiyun\",\n      \"cooked_html\": \"<p>Enchant glows should provide light. Fiery weapon should be bright light.</p>\",\n      \"created_at\": \"2026-12-28T07:09:10.142Z\",\n      \"display_name\": \"Silamon\",\n      \"hidden\": false,\n      \"id\": 31473183,\n      \"like_count\": 0,\n      \"moderator\": false,\n      \"post_number\": 6,\n      \"raw\": \"Enchant glows should provide light. Fiery weapon should be bright light.\",\n      \"reads\": 3,\n      \"reply_count\": 0,\n      \"reply_to_post_number\": null,\n      \"score\": 0,\n      \"staff\": false,\n      \"text\": \"Enchant glows should provide light. Fiery weapon should be bright light.\",\n      \"topic_id\": 2426017,\n      \"topic_slug\": \"characters-need-to-emit-light\",\n      \"topic_title\": \"Characters need to emit light\",\n      \"updated_at\": \"2026-12-28T07:09:10.142Z\",\n      \"url\": \"https://us.forums.blizzard.com/en/wow/t/characters-need-to-emit-light/2426017/6\",\n      \"username\": \"Silamon-676903\",\n      \"version\": 1\n    }\n  ],\n  \"site\": \"wow\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of posts returned in the current response. |\n| `next_before` | The post ID value to provide in the `before` parameter of the next request to page backward in time. |\n| `observed_at_ms` | The Unix epoch timestamp in milliseconds when the forum data was sampled. |\n| `posts[].id` | The unique numerical identifier of the forum post. |\n| `posts[].category_id` | The numerical identifier of the forum category containing the post's topic. |\n| `posts[].cooked_html` | The post's content rendered into formatted HTML. |\n| `posts[].raw` | The raw markdown or plain text content as submitted by the author. |\n| `posts[].topic_id` | The numerical identifier of the parent topic. |\n| `posts[].staff` | A boolean indicating whether the author is an official Blizzard staff member. |\n| `posts[].url` | The direct web address to view the post on the Blizzard forum. |\n\n## Notes\n\n- Each combination of `site` and `locale` represents an independent forum with its own distinct post, topic, category, and user IDs.\n- Paginate backward through older posts by passing the returned `next_before` value into the `before` request parameter.\n- Use [us-forums-blizzard/list-categories](/apis/us-forums-blizzard/list-categories) to resolve `category_id` values, or [us-forums-blizzard/get-topic](/apis/us-forums-blizzard/get-topic) to inspect full discussion threads.\n- Data comes from Blizzard US Forums and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/us-forums-blizzard/latest-posts",
+  "created_at": "2026-12-28T05:28:38.449Z"
+}

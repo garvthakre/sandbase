@@ -1,0 +1,81 @@
+{
+  "name": "data-medicaid/drug-utilization-records-list",
+  "display_name": "Medicaid open data: SDUD and NADAC Drug Utilization Records List",
+  "type": "api",
+  "vendor": "Medicaid open data: SDUD and NADAC",
+  "vendor_slug": "data-medicaid",
+  "description": "Collect the full current SDUD {year} or NADAC {year} table, or one state/quarter or one weekly as_of_date of it, page by page via meta.page.next_cursor.",
+  "tags": [
+    "api",
+    "data-medicaid",
+    "health"
+  ],
+  "capabilities": [
+    "api",
+    "data-medicaid",
+    "health"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-medicaid/drug-utilization-records-list"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "dataset",
+      "year"
+    ],
+    "properties": {
+      "year": {
+        "type": "number",
+        "example": 1991,
+        "description": "Calendar year of the dataset; resolved to its dataset id through the catalogue title."
+      },
+      "state": {
+        "type": "string",
+        "description": "SDUD only: two-letter state code as published (AK..WY, DC, PR, and XX for the national total). Pattern: ^[A-Z]{2}$."
+      },
+      "dataset": {
+        "type": "string",
+        "example": "sdud",
+        "description": "sdud = State Drug Utilization Data (one dataset per year, 1991 onwards); nadac = NADAC (National Average Drug Acquisition Cost), one dataset per year, 2013 onwards."
+      },
+      "quarter": {
+        "type": "number",
+        "example": 4,
+        "description": "SDUD only: calendar quarter."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 10,
+        "description": "Rows per page (default 8000, the datastore maximum)."
+      },
+      "as_of_date": {
+        "type": "string",
+        "description": "NADAC only: weekly as_of_date (YYYY-MM-DD, Wednesdays). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "continuation": {
+        "type": "string",
+        "description": "Opaque cursor from the previous page's meta.page.next_cursor. `dataset` and `year` must match the cursor; segment filters are taken from the cursor."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Medicaid open data: SDUD and NADAC Drug Utilization Records List API\n\nThis API returns paginated records from Medicaid State Drug Utilization Data (SDUD) or National Average Drug Acquisition Cost (NADAC) tables for a given calendar year. Requests require specifying the target `dataset` ('sdud' or 'nadac') and the `year`. You can optionally filter by state, quarter, or weekly NADAC acquisition date (`as_of_date`).\n\n## Use cases\n\n- Exporting an entire year of Medicaid state drug utilization rows across all states and quarters.\n- Retrieving all drug utilization records for a specific state and calendar quarter.\n- Downloading complete weekly NADAC acquisition cost survey records for a selected date.\n- Incrementally ingesting annual Medicaid drug statistics into an analytics warehouse using continuation cursors.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-medicaid/drug-utilization-records-list\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"dataset\": \"sdud\", \"year\": 1991}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `as_of_date` | string | No | NADAC only: weekly as_of_date (YYYY-MM-DD, Wednesdays). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `continuation` | string | No | Opaque cursor from the previous page's meta.page.next_cursor. `dataset` and `year` must match the cursor; segment filters are taken from the cursor. |\n| `dataset` | string | Yes | sdud = State Drug Utilization Data (one dataset per year, 1991 onwards); nadac = NADAC (National Average Drug Acquisition Cost), one dataset per year, 2013 onwards. |\n| `page_size` | number | No | Rows per page (default 8000, the datastore maximum). |\n| `quarter` | number | No | SDUD only: calendar quarter. |\n| `state` | string | No | SDUD only: two-letter state code as published (AK..WY, DC, PR, and XX for the national total). Pattern: ^[A-Z]{2}$. |\n| `year` | number | Yes | Calendar year of the dataset; resolved to its dataset id through the catalogue title. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 4252,\n  \"dataset\": \"sdud\",\n  \"dataset_id\": \"ae4d5347-5137-5f6c-b66c-3420fa0316d8\",\n  \"distribution_id\": \"13d1f0b9-d8c1-5a73-92f7-fd249d8e4b2b\",\n  \"has_more\": true,\n  \"import_version\": \"1775222626\",\n  \"license\": {\n    \"attribution\": \"Source: Centers for Medicare & Medicaid Services (CMS), State Drug Utilization Data (SDUD), data.medicaid.gov. Use does not imply CMS endorsement.\",\n    \"name\": \"Public domain (U.S. Government work)\",\n    \"url\": \"https://www.usa.gov/publicdomain/label/1.0/\"\n  },\n  \"modified\": \"2026-04-03T13:53:37+00:00\",\n  \"observed_at_ms\": 1798476275625,\n  \"offset\": 0,\n  \"publication_id\": \"ae4d5347-5137-5f6c-b66c-3420fa0316d8:1775222626\",\n  \"records\": [\n    {\n      \"labeler_code\": \"00002\",\n      \"medicaid_amount_reimbursed\": null,\n      \"ndc\": \"00002026002\",\n      \"non_medicaid_amount_reimbursed\": null,\n      \"number_of_prescriptions\": null,\n      \"package_size\": \"02\",\n      \"product_code\": \"0260\",\n      \"product_name\": \"DELTALIN 1\",\n      \"publication_id\": \"ae4d5347-5137-5f6c-b66c-3420fa0316d8:1775222626\",\n      \"quarter\": 1,\n      \"retrieved_at\": \"2026-12-28T16:44:35Z\",\n      \"source_record_id\": \"FFSU|AK|00002026002|1991|1\",\n      \"source_url\": \"https://data.medicaid.gov/api/1/datastore/query/ae4d5347-5137-5f6c-b66c-3420fa0316d8/0?conditions%5B0%5D%5Bproperty%5D=utilization_type&conditions%5B0%5D%5Bv...\",\n      \"state\": \"AK\",\n      \"suppression_used\": true,\n      \"total_amount_reimbursed\": null,\n      \"units_reimbursed\": null,\n      \"utilization_type\": \"FFSU\",\n      \"year\": 1991\n    }\n  ],\n  \"retrieved_at\": \"2026-12-28T16:44:35Z\",\n  \"segment\": {\n    \"as_of_date\": null,\n    \"key\": \"AK|1\",\n    \"quarter\": 1,\n    \"state\": \"AK\"\n  },\n  \"segment_total\": 4252,\n  \"segments_remaining\": 192,\n  \"source_url\": \"https://data.medicaid.gov/api/1/datastore/query/ae4d5347-5137-5f6c-b66c-3420fa0316d8/0?conditions%5B0%5D%5Bproperty%5D=state&conditions%5B0%5D%5Bvalue%5D=AK&...\",\n  \"title\": \"State Drug Utilization Data 1991\",\n  \"year\": 1991\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of records returned in the current page. |\n| `has_more` | Boolean flag indicating whether further pages or segments exist for the requested dataset. |\n| `records[].ndc` | The 11-digit National Drug Code identifying the labeler, product, and package size. |\n| `records[].product_name` | The commercial or chemical trade name of the drug product. |\n| `records[].utilization_type` | Program category code for the claim, such as Fee-for-Service ('FFSU') or Managed Care ('MCOU'). |\n| `records[].suppression_used` | Boolean indicating whether utilization or reimbursement values were suppressed to protect patient privacy. |\n| `records[].source_record_id` | Unique pipe-delimited record identifier combining utilization type, state, NDC, year, and quarter. |\n| `segment.key` | Identifier for the current data segment being traversed, such as state and quarter ('AK/1'). |\n| `segments_remaining` | The number of state-quarter or weekly date segments remaining in the dataset year. |\n\n## Notes\n\n- Pagination is cursor-based; pages contain up to 8,000 rows and will never cross over between different states, quarters, or weekly survey dates.\n- The cursor validates the exact import version of the dataset, and continuing a query after the dataset version has updated will return an invalid input error with code publication_changed.\n- To look up prices for a specific NDC or drug name across time instead of running a bulk table export, use [data-medicaid/prices-search](/apis/data-medicaid/prices-search) or [data-medicaid/prices-history](/apis/data-medicaid/prices-history).\n- Data comes from Medicaid open data: SDUD and NADAC and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-medicaid/drug-utilization-records-list",
+  "created_at": "2026-12-28T14:27:13.023Z"
+}

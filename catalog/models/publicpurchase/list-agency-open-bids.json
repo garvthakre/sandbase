@@ -1,0 +1,55 @@
+{
+  "name": "publicpurchase/list-agency-open-bids",
+  "display_name": "Publicpurchase.com List Agency Open Bids",
+  "type": "api",
+  "vendor": "Publicpurchase.com",
+  "vendor_slug": "publicpurchase",
+  "description": "Get the currently open solicitations of one agency found through `list_agencies`.",
+  "tags": [
+    "api",
+    "publicpurchase",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "publicpurchase",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/publicpurchase/list-agency-open-bids"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Alternatively, a pasted agency page URL such as https://www.publicpurchase.com/gems/bellevue,wa/buyer/public/home; the agency id is read from the path."
+      },
+      "agency_id": {
+        "type": "string",
+        "example": "bellevue,wa",
+        "description": "Native agency id as the site's path segment, e.g. `bellevue,wa` or `uintahco,ut` (from `list_agencies`). `syndicated:...` ids are accepted by the schema but rejected as invalid input: those agencies have no widget. Pattern: ^([A-Za-z0-9][A-Za-z0-9_.-]*|syndicated:[0-9]+),[A-Za-z]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Publicpurchase.com List Agency Open Bids API\n\nReturns all currently open public solicitations posted by a specific agency on PublicPurchase. The request requires either a native agency identifier (such as `bellevue,wa`) or a direct agency page URL. It provides bid identifiers, titles, descriptions, closing dates, and direct links to bid details.\n\n## Use cases\n\n- Track active requests for proposals (RFPs) and bids published by a specific city or local agency.\n- Monitor impending deadlines and time remaining for open municipal contracts.\n- Audit public procurement opportunities for a target agency discovered via the agency directory.\n- Collect solicitation details and direct portal links for automated vendor notification pipelines.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/publicpurchase/list-agency-open-bids\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"agency_id\": \"bellevue,wa\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `agency_id` | string | No | Native agency id as the site's path segment, e.g. `bellevue,wa` or `uintahco,ut` (from `list_agencies`). `syndicated:...` ids are accepted by the schema but rejected as invalid input: those agencies have no widget. Pattern: ^([A-Za-z0-9][A-Za-z0-9_.-]*/syndicated:[0-9]+),[A-Za-z]{2}$. |\n| `url` | string | No | Alternatively, a pasted agency page URL such as https://www.publicpurchase.com/gems/bellevue,wa/buyer/public/home; the agency id is read from the path. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"agency_id\": \"bellevue,wa\",\n  \"agency_name\": \"City of Bellevue (WA)\",\n  \"bids\": [\n    {\n      \"addenda\": [],\n      \"bid_id\": \"218562\",\n      \"description\": \"The City is seeking a software solution that provides end-to-end management of the public disclosure process that the City is required to abide by per RCW 42...\",\n      \"detail_login_required\": true,\n      \"detail_url\": \"https://www.publicpurchase.com/gems/bellevue,wa/bid/bidView?bidId=218562\",\n      \"end_date\": \"2027-02-02T14:00:00-08:00\",\n      \"end_date_text\": \"Feb 02, 2027 2:00:00 PM PST\",\n      \"start_date\": \"2026-12-22T10:00:01-08:00\",\n      \"start_date_text\": \"Dec 22, 2026 10:00:01 AM PST\",\n      \"time_left_text\": \"36 days 5 hours\",\n      \"time_zone_abbr\": \"PST\",\n      \"title\": \"RFP #26106 - Public Records Request Management Software\"\n    }\n  ],\n  \"count\": 1,\n  \"observed_at_ms\": 1798476666236,\n  \"region\": \"WA\",\n  \"source_url\": \"https://www.publicpurchase.com/gems/bellevue,wa/buyer/public/publicInfo\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `agency_id` | The unique native identifier of the agency formatted as a name and region code. |\n| `agency_name` | The display name of the public agency, typically including the state code. |\n| `count` | The total number of open bids returned for this agency. |\n| `bids[].bid_id` | The unique numeric identifier for the specific bid solicitation. |\n| `bids[].title` | The official solicitation number and title of the bid. |\n| `bids[].description` | A short summary or excerpt describing the scope of the solicitation. |\n| `bids[].end_date` | The submission deadline expressed as an ISO 8601 string including the agency's local time zone offset. |\n| `bids[].time_left_text` | Human-readable countdown duration remaining until the bid closing time. |\n| `bids[].detail_url` | Direct URL to the solicitation view page on PublicPurchase, which requires a supplier login to access. |\n| `observed_at_ms` | Unix timestamp in milliseconds recording when the data was retrieved. |\n\n## Notes\n\n- Input `agency_id` values can be retrieved using [publicpurchase/list-agencies](/apis/publicpurchase/list-agencies); syndicated IDs starting with `syndicated:` lack public widgets and will result in an error.\n- All open bids are returned in a single array; the endpoint does not support pagination, filtering, or closed solicitation history.\n- Agencies that have not enabled the public procurement widget will return a valid response containing an empty `bids` array.\n- Data comes from Publicpurchase.com and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/publicpurchase/list-agency-open-bids",
+  "created_at": "2026-12-28T15:47:20.668Z"
+}

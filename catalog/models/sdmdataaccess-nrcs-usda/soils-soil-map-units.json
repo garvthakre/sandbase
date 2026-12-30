@@ -1,0 +1,66 @@
+{
+  "name": "sdmdataaccess-nrcs-usda/soils-soil-map-units",
+  "display_name": "USDA NRCS Soil Data Access Soils Soil Map Units",
+  "type": "api",
+  "vendor": "USDA NRCS Soil Data Access",
+  "vendor_slug": "sdmdataaccess-nrcs-usda",
+  "description": "Look up what soils exist at a US latitude/longitude coordinate or list the largest soil map units in a county soil survey area.",
+  "tags": [
+    "api",
+    "sdmdataaccess-nrcs-usda",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "sdmdataaccess-nrcs-usda",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/sdmdataaccess-nrcs-usda/soils-soil-map-units"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Maximum number of soil map units to return."
+      },
+      "latitude": {
+        "type": "number",
+        "example": 10,
+        "description": "WGS84 latitude in decimal degrees (must be paired with longitude)."
+      },
+      "longitude": {
+        "type": "number",
+        "example": 10,
+        "description": "WGS84 longitude in decimal degrees (must be paired with latitude)."
+      },
+      "areasymbol": {
+        "type": "string",
+        "example": "TN187",
+        "description": "Five-character SSURGO soil survey area symbol (e.g. IA015). Mutually exclusive with latitude/longitude. Pattern: ^[A-Za-z]{2}[0-9]{3}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# USDA NRCS Soil Data Access Soils Soil Map Units API\n\nThis API returns USDA SSURGO soil map unit records containing soil names, extent in acres, drainage conditions, and agricultural classifications. Requests accept either a five-character soil survey area symbol or a pair of WGS84 latitude and longitude coordinates. An optional limit parameter restricts the number of returned map units.\n\n## Use cases\n\n- Identify the soil series, drainage class, and hydrologic group at a specific GPS coordinate.\n- Rank and list the largest soil map units by acreage across a county soil survey area.\n- Check farmland classification and capability ratings for agricultural land appraisals.\n- Screen sites for stormwater runoff risks using hydrologic groups and flooding frequency indicators.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/sdmdataaccess-nrcs-usda/soils-soil-map-units\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"areasymbol\": \"TN187\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `areasymbol` | string | No | Five-character SSURGO soil survey area symbol (e.g. IA015). Mutually exclusive with latitude/longitude. Pattern: ^[A-Za-z]{2}[0-9]{3}$. |\n| `latitude` | number | No | WGS84 latitude in decimal degrees (must be paired with longitude). |\n| `limit` | number | No | Maximum number of soil map units to return. |\n| `longitude` | number | No | WGS84 longitude in decimal degrees (must be paired with latitude). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"map_units\": [\n    {\n      \"acres\": 32467,\n      \"area_name\": \"Williamson County, Tennessee\",\n      \"areasymbol\": \"TN187\",\n      \"capability_class\": \"7\",\n      \"drainage_class\": \"Somewhat excessively drained\",\n      \"farmland_class\": \"Not prime farmland\",\n      \"flooding_frequency\": \"None\",\n      \"hydrologic_group\": \"A\",\n      \"kind\": \"Consociation\",\n      \"mukey\": \"523471\",\n      \"musym\": \"BoE\",\n      \"name\": \"Bodine gravelly silt loam, 20 to 40 percent slopes\",\n      \"ponding_frequency_pct\": 0\n    }\n  ],\n  \"returned_count\": 25\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `map_units[].mukey` | The unique numerical identifier for the soil map unit in the SSURGO database. |\n| `map_units[].name` | Descriptive name of the soil map unit, typically including series, texture, and slope range. |\n| `map_units[].acres` | Total extent of the map unit within the survey area, represented as an integer in acres. |\n| `map_units[].drainage_class` | Natural drainage classification of the soil, such as 'Well drained' or null for non-soil features. |\n| `map_units[].farmland_class` | Designation of agricultural significance, such as 'All areas are prime farmland' or 'Not prime farmland'. |\n| `map_units[].hydrologic_group` | Runoff potential category assigned by the NRCS, or null if unrated. |\n| `map_units[].capability_class` | Numeric Land Capability Classification rating indicating cultivation limitations from 1 (fewest) to 8 (most severe). |\n| `returned_count` | Total count of soil map units included in the response. |\n\n## Notes\n\n- Requests must provide either an `areasymbol` (two letters followed by three digits, such as 'TN187') or both `latitude` and `longitude`; these input modes are mutually exclusive.\n- Attributes such as `drainage_class` and `hydrologic_group` can return `null` on complex, miscellaneous, or non-soil land types like rock outcrops.\n- Use [sdmdataaccess-nrcs-usda/soils-soil-map-unit](/apis/sdmdataaccess-nrcs-usda/soils-soil-map-unit) to fetch detailed component data for a specific `mukey`.\n- Survey area symbols can be identified using [sdmdataaccess-nrcs-usda/survey-areas-soil-survey-area](/apis/sdmdataaccess-nrcs-usda/survey-areas-soil-survey-area).\n- Data comes from USDA NRCS Soil Data Access and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/sdmdataaccess-nrcs-usda/soils-soil-map-units",
+  "created_at": "2026-12-28T15:23:53.111Z"
+}

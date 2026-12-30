@@ -1,0 +1,73 @@
+{
+  "name": "kenney-nl/search-assets",
+  "display_name": "Kenney game assets Search Assets",
+  "type": "api",
+  "vendor": "Kenney game assets",
+  "vendor_slug": "kenney-nl",
+  "description": "Start here to find pack slugs for get_asset.",
+  "tags": [
+    "api",
+    "kenney-nl",
+    "gen-ai"
+  ],
+  "capabilities": [
+    "api",
+    "kenney-nl",
+    "gen-ai"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/kenney-nl/search-assets"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "tag": {
+        "type": "string",
+        "description": "Tag facet: one lowercase tag as shown on asset pages (furniture, interior, pixel, sci-fi, ...). Pattern: ^[a-z0-9][a-z0-9-]{0,39}$."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page number; take it from the previous page's `next_page`."
+      },
+      "sort": {
+        "type": "string",
+        "example": "release",
+        "description": "Sort order: release date, latest change (site default without a keyword), popularity, download count, file quantity, or name. Omit to keep the site default (relevance when `query` is set)."
+      },
+      "query": {
+        "type": "string",
+        "description": "Keyword; the site matches it against pack names and tags (e.g. `furniture` also returns packs tagged furniture)."
+      },
+      "series": {
+        "type": "string",
+        "description": "Series facet, display-cased as the site shows it (Tiny, City, Mini, Board Games, Input Prompts, Modular, ...). Pattern: ^[A-Za-z0-9][A-Za-z0-9 &'()-]{0,59}$."
+      },
+      "category": {
+        "type": "string",
+        "example": "2D",
+        "description": "Category facet, exactly as the site spells it."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Kenney game assets Search Assets API\n\nThis API searches Kenney's catalog of game asset packs and returns matching pack names, categories, thumbnails, and slugs. It accepts optional filters including free-text keyword queries, category facets (2D, 3D, Audio, Textures), specific tags, named series, and sort order parameters.\n\n## Use cases\n\n- Discover asset pack slugs to retrieve detailed file lists and downloads via get-asset.\n- Filter the catalog by specific categories such as 2D or 3D to populate asset selection tools.\n- Search for specific item types or themes using keywords and tags like pixel or sci-fi.\n- Browse asset packs grouped under a unified collection series such as Tiny or Input Prompts.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/kenney-nl/search-assets\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `category` | string | No | Category facet, exactly as the site spells it. |\n| `page` | number | No | 1-based page number; take it from the previous page's `next_page`. |\n| `query` | string | No | Keyword; the site matches it against pack names and tags (e.g. `furniture` also returns packs tagged furniture). |\n| `series` | string | No | Series facet, display-cased as the site shows it (Tiny, City, Mini, Board Games, Input Prompts, Modular, ...). Pattern: ^[A-Za-z0-9][A-Za-z0-9 &'()-]{0,59}$. |\n| `sort` | string | No | Sort order: release date, latest change (site default without a keyword), popularity, download count, file quantity, or name. Omit to keep the site default (relevance when `query` is set). |\n| `tag` | string | No | Tag facet: one lowercase tag as shown on asset pages (furniture, interior, pixel, sci-fi, ...). Pattern: ^[a-z0-9][a-z0-9-]{0,39}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 19,\n  \"items\": [\n    {\n      \"category\": \"3D\",\n      \"name\": \"Brick Kit\",\n      \"series\": null,\n      \"slug\": \"brick-kit\",\n      \"thumbnail_url\": \"https://kenney.nl/media/pages/assets/brick-kit/9127eb4267-1798455169/sample-400x-q86.webp\",\n      \"url\": \"https://kenney.nl/assets/brick-kit\"\n    }\n  ],\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798475648190,\n  \"page\": 1,\n  \"source_url\": \"https://kenney.nl/assets\",\n  \"total_pages\": 11\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Total number of asset packs returned on the current page. |\n| `items[].name` | Display title of the asset pack. |\n| `items[].category` | Asset category facet, such as 2D, 3D, Audio, or Textures. |\n| `items[].series` | Name of the series the pack belongs to, or null if standalone. |\n| `items[].slug` | URL-safe identifier used to fetch full pack details. |\n| `items[].thumbnail_url` | Direct URL to the preview thumbnail image for the pack. |\n| `items[].url` | Web address of the asset pack's page on the Kenney website. |\n| `page` | Current 1-based page number. |\n| `next_page` | 1-based number for the subsequent page, or null if there are no more pages. |\n| `total_pages` | Total number of result pages matching the current search criteria. |\n\n## Notes\n\n- Paginate by setting `page` to the value of `next_page` until `next_page` is null; requesting a page beyond `total_pages` returns an invalid input error.\n- Pass the returned `items[].slug` values into [kenney-nl/get-asset](/apis/kenney-nl/get-asset) to access complete pack files and metadata.\n- Unreleased placeholders are excluded from search results; query [kenney-nl/upcoming-assets](/apis/kenney-nl/upcoming-assets) to view preview listings.\n- Data comes from Kenney game assets and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/kenney-nl/search-assets",
+  "created_at": "2026-12-28T14:53:35.43Z"
+}

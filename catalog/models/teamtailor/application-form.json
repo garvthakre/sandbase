@@ -1,0 +1,60 @@
+{
+  "name": "teamtailor/application-form",
+  "display_name": "Teamtailor career sites Application Form",
+  "type": "api",
+  "vendor": "Teamtailor career sites",
+  "vendor_slug": "teamtailor",
+  "description": "To see what an applicant must provide for a job (fields, CV requirement, screening questions, consents) or to verify the application fields for a role.",
+  "tags": [
+    "api",
+    "teamtailor",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "teamtailor",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/teamtailor/application-form"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A pasted job URL https://<tenant>.teamtailor.com/jobs/<job_id>[-<slug>][/applications/new]. Exactly one of url or tenant+job_id. Pattern: ^https?://."
+      },
+      "job_id": {
+        "type": "string",
+        "example": "8426617",
+        "description": "Numeric job id (identifier.value / the leading number of the job URL slug, e.g. 8426617). The full <id>-<slug> form is accepted too. Pattern: ^[0-9]{1,20}(-[A-Za-z0-9-]*)?$."
+      },
+      "tenant": {
+        "type": "string",
+        "example": "cameramatics-1639649453",
+        "description": "The employer's Teamtailor tenant: the subdomain of https://<tenant>.teamtailor.com (e.g. cameramatics-1639649453, career, oatly). Case-insensitive. Career sites served on an employer's own domain are not accepted; use the tenant subdomain. Pattern: ^[A-Za-z0-9][A-Za-z0-9-]{0,62}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Teamtailor career sites Application Form API\n\nThis API retrieves the public application form configuration for a specific job opening on a Teamtailor career site. It returns candidate input fields, selectable office locations, and screening questions along with their types and requirement flags. Requests require either a direct application URL or the tenant identifier paired with the job ID.\n\n## Use cases\n\n- Auditing mandatory candidate fields and screening questions for a specific job opening.\n- Prefilling candidate application interfaces by mapping required inputs and allowed choices.\n- Checking whether a role requires a specific office location selection during submission.\n- Validating screening question formats such as text, number, or multiple-choice inputs before candidate intake.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/teamtailor/application-form\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"job_id\": \"8426617\", \"tenant\": \"cameramatics-1639649453\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `job_id` | string | No | Numeric job id (identifier.value / the leading number of the job URL slug, e.g. 8426617). The full <id>-<slug> form is accepted too. Pattern: ^[0-9]{1,20}(-[A-Za-z0-9-]*)?$. |\n| `tenant` | string | No | The employer's Teamtailor tenant: the subdomain of https://<tenant>.teamtailor.com (e.g. cameramatics-1639649453, career, oatly). Case-insensitive. Career sites served on an employer's own domain are not accepted; use the tenant subdomain. Pattern: ^[A-Za-z0-9][A-Za-z0-9-]{0,62}$. |\n| `url` | string | No | A pasted job URL https://<tenant>.teamtailor.com/jobs/<job_id>[-<slug>][/applications/new]. Exactly one of url or tenant+job_id. Pattern: ^https?://. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"action\": \"https://cameramatics-1639649453.teamtailor.com/applications\",\n  \"fields\": [\n    {\n      \"input_type\": \"text\",\n      \"label\": \"First name\",\n      \"name\": \"candidate[first_name]\",\n      \"required\": true\n    }\n  ],\n  \"form_url\": \"https://cameramatics-1639649453.teamtailor.com/jobs/8426617/applications/new\",\n  \"job_id\": 8426617,\n  \"locations\": [\n    {\n      \"location_id\": 252380,\n      \"name\": \"Portugal\"\n    }\n  ],\n  \"locations_required\": true,\n  \"method\": \"post\",\n  \"observed_at_ms\": 1798442067294,\n  \"questions\": [\n    {\n      \"choices\": [\n        {\n          \"label\": \"Portugal\",\n          \"value\": \"1\"\n        }\n      ],\n      \"description\": null,\n      \"label\": \"Which country are you currently based in?\",\n      \"multiple\": false,\n      \"position\": 0,\n      \"question_id\": 6145546,\n      \"required\": true,\n      \"type\": \"choice\",\n      \"uuid\": \"1c533fdb-d7eb-44dc-8b3c-e2f87b6e8f5c\"\n    }\n  ],\n  \"source\": \"teamtailor.com\",\n  \"source_url\": \"https://cameramatics-1639649453.teamtailor.com/jobs/8426617/applications/new\",\n  \"tenant\": \"cameramatics-1639649453\",\n  \"tenant_url\": \"https://cameramatics-1639649453.teamtailor.com\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `action` | The destination URL where the application form submits candidate data. |\n| `fields[].name` | The HTTP form parameter name for the candidate input, such as candidate[email]. |\n| `fields[].required` | Boolean flag indicating whether the candidate input field must be provided. |\n| `locations[].location_id` | The integer identifier for a selectable job location. |\n| `locations_required` | Boolean flag indicating whether the applicant must pick at least one location. |\n| `questions[].type` | The input type of the screening question, such as choice, text, or number. |\n| `questions[].choices[].value` | The internal string value submitted when selecting this specific question option. |\n| `questions[].required` | Boolean flag showing whether answering the screening question is mandatory. |\n| `observed_at_ms` | Unix timestamp in milliseconds representing when the form data was fetched. |\n\n## Notes\n\n- You must supply either the full `url` or both `tenant` and `job_id`; custom employer domains are not supported in place of the tenant subdomain.\n- This endpoint is strictly read-only and inspects form parameters without submitting applications.\n- To read the job description, requirements, or department metadata instead of form fields, use the [teamtailor/job](/apis/teamtailor/job) API.\n- Data comes from Teamtailor career sites and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/teamtailor/application-form",
+  "created_at": "2026-12-28T05:26:03.169Z"
+}

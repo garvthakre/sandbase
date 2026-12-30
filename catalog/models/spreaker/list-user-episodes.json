@@ -1,0 +1,65 @@
+{
+  "name": "spreaker/list-user-episodes",
+  "display_name": "Spreaker List User Episodes",
+  "type": "api",
+  "vendor": "Spreaker",
+  "vendor_slug": "spreaker",
+  "description": "Follow everything one publisher releases regardless of show.",
+  "tags": [
+    "api",
+    "spreaker",
+    "media"
+  ],
+  "capabilities": [
+    "api",
+    "spreaker",
+    "media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/spreaker/list-user-episodes"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "--",
+        "description": "A www.spreaker.com/user/{slug}--{user_id} URL (the id after the final `--` is used)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 20,
+        "description": "Page size, 1-100 (Spreaker caps pages at 100). Default 20."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque continuation from a previous page's next_cursor (cursor-based on this endpoint). Pattern: ^last_id:[0-9]{1,12}$."
+      },
+      "user_id": {
+        "type": "number",
+        "example": 17859931,
+        "description": "Spreaker user id."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Spreaker List User Episodes API\n\nThis API retrieves a chronological list of listenable podcast episodes published across all shows owned by a specific Spreaker account, ordered newest first. It requires either a numeric user ID or a standard Spreaker user profile URL. Each entry includes playback links, media asset URLs, duration, and show associations.\n\n## Use cases\n\n- Aggregate a unified chronological feed of all audio content released by a specific publisher across multiple shows.\n- Monitor an account to detect and index newly published episodes as soon as they go live.\n- Extract direct MP3 playback and download URLs for an entire creator catalog.\n- Display an author's complete podcasting portfolio on an external website or mobile app.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/spreaker/list-user-episodes\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"user_id\": 17859931}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | Opaque continuation from a previous page's next_cursor (cursor-based on this endpoint). Pattern: ^last_id:[0-9]{1,12}$. |\n| `limit` | number | No | Page size, 1-100 (Spreaker caps pages at 100). Default 20. |\n| `url` | string | No | A www.spreaker.com/user/{slug}--{user_id} URL (the id after the final `--` is used). |\n| `user_id` | number | No | Spreaker user id. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 20,\n  \"items\": [\n    {\n      \"ai_generated\": false,\n      \"author_id\": 17859931,\n      \"description\": \"Plague of Pythons by Frederik Pohl.\\n\\nIn a post-apocalyptic world where every government in the world has been overrun by its own military machinery, only to ...\",\n      \"description_html\": \"Plague of Pythons by Frederik Pohl.<br /><br />In a post-apocalyptic world where every government in the world has been overrun by its own military machinery...\",\n      \"download_enabled\": true,\n      \"download_url\": \"https://api.spreaker.com/v2/episodes/77255735/download.mp3\",\n      \"duration_ms\": 15177390,\n      \"episode_id\": 77255735,\n      \"explicit\": false,\n      \"image_original_url\": \"https://d3wo5wojvuv7l.cloudfront.net/images.spreaker.com/original/106c3cb5fef8561682cd12e82d951470.jpg\",\n      \"image_url\": \"https://d3wo5wojvuv7l.cloudfront.net/t_square_limited_160/images.spreaker.com/original/106c3cb5fef8561682cd12e82d951470.jpg\",\n      \"playback_url\": \"https://api.spreaker.com/v2/episodes/77255735/play.mp3\",\n      \"published_at\": \"2026-12-28T16:00:06Z\",\n      \"rss_guid\": \"https://api.spreaker.com/episode/77255735\",\n      \"show_id\": 6341690,\n      \"site_url\": \"https://www.spreaker.com/episode/plague-of-pythons-frederik-pohl--77255735\",\n      \"slug\": \"plague-of-pythons-frederik-pohl\",\n      \"title\": \"Plague of Pythons - Frederik Pohl\",\n      \"transcript_type\": null,\n      \"transcript_url\": null,\n      \"type\": \"RECORDED\",\n      \"waveform_url\": \"https://d3770qakewhkht.cloudfront.net/episode_77255735.gz.json?v=TC7RYp\"\n    }\n  ],\n  \"next_cursor\": \"last_id:77255607\",\n  \"observed_at_ms\": 1798478146948\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of episode items returned in the current response page. |\n| `items[].episode_id` | The unique numeric identifier for the episode. |\n| `items[].title` | The title of the episode as a plain text string. |\n| `items[].duration_ms` | The length of the episode audio expressed in milliseconds. |\n| `items[].playback_url` | The direct URL to stream the episode audio file. |\n| `items[].download_url` | The direct URL used to download the episode MP3 file. |\n| `items[].show_id` | The unique numeric identifier of the show to which the episode belongs. |\n| `items[].published_at` | The publication date and time formatted as an ISO 8601 UTC timestamp. |\n| `items[].waveform_url` | A CloudFront URL pointing to the compressed JSON waveform visualization data for the episode. |\n| `next_cursor` | An opaque pagination string formatted as 'last_id:<id>' to pass into the cursor parameter for fetching the next page. |\n\n## Notes\n\n- Identify the publisher using either the numeric `user_id` or a `url` string ending in `--{user_id}`.\n- Page sizes can be configured between 1 and 100 via the `limit` parameter, with a default of 20.\n- Pagination uses the `next_cursor` token from the response body passed into the `cursor` parameter on subsequent calls.\n- To retrieve episodes isolated to a single podcast series rather than across the whole account, use [spreaker/list-show-episodes](/apis/spreaker/list-show-episodes).\n- Data comes from Spreaker and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/spreaker/list-user-episodes",
+  "created_at": "2026-12-28T15:28:19.687Z"
+}

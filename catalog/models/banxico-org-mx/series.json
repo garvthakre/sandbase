@@ -1,0 +1,71 @@
+{
+  "name": "banxico-org-mx/series",
+  "display_name": "Banco de México SIE statistics Series",
+  "type": "api",
+  "vendor": "Banco de México SIE statistics",
+  "vendor_slug": "banxico-org-mx",
+  "description": "Any Banxico SIE indicator by its series id (find ids in the SIE catalogue).",
+  "tags": [
+    "api",
+    "banxico-org-mx",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "banxico-org-mx",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/banxico-org-mx/series"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "series_id"
+    ],
+    "properties": {
+      "last": {
+        "type": "number",
+        "example": 10,
+        "description": "Return only the last N observations (of the window, when dates are given). Default 1 without dates; all of the window with dates."
+      },
+      "end_date": {
+        "type": "string",
+        "description": "Last date (inclusive), YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "language": {
+        "type": "string",
+        "example": "es",
+        "description": "Language of the SIE metadata (title, frequency, unit, announcement). Default \"es\": some series have no English title, which is then null."
+      },
+      "series_id": {
+        "type": "string",
+        "example": "SF43718",
+        "description": "SIE series id (e.g. SF43718, SP1; case-insensitive), or a pasted SIE URL carrying it (s=, series=, idSerie= or a SIE API /series/<id> path)."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "First date (inclusive), YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Banco de México SIE statistics Series API\n\nThis API returns time series observations and descriptive metadata for economic indicators cataloged in Banco de México's Sistema de Información Económica (SIE). Requests require a SIE series ID, such as SF43718 for the USD/MXN FIX rate or SP1 for consumer prices. You can query the latest observation or define a specific date window using start and end dates.\n\n## Use cases\n\n- Tracking official USD/MXN exchange rates and DOF settlement values for financial accounting.\n- Extracting historical interest rate series such as TIIE or CETES for risk modeling.\n- Retrieving consumer price index (INPC) or investment unit (UDI) values for inflation adjustments.\n- Monitoring macroeconomic indicators like international reserves and central bank liquidity positions.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/banxico-org-mx/series\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"series_id\": \"SF43718\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `end_date` | string | No | Last date (inclusive), YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `language` | string | No | Language of the SIE metadata (title, frequency, unit, announcement). Default \"es\": some series have no English title, which is then null. |\n| `last` | number | No | Return only the last N observations (of the window, when dates are given). Default 1 without dates; all of the window with dates. |\n| `series_id` | string | Yes | SIE series id (e.g. SF43718, SP1; case-insensitive), or a pasted SIE URL carrying it (s=, series=, idSerie= or a SIE API /series/<id> path). |\n| `start_date` | string | No | First date (inclusive), YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"announcement\": null,\n  \"attribution\": \"Fuente: Banco de México, Sistema de Información Económica (SIE)\",\n  \"available_period\": \"12/11/1991 - 24/12/2026\",\n  \"base\": null,\n  \"count\": 1,\n  \"data_type\": \"Tipo de Cambio\",\n  \"end_date\": null,\n  \"frequency\": \"Diaria\",\n  \"information_type\": \"Niveles\",\n  \"language\": \"es\",\n  \"last\": 1,\n  \"observations\": [\n    {\n      \"date\": \"2026-12-24\",\n      \"value\": 19.851\n    }\n  ],\n  \"observed_at_ms\": 1798474951969,\n  \"series_id\": \"SF43718\",\n  \"sie_url\": \"https://www.banxico.org.mx/SieInternet/\",\n  \"start_date\": null,\n  \"title\": \"Tipo de cambio Pesos por dólar E.U.A., Tipo de cambio para solventar obligaciones denominadas en moneda extranjera, Fecha de determinación (FIX)\",\n  \"unit\": \"Pesos por Dólar\",\n  \"url\": \"https://www.banxico.org.mx/SieInternet/consultarDirectorioInternetAction.do?accion=consultarSeries\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `series_id` | The SIE series identifier that was queried. |\n| `title` | Full descriptive title of the series as cataloged by Banco de México. |\n| `frequency` | Publication frequency of the indicator, such as daily or monthly. |\n| `unit` | Unit of measurement for the observations, such as currency or index points. |\n| `available_period` | Full date range spanning the total historical availability of the series in DD/MM/YYYY format. |\n| `count` | Number of observation records returned in the current response. |\n| `observations[].date` | Observation date formatted as YYYY-MM-DD. |\n| `observations[].value` | Numeric value recorded for the indicator on the given date. |\n\n## Notes\n\n- Dates must be formatted as YYYY-MM-DD; non-business days and dates without published values are omitted from observations.\n- If a series ID is invalid or a specified date range contains no data points, the API returns a not_found error.\n- For specialized endpoints covering specific benchmarks, refer to [banxico-org-mx/fix-rate](/apis/banxico-org-mx/fix-rate) or [banxico-org-mx/target-rate](/apis/banxico-org-mx/target-rate).\n- Data comes from Banco de México SIE statistics and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/banxico-org-mx/series",
+  "created_at": "2026-12-28T14:06:22.148Z"
+}

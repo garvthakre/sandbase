@@ -1,0 +1,59 @@
+{
+  "name": "op-gg/list-champion-leaderboard",
+  "display_name": "OP.GG List Champion Leaderboard",
+  "type": "api",
+  "vendor": "OP.GG",
+  "vendor_slug": "op-gg",
+  "description": "Find high-elo players of a champion to study; take `riot_id` into get_summoner_profile or list_summoner_matches.",
+  "tags": [
+    "api",
+    "op-gg",
+    "sports"
+  ],
+  "capabilities": [
+    "api",
+    "op-gg",
+    "sports"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/op-gg/list-champion-leaderboard"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "champion",
+      "region"
+    ],
+    "properties": {
+      "region": {
+        "type": "string",
+        "example": "na",
+        "description": "Game region as op.gg writes it (lower-case path form), case-insensitive: na, euw, eune, kr, jp, br, las, lan, ru, tr, oce, sea, tw, vn, me. Pattern: ^[A-Za-z]{2,4}$."
+      },
+      "champion": {
+        "type": "string",
+        "example": "Twisted Fate",
+        "description": "Champion name as displayed (`Twisted Fate`, `Kai'Sa`) or in the MCP server's UPPER_SNAKE_CASE (`TWISTED_FATE`, `KAISA`). Spaces become `_`, apostrophes are dropped, case is ignored."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# OP.GG List Champion Leaderboard API\n\nReturns a ranked list of top Master+ League of Legends players for a specified champion within a given region. It requires the champion name and regional server code. Output includes player identifiers, account levels, competitive queue ranks, and cumulative season performance statistics on that champion.\n\n## Use cases\n\n- Identify top-ranked one-trick and specialist players for a specific champion to study high-elo gameplay.\n- Extract player Riot IDs or PUUIDs to feed into [op-gg/get-summoner-profile](/apis/op-gg/get-summoner-profile) for detailed player history.\n- Benchmark season-wide champion statistics such as win rates, KDA ratios, and OP scores against regional leaders.\n- Pull high-elo summoner accounts to retrieve recent match replays using [op-gg/list-summoner-matches](/apis/op-gg/list-summoner-matches).\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/op-gg/list-champion-leaderboard\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"champion\": \"Twisted Fate\", \"region\": \"na\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `champion` | string | Yes | Champion name as displayed (`Twisted Fate`, `Kai'Sa`) or in the MCP server's UPPER_SNAKE_CASE (`TWISTED_FATE`, `KAISA`). Spaces become `_`, apostrophes are dropped, case is ignored. |\n| `region` | string | Yes | Game region as op.gg writes it (lower-case path form), case-insensitive: na, euw, eune, kr, jp, br, las, lan, ru, tr, oce, sea, tw, vn, me. Pattern: ^[A-Za-z]{2,4}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"champion\": \"TWISTED_FATE\",\n  \"champion_id\": 4,\n  \"count\": 10,\n  \"observed_at_ms\": 1798476012074,\n  \"players\": [\n    {\n      \"champion_stats\": {\n        \"assist\": 10113,\n        \"champion_id\": 4,\n        \"death\": 4170,\n        \"kill\": 5506,\n        \"lose\": 512,\n        \"op_score\": 6129,\n        \"play\": 1053,\n        \"win\": 541\n      },\n      \"game_name\": \"Espir\",\n      \"league_stats\": [\n        {\n          \"division\": 1,\n          \"game_type\": \"SOLORANKED\",\n          \"lose\": 586,\n          \"lp\": 956,\n          \"tier\": \"MASTER\",\n          \"win\": 586\n        }\n      ],\n      \"level\": 835,\n      \"puuid\": \"xSdaJLf1BY5OtIs0OQWZor8IfAZQQxwFK47q-lqfo7xL-OPr0pgo-vJT5kdD1dkyj10UGJjMBEEapg\",\n      \"rank\": 1,\n      \"riot_id\": \"Espir#Aloha\",\n      \"tag_line\": \"Aloha\",\n      \"url\": \"https://op.gg/lol/summoners/na/Espir-Aloha\"\n    }\n  ],\n  \"region\": \"na\",\n  \"source\": {\n    \"server\": \"https://mcp-api.op.gg/mcp\",\n    \"tool\": \"lol_list_champion_leaderboard\"\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `champion` | Normalized champion identifier formatted in upper snake case. |\n| `champion_id` | Internal numeric identifier for the champion. |\n| `count` | Total number of player records returned in the leaderboard response. |\n| `observed_at_ms` | Unix timestamp in milliseconds when the leaderboard data was captured. |\n| `players[].rank` | Player's 1-based leaderboard position for this champion in the selected region. |\n| `players[].riot_id` | Player's public Riot ID combining game name and tag line separated by a hash. |\n| `players[].puuid` | Riot Games universally unique player account identifier. |\n| `players[].champion_stats.play` | Total number of season games played by the summoner on this specific champion. |\n| `players[].champion_stats.op_score` | Aggregated proprietary OP.GG performance score for the player on this champion. |\n| `players[].league_stats[].lp` | Current League Points held by the player in the specified ranked queue. |\n\n## Notes\n\n- The `champion` parameter accepts standard display names (e.g., `Twisted Fate`, `Kai'Sa`) or upper snake case (`TWISTED_FATE`); spaces convert to underscores and apostrophes are dropped automatically.\n- The `region` parameter expects a lowercase short code matching `^[A-Za-z]{2,4}$` (e.g., `na`, `euw`, `kr`).\n- Requesting an invalid or unrecognized champion name returns a `not_found` error status.\n- Retrieve full player histories and current match logs by passing `players[].riot_id` into [op-gg/get-summoner-profile](/apis/op-gg/get-summoner-profile) or [op-gg/list-summoner-matches](/apis/op-gg/list-summoner-matches).\n- Data comes from OP.GG and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/op-gg/list-champion-leaderboard",
+  "created_at": "2026-12-28T15:09:27.549Z"
+}

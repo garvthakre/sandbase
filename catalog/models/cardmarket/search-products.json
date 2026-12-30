@@ -1,0 +1,84 @@
+{
+  "name": "cardmarket/search-products",
+  "display_name": "Cardmarket Trading Card Prices Search Products",
+  "type": "api",
+  "vendor": "Cardmarket Trading Card Prices",
+  "vendor_slug": "cardmarket",
+  "description": "Find the Cardmarket idProduct and EU market price of a card or sealed product (Magic, Pokémon, Yu-Gi-Oh!, One Piece, Lorcana and other games).",
+  "tags": [
+    "api",
+    "cardmarket",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "cardmarket",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/cardmarket/search-products"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "game",
+      "query"
+    ],
+    "properties": {
+      "game": {
+        "type": "string",
+        "example": "magic",
+        "description": "Trading card game: magic, pokemon, yugioh, one-piece, lorcana, flesh-and-blood, digimon, dragon-ball-super, star-wars-unlimited, force-of-will, riftbound, weiss-schwarz, vanguard, final-fantasy, gundam."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Products per page."
+      },
+      "query": {
+        "type": "string",
+        "example": "Roronoa Zoro OP01-001",
+        "description": "Card or product name words; every word must start a word of the name, case and accents ignored. Card numbers work for games that put them in the name, e.g. 'Roronoa Zoro OP01-001'."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Matches to skip; pass the previous next_offset."
+      },
+      "expansion_id": {
+        "type": "number",
+        "example": 10,
+        "description": "Only products of this Cardmarket idExpansion."
+      },
+      "product_type": {
+        "type": "string",
+        "example": "singles",
+        "description": "singles (cards), sealed (boosters, displays, decks, sets) or all."
+      },
+      "include_prices": {
+        "type": "boolean",
+        "example": false,
+        "description": "Attach the price guide row to each returned product (default true)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Cardmarket Trading Card Prices Search Products API\n\nThis API searches Cardmarket's catalog across supported trading card games and returns matching printings alongside aggregated EUR price guide statistics. It accepts a required game identifier alongside optional filters such as name queries, expansion IDs, and product types. It returns overall market price benchmarks rather than individual seller listings, card conditions, or language availability.\n\n## Use cases\n\n- Look up Cardmarket product IDs and set details for specific trading card printings.\n- Retrieve current market price trends and 1-day, 7-day, and 30-day sales averages in EUR.\n- Search for sealed booster boxes, decks, or singles within a specific expansion ID.\n- Identify foil and non-foil market pricing benchmarks across multiple card variants.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/cardmarket/search-products\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"game\": \"magic\", \"query\": \"Roronoa Zoro OP01-001\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `expansion_id` | number | No | Only products of this Cardmarket idExpansion. |\n| `game` | string | Yes | Trading card game: magic, pokemon, yugioh, one-piece, lorcana, flesh-and-blood, digimon, dragon-ball-super, star-wars-unlimited, force-of-will, riftbound, weiss-schwarz, vanguard, final-fantasy, gundam. |\n| `include_prices` | boolean | No | Attach the price guide row to each returned product (default true). |\n| `limit` | number | No | Products per page. |\n| `offset` | number | No | Matches to skip; pass the previous next_offset. |\n| `product_type` | string | No | singles (cards), sealed (boosters, displays, decks, sets) or all. |\n| `query` | string | Yes | Card or product name words; every word must start a word of the name, case and accents ignored. Card numbers work for games that put them in the name, e.g. 'Roronoa Zoro OP01-001'. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"catalog_created_at\": \"2026-12-28T10:34:40+0100\",\n  \"game\": \"magic\",\n  \"next_offset\": null,\n  \"offset\": 0,\n  \"price_guide_created_at\": null,\n  \"products\": [],\n  \"query\": \"Roronoa Zoro OP01-001\",\n  \"total_matches\": 0\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `catalog_created_at` | The ISO 8601 timestamp indicating when the Cardmarket catalog export was generated. |\n| `game` | The identifier of the trading card game searched. |\n| `next_offset` | The integer offset to supply in the next request to fetch the next page of results, or null if there are no more results. |\n| `offset` | The zero-based index of the first result returned in the current page. |\n| `price_guide_created_at` | The ISO 8601 timestamp indicating when the price guide data was compiled, or null if pricing is omitted or unavailable. |\n| `products` | An array containing the product objects and their associated price metrics that match the search criteria. |\n| `query` | The text search string applied to the product name query. |\n| `total_matches` | The total count of products matching the query and filter parameters across all pages. |\n\n## Notes\n\n- Text search in `query` matches word prefixes case-insensitively while ignoring accents, and can match card collector numbers if they appear in the catalog name.\n- Pagination is handled via `limit` and `offset`; pass the returned `next_offset` value into subsequent requests to retrieve the next page.\n- If you already have a specific product ID, retrieve its details directly using [cardmarket/get-product](/apis/cardmarket/get-product).\n- Data comes from Cardmarket Trading Card Prices and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/cardmarket/search-products",
+  "created_at": "2026-12-28T14:13:26.894Z"
+}

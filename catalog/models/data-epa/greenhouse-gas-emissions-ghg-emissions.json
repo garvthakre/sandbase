@@ -1,0 +1,63 @@
+{
+  "name": "data-epa/greenhouse-gas-emissions-ghg-emissions",
+  "display_name": "EPA Envirofacts Greenhouse Gas Emissions Ghg Emissions",
+  "type": "api",
+  "vendor": "EPA Envirofacts",
+  "vendor_slug": "data-epa",
+  "description": "For a facility's greenhouse gas emissions over time: \"Kraton Belpre's CO2e emissions from 2015 to 2023\", \"how much methane did the Lima refinery emit in 2023\".",
+  "tags": [
+    "api",
+    "data-epa",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "data-epa",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-epa/greenhouse-gas-emissions-ghg-emissions"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "ghg_facility_id"
+    ],
+    "properties": {
+      "year_to": {
+        "type": "number",
+        "example": 2010,
+        "description": "Last reporting year."
+      },
+      "year_from": {
+        "type": "number",
+        "example": 2010,
+        "description": "First reporting year."
+      },
+      "ghg_facility_id": {
+        "type": "number",
+        "example": 1000032,
+        "description": "GHGRP facility id, such as 1000032."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# EPA Envirofacts Greenhouse Gas Emissions Ghg Emissions API\n\nThis API returns historical greenhouse gas emissions data and profile information for a specific facility registered with the EPA Greenhouse Gas Reporting Program (GHGRP). Results include annual totals, emissions broken down by individual gas, and sector categories, ordered newest to oldest. Requests require a numeric GHGRP facility ID, with optional filters for a start and end reporting year.\n\n## Use cases\n\n- Track historical carbon dioxide equivalent emissions for a specific manufacturing plant across multiple years.\n- Examine annual methane and nitrous oxide emissions breakdown for an industrial refinery.\n- Inspect parent company ownership percentages alongside reported emissions data.\n- Check whether a facility has discontinued reporting or remains an active direct emitter.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-epa/greenhouse-gas-emissions-ghg-emissions\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"ghg_facility_id\": 1000032}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `ghg_facility_id` | number | Yes | GHGRP facility id, such as 1000032. |\n| `year_from` | number | No | First reporting year. |\n| `year_to` | number | No | Last reporting year. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"facility\": {\n    \"address\": \"2419 State Route 618\",\n    \"city\": \"BELPRE\",\n    \"county\": \"WASHINGTON COUNTY\",\n    \"facility_types\": \"Direct Emitter\",\n    \"frs_registry_id\": \"110030900997\",\n    \"ghg_facility_id\": 1000032,\n    \"latitude\": 39.281072,\n    \"longitude\": -81.637901,\n    \"naics_code\": \"325212\",\n    \"name\": \"KRATON Corporation\",\n    \"parent_companies\": [\n      {\n        \"name\": \"KRATON CORP\",\n        \"share_percent\": 100\n      }\n    ],\n    \"parent_company\": \"KRATON CORP (100%)\",\n    \"reported_subparts\": [\n      \"C\"\n    ],\n    \"state\": \"OH\",\n    \"year\": 2023,\n    \"zip\": \"45714\"\n  },\n  \"unit\": \"metric tons CO2e\",\n  \"years\": [\n    {\n      \"biogenic_co2\": null,\n      \"gases\": [\n        {\n          \"co2e\": 209273.1,\n          \"gas\": \"CO2\",\n          \"name\": \"Carbon Dioxide\"\n        }\n      ],\n      \"reported_subparts\": [\n        \"C\"\n      ],\n      \"reporting_status\": null,\n      \"sectors\": [\n        {\n          \"co2e\": 209507.268,\n          \"sector\": \"Other\",\n          \"subsector\": \"Manufacturing\",\n          \"type\": \"emissions\"\n        }\n      ],\n      \"supplied_co2e\": null,\n      \"total_co2e\": 209507.268,\n      \"year\": 2023\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `facility.ghg_facility_id` | Unique numeric identifier assigned to the facility by the EPA Greenhouse Gas Reporting Program. |\n| `facility.frs_registry_id` | EPA Facility Registry Service identification number for cross-referencing other federal environmental records. |\n| `facility.parent_companies[].share_percent` | Percentage of ownership interest held by the specified parent company. |\n| `unit` | Standard reporting unit applied to all emissions values, typically metric tons CO2e. |\n| `years[].year` | Four-digit calendar reporting year. |\n| `years[].total_co2e` | Total direct facility emissions in metric tons CO2e, excluding biogenic carbon dioxide. |\n| `years[].gases[].gas` | Chemical formula of the reported greenhouse gas, such as CO2, CH4, or N2O. |\n| `years[].gases[].co2e` | Quantity of the specific gas emitted, converted to metric tons CO2e. |\n| `years[].sectors[].subsector` | EPA industry subsector classification assigned to the emissions source. |\n\n## Notes\n\n- Facility IDs can be discovered using [data-epa/greenhouse-gas-emissions-search-ghg-facilities](/apis/data-epa/greenhouse-gas-emissions-search-ghg-facilities) or matched via [data-epa/facility-registry-frs-facility](/apis/data-epa/facility-registry-frs-facility).\n- Results in the years list are sorted descending by reporting year.\n- If a facility halted operations or met EPA exclusion criteria for a reporting year, total_co2e will be null and reporting_status will reflect the reason.\n- Requests with an unrecognized ghg_facility_id return a not_found error.\n- Data comes from EPA Envirofacts and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-epa/greenhouse-gas-emissions-ghg-emissions",
+  "created_at": "2026-12-28T14:26:05.561Z"
+}

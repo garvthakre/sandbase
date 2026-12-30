@@ -1,0 +1,53 @@
+{
+  "name": "trip/policies",
+  "display_name": "Trip.com Policies",
+  "type": "api",
+  "vendor": "Trip.com",
+  "vendor_slug": "trip",
+  "description": "Read published property policy sections including check-in/out, children, pets and fees when present.",
+  "tags": [
+    "api",
+    "trip",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "trip",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/trip/policies"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "url"
+    ],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "https://www.trip.com/hotels/tokyo-hotel-detail-129054778/koko-hotel-tokyo-nishikasai/",
+        "description": "Pattern: ^https://www\\.trip\\.com/hotels/[a-z0-9-]+-hotel-detail-[0-9]+/[a-z0-9-]+/?$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Trip.com Policies API\n\nThis API retrieves published hotel property policies directly from a Trip.com hotel detail page URL. It returns structured text blocks covering topics such as check-in times, children rules, cribs, extra beds, and fee structures. These policies reflect general property guidelines and do not constitute a live booking contract.\n\n## Use cases\n\n- Extract check-in and check-out time windows to display on hotel itinerary pages.\n- Check property guidelines regarding age limits and extra fees for children.\n- Determine whether a hotel supports extra beds or cribs for family trip planning.\n- Aggregate property-level restriction notices alongside room details from [trip/rooms](/apis/trip/rooms).\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/trip/policies\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"url\": \"https://www.trip.com/hotels/tokyo-hotel-detail-129054778/koko-hotel-tokyo-nishikasai/\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `url` | string | Yes | Pattern: ^https://www\\.trip\\.com/hotels/[a-z0-9-]+-hotel-detail-[0-9]+/[a-z0-9-]+/?$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"complete\": false,\n  \"observed_at_ms\": 1798476605164,\n  \"records\": [\n    {\n      \"text\": \"Check-in and Check-out Times Check-in: 15:00–24:00 Check-out: Before 11:00 Front desk hours: 24/7\"\n    }\n  ],\n  \"source_url\": \"https://www.trip.com/hotels/tokyo-hotel-detail-129054778/koko-hotel-tokyo-nishikasai/\",\n  \"warnings\": [\n    \"Published directory/profile content only. No date-specific availability, offers, tax-inclusive totals or booking. Room types do not establish vacancy. Source...\"\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `complete` | Boolean flag indicating whether the policy data retrieval completed without interruption. |\n| `observed_at_ms` | Unix timestamp in milliseconds recording when the property policies were fetched. |\n| `records` | List containing individual policy sections retrieved from the hotel page. |\n| `records[].text` | The raw text description of a specific property policy, such as check-in hours or child policies. |\n| `source_url` | The canonical Trip.com hotel URL that was queried for policy information. |\n| `warnings` | Array of string notices describing extraction constraints or data limitations. |\n| `warnings[]` | A specific warning message indicating that content is directory information and does not establish room availability. |\n\n## Notes\n\n- The input `url` must follow the pattern `^https://www\\.trip\\.com/hotels/[a-z0-9-]+-hotel-detail-[0-9]+/[a-z0-9-]+/?$`.\n- Policies are published at the property level and can vary depending on the specific room category selected.\n- Returned content does not reflect date-specific availability, tax totals, or final booking contracts.\n- To retrieve general property metadata or physical features, use [trip/hotel](/apis/trip/hotel) and [trip/amenities](/apis/trip/amenities).\n- Data comes from Trip.com and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/trip/policies",
+  "created_at": "2026-12-28T15:36:56.601Z"
+}

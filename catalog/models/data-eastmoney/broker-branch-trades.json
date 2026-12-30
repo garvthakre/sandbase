@@ -1,0 +1,63 @@
+{
+  "name": "data-eastmoney/broker-branch-trades",
+  "display_name": "Eastmoney data center Broker Branch Trades",
+  "type": "api",
+  "vendor": "Eastmoney data center",
+  "vendor_slug": "data-eastmoney",
+  "description": "Follow a broker seat from leaderboard_stock (`dept_code`) across time.",
+  "tags": [
+    "api",
+    "data-eastmoney",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "data-eastmoney",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-eastmoney/broker-branch-trades"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "dept_code"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page number (datacenter pageNumber)."
+      },
+      "dept_code": {
+        "type": "string",
+        "example": "10634757",
+        "description": "Broker branch id (OPERATEDEPT_CODE), e.g. 10025390. Pattern: ^[0-9]{1,12}$."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 50,
+        "description": "Rows per page (datacenter pageSize), 1-500."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Eastmoney data center Broker Branch Trades API\n\nThis API returns the historical dragon-and-tiger leaderboard trading activity for a specific broker branch seat (营业部), sorted from newest to oldest. It requires a numeric broker branch code (`dept_code`) and supports optional pagination parameters. Each record includes trade amounts, daily price changes, listing explanations, and subsequent post-trade returns.\n\n## Use cases\n\n- Track all historical dragon-and-tiger board appearances for a specific broker seat over time.\n- Evaluate post-listing stock performance across various time horizons after a broker branch enters a position.\n- Identify which stocks a broker branch is actively buying or selling on a given trading date.\n- Calculate historical net capital flows and positioning for institutional or proprietary trading desks.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-eastmoney/broker-branch-trades\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"dept_code\": \"10634757\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `dept_code` | string | Yes | Broker branch id (OPERATEDEPT_CODE), e.g. 10025390. Pattern: ^[0-9]{1,12}$. |\n| `page` | number | No | 1-based page number (datacenter pageNumber). |\n| `page_size` | number | No | Rows per page (datacenter pageSize), 1-500. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"dept_code\": \"10634757\",\n  \"dept_code_old\": \"80601499\",\n  \"dept_name\": \"深股通专用\",\n  \"dept_name_abbr\": \"深股通专用\",\n  \"observed_at_ms\": 1798474670068,\n  \"page\": 1,\n  \"page_size\": 50,\n  \"pages\": 428,\n  \"rows\": [\n    {\n      \"buy\": 12097414,\n      \"change_pct\": -10.0291,\n      \"code\": \"002467\",\n      \"explanation\": \"日跌幅偏离值达到7%的前5只证券\",\n      \"name\": \"二六三\",\n      \"net\": -24960169.04,\n      \"return_d10_pct\": null,\n      \"return_d1_pct\": null,\n      \"return_d20_pct\": null,\n      \"return_d2_pct\": null,\n      \"return_d30_pct\": null,\n      \"return_d3_pct\": null,\n      \"return_d5_pct\": null,\n      \"secucode\": \"002467.SZ\",\n      \"sell\": 37057583.04,\n      \"source_url\": \"https://data.eastmoney.com/stock/lhb/002467.html\",\n      \"trade_date\": \"2026-12-28\"\n    }\n  ],\n  \"total\": 21372\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `dept_code` | The unique numeric identifier of the broker branch seat. |\n| `dept_name` | The full name of the broker branch or dedicated trading seat. |\n| `rows[].trade_date` | The date when the trade appeared on the leaderboard, in YYYY-MM-DD format. |\n| `rows[].secucode` | The stock symbol with exchange suffix (e.g., 002467.SZ). |\n| `rows[].buy` | Total buy amount executed by the broker branch for this stock, denominated in RMB. |\n| `rows[].sell` | Total sell amount executed by the broker branch for this stock, denominated in RMB. |\n| `rows[].net` | Net transaction value (buy minus sell) executed by the seat, denominated in RMB. |\n| `rows[].change_pct` | The percentage price change of the stock on the trading date. |\n| `rows[].explanation` | The regulatory reason for the stock appearing on the daily leaderboard. |\n| `rows[].return_d1_pct` | The percentage return of the stock 1 trading day after the listing date, or null if not yet available. |\n\n## Notes\n\n- Use `dept_code` obtained from [data-eastmoney/leaderboard-stock](/apis/data-eastmoney/leaderboard-stock) or [data-eastmoney/broker-branch-rankings](/apis/data-eastmoney/broker-branch-rankings) as the branch identifier.\n- Pagination uses 1-based indexing via `page`, with `page_size` supporting values from 1 to 500.\n- Subsequent performance fields (`return_d1_pct` through `return_d30_pct`) are null for recent trades that have not yet reached the respective time horizons.\n- Data comes from Eastmoney data center and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-eastmoney/broker-branch-trades",
+  "created_at": "2026-12-28T14:25:40.249Z"
+}

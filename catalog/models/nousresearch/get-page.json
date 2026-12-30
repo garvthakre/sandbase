@@ -1,0 +1,70 @@
+{
+  "name": "nousresearch/get-page",
+  "display_name": "Hermes Agent Docs Get Page",
+  "type": "api",
+  "vendor": "Hermes Agent Docs",
+  "vendor_slug": "nousresearch",
+  "description": "To read primary Hermes Agent documentation: install and change, CLI and TUI, config.yaml, model providers, memory, skills, cron, the messaging gateway, security, plugins and the developer guide.",
+  "tags": [
+    "api",
+    "nousresearch",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "nousresearch",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/nousresearch/get-page"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Alternatively a page URL, e.g. https://hermes-agent.nousresearch.com/docs/user-guide/features/memory#how-it-works. Pattern: ^https?://."
+      },
+      "path": {
+        "type": "string",
+        "example": "getting-started/installation",
+        "description": "Page path such as `user-guide/features/memory`, `zh-Hans/getting-started/quickstart` or `integrations/nous-portal#profile-setup`. A leading `docs/` and a `.md` suffix are accepted; `index` is the docs home."
+      },
+      "section": {
+        "type": "string",
+        "example": "How It Works",
+        "description": "Heading text or anchor of the section to return, e.g. `How It Works` or `how-it-works`."
+      },
+      "language": {
+        "type": "string",
+        "example": "en",
+        "description": "Docs language. Defaults to `en`, or to the language named in the path or URL."
+      },
+      "max_chars": {
+        "type": "number",
+        "example": 200,
+        "description": "Cut `content` to this many characters. The whole page or section is returned when omitted."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Hermes Agent Docs Get Page API\n\nThis API returns the Markdown content, metadata, and heading outline for a single Hermes Agent documentation page. It requires either a documentation page path or a full documentation URL. You can optionally filter by a specific heading or anchor section, truncate content using a character limit, and specify a language.\n\n## Use cases\n\n- Fetching installation and configuration instructions for Hermes Agent.\n- Retrieving a specific subsection of documentation by heading anchor without loading the entire page.\n- Extracting the heading outline of a document to build a table of contents.\n- Reading translated documentation in Simplified Chinese with automatic fallback to English.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/nousresearch/get-page\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"path\": \"getting-started/installation\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `language` | string | No | Docs language. Defaults to `en`, or to the language named in the path or URL. |\n| `max_chars` | number | No | Cut `content` to this many characters. The whole page or section is returned when omitted. |\n| `path` | string | No | Page path such as `user-guide/features/memory`, `zh-Hans/getting-started/quickstart` or `integrations/nous-portal#profile-setup`. A leading `docs/` and a `.md` suffix are accepted; `index` is the docs home. |\n| `section` | string | No | Heading text or anchor of the section to return, e.g. `How It Works` or `how-it-works`. |\n| `url` | string | No | Alternatively a page URL, e.g. https://hermes-agent.nousresearch.com/docs/user-guide/features/memory#how-it-works. Pattern: ^https?://. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"chars\": 16950,\n  \"content\": \"# Installation\\n\\nGet Hermes Agent up and running in under two minutes!\\n\\n:::tip[Platform Support]\\nFor the full platform support matrix (which OSes, distributio...\",\n  \"description\": \"Install Hermes Agent with desktop bundles, source installers, Docker, Nix, or the Termux APT package\",\n  \"language\": \"en\",\n  \"observed_at_ms\": 1798477931238,\n  \"outline\": [\n    {\n      \"anchor\": \"quick-install\",\n      \"level\": 2,\n      \"text\": \"Quick Install\"\n    }\n  ],\n  \"path\": \"getting-started/installation\",\n  \"section\": null,\n  \"source_language\": \"en\",\n  \"source_url\": \"https://raw.githubusercontent.com/NousResearch/hermes-agent/main/apps/docs/content/en/getting-started/installation.md\",\n  \"title\": \"Installation\",\n  \"truncated\": false,\n  \"url\": \"https://hermesagent.com/docs/getting-started/installation\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `title` | The title of the page extracted from the front matter or primary heading. |\n| `description` | The summary of the page extracted from the front matter. |\n| `content` | The Markdown body text of the documentation page or selected section. |\n| `chars` | The total character count of the returned content string. |\n| `truncated` | A boolean indicating whether the content was shortened by the max_chars parameter. |\n| `outline[].text` | The display text for a section heading. |\n| `outline[].level` | The depth level of the heading, such as 2 for an H2 or 3 for an H3. |\n| `outline[].anchor` | The URL slug anchor for linking directly to the heading. |\n| `observed_at_ms` | A Unix timestamp in milliseconds indicating when the page source was captured. |\n\n## Notes\n\n- Accepts either a relative path (with an optional 'docs/' prefix or '.md' suffix) or a full page URL.\n- Passing a heading string or slug into 'section'—or including an anchor in the 'url'—returns only that section and its child headings.\n- Unknown pages or invalid section anchors return a 'not_found' status.\n- To discover valid documentation paths before requesting full content, use [nousresearch/list-pages](/apis/nousresearch/list-pages) or [nousresearch/search-docs](/apis/nousresearch/search-docs).\n- Data comes from Hermes Agent Docs and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/nousresearch/get-page",
+  "created_at": "2026-12-28T15:06:32.883Z"
+}

@@ -1,0 +1,68 @@
+{
+  "name": "pubchem-ncbi-nlm-nih/search",
+  "display_name": "PubChem Search",
+  "type": "api",
+  "vendor": "PubChem",
+  "vendor_slug": "pubchem-ncbi-nlm-nih",
+  "description": "Start here to turn a drug, chemical or structure into a PubChem CID for get, similar, bioassays, targets and patents.",
+  "tags": [
+    "api",
+    "pubchem-ncbi-nlm-nih",
+    "health"
+  ],
+  "capabilities": [
+    "api",
+    "pubchem-ncbi-nlm-nih",
+    "health"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/pubchem-ncbi-nlm-nih/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "kind": {
+        "type": "string",
+        "example": "auto",
+        "description": "How to read query; auto guesses from its shape (a formula is Hill order with counts, \"CO\" reads as a formula, so set smiles for methanol written that way)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Compounds per page."
+      },
+      "query": {
+        "type": "string",
+        "example": "Ozempic",
+        "description": "A name or synonym (\"Ozempic\", \"aspirin\", \"152459-95-5\"), SMILES (\"CC(=O)OC1=CC=CC=C1C(=O)O\"), InChI, InChIKey, molecular formula in Hill order (\"C9H8O4\") or CID."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Compounds to skip, from next_offset."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# PubChem Search API\n\nThe PubChem Search API looks up chemical compounds in PubChem using names, synonyms, SMILES, InChI, InChIKey, molecular formulas, or PubChem CIDs. It returns matching compound records containing molecular formulas, weights, computed chemical properties, structural identifiers, and CIDs. The query string is required, while input type hints and pagination controls are optional.\n\n## Use cases\n\n- Resolve a drug brand name or CAS registry number into a standard PubChem CID for downstream database queries.\n- Retrieve the exact 2D structure (SMILES) and InChIKey for a known chemical name or molecular formula.\n- Fetch computed physical and chemical properties like molecular weight, XLogP, and TPSA for a specific chemical input.\n- Identify all compound records registered under an exact molecular formula written in Hill system order.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/pubchem-ncbi-nlm-nih/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"Ozempic\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `kind` | string | No | How to read query; auto guesses from its shape (a formula is Hill order with counts, \"CO\" reads as a formula, so set smiles for methanol written that way). |\n| `limit` | number | No | Compounds per page. |\n| `offset` | number | No | Compounds to skip, from next_offset. |\n| `query` | string | Yes | A name or synonym (\"Ozempic\", \"aspirin\", \"152459-95-5\"), SMILES (\"CC(=O)OC1=CC=CC=C1C(=O)O\"), InChI, InChIKey, molecular formula in Hill order (\"C9H8O4\") or CID. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"kind\": \"name\",\n  \"license\": {\n    \"attribution\": \"Data from PubChem, National Center for Biotechnology Information, U.S. National Library of Medicine. Cite: Kim S, Chen J, Cheng T, et al. PubChem 2025 update...\",\n    \"name\": \"NCBI data policy: no NCBI restrictions; depositors' terms apply\",\n    \"terms\": \"Computed properties, CIDs, InChI, SMILES and synonyms are PubChem data. cross_references are identifiers only, each with the PubChem sources that supplied it...\",\n    \"url\": \"https://www.ncbi.nlm.nih.gov/home/about/policies/\"\n  },\n  \"limit\": 10,\n  \"next_offset\": null,\n  \"observed_at_ms\": 1798476208392,\n  \"offset\": 0,\n  \"query\": \"Ozempic\",\n  \"results\": [\n    {\n      \"cid\": 56843331,\n      \"exact_mass\": 4112.1187318,\n      \"inchikey\": \"DLSWIYLPEUIQAV-CCUURXOWSA-N\",\n      \"matched_on\": \"name\",\n      \"molecular_formula\": \"C187H291N45O59\",\n      \"molecular_weight\": 4114,\n      \"pubchem_url\": \"https://pubchem.ncbi.nlm.nih.gov/compound/56843331\",\n      \"smiles\": \"CC[C@H](C)[C@@H](C(=O)N[C@@H](C)C(=O)N[C@@H](CC1=CNC2=CC=CC=C21)C(=O)N[C@@H](CC(C)C)C(=O)N[C@@H](C(C)C)C(=O)N[C@@H](CCCNC(=N)N)C(=O)NCC(=O)N[C@@H](CCCNC(=N)N...\",\n      \"title\": \"Semaglutide\",\n      \"tpsa\": 1650,\n      \"xlogp\": -5.8\n    }\n  ],\n  \"total\": 1\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `kind` | The query type used to perform the search, either detected automatically or specified in the request. |\n| `total` | The total number of compound records matching the search query. |\n| `results[].cid` | The PubChem Compound Identification number (CID) assigned to the compound. |\n| `results[].title` | The preferred or standard chemical name for the compound record. |\n| `results[].matched_on` | The field or mechanism that triggered the match, such as 'name'. |\n| `results[].molecular_formula` | The chemical formula of the compound represented in standard Hill system notation. |\n| `results[].molecular_weight` | The molecular weight of the compound in grams per mole (g/mol). |\n| `results[].exact_mass` | The computed exact monoisotopic mass of the compound in atomic mass units (Da). |\n| `results[].smiles` | The canonical or isomeric SMILES string representing the 2D chemical structure. |\n| `results[].xlogp` | The computed octanol-water partition coefficient indicating compound lipophilicity. |\n\n## Notes\n\n- Use the returned CID with [pubchem-ncbi-nlm-nih/get](/apis/pubchem-ncbi-nlm-nih/get) for full record details, or [pubchem-ncbi-nlm-nih/similar](/apis/pubchem-ncbi-nlm-nih/similar) to find structurally related compounds.\n- When query input is ambiguous (for example, 'CO' representing carbon monoxide as a formula versus methanol in SMILES notation), set `kind` explicitly instead of relying on 'auto'.\n- Pagination is controlled using `limit` and `offset`; pass the integer from `next_offset` into subsequent requests until it returns null.\n- Unknown names, unrecognized formulas, and structures not present in PubChem return an empty results list, while an unparseable SMILES or InChI string generates an invalid_input error.\n- Data comes from PubChem and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/pubchem-ncbi-nlm-nih/search",
+  "created_at": "2026-12-28T15:17:23.056Z"
+}

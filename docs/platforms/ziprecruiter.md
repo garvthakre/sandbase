@@ -4,7 +4,7 @@ Call 6 ZipRecruiter endpoints through SandBase with one API key: no separate acc
 
 | Endpoint | What it does | Price |
 |---|---|---|
-| [`ziprecruiter/company-jobs`](../models/ziprecruiter/company-jobs.md) | After search_jobs, with the company slug from a card's company_url (e.g. | variable (reference: $0.01) |
+| [`ziprecruiter/company-jobs`](../models/ziprecruiter/company-jobs.md) | Find open positions and total listing counts for a specified employer by company slug, target US city and state, and optional search radius. | variable (reference: $0.01) |
 | [`ziprecruiter/job`](../models/ziprecruiter/job.md) | After search_jobs or company_jobs, with a card's url. | variable (reference: $0.01) |
 | [`ziprecruiter/salary`](../models/ziprecruiter/salary.md) | salary benchmark for a title and city; not a posting's salary (that is on the job card). | variable (reference: $0.01) |
 | [`ziprecruiter/search-jobs`](../models/ziprecruiter/search-jobs.md) | Start here to find job detail URLs and company slugs; pass page=next_page to continue. | variable (reference: $0.01) |

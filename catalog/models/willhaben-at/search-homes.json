@@ -1,0 +1,128 @@
+{
+  "name": "willhaben-at/search-homes",
+  "display_name": "willhaben Search Homes",
+  "type": "api",
+  "vendor": "willhaben",
+  "vendor_slug": "willhaben-at",
+  "description": "Finding homes to rent or buy in an Austrian town, district or state.",
+  "tags": [
+    "api",
+    "willhaben-at",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "willhaben-at",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/willhaben-at/search-homes"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "home_type",
+      "offer"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "1-based, 30 listings each. At most 600 pages can be read; narrow the filters to go further."
+      },
+      "sort": {
+        "type": "string",
+        "example": "newest",
+        "description": "Default newest. price sorts by asking price or rent. Promoted ads stay on top."
+      },
+      "offer": {
+        "type": "string",
+        "example": "for_sale",
+        "description": "Buy or rent."
+      },
+      "query": {
+        "type": "string",
+        "description": "Free text, e.g. balkon. Put places, makes and prices in their own fields."
+      },
+      "rooms": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"1\"]"
+        ],
+        "description": "Results match any."
+      },
+      "home_type": {
+        "type": "string",
+        "example": "apartment",
+        "description": "Which willhaben market to search."
+      },
+      "locations": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "willhaben place codes, up to 10; results match any of them. States: 1 Burgenland, 2 Kärnten, 3 Niederösterreich, 4 Oberösterreich, 5 Salzburg, 6 Steiermark, 7 Tirol, 8 Vorarlberg, 900 Wien, 22000 outside Austria. District codes (e.g. 317 Mödling, 401 Linz) come from filter_values. Municipality codes also work here: they are the area_code of any home already found, e.g. 31723 Vösendorf. Results match any place in locations and postcodes; places inside one another are refused."
+      },
+      "max_price": {
+        "type": "number",
+        "example": 10,
+        "description": "EUR, inclusive: asking price for sale, monthly rent to rent."
+      },
+      "min_price": {
+        "type": "number",
+        "example": 10,
+        "description": "EUR, inclusive: asking price for sale, monthly rent to rent."
+      },
+      "postcodes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Austrian postcodes, up to 10, e.g. 2340 for Mödling. Results match any."
+      },
+      "max_area_m2": {
+        "type": "number",
+        "example": 10,
+        "description": "Living area."
+      },
+      "min_area_m2": {
+        "type": "number",
+        "example": 10,
+        "description": "Living area."
+      },
+      "last_48_hours": {
+        "type": "boolean",
+        "example": false,
+        "description": "true keeps only listings from the last 48 hours."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.004)",
+    "formula_variables": [],
+    "reference_price": 0.004
+  },
+  "readme": "# willhaben Search Homes API\n\nThis API searches real estate listings for apartments and houses on willhaben in Austria for sale or rent. It returns up to 30 matching properties per page with pricing, location, room counts, living area, and preview images based on filters like property type, transaction type, locations, and price ranges.\n\n## Use cases\n\n- Monitor newly published rental apartments in specific Austrian postal codes.\n- Track price changes and square-meter costs for houses for sale within a district.\n- Aggregate active real estate listings to compare housing supply across Austrian federal states.\n- Retrieve listing IDs matching specific criteria to fetch full property descriptions and floor plans.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/willhaben-at/search-homes\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"home_type\": \"apartment\", \"offer\": \"for_sale\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `home_type` | string | Yes | Which willhaben market to search. |\n| `last_48_hours` | boolean | No | true keeps only listings from the last 48 hours. |\n| `locations` | array<string> | No | willhaben place codes, up to 10; results match any of them. States: 1 Burgenland, 2 Kärnten, 3 Niederösterreich, 4 Oberösterreich, 5 Salzburg, 6 Steiermark, 7 Tirol, 8 Vorarlberg, 900 Wien, 22000 outside Austria. District codes (e.g. 317 Mödling, 401 Linz) come from filter_values. Municipality codes also work here: they are the area_code of any home already found, e.g. 31723 Vösendorf. Results match any place in locations and postcodes; places inside one another are refused. |\n| `max_area_m2` | number | No | Living area. |\n| `max_price` | number | No | EUR, inclusive: asking price for sale, monthly rent to rent. |\n| `min_area_m2` | number | No | Living area. |\n| `min_price` | number | No | EUR, inclusive: asking price for sale, monthly rent to rent. |\n| `offer` | string | Yes | Buy or rent. |\n| `page` | number | No | 1-based, 30 listings each. At most 600 pages can be read; narrow the filters to go further. |\n| `postcodes` | array<string> | No | Austrian postcodes, up to 10, e.g. 2340 for Mödling. Results match any. |\n| `query` | string | No | Free text, e.g. balkon. Put places, makes and prices in their own fields. |\n| `rooms` | array<string> | No | Results match any. |\n| `sort` | string | No | Default newest. price sorts by asking price or rent. Promoted ads stay on top. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 30,\n  \"currency\": \"EUR\",\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798473059131,\n  \"page\": 1,\n  \"page_count\": 600,\n  \"results\": [\n    {\n      \"area_code\": \"117233\",\n      \"area_m2\": 57,\n      \"floor\": null,\n      \"image_url\": \"https://cache.willhaben.at/mmo/1/834/945/531_968898768.jpg\",\n      \"is_project\": false,\n      \"listing_id\": 834945531,\n      \"location\": {\n        \"country\": \"Österreich\",\n        \"place\": \"Wien, 11. Bezirk, Simmering\",\n        \"postal_code\": \"1110\",\n        \"state\": \"Wien\"\n      },\n      \"outdoor_areas\": [\n        \"Balkon\"\n      ],\n      \"photo_count\": 6,\n      \"previous_price_eur\": null,\n      \"price_eur\": 424900,\n      \"price_per_m2_eur\": 7454.3857,\n      \"price_text\": \"€ 424.900\",\n      \"price_to_eur\": null,\n      \"promoted\": false,\n      \"property_type\": \"Wohnung\",\n      \"published_at\": \"2026-12-28T15:50:24Z\",\n      \"rooms\": \"3\",\n      \"seller_name\": \"auritas finanzmanagement gmbh\",\n      \"seller_type\": \"business\",\n      \"status\": \"active\",\n      \"title\": \"3 Zimmer zum Ankommen - mit Balkon und ohne Maklerprovision\",\n      \"url\": \"https://www.willhaben.at/iad/object?adId=834945531\"\n    }\n  ],\n  \"total_count\": 43840\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of listing items returned in the current response page. |\n| `total_count` | The total number of properties matching the search criteria across all pages. |\n| `results[].listing_id` | The unique numeric identifier for the willhaben property listing. |\n| `results[].price_eur` | The total asking price for sales or total monthly rent for rentals in EUR. |\n| `results[].price_per_m2_eur` | The calculated cost per square meter in EUR. |\n| `results[].area_m2` | The usable living area of the property in square meters. |\n| `results[].rooms` | The total number of rooms in the property as a string. |\n| `results[].location.postal_code` | The 4-digit Austrian postal code where the property is located. |\n| `results[].outdoor_areas[]` | List of outdoor space features included with the property, such as balcony or terrace. |\n| `results[].image_url` | The direct URL to the primary preview photo of the property. |\n\n## Notes\n\n- Pagination uses 1-based indexing returning 30 items per page up to a maximum limit of 600 pages.\n- You can specify up to 10 entries in `locations` or `postcodes`, but nested overlapping areas (such as specifying both a district and a municipality inside it) are rejected.\n- District place codes for the `locations` filter can be found using the [willhaben-at/filter-values](/apis/willhaben-at/filter-values) endpoint.\n- To retrieve full property descriptions, complete image sets, and floor plans for a result, use the [willhaben-at/listing](/apis/willhaben-at/listing) API with the `listing_id`.\n- Data comes from willhaben and is returned as the source publishes it.\n\n## Pricing\n\n$0.004 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/willhaben-at/search-homes",
+  "created_at": "2026-12-28T15:39:42.171Z"
+}

@@ -1,0 +1,70 @@
+{
+  "name": "prisjagt-dk/list-category",
+  "display_name": "Prisjagt Denmark List Category",
+  "type": "api",
+  "vendor": "Prisjagt Denmark",
+  "vendor_slug": "prisjagt-dk",
+  "description": "Browse a whole category rather than search by text.",
+  "tags": [
+    "api",
+    "prisjagt-dk",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "prisjagt-dk",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/prisjagt-dk/list-category"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A prisjagt.dk/c/<slug> URL instead of slug."
+      },
+      "slug": {
+        "type": "string",
+        "example": "airfryers-og-frituregryder",
+        "description": "Collection slug, e.g. `airfryers-og-frituregryder`. Pattern: ^[a-z0-9-]{1,120}$."
+      },
+      "sort": {
+        "type": "string",
+        "example": "popularity",
+        "description": "Sort order; the site's default is popularity."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Zero-based offset; the site pages in steps of 44. return next_offset from the previous page."
+      },
+      "brand_id": {
+        "type": "number",
+        "example": 10,
+        "description": "Restrict to one brand id (Philips = 12)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Prisjagt Denmark List Category API\n\nThis API returns a paginated list of up to 44 products from a Prisjagt Denmark category collection, including lowest available DKK prices, shipping-inclusive totals, store counts, and review ratings. Requests require either a collection slug or a full category URL. You can optionally filter results by brand ID, sort order, and offset.\n\n## Use cases\n\n- Scraping an entire retail category's catalog systematically without relying on search keywords.\n- Tracking market pricing and store coverage for a specific brand within a single category.\n- Discovering newly listed or popular consumer products within Danish e-commerce segments.\n- Auditing minimum product prices and shipping additions across category-level merchant offerings.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/prisjagt-dk/list-category\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"slug\": \"airfryers-og-frituregryder\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `brand_id` | number | No | Restrict to one brand id (Philips = 12). |\n| `offset` | number | No | Zero-based offset; the site pages in steps of 44. return next_offset from the previous page. |\n| `slug` | string | No | Collection slug, e.g. `airfryers-og-frituregryder`. Pattern: ^[a-z0-9-]{1,120}$. |\n| `sort` | string | No | Sort order; the site's default is popularity. |\n| `url` | string | No | A prisjagt.dk/c/<slug> URL instead of slug. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"available_sorts\": [\n    \"popularity\"\n  ],\n  \"brand_id\": null,\n  \"category_path\": [\n    {\n      \"id\": \"502\",\n      \"name\": \"Hjem & Husholdning\",\n      \"slug\": null,\n      \"url\": \"https://prisjagt.dk/category.php?k=502\"\n    }\n  ],\n  \"collection\": {\n    \"id\": \"4d4f5b54-49a3-4642-8c0f-cdc3fe1c2ddd\",\n    \"name\": \"Airfryers og Frituregryder\",\n    \"slug\": \"airfryers-og-frituregryder\",\n    \"url\": \"https://prisjagt.dk/c/airfryers-og-frituregryder\"\n  },\n  \"count\": 44,\n  \"currency\": \"DKK\",\n  \"current_page\": 1,\n  \"current_url\": \"https://prisjagt.dk/c/airfryers-og-frituregryder\",\n  \"limit\": 44,\n  \"market\": \"DK\",\n  \"next_offset\": 44,\n  \"next_url\": \"https://prisjagt.dk/c/airfryers-og-frituregryder?offset=44\",\n  \"observed_at_ms\": 1798477766975,\n  \"offset\": 0,\n  \"pages\": 21,\n  \"products\": [\n    {\n      \"aggregated_rating\": null,\n      \"brand\": \"Philips\",\n      \"cheapest_offer\": {\n        \"external_uri\": null,\n        \"price\": null,\n        \"price_incl_shipping\": null,\n        \"store_name\": \"Happii\"\n      },\n      \"deal_percentage\": null,\n      \"id\": 13151257,\n      \"lowest_price\": 1018,\n      \"lowest_price_incl_shipping\": 1025,\n      \"name\": \"Philips Series 3000 NA352/00 Dual Basket\",\n      \"offer_count\": 16,\n      \"stock_status\": \"in_stock\",\n      \"url\": \"https://prisjagt.dk/product.php?p=13151257\",\n      \"user_reviews\": {\n        \"count\": 3,\n        \"score\": 4.375\n      }\n    }\n  ],\n  \"products_count\": 882,\n  \"sort\": \"popularity\",\n  \"store_count\": 82,\n  \"title\": \"Airfryers og Frituregryder - Find de bedste tilbud på Prisjagt\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `collection.name` | The localized display name of the category collection. |\n| `products_count` | Total number of items cataloged in this category collection. |\n| `next_offset` | The zero-based offset value to pass into the next request to fetch the following page. |\n| `available_sorts[]` | Supported sort options for ordering products in this category (e.g., popularity, name, price). |\n| `products[].id` | Unique numeric Prisjagt identifier for the product. |\n| `products[].name` | Full product title. |\n| `products[].lowest_price` | Lowest base price for the product in DKK across all indexed stores. |\n| `products[].lowest_price_incl_shipping` | Lowest product price including standard shipping fees in DKK. |\n| `products[].offer_count` | Total number of store listings currently offering this product. |\n| `products[].cheapest_offer.store_name` | Name of the merchant currently listing the lowest price for the item. |\n\n## Notes\n\n- Pagination advances in increments of 44 items; use the returned `next_offset` value to fetch subsequent pages.\n- Provide either `slug` (such as `airfryers-og-frituregryder`) or `url`; category slugs can also be retrieved via [prisjagt-dk/get-product](/apis/prisjagt-dk/get-product).\n- Results can be narrowed to a single manufacturer by passing an integer `brand_id`, or reordered using the values listed in `available_sorts`.\n- Data comes from Prisjagt Denmark and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/prisjagt-dk/list-category",
+  "created_at": "2026-12-28T15:15:59.757Z"
+}

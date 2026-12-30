@@ -1,0 +1,61 @@
+{
+  "name": "apexapps-oracle/records-list",
+  "display_name": "Oracle Cloud Infrastructure price list Records List",
+  "type": "api",
+  "vendor": "Oracle Cloud Infrastructure price list",
+  "vendor_slug": "apexapps-oracle",
+  "description": "To collect the whole OCI price panel for one currency page by page.",
+  "tags": [
+    "api",
+    "apexapps-oracle",
+    "gen-ai"
+  ],
+  "capabilities": [
+    "api",
+    "apexapps-oracle",
+    "gen-ai"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/apexapps-oracle/records-list"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "currency": {
+        "type": "string",
+        "example": "USD",
+        "description": "ISO 4217 currency of the price slice, e.g. `USD`, `EUR`, `JPY` (case-insensitive; default `USD`). Oracle published 50 currencies on 2026-10-17; a code it does not post fails with `not_found`. Pattern: ^[A-Za-z]{3}$."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 100,
+        "description": "Parts per page (1 to 250, default 100). Most parts have one tier; 54 USD parts have two to four."
+      },
+      "continuation": {
+        "type": "string",
+        "example": "next_cursor",
+        "description": "`next_cursor` from the previous page. It carries the currency; `currency` may be omitted or must match."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Oracle Cloud Infrastructure price list Records List API\n\nThis endpoint returns the complete current Oracle Cloud Infrastructure (OCI) price list for a specified currency, partitioned into records per product part and price tier. Requests accept an optional ISO 4217 currency code, a page size, and a continuation cursor for pagination. If the upstream publication changes during pagination, the request fails with an invalid input error rather than mixing versions.\n\n## Use cases\n\n- Ingest the complete catalog of current OCI cloud service rates into an internal billing and cost-tracking engine.\n- Monitor global infrastructure pricing changes across different localized currencies over time.\n- Build a multi-cloud rate comparison tool comparing OCI compute, storage, and networking units against other providers.\n- Populate offline pricing caches to support cloud architecture cost estimation worksheets.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/apexapps-oracle/records-list\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `continuation` | string | No | `next_cursor` from the previous page. It carries the currency; `currency` may be omitted or must match. |\n| `currency` | string | No | ISO 4217 currency of the price slice, e.g. `USD`, `EUR`, `JPY` (case-insensitive; default `USD`). Oracle published 50 currencies on 2026-10-17; a code it does not post fails with `not_found`. Pattern: ^[A-Za-z]{3}$. |\n| `page_size` | number | No | Parts per page (1 to 250, default 100). Most parts have one tier; 54 USD parts have two to four. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"content_hash\": \"491b3974a9d2f0cb791a4f7e98473ed6a37c20d06e9aada283860fa40c0876e2\",\n  \"currency\": \"USD\",\n  \"next_cursor\": \"oci1|USD|2026-12-10T17:15:23.037Z|491b3974a9d2f0cb791a4f7e98473ed6a37c20d06e9aada283860fa40c0876e2|100\",\n  \"observed_at_ms\": 1798475699824,\n  \"offset\": 0,\n  \"page_size\": 100,\n  \"part_count\": 669,\n  \"parts_returned\": 100,\n  \"parts_without_price\": 0,\n  \"publication_id\": \"2026-12-10T17:15:23.037Z\",\n  \"record_count\": 102,\n  \"records\": [\n    {\n      \"currency\": \"USD\",\n      \"derived_fields\": [\n        \"region\"\n      ],\n      \"description\": null,\n      \"display_name\": \"Oracle Exadata Exascale VM Filesystem Storage\",\n      \"effective_at\": \"2026-12-10T17:15:23.037Z\",\n      \"memory_gb\": null,\n      \"metric_name\": \"Gigabyte (GB) Storage Capacity Per Month\",\n      \"operating_system\": null,\n      \"part_number\": \"B107951\",\n      \"price_model\": \"PAY_AS_YOU_GO\",\n      \"publication_id\": \"2026-12-10T17:15:23.037Z\",\n      \"range_max\": null,\n      \"range_min\": null,\n      \"region\": \"global\",\n      \"retrieved_at\": \"2026-12-28T16:34:59Z\",\n      \"service_category\": \"Exadata Exascale Infrastructure\",\n      \"shape\": null,\n      \"source_record_id\": \"oracle:B107951:USD:0\",\n      \"source_url\": \"https://apexapps.oracle.com/pls/apex/cetools/api/v1/products/?partNumber=B107951&currencyCode=USD\",\n      \"tenancy\": null,\n      \"term_type\": \"on_demand\",\n      \"tier_count\": 1,\n      \"tier_index\": 0,\n      \"unit_price\": 0.0999,\n      \"vcpu\": null\n    }\n  ],\n  \"retrieved_at\": \"2026-12-28T16:34:59Z\",\n  \"source_url\": \"https://apexapps.oracle.com/pls/apex/cetools/api/v1/products/?currencyCode=USD\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `content_hash` | The SHA-256 digest of the canonical item payload, used to validate version consistency across pages. |\n| `currency` | The three-letter ISO 4217 currency code applied to all unit prices in the response, such as USD. |\n| `next_cursor` | An opaque pagination cursor encoding the currency, publication timestamp, content hash, and current item offset. |\n| `part_count` | The total number of unique product parts available in the specified currency's price list. |\n| `records[].part_number` | The alphanumeric SKU or part number identifying the OCI product, such as B107951. |\n| `records[].display_name` | The human-readable name of the specific service item or feature. |\n| `records[].metric_name` | The unit of measure used for billing, such as Port Hour or Gigabyte (GB) Storage Capacity Per Month. |\n| `records[].unit_price` | The numeric cost per unit in the specified currency for this pricing tier. |\n| `records[].tier_index` | The zero-based index of the price tier for part numbers that support multiple volume or usage tiers. |\n| `records[].source_record_id` | The composite identifier representing the record, combining source, part number, currency, and tier index. |\n\n## Notes\n\n- To look up rate information for a specific individual part rather than listing the entire catalog, use [apexapps-oracle/records-get](/apis/apexapps-oracle/records-get).\n- Pagination is controlled via `page_size` (1 to 250, default 100) and `continuation`, which must be populated using the `next_cursor` string from the preceding response.\n- If the source publication updates while traversing pages, subsequent requests using the old cursor will return an `invalid_input` error with code `publication_changed`.\n- The `currency` parameter expects a 3-letter ISO code (defaulting to `USD`), and requesting an unsupported currency returns a `not_found` error.\n- Data comes from Oracle Cloud Infrastructure price list and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/apexapps-oracle/records-list",
+  "created_at": "2026-12-28T13:57:43.276Z"
+}

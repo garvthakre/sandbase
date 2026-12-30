@@ -1,0 +1,61 @@
+{
+  "name": "finra/short-volume-daily",
+  "display_name": "FINRA bond, equity short Volume Daily",
+  "type": "api",
+  "vendor": "FINRA bond, equity short",
+  "vendor_slug": "finra",
+  "description": "Get FINRA Reg SHO daily short sale volumes, ratios, and facility breakdowns for any equity symbol with optional date range filters.",
+  "tags": [
+    "api",
+    "finra",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "finra",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/finra/short-volume-daily"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "symbol"
+    ],
+    "properties": {
+      "symbol": {
+        "type": "string",
+        "example": "AAPL",
+        "description": "Equity ticker, e.g. AAPL. Class shares may be written BRK.B, BRK/B or BRK-B. Pattern: ^[A-Za-z0-9][A-Za-z0-9./ -]*$."
+      },
+      "end_date": {
+        "type": "string",
+        "description": "YYYY-MM-DD; default today (UTC). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "YYYY-MM-DD; default 30 days before end_date. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FINRA bond, equity short Volume Daily API\n\nThis API returns FINRA Reg SHO daily short sale volume and ratios for a single equity symbol, aggregated across FINRA off-exchange trade reporting facilities. Results are ordered newest first and include breakdowns by reporting facility for each trading day. It requires a stock symbol and accepts optional start and end dates.\n\n## Use cases\n\n- Track changes in daily off-exchange short sale volume for a specific stock over the past month.\n- Calculate the proportion of daily off-exchange trading attributable to short sales using the short ratio.\n- Identify which trade reporting facility handled the majority of off-exchange short volume on a given date.\n- Monitor daily short-exempt volume spikes to identify market-maker hedging activity.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/finra/short-volume-daily\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"symbol\": \"AAPL\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `end_date` | string | No | YYYY-MM-DD; default today (UTC). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `start_date` | string | No | YYYY-MM-DD; default 30 days before end_date. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `symbol` | string | Yes | Equity ticker, e.g. AAPL. Class shares may be written BRK.B, BRK/B or BRK-B. Pattern: ^[A-Za-z0-9][A-Za-z0-9./ -]*$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"day_count\": 19,\n  \"days\": [\n    {\n      \"facilities\": [\n        {\n          \"facility\": \"NCTRF\",\n          \"market_code\": \"B\",\n          \"short_exempt_volume\": 0,\n          \"short_volume\": 10835,\n          \"total_volume\": 27584.952617\n        }\n      ],\n      \"short_exempt_volume\": 12224,\n      \"short_ratio\": 0.575,\n      \"short_volume\": 3206035.322443,\n      \"total_volume\": 5575382.560702,\n      \"trade_date\": \"2026-12-24\"\n    }\n  ],\n  \"end_date\": \"2026-12-28\",\n  \"facility_rows\": 57,\n  \"observed_at_ms\": 1798474728270,\n  \"source\": \"otcMarket/regShoDaily\",\n  \"start_date\": \"2026-11-28\",\n  \"symbol\": \"AAPL\",\n  \"url\": \"https://www.finra.org/finra-data/browse-catalog/short-sale-volume-data/daily-short-sale-volume-files\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `symbol` | The equity ticker symbol requested, such as AAPL. |\n| `day_count` | The total number of trading days returned in the response window. |\n| `days[].trade_date` | The settlement or trade date for the volume records, formatted as YYYY-MM-DD. |\n| `days[].short_volume` | The total number of shares sold short off-exchange across all reporting facilities on this trade date. |\n| `days[].short_exempt_volume` | The total number of shares sold short under Reg SHO exemptions across all reporting facilities on this date. |\n| `days[].total_volume` | The total reported off-exchange share volume for the symbol on this trade date. |\n| `days[].short_ratio` | The daily ratio of short volume to total reported off-exchange volume, expressed as a decimal. |\n| `days[].facilities[].facility` | The identifier of the specific trade reporting facility, such as NCTRF, NQTRF, or NYTRF. |\n| `days[].facilities[].market_code` | A single-letter market code representing the reporting venue. |\n| `days[].facilities[].short_volume` | The number of shares sold short reported through this specific facility on the trade date. |\n\n## Notes\n\n- Date parameters must use the YYYY-MM-DD format; by default, end_date is today (UTC) and start_date is 30 days prior.\n- This endpoint covers only off-exchange trades reported through FINRA TRFs and the ORF, excluding on-exchange trading volume.\n- Data availability is typically limited to roughly the trailing 12 months.\n- To view bi-monthly consolidated settlement positions instead of daily trade volume, use [finra/short-interest](/apis/finra/short-interest).\n- Data comes from FINRA bond, equity short and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/finra/short-volume-daily",
+  "created_at": "2026-12-28T14:37:43.251Z"
+}

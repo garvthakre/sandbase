@@ -1,0 +1,60 @@
+{
+  "name": "amazon-co-uk/offer",
+  "display_name": "Amazon UK Offer",
+  "type": "api",
+  "vendor": "Amazon UK",
+  "vendor_slug": "amazon-co-uk",
+  "description": "Get the featured buy-box offer for one Amazon.co.uk ASIN or product URL: GBP price, list price and discount, stock state and text, seller and shipper, delivery promise and the other-offers summary.",
+  "tags": [
+    "api",
+    "amazon-co-uk",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "amazon-co-uk",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/amazon-co-uk/offer"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "HTTPS amazon.co.uk product URL (/dp/{asin} or /gp/product/{asin}). Pattern: ^https://(?:www\\.)?amazon\\.co\\.uk/(?:[^?#]*/)?(?:dp|gp/product)/[A-Za-z0-9]{10}(?:[/?#]|$)."
+      },
+      "asin": {
+        "type": "string",
+        "example": "B09B96TG33",
+        "description": "Amazon.co.uk ASIN, or ISBN-10 for books. Pattern: ^[A-Za-z0-9]{10}$."
+      },
+      "include_other_offers": {
+        "type": "boolean",
+        "example": false,
+        "description": "Also fetch the first page (up to 10) of other sellers' offers. One extra request."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Amazon UK Offer API\n\nThe Amazon UK Offer API returns buy-box offer details for a given Amazon.co.uk product listing, including current pricing, list prices, stock status, seller and fulfillment identities, and shipping promises. Requests accept either a 10-character ASIN or a standard Amazon.co.uk product URL. You can optionally include the first page of secondary marketplace offers alongside the primary buy-box data.\n\n## Use cases\n\n- Tracking buy-box price changes and discount percentages for UK retail items over time.\n- Monitoring stock availability status and estimated delivery dates across target ASINs.\n- Checking whether Amazon or a third-party merchant currently wins the buy box for a product.\n- Evaluating secondary seller inventory and lowest-available prices via the other offers summary.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/amazon-co-uk/offer\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"asin\": \"B09B96TG33\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `asin` | string | No | Amazon.co.uk ASIN, or ISBN-10 for books. Pattern: ^[A-Za-z0-9]{10}$. |\n| `include_other_offers` | boolean | No | Also fetch the first page (up to 10) of other sellers' offers. One extra request. |\n| `url` | string | No | HTTPS amazon.co.uk product URL (/dp/{asin} or /gp/product/{asin}). Pattern: ^https://(?:www\\.)?amazon\\.co\\.uk/(?:[^?#]*/)?(?:dp/gp/product)/[A-Za-z0-9]{10}(?:[/?#]/$). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"asin\": \"B09B96TG33\",\n  \"asin_redirected\": false,\n  \"availability_text\": \"In stock\",\n  \"country\": \"GB\",\n  \"delivery_date_text\": \"Friday, 8 January\",\n  \"delivery_price_text\": \"FREE\",\n  \"delivery_text\": \"FREE delivery Friday, 8 January on your first order to UK or Ireland\",\n  \"fulfilled_by_amazon\": true,\n  \"in_stock\": true,\n  \"list_price\": {\n    \"amount\": 79.99,\n    \"currency\": \"GBP\",\n    \"display\": \"£79.99\"\n  },\n  \"observed_at_ms\": 1798477135247,\n  \"offer_state\": \"featured_offer\",\n  \"other_offers\": null,\n  \"other_offers_text\": \"New & Used (2) from £26.39 & FREE Delivery on your first eligible order to UK or Ireland.\",\n  \"price\": {\n    \"amount\": 29.99,\n    \"currency\": \"GBP\",\n    \"display\": \"£29.99\"\n  },\n  \"requested_asin\": \"B09B96TG33\",\n  \"savings_percent\": 63,\n  \"secondary_delivery_text\": null,\n  \"seller\": \"Amazon\",\n  \"seller_id\": null,\n  \"ships_from\": \"Amazon\",\n  \"sold_by_amazon\": true,\n  \"title\": \"Amazon Echo Dot (5th Gen), Charcoal\",\n  \"url\": \"https://www.amazon.co.uk/dp/B09B96TG33\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `price.amount` | Current purchase price of the featured buy-box offer as a numeric float in GBP. |\n| `list_price.amount` | Manufacturer or reference list price as a numeric float in GBP before discounts. |\n| `savings_percent` | Percentage discount between the list price and the current buy-box price, represented as an integer. |\n| `in_stock` | Boolean indicating whether the product is currently in stock and available for order. |\n| `delivery_text` | Complete delivery promise text, including shipping costs, target dates, and destination terms. |\n| `seller` | Display name of the merchant offering the buy-box item. |\n| `fulfilled_by_amazon` | Boolean indicating whether the order is fulfilled and shipped by Amazon. |\n| `observed_at_ms` | Unix timestamp in milliseconds recording when the offer data was captured. |\n| `other_offers_text` | Summary text displaying the count of alternate new and used offers and their starting price. |\n\n## Notes\n\n- Queries must provide either an `asin` (a 10-character alphanumeric string or ISBN-10) or a standard `url` matching Amazon.co.uk product path structures.\n- Setting `include_other_offers` to true retrieves up to 10 additional seller listings from the all-offers drawer and incurs an additional request.\n- For static product metadata like brand, images, and item specifications, use [amazon-co-uk/product](/apis/amazon-co-uk/product).\n- Data comes from Amazon UK and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/amazon-co-uk/offer",
+  "created_at": "2026-12-28T13:55:14.958Z"
+}

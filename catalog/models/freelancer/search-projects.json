@@ -1,0 +1,109 @@
+{
+  "name": "freelancer/search-projects",
+  "display_name": "Freelancer.com open projects Search Projects",
+  "type": "api",
+  "vendor": "Freelancer.com open projects",
+  "vendor_slug": "freelancer",
+  "description": "Finding freelance work or customer requests on Freelancer.com: projects for a skill or keyword, small fixed-price jobs, German or other language projects, or when the user pastes a freelancer.com/jobs/ page.",
+  "tags": [
+    "api",
+    "freelancer",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "freelancer",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/freelancer/search-projects"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Alternative to query/skills/languages/offset: a pasted freelancer.com/jobs/ search page such as https://www.freelancer.com/jobs/html_css/2/. Pattern: ^https?://(www\\.)?freelancer\\.com/jobs(/.*)?$."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Projects per page, default 20."
+      },
+      "query": {
+        "type": "string",
+        "description": "Keywords matched against project titles and briefs, e.g. 'crm automation'."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Results to skip; use next_offset from the previous page."
+      },
+      "skills": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Skill names, slugs or ids from Freelancer.com's skill list, e.g. ['HTML', 'css'] or ['wordpress']. A project matches if it has any of them."
+      },
+      "languages": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Two-letter codes of the language the project is posted in, e.g. ['de'] for German-language projects."
+      },
+      "budget_max": {
+        "type": "number",
+        "example": 10,
+        "description": "US dollars. Fixed-price projects whose budget range starts at or below this amount (ranges overlap; a $30-$250 project matches 250)."
+      },
+      "budget_min": {
+        "type": "number",
+        "example": 10,
+        "description": "US dollars. Fixed-price projects whose budget range reaches at least this amount."
+      },
+      "project_type": {
+        "type": "string",
+        "example": "any",
+        "description": "Fixed-price, hourly, or both (default). Contests are never included."
+      },
+      "hourly_rate_max": {
+        "type": "number",
+        "example": 10,
+        "description": "US dollars per hour, for hourly projects; overlap semantics like budget_max."
+      },
+      "hourly_rate_min": {
+        "type": "number",
+        "example": 10,
+        "description": "US dollars per hour, for hourly projects; overlap semantics like budget_min."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Freelancer.com open projects Search Projects API\n\nThis API returns open projects from Freelancer.com's public job search sorted from newest to oldest, excluding contests. It accepts search keywords, skill identifiers, language codes, project types, and budget or hourly rate thresholds in US dollars, or a direct Freelancer job search URL.\n\n## Use cases\n\n- Monitor newly posted fixed-price or hourly projects matching specific skills like Python or HTML.\n- Filter freelance project leads by minimum or maximum budget thresholds in USD.\n- Find projects published in specific non-English languages, such as German.\n- Extract project listings from a predefined Freelancer job search URL.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/freelancer/search-projects\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `budget_max` | number | No | US dollars. Fixed-price projects whose budget range starts at or below this amount (ranges overlap; a $30-$250 project matches 250). |\n| `budget_min` | number | No | US dollars. Fixed-price projects whose budget range reaches at least this amount. |\n| `hourly_rate_max` | number | No | US dollars per hour, for hourly projects; overlap semantics like budget_max. |\n| `hourly_rate_min` | number | No | US dollars per hour, for hourly projects; overlap semantics like budget_min. |\n| `languages` | array<string> | No | Two-letter codes of the language the project is posted in, e.g. ['de'] for German-language projects. |\n| `limit` | number | No | Projects per page, default 20. |\n| `offset` | number | No | Results to skip; use next_offset from the previous page. |\n| `project_type` | string | No | Fixed-price, hourly, or both (default). Contests are never included. |\n| `query` | string | No | Keywords matched against project titles and briefs, e.g. 'crm automation'. |\n| `skills` | array<string> | No | Skill names, slugs or ids from Freelancer.com's skill list, e.g. ['HTML', 'css'] or ['wordpress']. A project matches if it has any of them. |\n| `url` | string | No | Alternative to query/skills/languages/offset: a pasted freelancer.com/jobs/ search page such as https://www.freelancer.com/jobs/html_css/2/. Pattern: ^https?://(www\\.)?freelancer\\.com/jobs(/.*)?$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 20,\n  \"filters\": {\n    \"budget_max\": null,\n    \"budget_min\": null,\n    \"hourly_rate_max\": null,\n    \"hourly_rate_min\": null,\n    \"languages\": [],\n    \"project_type\": \"any\",\n    \"query\": null,\n    \"skills\": []\n  },\n  \"how_to_reply\": \"Bids are placed on the project page by a signed-in Freelancer.com account; the buyer reads bids and messages there. Freelancer.com shows no buyer contact det...\",\n  \"next_offset\": 20,\n  \"observed_at_ms\": 1798436682039,\n  \"offset\": 0,\n  \"projects\": [\n    {\n      \"average_bid\": 10,\n      \"bid_count\": 5,\n      \"budget\": {\n        \"currency\": \"USD\",\n        \"formatted\": \"$8 - $13 / hr\",\n        \"max\": 13,\n        \"min\": 8,\n        \"per\": \"hour\"\n      },\n      \"description\": \"I need help writing or rewriting content to make it clear, polished, and ready to use. I will provide the existing text, notes, or source material along with...\",\n      \"featured\": false,\n      \"id\": 40886293,\n      \"local\": false,\n      \"nda\": false,\n      \"payment_verified\": false,\n      \"sealed\": false,\n      \"skills\": [\n        {\n          \"id\": 174,\n          \"name\": \"Article Writing\",\n          \"slug\": \"article-writing\"\n        }\n      ],\n      \"time_left\": \"6 days left\",\n      \"title\": \"Writing and Rewriting Support\",\n      \"type\": \"hourly\",\n      \"urgent\": false,\n      \"url\": \"https://www.freelancer.com/projects/article-writing/writing-rewriting-support\"\n    }\n  ],\n  \"source\": \"Freelancer.com public job search and project pages\",\n  \"total\": 3648\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `projects[].id` | Unique numeric identifier for the Freelancer.com project. |\n| `projects[].title` | Headline title of the project posting. |\n| `projects[].type` | Billing structure of the project, indicating either 'fixed' or 'hourly'. |\n| `projects[].budget.formatted` | Human-readable budget or rate range in USD, including billing frequency. |\n| `projects[].bid_count` | Total number of bids submitted to the project at query time. |\n| `projects[].average_bid` | Average bid amount placed by freelancers in USD. |\n| `projects[].payment_verified` | Boolean flag indicating whether the project poster's payment method is verified. |\n| `projects[].skills[].name` | Display name of a required or tagged skill on the project. |\n| `next_offset` | Offset integer to supply in the next request to fetch subsequent results. |\n| `total` | Total number of open projects matching the query filters. |\n\n## Notes\n\n- Pagination is controlled using `limit` and `offset`; pass `next_offset` from the response to fetch the next page.\n- The search cannot filter by buyer country and listings do not include posting timestamps; use [freelancer/get-project](/apis/freelancer/get-project) with `projects[].id` to retrieve full client and project details.\n- When a search has no matching listings, the API returns an empty `projects` array with `count` set to 0.\n- You can supply a full URL matching `^https?://(www\\.)?freelancer\\.com/jobs(/.*)?$` in the `url` parameter instead of setting `query`, `skills`, or `languages` manually.\n- Data comes from Freelancer.com open projects and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/freelancer/search-projects",
+  "created_at": "2026-12-28T05:09:52.86Z"
+}

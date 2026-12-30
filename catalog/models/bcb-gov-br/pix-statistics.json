@@ -1,0 +1,82 @@
+{
+  "name": "bcb-gov-br/pix-statistics",
+  "display_name": "Banco Central do Brasil open data Pix Statistics",
+  "type": "api",
+  "vendor": "Banco Central do Brasil open data",
+  "vendor_slug": "bcb-gov-br",
+  "description": "PIX volumes by municipality or segment, registered keys, DICT users.",
+  "tags": [
+    "api",
+    "bcb-gov-br",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "bcb-gov-br",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/bcb-gov-br/pix-statistics"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "dataset"
+    ],
+    "properties": {
+      "top": {
+        "type": "number",
+        "example": 100,
+        "description": "Page size."
+      },
+      "data": {
+        "type": "string",
+        "description": "Month-end date YYYY-MM-DD for `chaves` (e.g. 2026-08-31). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "skip": {
+        "type": "number",
+        "example": 0,
+        "description": "Must be 0: Pix_DadosAbertos rejects $skip on the server. Kept for symmetry with the other Olinda functions."
+      },
+      "estado": {
+        "type": "string",
+        "example": "transacoes_por_municipio",
+        "description": "`transacoes_por_municipio`: exact state name as served, upper case, e.g. SÃO PAULO."
+      },
+      "ano_mes": {
+        "type": "string",
+        "example": "202507",
+        "description": "Month yyyyMM, e.g. 202507. Required by `transacoes_por_municipio` and `estatisticas_transacoes`. Pattern: ^[0-9]{6}$."
+      },
+      "dataset": {
+        "type": "string",
+        "example": "transacoes_por_municipio",
+        "description": "Dataset."
+      },
+      "municipio_ibge": {
+        "type": "number",
+        "example": 10,
+        "description": "`transacoes_por_municipio`: IBGE municipality code, e.g. 3550308."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Banco Central do Brasil open data Pix Statistics API\n\nThis API provides open data statistics on Brazil's Pix payment network, covering transaction volumes, participant counts, registered key metrics, and directory user counts. Depending on the chosen dataset, requests require either an 'ano_mes' parameter in YYYYMM format for monthly transaction statistics or a 'data' parameter in YYYY-MM-DD format for month-end key statistics. Queries can optionally be filtered by Brazilian state name or IBGE municipality code.\n\n## Use cases\n\n- Compare Pix transaction counts and monetary values between individuals and businesses across municipalities.\n- Evaluate regional Pix payment adoption by aggregating transaction volume across Brazilian states.\n- Monitor registered Pix key counts across financial institutions and key types.\n- Track monthly net growth of registered users in the DICT database.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/bcb-gov-br/pix-statistics\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"ano_mes\": \"202507\", \"dataset\": \"transacoes_por_municipio\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `ano_mes` | string | No | Month yyyyMM, e.g. 202507. Required by `transacoes_por_municipio` and `estatisticas_transacoes`. Pattern: ^[0-9]{6}$. |\n| `data` | string | No | Month-end date YYYY-MM-DD for `chaves` (e.g. 2026-08-31). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `dataset` | string | Yes | Dataset. |\n| `estado` | string | No | `transacoes_por_municipio`: exact state name as served, upper case, e.g. SÃO PAULO. |\n| `municipio_ibge` | number | No | `transacoes_por_municipio`: IBGE municipality code, e.g. 3550308. |\n| `skip` | number | No | Must be 0: Pix_DadosAbertos rejects $skip on the server. Kept for symmetry with the other Olinda functions. |\n| `top` | number | No | Page size. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 100,\n  \"entity\": \"TransacoesPixPorMunicipio\",\n  \"next_skip\": null,\n  \"observed_at_ms\": 1798477731132,\n  \"rows\": [\n    {\n      \"AnoMes\": 202507,\n      \"Estado\": \"PARANÁ\",\n      \"Estado_Ibge\": 41,\n      \"Municipio\": \"BOCAIÚVA DO SUL\",\n      \"Municipio_Ibge\": 4103107,\n      \"QT_PES_PagadorPF\": 7952,\n      \"QT_PES_PagadorPJ\": 545,\n      \"QT_PES_RecebedorPF\": 7839,\n      \"QT_PES_RecebedorPJ\": 529,\n      \"QT_PagadorPF\": 276227,\n      \"QT_PagadorPJ\": 21417,\n      \"QT_RecebedorPF\": 150090,\n      \"QT_RecebedorPJ\": 44417,\n      \"Regiao\": \"SUL\",\n      \"Sigla_Regiao\": \"SU\",\n      \"VL_PagadorPF\": 42653957.98,\n      \"VL_PagadorPJ\": 38385856.9,\n      \"VL_RecebedorPF\": 46041852.14,\n      \"VL_RecebedorPJ\": 33169659.66\n    }\n  ],\n  \"servico\": \"Pix_DadosAbertos\",\n  \"skip\": 0,\n  \"top\": 100,\n  \"url\": \"https://olinda.bcb.gov.br/olinda/servico/Pix_DadosAbertos/versao/v1/odata/TransacoesPixPorMunicipio(DataBase=@DataBase)?@DataBase=%27202507%27&$filter=AnoMes...\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of rows returned in the current response. |\n| `rows[].AnoMes` | Reference month for the statistics, formatted as an integer YYYYMM. |\n| `rows[].Municipio` | Name of the municipality where the transactions occurred. |\n| `rows[].Municipio_Ibge` | Seven-digit IBGE geographic code identifying the municipality. |\n| `rows[].QT_PES_PagadorPF` | Number of distinct individual payers (Pessoa Física) who sent Pix transactions during the month. |\n| `rows[].QT_PagadorPF` | Total count of Pix transactions sent by individual payers (Pessoa Física). |\n| `rows[].VL_PagadorPF` | Total monetary value in Brazilian Real (BRL) sent by individual payers. |\n| `rows[].VL_RecebedorPJ` | Total monetary value in Brazilian Real (BRL) received by corporate entities (Pessoa Jurídica). |\n\n## Notes\n\n- Server-side offset pagination is not supported; 'skip' must always be set to 0, and retrieving more data requires raising 'top' (up to 1000) or filtering by 'estado' or 'municipio_ibge'.\n- A 'count' of 0 means the requested date or month has not been published yet due to monthly reporting lag.\n- The 'ano_mes' parameter requires a 6-digit 'YYYYMM' string, while 'data' requires a month-end 'YYYY-MM-DD' string.\n- For broader non-Pix payment volume metrics in Brazil, refer to [Payment Statistics](/apis/bcb-gov-br/payment-statistics).\n- Data comes from Banco Central do Brasil open data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/bcb-gov-br/pix-statistics",
+  "created_at": "2026-12-28T14:08:40.006Z"
+}

@@ -1,0 +1,62 @@
+{
+  "name": "sleeper/league-rosters",
+  "display_name": "Sleeper League Rosters",
+  "type": "api",
+  "vendor": "Sleeper",
+  "vendor_slug": "sleeper",
+  "description": "Lineup advice, start/sit, waiver and drop decisions for a team in a Sleeper league.",
+  "tags": [
+    "api",
+    "sleeper",
+    "sports"
+  ],
+  "capabilities": [
+    "api",
+    "sleeper",
+    "sports"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/sleeper/league-rosters"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "league_id"
+    ],
+    "properties": {
+      "week": {
+        "type": "number",
+        "example": 10,
+        "description": "Regular-season NFL week 1-18 to check. Defaults to Sleeper's current NFL week."
+      },
+      "league_id": {
+        "type": "string",
+        "description": "Sleeper league id (digits), from a sleeper.com/leagues/<id> URL or the Sleeper app. Pattern: ^[0-9]{6,20}$."
+      },
+      "roster_id": {
+        "type": "number",
+        "example": 10,
+        "description": "Only this roster (1 to total_rosters). One roster is faster than the whole league."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Sleeper League Rosters API\n\nReturns fantasy rosters for an entire Sleeper league or a single roster ID, including win-loss records, points, and current lineup assignments. Each player includes positional depth, injury details, game kickoff status, and actionable operational flags. Requests require a numeric Sleeper league ID and accept optional filters for week number and roster ID.\n\n## Use cases\n\n- Evaluate weekly start and sit recommendations based on player injury status, bye weeks, and kickoff locks.\n- Audit fantasy lineups to detect empty starter spots or bench players started in error.\n- Verify whether specific players can be added or dropped before their NFL games kick off.\n- Track league standings by comparing team records, points for, and points against.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/sleeper/league-rosters\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"league_id\": \"1383225688680583168\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `league_id` | string | Yes | Sleeper league id (digits), from a sleeper.com/leagues/<id> URL or the Sleeper app. Pattern: ^[0-9]{6,20}$. |\n| `roster_id` | number | No | Only this roster (1 to total_rosters). One roster is faster than the whole league. |\n| `week` | number | No | Regular-season NFL week 1-18 to check. Defaults to Sleeper's current NFL week. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"league_id\": \"1383225688680583168\",\n  \"observed_at_ms\": 1798475953438,\n  \"rosters\": [\n    {\n      \"co_owner_ids\": [],\n      \"empty_starter_slots\": 0,\n      \"losses\": 6,\n      \"owner_display_name\": \"PiBK\",\n      \"owner_id\": \"994769240152461312\",\n      \"players\": [\n        {\n          \"bye_week\": 6,\n          \"depth_chart_order\": 1,\n          \"depth_chart_position\": \"RB\",\n          \"fantasy_positions\": [\n            \"RB\"\n          ],\n          \"flags\": [],\n          \"game\": {\n            \"date\": \"2026-12-28\",\n            \"game_id\": \"202611611\",\n            \"home\": true,\n            \"opponent\": \"NYG\",\n            \"status\": \"pre_game\"\n          },\n          \"injury_body_part\": null,\n          \"injury_start_date\": null,\n          \"injury_status\": null,\n          \"locked\": false,\n          \"name\": \"Jahmyr Gibbs\",\n          \"on_bye\": false,\n          \"player_id\": \"9221\",\n          \"position\": \"RB\",\n          \"practice_participation\": null,\n          \"slot\": \"starter\",\n          \"starter_slot\": 0,\n          \"status\": \"Active\",\n          \"team\": \"DET\",\n          \"week\": 16,\n          \"years_exp\": 3\n        }\n      ],\n      \"points_against\": 3181.24,\n      \"points_for\": 4155.12,\n      \"roster_id\": 1,\n      \"team_name\": null,\n      \"ties\": 0,\n      \"wins\": 24\n    }\n  ],\n  \"season\": \"2026\",\n  \"season_type\": \"regular\",\n  \"week\": 16\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `league_id` | The unique numeric identifier of the Sleeper league as a string. |\n| `week` | The regular-season NFL week number (1 to 18) evaluated for the rosters. |\n| `rosters[].roster_id` | The sequential integer identifier for the roster within the league. |\n| `rosters[].owner_display_name` | The username of the primary fantasy manager who owns the roster. |\n| `rosters[].wins` | The total number of regular-season matchups won by this roster. |\n| `rosters[].players[].slot` | The fantasy lineup designation for the player, such as starter, bench, reserve, or taxi. |\n| `rosters[].players[].starter_slot` | Zero-indexed integer order of the player's starter position in the active lineup, or null if benched. |\n| `rosters[].players[].locked` | Boolean indicating whether the player's NFL game has already kicked off or concluded. |\n| `rosters[].players[].flags` | List of string status tags summarizing player availability, such as locked, injured, out, or bye. |\n| `rosters[].players[].game.status` | Current progress state of the player's weekly NFL game, such as pre_game or complete. |\n\n## Notes\n\n- Providing a specific roster_id executes faster than requesting all rosters in the league.\n- Requests for invalid or nonexistent league_id or roster_id values return a not_found error.\n- Lineup assignments reflect the latest configuration set by the manager in Sleeper.\n- To retrieve individual fantasy matchup scores for these rosters, use [sleeper/matchups](/apis/sleeper/matchups).\n- Data comes from Sleeper and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/sleeper/league-rosters",
+  "created_at": "2026-12-28T15:26:35.259Z"
+}

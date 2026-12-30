@@ -1,0 +1,87 @@
+{
+  "name": "kirkusreviews/list-books",
+  "display_name": "Kirkus Reviews List Books",
+  "type": "api",
+  "vendor": "Kirkus Reviews",
+  "vendor_slug": "kirkusreviews",
+  "description": "List Kirkus-reviewed book titles, authors, review links, and star ratings filtered by genre, subgenre, bestsellers, and award status.",
+  "tags": [
+    "api",
+    "kirkusreviews",
+    "media"
+  ],
+  "capabilities": [
+    "api",
+    "kirkusreviews",
+    "media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/kirkusreviews/list-books"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "genre"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page number."
+      },
+      "sort": {
+        "type": "string",
+        "example": "popularity",
+        "description": "available_now lists the most recently released books first; coming_soon lists upcoming releases."
+      },
+      "genre": {
+        "type": "string",
+        "example": "fiction",
+        "description": "Kirkus genre."
+      },
+      "subgenre": {
+        "type": "string",
+        "description": "Subgenre slug within the genre, e.g. espionage under thriller-suspense. Pattern: ^[a-z0-9-]{1,100}$."
+      },
+      "stars_only": {
+        "type": "boolean",
+        "example": false,
+        "description": "Only Kirkus-starred books."
+      },
+      "bestsellers": {
+        "type": "boolean",
+        "example": false,
+        "description": "Bestsellers."
+      },
+      "award_winners": {
+        "type": "boolean",
+        "example": false,
+        "description": "Award winners and finalists."
+      },
+      "critical_recommendations": {
+        "type": "boolean",
+        "example": false,
+        "description": "Critical recommendations."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Kirkus Reviews List Books API\n\nThis API returns paginated lists of Kirkus-reviewed books filtered by genre and optional subgenre. It requires a genre slug and accepts optional flags for Kirkus Stars, award winners, bestsellers, and critical recommendations, as well as sort controls. Each record includes titles, authors, review links, publication dates, and Kirkus Star designations.\n\n## Use cases\n\n- Populating a genre-specific discovery shelf with upcoming or newly released fiction titles.\n- Curating a reading list filtered exclusively to Kirkus-starred books in specific subgenres.\n- Highlighting recent award winners and critical recommendations on an editorial book blog.\n- Fetching direct Kirkus review URLs and cover image links for catalog enrichment.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/kirkusreviews/list-books\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"genre\": \"fiction\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `award_winners` | boolean | No | Award winners and finalists. |\n| `bestsellers` | boolean | No | Bestsellers. |\n| `critical_recommendations` | boolean | No | Critical recommendations. |\n| `genre` | string | Yes | Kirkus genre. |\n| `page` | number | No | 1-based page number. |\n| `sort` | string | No | available_now lists the most recently released books first; coming_soon lists upcoming releases. |\n| `stars_only` | boolean | No | Only Kirkus-starred books. |\n| `subgenre` | string | No | Subgenre slug within the genre, e.g. espionage under thriller-suspense. Pattern: ^[a-z0-9-]{1,100}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798478137658,\n  \"page\": 1,\n  \"results\": [\n    {\n      \"authors\": [\n        {\n          \"name\": \"Leigh Bardugo\",\n          \"slug\": \"leigh-bardugo\"\n        }\n      ],\n      \"cover_url\": \"https://d1fd687oe6a92y.cloudfront.net/img/user-media/titles/title/cover/f9177c7c7e564dd0aa2a8f0ed8e31164/ae628c50968b4fd9880b1c424c280c3b.jpg.200x0_q85_autoc...\",\n      \"genre\": \"SCIENCE FICTION & FANTASY\",\n      \"kirkus_id\": \"2000299538\",\n      \"kirkus_star\": true,\n      \"pub_date\": {\n        \"iso\": \"2026-09-15\",\n        \"text\": \"September 15, 2026\"\n      },\n      \"title\": \"DEAD BEAT\",\n      \"url\": \"https://www.kirkusreviews.com/book-reviews/leigh-bardugo/dead-beat-3/\"\n    }\n  ],\n  \"source_url\": \"https://www.kirkusreviews.com/discover-books/fiction?order=0\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `page` | The 1-based index of the current results page. |\n| `next_page` | The page number for the next set of results, or null if on the last page. |\n| `results[].kirkus_id` | The unique numeric identifier for the review entry on Kirkus, formatted as a string. |\n| `results[].title` | The title of the reviewed book. |\n| `results[].authors[].name` | The display name of an author. |\n| `results[].authors[].slug` | The URL slug identifying the author profile. |\n| `results[].kirkus_star` | Boolean flag indicating whether the title was awarded a Kirkus Star for exceptional merit. |\n| `results[].pub_date.iso` | The book release date formatted as an ISO 8601 date string (YYYY-MM-DD), or null when unavailable. |\n| `results[].cover_url` | The hosted image URL for the book cover thumbnail. |\n| `results[].url` | The canonical URL to the full review on Kirkus Reviews. |\n\n## Notes\n\n- Each page returns up to 6 book entries.\n- The `sort` parameter accepts `popularity`, `available_now` (most recent releases first), or `coming_soon` (upcoming titles).\n- Subgenre slugs can be discovered from category paths returned by [kirkusreviews/get-review](/apis/kirkusreviews/get-review).\n- The `pub_date` object will be null if Kirkus does not have a confirmed release date on file.\n- Data comes from Kirkus Reviews and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/kirkusreviews/list-books",
+  "created_at": "2026-12-28T14:54:25.053Z"
+}

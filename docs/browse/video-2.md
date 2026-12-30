@@ -1,8 +1,8 @@
-# SandBase video models · `kwaivgi/kling-video/o3/standard/text-to-video` to `vidu/q3/image-to-video/turbo`
+# SandBase video models · `kwaivgi/kling-video/o3/standard/reference-to-video` to `vidu/q2/image-to-video/turbo`
 
 Page 2 of 3 · [All video ranges](../INDEX.md#video) · [Previous page](video-1.md) · [Next page](video-3.md)
 
-[Search all video models](https://sandbaseai.github.io/cli/catalog/#filters=type=video) · [Compare USD per call (3 of 318)](https://sandbaseai.github.io/cli/catalog/#filters=type=video&sort=call)
+[Search all video models](https://sandbaseai.github.io/cli/catalog/#filters=type=video) · [Compare USD per call (3 of 323)](https://sandbaseai.github.io/cli/catalog/#filters=type=video&sort=call)
 
 [Choose an image or video model](../guides/media-selection.md) · [选择图片或视频模型](../guides/media-selection.zh-CN.md)
 
@@ -12,6 +12,7 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
+| [`kwaivgi/kling-video/o3/standard/reference-to-video`](../models/kwaivgi/kling-video/o3/standard/reference-to-video.md) | examples: 0.252–0.896 | async | Kling O3 Standard Reference to Video by Kuaishou generates a 3-15 second 720p video that keeps characters and objects… |
 | [`kwaivgi/kling-video/o3/standard/text-to-video`](../models/kwaivgi/kling-video/o3/standard/text-to-video.md) | examples: 0.252–0.896 | async | Kling O3 Standard Text to Video by Kuaishou turns a text prompt into a 3-15 second 720p video with optional native… |
 | [`kwaivgi/kling-video/o3/standard/video-to-video`](../models/kwaivgi/kling-video/o3/standard/video-to-video.md) | examples: 0.378–1.008 | async | Kling O3 Standard Video Reference by Kuaishou generates a new 720p shot that follows the style and camera motion of a… |
 | [`kwaivgi/kling-video/v2.5-turbo/pro/image-to-video`](../models/kwaivgi/kling-video/v2.5-turbo/pro/image-to-video.md) | examples: 0.35–0.7 | async | Kling V2.5 Turbo Pro Image to Video by Kuaishou animates a start image, optionally toward an end image, into a 5 or 10… |
@@ -81,6 +82,7 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`minimax/hailuo/2.3/standard/text-to-video`](../models/minimax/hailuo/2.3/standard/text-to-video.md) | examples: 0.28–0.56 | async | MiniMax Hailuo 2.3 Standard by MiniMax turns a text prompt into a 6 or 10 second 768P video with realistic motion. |
 | [`mureka/lyrics-video`](../models/mureka/lyrics-video.md) | example: 0.1 | async | Mureka Lyrics Video turns a Mureka song or uploaded audio into a lyrics video with selectable layout, aspect ratio,… |
 | [`openimaginglab/flashvsr-plus`](../models/openimaginglab/flashvsr-plus.md) | ~0.156 | async | FlashVSR+ by OpenImagingLab upscales a video 1× to 4× (capped at about 4K) with turbo, base or v1 weights, optional… |
+| [`pixelcut/video-background-removal`](../models/pixelcut/video-background-removal.md) | ~0.11 | async | Video Background Removal by Pixelcut - AI-powered video editing and transformation. Apply style transfer, motion… |
 | [`pixverse/c1/image-to-video`](../models/pixverse/c1/image-to-video.md) | examples: 0.03–1.8 | async | PixVerse C1 Image to Video animates a first-frame image into a 1 to 15 second clip from a text prompt at 360p, 540p,… |
 | [`pixverse/c1/reference-to-video`](../models/pixverse/c1/reference-to-video.md) | examples: 0.03–1.8 | async | PixVerse C1 reference-to-video generates a 1 to 15 second clip from up to 7 named reference images that you cite in… |
 | [`pixverse/c1/text-to-video`](../models/pixverse/c1/text-to-video.md) | examples: 0.03–1.8 | async | PixVerse C1 text-to-video generates a 1 to 15 second clip from a text prompt at 360p to 1080p, with aspect ratio and… |
@@ -133,6 +135,8 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`sandai/magi-2/reference-to-video`](../models/sandai/magi-2/reference-to-video.md) | examples: 0.32–2.4 | async | MAGI-2 by Sand AI creates a 1080p video of 4 to 30 seconds with native audio, guided by up to 10 reference images, 5… |
 | [`sandai/magi-2/text-to-video`](../models/sandai/magi-2/text-to-video.md) | examples: 0.32–2.4 | async | MAGI-2 by Sand AI turns a text prompt into a 1080p video of 4 to 30 seconds with native audio, with strong instruction… |
 | [`sandbase-ai/video-upscaler`](../models/sandbase-ai/video-upscaler.md) | ~0.249 | async | Video Upscaler by SandBase AI enlarges an input video by a scale factor from 1× to 8× (default 2×) and returns the… |
+| [`sonilo/1.1/video-to-video-music`](../models/sonilo/1.1/video-to-video-music.md) | ~0.27 | async | Sonilo 1.1 Video to Video Music scores a video with a matching music track and returns the video with the new… |
+| [`sonilo/1.1/video-to-video-sound-effects`](../models/sonilo/1.1/video-to-video-sound-effects.md) | ~0.27 | async | Sonilo 1.1 Video to Video Sound Effects adds synchronized sound effects and foley to a video and returns the video… |
 | [`sync/lipsync/3.0/image-to-video`](../models/sync/lipsync/3.0/image-to-video.md) | ~0.675 | async | Sync 3 animates the face in a still image so it speaks the provided audio; the output matches the audio length. |
 | [`sync/lipsync/3.0/video-to-video`](../models/sync/lipsync/3.0/video-to-video.md) | ~0.675 | async | Sync 3 by sync. re-animates the speaker's lips in an existing video to match new audio, with studio-grade identity… |
 | [`tencent/hunyuan-video/1.5/text-to-video`](../models/tencent/hunyuan-video/1.5/text-to-video.md) | ~0.375 | async | Hunyuan Video 1.5 Text to Video by Tencent, an open video model, generates a 5 second 720p clip from a text prompt in… |
@@ -147,6 +151,7 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`veed/fabric/2.0`](../models/veed/fabric/2.0.md) | ~36 | async | VEED Fabric 2.0 turns one portrait, presenter or character image and an audio recording into a lip-synced talking… |
 | [`veed/lipsync/2.0`](../models/veed/lipsync/2.0.md) | ~0.35 | async | VEED Lipsync 2.0 makes the person in a video articulate a new audio track. |
 | [`veed/reframe`](../models/veed/reframe.md) | ~5 | async | VEED Reframe turns a landscape, square or 4:5 talking video into a 9:16 vertical video that follows the active speaker… |
+| [`veed/subtitles`](../models/veed/subtitles.md) | ~0.1 | async | Subtitles is VEED's video-to-video AI model. Transform, enhance, and edit video content using text prompts - from… |
 | [`vidu/2.0/image-to-video`](../models/vidu/2.0/image-to-video.md) | example: 0.3 | async | Vidu 2.0 image-to-video animates a first-frame image into a 4 second clip from a text prompt, with adjustable motion… |
 | [`vidu/2.0/reference-to-video`](../models/vidu/2.0/reference-to-video.md) | example: 0.4 | async | Vidu 2.0 reference-to-video generates a 4 second clip that keeps the subjects of one or more reference images, guided… |
 | [`vidu/2.0/start-end-to-video`](../models/vidu/2.0/start-end-to-video.md) | example: 0.2 | async | Vidu 2.0 start-end-to-video generates a 4 second clip that moves from a start frame to an end frame, guided by a text… |
@@ -157,10 +162,5 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`vidu/q1/text-to-video`](../models/vidu/q1/text-to-video.md) | example: 0.4 | async | Vidu Q1 text-to-video generates a 5 second 1080p clip from a text prompt, in general or anime style. |
 | [`vidu/q2/image-to-video/pro`](../models/vidu/q2/image-to-video/pro.md) | examples: 0.2–1 | async | Vidu Q2 Pro image-to-video animates a first-frame image, optionally toward an end frame, into a 2 to 8 second clip at… |
 | [`vidu/q2/image-to-video/turbo`](../models/vidu/q2/image-to-video/turbo.md) | examples: 0.1–0.55 | async | Vidu Q2 Turbo image-to-video is the faster, lower-cost Q2 tier: animate a first-frame image, optionally toward an end… |
-| [`vidu/q2/reference-to-video/pro`](../models/vidu/q2/reference-to-video/pro.md) | examples: 0.2–1 | async | Vidu Q2 Pro reference-to-video generates a 1 to 8 second clip from reference images and reference videos at 540p to… |
-| [`vidu/q2/text-to-video`](../models/vidu/q2/text-to-video.md) | examples: 0.1–0.9 | async | Vidu Q2 text-to-video generates a 2 to 8 second clip from a text prompt at 360p to 1080p, with optional background… |
-| [`vidu/q2/video-extension/pro`](../models/vidu/q2/video-extension/pro.md) | examples: 0.15–0.805 | async | Vidu Q2 Pro video extension continues an existing video for 2 to 7 seconds at 720p or 1080p, optionally guided by a… |
-| [`vidu/q3/image-to-video`](../models/vidu/q3/image-to-video.md) | examples: 0.07–2.56 | async | Vidu Q3 by Shengshu - animate still images into dynamic videos with AI. Transform photos into cinematic clips with… |
-| [`vidu/q3/image-to-video/turbo`](../models/vidu/q3/image-to-video/turbo.md) | examples: 0.04–1.28 | async | Vidu Q3 Turbo by Shengshu - animate still images into dynamic videos with AI. Transform photos into cinematic clips… |
 
 Page 2 of 3 · [All video ranges](../INDEX.md#video) · [Previous page](video-1.md) · [Next page](video-3.md)

@@ -1,0 +1,73 @@
+{
+  "name": "recreation/reviews",
+  "display_name": "Recreation.gov Reviews",
+  "type": "api",
+  "vendor": "Recreation.gov",
+  "vendor_slug": "recreation",
+  "description": "Read what visitors said about a campground_id or campsite_id.",
+  "tags": [
+    "api",
+    "recreation",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "recreation",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/recreation/reviews"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "location_id",
+      "location_type"
+    ],
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "`next_cursor` from the previous page."
+      },
+      "rating": {
+        "type": "number",
+        "example": 5,
+        "description": "Only reviews with this star rating."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 10,
+        "description": "Reviews per page (1-50)."
+      },
+      "location_id": {
+        "type": "string",
+        "example": "105",
+        "description": "Campground or campsite id (digits). Pattern: ^[0-9]{1,12}$."
+      },
+      "location_type": {
+        "type": "string",
+        "example": "Campsite",
+        "description": "Location type."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Recreation.gov Reviews API\n\nReturns public visitor reviews for a specific campground or individual campsite, ordered from most recent to oldest. It requires a numeric location identifier and location type, with optional parameters to filter by star rating and control pagination.\n\n## Use cases\n\n- Display recent visitor feedback and star ratings on a campsite detail page.\n- Evaluate reported mobile cell carrier coverage and signal strength across specific campsites.\n- Filter for negative or low-star reviews to identify recurring maintenance issues at a campground.\n- Collect accessibility ratings and stay dates to assess facilities for disabled visitors.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/recreation/reviews\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"location_id\": \"105\", \"location_type\": \"Campsite\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | `next_cursor` from the previous page. |\n| `location_id` | string | Yes | Campground or campsite id (digits). Pattern: ^[0-9]{1,12}$. |\n| `location_type` | string | Yes | Location type. |\n| `page_size` | number | No | Reviews per page (1-50). |\n| `rating` | number | No | Only reviews with this star rating. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"location_id\": \"105\",\n  \"location_type\": \"Campsite\",\n  \"next_cursor\": \"eyJjcmVhdGVkX2F0Ijp7IlZhbHVlIjoiMjAyNC0wMy0wNVQwOToxODoxNy4xOTM1NDkyNjRaIn0sImlkIjp7IlZhbHVlIjoiODVlN2I4NmUtODgzNC00ODI0LTg4OTMtN2RmNDFhOWFiYzQ5In0sImxvY2F0a...\",\n  \"observed_at_ms\": 1798476580220,\n  \"page_size\": 10,\n  \"reviews\": [\n    {\n      \"accessibility_rating\": 5,\n      \"cell_coverage\": [\n        {\n          \"carrier\": \"T-Mobile\",\n          \"rating\": 2\n        }\n      ],\n      \"created_at\": \"2026-05-04T00:12:12.443020607Z\",\n      \"helpful_votes\": 0,\n      \"id\": \"de9986bf-1447-4e13-a105-bdb1ba85db6f\",\n      \"location_description\": \"001, Upper Pines( STANDARD NONELECTRIC )\",\n      \"location_id\": \"105\",\n      \"location_type\": \"Campsite\",\n      \"not_helpful_votes\": 0,\n      \"parent_location_id\": \"232447\",\n      \"rating\": 5,\n      \"review\": \"Beautiful campsite! Did not have neighbors for most of our stay, and then bathrooms were very clean. There is also a drinking water station and a water waste...\",\n      \"stay\": {\n        \"end_date\": \"2026-04-27\",\n        \"start_date\": \"2026-04-23\"\n      }\n    }\n  ],\n  \"source_url\": \"https://www.recreation.gov/camping/campsites/105\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `next_cursor` | Opaque pagination token to pass into the cursor parameter of the subsequent request. |\n| `reviews[].id` | Unique UUID identifying the specific review. |\n| `reviews[].created_at` | UTC timestamp when the review was submitted, in ISO 8601 format. |\n| `reviews[].rating` | Overall visitor rating on a scale from 1 to 5 stars. |\n| `reviews[].accessibility_rating` | Visitor rating for site accessibility, or null if not rated. |\n| `reviews[].cell_coverage[].carrier` | Name of the mobile network provider reported by the reviewer. |\n| `reviews[].cell_coverage[].rating` | Signal quality rating reported for the carrier on an integer scale. |\n| `reviews[].review` | Full text content of the visitor's review. |\n| `reviews[].stay.start_date` | Arrival date of the reviewer's stay in YYYY-MM-DD format. |\n| `reviews[].parent_location_id` | Numeric ID of the parent facility or campground containing this campsite. |\n\n## Notes\n\n- Pagination uses cursor-based tokens; pass the returned next_cursor value into the cursor parameter of the next request.\n- An unrecognized location_id returns a not_found error on the first page, whereas a valid location with zero reviews returns an empty reviews array.\n- Reviewer names and personal identities are omitted from all review records.\n- To retrieve facility metadata or find location IDs before querying reviews, use [recreation/campsite](/apis/recreation/campsite) or [recreation/campground](/apis/recreation/campground).\n- Data comes from Recreation.gov and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/recreation/reviews",
+  "created_at": "2026-12-28T15:19:47.814Z"
+}

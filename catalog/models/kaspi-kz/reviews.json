@@ -1,0 +1,77 @@
+{
+  "name": "kaspi-kz/reviews",
+  "display_name": "Kaspi.kz marketplace Reviews",
+  "type": "api",
+  "vendor": "Kaspi.kz marketplace",
+  "vendor_slug": "kaspi-kz",
+  "description": "Read what buyers say about a Kaspi product and how its ratings are distributed.",
+  "tags": [
+    "api",
+    "kaspi-kz",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "kaspi-kz",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/kaspi-kz/reviews"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "sku"
+    ],
+    "properties": {
+      "sku": {
+        "type": "string",
+        "description": "Kaspi product id (SKU): the trailing number of a /shop/p/<slug>-<sku>/ URL, e.g. 100084905. Pattern: ^[0-9]{1,16}$."
+      },
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "0-based page; defaults to 0."
+      },
+      "sort": {
+        "type": "string",
+        "example": "DATE",
+        "description": "Defaults to POPULARITY."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Reviews per page; defaults to 10."
+      },
+      "filter": {
+        "type": "string",
+        "example": "COMMENT",
+        "description": "Defaults to COMMENT."
+      },
+      "with_summary": {
+        "type": "boolean",
+        "example": false,
+        "description": "Include the rating summary and group counts (default true)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Kaspi.kz marketplace Reviews API\n\nThis API retrieves buyer reviews and rating statistics for a single product on Kaspi.kz using its numeric SKU. It returns individual review entries with star ratings, text comments, pros, cons, and helpful votes, alongside overall rating distributions and group totals. Requests can be filtered by review type, sorted by date or popularity, and paginated.\n\n## Use cases\n\n- Analyze customer sentiment and common product defects highlighted in negative reviews.\n- Monitor product quality trends and recent buyer feedback over time by sorting by date.\n- Display customer review text, pros, cons, and user ratings on an external product page.\n- Evaluate overall customer satisfaction using average rating values and star-tier distributions.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/kaspi-kz/reviews\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"sku\": \"100084905\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `filter` | string | No | Defaults to COMMENT. |\n| `limit` | number | No | Reviews per page; defaults to 10. |\n| `page` | number | No | 0-based page; defaults to 0. |\n| `sku` | string | Yes | Kaspi product id (SKU): the trailing number of a /shop/p/<slug>-<sku>/ URL, e.g. 100084905. Pattern: ^[0-9]{1,16}$. |\n| `sort` | string | No | Defaults to POPULARITY. |\n| `with_summary` | boolean | No | Include the rating summary and group counts (default true). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 10,\n  \"country\": \"KZ\",\n  \"filter\": \"COMMENT\",\n  \"group_counts\": [\n    {\n      \"id\": \"ALL\",\n      \"total\": 236\n    }\n  ],\n  \"images_count\": 127,\n  \"limit\": 10,\n  \"next_page\": 1,\n  \"observed_at_ms\": 1798473999979,\n  \"page\": 0,\n  \"reviews\": [\n    {\n      \"author\": \"Ирина\",\n      \"cons\": \"Нет провода, очень неудобно.\",\n      \"date\": \"14.09.2021\",\n      \"helpful_votes\": 7,\n      \"id\": \"9446738101240\",\n      \"merchant_id\": null,\n      \"merchant_name\": null,\n      \"product_sku\": \"100084905\",\n      \"product_title\": \"Циркуляционный насос Ц-32/6 СТАНДАРТ мощ: 40/60/90 Вт, напор - 3/5/6 м, до 50 л/мин, 2\\\" (1.25\\\") Вихрь 68/7/9\",\n      \"product_url\": \"https://kaspi.kz/shop/p/tsirkuljatsionnyi-nasos-ts-32-6-standart-mosch-40-60-90-vt-napor---3-5-6-m-do-50-l-min-2-1-25-vihr-68-7-9-100084905/\",\n      \"pros\": null,\n      \"rating\": 3,\n      \"text\": \"Доставили быстро.\"\n    }\n  ],\n  \"sku\": \"100084905\",\n  \"sort\": \"POPULARITY\",\n  \"summary\": {\n    \"average_rating\": 4.9,\n    \"distribution\": [\n      {\n        \"count\": 222,\n        \"rating\": 5\n      }\n    ]\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `group_counts[].id` | Identifier for the review filter category, such as ALL, COMMENT, or PICTURE. |\n| `group_counts[].total` | Total count of reviews available under the specified filter group. |\n| `reviews[].id` | Unique numeric string identifier for the customer review. |\n| `reviews[].author` | Display name of the customer who posted the review. |\n| `reviews[].date` | Publication date of the review formatted as DD.MM.YYYY. |\n| `reviews[].rating` | Rating score given by the reviewer, expressed as an integer from 1 to 5. |\n| `reviews[].helpful_votes` | Number of users who marked the review as helpful. |\n| `reviews[].cons` | Specific disadvantages or complaints mentioned by the reviewer, or null if omitted. |\n| `summary.average_rating` | Average customer rating for the product across all reviews, displayed as a decimal number. |\n| `summary.distribution[].count` | Number of reviews that assigned the associated star rating level. |\n\n## Notes\n\n- The `sku` parameter requires the 1 to 16 digit product ID found at the end of a Kaspi product URL, which can be discovered via [kaspi-kz/search-products](/apis/kaspi-kz/search-products).\n- Pagination is 0-based via the `page` parameter, returns up to 10 reviews per request via `limit`, and provides the index for `next_page` in the response.\n- The `filter` parameter accepts COMMENT (default), ALL, POSITIVE, NEGATIVE, or PICTURE, and results can be ordered by POPULARITY (default) or DATE via the `sort` parameter.\n- Setting `with_summary` to false excludes the `summary` and `group_counts` objects from the response to reduce payload size.\n- Data comes from Kaspi.kz marketplace and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/kaspi-kz/reviews",
+  "created_at": "2026-12-28T14:53:43.255Z"
+}

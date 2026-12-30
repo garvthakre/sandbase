@@ -1,0 +1,58 @@
+{
+  "name": "gmgn/top-buyers",
+  "display_name": "GMGN Top Buyers",
+  "type": "api",
+  "vendor": "GMGN",
+  "vendor_slug": "gmgn",
+  "description": "Sniper/early-buyer analysis for a token.",
+  "tags": [
+    "api",
+    "gmgn",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "gmgn",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/gmgn/top-buyers"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "address_param"
+    ],
+    "properties": {
+      "chain": {
+        "type": "string",
+        "example": "sol",
+        "description": "Chain slug as gmgn.ai uses it in its URLs (sol, eth, base, bsc, tron, monad). Default sol."
+      },
+      "address_param": {
+        "type": "string",
+        "example": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "description": "Token contract/mint address on `chain`: base58 for sol/tron, 0x-prefixed hex for EVM chains. Pattern: ^(0x[0-9a-fA-F]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# GMGN Top Buyers API\n\nThe GMGN Top Buyers API returns the first 70 buyers of a token and their current holding status, including whether they have held, bought more, sold, or transferred their balance. It requires a token contract address and an optional blockchain identifier.\n\n## Use cases\n\n- Identify whether early token snipers have completely dumped or are still holding their positions.\n- Track the platforms and bot tools used by initial buyers via wallet tags.\n- Calculate retention metrics for the first wave of buyers using aggregate hold and sold counts.\n- Detect coordinated early wallets that transferred tokens rather than selling on decentralized exchanges.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/gmgn/top-buyers\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"address_param\": \"9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `address_param` | string | Yes | Token contract/mint address on `chain`: base58 for sol/tron, 0x-prefixed hex for EVM chains. Pattern: ^(0x[0-9a-fA-F]{40}/[1-9A-HJ-NP-Za-km-z]{32,44})$. |\n| `chain` | string | No | Chain slug as gmgn.ai uses it in its URLs (sol, eth, base, bsc, tron, monad). Default sol. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"address\": \"9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump\",\n  \"buyer_count\": 69,\n  \"buyers\": [\n    {\n      \"maker_token_tags\": [\n        \"sniper\"\n      ],\n      \"status\": \"sold_part\",\n      \"tags\": [\n        \"photon\"\n      ],\n      \"wallet_address\": \"HyYNVYmnFmi87NsQqWzLJhUTPBKQUfgfhdbBa554nMFF\"\n    }\n  ],\n  \"chain\": \"sol\",\n  \"holder_count\": 69,\n  \"observed_at_ms\": 1798474569135,\n  \"source_url\": \"https://gmgn.ai/sol/token/9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump\",\n  \"status\": {\n    \"bought_more\": 0,\n    \"bought_rate\": 0.875762,\n    \"hold\": 0,\n    \"holding_rate\": 4.14201e-07,\n    \"sold\": 65,\n    \"sold_part\": 2,\n    \"top_10_holder_rate\": 0.3121,\n    \"transfered\": 0\n  },\n  \"top70_sniper_hold_rate\": 4.134e-07\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `buyer_count` | Total count of early buyers analyzed in the response, capped at 70. |\n| `buyers[].wallet_address` | Public address of the early buyer wallet. |\n| `buyers[].status` | Current position state of the buyer wallet, such as sold, sold_part, hold, bought_more, or transfered. |\n| `buyers[].maker_token_tags[]` | Labels indicating the wallet's interaction type with this token, such as sniper. |\n| `buyers[].tags[]` | Known wallet or execution platform identifiers, such as photon. |\n| `observed_at_ms` | Unix timestamp in milliseconds representing when this data snapshot was collected. |\n| `status.sold` | Number of tracked early buyers who have sold their entire token balance. |\n| `status.top_10_holder_rate` | Fraction of the total supply held by the top 10 holders at the time of observation. |\n| `top70_sniper_hold_rate` | Proportion of tokens still held by identified snipers among the first 70 buyers. |\n\n## Notes\n\n- Addresses must be Base58-encoded for Solana and Tron, or 0x-prefixed 40-character hex strings for EVM chains.\n- The chain parameter defaults to sol and also accepts eth, base, bsc, tron, and monad.\n- The endpoint evaluates up to the first 70 buyers; for full ownership breakdowns across all wallets, consult [gmgn/token-holders](/apis/gmgn/token-holders).\n- Data comes from GMGN and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/gmgn/top-buyers",
+  "created_at": "2026-12-28T14:43:16.506Z"
+}

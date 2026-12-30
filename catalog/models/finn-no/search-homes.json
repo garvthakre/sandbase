@@ -1,0 +1,167 @@
+{
+  "name": "finn-no/search-homes",
+  "display_name": "FINN.no Search Homes",
+  "type": "api",
+  "vendor": "FINN.no",
+  "vendor_slug": "finn-no",
+  "description": "Finding apartments and houses to buy or rent in Norway, comparing asking prices, or following recently sold homes (sale_status sold_last3_days).",
+  "tags": [
+    "api",
+    "finn-no",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "finn-no",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/finn-no/search-homes"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "listing_type"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "1-based. FINN serves at most 50 pages per search; narrow the filters to go further."
+      },
+      "sort": {
+        "type": "string",
+        "example": "newest",
+        "description": "Default newest. price sorts by asking price or rent. closest needs a radius."
+      },
+      "query": {
+        "type": "string",
+        "description": "Free text, e.g. a street name or takterrasse. Put the place in locations."
+      },
+      "latitude": {
+        "type": "number",
+        "example": 10,
+        "description": "Centre of a radius search; needs longitude and radius_km."
+      },
+      "locations": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "FINN place codes, up to 10; results match any of them. Counties: 0.22042 Agder, 0.20003 Akershus, 0.20007 Buskerud, 0.20020 Finnmark, 0.22034 Innlandet, 0.20015 Møre og Romsdal, 0.20018 Nordland, 0.20061 Oslo, 0.20012 Rogaland, 0.20506 Svalbard, 0.20009 Telemark, 0.20019 Troms, 0.20016 Trøndelag, 0.20008 Vestfold, 0.22046 Vestland, 0.20002 Østfold. Municipalities and districts (e.g. 1.20061.20507 for Bygdøy - Frogner) come from filter_values. Not combinable with a radius."
+      },
+      "longitude": {
+        "type": "number",
+        "example": 10,
+        "description": "Centre of a radius search, e.g. 10.75."
+      },
+      "max_price": {
+        "type": "number",
+        "example": 10,
+        "description": "NOK, inclusive: asking price for sale, monthly rent to rent."
+      },
+      "min_price": {
+        "type": "number",
+        "example": 10,
+        "description": "NOK, inclusive: asking price for sale, monthly rent to rent."
+      },
+      "new_build": {
+        "type": "boolean",
+        "example": false,
+        "description": "For sale only: true for new builds, false for existing homes."
+      },
+      "ownership": {
+        "type": "string",
+        "example": "freehold",
+        "description": "For sale only."
+      },
+      "radius_km": {
+        "type": "number",
+        "example": 10,
+        "description": "Radius around latitude and longitude, in kilometres."
+      },
+      "furnishing": {
+        "type": "string",
+        "example": "furnished",
+        "description": "To rent only."
+      },
+      "max_area_m2": {
+        "type": "number",
+        "example": 10,
+        "description": "Square metres."
+      },
+      "min_area_m2": {
+        "type": "number",
+        "example": 10,
+        "description": "Square metres."
+      },
+      "sale_status": {
+        "type": "string",
+        "example": "for_sale",
+        "description": "For sale only."
+      },
+      "listing_type": {
+        "type": "string",
+        "example": "for_sale",
+        "description": "Which FINN market to search."
+      },
+      "min_bedrooms": {
+        "type": "number",
+        "example": 5,
+        "description": "At least this many."
+      },
+      "property_types": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"apartment\"]"
+        ],
+        "description": "Results match any. farm and apartment_building only for sale; cabin, studio and shared_room only to rent."
+      },
+      "animals_allowed": {
+        "type": "boolean",
+        "example": false,
+        "description": "To rent only: true keeps homes that allow pets."
+      },
+      "published_today": {
+        "type": "boolean",
+        "example": false,
+        "description": "true keeps only listings published today."
+      },
+      "max_construction_year": {
+        "type": "number",
+        "example": 1500,
+        "description": "For sale only."
+      },
+      "min_construction_year": {
+        "type": "number",
+        "example": 1500,
+        "description": "For sale only."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.004)",
+    "formula_variables": [],
+    "reference_price": 0.004
+  },
+  "readme": "# FINN.no Search Homes API\n\nThis API searches real estate listings for sale or rent on FINN.no in Norway. It accepts geographical filters, price ranges, property types, and listing attributes, returning structured results with basic property details and media links. Responses contain up to 50 listing summaries per page along with pagination metadata.\n\n## Use cases\n\n- Monitor newly published or recently sold residential properties across specific Norwegian municipalities.\n- Aggregate asking prices, total acquisition costs, and shared monthly fees to benchmark local real estate markets.\n- Filter rental housing by pet policies, furnished status, and monthly rent within a specific radius.\n- Retrieve core property IDs and URLs to fetch full floor plans and descriptions using the listing endpoint.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/finn-no/search-homes\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"listing_type\": \"for_sale\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `animals_allowed` | boolean | No | To rent only: true keeps homes that allow pets. |\n| `furnishing` | string | No | To rent only. |\n| `latitude` | number | No | Centre of a radius search; needs longitude and radius_km. |\n| `listing_type` | string | Yes | Which FINN market to search. |\n| `locations` | array<string> | No | FINN place codes, up to 10; results match any of them. Counties: 0.22042 Agder, 0.20003 Akershus, 0.20007 Buskerud, 0.20020 Finnmark, 0.22034 Innlandet, 0.20015 Møre og Romsdal, 0.20018 Nordland, 0.20061 Oslo, 0.20012 Rogaland, 0.20506 Svalbard, 0.20009 Telemark, 0.20019 Troms, 0.20016 Trøndelag, 0.20008 Vestfold, 0.22046 Vestland, 0.20002 Østfold. Municipalities and districts (e.g. 1.20061.20507 for Bygdøy - Frogner) come from filter_values. Not combinable with a radius. |\n| `longitude` | number | No | Centre of a radius search, e.g. 10.75. |\n| `max_area_m2` | number | No | Square metres. |\n| `max_construction_year` | number | No | For sale only. |\n| `max_price` | number | No | NOK, inclusive: asking price for sale, monthly rent to rent. |\n| `min_area_m2` | number | No | Square metres. |\n| `min_bedrooms` | number | No | At least this many. |\n| `min_construction_year` | number | No | For sale only. |\n| `min_price` | number | No | NOK, inclusive: asking price for sale, monthly rent to rent. |\n| `new_build` | boolean | No | For sale only: true for new builds, false for existing homes. |\n| `ownership` | string | No | For sale only. |\n| `page` | number | No | 1-based. FINN serves at most 50 pages per search; narrow the filters to go further. |\n| `property_types` | array<string> | No | Results match any. farm and apartment_building only for sale; cabin, studio and shared_room only to rent. |\n| `published_today` | boolean | No | true keeps only listings published today. |\n| `query` | string | No | Free text, e.g. a street name or takterrasse. Put the place in locations. |\n| `radius_km` | number | No | Radius around latitude and longitude, in kilometres. |\n| `sale_status` | string | No | For sale only. |\n| `sort` | string | No | Default newest. price sorts by asking price or rent. closest needs a radius. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 50,\n  \"currency\": \"NOK\",\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798436934679,\n  \"page\": 1,\n  \"page_count\": 50,\n  \"results\": [\n    {\n      \"agency\": \"EIE eiendomsmegling Råholt\",\n      \"area_m2\": 67,\n      \"area_name\": null,\n      \"area_to_m2\": null,\n      \"bedrooms\": 2,\n      \"bedrooms_to\": null,\n      \"furnishing\": null,\n      \"labels\": [],\n      \"listed_at_ms\": 1798434231000,\n      \"listing_id\": 483060030,\n      \"listing_type\": \"for_sale\",\n      \"location\": \"Gartnersvingen 4 D, Maura\",\n      \"ownership\": \"Selveier\",\n      \"photos\": [\n        \"https://images.finncdn.no/dynamic/default/2026/12/vertical-2/18/0/483/060/030_bf32c08d-1e42-4983-98da-2fcc69e79e22.jpg\"\n      ],\n      \"plot_m2\": 12794,\n      \"price_nok\": 3350000,\n      \"price_to_nok\": null,\n      \"project\": false,\n      \"property_type\": \"Leilighet\",\n      \"shared_cost_nok\": 2572,\n      \"status\": \"available\",\n      \"title\": \"Lys & trivelig 3-roms selveier fra 2020 | Balkong på 15 kvm | Carport med elbillader | Attraktiv beliggenhet i Maura!\",\n      \"total_price_nok\": 3451180,\n      \"total_price_to_nok\": null,\n      \"url\": \"https://www.finn.no/realestate/homes/ad.html?finnkode=483060030\",\n      \"viewing_times\": [\n        \"2027-01-06T15:30:00.000Z\"\n      ]\n    }\n  ],\n  \"total_count\": 18527\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `results[].listing_id` | Unique numeric identifier for the FINN real estate listing. |\n| `results[].url` | Full web address pointing to the listing on FINN.no. |\n| `results[].price_nok` | Base asking price or monthly rental price in Norwegian kroner (NOK). |\n| `results[].total_price_nok` | Total price in NOK including shared debt and purchase-associated costs. |\n| `results[].shared_cost_nok` | Monthly shared maintenance or housing association fee in NOK. |\n| `results[].area_m2` | Primary usable floor area of the property in square metres. |\n| `results[].bedrooms` | Count of bedrooms included in the property. |\n| `results[].ownership` | Legal ownership model in Norway, such as Selveier (freehold) or Andel (housing cooperative share). |\n| `results[].viewing_times[]` | Scheduled open house dates and start times formatted as ISO 8601 UTC strings. |\n| `results[].photos[]` | Direct URLs to image assets hosted on FINN CDN. |\n\n## Notes\n\n- Pagination is 1-based and restricted to at most 50 pages (2,500 listings) per search; queries exceeding this limit must be subdivided with stricter filters.\n- Location filtering accepts up to 10 FINN location codes but cannot be combined with latitude, longitude, and radius parameters; lookup codes via [finn-no/filter-values](/apis/finn-no/filter-values).\n- Passing an invalid location code or an unsupported filter option results in an error rather than an empty or broader result set.\n- Detailed descriptions, comprehensive cost breakdowns, and floor plans are not included in search summaries and must be retrieved via [finn-no/listing](/apis/finn-no/listing).\n- Data comes from FINN.no and is returned as the source publishes it.\n\n## Pricing\n\n$0.004 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/finn-no/search-homes",
+  "created_at": "2026-12-28T05:11:07.111Z"
+}

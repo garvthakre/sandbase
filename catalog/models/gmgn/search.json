@@ -1,0 +1,68 @@
+{
+  "name": "gmgn/search",
+  "display_name": "GMGN Search",
+  "type": "api",
+  "vendor": "GMGN",
+  "vendor_slug": "gmgn",
+  "description": "Find a token's address from its name or ticker before calling token_detail, token_trades or token_holders; or find tracked wallets by Twitter handle.",
+  "tags": [
+    "api",
+    "gmgn",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "gmgn",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/gmgn/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "chain": {
+        "type": "string",
+        "example": "sol",
+        "description": "Chain slug as gmgn.ai uses it in its URLs (sol, eth, base, bsc, tron, monad). Default sol."
+      },
+      "limit": {
+        "type": "number",
+        "example": 20,
+        "description": "Maximum tokens (and wallets) to return; the site returns up to about 60 of each."
+      },
+      "query": {
+        "type": "string",
+        "example": "samo",
+        "description": "Name, symbol or address fragment."
+      },
+      "include_wallets": {
+        "type": "boolean",
+        "example": false,
+        "description": "Also return wallet matches."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# GMGN Search API\n\nThis endpoint searches for tokens and wallets across supported blockchains using a text query such as a name, ticker symbol, or address snippet. It takes a search string along with optional parameters for chain selection, item limits, and wallet inclusion. It returns lists of matching tokens with pricing and liquidity metrics, alongside matching wallets with 7-day trading statistics.\n\n## Use cases\n\n- Resolve a token name or ticker symbol to its contract address before calling token detail or trade endpoints.\n- Look up trader wallet addresses matching a specific Twitter handle or partial address.\n- Perform quick safety checks on search results using honeypot status and holder counts.\n- Find active wallets associated with a keyword and evaluate their 7-day realized profit and win rate.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/gmgn/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"samo\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `chain` | string | No | Chain slug as gmgn.ai uses it in its URLs (sol, eth, base, bsc, tron, monad). Default sol. |\n| `include_wallets` | boolean | No | Also return wallet matches. |\n| `limit` | number | No | Maximum tokens (and wallets) to return; the site returns up to about 60 of each. |\n| `query` | string | Yes | Name, symbol or address fragment. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"chain\": \"sol\",\n  \"observed_at_ms\": 1798474558206,\n  \"query\": \"samo\",\n  \"token_count\": 20,\n  \"tokens\": [\n    {\n      \"address\": \"7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU\",\n      \"ath_market_cap\": 30704248.4072,\n      \"chain\": \"sol\",\n      \"created_at\": 1618951432,\n      \"creator\": null,\n      \"exchange\": \"ray_v2\",\n      \"holder_count\": 33452,\n      \"hot_level\": 0,\n      \"is_honeypot\": false,\n      \"kol_count\": 7,\n      \"launchpad\": null,\n      \"launchpad_platform\": \"pool_ray\",\n      \"liquidity\": 35975.769668,\n      \"logo\": \"https://gmgn.ai/external-res/b44c5a2dda718ad61ce1bc000228bb9a_v2.webp\",\n      \"market_cap\": 1235534.9099750984,\n      \"name\": \"Samoyed Coin\",\n      \"price\": 0.00021539209,\n      \"renounced_freeze_account\": true,\n      \"source_url\": \"https://gmgn.ai/sol/token/7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU\",\n      \"swaps_1h\": 8,\n      \"swaps_24h\": 0,\n      \"symbol\": \"SAMO\",\n      \"telegram\": \"https://t.me/samoyedcoin\",\n      \"twitter_username\": \"https://x.com/samoyedcoin\",\n      \"volume_1h\": 17,\n      \"volume_24h\": 0,\n      \"website\": \"https://samoyedcoin.com/\"\n    }\n  ],\n  \"wallet_count\": 9,\n  \"wallets\": [\n    {\n      \"address\": \"AJEMVdrw4p8uPgVPEbDq8rsYXcnao43U8STRa4nNqrDP\",\n      \"balance\": 0.976035565,\n      \"chain\": \"sol\",\n      \"ens\": null,\n      \"follow_count\": 0,\n      \"fund_from\": \"Binance\",\n      \"fund_from_ts\": 1739983713,\n      \"last_active_time\": 1779813050,\n      \"pnl_7d\": -0.0459983070155115,\n      \"realized_profit_7d\": -2.08999000914,\n      \"remark_count\": 1,\n      \"source_url\": \"https://gmgn.ai/sol/address/AJEMVdrw4p8uPgVPEbDq8rsYXcnao43U8STRa4nNqrDP\",\n      \"tags\": [\n        \"gmgn\"\n      ],\n      \"twitter_name\": \"SM 🐶\",\n      \"twitter_username\": \"samoyed_cutedog\",\n      \"win_rate_7d\": 0\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `tokens[].address` | On-chain mint or contract address for the matched token. |\n| `tokens[].price` | Current token price in USD, or null if trading data is unavailable. |\n| `tokens[].market_cap` | Estimated token market capitalization in USD. |\n| `tokens[].liquidity` | Total pool liquidity for the token in USD. |\n| `tokens[].holder_count` | Total number of unique wallet addresses currently holding the token. |\n| `tokens[].is_honeypot` | Boolean flag indicating whether the token contract code prevents selling. |\n| `wallets[].address` | Public blockchain address of the matched wallet. |\n| `wallets[].pnl_7d` | Profit and loss ratio over the trailing 7 days expressed as a decimal. |\n| `wallets[].realized_profit_7d` | Total realized profit or loss generated by the wallet over the trailing 7 days in USD. |\n\n## Notes\n\n- The chain parameter defaults to sol; other supported chain slugs are eth, base, bsc, tron, and monad.\n- Set include_wallets to true to receive wallet matches, as only token matches are returned by default.\n- The limit parameter caps the maximum count for tokens and wallets up to approximately 60 items each.\n- Use the retrieved token address to fetch deeper market data via [gmgn/token-detail](/apis/gmgn/token-detail) or holder breakdowns via [gmgn/token-holders](/apis/gmgn/token-holders).\n- Data comes from GMGN and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/gmgn/search",
+  "created_at": "2026-12-28T14:43:00.409Z"
+}

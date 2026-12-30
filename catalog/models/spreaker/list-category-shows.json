@@ -1,0 +1,64 @@
+{
+  "name": "spreaker/list-category-shows",
+  "display_name": "Spreaker List Category Shows",
+  "type": "api",
+  "vendor": "Spreaker",
+  "vendor_slug": "spreaker",
+  "description": "Browse podcasts by topic; category permalinks and ids come back on get_show and list_user_shows results.",
+  "tags": [
+    "api",
+    "spreaker",
+    "media"
+  ],
+  "capabilities": [
+    "api",
+    "spreaker",
+    "media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/spreaker/list-category-shows"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A www.spreaker.com/category/{permalink}[/{sub_permalink}] URL (the last path segment is used)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 20,
+        "description": "Page size, 1-100 (Spreaker caps pages at 100). Default 20."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque continuation from a previous page's next_cursor (cursor-based on this endpoint). Pattern: ^last_id:[0-9]{1,12}$."
+      },
+      "category": {
+        "type": "string",
+        "example": "news",
+        "description": "Category permalink (e.g. news, news-business-news, fiction-science-fiction) or numeric category_id (e.g. 147). Pattern: ^[a-z0-9]+(-[a-z0-9]+)*$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Spreaker List Category Shows API\n\nThis API returns a paginated list of podcast shows featured within a specified Spreaker category, along with their metadata and profile details. Requests require a category identifier, specified either as a category permalink, a numeric category ID, or a full Spreaker category URL.\n\n## Use cases\n\n- Discover new podcast shows categorized under specific topics like news or business.\n- Build topic-specific podcast directories or recommendations for listener applications.\n- Track recent episode releases across specific Spreaker category feeds.\n- Resolve category permalinks or IDs obtained from [spreaker/get-show](/apis/spreaker/get-show) into full show listings.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/spreaker/list-category-shows\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"category\": \"news\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `category` | string | No | Category permalink (e.g. news, news-business-news, fiction-science-fiction) or numeric category_id (e.g. 147). Pattern: ^[a-z0-9]+(-[a-z0-9]+)*$. |\n| `cursor` | string | No | Opaque continuation from a previous page's next_cursor (cursor-based on this endpoint). Pattern: ^last_id:[0-9]{1,12}$. |\n| `limit` | number | No | Page size, 1-100 (Spreaker caps pages at 100). Default 20. |\n| `url` | string | No | A www.spreaker.com/category/{permalink}[/{sub_permalink}] URL (the last path segment is used). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 20,\n  \"items\": [\n    {\n      \"ai_generated\": false,\n      \"author_id\": 10614200,\n      \"author_name\": \"John Batchelor Show.\",\n      \"category_2_id\": 172,\n      \"category_3_id\": 93,\n      \"category_id\": 146,\n      \"copyright\": \"Copyright Radio America\",\n      \"description\": \"The John Batchelor Show is a hard news-analysis radio program on current events, world history, global politics and natural sciences. Based in New York City ...\",\n      \"description_html\": \"The John Batchelor Show is a hard news-analysis radio program on current events, world history, global politics and natural sciences. Based in New York City ...\",\n      \"episodes_sorting\": \"newest\",\n      \"explicit\": false,\n      \"image_original_url\": \"https://d3wo5wojvuv7l.cloudfront.net/images.spreaker.com/original/0a369ec2774a48e8c66eb8eee0b9a3a0.jpg\",\n      \"image_url\": \"https://d3wo5wojvuv7l.cloudfront.net/t_square_limited_160/images.spreaker.com/original/0a369ec2774a48e8c66eb8eee0b9a3a0.jpg\",\n      \"language\": \"en\",\n      \"last_episode_at\": \"2026-12-28T03:10:49Z\",\n      \"owner_name\": \"Radio America\",\n      \"permalink\": null,\n      \"show_id\": 7297166,\n      \"site_url\": \"https://www.spreaker.com/podcast/the-john-batchelor-show--7297166\",\n      \"slug\": \"the-john-batchelor-show\",\n      \"title\": \"The John Batchelor Show\"\n    }\n  ],\n  \"next_cursor\": \"last_id:6930050\",\n  \"observed_at_ms\": 1798478144706\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of show objects returned in the current response page. |\n| `items[].show_id` | The unique numeric identifier for the podcast show. |\n| `items[].title` | The display title of the podcast show. |\n| `items[].author_name` | The name of the author or creator attributed to the show. |\n| `items[].category_id` | The primary numeric category identifier assigned to the show. |\n| `items[].last_episode_at` | The ISO 8601 timestamp indicating when the show's most recent episode was published. |\n| `items[].site_url` | The public web URL for the podcast show on Spreaker. |\n| `items[].image_url` | The URL of the thumbnail-sized square cover image for the show. |\n| `next_cursor` | An opaque pagination cursor string to pass into the cursor parameter for fetching the next page. |\n| `observed_at_ms` | The Unix timestamp in milliseconds when the category listing was retrieved. |\n\n## Notes\n\n- Categories can be supplied via the `category` parameter as a slug (e.g., `news`) or numeric ID (e.g., `147`), or parsed from a full Spreaker URL using the `url` parameter.\n- Pagination is cursor-based; pass the string from `next_cursor` (formatted as `last_id:<number>`) into the `cursor` query parameter to retrieve subsequent pages.\n- Results are capped at a maximum of 100 items per request, defaulting to 20 if the `limit` parameter is omitted.\n- To retrieve individual show details and episode catalogs, query [spreaker/get-show](/apis/spreaker/get-show) or [spreaker/list-show-episodes](/apis/spreaker/list-show-episodes) using the returned `show_id`.\n- Data comes from Spreaker and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/spreaker/list-category-shows",
+  "created_at": "2026-12-28T15:28:11.331Z"
+}

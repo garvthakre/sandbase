@@ -1,0 +1,58 @@
+{
+  "name": "aptoide/versions",
+  "display_name": "Aptoide Versions",
+  "type": "api",
+  "vendor": "Aptoide",
+  "vendor_slug": "aptoide",
+  "description": "Version history for one Android package: the APK uploads Aptoide holds across its stores, newest first, each with version name/code, size, md5, min SDK, CPU ABIs, malware verdict, store, downloads and rating.",
+  "tags": [
+    "api",
+    "aptoide",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "aptoide",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/aptoide/versions"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "package"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Limit."
+      },
+      "package": {
+        "type": "string",
+        "example": "com.whatsapp",
+        "description": "Android application ID (package name) as used on Google Play and APK mirrors, e.g. com.whatsapp. Pattern: ^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)+$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Aptoide Versions API\n\nThis API returns the version history and build metadata for a specified Android package across Aptoide stores, ordered newest first. It requires an Android package name and accepts an optional limit parameter. Each record includes version identifiers, binary file details, minimum SDK requirements, MD5 checksums, and malware scan verdicts.\n\n## Use cases\n\n- Tracking historical release cadences and version updates for competitor Android applications.\n- Auditing file integrity and binary modifications across versions using APK MD5 checksums and byte sizes.\n- Evaluating backward compatibility trends by inspecting minimum Android SDK requirements over time.\n- Checking security assessment ratings and malware statuses across past app releases.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/aptoide/versions\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"package\": \"com.whatsapp\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Limit. |\n| `package` | string | Yes | Android application ID (package name) as used on Google Play and APK mirrors, e.g. com.whatsapp. Pattern: ^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)+$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 10,\n  \"limit\": 10,\n  \"observed_at_ms\": 1798475160896,\n  \"package\": \"com.whatsapp\",\n  \"source_url\": \"https://ws75.aptoide.com/api/7/listAppVersions?package_name=com.whatsapp&limit=10&aab=1\",\n  \"versions\": [\n    {\n      \"added\": \"2020-12-04 22:02:26\",\n      \"app_id\": \"78095548\",\n      \"developer\": null,\n      \"downloads\": 2000000000,\n      \"downloads_all_stores\": 2000000000,\n      \"file\": {\n        \"added\": \"2026-12-22 20:31:15\",\n        \"cpus\": [],\n        \"download_url\": null,\n        \"malware_rank\": \"TRUSTED\",\n        \"md5\": \"7eb486acec763ab9e0be43f8958d4ba1\",\n        \"min_sdk\": 23,\n        \"signature\": null,\n        \"size_bytes\": 101848382,\n        \"version_code\": 270200200,\n        \"version_name\": \"2.27.2.2\"\n      },\n      \"icon\": \"https://pool.img.aptoide.com/appupdater/27d8f9ef7935216a2c8fddfa54a32901_icon.png\",\n      \"modified\": \"2026-12-22 20:31:15\",\n      \"name\": \"WhatsApp Messenger\",\n      \"package\": \"com.whatsapp\",\n      \"rating\": {\n        \"average\": 3.8,\n        \"histogram\": null,\n        \"total\": 118\n      },\n      \"rating_all_stores\": {\n        \"average\": 4.13,\n        \"histogram\": null,\n        \"total\": 32007\n      },\n      \"slug\": \"whatsapp\",\n      \"store\": {\n        \"id\": 2899481,\n        \"name\": \"appupdater\"\n      },\n      \"updated\": \"2026-12-28 11:29:29\"\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `package` | The Android application package identifier queried. |\n| `versions[].app_id` | The unique internal identifier assigned to this specific build upload. |\n| `versions[].file.version_name` | The human-readable release version string, such as 2.27.2.2. |\n| `versions[].file.version_code` | The integer version code used by Android to determine build update sequence. |\n| `versions[].file.size_bytes` | The total size of the APK file measured in bytes. |\n| `versions[].file.md5` | The 32-character hexadecimal MD5 checksum of the APK file. |\n| `versions[].file.min_sdk` | The minimum Android API level required to install and run the build. |\n| `versions[].file.malware_rank` | The security status assigned to the package file, such as TRUSTED. |\n| `versions[].store.name` | The name of the Aptoide repository or store hosting this version upload. |\n\n## Notes\n\n- The package parameter must match standard Android package naming conventions (e.g., com.whatsapp).\n- Results depend on historical builds kept by repository maintainers; an empty versions array indicates no other uploads exist.\n- To look up metadata for an app's primary current release, use [aptoide/app](/apis/aptoide/app).\n- Data comes from Aptoide and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/aptoide/versions",
+  "created_at": "2026-12-28T14:00:43.543Z"
+}

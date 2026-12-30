@@ -1,0 +1,57 @@
+{
+  "name": "mediamarkt-nl/search",
+  "display_name": "MediaMarkt Netherlands Search",
+  "type": "api",
+  "vendor": "MediaMarkt Netherlands",
+  "vendor_slug": "mediamarkt-nl",
+  "description": "Finding Dutch MediaMarkt products, prices and availability by keyword, or looking one product up by EAN/GTIN (exact hit or empty page); pass `product_id` from an item to `product` for specs.",
+  "tags": [
+    "api",
+    "mediamarkt-nl",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "mediamarkt-nl",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/mediamarkt-nl/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page of 12 products; pass the previous `next_page`."
+      },
+      "query": {
+        "type": "string",
+        "description": "Search text (Dutch or English product names, brands, model numbers) or an EAN/GTIN barcode (digits only, e.g. `4548736142428`; a 12-digit UPC-A or 14-digit GTIN-14 is looked up in the 13-digit form the site indexes), which the site resolves to exactly one product or none."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# MediaMarkt Netherlands Search API\n\nThis API searches mediamarkt.nl by keyword or barcode, returning pages of up to 12 products with EUR pricing, stock availability, ratings, and product identifiers. It requires a search query string and accepts an optional 1-based page number. Barcode inputs perform an exact match lookup, while text queries support category redirects and automated query fallbacks.\n\n## Use cases\n\n- Looking up current product pricing and delivery lead times on mediamarkt.nl using a 13-digit EAN.\n- Tracking search placement and competitor availability across specific brand or category keywords in the Netherlands.\n- Identifying whether listings are fulfilled directly by MediaMarkt or sold by third-party marketplace sellers.\n- Collecting product IDs from search results to fetch detailed specifications from downstream endpoints.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/mediamarkt-nl/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"4548736142428\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `page` | number | No | 1-based page of 12 products; pass the previous `next_page`. |\n| `query` | string | Yes | Search text (Dutch or English product names, brands, model numbers) or an EAN/GTIN barcode (digits only, e.g. `4548736142428`; a 12-digit UPC-A or 14-digit GTIN-14 is looked up in the 13-digit form the site indexes), which the site resolves to exactly one product or none. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"category\": null,\n  \"count\": 1,\n  \"country\": \"NL\",\n  \"currency\": \"EUR\",\n  \"has_more\": false,\n  \"items\": [\n    {\n      \"badges\": [\n        \"Gratis Storytel Unlimited + winactie\"\n      ],\n      \"brand\": \"SONY\",\n      \"category_path\": [\n        {\n          \"id\": \"CAT_NL_MM_1815\",\n          \"name\": \"Audio\"\n        }\n      ],\n      \"delivery\": {\n        \"available\": true,\n        \"display_status\": \"AVAILABLE\",\n        \"earliest\": \"2026-12-29T07:00:00.000Z\",\n        \"latest\": \"2026-12-29T19:00:00.000Z\",\n        \"status\": \"AVAILABLE_ON_NEXT_DAY\"\n      },\n      \"ean\": \"4548736142428\",\n      \"image\": \"https://assets.mmsrg.com/isr/166325/c1/-/ASSET_MMS_102476726\",\n      \"marketplace_seller\": null,\n      \"name\": \"SONY WH-CH720N Over-ear Bedrade hoofdtelefoon Met Noise-cancelling Zwart\",\n      \"online_status\": \"AVAILABLE\",\n      \"pickup\": {\n        \"available\": true,\n        \"display_status\": \"PARTIALLY_AVAILABLE\",\n        \"status\": \"NO_STORE_SELECTED\"\n      },\n      \"price\": 67.99,\n      \"product_id\": \"1751313\",\n      \"rating\": {\n        \"count\": 972,\n        \"scale\": 5,\n        \"score\": 4.57\n      },\n      \"strike_price\": null,\n      \"strike_price_type\": null,\n      \"url\": \"https://www.mediamarkt.nl/nl/product/_sony-wh-ch720n-hoofdtelefoon-zwart-1751313.html\"\n    }\n  ],\n  \"matched_query\": \"4548736142428\",\n  \"next_page\": null,\n  \"observed_at_ms\": 1798474367908,\n  \"page\": 1,\n  \"page_size\": 12,\n  \"pages\": 1,\n  \"query\": \"4548736142428\",\n  \"result_type\": \"search\",\n  \"total\": 1\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `items[].product_id` | The internal MediaMarkt article identifier string used for individual product lookups. |\n| `items[].ean` | The product's standard 13-digit European Article Number. |\n| `items[].price` | Current selling price in EUR as a floating-point number. |\n| `items[].delivery.available` | Boolean indicating whether the product is currently in stock for postal or courier delivery. |\n| `items[].pickup.status` | Inventory status string indicating store collection availability across retail locations. |\n| `items[].rating.score` | Average customer review score, evaluated out of the scale specified in rating.scale. |\n| `result_type` | Classification of the response matching strategy, such as search, category_redirect, or fallback. |\n| `matched_query` | The normalized 13-digit barcode or rewritten search string executed by the catalog search engine. |\n\n## Notes\n\n- Barcode queries must contain digits only; 12-digit UPC-A and 14-digit GTIN-14 inputs are normalized to 13 digits, reflected in matched_query.\n- When a specific model number has no direct match, the site populates the result set with related products without an error status; verify matches against items[].name or items[].ean.\n- Results paginate in increments of 12 items up to a maximum of 30 pages using the page parameter.\n- Pass items[].product_id to [mediamarkt-nl/product](/apis/mediamarkt-nl/product) to retrieve full technical specifications.\n- Data comes from MediaMarkt Netherlands and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/mediamarkt-nl/search",
+  "created_at": "2026-12-28T14:57:41.45Z"
+}

@@ -1,0 +1,58 @@
+{
+  "name": "regulations/docket-comment-counts",
+  "display_name": "Regulations.gov Docket Comment Counts",
+  "type": "api",
+  "vendor": "Regulations.gov",
+  "vendor_slug": "regulations",
+  "description": "Get posted and received comment counts, basic metadata, and validity status for up to 10 Regulations.gov dockets by submitting an array of docket IDs.",
+  "tags": [
+    "api",
+    "regulations",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "regulations",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/regulations/docket-comment-counts"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "docket_ids"
+    ],
+    "properties": {
+      "docket_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "EPA-HQ-OAR-2024-0358"
+        ],
+        "description": "1 to 10 distinct docket ids."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Regulations.gov Docket Comment Counts API\n\nThis API returns public comment totals for up to 10 Regulations.gov docket identifiers in a single request. It validates whether each docket actually exists and reports both posted and received comment counts along with basic docket metadata. Requests require a JSON object containing an array of 1 to 10 docket ID strings.\n\n## Use cases\n\n- Verify whether docket IDs extracted from Federal Register notices correspond to real Regulations.gov dockets.\n- Monitor public engagement levels by comparing received comment counts against posted comment counts.\n- Batch-check comment totals across multiple agency rulemakings without querying each docket endpoint individually.\n- Clean and filter internal regulatory datasets by flagging invalid or mistyped docket identifiers.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/regulations/docket-comment-counts\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"docket_ids\": [\"EPA-HQ-OAR-2024-0358\"]}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `docket_ids` | array<string> | Yes | 1 to 10 distinct docket ids. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"dockets\": [\n    {\n      \"agency_id\": \"EPA\",\n      \"comments_posted_count\": 21,\n      \"comments_received_count\": 26,\n      \"docket_id\": \"EPA-HQ-OAR-2024-0358\",\n      \"docket_type\": \"Rulemaking\",\n      \"found\": true,\n      \"title\": \"Reconsideration of Oil and Natural Gas Sector Climate Review Final Rule\",\n      \"url\": \"https://www.regulations.gov/docket/EPA-HQ-OAR-2024-0358\"\n    }\n  ],\n  \"found_count\": 1,\n  \"missing_docket_ids\": [],\n  \"observed_at_ms\": 1798476745404\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `dockets[].docket_id` | The docket identifier string requested in the input. |\n| `dockets[].found` | Boolean flag showing whether the docket exists in Regulations.gov. |\n| `dockets[].agency_id` | Short code or acronym of the federal agency that manages the docket. |\n| `dockets[].comments_posted_count` | Total number of submitted comments that have been reviewed and publicly posted. |\n| `dockets[].comments_received_count` | Total number of comments received by the agency, including those not yet posted. |\n| `dockets[].docket_type` | Category of the docket, such as Rulemaking or Nonrulemaking. |\n| `dockets[].title` | Official title of the docket. |\n| `dockets[].url` | Direct link to the docket on the Regulations.gov website. |\n| `found_count` | Total number of submitted docket IDs that were confirmed to exist. |\n| `observed_at_ms` | Timestamp in milliseconds since the Unix epoch indicating when the counts were retrieved. |\n\n## Notes\n\n- Input arrays must contain between 1 and 10 distinct docket ID strings.\n- Invalid or non-existent docket IDs return an object with found set to false and null comment counts; the request only fails with a not_found error if none of the provided IDs exist.\n- For complete metadata on a verified docket, use [regulations/docket](/apis/regulations/docket), or retrieve individual submissions via [regulations/comments](/apis/regulations/comments).\n- Data comes from Regulations.gov and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/regulations/docket-comment-counts",
+  "created_at": "2026-12-28T15:20:23.748Z"
+}

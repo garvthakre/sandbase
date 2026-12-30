@@ -1,0 +1,73 @@
+{
+  "name": "ffiec-cfpb/aggregations",
+  "display_name": "FFIEC HMDA Data Browser Aggregations",
+  "type": "api",
+  "vendor": "FFIEC HMDA Data Browser",
+  "vendor_slug": "ffiec-cfpb",
+  "description": "Counts and sums by action taken (or any other data filter) without downloading rows; also the expected row count of a records_list segment.",
+  "tags": [
+    "api",
+    "ffiec-cfpb",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "ffiec-cfpb",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/ffiec-cfpb/aggregations"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "year"
+    ],
+    "properties": {
+      "lei": {
+        "type": "string",
+        "description": "Twenty-character Legal Entity Identifier of the filer (`leis` parameter; CSV column lei). Pattern: ^[A-Za-z0-9]{20}$."
+      },
+      "year": {
+        "type": "string",
+        "example": "2024",
+        "description": "HMDA activity year. The Data Browser serves 2018 onward (prod-config dataBrowserYears); one year per call."
+      },
+      "msamd": {
+        "type": "string",
+        "description": "Five-digit MSA/MD code (`msamds` parameter; CSV column derived_msa-md), e.g. 16984. Pattern: ^[0-9]{5}$."
+      },
+      "state": {
+        "type": "string",
+        "description": "Two-letter USPS state or territory code as the API's `states` parameter takes it (WY, CA, PR, GU, VI, AS, MP, DC). Pattern: ^[A-Za-z]{2}$."
+      },
+      "county": {
+        "type": "string",
+        "description": "Five-digit county FIPS code (`counties` parameter; CSV column county_code), e.g. 56021. Pattern: ^[0-9]{5}$."
+      },
+      "filters": {
+        "type": "object",
+        "description": "Data filters passed through to the API as query parameters. The API requires at least one and accepts at most two (400 provide-two-or-less-filter-criteria otherwise); when none is given the program sends actions_taken=1,2,3,4,5,6,7,8 (every record). Values are the Data Browser's own codes or labels, comma-separated."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FFIEC HMDA Data Browser Aggregations API\n\nThe FFIEC HMDA Data Browser Aggregations endpoint returns aggregate loan counts and loan-amount sums grouped by specific data filters for a single calendar year. Requests can target a nationwide scope, a single geographic region (state, county, or MSA/MD), or a specific financial institution identified by its Legal Entity Identifier (LEI). It allows users to inspect macro-level lending statistics without retrieving individual loan records.\n\n## Use cases\n\n- Calculate the total dollar volume and count of originated loans versus denied applications for a specific year.\n- Determine expected row counts for a filtered dataset before downloading itemized records.\n- Compare loan action distributions across specific counties or metropolitan areas.\n- Benchmark an individual lender's total annual lending volume against nationwide metrics using their LEI.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/ffiec-cfpb/aggregations\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"year\": \"2024\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `county` | string | No | Five-digit county FIPS code (`counties` parameter; CSV column county_code), e.g. 56021. Pattern: ^[0-9]{5}$. |\n| `filters` | object | No | Data filters passed through to the API as query parameters. The API requires at least one and accepts at most two (400 provide-two-or-less-filter-criteria otherwise); when none is given the program sends actions_taken=1,2,3,4,5,6,7,8 (every record). Values are the Data Browser's own codes or labels, comma-separated. |\n| `lei` | string | No | Twenty-character Legal Entity Identifier of the filer (`leis` parameter; CSV column lei). Pattern: ^[A-Za-z0-9]{20}$. |\n| `msamd` | string | No | Five-digit MSA/MD code (`msamds` parameter; CSV column derived_msa-md), e.g. 16984. Pattern: ^[0-9]{5}$. |\n| `state` | string | No | Two-letter USPS state or territory code as the API's `states` parameter takes it (WY, CA, PR, GU, VI, AS, MP, DC). Pattern: ^[A-Za-z]{2}$. |\n| `year` | string | Yes | HMDA activity year. The Data Browser serves 2018 onward (prod-config dataBrowserYears); one year per call. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"aggregations\": [\n    {\n      \"actions_taken\": \"3\",\n      \"count\": 2103462,\n      \"sum\": 444673410000\n    }\n  ],\n  \"filters\": {\n    \"actions_taken\": \"1,2,3,4,5,6,7,8\"\n  },\n  \"geography_kind\": \"nationwide\",\n  \"geography_value\": null,\n  \"lei\": null,\n  \"observed_at_ms\": 1798473695908,\n  \"parameters\": {\n    \"actions_taken\": \"1,2,3,4,5,6,7,8\"\n  },\n  \"query_url\": \"https://ffiec.cfpb.gov/v2/data-browser-api/view/nationwide/aggregations?years=2024&actions_taken=1,2,3,4,5,6,7,8\",\n  \"retrieved_at\": \"2026-12-28T16:01:35Z\",\n  \"served_from\": \"cache\",\n  \"source_url\": \"https://ffiec.cfpb.gov/data-browser/data/2024?category=nationwide&items=&actions_taken=1,2,3,4,5,6,7,8\",\n  \"total_count\": 12259199,\n  \"total_sum\": 3865432525000,\n  \"year\": \"2024\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `aggregations[].actions_taken` | The action-taken category code corresponding to this aggregated group (e.g., '3' indicates application denied). |\n| `aggregations[].count` | The total number of HMDA records falling into this specific aggregation bucket. |\n| `aggregations[].sum` | The sum of all loan amounts within this aggregation bucket, expressed as an integer. |\n| `filters` | The filter fields and values applied to bucket the dataset, defaulting to all actions taken (codes 1 through 8) if not specified. |\n| `geography_kind` | The geographical level used for the aggregation query, such as 'nationwide', 'state', 'county', or 'msamd'. |\n| `total_count` | The aggregate sum of all record counts across all returned aggregation buckets. |\n| `total_sum` | The total dollar amount summed across all returned aggregation groups. |\n| `year` | The four-digit HMDA activity year represented in the aggregation report (2018 or later). |\n\n## Notes\n\n- Each query accepts exactly one activity year from 2018 onward; multi-year queries are not supported.\n- The `filters` object accepts a minimum of one and a maximum of two filtering dimensions; if left empty, it defaults to all action taken codes (`actions_taken=1,2,3,4,5,6,7,8`).\n- To extract individual row-level loan applications after confirming aggregate totals, use [ffiec-cfpb/records-list](/apis/ffiec-cfpb/records-list).\n- Data comes from FFIEC HMDA Data Browser and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/ffiec-cfpb/aggregations",
+  "created_at": "2026-12-28T14:35:55.002Z"
+}

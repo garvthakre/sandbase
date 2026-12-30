@@ -1,0 +1,80 @@
+{
+  "name": "federalregister/public-inspection-current",
+  "display_name": "Federal Register Public Inspection Current",
+  "type": "api",
+  "vendor": "Federal Register",
+  "vendor_slug": "federalregister",
+  "description": "Seeing tomorrow's rules and notices before they are published.",
+  "tags": [
+    "api",
+    "federalregister",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "federalregister",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/federalregister/public-inspection-current"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "term": {
+        "type": "string",
+        "description": "Case-insensitive substring of the title or subjects."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum documents returned after filtering (default 100)."
+      },
+      "types": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"Rule\"]"
+        ],
+        "description": "Keep only these document types."
+      },
+      "agencies": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Keep only documents from these agency slugs."
+      },
+      "filing_type": {
+        "type": "string",
+        "example": "regular",
+        "description": "Regular (next issue) or special filings."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Federal Register Public Inspection Current API\n\nThis API returns U.S. Federal Register documents currently on public inspection that have been filed with the Office of the Federal Register but not yet published. Users can request the entire active public inspection list or filter results by agency slugs, document type, filing type, or title search terms.\n\n## Use cases\n\n- Monitor upcoming federal rules and notices before they appear in tomorrow's official Federal Register publication.\n- Track emergency or expedited special filings from specific regulatory agencies such as the FAA.\n- Download raw preview text and PDF drafts of pending agency rules prior to final release.\n- Track public inspection page view counts and upcoming publication dates for scheduled notices.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/federalregister/public-inspection-current\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `agencies` | array<string> | No | Keep only documents from these agency slugs. |\n| `filing_type` | string | No | Regular (next issue) or special filings. |\n| `limit` | number | No | Maximum documents returned after filtering (default 100). |\n| `term` | string | No | Case-insensitive substring of the title or subjects. |\n| `types` | array<string> | No | Keep only these document types. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 138,\n  \"matched\": 138,\n  \"observed_at_ms\": 1798437652370,\n  \"regular_filings_updated_at\": \"2026-12-23T08:45:00.000-05:00\",\n  \"results\": [\n    {\n      \"agencies\": [\n        {\n          \"id\": 159,\n          \"name\": \"Federal Aviation Administration\",\n          \"parent_id\": 492,\n          \"raw_name\": \"Federal Aviation Administration\",\n          \"slug\": \"federal-aviation-administration\",\n          \"url\": \"https://www.federalregister.gov/agencies/federal-aviation-administration\"\n        }\n      ],\n      \"agency_letters\": [],\n      \"docket_numbers\": [],\n      \"document_number\": \"2026-26198\",\n      \"editorial_note\": null,\n      \"filed_at\": \"2026-12-22T11:15:00.000-05:00\",\n      \"filing_type\": \"special\",\n      \"html_url\": \"https://www.federalregister.gov/public-inspection/2026-26198/airworthiness-directives-airbus-helicopters\",\n      \"last_public_inspection_issue\": \"2026-12-23\",\n      \"num_pages\": 12,\n      \"page_views\": {\n        \"count\": 54,\n        \"last_updated\": \"2026-12-28 00:15:22 -0500\"\n      },\n      \"pdf_file_size\": 116693,\n      \"pdf_updated_at\": \"2026-12-22T11:15:09.000-05:00\",\n      \"pdf_url\": \"https://public-inspection.federalregister.gov/2026-26198.pdf\",\n      \"publication_date\": \"2026-12-28\",\n      \"raw_text_url\": \"https://www.federalregister.gov/public-inspection/raw_text/202/626/198.txt\",\n      \"subject_1\": \"Airworthiness Directives:\",\n      \"subject_2\": \"Airbus Helicopters\",\n      \"subject_3\": null,\n      \"title\": \"Airworthiness Directives: Airbus Helicopters\",\n      \"type\": \"Rule\"\n    }\n  ],\n  \"returned\": 100,\n  \"source_url\": \"https://www.federalregister.gov/api/v1/public-inspection-documents/current.json\",\n  \"special_filings_updated_at\": \"2026-12-23T11:15:00.000-05:00\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Total number of documents currently available on public inspection before optional filtering. |\n| `matched` | Total number of public inspection documents matching the request filters. |\n| `regular_filings_updated_at` | ISO 8601 timestamp with timezone indicating when regular filings were last updated. |\n| `results[].document_number` | Unique identifying document number assigned to the filing, formatted as year and sequential digits. |\n| `results[].filing_type` | Classification of the filing schedule, such as 'regular' or 'special'. |\n| `results[].filed_at` | ISO 8601 timestamp with timezone recording when the document was filed on public inspection. |\n| `results[].publication_date` | Scheduled calendar publication date in YYYY-MM-DD format. |\n| `results[].pdf_url` | Direct URL to download the official PDF draft of the public inspection document. |\n| `results[].agencies[].slug` | URL-friendly string identifier for the issuing agency, usable in agency filter parameters. |\n| `results[].page_views.count` | Number of times the public inspection document page has been viewed. |\n\n## Notes\n\n- The `limit` parameter defines the maximum number of filtered documents to return, with a default of 100.\n- The `agencies` parameter expects agency slug strings, which can be retrieved using [federalregister/agencies](/apis/federalregister/agencies).\n- To inspect a single entry by its document number once identified, query [federalregister/get-public-inspection-document](/apis/federalregister/get-public-inspection-document).\n- Data comes from Federal Register and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/federalregister/public-inspection-current",
+  "created_at": "2026-12-28T05:10:23.054Z"
+}

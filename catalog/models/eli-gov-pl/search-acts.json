@@ -1,0 +1,81 @@
+{
+  "name": "eli-gov-pl/search-acts",
+  "display_name": "Poland European Legislation Identifier Search Acts",
+  "type": "api",
+  "vendor": "Poland European Legislation Identifier",
+  "vendor_slug": "eli-gov-pl",
+  "description": "Finding Polish laws, regulations, and announcements matching a topic, year, or publisher with pagination.",
+  "tags": [
+    "api",
+    "eli-gov-pl",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "eli-gov-pl",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/eli-gov-pl/search-acts"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "year": {
+        "type": "number",
+        "example": 1918,
+        "description": "Optional publication year."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Results per page (default 20, max 100)."
+      },
+      "title": {
+        "type": "string",
+        "description": "Optional title substring filter."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Zero-based result offset (default 0)."
+      },
+      "keyword": {
+        "type": "string",
+        "description": "Optional subject keyword filter."
+      },
+      "act_type": {
+        "type": "string",
+        "description": "Optional act type filter (e.g. Ustawa, Rozporzadzenie)."
+      },
+      "publisher": {
+        "type": "string",
+        "description": "Optional publisher code (DU or MP)."
+      },
+      "continuation": {
+        "type": "string",
+        "description": "Opaque offset cursor from a previous call."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Poland European Legislation Identifier Search Acts API\n\nThis API searches Polish legal acts published in Dziennik Ustaw (DU) and Monitor Polski (MP) using the European Legislation Identifier (ELI) system. It accepts filtering parameters such as publisher, publication year, act type, keyword, or title substring. It returns a paginated list of matching legal acts along with metadata, legal statuses, and direct resource links.\n\n## Use cases\n\n- Search for specific Polish parliamentary acts or ministerial decrees by title keywords and publication year.\n- Retrieve the full list of regulations published under a specific official journal code like DU or MP.\n- Monitor recently promulgated legal notices and check whether their full PDF or HTML versions are available.\n- Paginate through historical legislation records dating back to 1918 to build a legal reference archive.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/eli-gov-pl/search-acts\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `act_type` | string | No | Optional act type filter (e.g. Ustawa, Rozporzadzenie). |\n| `continuation` | string | No | Opaque offset cursor from a previous call. |\n| `keyword` | string | No | Optional subject keyword filter. |\n| `limit` | number | No | Results per page (default 20, max 100). |\n| `offset` | number | No | Zero-based result offset (default 0). |\n| `publisher` | string | No | Optional publisher code (DU or MP). |\n| `title` | string | No | Optional title substring filter. |\n| `year` | number | No | Optional publication year. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"continuation\": \"20\",\n  \"items\": [\n    {\n      \"act_type\": \"Obwieszczenie\",\n      \"announcement_date\": \"2026-12-10\",\n      \"api_url\": \"https://api.sejm.gov.pl/eli/acts/DU/2026/1769\",\n      \"display_address\": \"Dz.U. 2026 poz. 1769\",\n      \"eli\": \"DU/2026/1769\",\n      \"entry_into_force\": null,\n      \"has_html\": false,\n      \"has_pdf\": true,\n      \"in_force\": \"IN_FORCE\",\n      \"pos\": 1769,\n      \"promulgation\": \"2026-12-22\",\n      \"publisher\": \"DU\",\n      \"status\": \"obowiązujący\",\n      \"title\": \"Obwieszczenie Ministra Rolnictwa i Rozwoju Wsi z dnia 10 grudnia 2026 r. w sprawie ogłoszenia jednolitego tekstu rozporządzenia Ministra Rolnictwa i Rozwoju ...\",\n      \"web_url\": \"https://eli.gov.pl/eli/DU/2026/1769/ogl\",\n      \"year\": 2026\n    }\n  ],\n  \"limit\": 20,\n  \"offset\": 0,\n  \"source_url\": \"https://api.sejm.gov.pl/eli/acts/search?limit=20&offset=0\",\n  \"total_count\": 165348\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `continuation` | An opaque token or index used to request the next page of search results. |\n| `total_count` | The total number of legal acts matching the search criteria. |\n| `items[].eli` | The European Legislation Identifier path representing the publication journal, year, and item position. |\n| `items[].title` | The full official title and description of the legal act. |\n| `items[].act_type` | The legal classification of the document, such as Ustawa, Rozporządzenie, or Obwieszczenie. |\n| `items[].promulgation` | The official promulgation date formatted as YYYY-MM-DD. |\n| `items[].entry_into_force` | The date the act enters into force formatted as YYYY-MM-DD, or null if not applicable. |\n| `items[].in_force` | The standard legal validity state of the act, such as IN_FORCE. |\n| `items[].has_pdf` | A boolean indicating whether a PDF version of the document is available. |\n| `items[].api_url` | The direct API endpoint URL to fetch the complete details for the individual act. |\n\n## Notes\n\n- Results support pagination via the `limit` parameter (default 20, maximum 100) and `offset`, or by passing the returned `continuation` token.\n- The `publisher` parameter accepts official journal identifiers such as `DU` (Dziennik Ustaw) or `MP` (Monitor Polski); explore valid codes using [eli-gov-pl/list-publishers](/apis/eli-gov-pl/list-publishers).\n- Dates in the response follow the ISO-8601 extended format (`YYYY-MM-DD`), and individual records can be fetched in full detail using [eli-gov-pl/get-act](/apis/eli-gov-pl/get-act).\n- Data comes from Poland European Legislation Identifier and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/eli-gov-pl/search-acts",
+  "created_at": "2026-12-28T05:07:40.593Z"
+}

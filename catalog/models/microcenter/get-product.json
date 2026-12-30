@@ -1,0 +1,60 @@
+{
+  "name": "microcenter/get-product",
+  "display_name": "Micro Center US Get Product",
+  "type": "api",
+  "vendor": "Micro Center US",
+  "vendor_slug": "microcenter",
+  "description": "One known product id (from search results, a SKU lookup or a microcenter.com/product/ URL).",
+  "tags": [
+    "api",
+    "microcenter",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "microcenter",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/microcenter/get-product"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A microcenter.com/product/{id}/{slug} URL; alternative to product_id."
+      },
+      "store_id": {
+        "type": "string",
+        "example": "101",
+        "description": "3-digit store number; default 029 (Shippable Items). Pattern: ^[0-9]{3}$."
+      },
+      "product_id": {
+        "type": "string",
+        "example": "692369",
+        "description": "Numeric product id from /product/{id}/..., search results or a SKU lookup. Pattern: ^[0-9]{1,8}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Micro Center US Get Product API\n\nThe Micro Center US Get Product API returns complete product specifications, pricing, stock levels, and store availability for a specific item at a chosen store location. Requests require either a numeric product ID or a Micro Center product URL, along with an optional store ID. If omitted, the store ID defaults to the shippable inventory store.\n\n## Use cases\n\n- Checking local in-store inventory and purchase eligibility for hardware at a specific branch.\n- Monitoring price changes and active stock availability for high-demand computer components.\n- Extracting technical specifications and model identifiers such as UPC, MPN, and SKU.\n- Gathering customer review ratings, review counts, and product image links for catalog pages.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/microcenter/get-product\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"product_id\": \"692369\", \"store_id\": \"101\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `product_id` | string | No | Numeric product id from /product/{id}/..., search results or a SKU lookup. Pattern: ^[0-9]{1,8}$. |\n| `store_id` | string | No | 3-digit store number; default 029 (Shippable Items). Pattern: ^[0-9]{3}$. |\n| `url` | string | No | A microcenter.com/product/{id}/{slug} URL; alternative to product_id. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"availability\": \"OutOfStock\",\n  \"availability_code\": \"Available for In-Store Pickup Only.\",\n  \"brand\": \"Zotac\",\n  \"category\": \"Graphics Cards\",\n  \"category_path\": [\n    \"Computer Parts\"\n  ],\n  \"condition\": \"NewCondition\",\n  \"currency\": \"USD\",\n  \"description\": \"NVIDIA GeForce RTX 5070 SOLID Triple Fan 12GB GDDR7 PCIe 5.0 Graphics Card\",\n  \"images\": [\n    \"https://productimages.microcenter.com/0692369_829093.jpg\"\n  ],\n  \"in_stock\": false,\n  \"inventory_count\": null,\n  \"inventory_message\": \"SOLD OUT\",\n  \"key_features\": [\n    \"12GB GDDR7 192-bit Memory\"\n  ],\n  \"max_web_order_qty\": 1,\n  \"member_savings\": null,\n  \"mpn\": \"ZT-B50700D-10P\",\n  \"name\": \"Zotac NVIDIA GeForce RTX 5070 SOLID Triple Fan 12GB GDDR7 PCIe 5.0 Graphics Card\",\n  \"observed_at_ms\": 1798477194616,\n  \"price\": 999.99,\n  \"product_id\": \"692369\",\n  \"rating\": 4.8197,\n  \"review_count\": 61,\n  \"shipping_message\": \"Shipping Not Available\",\n  \"sku\": \"829093\",\n  \"specs\": [\n    {\n      \"group\": \"Product Information\",\n      \"name\": \"SKU\",\n      \"value\": \"829093\"\n    }\n  ],\n  \"store\": {\n    \"name\": \"Tustin\",\n    \"store_id\": \"101\",\n    \"url\": \"https://www.microcenter.com/site/stores/tustin.aspx\"\n  },\n  \"store_id\": \"101\",\n  \"upc\": \"810012085502\",\n  \"url\": \"https://www.microcenter.com/product/692369/zotac-nvidia-geforce-rtx-5070-solid-triple-fan-12gb-gddr7-pcie-50-graphics-card\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `product_id` | The unique 1- to 8-digit identifier for the item as a string. |\n| `in_stock` | A boolean indicating whether the item is currently available to purchase at the specified store. |\n| `price` | The active selling price for the product in USD as a floating-point number. |\n| `inventory_message` | Human-readable status text indicating store stock conditions, such as 'SOLD OUT'. |\n| `store.store_id` | The 3-digit store identifier corresponding to the location evaluated for price and stock. |\n| `images[]` | A list of absolute URLs pointing to product images and thumbnails. |\n| `specs[].name` | The technical specification property name, such as 'SKU' or 'Mfr Part#'. |\n| `specs[].value` | The value corresponding to the specification field. |\n| `rating` | The average customer review score on a 5-point scale. |\n| `observed_at_ms` | The Unix epoch timestamp in milliseconds when the product data was captured. |\n\n## Notes\n\n- Supply either `product_id` (1–8 digits) or a canonical `url`; passing both is not required.\n- The `store_id` parameter expects a 3-digit string (e.g., '101') and defaults to '029' for Shippable Items if omitted; see [microcenter/list-stores](/apis/microcenter/list-stores) to find store IDs.\n- If you only have a Micro Center catalog SKU instead of a product ID, locate the item first using [microcenter/lookup-by-sku](/apis/microcenter/lookup-by-sku).\n- Field `inventory_count` may return `null` when exact unit numbers are not exposed or the item is out of stock.\n- Data comes from Micro Center US and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/microcenter/get-product",
+  "created_at": "2026-12-28T15:00:31.057Z"
+}

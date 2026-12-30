@@ -6,7 +6,7 @@
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 
-Rank companies in a category, e.g.
+Pull company rankings across industry segments. Retrieve reputation tiers, satisfaction scores, and resolution metrics by main segment and ranking type.
 
 ## Pricing
 

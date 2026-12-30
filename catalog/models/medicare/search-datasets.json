@@ -1,0 +1,72 @@
+{
+  "name": "medicare/search-datasets",
+  "display_name": "CMS Medicare Provider Data Search Datasets",
+  "type": "api",
+  "vendor": "CMS Medicare Provider Data",
+  "vendor_slug": "medicare",
+  "description": "Discovering Medicare provider quality, hospital, nursing home, home health, hospice, dialysis, and clinician dataset IDs and download links.",
+  "tags": [
+    "api",
+    "medicare",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "medicare",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/medicare/search-datasets"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Results per page (default 20, max 100)."
+      },
+      "query": {
+        "type": "string",
+        "description": "Optional case-insensitive substring search across title, description, dataset ID, theme, and keywords."
+      },
+      "theme": {
+        "type": "string",
+        "description": "Optional theme filter (e.g. Hospitals, Nursing homes, Dialysis facilities, Doctors and clinicians)."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Zero-based result offset (default 0)."
+      },
+      "keyword": {
+        "type": "string",
+        "description": "Optional keyword filter."
+      },
+      "continuation": {
+        "type": "string",
+        "description": "Opaque offset cursor from a previous call."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# CMS Medicare Provider Data Search Datasets API\n\nThis API searches the CMS Medicare Provider Data catalog and returns metadata for available datasets, including their unique identifiers, titles, and direct CSV download links. It accepts optional filtering parameters such as keyword, theme, text query, and pagination controls like limit and offset. When called with an empty request, it returns a paginated list of all available provider datasets.\n\n## Use cases\n\n- Locate specific dataset IDs to query rows or retrieve detailed schema information via downstream APIs.\n- Find direct CSV download URLs for dialysis facility listings, state quality averages, and national metrics.\n- Filter provider datasets by healthcare categories such as hospitals, nursing homes, or dialysis facilities.\n- Monitor dataset maintenance schedules using release, modification, and upcoming update dates.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/medicare/search-datasets\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `continuation` | string | No | Opaque offset cursor from a previous call. |\n| `keyword` | string | No | Optional keyword filter. |\n| `limit` | number | No | Results per page (default 20, max 100). |\n| `offset` | number | No | Zero-based result offset (default 0). |\n| `query` | string | No | Optional case-insensitive substring search across title, description, dataset ID, theme, and keywords. |\n| `theme` | string | No | Optional theme filter (e.g. Hospitals, Nursing homes, Dialysis facilities, Doctors and clinicians). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"continuation\": \"20\",\n  \"items\": [\n    {\n      \"api_url\": \"https://data.cms.gov/provider-data/api/1/datastore/query/23ew-n7w9/0\",\n      \"dataset_id\": \"23ew-n7w9\",\n      \"description\": \"A list of all dialysis facilities registered with Medicare that includes addresses and phone numbers, as well as services and quality of care provided.\",\n      \"download_url\": \"https://data.cms.gov/provider-data/sites/default/files/resources/610e4ab03db86f9cfac93530c3ba5a7c_1792706819/DFC_FACILITY_2.csv\",\n      \"issued\": \"2020-03-14\",\n      \"keywords\": [\n        \"Quality\"\n      ],\n      \"landing_page\": \"https://data.cms.gov/provider-data/dataset/23ew-n7w9\",\n      \"modified\": \"2026-10-22\",\n      \"next_update_date\": \"2027-01-20\",\n      \"themes\": [\n        \"Dialysis facilities\"\n      ],\n      \"title\": \"Dialysis Facility - Listing by Facility\"\n    }\n  ],\n  \"limit\": 20,\n  \"offset\": 0,\n  \"source_url\": \"https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items\",\n  \"total_count\": 239\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total_count` | The total number of datasets matching the search criteria across all pages. |\n| `continuation` | An opaque token string used to retrieve the next page of results. |\n| `items[].dataset_id` | The unique identifier for the CMS provider dataset, such as 23ew-n7w9. |\n| `items[].title` | The human-readable name of the dataset. |\n| `items[].description` | A summary explaining the contents, scope, and metrics included in the dataset. |\n| `items[].download_url` | The direct URL to download the full dataset as a CSV file. |\n| `items[].api_url` | The endpoint URL for directly querying records within the datastore. |\n| `items[].themes[]` | The categories or facility classifications assigned to the dataset, such as Dialysis facilities. |\n| `items[].modified` | The date the dataset was last updated, formatted as YYYY-MM-DD. |\n| `items[].next_update_date` | The anticipated date of the next dataset release, formatted as YYYY-MM-DD. |\n\n## Notes\n\n- Pagination is handled using 'limit' (default 20, maximum 100) and zero-based 'offset', or by passing the 'continuation' string returned in the response.\n- The 'query' parameter performs a case-insensitive substring search across the dataset ID, title, description, theme, and keywords.\n- Use the returned 'dataset_id' to fetch individual records using [medicare/query-rows](/apis/medicare/query-rows) or inspect dataset metadata using [medicare/get-dataset](/apis/medicare/get-dataset).\n- Data comes from CMS Medicare Provider Data and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/medicare/search-datasets",
+  "created_at": "2026-12-28T14:57:52.479Z"
+}

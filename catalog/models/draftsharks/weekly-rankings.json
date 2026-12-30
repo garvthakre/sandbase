@@ -1,0 +1,73 @@
+{
+  "name": "draftsharks/weekly-rankings",
+  "display_name": "Draft Sharks NFL rankings Weekly Rankings",
+  "type": "api",
+  "vendor": "Draft Sharks NFL rankings",
+  "vendor_slug": "draftsharks",
+  "description": "Weekly start/sit rankings and point projections for a position, for example week 4 half-PPR quarterbacks.",
+  "tags": [
+    "api",
+    "draftsharks",
+    "sports"
+  ],
+  "capabilities": [
+    "api",
+    "draftsharks",
+    "sports"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/draftsharks/weekly-rankings"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "position"
+    ],
+    "properties": {
+      "week": {
+        "type": "number",
+        "example": 10,
+        "description": "NFL week, 1-18 regular season and 19-23 playoffs. Omit for the current week."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Return only the top N players. Omit for the whole list."
+      },
+      "scoring": {
+        "type": "string",
+        "example": "PPR",
+        "description": "Scoring: standard (non-PPR), half PPR, full PPR or TE premium. Default PPR."
+      },
+      "position": {
+        "type": "string",
+        "example": "QB",
+        "description": "Position. FLX is RB/WR/TE, IDP is DL/LB/DB, DST is team defense, ALL is the site's overall board."
+      },
+      "superflex": {
+        "type": "boolean",
+        "example": false,
+        "description": "Superflex league values. Changes the overall order and tiers; positional projections stay the same."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Draft Sharks NFL rankings Weekly Rankings API\n\nThis API returns weekly fantasy football rankings, tiers, and point projections for a specified position across NFL weeks 1 through 23. It delivers median, floor, ceiling, consensus, and 3D projected points alongside weekly matchup and strength-of-schedule details. Requests require a target position, with optional parameters to adjust scoring formats, enable superflex rankings, select specific weeks, or limit returned rows.\n\n## Use cases\n\n- Setting weekly fantasy football start/sit lineups based on positional tiers and median point projections.\n- Evaluating risk and upside using weekly projected floor and ceiling point values.\n- Targeting favorable defensive matchups using weekly opponent and strength-of-schedule metrics.\n- Calculating baseline values for DFS lineup construction across standard, PPR, and half-PPR formats.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/draftsharks/weekly-rankings\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"position\": \"QB\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Return only the top N players. Omit for the whole list. |\n| `position` | string | Yes | Position. FLX is RB/WR/TE, IDP is DL/LB/DB, DST is team defense, ALL is the site's overall board. |\n| `scoring` | string | No | Scoring: standard (non-PPR), half PPR, full PPR or TE premium. Default PPR. |\n| `superflex` | boolean | No | Superflex league values. Changes the overall order and tiers; positional projections stay the same. |\n| `week` | number | No | NFL week, 1-18 regular season and 19-23 playoffs. Omit for the current week. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 32,\n  \"last_updated_at\": \"2026-12-28T16:35:02Z\",\n  \"observed_at_ms\": 1798475919218,\n  \"players\": [\n    {\n      \"bye_week\": 7,\n      \"consensus_points\": 22.6,\n      \"name\": \"Josh Allen\",\n      \"opponent\": \"at DEN\",\n      \"opponent_id\": \"DEN\",\n      \"player_id\": 9962,\n      \"pos_rank\": \"QB1\",\n      \"position\": \"QB\",\n      \"projected_3d\": 22.3,\n      \"projected_ceiling\": 26.8,\n      \"projected_floor\": 18.7,\n      \"projected_points\": 22,\n      \"rank\": 1,\n      \"rookie\": false,\n      \"strength_of_schedule\": 4.6,\n      \"team\": \"BUF\",\n      \"tier\": 1,\n      \"tier_overall\": 2\n    }\n  ],\n  \"position\": \"QB\",\n  \"scoring\": \"PPR\",\n  \"season\": 2026,\n  \"source_url\": \"https://www.draftsharks.com/weekly-rankings/load-table?pprSuperflexSlug=ppr&fantasyPosition=QB\",\n  \"superflex\": false,\n  \"total_count\": 32,\n  \"week\": 16\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `players[].rank` | Overall numerical ranking assigned to the player for the selected week and scoring format. |\n| `players[].pos_rank` | Positional rank designation, such as 'QB1' or 'QB2'. |\n| `players[].tier` | Positional tier grouping number, with 1 representing the top tier. |\n| `players[].projected_points` | Projected median fantasy points for the week in the selected scoring system. |\n| `players[].projected_floor` | Low-end fantasy point projection reflecting a downside outcome. |\n| `players[].projected_ceiling` | High-end fantasy point projection reflecting an upside outcome. |\n| `players[].opponent` | Weekly opponent display string showing venue status and team abbreviation, such as 'at DEN'. |\n| `players[].strength_of_schedule` | Numerical score representing the matchup difficulty against the scheduled opponent. |\n| `last_updated_at` | ISO 8601 UTC timestamp indicating when the rankings were last updated. |\n\n## Notes\n\n- Omitting the week parameter defaults to rankings and projections for the current NFL week.\n- Valid position parameters include standard positions (such as QB, RB, WR, TE), FLX (RB/WR/TE), IDP (DL/LB/DB), DST (team defense), and ALL (overall board).\n- For rest-of-season valuations rather than single-week matchups, use [draftsharks/ros-rankings](/apis/draftsharks/ros-rankings).\n- Data comes from Draft Sharks NFL rankings and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/draftsharks/weekly-rankings",
+  "created_at": "2026-12-28T14:31:10.43Z"
+}

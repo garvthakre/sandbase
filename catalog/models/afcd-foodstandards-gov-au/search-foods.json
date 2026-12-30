@@ -1,0 +1,74 @@
+{
+  "name": "afcd-foodstandards-gov-au/search-foods",
+  "display_name": "Australian Food Composition Database Search Foods",
+  "type": "api",
+  "vendor": "Australian Food Composition Database",
+  "vendor_slug": "afcd-foodstandards-gov-au",
+  "description": "Search Australian foods by query text, letter, or food group ID. Get matching food records with Public Food Keys and classification codes.",
+  "tags": [
+    "api",
+    "afcd-foodstandards-gov-au",
+    "places"
+  ],
+  "capabilities": [
+    "api",
+    "afcd-foodstandards-gov-au",
+    "places"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/afcd-foodstandards-gov-au/search-foods"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page of the client-side paginated result (the API returns the whole list)."
+      },
+      "query": {
+        "type": "string",
+        "description": "Case-insensitive substring matched against the food name and inclusions (e.g. 'vegemite', 'breakfast cereal'). Optional when a group or letter is given."
+      },
+      "letter": {
+        "type": "string",
+        "description": "Browse foods whose name starts with this letter (A-Z); switches to the per-letter endpoint. Pattern: ^[A-Za-z]$."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 50,
+        "description": "Rows per page (1-200)."
+      },
+      "food_group_id": {
+        "type": "number",
+        "example": 10,
+        "description": "Restrict to one AFCD food group (see list_food_groups)."
+      },
+      "sub_food_group_id": {
+        "type": "number",
+        "example": 10,
+        "description": "Restrict to one AFCD sub food group (see list_food_groups)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Australian Food Composition Database Search Foods API\n\nThis API searches the Australian Food Composition Database (AFCD) for foods by name, category, or starting letter. It returns matching food records with their Public Food Key (PFK), classification codes, and food group hierarchy. You can query with search text, filter by food group IDs, or specify an alphabetical letter.\n\n## Use cases\n\n- Look up the Public Food Key (PFK) for specific Australian brand names or generic foods.\n- Browse catalog entries starting with a specific letter of the alphabet.\n- Retrieve all foods belonging to a specific AFCD food group or sub-food group.\n- Map Australian food descriptions to AUSNUT classification IDs.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/afcd-foodstandards-gov-au/search-foods\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `food_group_id` | number | No | Restrict to one AFCD food group (see list_food_groups). |\n| `letter` | string | No | Browse foods whose name starts with this letter (A-Z); switches to the per-letter endpoint. Pattern: ^[A-Za-z]$. |\n| `page` | number | No | 1-based page of the client-side paginated result (the API returns the whole list). |\n| `page_size` | number | No | Rows per page (1-200). |\n| `query` | string | No | Case-insensitive substring matched against the food name and inclusions (e.g. 'vegemite', 'breakfast cereal'). Optional when a group or letter is given. |\n| `sub_food_group_id` | number | No | Restrict to one AFCD sub food group (see list_food_groups). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"catalogue_size\": 1588,\n  \"food_group_id\": null,\n  \"foods\": [\n    {\n      \"classification_id\": 15202,\n      \"derivation\": \"Analysed\",\n      \"food_group\": \"Fish and seafood products and dishes\",\n      \"food_group_id\": 14,\n      \"inclusions\": null,\n      \"name\": \"Abalone, black lip, aquacultured, raw\",\n      \"pfk\": \"F000002\",\n      \"sub_food_group\": \"Crustacea and molluscs (excluding commercially sterile)\",\n      \"sub_food_group_id\": 60,\n      \"url\": \"https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd/search/food/F000002\"\n    }\n  ],\n  \"letter\": null,\n  \"observed_at_ms\": 1798475798377,\n  \"page\": 1,\n  \"page_size\": 50,\n  \"query\": null,\n  \"source_url\": \"https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd/search/api/foods/alphabetical\",\n  \"sub_food_group_id\": null,\n  \"total_matches\": 1588,\n  \"total_pages\": 32\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `catalogue_size` | The total number of food items available across the entire database catalog. |\n| `total_matches` | The number of foods matching the specified query and filter parameters. |\n| `total_pages` | The total number of pages available based on total matches and page size. |\n| `foods[].pfk` | The Public Food Key, a unique identifier prefixed with 'F' used to look up detailed food profiles. |\n| `foods[].name` | The standard descriptive name of the food item. |\n| `foods[].classification_id` | The AUSNUT classification code assigned to the food item. |\n| `foods[].food_group_id` | The numeric identifier for the top-level AFCD food group. |\n| `foods[].sub_food_group_id` | The numeric identifier for the AFCD sub-food group. |\n| `foods[].derivation` | The method used to establish the nutrient data, such as 'Analysed'. |\n| `foods[].url` | The official Food Standards Australia New Zealand web page URL for this food record. |\n\n## Notes\n\n- Search terms passed to `query` perform a case-insensitive substring match against both the food name and alternative names (`inclusions`).\n- Pagination is 1-based using `page` and supports a `page_size` between 1 and 200.\n- Valid `food_group_id` and `sub_food_group_id` values can be discovered using [afcd-foodstandards-gov-au/list-food-groups](/apis/afcd-foodstandards-gov-au/list-food-groups).\n- Use the returned `pfk` identifier with [afcd-foodstandards-gov-au/get-food](/apis/afcd-foodstandards-gov-au/get-food) to fetch complete nutrient breakdown profiles.\n- Data comes from Australian Food Composition Database and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/afcd-foodstandards-gov-au/search-foods",
+  "created_at": "2026-12-28T13:54:08.154Z"
+}

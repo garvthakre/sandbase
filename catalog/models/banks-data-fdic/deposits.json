@@ -1,0 +1,113 @@
+{
+  "name": "banks-data-fdic/deposits",
+  "display_name": "FDIC BankFind Suite Deposits",
+  "type": "api",
+  "vendor": "FDIC BankFind Suite",
+  "vendor_slug": "banks-data-fdic",
+  "description": "Deposit market share: how much each bank holds in a city, county, state or MSA, or where one bank's deposits sit.",
+  "tags": [
+    "api",
+    "banks-data-fdic",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "banks-data-fdic",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/banks-data-fdic/deposits"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "cert": {
+        "type": "number",
+        "example": 10,
+        "description": "FDIC certificate number, the institution id shared by every BankFind dataset (3511 = Wells Fargo Bank, N.A.; 628 = JPMorgan Chase Bank, N.A.). Find it with `institutions`. A number no institution has ever held is not_found."
+      },
+      "city": {
+        "type": "string",
+        "description": "Exact city, matched against `CITYBR` as BankFind stores it, case included (`Sioux Falls`, not `sioux falls`). Pattern: ^[^\"\\\\]+$."
+      },
+      "year": {
+        "type": "number",
+        "example": 1934,
+        "description": "One survey year (deposits as of June 30), 1994 onward. Not combinable with `from_year` / `to_year`."
+      },
+      "state": {
+        "type": "string",
+        "description": "Two-letter state or territory code, matched against `STALPBR`, the branch's state. Pattern: ^[A-Za-z]{2,3}$."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page of the same query (the record offset)."
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Projection: column names to return instead of the default set, e.g. [\"NAMEBR\", \"CITYBR\", \"DEPSUMBR\", \"ASSET\"]. The identity columns are always added and every record carries `ID`. An unknown name is ignored. The FDIC's column definitions are at https://api.fdic.gov/banks/docs/."
+      },
+      "filters": {
+        "type": "string",
+        "example": "FIELD:value",
+        "description": "Raw BankFind filter, ANDed with the other inputs. Lucene-style: `FIELD:value`, `FIELD:\"two words\"`, `FIELD:(\"A\",\"B\")` for any of several, `FIELD:[low TO high]` for an inclusive range (`*` open), `!(FIELD:value)` to exclude, `AND`/`OR` between terms. Column names are upper case and values match exactly as stored, case included. An unknown column matches nothing (an empty result, not an error); a syntax error is invalid_input."
+      },
+      "sort_by": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Columns to sort by, in priority order, e.g. [\"DEPSUMBR\"]. Defaults to `YEAR` then `DEPSUMBR`, descending. Unique tiebreak columns are always appended so offset paging is stable. An unsortable or unknown column is invalid_input."
+      },
+      "to_year": {
+        "type": "number",
+        "example": 1934,
+        "description": "Latest survey year to include."
+      },
+      "from_year": {
+        "type": "number",
+        "example": 1934,
+        "description": "Earliest survey year to include."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 25,
+        "description": "Records per page."
+      },
+      "sort_order": {
+        "type": "string",
+        "example": "asc",
+        "description": "Direction for every sort column. Defaults to the direction of the default sort."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FDIC BankFind Suite Deposits API\n\nThis API returns annual branch-level deposit records from the FDIC Summary of Deposits survey for every FDIC-insured institution as of June 30 each year since 1994. Each record reports branch location details, branch deposits, and institution-level metadata such as total assets and charter information. Queries can be filtered by FDIC certificate number (`cert`), survey year or year range, branch geographic location (`city`, `state`), or raw Lucene filter expressions (`filters`).\n\n## Use cases\n\n- Calculate bank deposit market share across specific cities, counties, metropolitan areas, or states.\n- Track the geographic expansion, branch consolidation, and deposit growth of an individual banking institution over time.\n- Identify the largest individual bank branches by deposit volume within a target market or nationwide.\n- Map branch network locations using geographic coordinates alongside branch deposit figures.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/banks-data-fdic/deposits\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cert` | number | No | FDIC certificate number, the institution id shared by every BankFind dataset (3511 = Wells Fargo Bank, N.A.; 628 = JPMorgan Chase Bank, N.A.). Find it with `institutions`. A number no institution has ever held is not_found. |\n| `city` | string | No | Exact city, matched against `CITYBR` as BankFind stores it, case included (`Sioux Falls`, not `sioux falls`). Pattern: ^[^\"\\\\]+$. |\n| `cursor` | string | No | next_cursor from the previous page of the same query (the record offset). |\n| `fields` | array<string> | No | Projection: column names to return instead of the default set, e.g. [\"NAMEBR\", \"CITYBR\", \"DEPSUMBR\", \"ASSET\"]. The identity columns are always added and every record carries `ID`. An unknown name is ignored. The FDIC's column definitions are at https://api.fdic.gov/banks/docs/. |\n| `filters` | string | No | Raw BankFind filter, ANDed with the other inputs. Lucene-style: `FIELD:value`, `FIELD:\"two words\"`, `FIELD:(\"A\",\"B\")` for any of several, `FIELD:[low TO high]` for an inclusive range (`*` open), `!(FIELD:value)` to exclude, `AND`/`OR` between terms. Column names are upper case and values match exactly as stored, case included. An unknown column matches nothing (an empty result, not an error); a syntax error is invalid_input. |\n| `from_year` | number | No | Earliest survey year to include. |\n| `page_size` | number | No | Records per page. |\n| `sort_by` | array<string> | No | Columns to sort by, in priority order, e.g. [\"DEPSUMBR\"]. Defaults to `YEAR` then `DEPSUMBR`, descending. Unique tiebreak columns are always appended so offset paging is stable. An unsortable or unknown column is invalid_input. |\n| `sort_order` | string | No | Direction for every sort column. Defaults to the direction of the default sort. |\n| `state` | string | No | Two-letter state or territory code, matched against `STALPBR`, the branch's state. Pattern: ^[A-Za-z]{2,3}$. |\n| `to_year` | number | No | Latest survey year to include. |\n| `year` | number | No | One survey year (deposits as of June 30), 1994 onward. Not combinable with `from_year` / `to_year`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 25,\n  \"dataset\": \"deposits\",\n  \"filters\": null,\n  \"index_created_at\": \"2026-09-18T13:38:54Z\",\n  \"next_cursor\": \"25\",\n  \"observed_at_ms\": 1798474949827,\n  \"offset\": 0,\n  \"records\": [\n    {\n      \"ADDRESBR\": \"390 Madison Ave\",\n      \"ADDRESS\": \"1111 Polaris Pkwy\",\n      \"ASSET\": 4091315000,\n      \"BKCLASS\": \"N\",\n      \"BKMO\": 0,\n      \"BRCENM\": null,\n      \"BRNUM\": 544,\n      \"BRSERTYP\": 11,\n      \"CALL\": \"CALL\",\n      \"CB\": 0,\n      \"CBSA_DIV_NAMB\": \"New York-Jersey City-White Plains, NY-NJ\",\n      \"CERT\": 628,\n      \"CHARTER\": \"FED\",\n      \"CHRTAGNN\": \"Comptroller of the Currency\",\n      \"CHRTAGNT\": \"OCC\",\n      \"CITY\": \"Columbus\",\n      \"CITY2BR\": \"New York\",\n      \"CITYBR\": \"New York\",\n      \"CITYHCR\": \"NEW YORK\",\n      \"CLCODE\": 3,\n      \"CNTRYNA\": \"United States\",\n      \"CNTRYNAB\": \"United States\",\n      \"CNTYNAMB\": \"New York\",\n      \"CNTYNUMB\": 61,\n      \"CONSOLD\": null,\n      \"CSABR\": 408,\n      \"CSANAMBR\": \"New York-Newark, NY-NJ-CT-PA\",\n      \"DENOVO\": 0,\n      \"DEPDOM\": 2226790000,\n      \"DEPSUM\": 0,\n      \"DEPSUMBR\": 759452554,\n      \"DIVISIONB\": 35614,\n      \"DOCKET\": 0,\n      \"ESCROW\": null,\n      \"FDICDBS\": 9,\n      \"FDICNAME\": \"Chicago\",\n      \"FED\": 4,\n      \"FEDNAME\": \"Cleveland\",\n      \"HCTMULT\": \"MULT\",\n      \"ID\": \"2026_628_544\"\n    }\n  ],\n  \"search\": null,\n  \"sort_by\": [\n    \"YEAR\"\n  ],\n  \"sort_order\": \"desc\",\n  \"source_url\": \"https://api.fdic.gov/banks/sod?sort_by=YEAR%2CDEPSUMBR%2CCERT%2CBRNUM&sort_order=DESC&limit=25&offset=0\",\n  \"total_count\": 2898836\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `records[].ID` | Unique record identifier composed of the survey year, FDIC certificate number, and branch number. |\n| `records[].CERT` | FDIC certificate number identifying the parent banking institution. |\n| `records[].NAMEFULL` | Legal name of the FDIC-insured institution. |\n| `records[].NAMEBR` | Name assigned to the specific branch location. |\n| `records[].CITYBR` | City where the branch is physically located. |\n| `records[].STALPBR` | Two-letter postal abbreviation for the state or territory where the branch is located. |\n| `records[].DEPSUMBR` | Total deposits held at the branch as of June 30, denominated in thousands of dollars. |\n| `records[].ASSET` | Total consolidated assets of the parent institution, denominated in thousands of dollars. |\n| `records[].YEAR` | Survey year for the deposit record, beginning in 1994. |\n| `total_count` | Total number of branch deposit records matching the query parameters across all pages. |\n\n## Notes\n\n- Deposit figures (`DEPSUMBR`) and institution assets (`ASSET`) are reported in thousands of dollars.\n- Specify an individual survey year with `year` (1994 onward) or a range using `from_year` and `to_year`; combining `year` with range parameters is not supported.\n- Pagination is offset-based; pass the `next_cursor` string from the previous page into `cursor` on subsequent requests.\n- To look up valid institution certificate numbers (`cert`), use the [banks-data-fdic/institutions](/apis/banks-data-fdic/institutions) API.\n- Data comes from FDIC BankFind Suite and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/banks-data-fdic/deposits",
+  "created_at": "2026-12-28T14:06:55.341Z"
+}

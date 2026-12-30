@@ -1,0 +1,196 @@
+{
+  "name": "sonilo/1.1/video-to-video-sound-effects",
+  "display_name": "Sonilo 1.1 Video to Video Sound Effects",
+  "type": "video",
+  "vendor": "Sonilo",
+  "vendor_slug": "sonilo",
+  "description": "Sonilo 1.1 Video to Video Sound Effects adds synchronized sound effects and foley to a video and returns the video with the new sound, scene by scene or from your own timed prompts.",
+  "tags": [
+    "video-to-video",
+    "sound-effects"
+  ],
+  "capabilities": [
+    "video-to-video",
+    "sound-effects"
+  ],
+  "modes": [
+    "async"
+  ],
+  "default_mode": "async",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "get_run": "GET /v1/run/{id}"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "video"
+    ],
+    "properties": {
+      "video": {
+        "type": "string",
+        "title": "Video",
+        "examples": [
+          "https://storage.googleapis.com/falserverless/model_tests/video_models/mmaudio_input.mp4"
+        ],
+        "description": "Video file or URL to add sound to. The generated audio matches the video length."
+      },
+      "prompt": {
+        "type": "string",
+        "title": "Prompt",
+        "description": "Optional description of the sound for every scene. Leave empty to caption the video automatically."
+      },
+      "segments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "end": {
+              "type": "number",
+              "title": "End",
+              "default": 0,
+              "minimum": 0,
+              "description": "Segment end in seconds. Must equal the next segment's start; the last end must not exceed the video length."
+            },
+            "start": {
+              "type": "number",
+              "title": "Start",
+              "default": 0,
+              "minimum": 0,
+              "description": "Segment start in seconds from the video start. The first segment's start must be 0."
+            },
+            "prompt": {
+              "type": "string",
+              "title": "Prompt",
+              "default": "",
+              "description": "Sound description for this segment."
+            }
+          }
+        },
+        "title": "Segments",
+        "description": "Optional contiguous time ranges, each with its own sound description. Leave empty to split into scenes automatically."
+      },
+      "keep_speech_vocal": {
+        "type": "boolean",
+        "title": "Keep Speech Vocal",
+        "default": false,
+        "description": "Keep the original speech and vocals and mix the generated sound under them. When off, the original soundtrack is replaced."
+      }
+    }
+  },
+  "response_schema": {
+    "type": "object",
+    "title": "GenerationResponse",
+    "required": [
+      "id",
+      "status"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "Unique identifier for the generation task."
+      },
+      "error": {
+        "type": "string",
+        "description": "Error message if the task failed. Empty on success."
+      },
+      "model": {
+        "type": "string",
+        "description": "Model ID used for the prediction."
+      },
+      "status": {
+        "enum": [
+          "pending",
+          "running",
+          "completed",
+          "failed",
+          "timeout"
+        ],
+        "type": "string",
+        "description": "Status of the task: pending, running, completed, failed, or timeout."
+      },
+      "outputs": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "title": "OutputItem",
+          "required": [
+            "url"
+          ],
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "The URL where the generated content can be downloaded from."
+            },
+            "content_type": {
+              "type": "string",
+              "description": "The MIME type of the output file."
+            }
+          }
+        },
+        "description": "Array of generated content. Empty when status is not completed."
+      }
+    }
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "Math.ceil(usage.duration ?? media_duration(params.video) ?? 600.0) * 0.009",
+    "formula_variables": [
+      "params.video",
+      "usage.duration"
+    ],
+    "reference_price": 0.27
+  },
+  "examples": [
+    {
+      "input": {
+        "prompt": "Paws padding on a wooden floor, jingling collar tag, then a soft thump on sofa cushions",
+        "video": "https://static.sandbase.ai/examples/f78c4949-4c1d-45f2-8840-85b65a9ed788/input/f7bac713-eda8-44a6-83ac-49afc6c75896.mp4"
+      },
+      "output": [
+        {
+          "url": "https://static.sandbase.ai/examples/f78c4949-4c1d-45f2-8840-85b65a9ed788/output/61eec7fb-8f8f-46da-b86f-6737771b53e5.mp4"
+        }
+      ],
+      "default": true
+    },
+    {
+      "input": {
+        "video": "https://static.sandbase.ai/examples/bb063f6c-6a69-48f3-889e-c4925ecbb6c3/input/3abb981b-7473-4149-a1ba-64a085de36d9.mp4"
+      },
+      "output": [
+        {
+          "url": "https://static.sandbase.ai/examples/bb063f6c-6a69-48f3-889e-c4925ecbb6c3/output/ffca1a1c-41bd-48e1-ab29-3a40e31d1583.mp4"
+        }
+      ]
+    },
+    {
+      "input": {
+        "segments": [
+          {
+            "end": 6,
+            "prompt": "tires screeching on asphalt",
+            "start": 0
+          },
+          {
+            "end": 12,
+            "prompt": "police sirens approaching",
+            "start": 6
+          }
+        ],
+        "video": "https://static.sandbase.ai/examples/d8a87714-515a-4abd-a035-562f5407b83a/input/798c61ee-6ae3-42e1-a248-44b1af9a96f2.mp4"
+      },
+      "output": [
+        {
+          "url": "https://static.sandbase.ai/examples/d8a87714-515a-4abd-a035-562f5407b83a/output/008d03d2-99cc-4483-9bc5-a8dec6936f82.mp4"
+        }
+      ]
+    }
+  ],
+  "readme": "# Sonilo 1.1 Video to Video Sound Effects\nSonilo 1.1 Video to Video Sound Effects adds synchronized sound effects and foley to a video and returns the video with the new sound, scene by scene or from timed prompts.\n## Fields\n| Field | Type | Default | Notes |\n|---|---|---|---|\n| `video` | video file or URL, required | — | Video to add sound to. |\n| `prompt` | string | — | Optional sound description for all scenes. |\n| `keep_speech_vocal` | boolean | false | Keep the original speech and mix the new sound under it. Off replaces the original soundtrack. |\n| `segments` | array of objects | — | `{start, end, prompt}` ranges; first starts at 0, no gaps. |\n## Output\n| Field | Notes |\n|---|---|\n| `url` | MP4 video with the generated sound (AAC), same length as the input. |\n## Billing\n$0.009 per started second of video. The quote uses the video length; the final charge uses the output length.\n| Video length | Price |\n|---|---|\n| 10 s | $0.09 |\n| 30 s | $0.27 |\n| 120 s | $1.08 |\nFailed runs are not charged.\n## Prompting\n- Use `segments` when different shots need different sounds.\n- Turn on `keep_speech_vocal` for footage with dialogue.\n## Also on SandBase\nRelated: `sonilo/1.1/video-to-sound-effects` (audio file only), `sonilo/1.1/video-to-video-music`, `sonilo/1.1/text-to-sound-effects`.",
+  "cover_url": "https://static.sandbase.ai/collections/2026/12/7a9b89dc-5cd6-4ae7-8b73-74d2fdc048a3.jpg",
+  "page_url": "https://www.sandbase.ai/model/sonilo/1.1/video-to-video-sound-effects",
+  "published_at": "2026-07-21T09:44:23.393Z",
+  "created_at": "2026-08-17T09:11:21.744Z"
+}

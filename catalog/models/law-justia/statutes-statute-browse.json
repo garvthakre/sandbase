@@ -1,0 +1,59 @@
+{
+  "name": "law-justia/statutes-statute-browse",
+  "display_name": "Justia Law Statutes Statute Browse",
+  "type": "api",
+  "vendor": "Justia Law",
+  "vendor_slug": "law-justia",
+  "description": "List one level of a state's statutory code on Justia: the codes/titles of the newest edition when `path` is omitted, otherwise the parts, chapters, articles or sections under that Justia codes path.",
+  "tags": [
+    "api",
+    "law-justia",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "law-justia",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/law-justia/statutes-statute-browse"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A law.justia.com/codes/ listing URL, e.g. https://law.justia.com/codes/mississippi/title-57/chapter-75/. Mutually exclusive with state/path. Pattern: ^https?://(www\\.)?law\\.justia\\.com/codes/[A-Za-z0-9._/-]+$."
+      },
+      "path": {
+        "type": "string",
+        "description": "Justia codes path below /codes/, with or without the state prefix, e.g. code-pen or california/code-pen/part-1. Omit to list the state's codes. Pattern: ^[A-Za-z0-9._/-]+$."
+      },
+      "state": {
+        "type": "string",
+        "example": "california",
+        "description": "USPS code (CA), state name (California) or Justia slug (new-york). All 50 states plus DC, PR, GU and VI."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Justia Law Statutes Statute Browse API\n\nThis API retrieves a single structural level of a state's statutory code from Justia, returning codes and titles for the newest edition or the subdivisions within a given path. It accepts either a state identifier with an optional relative path, or a direct Justia listing URL. Responses include metadata for each entry such as its path, type classification, and section ranges.\n\n## Use cases\n\n- Enumerate the top-level statutory codes or titles available for a specific state.\n- Drill down through parts, chapters, or articles to locate individual statute sections.\n- Resolve a Justia listing URL into structured API paths and entry lists.\n- Discover the exact section paths required to fetch full text using [law-justia/statutes-statute-section](/apis/law-justia/statutes-statute-section).\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/law-justia/statutes-statute-browse\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"state\": \"california\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `path` | string | No | Justia codes path below /codes/, with or without the state prefix, e.g. code-pen or california/code-pen/part-1. Omit to list the state's codes. Pattern: ^[A-Za-z0-9._/-]+$. |\n| `state` | string | No | USPS code (CA), state name (California) or Justia slug (new-york). All 50 states plus DC, PR, GU and VI. |\n| `url` | string | No | A law.justia.com/codes/ listing URL, e.g. https://law.justia.com/codes/mississippi/title-57/chapter-75/. Mutually exclusive with state/path. Pattern: ^https?://(www\\.)?law\\.justia\\.com/codes/[A-Za-z0-9._/-]+$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"breadcrumbs\": [\n    {\n      \"name\": \"Justia\",\n      \"path\": null,\n      \"url\": null\n    }\n  ],\n  \"count\": 29,\n  \"entries\": [\n    {\n      \"kind\": \"container\",\n      \"name\": \"Business and Professions Code - BPC\",\n      \"path\": \"california/code-bpc\",\n      \"range_end\": null,\n      \"range_start\": null,\n      \"url\": \"https://law.justia.com/codes/california/code-bpc/\"\n    }\n  ],\n  \"has_section_text\": false,\n  \"observed_at_ms\": 1798442351674,\n  \"path\": \"california/2025\",\n  \"requests\": 2,\n  \"source_url\": \"https://law.justia.com/codes/california/2025/\",\n  \"state\": \"california\",\n  \"title\": \"2025 California Codes, California Laws and California Statutes\",\n  \"year\": 2025\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of child entries returned at the current code level. |\n| `entries[].kind` | The classification of the entry, such as 'container', 'section', or 'text'. |\n| `entries[].name` | The display title or description of the code, chapter, or section. |\n| `entries[].path` | The relative Justia code path identifying the entry. |\n| `entries[].url` | The full canonical Justia web URL for the entry. |\n| `has_section_text` | A boolean indicating whether readable statutory section text is present on the current page. |\n| `observed_at_ms` | Unix timestamp in milliseconds recording when the data was retrieved. |\n| `state` | The normalized Justia slug of the state or territory. |\n| `year` | The four-digit calendar year edition of the statutory code. |\n\n## Notes\n\n- The `url` parameter is mutually exclusive with `state` and `path`.\n- When `path` is omitted, the endpoint defaults to listing the top-level codes of the state's most recent edition.\n- The `state` parameter accepts two-letter USPS abbreviations, full state names, or Justia slugs for all 50 states, DC, PR, GU, and VI.\n- Use the paths found in `entries[].path` to retrieve full legal text via [law-justia/statutes-statute-section](/apis/law-justia/statutes-statute-section).\n- Data comes from Justia Law and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/law-justia/statutes-statute-browse",
+  "created_at": "2026-12-28T05:16:36.587Z"
+}

@@ -1,0 +1,136 @@
+{
+  "name": "grants/search",
+  "display_name": "Grants.gov Search",
+  "type": "api",
+  "vendor": "Grants.gov",
+  "vendor_slug": "grants",
+  "description": "Search Grants.gov funding opportunities by keyword, agency, status, eligibility, funding category, assistance listing and posted-date window; one page of summary records (or full records with expand).",
+  "tags": [
+    "api",
+    "grants",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "grants",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/grants/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "sort": {
+        "type": "string",
+        "example": "posted_desc",
+        "description": "Ordering. A publication-date window requires posted_desc."
+      },
+      "query": {
+        "type": "string",
+        "example": "community solar",
+        "description": "Keyword(s) matched by Grants.gov full-text search over title, number, description and agency. Separate words are matched with OR (`community solar` returns every notice mentioning either word); wrap a multi-word concept in double quotes (`\"community solar\"`) for an exact-phrase match. A multi-term query adds a warning saying so. Empty = browse."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from a previous response with the same filters. Cursors from a different filter set, malformed cursors, or cursors beyond depth 10000 are rejected with invalid_input."
+      },
+      "expand": {
+        "type": "boolean",
+        "example": false,
+        "description": "Fetch the full detail record for every hit (one extra upstream request each; requires page_size <= 20)."
+      },
+      "statuses": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"posted\"]"
+        ],
+        "description": "Normalized status. posted = open for applications (source `posted`); forecast = planned, not yet open (source `forecasted`); closed = deadline passed, still listed (source `closed`); archived = removed from the public search after its archive date (source `archived`). Default posted+forecast; add closed/archived explicitly."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 20,
+        "description": "Page size."
+      },
+      "agency_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Grants.gov agency codes (e.g. HHS-NIH11, NSF, USDA-RUS). Department-level codes without a hyphen (e.g. HHS, DOD) are expanded to all sub-agencies using one extra facet request. Use `facets` to list codes."
+      },
+      "published_to": {
+        "type": "string",
+        "description": "Latest posted date (inclusive), YYYY-MM-DD. Must not be earlier than published_from. Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      },
+      "eligibilities": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Two-digit Grants.gov applicant eligibility codes, e.g. 00 State governments, 01 County governments, 02 City or township governments, 04 Special district governments, 05 Independent school districts, 06 Public and State controlled institutions of higher education, 07 Native American tribal governments (Federally recognized), 08 Public housing authorities/Indian housing authorities, 11 Native American tribal organizations (other than Federally recognized), 12 Nonprofits having a 501(c)(3) status, 13 Nonprofits without 501(c)(3), 20 Private institutions of higher education, 21 Individuals, 22 For profit organizations other than small businesses, 23 Small businesses, 25 Others, 99 Unrestricted. Any code matches (OR)."
+      },
+      "published_from": {
+        "type": "string",
+        "description": "Earliest posted date (inclusive), YYYY-MM-DD. The source has no date filter, so a window forces posted_desc sort and scans up to 5 upstream pages (500 records) per call, resuming via next_cursor. Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      },
+      "funding_categories": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Grants.gov funding activity category codes, e.g. AG Agriculture, AR Arts, BC Business and Commerce, CD Community Development, CP Consumer Protection, DPR Disaster Prevention and Relief, ED Education, ELT Employment/Labor/Training, EN Energy, ENV Environment, FN Food and Nutrition, HL Health, HO Housing, HU Humanities, ISS Income Security and Social Services, IS Information and Statistics, LJL Law/Justice/Legal Services, NR Natural Resources, RA Recovery Act, RD Regional Development, ST Science and Technology, T Transportation, O Other. Any code matches (OR). Use `facets` for the live list."
+      },
+      "opportunity_number": {
+        "type": "string",
+        "description": "Exact-ish funding opportunity number filter (source oppNum)."
+      },
+      "funding_instruments": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "G Grant, CA Cooperative Agreement, PC Procurement Contract, O Other."
+      },
+      "assistance_listing_number": {
+        "type": "string",
+        "description": "Assistance Listing (CFDA) number, e.g. 10.757. Pattern: ^[0-9]{2}\\.[0-9]{3}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Grants.gov Search API\n\nThis API searches federal grant opportunities on Grants.gov and returns a paginated list of funding notice records. Queries can be filtered by keyword, issuing agency, applicant eligibility, funding category, assistance listing number, opportunity status, and publication date range. An empty request returns the most recently published grant notices.\n\n## Use cases\n\n- Find open grant solicitations matching targeted search terms and subject areas.\n- Monitor newly published grant notices from specific federal departments or agencies.\n- Filter active federal opportunities restricted to specific applicant types, such as universities or non-profits.\n- Retrieve opportunities linked to a designated Assistance Listing (CFDA) number.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/grants/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `agency_ids` | array<string> | No | Grants.gov agency codes (e.g. HHS-NIH11, NSF, USDA-RUS). Department-level codes without a hyphen (e.g. HHS, DOD) are expanded to all sub-agencies using one extra facet request. Use `facets` to list codes. |\n| `assistance_listing_number` | string | No | Assistance Listing (CFDA) number, e.g. 10.757. Pattern: ^[0-9]{2}\\.[0-9]{3}$. |\n| `cursor` | string | No | next_cursor from a previous response with the same filters. Cursors from a different filter set, malformed cursors, or cursors beyond depth 10000 are rejected with invalid_input. |\n| `eligibilities` | array<string> | No | Two-digit Grants.gov applicant eligibility codes, e.g. 00 State governments, 01 County governments, 02 City or township governments, 04 Special district governments, 05 Independent school districts, 06 Public and State controlled institutions of higher education, 07 Native American tribal governments (Federally recognized), 08 Public housing authorities/Indian housing authorities, 11 Native American tribal organizations (other than Federally recognized), 12 Nonprofits having a 501(c)(3) status, 13 Nonprofits without 501(c)(3), 20 Private institutions of higher education, 21 Individuals, 22 For profit organizations other than small businesses, 23 Small businesses, 25 Others, 99 Unrestricted. Any code matches (OR). |\n| `expand` | boolean | No | Fetch the full detail record for every hit (one extra upstream request each; requires page_size <= 20). |\n| `funding_categories` | array<string> | No | Grants.gov funding activity category codes, e.g. AG Agriculture, AR Arts, BC Business and Commerce, CD Community Development, CP Consumer Protection, DPR Disaster Prevention and Relief, ED Education, ELT Employment/Labor/Training, EN Energy, ENV Environment, FN Food and Nutrition, HL Health, HO Housing, HU Humanities, ISS Income Security and Social Services, IS Information and Statistics, LJL Law/Justice/Legal Services, NR Natural Resources, RA Recovery Act, RD Regional Development, ST Science and Technology, T Transportation, O Other. Any code matches (OR). Use `facets` for the live list. |\n| `funding_instruments` | array<string> | No | G Grant, CA Cooperative Agreement, PC Procurement Contract, O Other. |\n| `opportunity_number` | string | No | Exact-ish funding opportunity number filter (source oppNum). |\n| `page_size` | number | No | Page size. |\n| `published_from` | string | No | Earliest posted date (inclusive), YYYY-MM-DD. The source has no date filter, so a window forces posted_desc sort and scans up to 5 upstream pages (500 records) per call, resuming via next_cursor. Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `published_to` | string | No | Latest posted date (inclusive), YYYY-MM-DD. Must not be earlier than published_from. Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `query` | string | No | Keyword(s) matched by Grants.gov full-text search over title, number, description and agency. Separate words are matched with OR (`community solar` returns every notice mentioning either word); wrap a multi-word concept in double quotes (`\"community solar\"`) for an exact-phrase match. A multi-term query adds a warning saying so. Empty = browse. |\n| `sort` | string | No | Ordering. A publication-date window requires posted_desc. |\n| `statuses` | array<string> | No | Normalized status. posted = open for applications (source `posted`); forecast = planned, not yet open (source `forecasted`); closed = deadline passed, still listed (source `closed`); archived = removed from the public search after its archive date (source `archived`). Default posted+forecast; add closed/archived explicitly. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"complete\": true,\n  \"next_cursor\": \"v1.20.9c5fc3f58feda1a2\",\n  \"operation\": \"search\",\n  \"page_size\": 20,\n  \"records\": [\n    {\n      \"agency\": {\n        \"id\": \"DOS-PHL\",\n        \"name\": \"U.S. Mission to the Philippines\"\n      },\n      \"assistance_listing_numbers\": [\n        \"19.022\"\n      ],\n      \"attachments\": [],\n      \"award_ceiling\": null,\n      \"award_floor\": null,\n      \"close_date\": \"2027-02-01\",\n      \"close_date_explanation\": null,\n      \"cost_sharing_required\": null,\n      \"currency\": null,\n      \"detail_level\": \"summary\",\n      \"document_type\": \"synopsis\",\n      \"eligible_applicant_codes\": [],\n      \"eligible_applicants\": [],\n      \"estimated_total_funding\": null,\n      \"funding_categories\": [],\n      \"funding_category_codes\": [],\n      \"opportunity_id\": \"364480\",\n      \"opportunity_number\": \"OFOP0004052\",\n      \"posted_at\": \"2026-12-28\",\n      \"source_status\": \"posted\",\n      \"source_url\": \"https://www.grants.gov/search-results-detail/364480\",\n      \"status\": \"posted\",\n      \"title\": \"Philippines English Access Scholarship Program: Academic English for University Readiness, 2027-2028\"\n    }\n  ],\n  \"retrieved_at\": \"2026-12-28T06:03:07Z\",\n  \"schema_version\": \"1.0.0\",\n  \"sort\": \"posted_desc\",\n  \"source_updated_at\": null,\n  \"statuses\": [\n    \"posted\"\n  ],\n  \"total_hits\": 1352,\n  \"upstream_requests\": 1,\n  \"warnings\": []\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `records[].opportunity_id` | Unique Grants.gov internal identifier for the funding opportunity. |\n| `records[].opportunity_number` | Agency-assigned announcement code or solicitation number. |\n| `records[].title` | Official title of the grant or cooperative agreement. |\n| `records[].agency.name` | Full name of the federal office or sub-agency issuing the notice. |\n| `records[].posted_at` | Date the notice was published on Grants.gov, formatted as YYYY-MM-DD. |\n| `records[].close_date` | Final application submission deadline date, formatted as YYYY-MM-DD. |\n| `records[].assistance_listing_numbers[]` | Assistance Listing (CFDA) program codes linked to this opportunity, matching pattern NN.NNN. |\n| `records[].status` | Normalized publication status of the notice, such as 'posted' or 'forecast'. |\n| `total_hits` | Total count of records matching the search criteria across all pages. |\n| `next_cursor` | Opaque pagination string to pass into the cursor parameter for the next page of results. |\n\n## Notes\n\n- Multi-word queries use OR logic across title, number, description, and agency; wrap words in double quotes to require an exact phrase match.\n- Pagination uses the cursor parameter populated with next_cursor, which is valid only with identical filter parameters up to a depth of 10,000 records.\n- Setting expand to true returns full opportunity details instead of summaries, but restricts page_size to a maximum of 20; full records can also be fetched individually via [grants/detail](/apis/grants/detail).\n- Agency, eligibility, and funding category filter codes can be browsed using [grants/facets](/apis/grants/facets).\n- Data comes from Grants.gov and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/grants/search",
+  "created_at": "2026-12-28T05:12:14.535Z"
+}

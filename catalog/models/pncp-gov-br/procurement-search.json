@@ -1,0 +1,92 @@
+{
+  "name": "pncp-gov-br/procurement-search",
+  "display_name": "PNCP Brazil Procurement Search",
+  "type": "api",
+  "vendor": "PNCP Brazil",
+  "vendor_slug": "pncp-gov-br",
+  "description": "Search Brazilian tender, contract, and minute summaries from the PNCP portal using keyword queries, document type, state code, modality, and status.",
+  "tags": [
+    "api",
+    "pncp-gov-br",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "pncp-gov-br",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/pncp-gov-br/procurement-search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Page."
+      },
+      "sort": {
+        "type": "string",
+        "example": "newest",
+        "description": "Sort."
+      },
+      "query": {
+        "type": "string",
+        "example": "notebook",
+        "description": "Keywords matched against the notice object and description, e.g. 'merenda escolar' or 'notebook'."
+      },
+      "state": {
+        "type": "string",
+        "description": "Two-letter UF code of the buyer, e.g. SP, RJ, MG. Pattern: ^[A-Za-z]{2}$."
+      },
+      "status": {
+        "type": "string",
+        "example": "all",
+        "description": "Notice phase filter (editais only), as on the PNCP portal: receiving_proposals = open for bids, under_evaluation = bidding closed and under judgment, closed = concluded (encerradas), all = no filter."
+      },
+      "modality": {
+        "type": "number",
+        "example": 10,
+        "description": "PNCP modality code: 1 Leilão eletrônico, 2 Diálogo competitivo, 3 Concurso, 4 Concorrência eletrônica, 5 Concorrência presencial, 6 Pregão eletrônico, 7 Pregão presencial, 8 Dispensa, 9 Inexigibilidade, 10 Manifestação de interesse, 11 Pré-qualificação, 12 Credenciamento, 13 Leilão presencial, 14 Inaplicabilidade."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 20,
+        "description": "Page size."
+      },
+      "document_type": {
+        "type": "string",
+        "example": "edital",
+        "description": "edital = tender notice, ata = price-registration minutes, contrato = signed contract."
+      },
+      "government_level": {
+        "type": "string",
+        "example": "federal",
+        "description": "Government level."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# PNCP Brazil Procurement Search API\n\nThis API searches Brazil's national public procurement portal (PNCP) across federal, state, and municipal buyers. It returns paginated summary records of tender notices (edital), price-registration minutes (ata), or contracts (contrato) matching a search query. Requests accept a keyword query alongside optional filters for document type, location, government level, procurement modality, and status.\n\n## Use cases\n\n- Find open tender notices for specific hardware, goods, or services across Brazilian municipalities.\n- Track state-level procurement publications filtered by two-letter state codes (UF).\n- Monitor contracts and price-registration minutes for a specific category or keyword.\n- Retrieve the PNCP control number required to query complete tender details.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/pncp-gov-br/procurement-search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"notebook\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `document_type` | string | No | edital = tender notice, ata = price-registration minutes, contrato = signed contract. |\n| `government_level` | string | No | Government level. |\n| `modality` | number | No | PNCP modality code: 1 Leilão eletrônico, 2 Diálogo competitivo, 3 Concurso, 4 Concorrência eletrônica, 5 Concorrência presencial, 6 Pregão eletrônico, 7 Pregão presencial, 8 Dispensa, 9 Inexigibilidade, 10 Manifestação de interesse, 11 Pré-qualificação, 12 Credenciamento, 13 Leilão presencial, 14 Inaplicabilidade. |\n| `page` | number | No | Page. |\n| `page_size` | number | No | Page size. |\n| `query` | string | Yes | Keywords matched against the notice object and description, e.g. 'merenda escolar' or 'notebook'. |\n| `sort` | string | No | Sort. |\n| `state` | string | No | Two-letter UF code of the buyer, e.g. SP, RJ, MG. Pattern: ^[A-Za-z]{2}$. |\n| `status` | string | No | Notice phase filter (editais only), as on the PNCP portal: receiving_proposals = open for bids, under_evaluation = bidding closed and under judgment, closed = concluded (encerradas), all = no filter. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 20,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798436906235,\n  \"page\": 1,\n  \"page_size\": 20,\n  \"query\": {\n    \"document_type\": \"edital\",\n    \"government_level\": null,\n    \"modality\": null,\n    \"query\": \"notebook\",\n    \"sort\": \"newest\",\n    \"state\": null,\n    \"status\": \"all\"\n  },\n  \"records\": [\n    {\n      \"branch\": \"Não se aplica\",\n      \"buyer_cnpj\": \"08740466000135\",\n      \"buyer_name\": \"MUNICIPIO DE PEDRA LAVRADA\",\n      \"cancelled\": false,\n      \"city\": \"Pedra Lavrada\",\n      \"description\": \"[Portal de Compras Públicas] - AQUISIÇÃO DE KITS ESCOLARES PARA ATENDER AS NECESSIDADES DA SECRETARIA DE EDUCAÇÃO DESTA PREFEITURA MUNICIPAL DE PEDRA LAVRADA\",\n      \"document_type\": \"edital\",\n      \"document_type_label\": \"Edital\",\n      \"government_level\": \"Municipal\",\n      \"government_level_code\": \"M\",\n      \"has_result\": false,\n      \"id\": \"353499645ee817376d191d8319cd056c\",\n      \"modality\": \"Pregão - Eletrônico\",\n      \"modality_code\": 6,\n      \"number\": \"0022\",\n      \"pncp_control_number\": \"08740466000135-1-000030/2026\",\n      \"procurement_control_number\": \"08740466000135-1-000030/2026\",\n      \"proposals_close_at\": \"2026-12-23T08:30\",\n      \"proposals_open_at\": \"2026-12-11T18:30\",\n      \"published_at\": \"2026-12-11T18:11:45.420716\",\n      \"sequence\": 30,\n      \"signed_at\": null,\n      \"source_url\": \"https://pncp.gov.br/app/editais/08740466000135/2026/30\",\n      \"state\": \"PB\",\n      \"status\": \"Divulgada no PNCP\",\n      \"status_code\": \"1\",\n      \"title\": \"Edital nº 0022/2026\",\n      \"total_value_brl\": null,\n      \"unit_code\": \"1\",\n      \"unit_name\": \"Prefeitura Municipal de Pedra Lavrada\",\n      \"updated_at\": \"2026-12-24T13:23:23.180381079\",\n      \"year\": 2026\n    }\n  ],\n  \"source_url\": \"https://www.pncp.gov.br/api/search/?q=notebook&tipos_documento=edital&ordenacao=-data&pagina=1&tam_pagina=20\",\n  \"total\": 37936\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | Total number of procurement records matching the search query and filters. |\n| `next_page` | The page number for the next set of results, or null if on the last page. |\n| `records[].pncp_control_number` | Unique PNCP identifier for the procurement process, formatted as buyer CNPJ, unit code, sequence, and year. |\n| `records[].buyer_cnpj` | 14-digit Brazilian taxpayer identification number (CNPJ) of the purchasing public entity. |\n| `records[].buyer_name` | Official legal name of the public organization conducting the procurement. |\n| `records[].modality` | Legal procurement format used, such as Pregão - Eletrônico or Concorrência. |\n| `records[].state` | Two-letter state abbreviation (UF) where the purchasing entity is located. |\n| `records[].proposals_close_at` | ISO datetime deadline for submitting bids or proposals. |\n| `records[].source_url` | Direct URL to view the procurement documentation on the public PNCP website. |\n\n## Notes\n\n- Pass `records[].pncp_control_number` to [pncp-gov-br/procurement-detail](/apis/pncp-gov-br/procurement-detail) to retrieve the full notice, items, and attached documents.\n- State filters must use standard two-letter Brazilian UF codes (e.g., 'SP', 'RJ', 'MG').\n- Results paginate via the `page` and `page_size` parameters, with `next_page` showing the subsequent index.\n- Data comes from PNCP Brazil and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/pncp-gov-br/procurement-search",
+  "created_at": "2026-12-28T05:23:01.648Z"
+}

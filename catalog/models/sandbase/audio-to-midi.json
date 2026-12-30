@@ -1,0 +1,1177 @@
+{
+  "name": "sandbase/audio-to-midi",
+  "display_name": "Audio to MIDI",
+  "type": "audio",
+  "vendor": "SandBase",
+  "vendor_slug": "sandbase",
+  "description": "Transcribe a recording into a MIDI file. Select instruments, adjust timing quantization, preserve velocity and optionally return note data or separated tracks.",
+  "tags": [
+    "audio-to-audio"
+  ],
+  "capabilities": [
+    "audio-to-audio"
+  ],
+  "modes": [
+    "async"
+  ],
+  "default_mode": "async",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "get_run": "GET /v1/run/{id}"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "input_url"
+    ],
+    "properties": {
+      "quantize": {
+        "enum": [
+          "none",
+          "1/4",
+          "1/8",
+          "1/16",
+          "1/32"
+        ],
+        "type": "string",
+        "title": "Quantize",
+        "default": "none",
+        "description": "Snap note timing to a musical grid, or keep the detected timing."
+      },
+      "input_url": {
+        "type": "string",
+        "title": "Source audio",
+        "format": "uri",
+        "pattern": "^https?://",
+        "description": "Public HTTP(S) URL of the source audio file."
+      },
+      "instruments": {
+        "type": "array",
+        "items": {
+          "enum": [
+            "piano",
+            "vocals",
+            "bass",
+            "guitar",
+            "drums",
+            "other"
+          ],
+          "type": "string"
+        },
+        "title": "Instruments",
+        "description": "Select stems to transcribe. Omit to include all instruments."
+      },
+      "export_stems": {
+        "type": "boolean",
+        "title": "Export stems",
+        "default": false,
+        "description": "Request MP3 stem and accompaniment URLs in meta.stems when available."
+      },
+      "include_notes": {
+        "type": "boolean",
+        "title": "Include notes",
+        "default": false,
+        "description": "Include individual notes and the truncation flag in the result metadata."
+      },
+      "detect_velocity": {
+        "type": "boolean",
+        "title": "Detect velocity",
+        "default": true,
+        "description": "Estimate MIDI note velocity from the performance."
+      },
+      "transcription_mode": {
+        "enum": [
+          "auto",
+          "full_mix",
+          "solo_piano",
+          "solo_instrument",
+          "fast"
+        ],
+        "type": "string",
+        "title": "Transcription mode",
+        "default": "auto",
+        "description": "Choose automatic detection, full mix, solo piano, solo instrument or fast transcription."
+      }
+    }
+  },
+  "response_schema": {
+    "type": "object",
+    "title": "GenerationResponse",
+    "required": [
+      "id",
+      "status"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "Unique identifier for the generation task."
+      },
+      "error": {
+        "type": "string",
+        "description": "Error message if the task failed. Empty on success."
+      },
+      "model": {
+        "type": "string",
+        "description": "Model ID used for the prediction."
+      },
+      "status": {
+        "enum": [
+          "pending",
+          "running",
+          "completed",
+          "failed",
+          "timeout"
+        ],
+        "type": "string",
+        "description": "Status of the task: pending, running, completed, failed, or timeout."
+      },
+      "outputs": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "url"
+          ],
+          "properties": {
+            "url": {
+              "type": "string",
+              "format": "uri",
+              "description": "Download URL for the MIDI file."
+            },
+            "meta": {
+              "type": "object",
+              "description": "Detected tempo, meter, key, duration, instruments, processing times and optional notes or stems."
+            }
+          }
+        },
+        "description": "Array of generated content. Empty when status is not completed."
+      }
+    }
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "usage_based",
+    "note": "Billed per call from metered usage; the reference price is typical.",
+    "reference_price": 2.4
+  },
+  "examples": [
+    {
+      "input": {
+        "include_notes": true,
+        "input_url": "https://static.sandbase.ai/examples/1f88ee09-38d2-470a-a90c-2e3c16132e95/input/e8723fdf-d507-4398-a66c-5b5fc7091f5c.wav",
+        "transcription_mode": "solo_piano"
+      },
+      "output": [
+        {
+          "content_type": "audio/mpeg",
+          "description": "Audio preview rendered from the transcribed MIDI",
+          "meta": {
+            "chords": [
+              {
+                "chord": "Cmaj7",
+                "end_s": 2.242,
+                "measure": 1,
+                "start_s": 0.242
+              },
+              {
+                "chord": "Cmaj7",
+                "end_s": 4.242,
+                "measure": 2,
+                "start_s": 2.242
+              },
+              {
+                "chord": "Fmaj7",
+                "end_s": 6.242,
+                "measure": 3,
+                "start_s": 4.242
+              },
+              {
+                "chord": "G7",
+                "end_s": 8.242,
+                "measure": 4,
+                "start_s": 6.242
+              },
+              {
+                "chord": "C",
+                "end_s": 10.242,
+                "measure": 5,
+                "start_s": 8.242
+              },
+              {
+                "chord": "C",
+                "end_s": 10.765,
+                "measure": 6,
+                "start_s": 10.242
+              }
+            ],
+            "duration_s": 12,
+            "inference_s": 1.6677,
+            "instruments": [
+              {
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "note_count": 40,
+                "stem": "piano"
+              }
+            ],
+            "key": "C Major",
+            "meter": "4/4",
+            "mode": "solo_piano",
+            "notes": [
+              {
+                "end_time": 1.0083,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 48,
+                "start_time": 0.2456,
+                "stem": "piano",
+                "velocity": 95
+              },
+              {
+                "end_time": 1.2671,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 64,
+                "start_time": 0.4943,
+                "stem": "piano",
+                "velocity": 93
+              },
+              {
+                "end_time": 1.4268,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 67,
+                "start_time": 0.7417,
+                "stem": "piano",
+                "velocity": 97
+              },
+              {
+                "end_time": 1.7777,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 74,
+                "start_time": 0.993,
+                "stem": "piano",
+                "velocity": 90
+              },
+              {
+                "end_time": 2.0111,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 71,
+                "start_time": 1.2429,
+                "stem": "piano",
+                "velocity": 99
+              },
+              {
+                "end_time": 2.2663,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 67,
+                "start_time": 1.4934,
+                "stem": "piano",
+                "velocity": 91
+              },
+              {
+                "end_time": 2.5429,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 64,
+                "start_time": 1.7464,
+                "stem": "piano",
+                "velocity": 101
+              },
+              {
+                "end_time": 2.7745,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 62,
+                "start_time": 1.9951,
+                "stem": "piano",
+                "velocity": 90
+              },
+              {
+                "end_time": 2.3047,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 45,
+                "start_time": 2.2467,
+                "stem": "piano",
+                "velocity": 94
+              },
+              {
+                "end_time": 3.2638,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 60,
+                "start_time": 2.495,
+                "stem": "piano",
+                "velocity": 92
+              },
+              {
+                "end_time": 3.4994,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 64,
+                "start_time": 2.7455,
+                "stem": "piano",
+                "velocity": 99
+              },
+              {
+                "end_time": 3.6582,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 71,
+                "start_time": 2.9931,
+                "stem": "piano",
+                "velocity": 92
+              },
+              {
+                "end_time": 4.0083,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 72,
+                "start_time": 3.2436,
+                "stem": "piano",
+                "velocity": 97
+              },
+              {
+                "end_time": 4.2651,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 76,
+                "start_time": 3.4968,
+                "stem": "piano",
+                "velocity": 92
+              },
+              {
+                "end_time": 4.5214,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 71,
+                "start_time": 3.7444,
+                "stem": "piano",
+                "velocity": 95
+              },
+              {
+                "end_time": 4.7725,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 67,
+                "start_time": 3.9936,
+                "stem": "piano",
+                "velocity": 87
+              },
+              {
+                "end_time": 4.9842,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 41,
+                "start_time": 4.2465,
+                "stem": "piano",
+                "velocity": 95
+              },
+              {
+                "end_time": 5.2617,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 60,
+                "start_time": 4.495,
+                "stem": "piano",
+                "velocity": 91
+              },
+              {
+                "end_time": 5.5172,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 65,
+                "start_time": 4.7446,
+                "stem": "piano",
+                "velocity": 96
+              },
+              {
+                "end_time": 5.5165,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 69,
+                "start_time": 4.9926,
+                "stem": "piano",
+                "velocity": 89
+              },
+              {
+                "end_time": 6.0274,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 76,
+                "start_time": 5.246,
+                "stem": "piano",
+                "velocity": 99
+              },
+              {
+                "end_time": 6.284,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 72,
+                "start_time": 5.4944,
+                "stem": "piano",
+                "velocity": 89
+              },
+              {
+                "end_time": 6.513,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 69,
+                "start_time": 5.7452,
+                "stem": "piano",
+                "velocity": 92
+              },
+              {
+                "end_time": 6.7683,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 65,
+                "start_time": 5.9958,
+                "stem": "piano",
+                "velocity": 85
+              },
+              {
+                "end_time": 7.0009,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 43,
+                "start_time": 6.2457,
+                "stem": "piano",
+                "velocity": 99
+              },
+              {
+                "end_time": 7.2381,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 59,
+                "start_time": 6.4953,
+                "stem": "piano",
+                "velocity": 96
+              },
+              {
+                "end_time": 7.5121,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 62,
+                "start_time": 6.745,
+                "stem": "piano",
+                "velocity": 97
+              },
+              {
+                "end_time": 7.769,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 69,
+                "start_time": 6.9954,
+                "stem": "piano",
+                "velocity": 87
+              },
+              {
+                "end_time": 8.4662,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 74,
+                "start_time": 7.2429,
+                "stem": "piano",
+                "velocity": 97
+              },
+              {
+                "end_time": 8.2792,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 71,
+                "start_time": 7.4947,
+                "stem": "piano",
+                "velocity": 90
+              },
+              {
+                "end_time": 8.4906,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 67,
+                "start_time": 7.7436,
+                "stem": "piano",
+                "velocity": 97
+              },
+              {
+                "end_time": 8.7654,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 62,
+                "start_time": 7.9954,
+                "stem": "piano",
+                "velocity": 90
+              },
+              {
+                "end_time": 9.0012,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 48,
+                "start_time": 8.2482,
+                "stem": "piano",
+                "velocity": 97
+              },
+              {
+                "end_time": 9.2344,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 55,
+                "start_time": 8.4953,
+                "stem": "piano",
+                "velocity": 90
+              },
+              {
+                "end_time": 9.5107,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 64,
+                "start_time": 8.743,
+                "stem": "piano",
+                "velocity": 99
+              },
+              {
+                "end_time": 9.7683,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 67,
+                "start_time": 8.9935,
+                "stem": "piano",
+                "velocity": 95
+              },
+              {
+                "end_time": 10.0013,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 74,
+                "start_time": 9.2414,
+                "stem": "piano",
+                "velocity": 99
+              },
+              {
+                "end_time": 10.2557,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 76,
+                "start_time": 9.4958,
+                "stem": "piano",
+                "velocity": 93
+              },
+              {
+                "end_time": 10.493,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 79,
+                "start_time": 9.7452,
+                "stem": "piano",
+                "velocity": 101
+              },
+              {
+                "end_time": 10.7653,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 72,
+                "start_time": 9.9923,
+                "stem": "piano",
+                "velocity": 88
+              }
+            ],
+            "notes_truncated": false,
+            "tempo": 120,
+            "total_s": 4.1099
+          },
+          "midi_url": "https://static.sandbase.ai/examples/1f88ee09-38d2-470a-a90c-2e3c16132e95/output/f1e7808e-6010-42a1-8d71-ff0ac7443d3b.bin",
+          "url": "https://static.sandbase.ai/examples/1f88ee09-38d2-470a-a90c-2e3c16132e95/output/617ea26e-e3f6-4d9c-aa79-9bcbdd839548.mp3"
+        }
+      ],
+      "default": true
+    },
+    {
+      "input": {
+        "include_notes": true,
+        "input_url": "https://static.sandbase.ai/examples/c683bb3f-9c58-4bcc-a035-29b051e85812/input/3569933d-8da1-4e28-9434-f04bffe56bd0.wav",
+        "quantize": "1/16",
+        "transcription_mode": "solo_instrument"
+      },
+      "output": [
+        {
+          "content_type": "audio/mpeg",
+          "description": "Audio preview rendered from the transcribed MIDI",
+          "meta": {
+            "chords": [
+              {
+                "chord": "Am",
+                "end_s": 2.242,
+                "measure": 1,
+                "start_s": 0.242
+              },
+              {
+                "chord": "G",
+                "end_s": 4.242,
+                "measure": 2,
+                "start_s": 2.242
+              },
+              {
+                "chord": "Fmaj7",
+                "end_s": 6.242,
+                "measure": 3,
+                "start_s": 4.242
+              },
+              {
+                "chord": "E",
+                "end_s": 8.242,
+                "measure": 4,
+                "start_s": 6.242
+              },
+              {
+                "chord": "Am",
+                "end_s": 9.492,
+                "measure": 5,
+                "start_s": 8.242
+              }
+            ],
+            "duration_s": 12,
+            "inference_s": 0.1681,
+            "instruments": [
+              {
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "note_count": 47,
+                "stem": "mix"
+              }
+            ],
+            "key": "E Minor",
+            "meter": "4/4",
+            "mode": "solo_instrument",
+            "notes": [
+              {
+                "end_time": 0.4917,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 57,
+                "start_time": 0.2417,
+                "stem": "mix",
+                "velocity": 99
+              },
+              {
+                "end_time": 0.4917,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 69,
+                "start_time": 0.2417,
+                "stem": "mix",
+                "velocity": 68
+              },
+              {
+                "end_time": 0.7417,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 64,
+                "start_time": 0.4917,
+                "stem": "mix",
+                "velocity": 96
+              },
+              {
+                "end_time": 0.7417,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 76,
+                "start_time": 0.4917,
+                "stem": "mix",
+                "velocity": 58
+              },
+              {
+                "end_time": 0.9917,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 69,
+                "start_time": 0.7417,
+                "stem": "mix",
+                "velocity": 99
+              },
+              {
+                "end_time": 1.4917,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 72,
+                "start_time": 1.2417,
+                "stem": "mix",
+                "velocity": 102
+              },
+              {
+                "end_time": 1.7417,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 71,
+                "start_time": 1.4917,
+                "stem": "mix",
+                "velocity": 97
+              },
+              {
+                "end_time": 1.9917,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 64,
+                "start_time": 1.7417,
+                "stem": "mix",
+                "velocity": 97
+              },
+              {
+                "end_time": 1.9917,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 76,
+                "start_time": 1.7417,
+                "stem": "mix",
+                "velocity": 62
+              },
+              {
+                "end_time": 2.4917,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 55,
+                "start_time": 2.2417,
+                "stem": "mix",
+                "velocity": 98
+              },
+              {
+                "end_time": 2.4917,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 67,
+                "start_time": 2.2417,
+                "stem": "mix",
+                "velocity": 70
+              },
+              {
+                "end_time": 2.7417,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 62,
+                "start_time": 2.4917,
+                "stem": "mix",
+                "velocity": 97
+              },
+              {
+                "end_time": 2.7417,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 74,
+                "start_time": 2.4917,
+                "stem": "mix",
+                "velocity": 61
+              },
+              {
+                "end_time": 2.9917,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 67,
+                "start_time": 2.7417,
+                "stem": "mix",
+                "velocity": 99
+              },
+              {
+                "end_time": 3.2417,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 71,
+                "start_time": 2.9917,
+                "stem": "mix",
+                "velocity": 98
+              },
+              {
+                "end_time": 3.7417,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 69,
+                "start_time": 3.4917,
+                "stem": "mix",
+                "velocity": 97
+              },
+              {
+                "end_time": 3.9917,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 67,
+                "start_time": 3.7417,
+                "stem": "mix",
+                "velocity": 97
+              },
+              {
+                "end_time": 4.2417,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 62,
+                "start_time": 3.9917,
+                "stem": "mix",
+                "velocity": 96
+              },
+              {
+                "end_time": 4.2417,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 74,
+                "start_time": 3.9917,
+                "stem": "mix",
+                "velocity": 61
+              },
+              {
+                "end_time": 4.4917,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 53,
+                "start_time": 4.2417,
+                "stem": "mix",
+                "velocity": 97
+              },
+              {
+                "end_time": 4.4917,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 65,
+                "start_time": 4.2417,
+                "stem": "mix",
+                "velocity": 70
+              },
+              {
+                "end_time": 4.7417,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 60,
+                "start_time": 4.4917,
+                "stem": "mix",
+                "velocity": 97
+              },
+              {
+                "end_time": 4.7417,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 72,
+                "start_time": 4.4917,
+                "stem": "mix",
+                "velocity": 63
+              },
+              {
+                "end_time": 4.9917,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 65,
+                "start_time": 4.7417,
+                "stem": "mix",
+                "velocity": 97
+              },
+              {
+                "end_time": 4.9917,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 77,
+                "start_time": 4.7417,
+                "stem": "mix",
+                "velocity": 61
+              },
+              {
+                "end_time": 5.4917,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 69,
+                "start_time": 5.2417,
+                "stem": "mix",
+                "velocity": 99
+              },
+              {
+                "end_time": 5.7417,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 72,
+                "start_time": 5.4917,
+                "stem": "mix",
+                "velocity": 98
+              },
+              {
+                "end_time": 5.9917,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 76,
+                "start_time": 5.7417,
+                "stem": "mix",
+                "velocity": 98
+              },
+              {
+                "end_time": 6.4917,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 52,
+                "start_time": 6.2417,
+                "stem": "mix",
+                "velocity": 96
+              },
+              {
+                "end_time": 6.4917,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 64,
+                "start_time": 6.2417,
+                "stem": "mix",
+                "velocity": 69
+              },
+              {
+                "end_time": 6.7417,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 59,
+                "start_time": 6.4917,
+                "stem": "mix",
+                "velocity": 97
+              },
+              {
+                "end_time": 6.7417,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 71,
+                "start_time": 6.4917,
+                "stem": "mix",
+                "velocity": 64
+              },
+              {
+                "end_time": 6.9917,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 64,
+                "start_time": 6.7417,
+                "stem": "mix",
+                "velocity": 98
+              },
+              {
+                "end_time": 6.9917,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 76,
+                "start_time": 6.7417,
+                "stem": "mix",
+                "velocity": 63
+              },
+              {
+                "end_time": 7.2417,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 68,
+                "start_time": 6.9917,
+                "stem": "mix",
+                "velocity": 99
+              },
+              {
+                "end_time": 7.4917,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 71,
+                "start_time": 7.2417,
+                "stem": "mix",
+                "velocity": 100
+              },
+              {
+                "end_time": 7.9917,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 64,
+                "start_time": 7.7417,
+                "stem": "mix",
+                "velocity": 96
+              },
+              {
+                "end_time": 7.9917,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 76,
+                "start_time": 7.7417,
+                "stem": "mix",
+                "velocity": 63
+              },
+              {
+                "end_time": 8.2417,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 59,
+                "start_time": 7.9917,
+                "stem": "mix",
+                "velocity": 95
+              },
+              {
+                "end_time": 8.2417,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 71,
+                "start_time": 7.9917,
+                "stem": "mix",
+                "velocity": 64
+              },
+              {
+                "end_time": 8.4917,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 57,
+                "start_time": 8.2417,
+                "stem": "mix",
+                "velocity": 98
+              },
+              {
+                "end_time": 8.4917,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 69,
+                "start_time": 8.2417,
+                "stem": "mix",
+                "velocity": 68
+              },
+              {
+                "end_time": 8.7417,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 64,
+                "start_time": 8.4917,
+                "stem": "mix",
+                "velocity": 97
+              },
+              {
+                "end_time": 8.7417,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 76,
+                "start_time": 8.4917,
+                "stem": "mix",
+                "velocity": 60
+              },
+              {
+                "end_time": 8.9917,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 72,
+                "start_time": 8.7417,
+                "stem": "mix",
+                "velocity": 103
+              },
+              {
+                "end_time": 9.2417,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 71,
+                "start_time": 8.9917,
+                "stem": "mix",
+                "velocity": 97
+              },
+              {
+                "end_time": 9.4917,
+                "gm_program": 0,
+                "instrument": "Acoustic Grand Piano",
+                "is_drum": false,
+                "pitch": 69,
+                "start_time": 9.2417,
+                "stem": "mix",
+                "velocity": 99
+              }
+            ],
+            "notes_truncated": false,
+            "tempo": 120,
+            "total_s": 4.2302
+          },
+          "midi_url": "https://static.sandbase.ai/examples/c683bb3f-9c58-4bcc-a035-29b051e85812/output/65b3ddd6-6087-483f-802f-aaa3ff8df422.bin",
+          "url": "https://static.sandbase.ai/examples/c683bb3f-9c58-4bcc-a035-29b051e85812/output/32319461-45ed-4e46-901b-faee1be0c47b.mp3"
+        }
+      ]
+    }
+  ],
+  "readme": "# Audio to MIDI\n\nSubmit an accessible audio URL to convert the recording to a downloadable MIDI file. The standard tier runs asynchronously.\n\n## Request\n\n```json\n{\n  \"model\": \"sandbase/audio-to-midi\",\n  \"input_url\": \"https://example.org/recording.wav\",\n  \"transcription_mode\": \"solo_piano\",\n  \"quantize\": \"1/16\",\n  \"detect_velocity\": true,\n  \"include_notes\": true,\n  \"export_stems\": false\n}\n```\n\nUse POST /v1/run. Supply model parameters at the top level. The platform reserves mode for request execution. Use transcription_mode for audio processing.\n\n## Parameters\n\n- input_url (required) accepts an HTTP or HTTPS URL that the worker can fetch. The worker supports MP3, WAV, FLAC, OGG, AAC and M4A, up to 100 MiB and 30 minutes.\n- transcription_mode defaults to auto. Other options are full_mix, solo_piano, solo_instrument and fast.\n- instruments accepts a list of piano, vocals, bass, guitar, drums and other. Omit it for all instruments.\n- quantize defaults to none. Choose 1/4, 1/8, 1/16 or 1/32 for grid alignment.\n- detect_velocity defaults to true.\n- include_notes defaults to false. Enable it for meta.notes and meta.notes_truncated.\n- export_stems defaults to false. Enable it to request separated MP3 tracks and the no_vocals accompaniment in meta.stems when available.\n\n## Result\n\nPoll GET /v1/run/{id} until a terminal status. On success, download outputs[0].url and read outputs[0].meta for tempo, meter, key, duration, instruments and processing times.\n\n## Pricing\n\n$0.08 per minute of source audio, prorated by duration. A 3-minute recording costs $0.24. The worker reports the decoded audio duration. When this is unavailable, the server uses the probed input duration. If the duration cannot be determined, the 30-minute maximum applies ($2.40). Estimates can show this maximum before processing.\n",
+  "cover_url": "https://static.sandbase.ai/collections/2026/12/a70cc5a5-ee6f-4ed0-b701-72213c9a36b3.jpg",
+  "page_url": "https://www.sandbase.ai/model/sandbase/audio-to-midi",
+  "created_at": "2026-12-29T13:22:20.8Z"
+}

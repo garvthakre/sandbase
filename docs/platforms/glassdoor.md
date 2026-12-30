@@ -11,7 +11,7 @@ Call 10 Glassdoor endpoints through SandBase with one API key: no separate accou
 | [`glassdoor/reviews`](../models/glassdoor/reviews.md) | Get employee reviews for a company on Glassdoor by company ID, with rating, pros, cons, job title, date and sub-ratings. | $0.01 per call |
 | [`glassdoor/salaries`](../models/glassdoor/salaries.md) | List role-based compensation statistics and salary ranges for an organization using its Glassdoor profile URL. | $0.002084–$0.02084 per run in these examples (actual price may fall outside this range) |
 | [`glassdoor/search-jobs`](../models/glassdoor/search-jobs.md) | Start here for job discovery and employer comparison by hiring activity. | variable (reference: $0.01) |
-| [`glassdoor/suggest-employers`](../models/glassdoor/suggest-employers.md) | Resolve an employer name to its Glassdoor employer id, e.g. | variable (reference: $0.01) |
+| [`glassdoor/suggest-employers`](../models/glassdoor/suggest-employers.md) | Find Glassdoor employers matching a search term. Get autocomplete suggestions including company names, employer IDs, website domains, and… | variable (reference: $0.01) |
 | [`glassdoor/suggest-keywords`](../models/glassdoor/suggest-keywords.md) | Normalize a free-text role to the job titles Glassdoor knows before search_jobs. | variable (reference: $0.01) |
 | [`glassdoor/suggest-locations`](../models/glassdoor/suggest-locations.md) | Resolve a place name to a Glassdoor location id before search_jobs. | variable (reference: $0.01) |
 

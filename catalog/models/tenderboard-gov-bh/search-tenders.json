@@ -1,0 +1,74 @@
+{
+  "name": "tenderboard-gov-bh/search-tenders",
+  "display_name": "Bahrain Tender Board Search Tenders",
+  "type": "api",
+  "vendor": "Bahrain Tender Board",
+  "vendor_slug": "tenderboard-gov-bh",
+  "description": "Start here to find a tender by keyword or purchasing authority; archived covers tenders whose closing date has passed.",
+  "tags": [
+    "api",
+    "tenderboard-gov-bh",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "tenderboard-gov-bh",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/tenderboard-gov-bh/search-tenders"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page number; the site serves 10 rows per page."
+      },
+      "sort": {
+        "type": "string",
+        "example": "default",
+        "description": "Site sort order (sortingType 0, 1, 2, 4, 5)."
+      },
+      "query": {
+        "type": "string",
+        "description": "Keyword matched by the site against the tender number, PA reference and subject (the page's 'Tender No.' box). Empty or omitted lists everything."
+      },
+      "scope": {
+        "type": "string",
+        "example": "published",
+        "description": "published: tenders currently open for buy/bidding (GetCurrentPublicTenderByPage). archived: closed tenders (GetArchivedTenderByPage)."
+      },
+      "ministry": {
+        "type": "string",
+        "description": "Purchasing authority display name exactly as the site lists it (see list_purchasing_authorities), e.g. 'Bapco Energies'. Omitted means all."
+      },
+      "tender_type": {
+        "type": "string",
+        "example": "External",
+        "description": "External: tenders issued by the Tender Board (BTB). Internal: tenders issued by the purchasing authorities themselves. Omitted means both."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Bahrain Tender Board Search Tenders API\n\nThis API lists public tenders published by the Bahrain Tender Board, covering both currently open and archived tenders. It accepts optional filters for keyword search, purchasing authority, tender classification, and scope, returning 10 tender records per page.\n\n## Use cases\n\n- Find active government tenders in Bahrain matching specific project keywords.\n- Track all procurement solicitations published by a specific purchasing authority.\n- Retrieve historical archived tenders whose submission deadlines have passed.\n- Obtain unique tender identifiers to fetch full tender details via downstream endpoints.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/tenderboard-gov-bh/search-tenders\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `ministry` | string | No | Purchasing authority display name exactly as the site lists it (see list_purchasing_authorities), e.g. 'Bapco Energies'. Omitted means all. |\n| `page` | number | No | 1-based page number; the site serves 10 rows per page. |\n| `query` | string | No | Keyword matched by the site against the tender number, PA reference and subject (the page's 'Tender No.' box). Empty or omitted lists everything. |\n| `scope` | string | No | published: tenders currently open for buy/bidding (GetCurrentPublicTenderByPage). archived: closed tenders (GetArchivedTenderByPage). |\n| `sort` | string | No | Site sort order (sortingType 0, 1, 2, 4, 5). |\n| `tender_type` | string | No | External: tenders issued by the Tender Board (BTB). Internal: tenders issued by the purchasing authorities themselves. Omitted means both. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 10,\n  \"ministry\": null,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798441877752,\n  \"page\": 1,\n  \"page_count\": 46,\n  \"query\": null,\n  \"scope\": \"published\",\n  \"source_url\": \"https://www.tenderboard.gov.bh/Templates/TenderBoardWebService.aspx/GetCurrentPublicTenderByPage\",\n  \"tender_type\": null,\n  \"tenders\": [\n    {\n      \"closing_date\": \"2027-01-20\",\n      \"closing_date_text\": \"20 Jan,2027\",\n      \"detail_url\": \"https://www.tenderboard.gov.bh/TenderDetails/?id=635%2f2026%2fBTB+(HP-14-26)\",\n      \"pa_ref\": \"HP-14-26\",\n      \"published_date\": \"2026-12-27\",\n      \"published_date_text\": \"27, Dec,2026\",\n      \"purchase_before\": \"2027-01-13\",\n      \"purchase_before_text\": \"13, Jan,2027\",\n      \"purchasing_authority\": \"Ministry of Housing and Urban Planning\",\n      \"row_ref\": \"239412968\",\n      \"subject\": \"UPGRADE LEGACY IP TELEPHONY TO CLOUD SOLUTION (CISCO WEBEX CALLING IPT TECHNOLOGY PROJECT)\",\n      \"tender_id\": \"635/2026/BTB (HP-14-26)\",\n      \"tender_type\": \"External\"\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of tender items returned in the current response page. |\n| `page` | The current 1-based page number. |\n| `page_count` | The total number of available pages matching the query criteria. |\n| `scope` | The search scope applied, either 'published' for active tenders or 'archived' for closed tenders. |\n| `tenders[].tender_id` | The unique Tender Board identification number, which can be passed to [tenderboard-gov-bh/get-tender](/apis/tenderboard-gov-bh/get-tender). |\n| `tenders[].pa_ref` | The reference code assigned by the purchasing authority. |\n| `tenders[].purchasing_authority` | The display name of the issuing ministry, department, or state-owned enterprise. |\n| `tenders[].subject` | The title or brief summary of the goods, works, or services being procured. |\n| `tenders[].published_date` | The date the tender was published, in YYYY-MM-DD format. |\n| `tenders[].closing_date` | The submission deadline for the tender, in YYYY-MM-DD format. |\n\n## Notes\n\n- Results are fixed at 10 items per page; use the 'page' parameter and check 'next_page' or 'page_count' to paginate through results.\n- To filter by entity, the 'ministry' parameter must match the exact authority name as returned by [tenderboard-gov-bh/list-purchasing-authorities](/apis/tenderboard-gov-bh/list-purchasing-authorities).\n- Tender award values are not included in these search results; consult [tenderboard-gov-bh/list-award-reports](/apis/tenderboard-gov-bh/list-award-reports) for monthly award PDF reports.\n- Data comes from Bahrain Tender Board and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/tenderboard-gov-bh/search-tenders",
+  "created_at": "2026-12-28T05:27:19.141Z"
+}

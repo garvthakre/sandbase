@@ -1,0 +1,59 @@
+{
+  "name": "join/categories",
+  "display_name": "JOIN job ads Categories",
+  "type": "api",
+  "vendor": "JOIN job ads",
+  "vendor_slug": "join",
+  "description": "To find category ids for jobs, or to name the category ids in jobs aggregations.",
+  "tags": [
+    "api",
+    "join",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "join",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/join/categories"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A pasted employer page URL https://join.com/companies/<slug>. Exactly one of company_slug, company_id or url. Pattern: ^https?://."
+      },
+      "company_id": {
+        "type": "string",
+        "description": "JOIN's numeric company id (company.company_id). Exactly one of company_slug, company_id or url. Pattern: ^[0-9]{1,12}$."
+      },
+      "company_slug": {
+        "type": "string",
+        "example": "accenture",
+        "description": "The employer's slug on join.com: the segment after https://join.com/companies/ (equals company.domain in JOIN payloads), e.g. accenture, join. Case-insensitive. Pattern: ^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# JOIN job ads Categories API\n\nThis endpoint returns the job category taxonomy used by a specific employer on JOIN, including category identifiers, names, slugs, and parent department mappings. Requests require exactly one company identifier: a numeric company ID, a company slug, or a JOIN company profile URL.\n\n## Use cases\n\n- Translate numeric category IDs from job postings into human-readable department names.\n- Label category counts returned in job search aggregations from [join/jobs](/apis/join/jobs).\n- Construct an employer's departmental hierarchy using parent and child category IDs.\n- Identify valid category IDs and slugs to target specific departments in job queries.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/join/categories\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"company_slug\": \"accenture\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `company_id` | string | No | JOIN's numeric company id (company.company_id). Exactly one of company_slug, company_id or url. Pattern: ^[0-9]{1,12}$. |\n| `company_slug` | string | No | The employer's slug on join.com: the segment after https://join.com/companies/ (equals company.domain in JOIN payloads), e.g. accenture, join. Case-insensitive. Pattern: ^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$. |\n| `url` | string | No | A pasted employer page URL https://join.com/companies/<slug>. Exactly one of company_slug, company_id or url. Pattern: ^https?://. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"categories\": [\n    {\n      \"id\": 343,\n      \"name\": \"Consulting, Engineering\",\n      \"parent_id\": 4,\n      \"slug\": \"consulting_engineering\"\n    }\n  ],\n  \"company\": {\n    \"id\": 1067,\n    \"name\": \"Accenture\",\n    \"slug\": \"accenture\",\n    \"url\": \"https://join.com/companies/accenture\"\n  },\n  \"count\": 11,\n  \"observed_at_ms\": 1798442040725,\n  \"source\": \"join.com\",\n  \"source_url\": \"https://join.com/api/companies/1067/categories\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `categories[].id` | Unique numeric identifier for the job category. |\n| `categories[].name` | Human-readable name of the job category or department. |\n| `categories[].parent_id` | Numeric identifier of the parent category, indicating hierarchical structure. |\n| `categories[].slug` | Normalized URL-safe string identifier for the category. |\n| `company.id` | Numeric identifier of the company on JOIN. |\n| `company.slug` | The company's URL directory slug on JOIN. |\n| `count` | Total number of categories associated with the employer. |\n| `observed_at_ms` | Unix timestamp in milliseconds when the category data was retrieved. |\n\n## Notes\n\n- Requests must supply exactly one lookup parameter: `company_id`, `company_slug`, or `url`.\n- Category identifiers in this response map directly to `category_ids` arrays and category aggregations in [join/jobs](/apis/join/jobs).\n- Nested categories reference their parent department through `parent_id`.\n- Data comes from JOIN job ads and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/join/categories",
+  "created_at": "2026-12-28T05:14:34.573Z"
+}

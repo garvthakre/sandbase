@@ -1,0 +1,70 @@
+{
+  "name": "decision-tcc-cci-gc-ca/get-decision",
+  "display_name": "Tax Court of Canada Judgments Get Decision",
+  "type": "api",
+  "vendor": "Tax Court of Canada Judgments",
+  "vendor_slug": "decision-tcc-cci-gc-ca",
+  "description": "Read what the Court held and why, quote a paragraph, or get a judgment's file numbers, judge and procedure.",
+  "tags": [
+    "api",
+    "decision-tcc-cci-gc-ca",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "decision-tcc-cci-gc-ca",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/decision-tcc-cci-gc-ca/get-decision"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A decision page or PDF URL instead of item_id, e.g. https://decision.tcc-cci.gc.ca/tcc-cci/decisions/en/item/521718/index.do (decision.tcc-cci.ca links work too); its language is used when language is not given."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Character offset into the text (default 0); use the continuation cursor."
+      },
+      "item_id": {
+        "type": "number",
+        "example": 521715,
+        "description": "Decisia item id, from the other functions or a decision URL (/item/521718/)."
+      },
+      "language": {
+        "type": "string",
+        "example": "en",
+        "description": "Page language: 'en' (default) or 'fr'. Many judgments are published in both official languages; some only in the language of the hearing."
+      },
+      "max_chars": {
+        "type": "number",
+        "example": 500,
+        "description": "Most characters of text to return (default 30000)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Tax Court of Canada Judgments Get Decision API\n\nThis API returns the metadata and full text of a single Tax Court of Canada judgment. It accepts either an item identifier or a decision web/PDF URL as input. The response provides structured case metadata along with plain text reasons that can be retrieved in character-delimited slices.\n\n## Use cases\n\n- Extract the full ruling and reasoning text of a tax court decision for legal analysis.\n- Retrieve presiding judges, docket numbers, and neutral citations for a specific case.\n- Access direct download links for the official court PDF document.\n- Verify the statutory subjects and legal procedure applied to an appeal.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/decision-tcc-cci-gc-ca/get-decision\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"item_id\": 521715}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `item_id` | number | No | Decisia item id, from the other functions or a decision URL (/item/521718/). |\n| `language` | string | No | Page language: 'en' (default) or 'fr'. Many judgments are published in both official languages; some only in the language of the hearing. |\n| `max_chars` | number | No | Most characters of text to return (default 30000). |\n| `offset` | number | No | Character offset into the text (default 0); use the continuation cursor. |\n| `url` | string | No | A decision page or PDF URL instead of item_id, e.g. https://decision.tcc-cci.gc.ca/tcc-cci/decisions/en/item/521718/index.do (decision.tcc-cci.ca links work too); its language is used when language is not given. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"collection\": \"Tax Court of Canada Judgments\",\n  \"decision_date\": \"2026-10-16\",\n  \"file_numbers\": [\n    \"2025-1491(EI)\"\n  ],\n  \"item_id\": 521715,\n  \"judges\": [\n    \"Lara Friedlander\"\n  ],\n  \"language\": \"en\",\n  \"neutral_citation\": \"2026 TCC 179\",\n  \"observed_at_ms\": 1798476936579,\n  \"pdf_url\": \"https://decision.tcc-cci.gc.ca/tcc-cci/decisions/en/521715/1/document.do\",\n  \"procedure\": null,\n  \"source_url\": \"https://decision.tcc-cci.gc.ca/tcc-cci/decisions/en/item/521715/index.do\",\n  \"subjects\": [\n    \"Employment Insurance Act\"\n  ],\n  \"text\": \"Docket: 2025-1491(EI)\\nBETWEEN:\\nHARSHITA HARSHITA,\\nAppellant,\\nand\\nTHE MINISTER OF NATIONAL REVENUE,\\nRespondent,\\nand\\nLES PRODUCTIONS BEAUTY WORLD SEARCH INC.,\\n...\",\n  \"text_offset\": 0,\n  \"text_total_chars\": 49906,\n  \"title\": \"Harshita v. M.N.R.\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `title` | The style of cause or case title representing the parties involved. |\n| `decision_date` | The date the decision was issued, formatted as YYYY-MM-DD. |\n| `neutral_citation` | The official neutral citation assigned by the court. |\n| `file_numbers[]` | Court docket number assigned to the proceeding. |\n| `judges[]` | Name of the presiding judge on the matter. |\n| `pdf_url` | Direct link to the official court PDF version of the document. |\n| `text` | The plain text segment of the judgment reasons starting from the requested offset. |\n| `text_offset` | The zero-based character index indicating where the returned text chunk starts. |\n| `text_total_chars` | Total character count of the entire judgment text. |\n\n## Notes\n\n- You can discover an item ID using [decision-tcc-cci-gc-ca/search-decisions](/apis/decision-tcc-cci-gc-ca/search-decisions) or by resolving a citation with [decision-tcc-cci-gc-ca/resolve-citation](/apis/decision-tcc-cci-gc-ca/resolve-citation).\n- Long decisions are paginated across calls by setting `offset` to retrieve subsequent sections up to `text_total_chars`, using `max_chars` to control segment length (default is 30,000 characters).\n- Either `item_id` or `url` must be supplied; if passing `url`, the page language is inferred from the link unless `language` is explicitly provided.\n- Data comes from Tax Court of Canada Judgments and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/decision-tcc-cci-gc-ca/get-decision",
+  "created_at": "2026-12-28T14:28:48.252Z"
+}

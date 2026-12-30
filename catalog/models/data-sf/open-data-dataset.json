@@ -1,0 +1,53 @@
+{
+  "name": "data-sf/open-data-dataset",
+  "display_name": "DataSF open data portal Open Data Dataset",
+  "type": "api",
+  "vendor": "DataSF open data portal",
+  "vendor_slug": "data-sf",
+  "description": "Before `rows`: column field names and datatypes must come from here, not be guessed.",
+  "tags": [
+    "api",
+    "data-sf",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "data-sf",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-sf/open-data-dataset"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "dataset_id"
+    ],
+    "properties": {
+      "dataset_id": {
+        "type": "string",
+        "example": "3i4a-hu95",
+        "description": "4x4 id (for example `3i4a-hu95`) or a portal URL containing it: https://data.sf.gov/d/<id>, .../<Category>/<Name>/<id>, .../resource/<id>.json (data.sfgov.org accepted)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# DataSF open data portal Open Data Dataset API\n\nThis API retrieves metadata, schema definitions, and column statistics for a specific DataSF dataset. It requires a 4x4 dataset identifier or a supported DataSF portal URL. Use it to inspect exact SoQL field names, data types, and update frequencies before querying actual records.\n\n## Use cases\n\n- Look up valid SoQL column names and data types prior to executing filtered queries.\n- Check cached value distributions and cardinality to identify valid filter parameters.\n- Verify data freshness using row update timestamps and scheduled publishing frequencies.\n- Inspect licensing terms, attribution requirements, and source department details.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-sf/open-data-dataset\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"dataset_id\": \"3i4a-hu95\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `dataset_id` | string | Yes | 4x4 id (for example `3i4a-hu95`) or a portal URL containing it: https://data.sf.gov/d/<id>, .../<Category>/<Name>/<id>, .../resource/<id>.json (data.sfgov.org accepted). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"api_url\": \"https://data.sf.gov/resource/3i4a-hu95.json\",\n  \"asset_type\": \"dataset\",\n  \"attribution\": \"City and County of San Francisco Planning Department\",\n  \"attribution_link\": \"https://sfplanning.org/zoning\",\n  \"category\": \"Geographic Locations and Boundaries\",\n  \"column_count\": 7,\n  \"columns\": [\n    {\n      \"cached\": null,\n      \"datatype\": \"multipolygon\",\n      \"description\": \"the_geom\",\n      \"field_name\": \"the_geom\",\n      \"name\": \"the_geom\",\n      \"position\": 1,\n      \"render_type\": \"multipolygon\"\n    }\n  ],\n  \"created_at\": \"2019-12-26T19:04:34Z\",\n  \"custom_fields\": {\n    \"Department Metrics\": {\n      \"Publishing Department\": \"Planning\"\n    },\n    \"Geospatial API Pre-release\": {\n      \"Enabled\": \"true\"\n    },\n    \"Internal Management\": {\n      \"Inventory ID\": \"CPC-0009\"\n    },\n    \"Publishing Details\": {\n      \"Data change frequency\": \"Quarterly\",\n      \"Geographic unit\": \"\",\n      \"Program link\": \"\",\n      \"Publishing frequency\": \"Quarterly\"\n    }\n  },\n  \"description\": \"The Zoning Districts are a component of the Zoning Map which in turn is a key component of the San Francisco Planning Code. More information can be found her...\",\n  \"display_type\": \"table\",\n  \"download_count\": 3827,\n  \"id\": \"3i4a-hu95\",\n  \"license\": {\n    \"id\": \"PDDL\",\n    \"name\": \"Open Data Commons Public Domain Dedication and License\",\n    \"terms_link\": \"http://opendatacommons.org/licenses/pddl/1.0/\"\n  },\n  \"metadata_url\": \"https://data.sf.gov/api/views/3i4a-hu95.json\",\n  \"name\": \"Zoning Map - Zoning Districts\",\n  \"observed_at_ms\": 1798473379397,\n  \"provenance\": \"official\",\n  \"publication_date\": \"2019-12-26T19:07:58Z\",\n  \"publishing_department\": \"Planning\",\n  \"publishing_frequency\": \"Quarterly\",\n  \"rows_updated_at\": \"2026-12-28T12:03:59Z\",\n  \"source_url\": \"https://data.sf.gov/d/3i4a-hu95\",\n  \"tags\": [\n    \"planning\"\n  ],\n  \"view_count\": 20357,\n  \"view_last_modified\": \"2026-12-28T12:03:32Z\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `id` | The 4x4 alphanumeric identifier of the dataset. |\n| `api_url` | The direct SODA API endpoint URL used to query raw rows from this dataset. |\n| `columns[].field_name` | The API column identifier used in queries, which may differ from the display name or be truncated. |\n| `columns[].datatype` | The storage data type of the column, such as text, number, or multipolygon. |\n| `columns[].cached.cardinality` | The number of distinct values recorded for the column. |\n| `columns[].cached.top[]` | A list of the most frequent values for the column along with their occurrence counts. |\n| `publishing_frequency` | The scheduled interval at which the publishing department updates the dataset. |\n| `rows_updated_at` | An ISO 8601 UTC timestamp indicating when the underlying rows were last modified. |\n| `license.name` | The formal name of the data license applied to the dataset. |\n\n## Notes\n\n- Accepts either a 4x4 identifier (such as `3i4a-hu95`) or full data.sf.gov/data.sfgov.org portal URLs.\n- Always inspect `columns[].field_name` before fetching data with [data-sf/open-data-rows](/apis/data-sf/open-data-rows), as API field names can differ from display names.\n- If the provided dataset identifier does not exist or is unrecognized, the request returns a not_found error.\n- Data comes from DataSF open data portal and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-sf/open-data-dataset",
+  "created_at": "2026-12-28T14:27:57.424Z"
+}

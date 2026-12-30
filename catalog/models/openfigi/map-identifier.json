@@ -1,0 +1,75 @@
+{
+  "name": "openfigi/map-identifier",
+  "display_name": "Bloomberg OpenFIGI Map Identifier",
+  "type": "api",
+  "vendor": "Bloomberg OpenFIGI",
+  "vendor_slug": "openfigi",
+  "description": "When you have a ticker, ISIN, CUSIP, SEDOL, or FIGI and want canonical OpenFIGI identifiers, security type, market sector, and exchange code.",
+  "tags": [
+    "api",
+    "openfigi",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "openfigi",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/openfigi/map-identifier"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "id_type",
+      "id_value"
+    ],
+    "properties": {
+      "id_type": {
+        "type": "string",
+        "example": "TICKER",
+        "description": "OpenFIGI identifier type (for example 'TICKER', 'ID_ISIN', 'ID_CUSIP', 'ID_SEDOL', 'ID_BB_GLOBAL')."
+      },
+      "currency": {
+        "type": "string",
+        "description": "Optional ISO currency code filter (for example 'USD', 'EUR')."
+      },
+      "id_value": {
+        "type": "string",
+        "example": "AAPL",
+        "description": "Identifier value to map (for example 'AAPL' or 'US0378331005')."
+      },
+      "mic_code": {
+        "type": "string",
+        "description": "Optional ISO 10383 MIC code filter (for example 'XNAS')."
+      },
+      "exch_code": {
+        "type": "string",
+        "description": "Optional two-letter exchange code filter (for example 'US', 'LN', 'GY')."
+      },
+      "market_sec_des": {
+        "type": "string",
+        "description": "Optional market sector description filter (for example 'Equity', 'Corp', 'Govt')."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Bloomberg OpenFIGI Map Identifier API\n\nThis API maps third-party financial security identifiers to canonical OpenFIGI instrument records. It requires an identifier type and identifier value, returning matching securities along with their exchange codes, composite FIGIs, and classification metadata.\n\n## Use cases\n\n- Resolving local exchange ticker symbols to globally unique OpenFIGI identifiers.\n- Mapping ISIN or CUSIP numbers to composite and share-class level FIGIs.\n- Disambiguating securities listed on multiple venues by filtering for exchange or MIC codes.\n- Normalizing internal portfolio holdings to canonical security descriptions and asset types.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/openfigi/map-identifier\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"id_type\": \"TICKER\", \"id_value\": \"AAPL\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `currency` | string | No | Optional ISO currency code filter (for example 'USD', 'EUR'). |\n| `exch_code` | string | No | Optional two-letter exchange code filter (for example 'US', 'LN', 'GY'). |\n| `id_type` | string | Yes | OpenFIGI identifier type (for example 'TICKER', 'ID_ISIN', 'ID_CUSIP', 'ID_SEDOL', 'ID_BB_GLOBAL'). |\n| `id_value` | string | Yes | Identifier value to map (for example 'AAPL' or 'US0378331005'). |\n| `market_sec_des` | string | No | Optional market sector description filter (for example 'Equity', 'Corp', 'Govt'). |\n| `mic_code` | string | No | Optional ISO 10383 MIC code filter (for example 'XNAS'). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"id_type\": \"TICKER\",\n  \"id_value\": \"AAPL\",\n  \"instruments\": [\n    {\n      \"composite_figi\": \"BBG000B9XRY4\",\n      \"exch_code\": \"US\",\n      \"figi\": \"BBG000B9XRY4\",\n      \"market_sector\": \"Equity\",\n      \"name\": \"APPLE INC\",\n      \"security_description\": \"AAPL\",\n      \"security_type\": \"Common Stock\",\n      \"security_type2\": \"Common Stock\",\n      \"share_class_figi\": \"BBG001S5N8V8\",\n      \"ticker\": \"AAPL\"\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `id_type` | The identifier type used for the query, such as TICKER or ID_ISIN. |\n| `id_value` | The specific identifier value submitted in the request. |\n| `instruments[].figi` | The unique, persistent twelve-character OpenFIGI assigned to the instrument's specific venue listing. |\n| `instruments[].composite_figi` | The OpenFIGI identifier representing the security at the national or composite exchange level. |\n| `instruments[].share_class_figi` | The OpenFIGI identifier assigned to the security's global equity share class across all listings. |\n| `instruments[].ticker` | The trading symbol associated with the instrument. |\n| `instruments[].name` | The registered legal or commercial name of the issuing entity. |\n| `instruments[].exch_code` | The two-character exchange code where the specific instrument trades. |\n| `instruments[].market_sector` | The high-level asset category or market sector, such as Equity or Corp. |\n| `instruments[].security_type` | The detailed instrument classification, such as Common Stock. |\n\n## Notes\n\n- Commonly accepted values for `id_type` include `TICKER`, `ID_ISIN`, `ID_CUSIP`, `ID_SEDOL`, and `ID_BB_GLOBAL`.\n- A single identifier like a ticker often returns multiple records across venues; pass optional filters like `exch_code`, `mic_code`, or `currency` to narrow the response.\n- To find valid values for query parameters like market sectors or exchange codes, use [openfigi/list-mapping-values](/apis/openfigi/list-mapping-values).\n- If you only have partial names or text rather than a structured identifier, use [openfigi/search-instruments](/apis/openfigi/search-instruments) instead.\n- Data comes from Bloomberg OpenFIGI and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/openfigi/map-identifier",
+  "created_at": "2026-12-28T15:10:53.317Z"
+}

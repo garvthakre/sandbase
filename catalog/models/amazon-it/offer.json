@@ -1,0 +1,60 @@
+{
+  "name": "amazon-it/offer",
+  "display_name": "Amazon Italy Offer",
+  "type": "api",
+  "vendor": "Amazon Italy",
+  "vendor_slug": "amazon-it",
+  "description": "Get the featured buy-box offer for one Amazon.it ASIN or product URL: EUR price, list price and discount, stock state and text, seller and shipper, Prime badge, delivery promise and the 'Nuovo e usato (N) da ...'…",
+  "tags": [
+    "api",
+    "amazon-it",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "amazon-it",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/amazon-it/offer"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "HTTPS amazon.it /dp/ASIN or /gp/product/ASIN URL. Supply this or asin. Pattern: ^https://(?:www\\.)?amazon\\.it/(?:[^?#]*/)?(?:dp|gp/product)/[A-Za-z0-9]{10}(?:[/?#]|$)."
+      },
+      "asin": {
+        "type": "string",
+        "example": "B07MW7V3Y7",
+        "description": "Amazon.it ASIN, or ISBN-10 for books. Pattern: ^[A-Za-z0-9]{10}$."
+      },
+      "deliver_to_italy": {
+        "type": "boolean",
+        "example": false,
+        "description": "Move the guest session's delivery location to Italy before reading the page (one extra request pair), so Italian offers, prices, delivery promises and Prime eligibility are shown. False keeps Amazon's default location for the leased exit (outside Italy: export catalogue, 'Amazon US' offers)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Amazon Italy Offer API\n\nThis API retrieves current Buy Box offer details for products on Amazon Italy (Amazon.it) using an ASIN or product page URL. It returns real-time offer data including EUR pricing, stock availability, seller information, fulfillment method, and estimated delivery dates. By default, it retrieves offers as seen by an Italian delivery address.\n\n## Use cases\n\n- Track Buy Box ownership and competitor seller IDs on Amazon.it listings.\n- Monitor product availability status and real-time EUR price changes for Italian catalog items.\n- Verify shipping estimates and Prime delivery eligibility from Italian regional viewpoints.\n- Identify whether third-party sellers or Amazon directly fulfill and sell specific items.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/amazon-it/offer\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"asin\": \"B07MW7V3Y7\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `asin` | string | No | Amazon.it ASIN, or ISBN-10 for books. Pattern: ^[A-Za-z0-9]{10}$. |\n| `deliver_to_italy` | boolean | No | Move the guest session's delivery location to Italy before reading the page (one extra request pair), so Italian offers, prices, delivery promises and Prime eligibility are shown. False keeps Amazon's default location for the leased exit (outside Italy: export catalogue, 'Amazon US' offers). |\n| `url` | string | No | HTTPS amazon.it /dp/ASIN or /gp/product/ASIN URL. Supply this or asin. Pattern: ^https://(?:www\\.)?amazon\\.it/(?:[^?#]*/)?(?:dp/gp/product)/[A-Za-z0-9]{10}(?:[/?#]/$). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"asin\": \"B07MW7V3Y7\",\n  \"asin_redirected\": false,\n  \"availability_text\": \"Disponibilità immediata\",\n  \"country\": \"IT\",\n  \"deliver_to_italy\": true,\n  \"delivery_date_text\": \"martedì, 5 gennaio\",\n  \"delivery_location\": \"Il tuo indirizzo di consegna: 26100\",\n  \"delivery_price_text\": \"GRATUITA\",\n  \"delivery_text\": \"Consegna GRATUITA martedì, 5 gennaio sul tuo primo ordine\",\n  \"fulfilled_by_amazon\": true,\n  \"in_stock\": true,\n  \"list_price\": {\n    \"amount\": null,\n    \"currency\": null,\n    \"display\": null\n  },\n  \"observed_at_ms\": 1798477161220,\n  \"offer_state\": \"featured_offer\",\n  \"other_offers_text\": null,\n  \"price\": {\n    \"amount\": 10.99,\n    \"currency\": \"EUR\",\n    \"display\": \"10,99 €\"\n  },\n  \"requested_asin\": \"B07MW7V3Y7\",\n  \"savings_percent\": null,\n  \"secondary_delivery_text\": null,\n  \"seller\": \"GeeekPi-IT\",\n  \"seller_id\": \"A187Y4UVM6ZA0X\",\n  \"ships_from\": \"Amazon\",\n  \"sold_by_amazon\": false,\n  \"title\": \"GeeekPi Cavi per Fotocamera Raspberry Pi Zero e Zero W, 16cm e 30cm, FFC Cable, 15Pin a 22Pin, Oro-2, 0.3 Metri\",\n  \"url\": \"https://www.amazon.it/dp/B07MW7V3Y7\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `asin` | The resolved 10-character Amazon Standard Identification Number for the listing. |\n| `price.amount` | The current featured Buy Box price as a decimal number. |\n| `price.currency` | The currency code for the offer price, typically EUR. |\n| `in_stock` | A boolean indicating whether the featured offer is currently in stock. |\n| `availability_text` | The raw stock status string displayed on the page, such as 'Disponibilità immediata'. |\n| `seller` | The display name of the merchant providing the featured offer. |\n| `seller_id` | The unique Amazon merchant identifier for the seller. |\n| `ships_from` | The entity responsible for fulfillment and shipping, such as 'Amazon'. |\n| `delivery_text` | The complete delivery promise text shown to the user on Amazon.it. |\n| `observed_at_ms` | The Unix timestamp in milliseconds when the offer data was retrieved. |\n\n## Notes\n\n- Requires either a 10-character 'asin' or a valid Amazon.it product 'url' matching the /dp/ or /gp/product/ pattern.\n- The 'deliver_to_italy' parameter defaults to setting an Italian postal code; setting it to false may show export prices and cross-border sellers.\n- This endpoint only extracts the single featured Buy Box offer; full secondary seller drawers ('all offers') cannot be retrieved.\n- For broader catalog data or discovery, use [amazon-it/search](/apis/amazon-it/search) or inspect complete item metadata via [amazon-it/product](/apis/amazon-it/product).\n- Data comes from Amazon Italy and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/amazon-it/offer",
+  "created_at": "2026-12-28T13:57:44.866Z"
+}

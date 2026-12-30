@@ -1,0 +1,52 @@
+{
+  "name": "data-cms/clinician-procedure-volume-utilization",
+  "display_name": "CMS data.cms.gov Clinician Procedure Volume Utilization",
+  "type": "api",
+  "vendor": "CMS data.cms.gov",
+  "vendor_slug": "data-cms",
+  "description": "Look up a clinician's reported Medicare procedure occurrences, not unique patients, quality or outcomes.",
+  "tags": [
+    "api",
+    "data-cms",
+    "health"
+  ],
+  "capabilities": [
+    "api",
+    "data-cms",
+    "health"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-cms/clinician-procedure-volume-utilization"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "npi"
+    ],
+    "properties": {
+      "npi": {
+        "type": "string",
+        "description": "Ten-digit National Provider Identifier for one clinician. Pattern: ^[12][0-9]{9}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# CMS data.cms.gov Clinician Procedure Volume Utilization API\n\nThis API returns Medicare procedure volume records and volume percentiles for individual clinicians from CMS public data. It requires a single 10-digit National Provider Identifier (NPI) as input.\n\n## Use cases\n\n- Assess a clinician's procedure experience based on reported Medicare occurrences.\n- Determine national volume percentile rankings for specific surgical or clinical procedures.\n- Filter out non-public rows using profile display flags before rendering public provider directories.\n- Inspect lower and upper count boundaries when low-volume procedure counts (1–10) are suppressed.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-cms/clinician-procedure-volume-utilization\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"npi\": \"1003000639\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `npi` | string | Yes | Ten-digit National Provider Identifier for one clinician. Pattern: ^[12][0-9]{9}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"npi\": \"1003000639\",\n  \"procedures\": [\n    {\n      \"category\": \"Coronary artery bypass graft (CABG)\",\n      \"count\": 25,\n      \"count_max\": 25,\n      \"count_min\": 25,\n      \"count_reported\": \"25\",\n      \"displayed_on_profile\": true,\n      \"ind_pac_id\": \"8527252766\",\n      \"volume_percentile\": 76\n    }\n  ],\n  \"source_url\": \"https://data.cms.gov/provider-data/api/1/datastore/query/n0yb-util/0?conditions%5B0%5D%5Bproperty%5D=npi&conditions%5B0%5D%5Bvalue%5D=1003000639&limit=1500\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `npi` | Ten-digit National Provider Identifier of the clinician queried. |\n| `procedures[].category` | Name or classification of the procedure performed. |\n| `procedures[].count` | Reported procedure occurrence count during the 12-month observation window. |\n| `procedures[].count_min` | Lower inclusive bound for the procedure count, used when low counts are suppressed. |\n| `procedures[].count_max` | Upper inclusive bound for the procedure count, used when low counts are suppressed. |\n| `procedures[].count_reported` | Raw procedure count value as published by CMS, formatted as a string. |\n| `procedures[].displayed_on_profile` | Boolean flag indicating whether CMS approves showing this row on public-facing clinician profiles. |\n| `procedures[].ind_pac_id` | Internal CMS individual Provider Enrollment, Chain, and Ownership System (PECOS) identification number. |\n| `procedures[].volume_percentile` | Integer percentile rank (0 to 100) comparing the clinician's procedure volume against peers. |\n| `source_url` | Direct data.cms.gov API endpoint URL used to retrieve the source record. |\n\n## Notes\n\n- The `npi` parameter must be a 10-digit string starting with 1 or 2 matching pattern `^[12][0-9]{9}$`.\n- Rows with `displayed_on_profile` set to `false` should be filtered out when rendering clinician profiles.\n- Counts reflect procedure occurrences over a rolling 12-month window subject to a 3-month claims processing lag; they do not measure unique patient counts or clinical quality.\n- To view institutional procedure volumes instead of individual clinician counts, see [data-cms/clinician-procedure-volume-hospital](/apis/data-cms/clinician-procedure-volume-hospital).\n- Data comes from CMS data.cms.gov and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-cms/clinician-procedure-volume-utilization",
+  "created_at": "2026-12-28T14:26:02.663Z"
+}

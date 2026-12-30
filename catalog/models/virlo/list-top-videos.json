@@ -1,0 +1,63 @@
+{
+  "name": "virlo/list-top-videos",
+  "display_name": "Virlo List Top Videos",
+  "type": "api",
+  "vendor": "Virlo",
+  "vendor_slug": "virlo",
+  "description": "Post-level discovery of top short-form videos across TikTok, YouTube Shorts and Instagram Reels; `viral_today` for what is trending right now.",
+  "tags": [
+    "api",
+    "virlo",
+    "social-media"
+  ],
+  "capabilities": [
+    "api",
+    "virlo",
+    "social-media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/virlo/list-top-videos"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "ranking"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 100,
+        "description": "Maximum rows to return after filtering (1-100)."
+      },
+      "ranking": {
+        "type": "string",
+        "example": "most_viewed",
+        "description": "`most_viewed` (all-time top by views), `most_liked` (top by likes) or `viral_today` (top-99 of the day with `virality_score`)."
+      },
+      "platform": {
+        "type": "string",
+        "example": "tiktok",
+        "description": "Keep only posts from this platform (filtered client-side over the full ranking)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Virlo List Top Videos API\n\nThis API returns leaderboards of top-performing short-form videos across TikTok, YouTube Shorts, and Instagram Reels, including view, like, comment, and share counts. It accepts a ranking type (`most_viewed`, `most_liked`, or `viral_today`), an optional platform filter, and a result limit. Returned engagement metrics represent current values rather than historical snapshots.\n\n## Use cases\n\n- Monitor today's trending short-form videos by querying the `viral_today` ranking.\n- Identify all-time high-reach content across specific platforms like TikTok or Instagram Reels.\n- Benchmark video engagement rates and share-to-view ratios within specific creator niches.\n- Discover top-performing content creators to evaluate for influencer marketing campaigns.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/virlo/list-top-videos\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"ranking\": \"most_viewed\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Maximum rows to return after filtering (1-100). |\n| `platform` | string | No | Keep only posts from this platform (filtered client-side over the full ranking). |\n| `ranking` | string | Yes | `most_viewed` (all-time top by views), `most_liked` (top by likes) or `viral_today` (top-99 of the day with `virality_score`). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 100,\n  \"generated_at\": null,\n  \"observed_at_ms\": 1798437069211,\n  \"platform\": null,\n  \"ranking\": \"most_viewed\",\n  \"source_url\": \"https://virlo.ai/api/data/most-viewed-videos\",\n  \"total\": 200,\n  \"videos\": [\n    {\n      \"author\": {\n        \"avatar_url\": \"https://images.weserv.nl/?url=https%3A%2F%2Fmedia.virlo.ai%2Favatars%2F5dfc37ec1a1747d6e8bd84804a114a1559952c930df48de3a85a78a079a91236.heic&output=jpg&w=160...\",\n        \"followers\": 233931,\n        \"id\": \"cac7d6c4-6612-4a17-800c-fbbc147b07c9\",\n        \"nickname\": \"rachel🧸\",\n        \"username\": \"rachelfelianaa\",\n        \"verified\": false\n      },\n      \"comments\": 26237,\n      \"description\": \"Hampiiiir😭 #game #ipadgames \",\n      \"engagement_rate\": 0.63,\n      \"id\": \"9b217ded-3724-46ea-b7e2-6e3161a630e1\",\n      \"likes\": 4769239,\n      \"niche\": \"gaming\",\n      \"platform\": \"tiktok\",\n      \"publish_date\": \"2024-06-15T11:19:15\",\n      \"shares\": 440656,\n      \"thumbnail_url\": \"https://haqjqurmoxbbctfutwhr.supabase.co/storage/v1/object/public/thumbnails/ecb383a1-e97f-45ee-85f3-5f0b73d47068.jpg\",\n      \"url\": \"https://www.tiktok.com/@rachelfelianaa/video/7380688056170482949\",\n      \"views\": 829616540,\n      \"virality_score\": null\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `videos[].id` | Unique UUID assigned to the video record. |\n| `videos[].url` | Direct canonical URL to the video on its native platform. |\n| `videos[].platform` | Source social media platform of the video, such as `tiktok`. |\n| `videos[].publish_date` | Publication timestamp in ISO 8601 format (YYYY-MM-DDTHH:MM:SS). |\n| `videos[].views` | Current total view count for the video. |\n| `videos[].likes` | Current total like count for the video. |\n| `videos[].engagement_rate` | Engagement rate expressed as a percentage value. |\n| `videos[].virality_score` | Virality rating score, populated for the `viral_today` ranking and null for all-time rankings. |\n| `videos[].author.username` | Account handle of the creator who published the video. |\n| `observed_at_ms` | Unix epoch timestamp in milliseconds indicating when the data was retrieved. |\n\n## Notes\n\n- The `ranking` parameter accepts `most_viewed` (all-time views), `most_liked` (all-time likes), or `viral_today` (daily top 99 ranked with a virality score).\n- The `limit` parameter controls the number of returned records up to a maximum of 100, while the `platform` filter operates client-side on the retrieved list.\n- To analyze creator-level standings rather than individual video posts, use the [virlo/creator-leaderboard](/apis/virlo/creator-leaderboard) API.\n- Data comes from Virlo and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/virlo/list-top-videos",
+  "created_at": "2026-12-28T05:33:44.434Z"
+}

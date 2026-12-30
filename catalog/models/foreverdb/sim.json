@@ -1,0 +1,59 @@
+{
+  "name": "foreverdb/sim",
+  "display_name": "ForeverDB Sim",
+  "type": "api",
+  "vendor": "ForeverDB",
+  "vendor_slug": "foreverdb",
+  "description": "Answer how much damage a WoW Forever DPS spec does, which stats are worth most for it, or what rotation and gear the sim assumes.",
+  "tags": [
+    "api",
+    "foreverdb",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "foreverdb",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/foreverdb/sim"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "class",
+      "spec"
+    ],
+    "properties": {
+      "spec": {
+        "type": "string",
+        "example": "balance",
+        "description": "Spec slug of that class: druid balance/feral/restoration, hunter beast-mastery/marksmanship/survival, mage arcane/fire/frost, paladin holy/protection/retribution, priest discipline/holy/shadow, rogue assassination/combat/subtlety, shaman elemental/enhancement/restoration, warlock affliction/demonology/destruction, warrior arms/fury/protection."
+      },
+      "class": {
+        "type": "string",
+        "example": "druid",
+        "description": "Class."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# ForeverDB Sim API\n\nThe ForeverDB Sim API provides DPS simulation results for World of Warcraft: Forever damage specializations across simulated boss fights. It takes a class and specialization slug as input parameters to deliver mean DPS metrics, ability breakdown shares, stat weights, and simulated gear lists. Healer and tank specializations are excluded from the simulator.\n\n## Use cases\n\n- Identify which secondary stats yield the highest DPS return relative to spell or attack power for a spec.\n- Inspect the exact gear loadout and talent build assumed by the simulator during boss encounters.\n- Analyze the percentage contribution of individual spells or abilities to overall damage output.\n- Evaluate damage consistency by examining the statistical spread between the 50% and 90% confidence intervals.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/foreverdb/sim\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"class\": \"druid\", \"spec\": \"balance\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `class` | string | Yes | Class. |\n| `spec` | string | Yes | Spec slug of that class: druid balance/feral/restoration, hunter beast-mastery/marksmanship/survival, mage arcane/fire/frost, paladin holy/protection/retribution, priest discipline/holy/shadow, rogue assassination/combat/subtlety, shaman elemental/enhancement/restoration, warlock affliction/demonology/destruction, warrior arms/fury/protection. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"class\": \"druid\",\n  \"data_build\": \"1.60.1.71619\",\n  \"data_date\": \"2026-12-28\",\n  \"levels\": [\n    {\n      \"damage_by_ability\": [\n        {\n          \"ability\": \"Wrath\",\n          \"dps\": 292.4,\n          \"share_pct\": 42\n        }\n      ],\n      \"dps\": 697,\n      \"dps_50pct_high\": 714.7,\n      \"dps_50pct_low\": 679.9,\n      \"dps_90pct_high\": 734.8,\n      \"dps_90pct_low\": 656.1,\n      \"dps_error\": 1.57,\n      \"dps_max\": 773.9,\n      \"dps_min\": 613.1,\n      \"fight_seconds\": 250,\n      \"fights\": 1000,\n      \"gear\": [\n        {\n          \"item_id\": 22267,\n          \"name\": \"Spellweaver's Turban\",\n          \"slot\": \"Head\",\n          \"url\": \"https://foreverdb.net/item/22267\"\n        }\n      ],\n      \"left_out\": \"Omen of Clarity (the client has no proc rate for it); Faerie Fire (no damage); Moon and Stars' Starfire pushback protection (nobody hits you); Dreamstate (In...\",\n      \"level\": 60,\n      \"rotation\": [\n        \"Moonfire kept up\"\n      ],\n      \"speculation\": false,\n      \"stat_weights\": [\n        {\n          \"dps_per_point\": 0.67,\n          \"error\": 0.002,\n          \"stat\": \"spell power\",\n          \"weight\": 1\n        }\n      ],\n      \"stat_weights_basis\": \"spell power\",\n      \"summary\": \"A level 60 Balance Druid with the recommended build, pre-raid gear and raid buffs does 697.0 DPS on a level 63 boss over a 250-second fight; 90% of fights la...\",\n      \"talents\": \"the recommended build, Moonkin with Naturalist\",\n      \"target_level\": 63\n    }\n  ],\n  \"observed_at_ms\": 1798474214592,\n  \"spec\": \"balance\",\n  \"spec_name\": \"Balance Druid\",\n  \"title\": \"Balance Druid DPS simulator\",\n  \"url\": \"https://foreverdb.net/sim/druid/balance\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `spec_name` | The full display name of the character class and specialization. |\n| `levels[].level` | The simulated character level for this dataset entry. |\n| `levels[].dps` | The average damage per second achieved across the simulated boss fights. |\n| `levels[].dps_90pct_high` | The 90th percentile upper threshold of simulated DPS. |\n| `levels[].damage_by_ability[].ability` | The name of the simulated ability or spell. |\n| `levels[].damage_by_ability[].share_pct` | The percentage of total damage produced by this ability. |\n| `levels[].stat_weights[].stat` | The character attribute evaluated, such as hit rating or spell power. |\n| `levels[].stat_weights[].weight` | The relative value of one point of the stat compared against the baseline stat. |\n| `levels[].gear[].item_id` | The numeric unique identifier for an equipped item. |\n| `levels[].rotation[]` | An ordered rule or behavior executed by the simulation script during combat. |\n\n## Notes\n\n- Requests require both valid `class` and `spec` strings; queries for healing or tanking specializations will return a `not_found` result.\n- The `speculation` boolean flag indicates whether the simulation data reflects speculative level-cap settings rather than active beta caps.\n- Simulated item IDs in `levels[].gear[].item_id` can be looked up individually via [foreverdb/item](/apis/foreverdb/item) for detailed equipment statistics.\n- Data comes from ForeverDB and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/foreverdb/sim",
+  "created_at": "2026-12-28T14:40:32.659Z"
+}

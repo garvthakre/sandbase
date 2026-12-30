@@ -1,8 +1,8 @@
-# SandBase data APIs · `1688/category/info` to `alibaba-com/search`
+# SandBase data APIs · `1688/category/info` to `ahrefs/keywords-explorer-search-suggestions`
 
-Page 1 of 30 · [All api ranges](../INDEX.md#api) · [Next page](api-2.md)
+Page 1 of 52 · [All api ranges](../INDEX.md#api) · [Next page](api-2.md)
 
-[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1845 of 4384)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
+[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1882 of 7680)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
 
 Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https://sandbaseai.github.io/cli/#inspect) before running a request.
 
@@ -56,6 +56,11 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`1688/top-suppliers-categories`](../models/1688/top-suppliers-categories.md) | example: 0.0045 | sync | List the category hierarchy for 1688 top supplier rankings, including category levels, identifiers, and parent… |
 | [`1688/trending-searches`](../models/1688/trending-searches.md) | example: 0.0045 | sync | List current trending search terms and their ranks from the 1688 search box. Accepts an optional limit parameter to… |
 | [`1688/wholesale-products`](../models/1688/wholesale-products.md) | example: 0.007603 | sync | Search and list wholesale product picks on 1688 by keyword or category ID with sales volumes, quality scores, and… |
+| [`aa-usno-navy-mil/moon-phases`](../models/aa-usno-navy-mil/moon-phases.md) | ~0.01 | sync | When is the next full moon or new moon, list the full moons of 2027, how many days until the first quarter. |
+| [`aa-usno-navy-mil/seasons`](../models/aa-usno-navy-mil/seasons.md) | ~0.01 | sync | When does spring or winter start, what time is the equinox, when is Earth closest to the Sun. |
+| [`aa-usno-navy-mil/solar-eclipse-local`](../models/aa-usno-navy-mil/solar-eclipse-local.md) | ~0.01 | sync | Will I see the eclipse from my city, how much of the Sun was covered in Dallas on 2024-04-08, when did totality start. |
+| [`aa-usno-navy-mil/solar-eclipses-in-year`](../models/aa-usno-navy-mil/solar-eclipses-in-year.md) | ~0.01 | sync | Which solar eclipses happen in 2027, when is the next total solar eclipse, find the date to pass to solar_eclipse_local. |
+| [`aa-usno-navy-mil/sun-moon-day`](../models/aa-usno-navy-mil/sun-moon-day.md) | ~0.01 | sync | Questions like what time is sunset in Paris on a date, when does civil twilight end, golden-hour planning, how long is… |
 | [`aaa/ev-charging-prices`](../models/aaa/ev-charging-prices.md) | 0.01 / call | async | Returns national and per-state EV charging price data including cost per kWh and total charger counts for each state.… |
 | [`aaa/highest-recorded-prices`](../models/aaa/highest-recorded-prices.md) | 0.01 / call | async | Returns all-time highest recorded average gas prices for a specific state or nationally. If no state_code is provided,… |
 | [`aaa/lowest-metro-prices`](../models/aaa/lowest-metro-prices.md) | 0.01 / call | async | Returns metro areas within a state sorted by lowest regular gas price ascending. Useful for finding the cheapest… |
@@ -78,7 +83,41 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`accuweather/list-cities`](../models/accuweather/list-cities.md) | 0.01 / call | async | List all provinces or major administrative divisions within a country by its ISO 2-letter code. Searches across… |
 | [`accuweather/search-locations`](../models/accuweather/search-locations.md) | 0.01 / call | async | Search for location keys and metadata by query string. Returns matching cities with their AccuWeather location keys,… |
 | [`accuweather/weather`](../models/accuweather/weather.md) | 0.05 / call | async | Get comprehensive weather data for a city including current conditions, daily and hourly forecasts, alerts, allergens,… |
+| [`aclanthology/get-paper`](../models/aclanthology/get-paper.md) | ~0.002 | sync | Get publication metadata, direct PDF download links, and BibTeX citations for a specific paper using its ACL Anthology… |
+| [`aclanthology/list-venue-volumes`](../models/aclanthology/list-venue-volumes.md) | ~0.002 | sync | Finding volume IDs (such as 2024.acl-long, 2024.acl-short) for a given conference or journal. |
+| [`aclanthology/list-venues`](../models/aclanthology/list-venues.md) | ~0.001 | sync | Discovering ACL Anthology venue slugs (such as acl, emnlp, naacl, cl, tacl) for list_venue_volumes. |
+| [`aclanthology/list-volume-papers`](../models/aclanthology/list-volume-papers.md) | ~0.002 | sync | Browsing or filtering papers inside a specific conference proceedings volume without downloading the full archive. |
+| [`action/product`](../models/action/product.md) | ~0.01 | sync | Details, specs and EANs of a known Action article, or its price in another market (the article number is shared across… |
+| [`action/search`](../models/action/search.md) | ~0.01 | sync | Finding Action products and prices by keyword in a given country; pass `product_id` and the same `country` to… |
+| [`action/weekly-deals`](../models/action/weekly-deals.md) | ~0.01 | sync | Listing what is on offer at Action this week in a country. |
+| [`adafruit/get-category`](../models/adafruit/get-category.md) | ~0.001 | sync | Browsing products and subcategories within an Adafruit hardware category such as Arduino (17), Sensors (35), or… |
+| [`adafruit/get-product`](../models/adafruit/get-product.md) | ~0.001 | sync | Inspecting full technical specs, stock availability, manufacturer part number, or volume discount pricing for a known… |
+| [`adafruit/search-guides`](../models/adafruit/search-guides.md) | ~0.002 | sync | Finding wiring guides, CircuitPython/Arduino tutorials, and pinout documentation on learn.adafruit.com. |
+| [`adafruit/search-products`](../models/adafruit/search-products.md) | ~0.002 | sync | Finding microcontrollers, sensors, breakout boards, Feather/QT Py boards, or maker electronics on adafruit.com. |
+| [`adb/list-news`](../models/adb/list-news.md) | ~0.002 | sync | Checking recent ADB press releases, institutional announcements, or blog analysis. |
+| [`adb/list-procurement-notices`](../models/adb/list-procurement-notices.md) | ~0.002 | sync | Monitoring ADB procurement notices, invitations for bids, and tender opportunities. |
+| [`adb/list-projects`](../models/adb/list-projects.md) | ~0.002 | sync | Tracking ADB sovereign and non-sovereign loans, grants, and technical assistance projects. |
+| [`adb/list-publications`](../models/adb/list-publications.md) | ~0.002 | sync | Monitoring newly published ADB economic reports, country diagnostics, and policy briefs. |
+| [`adlibrary-ads-microsoft/get-ad`](../models/adlibrary-ads-microsoft/get-ad.md) | ~0.01 | sync | Use with an ad_id from search_ads, or a https://adlibrary.ads.microsoft.com/ad/<id> link, to answer how long an ad has… |
+| [`adlibrary-ads-microsoft/get-advertiser`](../models/adlibrary-ads-microsoft/get-advertiser.md) | ~0.01 | sync | Use to check who is behind an ad (advertiser_id from search_ads or get_ad) or a… |
+| [`adlibrary-ads-microsoft/search-ads`](../models/adlibrary-ads-microsoft/search-ads.md) | ~0.01 | sync | Use for competitor ads, ad creatives and ad copy research on Bing: all ads of one advertiser (advertiser_id from… |
+| [`adlibrary-ads-microsoft/search-advertisers`](../models/adlibrary-ads-microsoft/search-advertisers.md) | ~0.01 | sync | Start here for 'Bing ads for <brand>' or 'which ads does <company> run on Microsoft Advertising': take the… |
+| [`admin-ch/get-legislation`](../models/admin-ch/get-legislation.md) | ~0.002 | sync | Retrieving SR classification, effective dates, enforcement status, and official German/French/Italian/English/Romansh… |
+| [`admin-ch/list-by-year`](../models/admin-ch/list-by-year.md) | ~0.002 | sync | List Swiss federal acts and ordinances enacted in a target year. Retrieve titles, official identifiers, force status,… |
+| [`admin-ch/search-legislation`](../models/admin-ch/search-legislation.md) | ~0.002 | sync | Finding Swiss federal acts, ordinances, or treaties by title or SR classification number across German, French,… |
+| [`adrec-gov-ae/list-lookup`](../models/adrec-gov-ae/list-lookup.md) | ~0.01 | sync | Get exact filter values before calling search_sales, sales_statistics, rent_statistics or price_index; district,… |
+| [`adrec-gov-ae/market-headline`](../models/adrec-gov-ae/market-headline.md) | ~0.01 | sync | A quick market snapshot before drilling into search_sales, sales_statistics, rent_statistics or price_index. |
+| [`adrec-gov-ae/price-index`](../models/adrec-gov-ae/price-index.md) | ~0.01 | sync | Price-level trends for an area rather than individual transactions. |
+| [`adrec-gov-ae/rent-statistics`](../models/adrec-gov-ae/rent-statistics.md) | ~0.01 | sync | Rental market trends and rent-vs-sale comparisons for an area or segment. |
+| [`adrec-gov-ae/sales-statistics`](../models/adrec-gov-ae/sales-statistics.md) | ~0.01 | sync | Market-level trends over time. |
+| [`adrec-gov-ae/search-sales`](../models/adrec-gov-ae/search-sales.md) | ~0.01 | sync | Transaction-level sales evidence for an area, project or property segment. |
 | [`advance-auto-parts/search`](../models/advance-auto-parts/search.md) | 0.01 / call | sync | Search Advance Auto Parts catalog listings by keyword, part number, or vehicle specification, returning pricing, stock… |
+| [`adviserinfo-sec/get-firm`](../models/adviserinfo-sec/get-firm.md) | ~0.01 | sync | You have a firm CRD (from `search_firms`, an individual's employments, or a pasted summary URL) and need its… |
+| [`adviserinfo-sec/get-individual`](../models/adviserinfo-sec/get-individual.md) | ~0.01 | sync | You have an individual CRD (from `search_individuals` or a pasted summary URL) and need the full record including… |
+| [`adviserinfo-sec/list-data-files`](../models/adviserinfo-sec/list-data-files.md) | ~0.01 | sync | Find the download URL of a bulk Form ADV data file or the latest compilation feed. |
+| [`adviserinfo-sec/search-firms`](../models/adviserinfo-sec/search-firms.md) | ~0.01 | sync | Find a firm's CRD before calling `get_firm`, or list advisers in a state or around a location. |
+| [`adviserinfo-sec/search-individuals`](../models/adviserinfo-sec/search-individuals.md) | ~0.01 | sync | Find a person's CRD before calling `get_individual`, or list the representatives registered at a firm. |
+| [`adviserinfo-sec/suggest-locations`](../models/adviserinfo-sec/suggest-locations.md) | ~0.01 | sync | Resolve a partial city name to the exact `city`/`state` pair the search functions accept. |
 | [`adyntel/google-ads`](../models/adyntel/google-ads.md) | ~0.112 | sync | Read one page of Google search, image, or video ads for a company domain. |
 | [`adyntel/google-keywords`](../models/adyntel/google-keywords.md) | ~0.112 | sync | Compare paid and organic keyword counts, traffic, budget, and CPC for one domain. |
 | [`adyntel/linkedin-company-ads`](../models/adyntel/linkedin-company-ads.md) | ~0.112 | sync | Read one page of LinkedIn ads for a company domain or a LinkedIn page id. |
@@ -86,6 +125,29 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`adyntel/meta-ads-library-advertiser`](../models/adyntel/meta-ads-library-advertiser.md) | ~0.112 | sync | Read one page of Facebook and Instagram ads for a company domain or a Facebook page. |
 | [`adyntel/meta-ads-library-search`](../models/adyntel/meta-ads-library-search.md) | ~0.112 | sync | Search the Meta ad library by keyword and read one page. |
 | [`adyntel/tiktok-ads-company`](../models/adyntel/tiktok-ads-company.md) | ~0.112 | sync | Read TikTok brand ads for a company domain. |
+| [`aemps-es/get-medicine`](../models/aemps-es/get-medicine.md) | ~0.002 | sync | Retrieving active ingredients, ATC classifications, presentations, administration routes, and official PDF/HTML… |
+| [`aemps-es/search-medicines`](../models/aemps-es/search-medicines.md) | ~0.002 | sync | Searching Spanish authorized medicines, registration numbers (nregistro), marketing authorization holders,… |
+| [`aemps-es/search-news`](../models/aemps-es/search-news.md) | ~0.002 | sync | Finding recent AEMPS safety alerts, pharmacovigilance bulletins, and regulatory announcements in Spain. |
+| [`aerodatabox/flights-search`](../models/aerodatabox/flights-search.md) | ~0.004 | sync | Find flight numbers that start with some characters, to confirm a number exists before asking for its status. |
+| [`afcd-foodstandards-gov-au/foods-by-nutrient`](../models/afcd-foodstandards-gov-au/foods-by-nutrient.md) | ~0.01 | sync | Get food nutrient concentrations per 100g from the AFCD by nutrient ID. Filter results by food group, sub-group, or… |
+| [`afcd-foodstandards-gov-au/get-food`](../models/afcd-foodstandards-gov-au/get-food.md) | ~0.01 | sync | After search_foods, list_foods_in_group or foods_by_nutrient returned a pfk, or when the user pastes an AFCD food URL. |
+| [`afcd-foodstandards-gov-au/list-food-groups`](../models/afcd-foodstandards-gov-au/list-food-groups.md) | ~0.01 | sync | List all AFCD primary food groups and nested sub-groups with their identifiers, names, and total item counts. No query… |
+| [`afcd-foodstandards-gov-au/list-foods-in-group`](../models/afcd-foodstandards-gov-au/list-foods-in-group.md) | ~0.01 | sync | List all food items and metadata in an AFCD sub food group by providing a food group ID and sub food group ID, with… |
+| [`afcd-foodstandards-gov-au/list-nutrients`](../models/afcd-foodstandards-gov-au/list-nutrients.md) | ~0.01 | sync | List AFCD nutrient IDs, categories, measurement units, and analytical definitions. Filter the 266 tracked nutrients by… |
+| [`afcd-foodstandards-gov-au/search-foods`](../models/afcd-foodstandards-gov-au/search-foods.md) | ~0.01 | sync | Search Australian foods by query text, letter, or food group ID. Get matching food records with Public Food Keys and… |
+| [`affiliate/identifiers-asin-to-barcode`](../models/affiliate/identifiers-asin-to-barcode.md) | ~0.05 | sync | Find the UPC/EAN barcodes behind Amazon ASINs, to match an Amazon listing to other retailers. |
+| [`affiliate/identifiers-barcode-to-asin`](../models/affiliate/identifiers-barcode-to-asin.md) | ~0.05 | sync | Find the Amazon ASINs, and the marketplaces they are listed in, for a product barcode. |
+| [`affiliate/identifiers-url-to-barcode`](../models/affiliate/identifiers-url-to-barcode.md) | ~0.05 | sync | Turn a retailer product page URL into its UPC/EAN barcodes, to look the same product up elsewhere. |
+| [`affiliate/merchants-get`](../models/affiliate/merchants-get.md) | ~0.05 | sync | Read one merchant's full profile, network, canonical record and link templates by an ID from merchants/search. |
+| [`affiliate/merchants-search`](../models/affiliate/merchants-search.md) | ~0.05 | sync | Find retailers and brands across affiliate networks by name or domain, and see which network carries them, how many… |
+| [`affiliate/networks-get`](../models/affiliate/networks-get.md) | ~0.05 | sync | Read one affiliate network's merchant count, active merchants, product count and countries by its ID. |
+| [`affiliate/networks-groups`](../models/affiliate/networks-groups.md) | ~0.05 | sync | List the affiliate platform brands Affiliate.com aggregates, before narrowing to their regional networks. |
+| [`affiliate/networks-list`](../models/affiliate/networks-list.md) | ~0.05 | sync | Find which affiliate networks (Impact, Awin, Rakuten, CJ and their regional instances) Affiliate.com indexes, with… |
+| [`affiliate/products-search`](../models/affiliate/products-search.md) | ~0.05 | sync | Search affiliate product listings by keyword, identifier, price, brand, merchant or network. |
+| [`agenziaentrate-gov-it/get-page`](../models/agenziaentrate-gov-it/get-page.md) | ~0.002 | sync | When you have a specific agenziaentrate.gov.it portal article, press release, or guidance URL. |
+| [`agenziaentrate-gov-it/list-news-rss`](../models/agenziaentrate-gov-it/list-news-rss.md) | ~0.002 | sync | To get the latest official press releases and portal announcements from Agenzia delle Entrate. |
+| [`agenziaentrate-gov-it/list-normativa-rss`](../models/agenziaentrate-gov-it/list-normativa-rss.md) | ~0.002 | sync | To get the latest official Italian tax guidance, rulings, and regulatory publications. |
+| [`agenziaentrate-gov-it/list-regulatory-docs`](../models/agenziaentrate-gov-it/list-regulatory-docs.md) | ~0.002 | sync | To find Italian tax circulars, provvedimenti, resolutions, interpello answers (risposte) or press releases, current or… |
 | [`agoda/property-faq`](../models/agoda/property-faq.md) | ~0.01 | sync | Quick facts and policy Q&A for a known property id. |
 | [`agoda/property-reviews`](../models/agoda/property-reviews.md) | ~0.01 | sync | Review text and score breakdown for a known property id; Agoda-only counts with provider_id 332. |
 | [`agoda/property-rooms`](../models/agoda/property-rooms.md) | ~0.01 | sync | Exact-date, room-type-level, tax-inclusive totals with cancellation terms for a known property id. |
@@ -98,67 +160,5 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`ahrefs/keywords-explorer-overview`](../models/ahrefs/keywords-explorer-overview.md) | ~0.02709 | async | Get volume, difficulty, traffic potential, intent, and CPC for up to 100 keywords. |
 | [`ahrefs/keywords-explorer-related-terms`](../models/ahrefs/keywords-explorer-related-terms.md) | ~0.01419 | async | Find keywords related to seed terms, with volume and difficulty. |
 | [`ahrefs/keywords-explorer-search-suggestions`](../models/ahrefs/keywords-explorer-search-suggestions.md) | ~0.00774 | async | Get autocomplete-style keyword suggestions for seeds, with volume and CPC. |
-| [`ahrefs/keywords-explorer-volume-by-country`](../models/ahrefs/keywords-explorer-volume-by-country.md) | ~0.007095 | async | Split a keyword's search volume across countries. |
-| [`ahrefs/keywords-explorer-volume-history`](../models/ahrefs/keywords-explorer-volume-history.md) | ~0.00129 | async | Track a keyword's monthly search volume over time in one country. |
-| [`ahrefs/metrics`](../models/ahrefs/metrics.md) | 0.08 / call | sync | Return core Site Explorer metrics for a target domain on a given date: organic and paid keyword counts, top-3 keyword… |
-| [`ahrefs/serp-overview-serp-overview`](../models/ahrefs/serp-overview-serp-overview.md) | ~0.0129 | async | Get the top organic results for a keyword with ratings, backlinks, and traffic. |
-| [`ahrefs/site-explorer-ai-responses-count`](../models/ahrefs/site-explorer-ai-responses-count.md) | ~0.087075 | async | Count how often eight AI assistants cite a target in generated answers. |
-| [`ahrefs/site-explorer-all-backlinks`](../models/ahrefs/site-explorer-all-backlinks.md) | ~0.00645 | async | List a target's backlinks with anchors, source ratings, and link attributes. |
-| [`ahrefs/site-explorer-anchors`](../models/ahrefs/site-explorer-anchors.md) | ~0.005805 | async | Break down a target's backlinks by anchor text with referring-domain counts. |
-| [`ahrefs/site-explorer-backlinks-stats`](../models/ahrefs/site-explorer-backlinks-stats.md) | ~0.00774 | async | Get a target's live and all-time backlink and referring-domain totals. |
-| [`ahrefs/site-explorer-broken-backlinks`](../models/ahrefs/site-explorer-broken-backlinks.md) | ~0.005805 | async | List backlinks pointing at a target's broken (non-200) pages. |
-| [`ahrefs/site-explorer-crawled-pages`](../models/ahrefs/site-explorer-crawled-pages.md) | ~0.00645 | async | List a target's pages known to the crawler with URL Rating and HTTP codes. |
-| [`ahrefs/site-explorer-domain-rating`](../models/ahrefs/site-explorer-domain-rating.md) | ~0.00129 | async | Get a target's Domain Rating (0-100 link authority) and its global rank. |
-| [`ahrefs/site-explorer-domain-rating-history`](../models/ahrefs/site-explorer-domain-rating-history.md) | ~0.00129 | async | Track a target's Domain Rating over time, one row per date bucket. |
-| [`ahrefs/site-explorer-keywords-history`](../models/ahrefs/site-explorer-keywords-history.md) | ~0.00387 | async | Track a target's ranking keyword counts by position bucket over time. |
-| [`ahrefs/site-explorer-linked-anchors-external`](../models/ahrefs/site-explorer-linked-anchors-external.md) | ~0.003225 | async | Break down a target's outbound external links by anchor text. |
-| [`ahrefs/site-explorer-linked-anchors-internal`](../models/ahrefs/site-explorer-linked-anchors-internal.md) | ~0.00258 | async | Break down a target's internal links by anchor text. |
-| [`ahrefs/site-explorer-linkeddomains`](../models/ahrefs/site-explorer-linkeddomains.md) | ~0.00258 | async | List domains a target links out to, with link and page counts. |
-| [`ahrefs/site-explorer-metrics`](../models/ahrefs/site-explorer-metrics.md) | ~0.02838 | async | Get a target's organic and paid keywords, traffic, and cost estimates. |
-| [`ahrefs/site-explorer-metrics-by-country`](../models/ahrefs/site-explorer-metrics-by-country.md) | ~0.014835 | async | Split a target's organic and paid keywords and traffic by country. |
-| [`ahrefs/site-explorer-metrics-history`](../models/ahrefs/site-explorer-metrics-history.md) | ~0.013545 | async | Track a target's organic and paid traffic estimates over time. |
-| [`ahrefs/site-explorer-organic-competitors`](../models/ahrefs/site-explorer-organic-competitors.md) | ~0.00903 | async | Find domains competing with a target in organic search, with keyword overlap. |
-| [`ahrefs/site-explorer-organic-keywords`](../models/ahrefs/site-explorer-organic-keywords.md) | ~0.01548 | async | List keywords a target ranks for with position, volume, and traffic estimates. |
-| [`ahrefs/site-explorer-outlinks-stats`](../models/ahrefs/site-explorer-outlinks-stats.md) | ~0.00258 | async | Get a target's outbound link totals: external, internal, and dofollow counts. |
-| [`ahrefs/site-explorer-pages-by-backlinks`](../models/ahrefs/site-explorer-pages-by-backlinks.md) | ~0.00516 | async | List a target's pages ordered by backlink and referring-domain counts. |
-| [`ahrefs/site-explorer-pages-by-internal-links`](../models/ahrefs/site-explorer-pages-by-internal-links.md) | ~0.001935 | async | List a target's pages ordered by incoming internal link counts. |
-| [`ahrefs/site-explorer-pages-by-traffic`](../models/ahrefs/site-explorer-pages-by-traffic.md) | ~0.03612 | async | Bucket a target's pages into organic-traffic ranges with totals per range. |
-| [`ahrefs/site-explorer-pages-history`](../models/ahrefs/site-explorer-pages-history.md) | ~0.00129 | async | Track how many of a target's pages rank in organic search over time. |
-| [`ahrefs/site-explorer-paid-pages`](../models/ahrefs/site-explorer-paid-pages.md) | ~0.008385 | async | List a target's paid-search landing pages with traffic and ad counts. |
-| [`ahrefs/site-explorer-refdomains`](../models/ahrefs/site-explorer-refdomains.md) | ~0.00387 | async | List domains linking to a target with Domain Rating and link counts. |
-| [`ahrefs/site-explorer-refdomains-history`](../models/ahrefs/site-explorer-refdomains-history.md) | ~0.00387 | async | Track a target's referring-domain count over time. |
-| [`ahrefs/site-explorer-top-pages`](../models/ahrefs/site-explorer-top-pages.md) | ~0.014835 | async | List a target's pages by estimated organic traffic and top keyword. |
-| [`ahrefs/site-explorer-total-search-volume-history`](../models/ahrefs/site-explorer-total-search-volume-history.md) | ~0.007095 | async | Track total search volume of keywords a target ranks for over time. |
-| [`ahrefs/site-explorer-url-rating-history`](../models/ahrefs/site-explorer-url-rating-history.md) | ~0.00129 | async | Track a target URL's rating over time, one row per date bucket. |
-| [`ai-models/cloud-pricing-detail`](../models/ai-models/cloud-pricing-detail.md) | example: 0.001 | sync | Look up token rates, context limits, deprecation dates, and supported capabilities for a specific deployment using its… |
-| [`ai-models/cloud-vendors`](../models/ai-models/cloud-vendors.md) | example: 0.0045 | sync | List AI cloud platforms with model counts by capability and input token cost metrics. Filter by provider keyword and… |
-| [`ai-models/model-spec-detail`](../models/ai-models/model-spec-detail.md) | example: 0.001 | sync | Look up technical specifications, context limits, and supported capabilities for an individual model using its… |
-| [`ai-models/model-specs`](../models/ai-models/model-specs.md) | example: 0.012 | sync | List technical specifications, supported features, and token rate parameters for artificial intelligence models across… |
-| [`ai-models/model-vendors`](../models/ai-models/model-vendors.md) | example: 0.0045 | sync | List AI model providers, their API endpoints, SDK configurations, and hosted model counts using optional search terms… |
-| [`airbnb/calendar`](../models/airbnb/calendar.md) | example: 0.002084 | sync | Get daily booking availability and stay restrictions for an Airbnb listing using its URL or property ID. |
-| [`airbnb/host`](../models/airbnb/host.md) | example: 0.002084 | sync | Look up public host profile details, ratings, and listing references using an Airbnb host ID or user profile URL. |
-| [`airbnb/property-detail`](../models/airbnb/property-detail.md) | example: 0.002084 | sync | Look up detailed listing information for an Airbnb property using its room URL or listing ID. |
-| [`airbnb/reviews`](../models/airbnb/reviews.md) | examples: 0.002084–0.01042 | sync | List guest reviews, ratings, reviewer names, and timestamps for an Airbnb listing URL or property ID. |
-| [`airbnb/search`](../models/airbnb/search.md) | 0.01 / call | sync | Search Airbnb stays by location and dates, with listing name, price, rating, reviews, room type, photos and coordinates. |
-| [`akta/companies`](../models/akta/companies.md) | ~0.01 | async | Build a list of companies matching industry, location and funding filters. |
-| [`akta/company-headcount-trends`](../models/akta/company-headcount-trends.md) | 0.125 / call | async | Get a company's employee count and growth trends by department. |
-| [`akta/company-website-traffic`](../models/akta/company-website-traffic.md) | 0.075 / call | async | Get a company website's monthly visits, engagement and traffic sources. |
-| [`akta/concise`](../models/akta/concise.md) | 0.15 / call | async | Get a condensed all-section company profile at a flat price. |
-| [`akta/filters-list`](../models/akta/filters-list.md) | example: 0 | async | List every filter key accepted by company list generation. Free. |
-| [`akta/filters-options`](../models/akta/filters-options.md) | example: 0 | async | Get the allowed values for company list filter keys. Free. |
-| [`akta/markdown`](../models/akta/markdown.md) | ~0.025 | async | Get selected company profile sections as one Markdown document. |
-| [`akta/news-by-id`](../models/akta/news-by-id.md) | ~0.0005 | async | Fetch complete news article records by their article ids. |
-| [`alibaba-com/buying-request-detail`](../models/alibaba-com/buying-request-detail.md) | example: 0.001188 | sync | Retrieve full details for an Alibaba.com request for quotation (RFQ) using its RFQ page link or token. |
-| [`alibaba-com/buying-requests`](../models/alibaba-com/buying-requests.md) | example: 0.036 | sync | List buyer requests for quotation (RFQs) from Alibaba.com filtered by keyword, country, category, and date. |
-| [`alibaba-com/categories`](../models/alibaba-com/categories.md) | example: 0.0045 | sync | List Alibaba.com product categories level by level, either from the root tier or under a specified parent category… |
-| [`alibaba-com/category-products`](../models/alibaba-com/category-products.md) | example: 0.039729 | sync | List products under a specific Alibaba.com category ID without using keyword queries. Filter results by price range,… |
-| [`alibaba-com/customizable-products`](../models/alibaba-com/customizable-products.md) | example: 0.045 | sync | List items from the Alibaba.com Fast Customization channel with low minimum order quantities and branding options,… |
-| [`alibaba-com/image-search`](../models/alibaba-com/image-search.md) | example: 0.003834 | sync | Search for visually similar Alibaba.com products using an image link or an existing product URL. |
-| [`alibaba-com/product-coupons`](../models/alibaba-com/product-coupons.md) | example: 0.025001 | sync | Get active discounts and promotional vouchers listed on an Alibaba.com product page using a product ID or product URL. |
-| [`alibaba-com/product-detail`](../models/alibaba-com/product-detail.md) | example: 0.001188 | sync | Retrieve comprehensive product specifications, volume tiered pricing, supplier metrics, and SKU variations using an… |
-| [`alibaba-com/product-shipping`](../models/alibaba-com/product-shipping.md) | example: 0.025001 | sync | Get shipping rates, delivery times, and fulfillment methods for an Alibaba.com product delivered to a destination… |
-| [`alibaba-com/related-products`](../models/alibaba-com/related-products.md) | example: 0.045 | sync | Retrieve recommended items associated with an Alibaba.com listing using a product identifier or page URL. |
-| [`alibaba-com/reviews`](../models/alibaba-com/reviews.md) | example: 0.012 | sync | List buyer reviews, star ratings, and seller replies for an Alibaba.com product. Takes a numeric product identifier or… |
-| [`alibaba-com/search`](../models/alibaba-com/search.md) | example: 0.002958 | sync | Search products on Alibaba.com using English keywords and optional attributes like price, minimum order quantity, or… |
 
-Page 1 of 30 · [All api ranges](../INDEX.md#api) · [Next page](api-2.md)
+Page 1 of 52 · [All api ranges](../INDEX.md#api) · [Next page](api-2.md)

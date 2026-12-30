@@ -1,0 +1,85 @@
+{
+  "name": "datosabiertos-dgcp-gob-do/search-suppliers",
+  "display_name": "Dominican Republic DGCP Search Suppliers",
+  "type": "api",
+  "vendor": "Dominican Republic DGCP",
+  "vendor_slug": "datosabiertos-dgcp-gob-do",
+  "description": "Use to verify a vendor's RPE registration, legal form, MIPYME status, location, and contact details.",
+  "tags": [
+    "api",
+    "datosabiertos-dgcp-gob-do",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "datosabiertos-dgcp-gob-do",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/datosabiertos-dgcp-gob-do/search-suppliers"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "rpe": {
+        "type": "number",
+        "example": 1,
+        "description": "Numeric supplier RPE identifier."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Page."
+      },
+      "limit": {
+        "type": "number",
+        "example": 20,
+        "description": "Limit."
+      },
+      "region": {
+        "type": "string",
+        "description": "Supplier region name."
+      },
+      "status": {
+        "type": "string",
+        "description": "Registry status (e.g. Activo, Suspendido, Cancelado, Desactualizado)."
+      },
+      "country": {
+        "type": "string",
+        "description": "Supplier country name."
+      },
+      "province": {
+        "type": "string",
+        "description": "Supplier province name."
+      },
+      "municipality": {
+        "type": "string",
+        "description": "Supplier municipality name."
+      },
+      "document_number": {
+        "type": "string",
+        "description": "Tax ID / RNC or national ID number (numero_documento)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.001)",
+    "formula_variables": [],
+    "reference_price": 0.001
+  },
+  "readme": "# Dominican Republic DGCP Search Suppliers API\n\nThis API queries the Dominican Republic State Suppliers Registry (Registro de Proveedores del Estado, RPE) managed by the DGCP. It returns registered supplier profiles, including their legal identity, registration status, classifications, and contact details. Queries can be filtered using criteria such as RPE number, national tax ID (RNC or Cedula), status, or geographic location.\n\n## Use cases\n\n- Verify whether a Dominican vendor holds an active RPE registration prior to awarding a public contract.\n- Confirm a supplier's small and medium enterprise (MIPYME) classification for targeted procurement quotas.\n- Retrieve a vendor's registered legal name and tax ID (RNC) to validate corporate identity records.\n- Filter state suppliers by province or municipality to source local providers for regional projects.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/datosabiertos-dgcp-gob-do/search-suppliers\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"rpe\": 1}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `country` | string | No | Supplier country name. |\n| `document_number` | string | No | Tax ID / RNC or national ID number (numero_documento). |\n| `limit` | number | No | Limit. |\n| `municipality` | string | No | Supplier municipality name. |\n| `page` | number | No | Page. |\n| `province` | string | No | Supplier province name. |\n| `region` | string | No | Supplier region name. |\n| `rpe` | number | No | Numeric supplier RPE identifier. |\n| `status` | string | No | Registry status (e.g. Activo, Suspendido, Cancelado, Desactualizado). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 1,\n  \"has_next\": false,\n  \"limit\": 20,\n  \"next_page\": null,\n  \"page\": 1,\n  \"pages\": 1,\n  \"records\": [\n    {\n      \"certificate_url\": \"https://www.dgcp.gob.do/constancia/descargar/700370521\",\n      \"classification\": \"No clasificada\",\n      \"country\": \"REPÚBLICA DOMINICANA\",\n      \"document_number\": \"101870087\",\n      \"document_type\": \"RNC\",\n      \"email\": \"cobros@e_valdes.com\",\n      \"legal_form\": \"Sociedades Comerciales\",\n      \"legal_name\": \"Ediciones Valdes, SRL\",\n      \"mipyme\": false,\n      \"municipality\": \"DISTRITO NACIONAL\",\n      \"person_type\": \"Persona Jurídica\",\n      \"phone\": \"809-687-8828\",\n      \"province\": \"DISTRITO NACIONAL\",\n      \"region\": \"OZAMA O METROPOLITANA\",\n      \"registered_at\": \"2005-11-21T13:31:00Z\",\n      \"rpe\": \"1\",\n      \"status\": \"Desactualizado\",\n      \"supplies\": \"Bienes\"\n    }\n  ],\n  \"source_url\": \"https://datosabiertos.dgcp.gob.do/api-dgcp/v1/proveedores?page=1&limit=20&rpe=1\",\n  \"total\": 1\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `records[].rpe` | The supplier's unique identifier in the state registry, returned as a string. |\n| `records[].document_number` | The tax ID (RNC) or national identification number of the supplier. |\n| `records[].legal_name` | The registered legal business name or individual name of the supplier. |\n| `records[].status` | Current state registry status, such as Activo, Suspendido, Cancelado, or Desactualizado. |\n| `records[].mipyme` | Boolean flag indicating whether the supplier is certified as a micro, small, or medium enterprise. |\n| `records[].registered_at` | Timestamp marking when the supplier was enrolled in the registry, in ISO 8601 UTC format. |\n| `records[].certificate_url` | Direct URL to download the supplier's official DGCP registration certificate. |\n| `records[].supplies` | The general category of goods, services, or works the supplier provides, such as Bienes. |\n| `total` | The total number of supplier records matching the search query across all pages. |\n\n## Notes\n\n- Results are paginated using the `page` and `limit` parameters, with response metadata indicating `has_next` and `pages`.\n- Tax IDs supplied to `document_number` should correspond to standard Dominican RNC or Cedula formats without hyphens.\n- To review the procurement transactions or public bids associated with a supplier, cross-reference their details with [datosabiertos-dgcp-gob-do/search-contracts](/apis/datosabiertos-dgcp-gob-do/search-contracts) or [datosabiertos-dgcp-gob-do/search-offers](/apis/datosabiertos-dgcp-gob-do/search-offers).\n- Data comes from Dominican Republic DGCP and is returned as the source publishes it.\n\n## Pricing\n\n$0.001 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/datosabiertos-dgcp-gob-do/search-suppliers",
+  "created_at": "2026-12-28T05:06:34.301Z"
+}

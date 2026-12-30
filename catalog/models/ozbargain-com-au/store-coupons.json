@@ -1,0 +1,59 @@
+{
+  "name": "ozbargain-com-au/store-coupons",
+  "display_name": "OzBargain Store Coupons",
+  "type": "api",
+  "vendor": "OzBargain",
+  "vendor_slug": "ozbargain-com-au",
+  "description": "For coupon codes, promo codes or recent deals at one Australian store.",
+  "tags": [
+    "api",
+    "ozbargain-com-au",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "ozbargain-com-au",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/ozbargain-com-au/store-coupons"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "An ozbargain.com.au/deals/<store> URL."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page; OzBargain challenges pages past 9."
+      },
+      "store": {
+        "type": "string",
+        "description": "Store slug as OzBargain uses it, normally the store domain without www: amazon.com.au, jbhifi.com.au, koorong.com."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# OzBargain Store Coupons API\n\nThis API retrieves active coupon codes and a paginated list of deals associated with a specific merchant on OzBargain. It accepts a store identifier, typically the store domain name, or a direct OzBargain store URL, alongside an optional page number. Responses include store metadata, active promotional codes with expiry dates, and individual deal listings.\n\n## Use cases\n\n- Monitor active discount codes and promotional campaigns for specific Australian retailers.\n- Track recent discounts and price drops submitted for a competitor store.\n- Build merchant deal feeds by aggregating coupon codes and current deal submissions.\n- Detect whether merchant promotions are verified as editor picks or community-flagged as expired.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/ozbargain-com-au/store-coupons\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"store\": \"amazon.com.au\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `page` | number | No | 1-based page; OzBargain challenges pages past 9. |\n| `store` | string | No | Store slug as OzBargain uses it, normally the store domain without www: amazon.com.au, jbhifi.com.au, koorong.com. |\n| `url` | string | No | An ozbargain.com.au/deals/<store> URL. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 220,\n  \"coupon_count\": 5,\n  \"coupons\": [\n    {\n      \"code\": \"GET10GC\",\n      \"description\": \"$10 Promo Credit on $250 Amazon Gift Card Spend in 1 Transaction\",\n      \"editors_pick\": true,\n      \"expires_on\": \"2026-12-31\",\n      \"node_id\": \"989030\",\n      \"source_url\": \"https://www.couponese.com/goto/c/217600\"\n    }\n  ],\n  \"deals\": [\n    {\n      \"author\": \"Nayf3r105\",\n      \"comment_count\": null,\n      \"coupon_codes\": [],\n      \"deal_url\": \"https://www.amazon.com.au/dp/B0GJTNZS4Z\",\n      \"expired\": false,\n      \"expiry\": null,\n      \"image_url\": \"https://files.ozbargain.com.au/n/23/990923l.jpg?h=ca891a6a\",\n      \"list_price\": 599,\n      \"node_id\": \"990923\",\n      \"posted_at_local\": \"2026-12-28T23:02\",\n      \"price\": 303.6,\n      \"section\": \"active\",\n      \"store_domain\": null,\n      \"store_name\": \"Amazon AU\",\n      \"title\": \"[Prime] Philips Baristina Espresso Machine, 16 Bar $303.60 (RRP $599) Delivered @ Amazon AU\",\n      \"url\": \"https://www.ozbargain.com.au/node/990923\",\n      \"votes_neg\": 0,\n      \"votes_pos\": 8\n    }\n  ],\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798477325094,\n  \"page\": 1,\n  \"store\": {\n    \"name\": \"Amazon AU\",\n    \"slug\": \"amazon.com.au\",\n    \"url\": \"https://www.ozbargain.com.au/deals/amazon.com.au\",\n    \"website\": \"www.amazon.com.au\"\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `coupons[].code` | The promotional voucher or coupon code to be used at checkout. |\n| `coupons[].editors_pick` | A boolean indicating whether the coupon code is featured as an OzBargain editor's pick. |\n| `coupons[].expires_on` | The expiration date of the coupon code formatted as YYYY-MM-DD. |\n| `deals[].node_id` | The unique OzBargain post identifier for the deal listing. |\n| `deals[].deal_url` | The outbound direct link to the product or deal on the merchant website. |\n| `deals[].price` | The discounted price in local currency, or null if not explicitly parsed. |\n| `deals[].posted_at_local` | The local submission timestamp formatted as an ISO-8601 string without a time zone offset. |\n| `deals[].expired` | A boolean indicating whether the deal listing has been marked as expired. |\n| `deals[].votes_pos` | The number of positive community votes the deal listing has received. |\n| `next_page` | The 1-based index of the subsequent page of deals, or null if there are no further pages. |\n\n## Notes\n\n- The `store` parameter typically accepts the domain name without the www prefix, such as `amazon.com.au` or `jbhifi.com.au`.\n- Pagination uses 1-based page indices, but upstream challenges typically restrict pagination beyond page 9.\n- To retrieve full discussion comments and details for a specific post, pass the deal's `node_id` to [ozbargain-com-au/get-deal](/apis/ozbargain-com-au/get-deal).\n- Data comes from OzBargain and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/ozbargain-com-au/store-coupons",
+  "created_at": "2026-12-28T15:12:23.18Z"
+}

@@ -1,0 +1,69 @@
+{
+  "name": "faa/tfr-list",
+  "display_name": "FAA public records Tfr List",
+  "type": "api",
+  "vendor": "FAA public records",
+  "vendor_slug": "faa",
+  "description": "List active FAA temporary flight restrictions and NOTAM numbers. Filter by geographic coordinates, radius, state code, or restriction type.",
+  "tags": [
+    "api",
+    "faa",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "faa",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/faa/tfr-list"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "type": {
+        "type": "string",
+        "description": "Case-insensitive type filter matched against the list label, e.g. SPACE OPERATIONS, SECURITY, HAZARDS, VIP."
+      },
+      "state": {
+        "type": "string",
+        "description": "Two-letter state code, e.g. TX, FL."
+      },
+      "latitude": {
+        "type": "number",
+        "example": 10,
+        "description": "Point latitude for a distance filter (with longitude)."
+      },
+      "longitude": {
+        "type": "number",
+        "example": 10,
+        "description": "Point longitude for a distance filter (with latitude)."
+      },
+      "radius_nm": {
+        "type": "number",
+        "example": 10,
+        "description": "Distance filter radius in nautical miles. Default 50."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FAA public records Tfr List API\n\nThis API returns a list of currently active FAA Temporary Flight Restrictions (TFRs) alongside metadata such as NOTAM numbers, types, controlling facilities, and descriptions. Requests can be submitted without parameters to fetch all active restrictions or filtered using geographic coordinates, radius, two-letter state codes, or restriction types.\n\n## Use cases\n\n- Monitor upcoming airspace closures designated for space operations around rocket launch facilities.\n- Check for active VIP, security, or hazard flight restrictions within a specific state before flight planning.\n- Find active restrictions within a set radius in nautical miles from a given latitude and longitude coordinate.\n- Retrieve NOTAM identifiers to look up specific boundary geometries and effective times using the detail endpoint.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/faa/tfr-list\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `latitude` | number | No | Point latitude for a distance filter (with longitude). |\n| `longitude` | number | No | Point longitude for a distance filter (with latitude). |\n| `radius_nm` | number | No | Distance filter radius in nautical miles. Default 50. |\n| `state` | string | No | Two-letter state code, e.g. TX, FL. |\n| `type` | string | No | Case-insensitive type filter matched against the list label, e.g. SPACE OPERATIONS, SECURITY, HAZARDS, VIP. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 57,\n  \"filters\": {\n    \"latitude\": null,\n    \"longitude\": null,\n    \"radius_nm\": null,\n    \"state\": null,\n    \"type\": null\n  },\n  \"observed_at_ms\": 1798441147738,\n  \"source_url\": \"https://tfr.faa.gov/tfrapi/getTfrList\",\n  \"tfrs\": [\n    {\n      \"description\": \"Cincinnati, OH, Monday, December 28, 2026 through Saturday, January 2, 2027 Local\",\n      \"detail_url\": \"https://tfr.faa.gov/tfr3/?page=detail_6_5182\",\n      \"distance_nm\": null,\n      \"facility\": \"ZID\",\n      \"is_new\": true,\n      \"modified_at\": \"2026-12-28T03:05:00Z\",\n      \"notam_id\": \"6/5182\",\n      \"state\": \"OH\",\n      \"type\": \"VIP\"\n    }\n  ],\n  \"total_active\": 57\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of active TFR records returned in the current response. |\n| `total_active` | The total number of active TFRs tracked across the entire system. |\n| `observed_at_ms` | The epoch timestamp in milliseconds when the TFR data was fetched. |\n| `filters.state` | The two-letter US state code applied to filter the results, or null if unconstrained. |\n| `tfrs[].notam_id` | The NOTAM identifier assigned to the temporary flight restriction, such as '6/5182'. |\n| `tfrs[].type` | The category of the restriction, such as 'VIP', 'HAZARDS', or 'SPACE OPERATIONS'. |\n| `tfrs[].facility` | The FAA air traffic control facility code managing the restricted airspace. |\n| `tfrs[].state` | The two-letter postal abbreviation of the state where the restriction is located. |\n| `tfrs[].modified_at` | The ISO 8601 UTC timestamp indicating when the restriction record was last updated. |\n| `tfrs[].distance_nm` | The distance in nautical miles from the query coordinates, or null if coordinate filtering was not used. |\n\n## Notes\n\n- When querying by coordinate distance, both latitude and longitude are required; radius_nm defaults to 50 nautical miles if omitted.\n- Coordinate queries only evaluate TFRs that have published geometry shapes on record and sort matches from nearest to farthest.\n- Expired TFRs are automatically excluded from the list.\n- To retrieve exact geographic boundaries, altitudes, and active time intervals for a NOTAM, query [faa/tfr-detail](/apis/faa/tfr-detail).\n- Data comes from FAA public records and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/faa/tfr-list",
+  "created_at": "2026-12-28T05:10:26.674Z"
+}

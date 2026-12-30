@@ -1,0 +1,51 @@
+{
+  "name": "irs/form990-status",
+  "display_name": "IRS Form990 Status",
+  "type": "api",
+  "vendor": "IRS",
+  "vendor_slug": "irs",
+  "description": "Before form990_list to learn the batch ids of a year, or between runs to see whether a new monthly batch appeared (publication_id changes).",
+  "tags": [
+    "api",
+    "irs",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "irs",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/irs/form990-status"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "year": {
+        "type": "number",
+        "example": 2000,
+        "description": "Filing year (the OBJECT_ID's first four digits, the directory under /pub/epostcard/990/xml/). Omitted: the latest year on the downloads page."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# IRS Form990 Status API\n\nThe IRS Form990 Status API returns release metadata and file-level HTTP headers for Form 990 e-file XML zip archives and index CSVs for a target filing year. It requires an optional tax year parameter and defaults to the most recent year available on the IRS downloads page.\n\n## Use cases\n\n- Check whether a new monthly Form 990 batch has been published before triggering full download pipelines.\n- Retrieve the current list of available XML zip archive URLs and batch identifiers for a specific tax year.\n- Detect remote file updates by tracking changes to the top-level publication identifier and individual batch ETags.\n- Inspect the file size and HTTP metadata of the yearly index CSV file prior to parsing.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/irs/form990-status\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `year` | number | No | Filing year (the OBJECT_ID's first four digits, the directory under /pub/epostcard/990/xml/). Omitted: the latest year on the downloads page. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"batch_count\": 15,\n  \"batches\": [\n    {\n      \"batch\": \"2026_TEOS_XML_01A\",\n      \"content_type\": \"application/zip\",\n      \"etag\": \"6b2430ef-442f787\",\n      \"last_modified\": \"2026-12-17T18:58:55Z\",\n      \"publication_id\": \"2026_TEOS_XML_01A@6b2430ef-442f787\",\n      \"size_bytes\": 71497607,\n      \"url\": \"https://apps.irs.gov/pub/epostcard/990/xml/2026/2026_TEOS_XML_01A.zip\"\n    }\n  ],\n  \"content_hash_note\": \"IRS posts no checksums; the per-file ETag is the version signal and each zip member carries its CRC32.\",\n  \"downloads_url\": \"https://www.irs.gov/charities-non-profits/form-990-series-downloads\",\n  \"index\": {\n    \"content_type\": \"text/plain\",\n    \"etag\": \"6b24313d-4fcdb1d\",\n    \"last_modified\": \"2026-12-17T19:00:13Z\",\n    \"size_bytes\": 83680029,\n    \"url\": \"https://apps.irs.gov/pub/epostcard/990/xml/2026/index_2026.csv\"\n  },\n  \"latest_year\": 2026,\n  \"license_note\": \"No licence statement on the downloads page; works of the US federal government are not subject to copyright (17 USC 105).\",\n  \"publication_id\": \"2026/2026_TEOS_XML_11D@6b243137-139298f6\",\n  \"published_at\": \"2026-12-17T19:00:07Z\",\n  \"retrieved_at\": \"2026-12-28T06:58:03Z\",\n  \"total_size_bytes\": 4332586500,\n  \"year\": 2026\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `year` | The four-digit filing year corresponding to the returned batches and index file. |\n| `publication_id` | A compound version string combining the latest batch name and its ETag to represent the overall release state. |\n| `batch_count` | The total number of XML zip batches available for the specified year. |\n| `total_size_bytes` | The combined size of all XML zip archive batches for the year, in bytes. |\n| `batches[].batch` | The unique name identifying the specific monthly or release archive batch. |\n| `batches[].etag` | The HTTP ETag header value for the batch zip file, serving as its version check. |\n| `batches[].url` | The direct HTTPS download URL for the batch zip archive. |\n| `batches[].size_bytes` | The uncompressed or archive transfer size of the batch zip file, in bytes. |\n| `index.url` | The direct HTTPS download URL for the year's master index CSV file. |\n| `index.last_modified` | The ISO 8601 UTC timestamp reporting when the index CSV was last modified on the host. |\n\n## Notes\n\n- Provide `year` as a numeric four-digit integer; if omitted, the endpoint defaults to the latest filing year available on the IRS site.\n- ETags serve as the primary version indicators because the upstream host does not publish file checksums.\n- Use this status check before querying [irs/form990-list](/apis/irs/form990-list) to discover current batch identifiers.\n- Data comes from IRS and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/irs/form990-status",
+  "created_at": "2026-12-28T05:41:23.152Z"
+}

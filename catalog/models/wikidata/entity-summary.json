@@ -1,0 +1,64 @@
+{
+  "name": "wikidata/entity-summary",
+  "display_name": "Wikidata Entity Summary",
+  "type": "api",
+  "vendor": "Wikidata",
+  "vendor_slug": "wikidata",
+  "description": "Score how established a set of entities is (how many statements, identifiers, Wikipedia sitelinks, how often the item is viewed) before fetching full detail, or compare several candidates from `search_entities`.",
+  "tags": [
+    "api",
+    "wikidata",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "wikidata",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/wikidata/entity-summary"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "ids"
+    ],
+    "properties": {
+      "ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "Q312",
+          "Q95"
+        ],
+        "description": "1 to 50 entity ids."
+      },
+      "pageview_days": {
+        "type": "number",
+        "example": 10,
+        "description": "Days of page views to return, 1-60 (default 7). The current day is null (not yet aggregated)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Wikidata Entity Summary API\n\nReturns high-level metadata, content counts, and recent traffic metrics for up to 50 Wikidata entity or property IDs in a single call. Each entry includes the English label, description, aliases, primary image file, sitelink and statement totals, and daily page views. The endpoint requires an array of entity IDs and accepts an optional day count for page view history.\n\n## Use cases\n\n- Compare prominence metrics across multiple candidate entities returned by search queries.\n- Screen for well-developed items by checking statement and sitelink totals before requesting complete claim graphs.\n- Track daily view volume over a 1 to 60-day window to detect spikes in interest for given concepts.\n- Display preview cards featuring basic labels, descriptions, and Commons image filenames for lists of entities.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/wikidata/entity-summary\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"ids\": [\"Q312\", \"Q95\"]}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `ids` | array<string> | Yes | 1 to 50 entity ids. |\n| `pageview_days` | number | No | Days of page views to return, 1-60 (default 7). The current day is null (not yet aggregated). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 2,\n  \"entities\": [\n    {\n      \"aliases\": [\n        \"Apple (company)\"\n      ],\n      \"description\": \"American multinational technology company based in Cupertino, California\",\n      \"id\": \"Q312\",\n      \"identifier_count\": 216,\n      \"label\": \"Apple Inc.\",\n      \"last_revision_id\": 2589931212,\n      \"page_id\": 499,\n      \"page_image\": \"Apple_park_cupertino_2019.jpg\",\n      \"pageviews\": {\n        \"2026-12-21\": 66,\n        \"2026-12-22\": 342,\n        \"2026-12-23\": 148,\n        \"2026-12-24\": 39,\n        \"2026-12-25\": 11,\n        \"2026-12-26\": 9,\n        \"2026-12-27\": null\n      },\n      \"pageviews_total\": 615,\n      \"sitelink_count\": 185,\n      \"statement_count\": 1231,\n      \"touched\": \"2026-12-28T05:38:18Z\",\n      \"url\": \"https://www.wikidata.org/wiki/Q312\"\n    }\n  ],\n  \"missing_ids\": [],\n  \"observed_at_ms\": 1798442319961,\n  \"source_url\": \"https://www.wikidata.org/w/api.php?action=query&prop=pageprops%7Centityterms%7Cpageviews%7Cinfo&titles=Q312%7CQ95&wbetterms=label%7Cdescription%7Calias&pvipd...\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `entities[].id` | Wikidata entity or property identifier. |\n| `entities[].statement_count` | Total count of claims and statements defined on the entity. |\n| `entities[].identifier_count` | Total count of external authority identifiers linked to the entity. |\n| `entities[].sitelink_count` | Number of connected Wikimedia project pages, including language-specific Wikipedia editions. |\n| `entities[].page_image` | Filename of the primary representative image stored on Wikimedia Commons. |\n| `entities[].pageviews` | Map of UTC dates (YYYY-MM-DD) to daily page view counts on wikidata.org, where the unaggregated current day is null. |\n| `entities[].pageviews_total` | Sum of all recorded page views across the queried date range. |\n| `entities[].touched` | ISO 8601 UTC timestamp showing when the entity page was last updated or cached. |\n\n## Notes\n\n- Accepts between 1 and 50 entity IDs per request via the ids array parameter.\n- The pageview_days parameter accepts an integer from 1 to 60 (defaulting to 7).\n- If none of the supplied IDs exist, the API returns a not_found error; otherwise, valid entities appear in entities and nonexistent IDs appear in missing_ids.\n- To find matching IDs by keyword or retrieve complete claim data, see [wikidata/search-entities](/apis/wikidata/search-entities) and [wikidata/get-entity](/apis/wikidata/get-entity).\n- Data comes from Wikidata and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/wikidata/entity-summary",
+  "created_at": "2026-12-28T05:30:08.685Z"
+}

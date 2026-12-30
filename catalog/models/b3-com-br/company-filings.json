@@ -1,0 +1,73 @@
+{
+  "name": "b3-com-br/company-filings",
+  "display_name": "B3 listed companies and indices Company Filings",
+  "type": "api",
+  "vendor": "B3 listed companies and indices",
+  "vendor_slug": "b3-com-br",
+  "description": "For a company's regulatory disclosures; filter by `category` id (1 Assembleia, 2 Reunião da Administração, 3 Aviso aos Acionistas, 4 Fato Relevante, 6 Comunicado ao Mercado, 7 Dados Econômico-Financeiros, 8 Valores…",
+  "tags": [
+    "api",
+    "b3-com-br",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "b3-com-br",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/b3-com-br/company-filings"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "code_cvm"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page number."
+      },
+      "year": {
+        "type": "number",
+        "example": 1990,
+        "description": "Calendar year of delivery; defaults to the current year."
+      },
+      "category": {
+        "type": "number",
+        "example": 10,
+        "description": "B3 filing category id; omit for all categories."
+      },
+      "code_cvm": {
+        "type": "string",
+        "example": "9512",
+        "description": "CVM registration code, e.g. `9512`. Pattern: ^[0-9]+$."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 10,
+        "description": "Rows per page; B3 returns an empty page above 120."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# B3 listed companies and indices Company Filings API\n\nThis API retrieves paginated regulatory CVM filings delivered by a B3-listed Brazilian company within a specific calendar year. It requires a CVM company registration code and accepts optional filters for filing category, year, and pagination controls.\n\n## Use cases\n\n- Monitor corporate material facts and notices to the market published by a specific issuer.\n- Retrieve direct CVM viewer and download links for board meeting minutes and shareholder assembly filings.\n- Audit annual regulatory submissions and filing version changes for compliance verification.\n- Integrate direct access to Brazilian financial statement disclosure documents into internal research dashboards.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/b3-com-br/company-filings\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"code_cvm\": \"9512\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `category` | number | No | B3 filing category id; omit for all categories. |\n| `code_cvm` | string | Yes | CVM registration code, e.g. `9512`. Pattern: ^[0-9]+$. |\n| `page` | number | No | 1-based page number. |\n| `page_size` | number | No | Rows per page; B3 returns an empty page above 120. |\n| `year` | number | No | Calendar year of delivery; defaults to the current year. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"category\": null,\n  \"code_cvm\": \"9512\",\n  \"country\": \"BR\",\n  \"filings\": [\n    {\n      \"cancelled_on\": null,\n      \"category\": \"Comunicado ao Mercado\",\n      \"code_cvm\": \"9512\",\n      \"company_name\": \"PETROLEO BRASILEIRO S.A. PETROBRAS\",\n      \"delivered_at\": \"2026-12-23T18:01:26\",\n      \"delivery\": \"Apresentação\",\n      \"download_url\": \"https://www.rad.cvm.gov.br/ENET/frmDownloadDocumento.aspx?Tela=ext&numSequencia=1129140&numVersao=1&numProtocolo=1604434&descTipo=IPE&CodigoInstituicao=1\",\n      \"kind\": null,\n      \"reference_date\": \"2026-12-23\",\n      \"status\": \"Ativo\",\n      \"subject\": \"Petrobras e EDF power solutions firmam parceria para implantação de usina eólica na Bahia com fornecimento de energia renovável à Transpetro\",\n      \"trading_name\": \"PETROBRAS\",\n      \"type\": \"Outros Comunicados Não Considerados Fatos Relevantes\",\n      \"version\": \"1\",\n      \"view_url\": \"https://www.rad.cvm.gov.br/ENETWEB/frmExibirArquivoIPEExterno.aspx?ID=1604434\"\n    }\n  ],\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798474769589,\n  \"page\": 1,\n  \"page_size\": 20,\n  \"source\": \"b3.com.br\",\n  \"total_pages\": 15,\n  \"total_records\": 284,\n  \"year\": 2026\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `code_cvm` | The numeric CVM registration identifier for the queried company as a string. |\n| `year` | The calendar year of filing delivery represented in the results. |\n| `total_records` | Total count of filings matching the query parameters across all pages. |\n| `filings[].category` | The general classification of the filing, such as 'Comunicado ao Mercado'. |\n| `filings[].delivered_at` | The timestamp when the filing was submitted to CVM, formatted as an ISO 8601 string. |\n| `filings[].subject` | A brief summary or title describing the contents of the regulatory filing. |\n| `filings[].status` | The current status of the filing, such as 'Ativo'. |\n| `filings[].view_url` | A direct web URL to inspect the filing on the CVM external viewer portal. |\n| `filings[].download_url` | A direct web URL to download the raw filing document from CVM. |\n\n## Notes\n\n- If `year` is omitted, the API defaults to the current calendar year.\n- The `page_size` parameter cannot exceed 120; passing a higher value results in empty responses.\n- Find a company's CVM registration code using [b3-com-br/search-companies](/apis/b3-com-br/search-companies) or [b3-com-br/company](/apis/b3-com-br/company).\n- Data comes from B3 listed companies and indices and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/b3-com-br/company-filings",
+  "created_at": "2026-12-28T14:03:22.607Z"
+}

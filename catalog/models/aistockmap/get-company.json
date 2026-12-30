@@ -1,0 +1,55 @@
+{
+  "name": "aistockmap/get-company",
+  "display_name": "Aistockmap Get Company",
+  "type": "api",
+  "vendor": "Aistockmap",
+  "vendor_slug": "aistockmap",
+  "description": "Use after search_companies when you have a code (or paste a https://aistockmap.com/c/{code}/ URL).",
+  "tags": [
+    "api",
+    "aistockmap",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "aistockmap",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/aistockmap/get-company"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Alternatively a company page URL https://aistockmap.com/c/{code}/."
+      },
+      "code": {
+        "type": "string",
+        "example": "2330",
+        "description": "Stock code as Aistockmap uses it: TW 4-6 digit code (2330, 00400A), US ticker (NVDA), JP {code}.JP, KR {code}.KS. Case-insensitive; normalized to upper case. Pattern: ^[A-Za-z0-9][A-Za-z0-9.\\-]{0,11}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Aistockmap Get Company API\n\nThis API returns profile metadata, thematic classifications, and the latest trading quote for a single company or ETF. It accepts either a stock ticker symbol or an Aistockmap company page URL as input. For Taiwan-listed assets, the response includes a full MOPS registry profile, while other supported markets return basic registry data.\n\n## Use cases\n\n- Populating a company overview page with executive contacts, capital structure, and registry information.\n- Displaying the latest trading price, volume, and one-day percentage change alongside corporate details.\n- Categorizing stocks by mapping their associated thematic industry and technology topics.\n- Resolving company identities and profile details immediately following a search query.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/aistockmap/get-company\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"code\": \"2330\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `code` | string | No | Stock code as Aistockmap uses it: TW 4-6 digit code (2330, 00400A), US ticker (NVDA), JP {code}.JP, KR {code}.KS. Case-insensitive; normalized to upper case. Pattern: ^[A-Za-z0-9][A-Za-z0-9.\\-]{0,11}$. |\n| `url` | string | No | Alternatively a company page URL https://aistockmap.com/c/{code}/. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"code\": \"2330\",\n  \"is_etf\": false,\n  \"market\": \"tw\",\n  \"name\": \"台積電\",\n  \"observed_at_ms\": 1798477706442,\n  \"profile\": {\n    \"address\": \"新竹科學園區力行六路8號\",\n    \"chairman\": \"魏哲家\",\n    \"company_name\": \"台灣積體電路製造股份有限公司\",\n    \"currency\": \"TWD\",\n    \"email\": \"invest@tsmc.com\",\n    \"financial_report_type\": 1,\n    \"foreign_registration_country\": \"－\",\n    \"general_manager\": \"總裁: 魏哲家\",\n    \"industry_code\": 24,\n    \"industry_name\": \"半導體業\",\n    \"issued_common_shares\": 25932364970,\n    \"listing_date\": \"1994-09-05\",\n    \"paid_in_capital\": 259323649700,\n    \"par_value_per_share\": 10,\n    \"phone\": \"03-5636688\",\n    \"preferred_shares\": 0,\n    \"private_placement_shares\": 0,\n    \"report_date\": 1151223,\n    \"short_name\": \"台積電\",\n    \"spokesperson\": \"黃仁昭\",\n    \"spokesperson_title\": \"資深副總經理暨財務長\",\n    \"stock_type\": \"COMMON\",\n    \"tax_id\": 22099131,\n    \"website\": \"https://www.tsmc.com\"\n  },\n  \"quote\": {\n    \"change_1d_percent\": 0,\n    \"code\": \"2330\",\n    \"price\": 2120,\n    \"url\": \"https://aistockmap.com/c/2330/\",\n    \"volume\": 18463792\n  },\n  \"topic_count\": 6,\n  \"topics\": [\n    \"cowos-advanced-packaging\"\n  ],\n  \"url\": \"https://aistockmap.com/c/2330/\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `code` | Stock code or ticker symbol normalized to uppercase. |\n| `is_etf` | Boolean flag indicating whether the entity is an exchange-traded fund. |\n| `market` | Two-letter market code where the security trades, such as \"tw\". |\n| `name` | Common or localized display name of the company. |\n| `profile.paid_in_capital` | Total paid-in capital reported in the company's local reporting currency. |\n| `profile.listing_date` | The date the security was listed, formatted as YYYY-MM-DD. |\n| `quote.price` | Most recent trading price in local currency units. |\n| `quote.change_1d_percent` | Price change over the prior trading day expressed as a percentage. |\n| `quote.volume` | Total share volume traded during the latest session. |\n| `topics[]` | Slugs of thematic topics or industrial classifications associated with the company. |\n\n## Notes\n\n- Provide either `code` (e.g., TW codes like \"2330\", US tickers like \"NVDA\", or dot-suffixed codes like \".JP\" and \".KS\") or a full Aistockmap company `url`.\n- The `profile` field will be null if no registry record exists for the code, and `quote` will be null if market pricing is unavailable.\n- To look up valid company codes by keyword or company name, use [aistockmap/search-companies](/apis/aistockmap/search-companies).\n- Data comes from Aistockmap and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/aistockmap/get-company",
+  "created_at": "2026-12-28T13:53:52.454Z"
+}

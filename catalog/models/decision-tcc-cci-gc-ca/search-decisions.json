@@ -1,0 +1,76 @@
+{
+  "name": "decision-tcc-cci-gc-ca/search-decisions",
+  "display_name": "Tax Court of Canada Judgments Search Decisions",
+  "type": "api",
+  "vendor": "Tax Court of Canada Judgments",
+  "vendor_slug": "decision-tcc-cci-gc-ca",
+  "description": "Find Tax Court of Canada cases on a tax topic ('input tax credits', 'gross negligence penalty', 'insurable employment') or by party name.",
+  "tags": [
+    "api",
+    "decision-tcc-cci-gc-ca",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "decision-tcc-cci-gc-ca",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/decision-tcc-cci-gc-ca/search-decisions"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "Result page, 25 per page (default 1); the next page number is the continuation cursor."
+      },
+      "sort": {
+        "type": "string",
+        "example": "relevance",
+        "description": "'relevance' (default) or 'date' (newest first)."
+      },
+      "query": {
+        "type": "string",
+        "example": "input tax credits",
+        "description": "Words to find in the judgments; the site's syntax applies (quotes for a phrase)."
+      },
+      "date_to": {
+        "type": "string",
+        "description": "Latest judgment date, YYYY-MM-DD. Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      },
+      "language": {
+        "type": "string",
+        "example": "en",
+        "description": "Page language: 'en' (default) or 'fr'. Many judgments are published in both official languages; some only in the language of the hearing."
+      },
+      "date_from": {
+        "type": "string",
+        "description": "Earliest judgment date, YYYY-MM-DD. Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Tax Court of Canada Judgments Search Decisions API\n\nThis API performs full-text searches across Tax Court of Canada decisions published on decision.tcc-cci.gc.ca. It accepts text search terms along with optional date filters, language preferences, and sort orders, returning up to 25 matching judgments per page alongside total match counts.\n\n## Use cases\n\n- Search for historical Tax Court of Canada rulings concerning specific tax issues such as input tax credits or gross negligence penalties.\n- Locate previous judicial decisions involving a specific taxpayer or corporate entity by searching party names.\n- Track newly published tax decisions within a given date range by sorting queries by date.\n- Retrieve official decision identifiers and PDF links for downstream legal citation verification.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/decision-tcc-cci-gc-ca/search-decisions\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"input tax credits\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `date_from` | string | No | Earliest judgment date, YYYY-MM-DD. Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `date_to` | string | No | Latest judgment date, YYYY-MM-DD. Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `language` | string | No | Page language: 'en' (default) or 'fr'. Many judgments are published in both official languages; some only in the language of the hearing. |\n| `page` | number | No | Result page, 25 per page (default 1); the next page number is the continuation cursor. |\n| `query` | string | Yes | Words to find in the judgments; the site's syntax applies (quotes for a phrase). |\n| `sort` | string | No | 'relevance' (default) or 'date' (newest first). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"date_from\": null,\n  \"date_to\": null,\n  \"language\": \"en\",\n  \"observed_at_ms\": 1798473717506,\n  \"page\": 1,\n  \"query\": \"input tax credits\",\n  \"results\": [\n    {\n      \"decision_date\": \"2008-06-18\",\n      \"item_id\": 28728,\n      \"language\": \"en\",\n      \"neutral_citation\": \"2008 TCC 360\",\n      \"pdf_url\": \"https://decision.tcc-cci.gc.ca/tcc-cci/decisions/en/28728/1/document.do\",\n      \"subjects\": [\n        \"Part IX of the Excise Tax Act (GST)\"\n      ],\n      \"title\": \"Engleburn Services Inc. v. The Queen\",\n      \"url\": \"https://decision.tcc-cci.gc.ca/tcc-cci/decisions/en/item/28728/index.do\"\n    }\n  ],\n  \"sort\": \"relevance\",\n  \"source_url\": \"https://decision.tcc-cci.gc.ca/tcc-cci/en/d/s/index.do?cont=input+tax+credits&ref=&d1=&d2=&p=&col=52&su=&or=\",\n  \"total\": 1053\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `page` | The current 1-based page index of the returned search results. |\n| `total` | The total number of decisions matching the search query across all pages. |\n| `results[].item_id` | The unique integer identifier for the decision record. |\n| `results[].title` | The style of cause or official title of the legal proceedings. |\n| `results[].decision_date` | The date the judgment was rendered, formatted as YYYY-MM-DD. |\n| `results[].neutral_citation` | The standard neutral citation string for the case, or null if unassigned. |\n| `results[].subjects[]` | Statutory provisions or legal subject classifications associated with the ruling. |\n| `results[].url` | The direct web URL to the HTML version of the decision. |\n| `results[].pdf_url` | The direct web URL to download the judgment in PDF format, or null if unavailable. |\n\n## Notes\n\n- Exact phrase searches can be executed by enclosing query terms in double quotes.\n- Pagination uses 1-based indexing and returns 25 results per page; pass incremented values to the page parameter to fetch subsequent results.\n- Date parameters ('date_from' and 'date_to') require strings strictly matching the YYYY-MM-DD format.\n- To read the complete text of a discovered decision using its item ID, use [decision-tcc-cci-gc-ca/get-decision](/apis/decision-tcc-cci-gc-ca/get-decision), or use [decision-tcc-cci-gc-ca/resolve-citation](/apis/decision-tcc-cci-gc-ca/resolve-citation) when looking up an exact citation or docket number.\n- Data comes from Tax Court of Canada Judgments and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/decision-tcc-cci-gc-ca/search-decisions",
+  "created_at": "2026-12-28T14:28:56.046Z"
+}

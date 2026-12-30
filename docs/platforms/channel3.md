@@ -1,9 +1,22 @@
-# Channel3 API: 11 endpoints with pricing and code examples
+# Channel3 API: 22 endpoints with pricing and code examples
 
-Call 11 Channel3 endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
+Call 22 Channel3 endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
+
+[Search Channel3 in the CLI catalog](https://sandbaseai.github.io/cli/catalog/#filters=q=platform%3A%22Channel3%22) · Add keywords or filter by type and price. No API key required.
 
 | Endpoint | What it does | Price |
 |---|---|---|
+| [`channel3-catalog/brands-list`](../models/channel3-catalog/brands-list.md) | Use to see the leading brands in a category. | variable (reference: $0.002) |
+| [`channel3-catalog/brands-search`](../models/channel3-catalog/brands-search.md) | Use to turn a brand name into the Channel3 brand id the product filters take. | variable (reference: $0.002) |
+| [`channel3-catalog/categories-all`](../models/channel3-catalog/categories-all.md) | Use to walk Channel3's category taxonomy, starting from the roots. | variable (reference: $0.002) |
+| [`channel3-catalog/categories-details`](../models/channel3-catalog/categories-details.md) | Use to read a category's children and the attributes its products carry. | variable (reference: $0.002) |
+| [`channel3-catalog/categories-search`](../models/channel3-catalog/categories-search.md) | Use to turn words into the category slug the product filters take. | variable (reference: $0.002) |
+| [`channel3-catalog/merchants-get`](../models/channel3-catalog/merchants-get.md) | Use to check one retailer's coverage from its domain or Channel3 id. | variable (reference: $0.002) |
+| [`channel3-catalog/merchants-search`](../models/channel3-catalog/merchants-search.md) | Use to check whether Channel3 covers a retailer and to get the website id the product filters take. | variable (reference: $0.002) |
+| [`channel3-catalog/products-browse`](../models/channel3-catalog/products-browse.md) | Use for a grid of a brand's, a retailer's or a category's top products when there is no search phrase. | variable (reference: $0.006) |
+| [`channel3-catalog/products-lookup`](../models/channel3-catalog/products-lookup.md) | Use to turn a product page URL into structured product data: price, availability, brand, images and offers. | variable (reference: $0.006) |
+| [`channel3-catalog/products-search`](../models/channel3-catalog/products-search.md) | Use to find products to buy across retailers from a description, or products that look like an image (pass image_url). | variable (reference: $0.006) |
+| [`channel3-catalog/products-search-by-image`](../models/channel3-catalog/products-search-by-image.md) | Use when you have a photo or product image and want products that look like it. | variable (reference: $0.006) |
 | [`channel3/brands`](../models/channel3/brands.md) | List top brands, optionally only those selling given categories, with cursor paging. | $0 per run |
 | [`channel3/brands-search`](../models/channel3/brands-search.md) | Find brands by name or keyword, optionally within categories, to filter product searches. | $0 per run |
 | [`channel3/browse`](../models/channel3/browse.md) | Page through products for a set of brands, retailers or categories, with offers. | $0.007 per call |
@@ -18,14 +31,14 @@ Call 11 Channel3 endpoints through SandBase with one API key: no separate accoun
 
 ## Quick start
 
-[Preview `channel3/brands` and its catalog price](https://sandbaseai.github.io/cli/catalog/#filters=q=channel3%2Fbrands) without an API key or a model call.
+[Preview `channel3-catalog/brands-list` and its catalog price](https://sandbaseai.github.io/cli/catalog/#filters=q=channel3-catalog%2Fbrands-list) without an API key or a model call.
 
 The curl command below sends a live request and may incur charges.
 
 ```bash
 curl https://api.sandbase.ai/v1/run \
   -H "Authorization: Bearer $SANDBASE_API_KEY" -H 'Content-Type: application/json' \
-  -d '{"model": "channel3/brands"}'
+  -d '{"model": "channel3-catalog/brands-list"}'
 ```
 
 Get a key at [sandbase.ai](https://www.sandbase.ai/console). Back to [all platforms](README.md).

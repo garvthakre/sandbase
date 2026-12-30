@@ -1,0 +1,45 @@
+{
+  "name": "mof-go-jp/source-status",
+  "display_name": "Japan MOF sanctions list and JGB yields Source Status",
+  "type": "api",
+  "vendor": "Japan MOF sanctions list and JGB yields",
+  "vendor_slug": "mof-go-jp",
+  "description": "Before a full `records_list` sweep, or to decide whether a stored snapshot is stale: compare `publication_id` and `content_hash`.",
+  "tags": [
+    "api",
+    "mof-go-jp",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "mof-go-jp",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/mof-go-jp/source-status"
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {},
+    "required": []
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Japan MOF sanctions list and JGB yields Source Status API\n\nThis endpoint provides metadata and version verification details for the latest Japan Ministry of Finance (MOF) sanctions files. It returns file URLs, HTTP headers, computed SHA-256 hashes, record counts, and active sanction program definitions extracted from the official publication. The endpoint requires no input parameters.\n\n## Use cases\n\n- Verify if local sanctions datasets are outdated by comparing publication_id and content_hash values.\n- Decide whether to trigger a full dataset sync using [mof-go-jp/records-list](/apis/mof-go-jp/records-list).\n- Track file sizes and HTTP ETags of official asset freeze and vessel CSV/XLSX files.\n- Retrieve current Japanese and English sanction program labels alongside their active entry counts.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/mof-go-jp/source-status\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"content_hash\": \"sha256:eb3de7654cb1c5b057f2866580d1849911045e0318a8550d44285aca94d96863\",\n  \"files\": {\n    \"asset_freeze_csv\": {\n      \"etag\": \"\\\"3294f3-6609c850313c0\\\"\",\n      \"last_modified\": \"Thu, 19 Nov 2026 08:00:23 GMT\",\n      \"publication_id\": \"20261120\",\n      \"record_count\": 2896,\n      \"sha256\": \"eb3de7654cb1c5b057f2866580d1849911045e0318a8550d44285aca94d96863\",\n      \"size_bytes\": 3314928,\n      \"url\": \"https://www.mof.go.jp/policy/international_policy/gaitame_kawase/gaitame/economic_sanctions/shisantouketsu20261120.csv\"\n    },\n    \"asset_freeze_xlsx\": {\n      \"etag\": \"\\\"ff81f-6609c84f3d180\\\"\",\n      \"last_modified\": \"Thu, 19 Nov 2026 08:00:22 GMT\",\n      \"publication_id\": \"20261120\",\n      \"record_count\": null,\n      \"sha256\": \"7b28f548ed005c74e30befb3b7748df3407ec667539b906f94453b2d9c2e544f\",\n      \"size_bytes\": 1046559,\n      \"url\": \"https://www.mof.go.jp/policy/international_policy/gaitame_kawase/gaitame/economic_sanctions/shisantouketsu20261120.xlsx\"\n    },\n    \"vessels_csv\": {\n      \"etag\": \"\\\"4f6-65cd763e164c6\\\"\",\n      \"last_modified\": \"Fri, 02 Oct 2026 08:33:43 GMT\",\n      \"publication_id\": \"20261002\",\n      \"record_count\": 35,\n      \"sha256\": \"8658b16a6df7e94df5d58abac19329ceda6b852303eff09706bdf4bc39a15d0f\",\n      \"size_bytes\": 1267,\n      \"url\": \"https://www.mof.go.jp/policy/international_policy/gaitame_kawase/gaitame/economic_sanctions/ekimukisei_IMOnumber_20261002.csv\"\n    }\n  },\n  \"list_page\": {\n    \"etag\": \"\\\"a547-6609c8479bf80\\\"\",\n    \"last_modified\": \"Thu, 19 Nov 2026 08:00:14 GMT\",\n    \"url\": \"https://www.mof.go.jp/policy/international_policy/gaitame_kawase/gaitame/economic_sanctions/list.html\"\n  },\n  \"observed_at_ms\": 1798473773137,\n  \"programs\": [\n    {\n      \"code\": 1,\n      \"label\": \"ミロシェビッチ前ユーゴ大統領関係者\",\n      \"label_en\": \"Associates of former Yugoslav President Milosevic\",\n      \"lifted\": false,\n      \"record_count\": 10\n    }\n  ],\n  \"publication_id\": \"20261120\",\n  \"published_at\": \"2026-11-20\",\n  \"record_count\": 2896,\n  \"retrieved_at\": \"2026-12-28T16:02:46Z\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `content_hash` | The SHA-256 digest of the primary consolidated asset freeze CSV content, prefixed with 'sha256:'. |\n| `publication_id` | Identifier representing the publication date of the sanctions list in YYYYMMDD format. |\n| `published_at` | Publication date of the latest sanctions release in ISO 8601 YYYY-MM-DD format. |\n| `record_count` | Total number of records contained in the latest consolidated asset freeze file. |\n| `files.asset_freeze_csv.size_bytes` | File size of the official asset freeze CSV document in bytes. |\n| `files.asset_freeze_csv.url` | Direct URL pointing to the official asset freeze CSV file on the Ministry of Finance website. |\n| `files.vessels_csv.record_count` | Total count of sanctioned vessel entries listed in the vessel IMO number CSV. |\n| `programs[].code` | Integer identifier assigned to the specific sanction program. |\n| `programs[].label_en` | English descriptive title of the sanction program category. |\n| `programs[].lifted` | Boolean flag indicating whether sanctions under this program have been rescinded. |\n\n## Notes\n\n- Requests require an empty JSON object as the payload; no query or body parameters are accepted.\n- The response aggregates metadata across three source files (asset freeze CSV/XLSX and vessels CSV), totaling around 4.5 MB on the publisher side.\n- To retrieve individual sanctions entries after confirming an update, use [mof-go-jp/records-list](/apis/mof-go-jp/records-list) or [mof-go-jp/records-get](/apis/mof-go-jp/records-get).\n- Data comes from Japan MOF sanctions list and JGB yields and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/mof-go-jp/source-status",
+  "created_at": "2026-12-28T15:00:53.224Z"
+}

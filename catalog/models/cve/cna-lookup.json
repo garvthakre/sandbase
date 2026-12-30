@@ -1,0 +1,68 @@
+{
+  "name": "cve/cna-lookup",
+  "display_name": "CVE Program CVE Services Cna Lookup",
+  "type": "api",
+  "vendor": "CVE Program CVE Services",
+  "vendor_slug": "cve",
+  "description": "You need who issues CVEs for a vendor or project, where to report a vulnerability, or what a record's assigner_short_name stands for.",
+  "tags": [
+    "api",
+    "cve",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "cve",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/cve/cna-lookup"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A https://www.cve.org/PartnerInformation/ListofPartners/partner/<short name> URL. Pattern: ^https?://."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Results, default 10."
+      },
+      "query": {
+        "type": "string",
+        "description": "Words that must all appear in the CNA short name, organization name or scope, e.g. jenkins or 'red hat'."
+      },
+      "country": {
+        "type": "string",
+        "description": "Country as cve.org writes it (USA, China, Germany ...)."
+      },
+      "short_name": {
+        "type": "string",
+        "example": "jenkins",
+        "description": "Exact CNA short name (case-insensitive), e.g. apache or a record's assigner_short_name. Unknown names are not_found."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# CVE Program CVE Services Cna Lookup API\n\nThis API looks up CVE Numbering Authority (CNA) partner details maintained by the CVE Program, including assigned scopes, contact emails, disclosure policies, and organizational hierarchy. It accepts search parameters such as exact short names, free-text query strings, countries, or direct cve.org partner profile URLs.\n\n## Use cases\n\n- Identify the authorized CNA and vulnerability reporting email for an open-source project or commercial vendor.\n- Resolve the `assigner_short_name` found on a vulnerability record from [cve/cve-record](/apis/cve/cve-record) to the full organization name and scope.\n- Audit which security advisories and vulnerability disclosure policies are associated with a specific partner.\n- List all registered CVE Numbering Authorities operating within a specific country.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/cve/cna-lookup\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"short_name\": \"jenkins\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `country` | string | No | Country as cve.org writes it (USA, China, Germany ...). |\n| `limit` | number | No | Results, default 10. |\n| `query` | string | No | Words that must all appear in the CNA short name, organization name or scope, e.g. jenkins or 'red hat'. |\n| `short_name` | string | No | Exact CNA short name (case-insensitive), e.g. apache or a record's assigner_short_name. Unknown names are not_found. |\n| `url` | string | No | A https://www.cve.org/PartnerInformation/ListofPartners/partner/<short name> URL. Pattern: ^https?://. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"cnas\": [\n    {\n      \"advisory_urls\": [\n        \"https://jenkins.io/security/advisories/\"\n      ],\n      \"cna_id\": \"CNA-2018-0015\",\n      \"contact_urls\": [],\n      \"country\": \"USA\",\n      \"cve_org_url\": \"https://www.cve.org/PartnerInformation/ListofPartners/partner/jenkins\",\n      \"disclosure_policy_urls\": [\n        \"https://jenkins.io/security/\"\n      ],\n      \"emails\": [\n        \"jenkinsci-cert@googlegroups.com\"\n      ],\n      \"is_root\": false,\n      \"organization_name\": \"Jenkins Project\",\n      \"roles\": [\n        \"CNA\"\n      ],\n      \"root_short_name\": null,\n      \"scope\": \"Jenkins and Jenkins plugins distributed by the Jenkins Project (listed on plugins.jenkins.io) only.\",\n      \"short_name\": \"jenkins\",\n      \"tlr_short_name\": \"mitre\",\n      \"types\": [\n        \"Open Source\"\n      ]\n    }\n  ],\n  \"notice\": \"Copyright © 1999-2026, The MITRE Corporation. CVE is a trademark and the CVE logo is a registered trademark of The MITRE Corporation. CVE Usage: MITRE hereby...\",\n  \"observed_at_ms\": 1798477974320,\n  \"source_url\": \"https://raw.githubusercontent.com/CVEProject/cve-website/dev/src/assets/data/CNAsList.json\",\n  \"total\": 1\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `cnas[].short_name` | The unique short identifier for the CNA, matching the assigner short name used in CVE records. |\n| `cnas[].organization_name` | The full legal or operational name of the organization designated as a CNA. |\n| `cnas[].scope` | A plain-text description defining the specific vendors, products, or software repositories the CNA is authorized to assign CVEs for. |\n| `cnas[].emails[]` | Contact email addresses used for reporting vulnerabilities or reaching the CNA security team. |\n| `cnas[].disclosure_policy_urls[]` | Web links to the organization's published vulnerability disclosure and handling policies. |\n| `cnas[].advisory_urls[]` | Web links pointing to the organization's public security advisory feed or portal. |\n| `cnas[].tlr_short_name` | The short name of the Top-Level Root authority governing this CNA, such as 'mitre' or 'cisa'. |\n| `total` | The total number of CNA records returned that match the search criteria. |\n\n## Notes\n\n- Searches using `query` require all provided words to match within the CNA short name, organization name, or scope description.\n- The `short_name` parameter performs a case-insensitive exact match; unrecognized short names result in an error or empty result set.\n- Result set sizes are controlled via `limit`, which defaults to 10 entries per request.\n- Use [cve/cve-record](/apis/cve/cve-record) to look up individual vulnerability entries referencing these CNA short names.\n- Data comes from CVE Program CVE Services and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/cve/cna-lookup",
+  "created_at": "2026-12-28T14:23:55.631Z"
+}

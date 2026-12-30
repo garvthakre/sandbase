@@ -1,0 +1,58 @@
+{
+  "name": "valyu/filings-search",
+  "display_name": "Valyu Filings Search",
+  "type": "api",
+  "vendor": "Valyu",
+  "vendor_slug": "valyu",
+  "description": "Search the text of US SEC filings (10-K, 10-Q, 8-K and others) in natural language and read the matching passages with links.",
+  "tags": [
+    "api",
+    "valyu",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "valyu",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/valyu/filings-search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "query": {
+        "type": "string",
+        "example": "Apple 2024 annual 10-K filing",
+        "description": "Natural-language search, such as \"Apple 2024 annual 10-K filing\"."
+      },
+      "max_num_results": {
+        "type": "number",
+        "example": 5,
+        "description": "How many results to return, 1 to 7. Default 5. The price is the same for any count."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.17)",
+    "formula_variables": [],
+    "reference_price": 0.17
+  },
+  "readme": "# Valyu Filings Search API\n\nThis API searches the text of US SEC filings (including 10-K, 10-Q, and 8-K forms) using natural language. It returns ranked text passages formatted as markdown alongside filing metadata and direct links to the SEC EDGAR archive. Requests require a natural-language search query and accept an optional result limit.\n\n## Use cases\n\n- Extract risk factor disclosures and operational discussions from recent annual 10-K reports.\n- Search quarterly 10-Q filings across specific reporting periods for accounting and auditor notes.\n- Monitor material corporate events and leadership updates by querying recent 8-K filings.\n- Retrieve direct SEC EDGAR text URLs and accession numbers for automated compliance verification.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/valyu/filings-search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"Apple 2024 annual 10-K filing\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `query` | string | Yes | Natural-language search, such as \"Apple 2024 annual 10-K filing\". |\n| `max_num_results` | number | No | How many results to return, 1 to 7. Default 5. The price is the same for any count. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"query\": \"Apple 2024 annual 10-K filing\",\n  \"results\": [\n    {\n      \"content\": \"Apple Inc., AAPL, 10-K, 20241101\\n\\n### introduction\\n\\nintroduction\\n\\n### UNITED STATES\\n\\n\\n\\n### SECURITIES AND EXCHANGE COMMISSION\\n\\n\\n\\n### Washington, D.C. 20549\\n\\n...\",\n      \"data_type\": \"unstructured\",\n      \"id\": \"valyu/valyu-sec-filings:0000320193-24-000123:::result1ab9d909ebf6d0e35a0de058\",\n      \"image_url\": null,\n      \"length\": 25000,\n      \"metadata\": {\n        \"accession_number\": \"0000320193-24-000123\",\n        \"auditor_name\": \"Ernst & Young LLP\",\n        \"cik\": \"0000320193\",\n        \"date\": \"2024-11-01\",\n        \"filings\": [\n          {\n            \"accession_number\": \"0000320193-24-000123\",\n            \"cik\": \"0000320193\",\n            \"filing_date\": \"20241101\",\n            \"form_type\": \"10-K\",\n            \"source_row\": {\n              \"accession_number\": \"0000320193-24-000123\",\n              \"auditor_name\": \"Ernst & Young LLP\",\n              \"chunk_uid\": \"eea225f2-dc85-51f7-887a-df921ec03ac4\",\n              \"cik\": \"0000320193\",\n              \"company_name\": \"Apple Inc.\",\n              \"document_type\": \"10-K\",\n              \"filing_date\": \"20241101\",\n              \"fiscal_period_focus\": \"FY\",\n              \"fiscal_year_focus\": \"2024\",\n              \"item\": \"\",\n              \"part\": \"\",\n              \"period_of_report\": \"2024-09-28\",\n              \"ticker\": \"AAPL\"\n            },\n            \"source_table\": \"sec-10k\"\n          }\n        ],\n        \"fiscal_year_focus\": \"2024\",\n        \"form_type\": \"10-K\",\n        \"item\": \"\",\n        \"name\": \"Apple Inc.\",\n        \"part\": \"\",\n        \"section\": \"\",\n        \"ticker\": \"AAPL\",\n        \"timestamp\": \"2026-12-28 16:24\"\n      },\n      \"relevance_score\": 0.9661807810990217,\n      \"source\": \"valyu/valyu-sec-filings\",\n      \"source_type\": \"report\",\n      \"title\": \"Apple Inc. (AAPL) 10-K - 2024-11-01\",\n      \"url\": \"https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/0000320193-24-000123.txt\"\n    }\n  ],\n  \"results_by_source\": {\n    \"proprietary\": 1,\n    \"web\": 0\n  },\n  \"total_characters\": 25000\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `results[].content` | Matching text passage extracted from the SEC filing, formatted as markdown and capped at 25,000 characters. |\n| `results[].relevance_score` | Floating-point ranking score indicating how well the passage matches the search query. |\n| `results[].title` | Title string containing the company name, ticker symbol, form type, and filing date. |\n| `results[].url` | Direct URL to the raw filing document hosted on the SEC EDGAR archive. |\n| `results[].metadata.cik` | Ten-digit Central Index Key (CIK) assigned by the SEC to identify the filing company. |\n| `results[].metadata.accession_number` | Unique SEC-assigned submission identifier for the filing. |\n| `results[].metadata.form_type` | The regulatory form code submitted to the SEC, such as 10-K or 10-Q. |\n| `results[].metadata.ticker` | Stock ticker symbol associated with the filing entity. |\n| `total_characters` | Sum of all characters returned across all result content blocks. |\n\n## Notes\n\n- The `max_num_results` parameter accepts an integer from 1 to 7 and defaults to 5.\n- Each returned passage in `content` is truncated to a maximum of 25,000 characters.\n- If no documents match the query, the API returns an empty `results` array with `total_characters` set to 0.\n- For related equity and market disclosures, see [valyu/stocks-search](/apis/valyu/stocks-search) and [valyu/insider-trades-search](/apis/valyu/insider-trades-search).\n- Data comes from Valyu and is returned as the source publishes it.\n\n## Pricing\n\n$0.17 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/valyu/filings-search",
+  "created_at": "2026-12-28T15:37:45.92Z"
+}

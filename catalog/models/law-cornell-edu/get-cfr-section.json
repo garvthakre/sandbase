@@ -1,0 +1,74 @@
+{
+  "name": "law-cornell-edu/get-cfr-section",
+  "display_name": "Cornell LII Get Cfr Section",
+  "type": "api",
+  "vendor": "Cornell LII",
+  "vendor_slug": "law-cornell-edu",
+  "description": "Get CFR section body text in Markdown, headings, and metadata by providing a standard citation string, Cornell LII URL, or title and section number.",
+  "tags": [
+    "api",
+    "law-cornell-edu",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "law-cornell-edu",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/law-cornell-edu/get-cfr-section"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "LII section page URL, e.g. https://www.law.cornell.edu/cfr/text/26/1.1502-13."
+      },
+      "title": {
+        "type": "number",
+        "example": 10,
+        "description": "CFR title number; pass with section."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Character offset into the section text (default 0); pass the previous call's next_offset to continue."
+      },
+      "section": {
+        "type": "string",
+        "description": "Section number as part.section, e.g. '1.1502-13' or '101.9'."
+      },
+      "citation": {
+        "type": "string",
+        "example": "26 CFR 1.1502-13",
+        "description": "Citation such as '26 CFR 1.1502-13'."
+      },
+      "max_chars": {
+        "type": "number",
+        "example": 10,
+        "description": "Characters of Markdown text to return (default 50000). Long sections (some CFR sections exceed 250,000 characters) are paged with offset."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Cornell LII Get Cfr Section API\n\nThis API retrieves the text and structural metadata of a single Code of Federal Regulations (CFR) section. Requests accept either a standard citation string, a full LII URL, or a title number combined with a section number. The response includes the section heading, hierarchical breadcrumbs, publication source details, and the body text formatted as Markdown.\n\n## Use cases\n\n- Fetching federal tax regulations like 26 CFR 1.1502-13 for corporate tax compliance workflows.\n- Retrieving FDA nutrition labeling requirements at 21 CFR 101.9 for food packaging verification.\n- Parsing pasted law.cornell.edu/cfr/ URLs into structured regulatory text and metadata.\n- Paging through long regulatory sections to ingest clean Markdown into legal document stores.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/law-cornell-edu/get-cfr-section\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"citation\": \"26 CFR 1.1502-13\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `citation` | string | No | Citation such as '26 CFR 1.1502-13'. |\n| `max_chars` | number | No | Characters of Markdown text to return (default 50000). Long sections (some CFR sections exceed 250,000 characters) are paged with offset. |\n| `offset` | number | No | Character offset into the section text (default 0); pass the previous call's next_offset to continue. |\n| `section` | string | No | Section number as part.section, e.g. '1.1502-13' or '101.9'. |\n| `title` | number | No | CFR title number; pass with section. |\n| `url` | string | No | LII section page URL, e.g. https://www.law.cornell.edu/cfr/text/26/1.1502-13. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"breadcrumbs\": [\n    {\n      \"name\": \"Electronic Code of Federal Regulations (e-CFR)\",\n      \"url\": \"https://www.law.cornell.edu/cfr/text\"\n    }\n  ],\n  \"chars\": 268200,\n  \"citation\": \"26 CFR § 1.1502-13\",\n  \"editorial_note\": \"For Federal Register citations affecting § 1.1502-13, see the List of CFR Sections Affected, which appears in the Finding Aids section of the printed volume ...\",\n  \"heading\": \"Intercompany transactions.\",\n  \"next\": {\n    \"label\": \"Application of opportunity zone rules to members of a consolidated group.\",\n    \"url\": \"https://www.law.cornell.edu/cfr/text/26/1.1502-14Z\"\n  },\n  \"next_offset\": 50000,\n  \"notes\": null,\n  \"observed_at_ms\": 1798442464730,\n  \"offset\": 0,\n  \"page_title\": \"26 CFR § 1.1502-13 - Intercompany transactions.\",\n  \"previous\": {\n    \"label\": \"Separate taxable income.\",\n    \"url\": \"https://www.law.cornell.edu/cfr/text/26/1.1502-12\"\n  },\n  \"section\": \"1.1502-13\",\n  \"source\": \"[T.D. 8597, 60 FR 36685, July 18, 1995]\",\n  \"status\": null,\n  \"text\": \"(a) *In general*—(1) *Purpose.* This section provides rules for taking into account items of income, gain, deduction, and loss of members from intercompany t...\",\n  \"title_number\": \"26\",\n  \"truncated\": true,\n  \"url\": \"https://www.law.cornell.edu/cfr/text/26/1.1502-13\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `citation` | The formatted legal citation for the section, such as '26 CFR § 1.1502-13'. |\n| `heading` | The official title or heading of the regulatory section. |\n| `text` | The regulatory text returned for the requested segment, formatted as Markdown. |\n| `chars` | Total character count of the complete section text. |\n| `offset` | Character index where the returned text chunk begins. |\n| `next_offset` | Character offset to provide in the next request when text is truncated, or null if complete. |\n| `truncated` | Boolean indicating whether the returned text was truncated by max_chars. |\n| `source` | Federal Register source and rule citation indicating when the rule was promulgated. |\n| `breadcrumbs[].name` | Name of an enclosing regulatory hierarchy node, such as the title or chapter. |\n| `next.url` | Web URL for the immediately following CFR section. |\n\n## Notes\n\n- Sections can be queried using a citation string (e.g., '26 CFR 1.1502-13'), an LII page URL, or both a title number and section string together.\n- Text output defaults to 50,000 characters per call; if truncated is true, pass next_offset into the offset parameter on the next request to read subsequent content.\n- For federal statutory law rather than administrative regulations, use [law-cornell-edu/get-us-code-section](/apis/law-cornell-edu/get-us-code-section).\n- Data comes from Cornell LII and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/law-cornell-edu/get-cfr-section",
+  "created_at": "2026-12-28T05:20:03.247Z"
+}

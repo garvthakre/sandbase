@@ -1,0 +1,89 @@
+{
+  "name": "data-cityofchicago/rows",
+  "display_name": "Chicago Data Portal Rows",
+  "type": "api",
+  "vendor": "Chicago Data Portal",
+  "vendor_slug": "data-cityofchicago",
+  "description": "Any question that needs actual records from a Chicago Data Portal dataset.",
+  "tags": [
+    "api",
+    "data-cityofchicago",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "data-cityofchicago",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-cityofchicago/rows"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "dataset_id"
+    ],
+    "properties": {
+      "q": {
+        "type": "string",
+        "description": "SoQL $q full-text search across all text columns."
+      },
+      "group": {
+        "type": "string",
+        "description": "SoQL $group; pair with aggregates in `select`."
+      },
+      "limit": {
+        "type": "number",
+        "example": 100,
+        "description": "Rows per page. The portal caps a request at 50000; wide datasets with geometry should use far less."
+      },
+      "order": {
+        "type": "string",
+        "example": "created_date DESC",
+        "description": "SoQL $order, for example `created_date DESC` or `n DESC` for an aliased aggregate. Default `:id` when no `group` is given."
+      },
+      "where": {
+        "type": "string",
+        "example": "status='Open' AND sr_type='Pothole in Street Complaint'",
+        "description": "SoQL $where, for example `status='Open' AND sr_type='Pothole in Street Complaint'`, `created_date between '2026-09-01T00:00:00' and '2026-09-02T00:00:00'`, `within_circle(location,41.8781,-87.6298,500)`. Timestamps are Chicago local time without offset."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Row offset to start from: the `next_cursor` of the previous page. Pattern: ^[0-9]{1,12}$."
+      },
+      "select": {
+        "type": "string",
+        "example": "sr_number,sr_type,status,created_date",
+        "description": "SoQL $select, for example `sr_number,sr_type,status,created_date` or `sr_type,count(*) as n`. Default: all columns."
+      },
+      "filters": {
+        "type": "object",
+        "description": "Bare equality filters sent as `field=value` query parameters (for example {\"sr_number\": \"SR26-01969475\"}); keys must be column field names, values strings."
+      },
+      "dataset_id": {
+        "type": "string",
+        "example": "v6vf-nfxy",
+        "description": "4x4 id (for example `v6vf-nfxy`) or a data.cityofchicago.org URL containing it."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Chicago Data Portal Rows API\n\nThis endpoint queries and returns raw records from any Chicago Data Portal dataset using SODA 2.1 and SoQL query parameters. It requires a 4x4 dataset identifier or portal URL, and accepts optional parameters for filtering, column selection, aggregation, ordering, and pagination. Numbers and dates are returned as strings, and spatial fields are formatted as GeoJSON.\n\n## Use cases\n\n- Retrieve the latest 311 service request records with filtering on status and department.\n- Perform geographic radius searches for municipal incidents around a specific latitude and longitude.\n- Aggregate and count occurrences of specific complaint types grouped by category using SoQL expressions.\n- Page through complete tabular records using cursor offsets for local database syncing.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-cityofchicago/rows\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"dataset_id\": \"v6vf-nfxy\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | Row offset to start from: the `next_cursor` of the previous page. Pattern: ^[0-9]{1,12}$. |\n| `dataset_id` | string | Yes | 4x4 id (for example `v6vf-nfxy`) or a data.cityofchicago.org URL containing it. |\n| `filters` | object | No | Bare equality filters sent as `field=value` query parameters (for example {\"sr_number\": \"SR26-01969475\"}); keys must be column field names, values strings. |\n| `group` | string | No | SoQL $group; pair with aggregates in `select`. |\n| `limit` | number | No | Rows per page. The portal caps a request at 50000; wide datasets with geometry should use far less. |\n| `order` | string | No | SoQL $order, for example `created_date DESC` or `n DESC` for an aliased aggregate. Default `:id` when no `group` is given. |\n| `q` | string | No | SoQL $q full-text search across all text columns. |\n| `select` | string | No | SoQL $select, for example `sr_number,sr_type,status,created_date` or `sr_type,count(*) as n`. Default: all columns. |\n| `where` | string | No | SoQL $where, for example `status='Open' AND sr_type='Pothole in Street Complaint'`, `created_date between '2026-09-01T00:00:00' and '2026-09-02T00:00:00'`, `within_circle(location,41.8781,-87.6298,500)`. Timestamps are Chicago local time without offset. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"columns\": [\n    {\n      \"datatype\": \"text\",\n      \"field_name\": \"sr_number\"\n    }\n  ],\n  \"count\": 100,\n  \"data_last_modified\": \"Mon, 28 Dec 2026 15:22:24 GMT\",\n  \"dataset_id\": \"v6vf-nfxy\",\n  \"limit\": 100,\n  \"next_cursor\": \"100\",\n  \"observed_at_ms\": 1798473436894,\n  \"offset\": 0,\n  \"rows\": [\n    {\n      \"closed_date\": \"2020-01-07T07:51:40.000\",\n      \"community_area\": \"69\",\n      \"created_date\": \"2020-01-05T18:26:12.000\",\n      \"created_day_of_week\": \"1\",\n      \"created_department\": \"311 City Services\",\n      \"created_hour\": \"18\",\n      \"created_month\": \"1\",\n      \"duplicate\": true,\n      \"electricity_grid\": \"Q040\",\n      \"last_modified_date\": \"2020-01-07T07:51:40.000\",\n      \"latitude\": \"41.754682788774886\",\n      \"legacy_record\": false,\n      \"location\": {\n        \"latitude\": \"41.754682788774886\",\n        \"longitude\": \"-87.61507959138466\"\n      },\n      \"longitude\": \"-87.61507959138466\",\n      \"origin\": \"Phone Call\",\n      \"owner_department\": \"CDOT - Department of Transportation\",\n      \"parent_sr_number\": \"SR18-00252472\",\n      \"police_beat\": \"0623\",\n      \"police_district\": \"06\",\n      \"police_sector\": \"2\",\n      \"precinct\": \"35\",\n      \"sr_number\": \"SR20-03261443\",\n      \"sr_short_code\": \"SFD\",\n      \"sr_type\": \"Street Light Out Complaint\",\n      \"status\": \"Completed\",\n      \"street_address\": \"7700 S DR MARTIN LUTHER KING JR DR\",\n      \"street_direction\": \"S\",\n      \"street_name\": \"DR MARTIN LUTHER KING JR\",\n      \"street_number\": \"7700\",\n      \"street_type\": \"DR\",\n      \"ward\": \"6\",\n      \"x_coordinate\": \"1180230.753605\",\n      \"y_coordinate\": \"1854012.580523\",\n      \"zip_code\": \"60619\"\n    }\n  ],\n  \"source_url\": \"https://data.cityofchicago.org/resource/v6vf-nfxy.json?%24order=%3Aid&%24limit=100\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `dataset_id` | The 4x4 alphanumeric identifier of the queried Chicago portal dataset. |\n| `count` | The number of row records returned in the current response page. |\n| `limit` | The requested or applied maximum row limit for the current page. |\n| `offset` | The starting row index of the current page. |\n| `next_cursor` | The cursor offset value to pass into subsequent requests to retrieve the next page of results. |\n| `data_last_modified` | The timestamp string indicating when the source dataset was last updated on the portal. |\n| `columns[].field_name` | The technical column name as defined in the dataset schema. |\n| `columns[].datatype` | The Socrata column data type, such as text, number, or calendar_date. |\n| `rows[].sr_number` | The unique tracking identifier assigned to a municipal service request. |\n| `rows[].location.latitude` | The decimal latitude coordinate of the record location represented as a string. |\n\n## Notes\n\n- Page through datasets using `cursor` with the `next_cursor` value from the previous response, with `limit` capped at 50,000 rows.\n- When `order` and `group` are omitted, results are automatically ordered by the internal row ID `:id` to ensure stable pagination.\n- Filter queries can use SoQL clauses (`select`, `where`, `group`, `order`, `q`) or simple key-value matching via `filters`; find valid columns first using [data-cityofchicago/dataset](/apis/data-cityofchicago/dataset).\n- To check dataset size before paginating large queries, check total records with [data-cityofchicago/row-count](/apis/data-cityofchicago/row-count).\n- Data comes from Chicago Data Portal and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-cityofchicago/rows",
+  "created_at": "2026-12-28T14:25:33.453Z"
+}

@@ -1,0 +1,63 @@
+{
+  "name": "terabyteshop-com-br/search-products",
+  "display_name": "Terabyteshop Search Products",
+  "type": "api",
+  "vendor": "Terabyteshop",
+  "vendor_slug": "terabyteshop-com-br",
+  "description": "Find products by name, model or MPN and get their product_id and slug for get_product and get_product_reviews.",
+  "tags": [
+    "api",
+    "terabyteshop-com-br",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "terabyteshop-com-br",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/terabyteshop-com-br/search-products"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page; pass next_page from the previous result."
+      },
+      "limit": {
+        "type": "number",
+        "example": 20,
+        "description": "Products per page (1-50; the API accepts up to 200 but outputs are kept small)."
+      },
+      "query": {
+        "type": "string",
+        "example": "BX80768265F",
+        "description": "Free text, model name or MPN/GTIN, e.g. \"core ultra 7 265f\" or \"BX80768265F\"."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Terabyteshop Search Products API\n\nSearches the Terabyteshop product catalog by text query, model name, or manufacturer part number (MPN). It returns a paginated list of matching products with current pricing, stock status, ratings, identifiers, and direct store URLs. It accepts a search query string along with optional pagination parameters.\n\n## Use cases\n\n- Locate specific hardware components by manufacturer part number (MPN) or model code.\n- Retrieve product IDs and slugs required to query detailed product specifications or user reviews.\n- Track current cash prices, discounts, and stock availability across catalog search results.\n- Compare customer ratings and review counts for products matching a given keyword search.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/terabyteshop-com-br/search-products\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"BX80768265F\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Products per page (1-50; the API accepts up to 200 but outputs are kept small). |\n| `page` | number | No | 1-based page; pass next_page from the previous result. |\n| `query` | string | Yes | Free text, model name or MPN/GTIN, e.g. \"core ultra 7 265f\" or \"BX80768265F\". |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 1,\n  \"country\": \"BR\",\n  \"currency\": \"BRL\",\n  \"limit\": 20,\n  \"matched_by_mpn\": true,\n  \"next_page\": null,\n  \"observed_at_ms\": 1798474428833,\n  \"page\": 1,\n  \"products\": [\n    {\n      \"brand\": \"Intel\",\n      \"category\": \"Hardware > Processadores > INTEL\",\n      \"currency\": \"BRL\",\n      \"free_shipping\": true,\n      \"gtin\": null,\n      \"has_coupon\": null,\n      \"image_url\": \"https://img.terabyteshop.com.br/produto/g/processador-intel-core-ultra-7-265f-24ghz-53ghz-turbo-serie-2-20-cores-20-threads-lga-1851-bx80768265f_238758.jpg\",\n      \"in_stock\": true,\n      \"installment_value\": null,\n      \"installments\": null,\n      \"is_promo\": true,\n      \"mpn\": \"BX80768265F\",\n      \"name\": \"Processador Intel Core Ultra 7 265F Otimizado para IA, 2.4Ghz (5.3Ghz Turbo), Série 2, 20-Cores 20-Threads, LGA 1851, BX80768265F\",\n      \"old_price\": 1929.4,\n      \"price\": 1639.99,\n      \"product_id\": \"36287\",\n      \"promo_discount\": \"54%\",\n      \"rating\": 4.8,\n      \"review_count\": 49,\n      \"slug\": \"processador-intel-core-ultra-7-265f-24ghz-53ghz-turbo-serie-2-20-cores-20-threads-lga-1851-bx80768265f\",\n      \"url\": \"https://www.terabyteshop.com.br/produto/36287/processador-intel-core-ultra-7-265f-24ghz-53ghz-turbo-serie-2-20-cores-20-threads-lga-1851-bx80768265f\"\n    }\n  ],\n  \"query\": \"BX80768265F\",\n  \"source_url\": \"https://search-api.terabyteshop.com.br/api/search/?q=BX80768265F&limit=20&page=1\",\n  \"total\": 1,\n  \"total_pages\": 1\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `matched_by_mpn` | Boolean flag indicating whether the query produced an exact match against a product manufacturer part number. |\n| `products[].product_id` | Unique numeric string identifier for the product on the store. |\n| `products[].mpn` | Manufacturer part number associated with the item. |\n| `products[].price` | Current cash price in Brazilian Real (BRL). |\n| `products[].old_price` | Previous listing price in Brazilian Real (BRL) prior to promotional discounting. |\n| `products[].in_stock` | Boolean flag indicating if the product is currently available for purchase. |\n| `products[].rating` | Average user rating score out of 5. |\n| `products[].slug` | URL-friendly product name slug used for navigating store endpoints. |\n| `next_page` | Page number to use for the next set of results, or null if on the last page. |\n\n## Notes\n\n- The search engine uses loose ranking and may return irrelevant items for broad or nonsensical queries; verify the `matched_by_mpn` flag or product titles directly.\n- Pagination is 1-based using `page`, with `limit` supporting values between 1 and 50 items per request.\n- Pass the returned `product_id` and `slug` to [terabyteshop-com-br/get-product](/apis/terabyteshop-com-br/get-product) for full details or [terabyteshop-com-br/get-product-reviews](/apis/terabyteshop-com-br/get-product-reviews) for customer feedback.\n- To browse structured catalog sections without entering a search keyword, use [terabyteshop-com-br/list-category](/apis/terabyteshop-com-br/list-category).\n- Data comes from Terabyteshop and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/terabyteshop-com-br/search-products",
+  "created_at": "2026-12-28T15:32:26.067Z"
+}

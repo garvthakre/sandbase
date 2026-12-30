@@ -1,0 +1,52 @@
+{
+  "name": "portal-assessor-lacounty/get-parcel-change-history",
+  "display_name": "Los Angeles County Assessor Portal Get Parcel Change History",
+  "type": "api",
+  "vendor": "Los Angeles County Assessor Portal",
+  "vendor_slug": "portal-assessor-lacounty",
+  "description": "Trace how a parcel was created or deleted and which AIN replaced it.",
+  "tags": [
+    "api",
+    "portal-assessor-lacounty",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "portal-assessor-lacounty",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/portal-assessor-lacounty/get-parcel-change-history"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "ain"
+    ],
+    "properties": {
+      "ain": {
+        "type": "string",
+        "description": "10-digit Assessor Identification Number (AIN), e.g. `3061012028`, or the same number as a 4-3-3 APN with hyphens or spaces (`3061-012-028`). Hyphens and spaces are stripped before the call; the portal API only accepts the 10-digit form. Pattern: ^[0-9]{4}[- ]?[0-9]{3}[- ]?[0-9]{3}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Los Angeles County Assessor Portal Get Parcel Change History API\n\nThis endpoint returns the boundary and lineage change history for a single parcel in Los Angeles County, covering events such as lot splits, merges, and deletions. It requires a 10-digit Assessor Identification Number (AIN) or a formatted 4-3-3 Assessor Parcel Number (APN). The resulting records track predecessor and successor AINs alongside change types and effective dates.\n\n## Use cases\n\n- Identify the new successor AIN assigned after an existing parcel was split or retired.\n- Trace historical predecessor parcel numbers merged to form a current property.\n- Determine the effective date and classification of a historical lot line adjustment.\n- Audit chain of title records when resolving gaps in historical property boundaries.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/portal-assessor-lacounty/get-parcel-change-history\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"ain\": \"3061012028\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `ain` | string | Yes | 10-digit Assessor Identification Number (AIN), e.g. `3061012028`, or the same number as a 4-3-3 APN with hyphens or spaces (`3061-012-028`). Hyphens and spaces are stripped before the call; the portal API only accepts the 10-digit form. Pattern: ^[0-9]{4}[- ]?[0-9]{3}[- ]?[0-9]{3}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"ain\": \"3061012028\",\n  \"apn\": \"3061-012-028\",\n  \"changes\": [],\n  \"count\": 0,\n  \"observed_at_ms\": 1798473527843,\n  \"portal_url\": \"https://portal.assessor.lacounty.gov/parceldetail/3061012028\",\n  \"source_url\": \"https://portal.assessor.lacounty.gov/api/parcel_parcelchange?ain=3061012028\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `ain` | The 10-digit unformatted Assessor Identification Number identifying the parcel. |\n| `apn` | The Assessor Parcel Number formatted as a hyphenated 4-3-3 string. |\n| `changes` | A list of parcel change event records, including splits, merges, and successor parcel associations. |\n| `count` | The total number of change event records in the changes array. |\n| `observed_at_ms` | The Unix epoch timestamp in milliseconds when the parcel change data was retrieved. |\n| `portal_url` | The URL to the parcel detail page on the Los Angeles County Assessor portal. |\n| `source_url` | The underlying county portal API endpoint URL queried for the parcel change records. |\n\n## Notes\n\n- The ain parameter accepts both a raw 10-digit string and a hyphenated or space-separated 4-3-3 APN, which is normalized prior to lookup.\n- Valid parcels that have never experienced a split, merge, or boundary revision return an HTTP 200 with an empty changes array and a count of 0.\n- To look up current property characteristics or verify active parcel status, use [portal-assessor-lacounty/get-parcel](/apis/portal-assessor-lacounty/get-parcel).\n- Data comes from Los Angeles County Assessor Portal and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/portal-assessor-lacounty/get-parcel-change-history",
+  "created_at": "2026-12-28T15:14:36.358Z"
+}

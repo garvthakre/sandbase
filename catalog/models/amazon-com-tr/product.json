@@ -1,0 +1,55 @@
+{
+  "name": "amazon-com-tr/product",
+  "display_name": "Amazon Turkey Product",
+  "type": "api",
+  "vendor": "Amazon Turkey",
+  "vendor_slug": "amazon-com-tr",
+  "description": "Exact-ASIN Turkish price, seller and availability.",
+  "tags": [
+    "api",
+    "amazon-com-tr",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "amazon-com-tr",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/amazon-com-tr/product"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "An amazon.com.tr product URL (/dp/{asin}, /gp/product/{asin}, /gp/aw/d/{asin}); alternative to asin."
+      },
+      "asin": {
+        "type": "string",
+        "example": "B0CS6DXTJ2",
+        "description": "10-character ASIN, e.g. B0CS6DXTJ2. Pattern: ^[A-Za-z0-9]{10}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Amazon Turkey Product API\n\nThis API returns product details for a single listing on Amazon Turkey (amazon.com.tr), including Turkish Lira pricing, availability, seller data, customer ratings, image URLs, and category breadcrumbs. Requests require either a 10-character ASIN or a direct Amazon Turkey product URL.\n\n## Use cases\n\n- Track current Turkish Lira prices and stock availability for specific ASINs.\n- Identify the active Buy Box seller name and seller ID on amazon.com.tr listings.\n- Extract product titles, gallery images, and feature bullet points to populate e-commerce catalogs.\n- Monitor customer rating averages and total review counts over time.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/amazon-com-tr/product\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"asin\": \"B0CS6DXTJ2\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `asin` | string | No | 10-character ASIN, e.g. B0CS6DXTJ2. Pattern: ^[A-Za-z0-9]{10}$. |\n| `url` | string | No | An amazon.com.tr product URL (/dp/{asin}, /gp/product/{asin}, /gp/aw/d/{asin}); alternative to asin. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"asin\": \"B0CS6DXTJ2\",\n  \"availability\": \"Stokta var\",\n  \"brand_line\": \"Marka: FiiO\",\n  \"brand_url\": \"https://www.amazon.com.tr/s/ref=bl_dp_s_web_12466496031?ie=UTF8&node=12466496031&field-brandtextbin=FiiO\",\n  \"breadcrumbs\": [\n    {\n      \"name\": \"Elektronik\",\n      \"node\": \"12466496031\",\n      \"url\": \"https://www.amazon.com.tr/elektronik/b/ref=dp_bc_1?ie=UTF8&node=12466496031\"\n    }\n  ],\n  \"country\": \"TR\",\n  \"delivery_price_text\": \"ÜCRETSİZ\",\n  \"delivery_text\": \"30 Aralık Çarşamba\",\n  \"features\": [\n    \"FIIO KA11, akıllı telefonlar, tabletler ve bilgisayarlarla bağlantı kurulabilen özel bir HiFi USB adaptörüdür. İç kısımda daha yüksek kaliteli bir dinleme de...\"\n  ],\n  \"images\": [\n    \"https://m.media-amazon.com/images/I/41Z39R9t7-L._AC_SL1000_.jpg\"\n  ],\n  \"list_price\": null,\n  \"observed_at_ms\": 1798477262624,\n  \"price\": {\n    \"amount\": 3300,\n    \"currency\": \"TRY\",\n    \"display\": \"3.300,00 TL\"\n  },\n  \"rating\": 4.1,\n  \"rating_count\": 884,\n  \"rating_count_text\": \"(884)\",\n  \"rating_text\": \"5 yıldız üzerinden 4,1\",\n  \"savings_text\": null,\n  \"seller\": {\n    \"id\": \"A3OXSOOYKI15IW\",\n    \"name\": \"Hesaudio Elektronik\",\n    \"url\": \"https://www.amazon.com.tr/sp?seller=A3OXSOOYKI15IW\"\n  },\n  \"ships_from\": null,\n  \"sold_by\": \"Hesaudio Elektronik\",\n  \"title\": \"FIIO KA11 Ultra Kompakt Kulaklık Amplifikatörlü Taşınabilir DAC/Tip C)\",\n  \"url\": \"https://www.amazon.com.tr/dp/B0CS6DXTJ2\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `price.amount` | Current selling price as a numeric value in Turkish Lira (TRY). |\n| `price.display` | Formatted price string as shown on the Turkish storefront, including currency notation. |\n| `availability` | Stock status text as displayed on the product page, such as 'Stokta var'. |\n| `seller.id` | Alphanumeric identifier for the merchant currently winning the Buy Box. |\n| `seller.name` | Display name of the merchant selling the item. |\n| `rating` | Average customer rating score expressed out of 5 stars. |\n| `rating_count` | Total count of customer ratings submitted for the product. |\n| `breadcrumbs[].node` | Browse node category ID associated with each hierarchical category step. |\n| `features[]` | List of text bullet points detailing product features and specifications. |\n| `observed_at_ms` | Unix epoch timestamp in milliseconds when the page details were recorded. |\n\n## Notes\n\n- You can query by either a 10-character alphanumeric `asin` or a full amazon.com.tr product `url`.\n- Delivery estimation strings reflect standard localized delivery messaging and can vary depending on regional routing.\n- To view structured technical tables beyond bullet points, query [amazon-com-tr/specifications](/apis/amazon-com-tr/specifications).\n- To fetch complete seller profiles and ratings using `seller.id`, use [amazon-com-tr/seller](/apis/amazon-com-tr/seller).\n- Data comes from Amazon Turkey and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/amazon-com-tr/product",
+  "created_at": "2026-12-28T13:57:36.25Z"
+}

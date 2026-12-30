@@ -1,0 +1,75 @@
+{
+  "name": "leginfo-legislature-ca/code-article",
+  "display_name": "California Legislative Information Code Article",
+  "type": "api",
+  "vendor": "California Legislative Information",
+  "vendor_slug": "leginfo-legislature-ca",
+  "description": "You have a hierarchy node from code_toc (or the hierarchy of a code_section) and need all sections under it.",
+  "tags": [
+    "api",
+    "leginfo-legislature-ca",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "leginfo-legislature-ca",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/leginfo-legislature-ca/code-article"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "law_code"
+    ],
+    "properties": {
+      "part": {
+        "type": "string",
+        "description": "Part."
+      },
+      "title": {
+        "type": "string",
+        "description": "Title."
+      },
+      "article": {
+        "type": "string",
+        "description": "Article as in the site URL, e.g. '2.'; for the Constitution the numeral, e.g. 'XIII A'. Default ''."
+      },
+      "chapter": {
+        "type": "string",
+        "example": "2.",
+        "description": "Chapter."
+      },
+      "division": {
+        "type": "string",
+        "example": "3.",
+        "description": "Division as in the site URL, e.g. '3.'; default ''."
+      },
+      "law_code": {
+        "type": "string",
+        "example": "EVID",
+        "description": "Code abbreviation as the site uses it (lawCode / tocCode), e.g. CCP, EVID, PEN, GOV, CONS. The 30 values are listed on codes.xhtml. Pattern: ^[A-Z]{2,4}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# California Legislative Information Code Article API\n\nThis API retrieves all legal sections grouped under a specific article, chapter, or division in the California code. It requires a valid California law code abbreviation and structural hierarchy parameters such as division, chapter, or article identifiers. The response includes the statutory breadcrumb path and the section numbers, plain text, and enactment history notes for every section in that grouping.\n\n## Use cases\n\n- Downloading complete statutory chapters or articles for offline legal indexing.\n- Fetching all child sections under a hierarchy node identified with [leginfo-legislature-ca/code-toc](/apis/leginfo-legislature-ca/code-toc).\n- Displaying the full context and text of neighboring legal sections when a user views a single statute.\n- Tracking statutory history notes and enactment citations across entire articles of California law.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/leginfo-legislature-ca/code-article\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"chapter\": \"2.\", \"division\": \"3.\", \"law_code\": \"EVID\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `article` | string | No | Article as in the site URL, e.g. '2.'; for the Constitution the numeral, e.g. 'XIII A'. Default ''. |\n| `chapter` | string | No | Chapter. |\n| `division` | string | No | Division as in the site URL, e.g. '3.'; default ''. |\n| `law_code` | string | Yes | Code abbreviation as the site uses it (lawCode / tocCode), e.g. CCP, EVID, PEN, GOV, CONS. The 30 values are listed on codes.xhtml. Pattern: ^[A-Z]{2,4}$. |\n| `part` | string | No | Part. |\n| `title` | string | No | Title. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"code_name\": \"Evidence Code - EVID\",\n  \"heading_path\": [\n    {\n      \"heading\": \"DIVISION 3. GENERAL PROVISIONS [300 - 413]\",\n      \"note\": \"( Division 3 enacted by Stats. 1965, Ch. 299. )\"\n    }\n  ],\n  \"hierarchy\": {\n    \"article\": \"\",\n    \"chapter\": \"2.\",\n    \"division\": \"3.\",\n    \"part\": \"\",\n    \"title\": \"\"\n  },\n  \"law_code\": \"EVID\",\n  \"observed_at_ms\": 1798442251823,\n  \"sections\": [\n    {\n      \"history_note\": \"(Enacted by Stats. 1965, Ch. 299.)\",\n      \"section\": \"310\",\n      \"text\": \"(a) All questions of law (including but not limited to questions concerning the construction of statutes and other writings, the admissibility of evidence, a...\"\n    }\n  ],\n  \"source_url\": \"https://leginfo.legislature.ca.gov/faces/codes_displayText.xhtml?lawCode=EVID&division=3.&title=&part=&chapter=2.&article=\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `code_name` | Full name and abbreviation of the queried California law code. |\n| `heading_path[].heading` | Title and section span for an ancestor structural level, such as a division or chapter. |\n| `heading_path[].note` | Enactment citation or legislative note applicable to the structural heading. |\n| `hierarchy.chapter` | The chapter identifier matching the request, retaining any trailing dots. |\n| `observed_at_ms` | Unix timestamp in milliseconds indicating when the data was retrieved. |\n| `sections[].section` | Statutory section number. |\n| `sections[].text` | Full plain text of the statutory section. |\n| `sections[].history_note` | Legislative history and statutory amendment citations for the individual section. |\n| `source_url` | Official California Legislative Information webpage URL for this code grouping. |\n\n## Notes\n\n- Hierarchy parameters like `chapter`, `division`, or `article` must retain trailing punctuation (such as `2.`) as provided by [leginfo-legislature-ca/code-toc](/apis/leginfo-legislature-ca/code-toc) or [leginfo-legislature-ca/code-section](/apis/leginfo-legislature-ca/code-section).\n- Hierarchy levels that do not apply to the target code location should be provided as empty strings.\n- The `law_code` parameter accepts 2- to 4-letter uppercase abbreviations matching the 30 California statutory codes (e.g., `EVID`, `PEN`, `GOV`).\n- Data comes from California Legislative Information and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/leginfo-legislature-ca/code-article",
+  "created_at": "2026-12-28T05:17:17.962Z"
+}

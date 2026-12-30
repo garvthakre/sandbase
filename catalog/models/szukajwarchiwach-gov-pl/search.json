@@ -1,0 +1,105 @@
+{
+  "name": "szukajwarchiwach-gov-pl/search",
+  "display_name": "Szukaj w Archiwach Search",
+  "type": "api",
+  "vendor": "Szukaj w Archiwach",
+  "vendor_slug": "szukajwarchiwach-gov-pl",
+  "description": "Finding records by a person, place or subject: wills, notarial deeds, probate and court files, maps, photographs.",
+  "tags": [
+    "api",
+    "szukajwarchiwach-gov-pl",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "szukajwarchiwach-gov-pl",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/szukajwarchiwach-gov-pl/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "Starts at 1. A page past the end is an error. The site can repeat a row on two pages and leave another out, less often with a larger page_size."
+      },
+      "sort": {
+        "type": "string",
+        "example": "default",
+        "description": "default is the site's relevance order."
+      },
+      "query": {
+        "type": "string",
+        "example": "gazownia miejska",
+        "description": "Words to find in titles, descriptions and index terms, e.g. Kowalski testament. Several words narrow the search. Polish spelling matters; the site does not translate. report a date with words, e.g. 1 maja 1863."
+      },
+      "rights": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"public_domain\"]"
+        ],
+        "description": "Keep these copyright labels; results match any. Records with public_domain or held_by_archive may be reused. Records with archive_holds_no_rights or restricted may not be copied, changed or passed on. Most records carry no label and are then left out."
+      },
+      "year_to": {
+        "type": "number",
+        "example": 10,
+        "description": "Keep records whose dates begin by this year."
+      },
+      "material": {
+        "type": "string",
+        "example": "files",
+        "description": "Keep one kind of material. civil_registers returns entries of the civil register index."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 10,
+        "description": "Rows per page, default 50."
+      },
+      "year_from": {
+        "type": "number",
+        "example": 10,
+        "description": "Keep records whose dates reach this year or later."
+      },
+      "with_scans": {
+        "type": "boolean",
+        "example": false,
+        "description": "true keeps only records with scans online."
+      },
+      "archive_ids": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "description": "Keep these archives; results match any. The ids are the first number of a reference, e.g. 11 for Kalisz, and are in archives of an earlier search."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.004)",
+    "formula_variables": [],
+    "reference_price": 0.004
+  },
+  "readme": "# Szukaj w Archiwach Search API\n\nThe Szukaj w Archiwach Search API searches descriptions across the Polish State Archives by text queries and archival filters. It requires a text query or filtering parameters like archive IDs, dates, material type, or rights labels. The response returns matching units, fonds, series, or single objects along with metadata, direct portal links, and archive-level match counts on the first page.\n\n## Use cases\n\n- Locate historical court files, probate records, or notarial deeds relating to a specific person or family name.\n- Find historical maps, photographs, and architectural plans documenting a specific town or municipality.\n- Filter archival collections to records that already have digitized scans accessible online.\n- Identify which regional archive branches hold documents matching a given topic or timeframe.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/szukajwarchiwach-gov-pl/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"gazownia miejska\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `archive_ids` | array<number> | No | Keep these archives; results match any. The ids are the first number of a reference, e.g. 11 for Kalisz, and are in archives of an earlier search. |\n| `material` | string | No | Keep one kind of material. civil_registers returns entries of the civil register index. |\n| `page` | number | No | Starts at 1. A page past the end is an error. The site can repeat a row on two pages and leave another out, less often with a larger page_size. |\n| `page_size` | number | No | Rows per page, default 50. |\n| `query` | string | Yes | Words to find in titles, descriptions and index terms, e.g. Kowalski testament. Several words narrow the search. Polish spelling matters; the site does not translate. report a date with words, e.g. 1 maja 1863. |\n| `rights` | array<string> | No | Keep these copyright labels; results match any. Records with public_domain or held_by_archive may be reused. Records with archive_holds_no_rights or restricted may not be copied, changed or passed on. Most records carry no label and are then left out. |\n| `sort` | string | No | default is the site's relevance order. |\n| `with_scans` | boolean | No | true keeps only records with scans online. |\n| `year_from` | number | No | Keep records whose dates reach this year or later. |\n| `year_to` | number | No | Keep records whose dates begin by this year. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"archive_ids_not_listed\": [],\n  \"archives\": [\n    {\n      \"archive_id\": 29,\n      \"match_count\": 359,\n      \"name\": \"Archiwum Narodowe w Krakowie\"\n    }\n  ],\n  \"fuller_index\": true,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798473275947,\n  \"page\": 1,\n  \"page_size\": 50,\n  \"query\": \"gazownia miejska\",\n  \"results\": [\n    {\n      \"act_type\": null,\n      \"archive\": \"Archiwum Państwowe w Kaliszu\",\n      \"dates\": \"1945-1946\",\n      \"denomination\": null,\n      \"description\": null,\n      \"description_cut\": false,\n      \"fonds_id\": null,\n      \"index_terms\": [\n        \"Gazownia miejska\"\n      ],\n      \"kind\": \"unit\",\n      \"object_id\": null,\n      \"reference\": \"11/19/0/4.8/118\",\n      \"scan_count\": 0,\n      \"series_id\": null,\n      \"thumbnail_url\": null,\n      \"title\": \"Gazownia miejska\",\n      \"unit_id\": 11853557,\n      \"url\": \"https://www.szukajwarchiwach.gov.pl/jednostka/-/jednostka/11853557\"\n    }\n  ],\n  \"total_count\": 2187,\n  \"total_is_capped\": false\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `archives[]` | List of archival institutions holding matching records, populated on page 1. |\n| `archives[].archive_id` | Unique numeric identifier for the holding archive, corresponding to the initial prefix of archival references. |\n| `archives[].match_count` | Total count of records matching the search query within this specific archive. |\n| `results[].unit_id` | Unique identifier for the archival unit, used in detailed lookups. |\n| `results[].reference` | Hierarchical archival signature or reference code, such as '11/19/0/4.8/118'. |\n| `results[].dates` | Date range or specific year of creation for the archival item in string format. |\n| `results[].scan_count` | Total count of digitized page images available online for the record. |\n| `results[].url` | Canonical web page URL for viewing the unit directly on the Szukaj w Archiwach portal. |\n| `total_count` | Total number of records matching the provided query and filter parameters. |\n\n## Notes\n\n- Text search matches archival descriptions, titles, and index terms rather than OCR on scanned document pages; Polish characters and diacritics matter.\n- Pagination is 1-indexed; requesting a page beyond the final available page results in an error.\n- If you have an exact archival signature code, query [szukajwarchiwach-gov-pl/find-by-reference](/apis/szukajwarchiwach-gov-pl/find-by-reference), and for vital statistics or parish books use [szukajwarchiwach-gov-pl/search-civil-registers](/apis/szukajwarchiwach-gov-pl/search-civil-registers).\n- Data comes from Szukaj w Archiwach and is returned as the source publishes it.\n\n## Pricing\n\n$0.004 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/szukajwarchiwach-gov-pl/search",
+  "created_at": "2026-12-28T15:31:52.566Z"
+}

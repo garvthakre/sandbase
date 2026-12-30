@@ -1,0 +1,70 @@
+{
+  "name": "steamcommunity/get-discussion",
+  "display_name": "Steam Community Workshop and discussions Get Discussion",
+  "type": "api",
+  "vendor": "Steam Community Workshop and discussions",
+  "vendor_slug": "steamcommunity",
+  "description": "Pass a pasted topic link steamcommunity.com/app/<app_id>/discussions/<forum>/<topic_id>/ as url, or app_id, forum and topic_id from list_discussions.",
+  "tags": [
+    "api",
+    "steamcommunity",
+    "media"
+  ],
+  "capabilities": [
+    "api",
+    "steamcommunity",
+    "media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/steamcommunity/get-discussion"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "https://steamcommunity.com/app/10/discussions/0/415058161127970260/",
+        "description": "Topic page, e.g. https://steamcommunity.com/app/294100/discussions/0/834999789639730872/ (a ?ctp=<page> in it selects the page). Use this or app_id with topic_id."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page of 15 replies. Default 1."
+      },
+      "forum": {
+        "type": "number",
+        "example": 0,
+        "description": "Subforum number from the topic URL /app/<app_id>/discussions/<forum>/<topic_id>/. Default 0 (General Discussions). Use with app_id and topic_id."
+      },
+      "app_id": {
+        "type": "number",
+        "example": 10,
+        "description": "Steam app id of the game, e.g. 294100. Use with topic_id instead of url."
+      },
+      "topic_id": {
+        "type": "string",
+        "description": "Numeric discussion topic id, the last path segment of /app/<app_id>/discussions/<forum>/<topic_id>/, e.g. \"834999789639730872\". Pattern: ^[1-9][0-9]{0,19}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Steam Community Workshop and discussions Get Discussion API\n\nThis API retrieves a single Steam game discussion thread, returning its title, original post text, metadata, total reply count, and a page of up to 15 replies. It accepts either a direct Steam discussion URL or a combination of `app_id`, `topic_id`, and an optional `forum` identifier. Results do not include user identities, avatars, or profile links.\n\n## Use cases\n\n- Extract player sentiment and feedback regarding specific bugs or game updates from a targeted discussion thread.\n- Monitor active community discussions discovered through [steamcommunity/list-discussions](/apis/steamcommunity/list-discussions).\n- Archive game support threads and user-contributed troubleshooting steps.\n- Ingest forum reply text into language models or analytics pipelines for community trend analysis.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/steamcommunity/get-discussion\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"url\": \"https://steamcommunity.com/app/10/discussions/0/415058161127970260/\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `app_id` | number | No | Steam app id of the game, e.g. 294100. Use with topic_id instead of url. |\n| `forum` | number | No | Subforum number from the topic URL /app/<app_id>/discussions/<forum>/<topic_id>/. Default 0 (General Discussions). Use with app_id and topic_id. |\n| `page` | number | No | 1-based page of 15 replies. Default 1. |\n| `topic_id` | string | No | Numeric discussion topic id, the last path segment of /app/<app_id>/discussions/<forum>/<topic_id>/, e.g. \"834999789639730872\". Pattern: ^[1-9][0-9]{0,19}$. |\n| `url` | string | No | Topic page, e.g. https://steamcommunity.com/app/294100/discussions/0/834999789639730872/ (a ?ctp=<page> in it selects the page). Use this or app_id with topic_id. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"next_page\": null,\n  \"observed_at_ms\": 1798478112749,\n  \"page\": 1,\n  \"page_size\": 15,\n  \"replies\": [\n    {\n      \"comment_id\": \"415058161127984931\",\n      \"number\": 1,\n      \"posted_at\": \"2026-12-25T12:32:14Z\",\n      \"posted_time\": 1798201934,\n      \"text\": \"no\"\n    }\n  ],\n  \"topic\": {\n    \"app_id\": 10,\n    \"forum\": 0,\n    \"forum_name\": \"General Discussions\",\n    \"posted_at\": \"2026-12-25T10:23:22Z\",\n    \"posted_time\": 1798194202,\n    \"reply_count\": 12,\n    \"text\": \"don't bother, dead servers, botted servers, admins on servers are below 70IQ\",\n    \"title\": \"dead game\",\n    \"topic_id\": \"415058161127970260\",\n    \"url\": \"https://steamcommunity.com/app/10/discussions/0/415058161127970260/\"\n  },\n  \"total_pages\": 1\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `topic.title` | The headline or title of the discussion thread. |\n| `topic.text` | The plain text content of the thread's opening post. |\n| `topic.posted_at` | UTC timestamp when the opening post was published, formatted as an ISO 8601 string. |\n| `topic.reply_count` | Total number of replies posted to the topic across all pages. |\n| `page` | The 1-based page number of replies returned in the current response. |\n| `next_page` | The next 1-based page number to request, or null if there are no subsequent pages. |\n| `replies[].number` | The sequential 1-based index of the reply within the entire discussion thread. |\n| `replies[].text` | The plain text message body of the reply. |\n| `replies[].posted_time` | Unix epoch timestamp in seconds indicating when the reply was posted. |\n\n## Notes\n\n- Supply either `url` or both `app_id` and `topic_id` (with `forum` defaulting to 0 for General Discussions).\n- Replies are sorted in chronological order (oldest first) in fixed batches of up to 15 per page; use `page` and `next_page` to paginate.\n- The `topic` object containing the opening post repeats identically across every paginated reply request.\n- Group forums and Steam-wide community discussions are not supported; use [steamcommunity/list-discussions](/apis/steamcommunity/list-discussions) to discover valid game-specific topic IDs.\n- Data comes from Steam Community Workshop and discussions and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/steamcommunity/get-discussion",
+  "created_at": "2026-12-28T15:30:48.227Z"
+}

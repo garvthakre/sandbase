@@ -1,0 +1,52 @@
+{
+  "name": "data-cityofnewyork-us/property-records-acris-document",
+  "display_name": "NYC Open Data Property Records Acris Document",
+  "type": "api",
+  "vendor": "NYC Open Data",
+  "vendor_slug": "data-cityofnewyork-us",
+  "description": "Who sold to whom, for how much, on which lots, for a document id returned by `acris_documents`.",
+  "tags": [
+    "api",
+    "data-cityofnewyork-us",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "data-cityofnewyork-us",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-cityofnewyork-us/property-records-acris-document"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "document_id"
+    ],
+    "properties": {
+      "document_id": {
+        "type": "string",
+        "description": "ACRIS document id: 16 digits (`2013100700087001`), a legacy `BK_` or `FT_` + 13 digits (`BK_6830065000245`), or the ACRIS DocumentDetail URL carrying `doc_id=`."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NYC Open Data Property Records Acris Document API\n\nThis API returns complete details for a single NYC Automated City Register Information System (ACRIS) property document, including involved parties, associated parcel lots, document classification, and financial amounts. It accepts either a 16-character ACRIS document identifier or a direct ACRIS DocumentDetail URL.\n\n## Use cases\n\n- Identify buyers and sellers involved in a specific deed transfer along with their contact addresses.\n- Verify the recorded sale amount and percentage of ownership transferred for a given property transaction.\n- Retrieve all tax blocks and lots (BBLs) associated with a recorded mortgage or conveyance document.\n- Inspect detailed party roles and legal lot descriptions for document IDs found using the [data-cityofnewyork-us/property-records-acris-documents](/apis/data-cityofnewyork-us/property-records-acris-documents) API.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-cityofnewyork-us/property-records-acris-document\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"document_id\": \"2013100700087001\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `document_id` | string | Yes | ACRIS document id: 16 digits (`2013100700087001`), a legacy `BK_` or `FT_` + 13 digits (`BK_6830065000245`), or the ACRIS DocumentDetail URL carrying `doc_id=`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"acris_url\": \"https://a836-acris.nyc.gov/DS/DocumentSearch/DocumentDetail?doc_id=2013100700087001\",\n  \"crfn\": \"2013000417277\",\n  \"doc_class\": \"DEEDS AND OTHER CONVEYANCES\",\n  \"doc_type\": \"DEED\",\n  \"doc_type_description\": \"DEED\",\n  \"document_amount_usd\": 111045119,\n  \"document_date\": \"2013-10-07\",\n  \"document_id\": \"2013100700087001\",\n  \"good_through_date\": \"2015-07-31\",\n  \"modified_date\": \"2013-10-08\",\n  \"observed_at_ms\": 1798441464735,\n  \"parcel_count\": 1,\n  \"parcels\": [\n    {\n      \"air_rights\": false,\n      \"bbl\": \"1008350041\",\n      \"block\": 835,\n      \"borough\": 1,\n      \"easement\": false,\n      \"good_through_date\": \"2015-07-31\",\n      \"lot\": 41,\n      \"partial_lot\": \"E\",\n      \"property_type\": \"OF\",\n      \"street_name\": \"5TH AVENUE\",\n      \"street_number\": \"350\",\n      \"subterranean_rights\": false,\n      \"unit\": null\n    }\n  ],\n  \"parties\": [\n    {\n      \"address_1\": \"C/O MALKIN HOLDINGS LLC\",\n      \"address_2\": \"ONE GRAND CENTRAL PLACE, 60 EAST 42ND STREET\",\n      \"city\": \"NEW YORK\",\n      \"country\": \"US\",\n      \"good_through_date\": \"2015-07-31\",\n      \"name\": \"EMPIRE STATE LAND ASSOCIATES L.L.C.\",\n      \"party_type\": 1,\n      \"role\": \"GRANTOR/SELLER\",\n      \"state\": \"NY\",\n      \"zip\": \"10165\"\n    }\n  ],\n  \"party_count\": 2,\n  \"percent_transferred\": 100,\n  \"recorded_borough\": 1,\n  \"recorded_datetime\": \"2013-10-08\",\n  \"reel_number\": 0,\n  \"reel_page\": 0,\n  \"reel_year\": 0,\n  \"source_urls\": [\n    \"https://data.cityofnewyork.us/resource/bnx9-e6tj.json?document_id=2013100700087001&%24limit=5\"\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `document_id` | The unique 16-character ACRIS identifier for the recorded document. |\n| `crfn` | City Register File Number assigned to the document. |\n| `document_amount_usd` | The financial consideration, mortgage amount, or transfer value recorded on the document, in US dollars. |\n| `doc_type_description` | Plain English label describing the document type, such as DEED or MORTGAGE. |\n| `percent_transferred` | The percentage of property ownership interest transferred by the transaction. |\n| `parcels[].bbl` | Ten-digit Borough-Block-Lot identifier for the parcel affected by the document. |\n| `parcels[].street_number` | Street number of the property parcel listed in the legal recording. |\n| `parties[].name` | Legal name of an individual or corporate entity listed on the document. |\n| `parties[].role` | Functional role of the entity in the transaction, such as GRANTOR/SELLER or GRANTEE/BUYER. |\n| `acris_url` | Direct URL to view the original document details page on the NYC Department of Finance ACRIS portal. |\n\n## Notes\n\n- Accepts standard 16-digit document IDs, legacy reel formats prefixed with BK_ or FT_ followed by 13 digits, or a full ACRIS DocumentDetail URL containing a doc_id parameter.\n- Returns an invalid_input error if the document ID format is malformed, or a not_found error if the ID is valid but not yet ingested into the open data register.\n- Use [data-cityofnewyork-us/property-records-acris-documents](/apis/data-cityofnewyork-us/property-records-acris-documents) to discover document IDs for a specific parcel before retrieving individual document details.\n- Data comes from NYC Open Data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-cityofnewyork-us/property-records-acris-document",
+  "created_at": "2026-12-28T05:05:35.524Z"
+}

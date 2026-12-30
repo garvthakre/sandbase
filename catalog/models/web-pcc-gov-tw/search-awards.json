@@ -1,0 +1,128 @@
+{
+  "name": "web-pcc-gov-tw/search-awards",
+  "display_name": "Taiwan Government e-Procurement Search Awards",
+  "type": "api",
+  "vendor": "Taiwan Government e-Procurement",
+  "vendor_slug": "web-pcc-gov-tw",
+  "description": "Finding who won Taiwan public contracts, by keyword, agency, vendor tax id or date window; then call award_detail with a result's pk and kind.",
+  "tags": [
+    "api",
+    "web-pcc-gov-tw",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "web-pcc-gov-tw",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/web-pcc-gov-tw/search-awards"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "Page."
+      },
+      "org_id": {
+        "type": "string",
+        "description": "Agency code from lookup_agency."
+      },
+      "status": {
+        "type": "string",
+        "example": "awarded",
+        "description": "awarded=決標公告 (default), not_awarded=無法決標, cancelled=撤銷公告."
+      },
+      "case_no": {
+        "type": "string",
+        "description": "Case no."
+      },
+      "category": {
+        "type": "string",
+        "example": "all",
+        "description": "Category."
+      },
+      "end_date": {
+        "type": "string",
+        "description": "Award-notice date window end, YYYY-MM-DD. Default: today in Asia/Taipei. Pattern: ^\\d{4}[-/]\\d{2}[-/]\\d{2}$."
+      },
+      "org_name": {
+        "type": "string",
+        "description": "Org name."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 10,
+        "description": "Page size."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Award-notice date window start, YYYY-MM-DD. The site requires a window: when omitted, defaults to 7 days before end_date (a date_window_defaulted warning says which window was searched; the site's own form pre-fills today for both dates). Multi-year windows are accepted, e.g. 2024-01-01..2025-12-31. Pattern: ^\\d{4}[-/]\\d{2}[-/]\\d{2}$."
+      },
+      "tender_way": {
+        "type": "string",
+        "example": "all",
+        "description": "Tender way."
+      },
+      "bidder_name": {
+        "type": "string",
+        "description": "投標廠商名稱 keyword."
+      },
+      "tender_name": {
+        "type": "string",
+        "description": "Tender name."
+      },
+      "winner_name": {
+        "type": "string",
+        "example": "中華資安國際",
+        "description": "得標廠商名稱 keyword."
+      },
+      "amount_range": {
+        "type": "string",
+        "example": "all",
+        "description": "採購級距: below_notice=未達公告金額, notice_to_audit=公告金額以上未達查核金額, audit_to_huge=查核金額以上未達巨額, huge=巨額."
+      },
+      "bidder_tax_id": {
+        "type": "string",
+        "description": "Pattern: ^[0-9A-Za-z]{1,20}$."
+      },
+      "winner_tax_id": {
+        "type": "string",
+        "example": "55765649",
+        "description": "得標廠商代碼: 8-digit Taiwan unified business number, e.g. 55765649. Pattern: ^[0-9A-Za-z]{1,20}$."
+      },
+      "max_amount_twd": {
+        "type": "number",
+        "example": 10,
+        "description": "Max amount twd."
+      },
+      "min_amount_twd": {
+        "type": "number",
+        "example": 10,
+        "description": "決標金額 lower bound in TWD."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Taiwan Government e-Procurement Search Awards API\n\nThis API searches Taiwan public procurement award notices, failed-to-award notices, and cancellation notices. Queries can be filtered by tender name, procuring agency, vendor name or tax ID, procurement amount range, status, and notice date windows. It returns paginated summary listings with identifiers required to retrieve complete notice details.\n\n## Use cases\n\n- Track public contracts awarded to a specific vendor using their 8-digit Taiwan Unified Business Number.\n- Monitor newly published contract awards within a specific government agency or date range.\n- Identify awarded tenders within defined monetary thresholds or category classifications.\n- Extract record keys (`pk`) and notice types (`kind`) to look up full contract award terms.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/web-pcc-gov-tw/search-awards\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"end_date\": \"2026-10-04\", \"start_date\": \"2026-09-01\", \"winner_name\": \"中華資安國際\", \"winner_tax_id\": \"55765649\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `amount_range` | string | No | 採購級距: below_notice=未達公告金額, notice_to_audit=公告金額以上未達查核金額, audit_to_huge=查核金額以上未達巨額, huge=巨額. |\n| `bidder_name` | string | No | 投標廠商名稱 keyword. |\n| `bidder_tax_id` | string | No | Pattern: ^[0-9A-Za-z]{1,20}$. |\n| `case_no` | string | No | Case no. |\n| `category` | string | No | Category. |\n| `end_date` | string | No | Award-notice date window end, YYYY-MM-DD. Default: today in Asia/Taipei. Pattern: ^\\d{4}[-/]\\d{2}[-/]\\d{2}$. |\n| `max_amount_twd` | number | No | Max amount twd. |\n| `min_amount_twd` | number | No | 決標金額 lower bound in TWD. |\n| `org_id` | string | No | Agency code from lookup_agency. |\n| `org_name` | string | No | Org name. |\n| `page` | number | No | Page. |\n| `page_size` | number | No | Page size. |\n| `start_date` | string | No | Award-notice date window start, YYYY-MM-DD. The site requires a window: when omitted, defaults to 7 days before end_date (a date_window_defaulted warning says which window was searched; the site's own form pre-fills today for both dates). Multi-year windows are accepted, e.g. 2024-01-01..2025-12-31. Pattern: ^\\d{4}[-/]\\d{2}[-/]\\d{2}$. |\n| `status` | string | No | awarded=決標公告 (default), not_awarded=無法決標, cancelled=撤銷公告. |\n| `tender_name` | string | No | Tender name. |\n| `tender_way` | string | No | Tender way. |\n| `winner_name` | string | No | 得標廠商名稱 keyword. |\n| `winner_tax_id` | string | No | 得標廠商代碼: 8-digit Taiwan unified business number, e.g. 55765649. Pattern: ^[0-9A-Za-z]{1,20}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"has_next\": false,\n  \"next_page\": null,\n  \"observed_at_ms\": 1798442869881,\n  \"page\": 1,\n  \"page_size\": 50,\n  \"query\": {\n    \"amount_range\": \"all\",\n    \"bidder_name\": null,\n    \"bidder_tax_id\": null,\n    \"case_no\": null,\n    \"category\": \"all\",\n    \"end_date\": \"2026-10-04\",\n    \"max_amount_twd\": null,\n    \"min_amount_twd\": null,\n    \"org_id\": null,\n    \"org_name\": null,\n    \"start_date\": \"2026-09-01\",\n    \"status\": \"awarded\",\n    \"tender_name\": null,\n    \"tender_way\": \"all\",\n    \"winner_name\": \"中華資安國際\",\n    \"winner_tax_id\": \"55765649\"\n  },\n  \"results\": [\n    {\n      \"announcement_seq\": null,\n      \"award_amount_twd\": 124092000,\n      \"case_no\": \"115116001074\",\n      \"category\": null,\n      \"detail_url\": \"https://web.pcc.gov.tw/prkms/urlSelector/common/atm?pk=NzEyOTE3MjM=\",\n      \"kind\": \"award\",\n      \"notice_date\": \"2026-09-29\",\n      \"notice_date_roc\": \"115/09/29\",\n      \"org_id\": \"A.17.1\",\n      \"org_name\": \"勞動部勞工保險局\",\n      \"pk\": \"NzEyOTE3MjM=|A.17.1|115116001074\",\n      \"row\": 1,\n      \"tender_name\": \"勞動部勞工保險局115年資訊安全防護作業委外服務案\",\n      \"tender_way\": null\n    }\n  ],\n  \"source\": {\n    \"data_through\": \"2026-12-28\",\n    \"kind\": \"mirror\",\n    \"name\": \"pcc-api.openfun.app, g0v mirror of 政府電子採購網\",\n    \"terms\": \"Mirror of web.pcc.gov.tw; reuse follows the site's 著作權聲明 (cite 政府電子採購網 as the source)\",\n    \"url\": \"https://pcc-api.openfun.app/api/searchbycompanyname?query=%E4%B8%AD%E8%8F%AF%E8%B3%87%E5%AE%89%E5%9C%8B%E9%9A%9B&page=1\"\n  },\n  \"source_url\": \"https://pcc-api.openfun.app/api/searchbycompanyname?query=%E4%B8%AD%E8%8F%AF%E8%B3%87%E5%AE%89%E5%9C%8B%E9%9A%9B&page=1\",\n  \"total_count\": 2\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total_count` | The total number of award notice records matching the search query. |\n| `has_next` | Boolean indicating whether further pages of results are available. |\n| `results[].case_no` | The agency-assigned procurement case or tender reference number. |\n| `results[].tender_name` | The title or subject line of the procurement tender. |\n| `results[].award_amount_twd` | The final contract award amount in New Taiwan Dollars (TWD). |\n| `results[].notice_date` | The publication date of the award notice in YYYY-MM-DD format. |\n| `results[].org_id` | The standardized agency code of the procuring organization. |\n| `results[].org_name` | The legal name of the procuring government department or agency. |\n| `results[].kind` | The notice classification type, such as 'award'. |\n| `results[].pk` | The compound record key composed of the base64 notice identifier, agency ID, and case number. |\n\n## Notes\n\n- Date parameters accept YYYY-MM-DD strings; if `start_date` is omitted, it defaults to seven days prior to `end_date`.\n- Vendor tax IDs in `winner_tax_id` and `bidder_tax_id` must follow the 8-digit Taiwan Unified Business Number format.\n- Agency codes for the `org_id` parameter can be verified via [lookup-agency](/apis/web-pcc-gov-tw/lookup-agency).\n- Pass `pk` and `kind` from the results list into [award-detail](/apis/web-pcc-gov-tw/award-detail) to retrieve the complete notice content.\n- Data comes from Taiwan Government e-Procurement and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/web-pcc-gov-tw/search-awards",
+  "created_at": "2026-12-28T05:30:29.418Z"
+}

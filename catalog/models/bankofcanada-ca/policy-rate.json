@@ -1,0 +1,54 @@
+{
+  "name": "bankofcanada-ca/policy-rate",
+  "display_name": "Bank of Canada Policy Rate",
+  "type": "api",
+  "vendor": "Bank of Canada",
+  "vendor_slug": "bankofcanada-ca",
+  "description": "Pull Bank of Canada target overnight policy rates, rate adjustment history, and announced rate decisions by optional date and start date parameters.",
+  "tags": [
+    "api",
+    "bankofcanada-ca",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "bankofcanada-ca",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/bankofcanada-ca/policy-rate"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "date": {
+        "type": "string",
+        "description": "As-of date, YYYY-MM-DD. The rate in effect on it is the latest business-day observation on or before it. Default: the latest published. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Start of the change history, YYYY-MM-DD. Default: three years before date (or the last three years). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Bank of Canada Policy Rate API\n\nThis API returns the Bank of Canada policy interest rate (target for the overnight rate, series V39079), including the effective rate for a target date and a history of rate adjustments. It also surfaces newly announced rate decisions captured from press releases before they appear in the official daily series. All request parameters are optional, defaulting to the latest published business-day rate and a three-year lookback window.\n\n## Use cases\n\n- Check the current Bank of Canada target overnight rate and the details of the most recent rate move.\n- Retrieve the effective policy interest rate on a specific historical date for financial modeling or quarterly reporting.\n- Track central bank rate hikes and cuts over a custom date range, measured in basis points.\n- Detect newly announced policy rate changes before they take effect and appear in standard series observations.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/bankofcanada-ca/policy-rate\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `date` | string | No | As-of date, YYYY-MM-DD. The rate in effect on it is the latest business-day observation on or before it. Default: the latest published. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `start_date` | string | No | Start of the change history, YYYY-MM-DD. Default: three years before date (or the last three years). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"announced_change\": null,\n  \"as_of\": \"2026-12-23\",\n  \"attribution\": \"Source: Bank of Canada\",\n  \"changes\": [\n    {\n      \"change_bps\": 25,\n      \"date\": \"2026-12-10\",\n      \"previous_rate_percent\": 2.5,\n      \"rate_percent\": 2.75\n    }\n  ],\n  \"history\": {\n    \"end_date\": \"2026-12-23\",\n    \"observation_count\": 775,\n    \"start_date\": \"2023-12-28\"\n  },\n  \"label\": \"Target for the overnight rate (business daily)\",\n  \"last_change\": {\n    \"change_bps\": 25,\n    \"date\": \"2026-12-10\",\n    \"previous_rate_percent\": 2.5,\n    \"rate_percent\": 2.75\n  },\n  \"note\": \"The policy interest rate is the Bank of Canada's target for the overnight rate (Valet series V39079, business daily). The rate in effect on a date is the lat...\",\n  \"observation_date\": \"2026-12-23\",\n  \"observed_at_ms\": 1798474916984,\n  \"rate_percent\": 2.75,\n  \"series\": \"V39079\",\n  \"source_url\": \"https://www.bankofcanada.ca/valet/observations/V39079/json?recent_years=3\",\n  \"terms_url\": \"https://www.bankofcanada.ca/terms/\",\n  \"unit\": \"Percent\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `rate_percent` | The policy rate in effect on the target date, expressed as an annual percentage. |\n| `observation_date` | The date of the observation associated with the returned rate, formatted as YYYY-MM-DD. |\n| `announced_change` | Details of an announced rate decision not yet reflected in the daily time series, or null if there is no pending change. |\n| `last_change.change_bps` | The size and direction of the most recent rate adjustment, expressed in basis points. |\n| `last_change.date` | The effective date of the most recent rate adjustment, formatted as YYYY-MM-DD. |\n| `changes[].change_bps` | The net adjustment in policy rate for a specific historical move, in basis points. |\n| `changes[].rate_percent` | The new target policy rate established by the adjustment, expressed as a percentage. |\n| `history.observation_count` | The total number of business-day observations evaluated within the change history window. |\n\n## Notes\n\n- Date parameters `date` and `start_date` require the `YYYY-MM-DD` format; historical observations are available back to 1992.\n- If a requested date falls on a weekend or holiday, the API returns the rate from the most recent preceding business day.\n- To retrieve raw daily observation data or other macroeconomic indicators, use [bankofcanada-ca/observations](/apis/bankofcanada-ca/observations), or consult [bankofcanada-ca/rate-announcements](/apis/bankofcanada-ca/rate-announcements) for monetary policy schedules.\n- Data comes from Bank of Canada and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/bankofcanada-ca/policy-rate",
+  "created_at": "2026-12-28T14:05:05.631Z"
+}

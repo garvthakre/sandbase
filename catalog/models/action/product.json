@@ -1,0 +1,60 @@
+{
+  "name": "action/product",
+  "display_name": "Action Product",
+  "type": "api",
+  "vendor": "Action",
+  "vendor_slug": "action",
+  "description": "Details, specs and EANs of a known Action article, or its price in another market (the article number is shared across markets).",
+  "tags": [
+    "api",
+    "action",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "action",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/action/product"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Alternatively an action.com product page URL, e.g. https://www.action.com/nl-nl/p/3201090/treewick-geurkaars/. Its locale sets the market."
+      },
+      "country": {
+        "type": "string",
+        "example": "nl-nl",
+        "description": "Action market as the storefront's locale path prefix (language-country): nl-nl, nl-be, fr-be, de-de, de-at, de-ch, fr-ch, it-ch, fr-fr, fr-lu, it-it, es-es, pt-pt, pl-pl, cs-cz, sk-sk, sl-si, hr-hr, ro-ro. Defaults to nl-nl (Netherlands)."
+      },
+      "product_id": {
+        "type": "string",
+        "example": "3203856",
+        "description": "Action article number, e.g. `3201090` (the number after /p/ in the product URL). Pattern: ^\\s*[0-9]{1,10}\\s*$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Action Product API\n\nThe Action Product API returns detailed information for a single Action catalog item, including localized shelf prices, product specifications, EAN barcodes, images, and category hierarchy. It accepts either an Action product ID and an optional market code, or a direct Action product page URL.\n\n## Use cases\n\n- Look up product specifications and EAN barcodes for a known Action article number.\n- Compare localized shelf pricing and promotional deals for the same item across different European markets.\n- Enrich an inventory catalog with official product descriptions, dimensions, and image links.\n- Verify store availability and customer review ratings for a specific article.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/action/product\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"product_id\": \"3203856\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `country` | string | No | Action market as the storefront's locale path prefix (language-country): nl-nl, nl-be, fr-be, de-de, de-at, de-ch, fr-ch, it-ch, fr-fr, fr-lu, it-it, es-es, pt-pt, pl-pl, cs-cz, sk-sk, sl-si, hr-hr, ro-ro. Defaults to nl-nl (Netherlands). |\n| `product_id` | string | No | Action article number, e.g. `3201090` (the number after /p/ in the product URL). Pattern: ^\\s*[0-9]{1,10}\\s*$. |\n| `url` | string | No | Alternatively an action.com product page URL, e.g. https://www.action.com/nl-nl/p/3201090/treewick-geurkaars/. Its locale sets the market. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"aisle\": \"Kaarsen\",\n  \"available_in_stores\": true,\n  \"brand\": null,\n  \"brand_type\": null,\n  \"category\": {\n    \"name\": \"Wonen\",\n    \"url\": \"https://www.action.com/nl-nl/c/wonen/\"\n  },\n  \"country\": \"NL\",\n  \"currency\": \"EUR\",\n  \"description\": \"Gun jezelf een momentje van ontspanning met deze luxe Treewick geurkaars. Kies jouw favoriete geur uit alle warme geurvarianten.\",\n  \"discount\": null,\n  \"eans\": [\n    \"8712628500603\"\n  ],\n  \"highlights\": [\n    \"Met houten lont\"\n  ],\n  \"image\": \"https://asset.action.com/image/upload/3203856_8712628500603-111_01_kvwif9\",\n  \"images\": [\n    \"https://asset.action.com/image/upload/3203856_8712628500603-111_01_kvwif9\"\n  ],\n  \"is_deal\": false,\n  \"is_new\": false,\n  \"labels\": [],\n  \"language\": \"nl\",\n  \"market\": \"nl-nl\",\n  \"name\": \"Treewick geurkaars\",\n  \"observed_at_ms\": 1798477318978,\n  \"original_price\": null,\n  \"price\": 1.42,\n  \"product_id\": \"3203856\",\n  \"promotion\": null,\n  \"rating\": {\n    \"average\": 4.5,\n    \"count\": 2\n  },\n  \"specs\": [\n    {\n      \"name\": \"Aantal branduren\",\n      \"value\": \"15 uur\"\n    }\n  ],\n  \"stock_level\": null,\n  \"subcategory\": {\n    \"name\": \"Decoratie\",\n    \"url\": \"https://www.action.com/nl-nl/c/wonen/woonaccessoires/\"\n  },\n  \"subtitle\": \"8 x 6 x 6,5 cm | diverse varianten\",\n  \"unit_price\": \"€ 1,42/st\",\n  \"url\": \"https://www.action.com/nl-nl/p/3203856/treewick-geurkaars/\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `product_id` | The unique Action article number identifying the product across all regional stores. |\n| `price` | The current shelf price of the product formatted as a number in the local market currency. |\n| `currency` | The three-letter ISO currency code associated with the specified market, such as EUR. |\n| `eans[]` | List of 13-digit EAN barcode strings identified for the product variants and image assets. |\n| `available_in_stores` | Boolean flag indicating whether the item is part of the physical store assortment. |\n| `rating.average` | The average customer review score on a 5-point scale. |\n| `rating.count` | The total number of customer ratings submitted for this article. |\n| `specs[].name` | The localized attribute label in the product specification table. |\n| `specs[].value` | The localized attribute value for the corresponding specification entry. |\n| `images[]` | List of full URLs pointing to high-resolution product images on Action's asset CDN. |\n\n## Notes\n\n- Provide either `product_id` (numeric string) or `url`; when using a URL, the locale path automatically defines the target market.\n- The `country` parameter defaults to `nl-nl` and accepts hyphenated language-country locale codes such as `de-de`, `fr-fr`, or `pl-pl`.\n- Article numbers are shared across markets, allowing direct cross-market price lookups without changing the `product_id`.\n- To discover article numbers by keyword or browse discounted items, use [action/search](/apis/action/search) or [action/weekly-deals](/apis/action/weekly-deals).\n- Data comes from Action and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/action/product",
+  "created_at": "2026-12-28T13:51:37.454Z"
+}

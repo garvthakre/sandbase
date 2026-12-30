@@ -1,0 +1,92 @@
+{
+  "name": "noon/browse-category",
+  "display_name": "noon Browse Category",
+  "type": "api",
+  "vendor": "noon",
+  "vendor_slug": "noon",
+  "description": "Enumerate products of a known noon category or brand, follow breadcrumbs from a product, or list a category's facet values.",
+  "tags": [
+    "api",
+    "noon",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "noon",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/noon/browse-category"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "category_path"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based result page; 50 hits per page, at most 50 pages."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Return at most this many hits from the page (the site renders about 50 per page, occasionally a few more with promoted hits); omitted returns every rendered hit. Pagination is unaffected."
+      },
+      "locale": {
+        "type": "string",
+        "example": "uae-en",
+        "description": "Storefront and language ({country}-{lang}). uae-en and uae-ar are verified; Saudi and Egypt storefronts are best-effort from the runner's US exits."
+      },
+      "filters": {
+        "type": "object",
+        "description": "Facet filters rendered as `f[<facet>][]=<value>`: facet code to value codes from a previous response's `facets`."
+      },
+      "sort_by": {
+        "type": "string",
+        "example": "popularity",
+        "description": "Sort key as the site names it; omitted means the site default (popularity)."
+      },
+      "sort_dir": {
+        "type": "string",
+        "example": "asc",
+        "description": "Sort direction; the site default is desc."
+      },
+      "max_price": {
+        "type": "number",
+        "example": 10,
+        "description": "Upper price bound in the storefront currency."
+      },
+      "min_price": {
+        "type": "number",
+        "example": 10,
+        "description": "Lower price bound in the storefront currency."
+      },
+      "category_path": {
+        "type": "string",
+        "example": "home-and-kitchen/home-appliances-31235/small-appliances",
+        "description": "Category codes joined by `/` (from `breadcrumbs[].code` or a category URL path), or a brand code such as `philips`. No leading slash, no locale. Pattern: ^[a-z0-9~][a-z0-9_.-]*(/[a-z0-9][a-z0-9_.-]*)*$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# noon Browse Category API\n\nReturns product listings, breadcrumbs, and filter facets for a specified category or brand page on noon. It requires a category path or brand code and supports optional parameters for filtering, sorting, price limits, and pagination. Use this endpoint to navigate department trees or enumerate products by brand rather than searching by text.\n\n## Use cases\n\n- Enumerate all products belonging to a specific noon category or subcategory.\n- Retrieve products listed under a single brand using its brand code.\n- Inspect available facet filters such as fulfillment type, delivery window, and child categories.\n- Traverse category trees by extracting hierarchical codes from category breadcrumbs.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/noon/browse-category\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"category_path\": \"home-and-kitchen/home-appliances-31235/small-appliances\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `category_path` | string | Yes | Category codes joined by `/` (from `breadcrumbs[].code` or a category URL path), or a brand code such as `philips`. No leading slash, no locale. Pattern: ^[a-z0-9~][a-z0-9_.-]*(/[a-z0-9][a-z0-9_.-]*)*$. |\n| `filters` | object | No | Facet filters rendered as `f[<facet>][]=<value>`: facet code to value codes from a previous response's `facets`. |\n| `limit` | number | No | Return at most this many hits from the page (the site renders about 50 per page, occasionally a few more with promoted hits); omitted returns every rendered hit. Pagination is unaffected. |\n| `locale` | string | No | Storefront and language ({country}-{lang}). uae-en and uae-ar are verified; Saudi and Egypt storefronts are best-effort from the runner's US exits. |\n| `max_price` | number | No | Upper price bound in the storefront currency. |\n| `min_price` | number | No | Lower price bound in the storefront currency. |\n| `page` | number | No | 1-based result page; 50 hits per page, at most 50 pages. |\n| `sort_by` | string | No | Sort key as the site names it; omitted means the site default (popularity). |\n| `sort_dir` | string | No | Sort direction; the site default is desc. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"breadcrumbs\": [\n    {\n      \"code\": \"\",\n      \"name\": \"Home\"\n    }\n  ],\n  \"category_path\": \"home-and-kitchen/home-appliances-31235/small-appliances\",\n  \"country_code\": \"AE\",\n  \"currency\": \"AED\",\n  \"facets\": [\n    {\n      \"code\": \"fulfillment\",\n      \"name\": \"Fulfilled by\",\n      \"type\": \"fulfillment\",\n      \"values\": [\n        {\n          \"code\": \"rocket\",\n          \"name\": \"Supermall\"\n        }\n      ]\n    }\n  ],\n  \"locale\": \"uae-en\",\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798477199060,\n  \"page\": 1,\n  \"page_size\": 50,\n  \"price_range\": {\n    \"max\": 25196,\n    \"min\": 3\n  },\n  \"products\": [\n    {\n      \"best_seller_rank\": \"#5\",\n      \"brand\": \"BELEAAD\",\n      \"brand_code\": \"beleaad\",\n      \"currency\": \"AED\",\n      \"current_price\": 129,\n      \"discount_percent\": 48,\n      \"estimated_delivery\": \"Get it Tomorrow\",\n      \"flags\": [\n        \"fbn\"\n      ],\n      \"image_url\": \"https://f.nooncdn.com/p/pzsku/ZB8FFB8329069D1FD6264Z/45/1764315605/b0da0ef7-14c3-4d42-b5f4-9626028ab750.jpg\",\n      \"is_buyable\": true,\n      \"name\": \"Centrifugal Juicer | 500W | 450ML | 2-Speed Juice Extractor | Fast Juice | Easy to Clean | Suitable for Vegetables, Fruits, Citrus, Celery, and More | Cold P...\",\n      \"offer_code\": \"c4ede6fd063e678b\",\n      \"price\": 250,\n      \"rating\": null,\n      \"sale_price\": 129,\n      \"sku\": \"ZB8FFB8329069D1FD6264Z\",\n      \"sku_config\": \"ZB8FFB8329069D1FD6264Z\",\n      \"specifications\": {},\n      \"store_name\": \"ELEADSOUQ\",\n      \"url\": \"https://www.noon.com/uae-en/centrifugal-juicer-500w-450ml-2-speed-juice-extractor-fast-juice-easy-to-clean-suitable-for-vegetables-fruits-citrus-celery-and-m...\"\n    }\n  ],\n  \"query\": null,\n  \"returned\": 77,\n  \"sort\": {\n    \"by\": \"popularity\",\n    \"dir\": \"desc\"\n  },\n  \"source_url\": \"https://www.noon.com/uae-en/home-and-kitchen/home-appliances-31235/small-appliances/\",\n  \"title\": \"Small Appliances in UAE\",\n  \"total_hits\": 787176,\n  \"total_pages\": 50\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `category_path` | The slash-separated category path identifying the requested category hierarchy. |\n| `breadcrumbs[].code` | Relative category code path used to navigate up the category hierarchy. |\n| `facets[].code` | Machine identifier for a filter dimension, usable in subsequent filtered requests. |\n| `facets[].values[].code` | Specific filter option code that can be passed into the filters parameter. |\n| `price_range.max` | Highest product price available in the category, denominated in the storefront currency. |\n| `products[].sku` | Unique product SKU identifier used on noon. |\n| `products[].current_price` | Active selling price of the item in the storefront currency. |\n| `products[].rating.value` | Average user rating score out of 5, or null when unrated. |\n| `total_hits` | Total count of products matching the category and filter criteria. |\n| `total_pages` | Maximum page number available for pagination, capped at 50. |\n\n## Notes\n\n- The `category_path` parameter accepts slash-joined breadcrumb codes or single brand codes (such as `philips`) without leading slashes or locale prefixes.\n- Pagination proceeds via the 1-based `page` parameter up to a maximum of 50 pages, with each page returning approximately 50 products.\n- Storefront region and language are set via `locale` (e.g., `uae-en` or `saudi-en`); there is no standalone country parameter.\n- For text-based keyword queries rather than category navigation, use [noon/search-products](/apis/noon/search-products), or look up specific item details using [noon/get-product](/apis/noon/get-product).\n- Data comes from noon and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/noon/browse-category",
+  "created_at": "2026-12-28T15:06:19.454Z"
+}

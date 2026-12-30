@@ -1,0 +1,69 @@
+{
+  "name": "coinglass/liquidation-orders",
+  "display_name": "Coinglass Liquidation Orders",
+  "type": "api",
+  "vendor": "Coinglass",
+  "vendor_slug": "coinglass",
+  "description": "Recent large liquidations for a coin or exchange.",
+  "tags": [
+    "api",
+    "coinglass",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "coinglass",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/coinglass/liquidation-orders"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Page."
+      },
+      "symbol": {
+        "type": "string",
+        "description": "Coin ticker; omit for all coins. Pattern: ^[A-Za-z0-9._-]{1,20}$."
+      },
+      "exchange": {
+        "type": "string",
+        "description": "Exchange display name, e.g. `Binance`; omit for all exchanges. Pattern: ^[A-Za-z0-9. _-]{1,40}$."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 50,
+        "description": "Page size."
+      },
+      "min_vol_usd": {
+        "type": "number",
+        "example": 10,
+        "description": "Only orders at or above this USD size."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Coinglass Liquidation Orders API\n\nThis API returns a stream of individual cryptocurrency futures liquidation orders, ordered from newest to oldest. Requests can return global market liquidations or be filtered by exchange name, coin ticker, and minimum order size in USD. Results are paginated using page numbers and page size limits.\n\n## Use cases\n\n- Detecting large liquidation events above a set USD threshold in real time.\n- Tracking liquidation cascades for a specific coin across all supported exchanges.\n- Monitoring exchange-specific margin liquidations during periods of high volatility.\n- Correlating individual forced liquidations with sudden price drops or spikes.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/coinglass/liquidation-orders\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `exchange` | string | No | Exchange display name, e.g. `Binance`; omit for all exchanges. Pattern: ^[A-Za-z0-9. _-]{1,40}$. |\n| `min_vol_usd` | number | No | Only orders at or above this USD size. |\n| `page` | number | No | Page. |\n| `page_size` | number | No | Page size. |\n| `symbol` | string | No | Coin ticker; omit for all coins. Pattern: ^[A-Za-z0-9._-]{1,20}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 50,\n  \"has_next_page\": true,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798474650594,\n  \"orders\": [\n    {\n      \"amount\": 0.0793,\n      \"exchange\": \"Bitget\",\n      \"instrument_id\": \"BTCUSDT_UMCBL\",\n      \"price\": 48314.4,\n      \"quote_currency\": \"USDT\",\n      \"side\": 1,\n      \"symbol\": \"BTC\",\n      \"time_ms\": 1798474612352,\n      \"vol_usd\": 3831.33192\n    }\n  ],\n  \"page\": 1,\n  \"page_size\": 50\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `has_next_page` | Boolean indicating whether more liquidation records are available on subsequent pages. |\n| `observed_at_ms` | Unix timestamp in milliseconds when the liquidation feed snapshot was captured. |\n| `orders[].exchange` | Display name of the derivatives exchange where the liquidation occurred. |\n| `orders[].instrument_id` | Exchange-specific contract identifier or trading pair symbol. |\n| `orders[].symbol` | Base coin ticker of the liquidated contract, such as BTC. |\n| `orders[].side` | Numeric code representing the side of the liquidated order. |\n| `orders[].price` | Execution price at which the liquidation order was filled. |\n| `orders[].amount` | Quantity of the base cryptocurrency liquidated in the order. |\n| `orders[].vol_usd` | Notional value of the liquidated order in USD. |\n| `orders[].time_ms` | Unix timestamp in milliseconds when the liquidation order was executed. |\n\n## Notes\n\n- Pagination is controlled by `page` and `page_size`; the API does not provide a total count, so check `has_next_page` to determine if more orders exist.\n- Filter orders by setting `min_vol_usd` to exclude small liquidations, or specify `symbol` and `exchange` to target a single asset or platform.\n- To view aggregate historical liquidation volumes by time interval rather than individual order events, use [coinglass/liquidation-history](/apis/coinglass/liquidation-history).\n- Data comes from Coinglass and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/coinglass/liquidation-orders",
+  "created_at": "2026-12-28T14:21:01.529Z"
+}

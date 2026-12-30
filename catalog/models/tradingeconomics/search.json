@@ -1,0 +1,67 @@
+{
+  "name": "tradingeconomics/search",
+  "display_name": "Trading Economics Search",
+  "type": "api",
+  "vendor": "Trading Economics",
+  "vendor_slug": "tradingeconomics",
+  "description": "Resolve a phrase like 'us cpi' or 'nonfarm payrolls' to a page URL and symbol; then call get_indicator with the URL or get_indicator_history / get_market_history with the symbol.",
+  "tags": [
+    "api",
+    "tradingeconomics",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "tradingeconomics",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/tradingeconomics/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 0,
+        "description": "Zero-based page; use next_page from the previous call."
+      },
+      "query": {
+        "type": "string",
+        "example": "nonfarm payrolls",
+        "description": "Free text, e.g. 'us cpi', 'nonfarm payrolls', 'brent'."
+      },
+      "types": {
+        "type": "string",
+        "description": "Comma-separated hit types to restrict to, as the site names them: economic, commodity, forex, mkt, bond, idx. Omit for every type. Pattern: ^[a-z]+(,[a-z]+)*$."
+      },
+      "per_page": {
+        "type": "number",
+        "example": 15,
+        "description": "Per page."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Trading Economics Search API\n\nThis API performs free-text searches over Trading Economics economic indicators, countries, and market instruments. It takes a search string along with optional type filters and pagination parameters to return matching items. Each result includes metadata such as country, reporting frequency, measurement unit, the page URL, and the identifier symbol.\n\n## Use cases\n\n- Resolve common search terms like 'us cpi' or 'nonfarm payrolls' to their exact platform symbols.\n- Retrieve canonical Trading Economics page URLs for specific national macroeconomic reports.\n- Filter financial instrument searches to specific categories such as commodities, currencies, or bonds.\n- Inspect measurement units and reporting frequencies for economic indicators across different countries.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/tradingeconomics/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"nonfarm payrolls\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `page` | number | No | Zero-based page; use next_page from the previous call. |\n| `per_page` | number | No | Per page. |\n| `query` | string | Yes | Free text, e.g. 'us cpi', 'nonfarm payrolls', 'brent'. |\n| `types` | string | No | Comma-separated hit types to restrict to, as the site names them: economic, commodity, forex, mkt, bond, idx. Omit for every type. Pattern: ^[a-z]+(,[a-z]+)*$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"next_page\": 1,\n  \"observed_at_ms\": 1798478581653,\n  \"page\": 0,\n  \"per_page\": 15,\n  \"query\": \"nonfarm payrolls\",\n  \"results\": [\n    {\n      \"category\": \"Non Farm Payrolls\",\n      \"country\": \"United States\",\n      \"currency\": null,\n      \"frequency\": \"Monthly\",\n      \"group\": \"Labour\",\n      \"importance\": 10302,\n      \"name\": \"United states non farm payrolls\",\n      \"pretty_name\": \"United States Non Farm Payrolls\",\n      \"raw_symbol\": \"nfp tch:te\",\n      \"source\": \"u.s. bureau of labor statistics\",\n      \"symbol\": \"nfp tch\",\n      \"type\": \"economic\",\n      \"unit\": \"Thousand\",\n      \"url\": \"https://tradingeconomics.com/united-states/non-farm-payrolls\"\n    }\n  ],\n  \"source_url\": \"https://brains.tradingeconomics.com/v2/search/all?q=nonfarm+payrolls&as=true&p=0&pp=15&t=te-ta&nofacets=true\",\n  \"total_hits\": 52\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `results[].symbol` | The cleaned series or ticker symbol used to query historical time-series endpoints. |\n| `results[].url` | The full canonical URL for the indicator or instrument on Trading Economics. |\n| `results[].type` | The entity classification, such as 'economic', 'commodity', 'forex', or 'bond'. |\n| `results[].country` | The sovereign nation or territory associated with the indicator. |\n| `results[].category` | The specific metric classification, such as 'Non Farm Payrolls'. |\n| `results[].frequency` | The reporting interval for the data series, such as 'Monthly' or 'Quarterly'. |\n| `results[].unit` | The unit of measurement for the series values, such as 'Thousand'. |\n| `results[].source` | The statistical agency or reporting organization that publishes the data. |\n| `total_hits` | The total count of matching items found across all pages. |\n| `next_page` | The zero-based page index to provide in the subsequent request, or null if no further results exist. |\n\n## Notes\n\n- Pagination is zero-based; supply the integer from `next_page` into the `page` request parameter to fetch the next batch.\n- Use the `types` parameter with comma-separated values like `economic`, `commodity`, `forex`, `mkt`, `bond`, or `idx` to constrain search results.\n- Pass `results[].symbol` to [tradingeconomics/get-indicator-history](/apis/tradingeconomics/get-indicator-history) for economic data or [tradingeconomics/get-market-history](/apis/tradingeconomics/get-market-history) for financial instruments.\n- Pass `results[].url` to [tradingeconomics/get-indicator](/apis/tradingeconomics/get-indicator) to retrieve current figures and metadata for an economic series.\n- Data comes from Trading Economics and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/tradingeconomics/search",
+  "created_at": "2026-12-28T15:34:49.147Z"
+}

@@ -1,0 +1,55 @@
+{
+  "name": "mydealz-de/get-deal",
+  "display_name": "mydealz Get Deal",
+  "type": "api",
+  "vendor": "mydealz",
+  "vendor_slug": "mydealz-de",
+  "description": "After list_deals or search_deals, or when the user pastes a mydealz deal URL, to read the description, check the code or whether it expired.",
+  "tags": [
+    "api",
+    "mydealz-de",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "mydealz-de",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/mydealz-de/get-deal"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A mydealz.de /deals/<title>-<id> (or /gutscheine/, /diskussion/) thread URL."
+      },
+      "deal_id": {
+        "type": "string",
+        "example": "2903022",
+        "description": "Thread id, e.g. 2866857. Pattern: ^[1-9][0-9]*$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# mydealz Get Deal API\n\nThis API retrieves full details for a single mydealz thread, including price, merchant data, voucher codes, community voting temperature, and expiration status. Requests require either a numeric thread ID or a valid mydealz thread URL.\n\n## Use cases\n\n- Fetch complete deal descriptions and voucher codes after discovering thread IDs via search or list endpoints.\n- Check whether a specific deal has expired before displaying it to users or sending price alerts.\n- Parse user-pasted mydealz URLs to extract deal pricing, merchant info, and outbound affiliate links.\n- Monitor community engagement metrics like voting temperature and comment counts for trending items.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/mydealz-de/get-deal\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"deal_id\": \"2903022\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `deal_id` | string | No | Thread id, e.g. 2866857. Pattern: ^[1-9][0-9]*$. |\n| `url` | string | No | A mydealz.de /deals/<title>-<id> (or /gutscheine/, /diskussion/) thread URL. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"author\": \"enuri\",\n  \"comment_count\": 1,\n  \"deal_id\": \"2903022\",\n  \"description\": \"Bei Alibaba bekommt ihr den Keyestudio Smart Little Turtle Robot V3.0 aktuell als Neukunde für 38,80 € inklusive Versand.\\nDer nächstbeste Preis liegt bei etw...\",\n  \"discount_percent\": null,\n  \"ends_at\": null,\n  \"group\": {\n    \"name\": \"Elektronik\",\n    \"slug\": \"elektronik\"\n  },\n  \"groups\": [\n    {\n      \"name\": \"Elektronik\",\n      \"slug\": \"elektronik\"\n    }\n  ],\n  \"image_url\": \"https://static.mydealz.de/threads/raw/ZHfvP/2903022_1/re/300x300/qt/60/2903022_1.jpg\",\n  \"is_expired\": false,\n  \"is_hot\": true,\n  \"is_local\": false,\n  \"link_host\": \"www.alibaba.com\",\n  \"merchant\": {\n    \"id\": \"4337\",\n    \"name\": \"Alibaba\",\n    \"slug\": \"german-alibaba-com\"\n  },\n  \"next_best_price\": 56.12,\n  \"observed_at_ms\": 1798478556283,\n  \"posted_at\": \"2026-12-28T14:23:45Z\",\n  \"price\": 38.8,\n  \"share_url\": \"https://www.mydealz.de/share-deal/2903022\",\n  \"shipping_free\": false,\n  \"shipping_price\": null,\n  \"starts_at\": null,\n  \"status\": \"Activated\",\n  \"temperature\": 124.92,\n  \"temperature_level\": \"Hot2\",\n  \"title\": \"Keyestudio Smart Little Turtle Robot V3.0: STEM-Roboterbausatz für Arduino mit Bluetooth, Ultraschallsensor, App- & IR-Steuerung | Neukunden\",\n  \"type\": \"deal\",\n  \"updated_at\": \"2026-12-28T14:31:32Z\",\n  \"url\": \"https://www.mydealz.de/deals/keyestudio-smart-little-turtle-robot-v30-arduino-stem-bausatz-mit-bluetooth-ultraschallsensor-app-ir-steuerung-ohne-loten-neukun...\",\n  \"visit_url\": \"https://www.mydealz.de/visit/threadmain/2903022\",\n  \"voucher_code\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `deal_id` | Unique numeric identifier for the mydealz thread as a string. |\n| `title` | Full headline of the posted deal. |\n| `price` | Current offer price formatted as a floating-point number, typically in Euros. |\n| `next_best_price` | Comparison reference price from other merchants as a float, or null if unavailable. |\n| `is_expired` | Boolean flag indicating whether the deal is marked as expired. |\n| `temperature` | Community voting score as a floating-point degree value. |\n| `merchant.name` | Display name of the retailer selling the product. |\n| `visit_url` | Outbound redirect URL leading to the merchant offer page. |\n| `voucher_code` | Coupon or promo code required to get the deal price, or null if none is needed. |\n| `posted_at` | Timestamp when the deal thread was published, in ISO 8601 UTC format. |\n\n## Notes\n\n- You can identify the thread using either a positive integer string in `deal_id` or a full mydealz URL in `url`.\n- To discover thread IDs to look up, use [mydealz-de/list-deals](/apis/mydealz-de/list-deals) or [mydealz-de/search-deals](/apis/mydealz-de/search-deals).\n- Fields such as `discount_percent`, `voucher_code`, `starts_at`, and `ends_at` return null when not specified by the poster or merchant.\n- Data comes from mydealz and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/mydealz-de/get-deal",
+  "created_at": "2026-12-28T15:01:50.885Z"
+}

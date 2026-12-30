@@ -1,0 +1,61 @@
+{
+  "name": "nhtsa/vehicle-options",
+  "display_name": "NHTSA Vehicle Options",
+  "type": "api",
+  "vendor": "NHTSA",
+  "vendor_slug": "nhtsa",
+  "description": "Build a valid model_year/make/model before calling the recall or complaint functions.",
+  "tags": [
+    "api",
+    "nhtsa",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "nhtsa",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/nhtsa/vehicle-options"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "make": {
+        "type": "string",
+        "example": "toyota",
+        "description": "Make as NHTSA lists it (case-insensitive), e.g. 'toyota'."
+      },
+      "issue_type": {
+        "type": "string",
+        "example": "recalls",
+        "description": "Which dataset the list is drawn from."
+      },
+      "model_year": {
+        "type": "number",
+        "example": 2020,
+        "description": "Model year."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NHTSA Vehicle Options API\n\nThe NHTSA Vehicle Options API returns valid lists of model years, makes, or models available in NHTSA's recalls and complaints datasets. It accepts an issue type alongside optional vehicle make and model year parameters to narrow down the hierarchy. Use these exact string values as standardized inputs for downstream vehicle safety and recall lookups.\n\n## Use cases\n\n- Populate cascading dropdown menus for year, make, and model selectors in an automotive application.\n- Validate user-submitted vehicle details before querying recall databases.\n- Discover all Toyota models from the 2020 model year that have active recall campaigns.\n- Generate valid parameter combinations for automated data ingestion pipelines.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/nhtsa/vehicle-options\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"issue_type\": \"recalls\", \"make\": \"toyota\", \"model_year\": 2020}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `issue_type` | string | No | Which dataset the list is drawn from. |\n| `make` | string | No | Make as NHTSA lists it (case-insensitive), e.g. 'toyota'. |\n| `model_year` | number | No | Model year. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 23,\n  \"issue_type\": \"recalls\",\n  \"level\": \"models\",\n  \"make\": \"toyota\",\n  \"model_year\": 2020,\n  \"observed_at_ms\": 1798442516676,\n  \"values\": [\n    \"HIGHLANDER\"\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of matching items returned in the values array. |\n| `issue_type` | The target dataset queried, matching the requested issue type such as 'recalls'. |\n| `level` | The hierarchy level represented by the results, such as 'models', 'makes', or 'years'. |\n| `make` | The vehicle manufacturer specified in the request. |\n| `model_year` | The four-digit numeric model year specified in the request. |\n| `observed_at_ms` | The Unix timestamp in milliseconds when the records were retrieved. |\n| `values` | An array containing the discovered string options for the requested level. |\n| `values[]` | A single valid discovery string, such as a vehicle model name, returned in uppercase. |\n\n## Notes\n\n- Pass the returned values verbatim into [nhtsa/vehicle-recalls](/apis/nhtsa/vehicle-recalls) or [nhtsa/vehicle-complaints](/apis/nhtsa/vehicle-complaints) to avoid mismatched search queries.\n- The make parameter is case-insensitive, but the API standardizes discovered model names in uppercase.\n- Depending on the provided parameters, the response level transitions from model years down to makes and specific models.\n- Data comes from NHTSA and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/nhtsa/vehicle-options",
+  "created_at": "2026-12-28T05:20:29.723Z"
+}

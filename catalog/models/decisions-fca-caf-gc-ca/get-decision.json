@@ -1,0 +1,70 @@
+{
+  "name": "decisions-fca-caf-gc-ca/get-decision",
+  "display_name": "Federal Court of Appeal Decisions Get Decision",
+  "type": "api",
+  "vendor": "Federal Court of Appeal Decisions",
+  "vendor_slug": "decisions-fca-caf-gc-ca",
+  "description": "Read a decision found with search_decisions, list_decisions or resolve_citation, or from a pasted decisions.fca-caf.gc.ca URL.",
+  "tags": [
+    "api",
+    "decisions-fca-caf-gc-ca",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "decisions-fca-caf-gc-ca",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/decisions-fca-caf-gc-ca/get-decision"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Decision URL, e.g. https://decisions.fca-caf.gc.ca/fca-caf/decisions/en/item/521747/index.do; its language is used unless language is given."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Character offset into the text (default 0); the continuation cursor is the next offset."
+      },
+      "item_id": {
+        "type": "number",
+        "example": 521747,
+        "description": "Decisia item id from another function."
+      },
+      "language": {
+        "type": "string",
+        "example": "en",
+        "description": "Version to read: 'en' (default) or 'fr'. When that version is not published the other one is returned with a language_unavailable warning."
+      },
+      "max_chars": {
+        "type": "number",
+        "example": 500,
+        "description": "Most characters of text to return (default 30000)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Federal Court of Appeal Decisions Get Decision API\n\nThis endpoint retrieves the complete record of a single Federal Court of Appeal decision, including style of cause, neutral citation, file numbers, PDF links, and judgment text. It requires either a Decisia numeric item ID or a full decision URL, with optional parameters to control language and text pagination.\n\n## Use cases\n\n- Fetching full judicial reasons and counsel lists after discovering a case through search.\n- Resolving docket numbers and neutral citations to official PDF documents.\n- Streaming or chunking long legal opinions using character offsets for automated analysis.\n- Extracting structured decision dates and titles for legal research databases.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/decisions-fca-caf-gc-ca/get-decision\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"item_id\": 521747}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `item_id` | number | No | Decisia item id from another function. |\n| `language` | string | No | Version to read: 'en' (default) or 'fr'. When that version is not published the other one is returned with a language_unavailable warning. |\n| `max_chars` | number | No | Most characters of text to return (default 30000). |\n| `offset` | number | No | Character offset into the text (default 0); the continuation cursor is the next offset. |\n| `url` | string | No | Decision URL, e.g. https://decisions.fca-caf.gc.ca/fca-caf/decisions/en/item/521747/index.do; its language is used unless language is given. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"collection\": \"Federal Court of Appeal Decisions\",\n  \"decision_date\": \"2025-12-22\",\n  \"file_numbers\": [\n    \"A-240-25\"\n  ],\n  \"item_id\": 521747,\n  \"language\": \"en\",\n  \"neutral_citation\": \"2025 FCA 232\",\n  \"observed_at_ms\": 1798476831351,\n  \"pdf_url\": \"https://decisions.fca-caf.gc.ca/fca-caf/decisions/en/521747/1/document.do\",\n  \"report_links\": [],\n  \"source_url\": \"https://decisions.fca-caf.gc.ca/fca-caf/decisions/en/item/521747/index.do\",\n  \"text\": \"Date: 20251222\\nDocket: A-240-25\\nCitation: 2025 FCA 232\\nPresent: GOYETTE J.A.\\nBETWEEN:\\nMINISTER OF NATIONAL REVENUE\\nAppellant\\nand\\nSHOPIFY INC.\\nRespondent\\nDeal...\",\n  \"text_offset\": 0,\n  \"text_total_chars\": 18553,\n  \"title\": \"Canada (National Revenue) v. Shopify Inc.\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `title` | The style of cause or formal title of the case. |\n| `decision_date` | The date the court issued the decision, formatted as YYYY-MM-DD. |\n| `neutral_citation` | The official neutral citation assigned to the decision. |\n| `file_numbers[]` | Appellate court file or docket number associated with the proceeding. |\n| `pdf_url` | Direct URL to the official PDF file of the decision document. |\n| `text` | Plaintext extract of the document segment, containing the cover page, reasons, and appearances. |\n| `text_offset` | Zero-based character index indicating where the returned text begins. |\n| `text_total_chars` | Total character count of the full decision text. |\n| `language` | The language code of the returned document, either 'en' or 'fr'. |\n\n## Notes\n\n- Specify the target decision using either an `item_id` or a valid `url` from decisions.fca-caf.gc.ca.\n- Decisions can be paginated by passing `offset` and `max_chars` (default limit is 30,000 characters).\n- If the requested `language` is not published, the alternative available language is returned instead.\n- Decision identifiers and URLs can be retrieved using [decisions-fca-caf-gc-ca/search-decisions](/apis/decisions-fca-caf-gc-ca/search-decisions) or [decisions-fca-caf-gc-ca/resolve-citation](/apis/decisions-fca-caf-gc-ca/resolve-citation).\n- Data comes from Federal Court of Appeal Decisions and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/decisions-fca-caf-gc-ca/get-decision",
+  "created_at": "2026-12-28T14:29:24.805Z"
+}

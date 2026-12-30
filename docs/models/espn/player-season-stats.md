@@ -6,7 +6,7 @@
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 
-Read a football (soccer) player's season line in one competition (appearances, minutes, goals, assists, shots, cards, saves), e.g.
+Pull soccer player season metrics across offensive, defensive, and goalkeeping categories by athlete ID, league slug, and season year.
 
 ## Pricing
 

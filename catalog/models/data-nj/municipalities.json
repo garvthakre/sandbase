@@ -1,0 +1,85 @@
+{
+  "name": "data-nj/municipalities",
+  "display_name": "NJ Construction Permit Data Municipalities",
+  "type": "api",
+  "vendor": "NJ Construction Permit Data",
+  "vendor_slug": "data-nj",
+  "description": "Use first when a town name is ambiguous (six municipalities contain Washington) or to get comu for search_permits; also to rank or compare towns by permit activity in a period, or to check whether a town still reports.",
+  "tags": [
+    "api",
+    "data-nj",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "data-nj",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-nj/municipalities"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "comu": {
+        "type": "string",
+        "example": "0905",
+        "description": "DCA municipality code (0905 is Hoboken), from municipalities or a record's jurisdiction.comu. Pattern: ^[0-9]{4}$."
+      },
+      "name": {
+        "type": "string",
+        "description": "Case-insensitive substring of the municipality name (hoboken, washington)."
+      },
+      "sort": {
+        "type": "string",
+        "example": "permits_desc",
+        "description": "Order of municipalities."
+      },
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Rows per page."
+      },
+      "county": {
+        "type": "string",
+        "description": "One of the 21 NJ counties, with or without County (Hudson, Cape May County)."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page; repeat the same filters with it. Pattern: ^[0-9]+$."
+      },
+      "issued_since": {
+        "type": "string",
+        "description": "Count only permits dated on or after this day, YYYY-MM-DD. Omit for the whole dataset (about five years). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "issued_until": {
+        "type": "string",
+        "description": "Count only permits dated on or before this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "treasury_code": {
+        "type": "string",
+        "description": "Treasury (MOD-IV) municipality code, the first part of a PAMS_PIN parcel id. Pattern: ^[0-9]{4}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NJ Construction Permit Data Municipalities API\n\nThis API resolves New Jersey municipalities to their Department of Community Affairs (DCA) and Treasury (MOD-IV) codes, geographic metadata, and aggregated permit activity metrics. It accepts lookup filters such as town name substrings, county names, DCA codes, or Treasury codes, along with optional date ranges to constrain permit aggregates. When no municipality identifiers are provided, it returns all reporting municipalities matching the date criteria.\n\n## Use cases\n\n- Look up the 4-digit DCA municipality code (comu) needed to run filtered queries in data-nj/search-permits.\n- Differentiate between municipalities with identical or overlapping names across different counties, such as multiple Washingtons.\n- Rank or compare New Jersey municipalities by total permit volume, net housing units, or construction valuation within a specific timeframe.\n- Audit municipal compliance to identify towns that have stopped reporting permit updates by checking the last processed date.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-nj/municipalities\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"comu\": \"0905\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `comu` | string | No | DCA municipality code (0905 is Hoboken), from municipalities or a record's jurisdiction.comu. Pattern: ^[0-9]{4}$. |\n| `county` | string | No | One of the 21 NJ counties, with or without County (Hudson, Cape May County). |\n| `cursor` | string | No | next_cursor from the previous page; repeat the same filters with it. Pattern: ^[0-9]+$. |\n| `issued_since` | string | No | Count only permits dated on or after this day, YYYY-MM-DD. Omit for the whole dataset (about five years). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `issued_until` | string | No | Count only permits dated on or before this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `limit` | number | No | Rows per page. |\n| `name` | string | No | Case-insensitive substring of the municipality name (hoboken, washington). |\n| `sort` | string | No | Order of municipalities. |\n| `treasury_code` | string | No | Treasury (MOD-IV) municipality code, the first part of a PAMS_PIN parcel id. Pattern: ^[0-9]{4}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 1,\n  \"dataset\": {\n    \"id\": \"w9se-dmra\",\n    \"name\": \"NJ Construction Permit Data\",\n    \"portal\": \"data.nj.gov\",\n    \"updated_at\": \"2026-12-16T02:59:24Z\",\n    \"url\": \"https://data.nj.gov/d/w9se-dmra\"\n  },\n  \"jurisdiction\": {\n    \"county\": null,\n    \"name\": \"New Jersey\",\n    \"state\": \"NJ\"\n  },\n  \"license\": {\n    \"attribution\": \"New Jersey Department of Community Affairs - Division of Codes & Standards\",\n    \"name\": \"Public Domain\",\n    \"url\": \"https://data.nj.gov/d/w9se-dmra\"\n  },\n  \"municipalities\": [\n    {\n      \"comu\": \"0905\",\n      \"county\": \"HUDSON\",\n      \"demolition_permits\": 36,\n      \"housing_units\": 142,\n      \"last_permit_date\": \"2026-12-04\",\n      \"last_processed_date\": \"2026-12-07\",\n      \"license\": {\n        \"attribution\": \"New Jersey Department of Community Affairs - Division of Codes & Standards\",\n        \"name\": \"Public Domain\",\n        \"url\": \"https://data.nj.gov/d/w9se-dmra\"\n      },\n      \"name\": \"HOBOKEN\",\n      \"new_construction_permits\": 104,\n      \"permits\": 8093,\n      \"source_url\": \"https://data.nj.gov/resource/w9se-dmra.json?comu=0905\",\n      \"state\": \"NJ\",\n      \"treasury_code\": \"0905\",\n      \"type\": \"CITY\",\n      \"valuation_usd\": 1337885247\n    }\n  ],\n  \"next_cursor\": null,\n  \"observed_at_ms\": 1798476946007,\n  \"source_url\": \"https://data.nj.gov/resource/w9se-dmra.json?%24select=comu%2Ctreasurycode%2Cmuniname%2Cmunitype%2Ccounty%2Ccount%28*%29+AS+permits%2Csum%28case%28permittype+...\",\n  \"window\": {\n    \"issued_since\": null,\n    \"issued_until\": null\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of municipality records returned in the current response page. |\n| `municipalities[].comu` | The 4-digit NJ Department of Community Affairs municipality code as a numeric string. |\n| `municipalities[].treasury_code` | The 4-digit NJ Treasury (MOD-IV) municipality code used at the start of parcel identifiers. |\n| `municipalities[].name` | The uppercase official name of the municipality. |\n| `municipalities[].permits` | The total number of permit records logged by the municipality during the queried time window. |\n| `municipalities[].housing_units` | The net change in residential housing units recorded across all issued permits in the queried window. |\n| `municipalities[].valuation_usd` | The total estimated construction cost declared across permits in US dollars. |\n| `municipalities[].last_permit_date` | The most recent permit issuance date recorded in the dataset for this municipality, formatted as YYYY-MM-DD. |\n| `municipalities[].last_processed_date` | The date the Department of Community Affairs last processed a data submission from this municipality, formatted as YYYY-MM-DD. |\n| `next_cursor` | An opaque numeric string cursor passed to retrieve the next page of results, or null when on the last page. |\n\n## Notes\n\n- Use the returned `comu` code to filter individual construction permits in [data-nj/search-permits](/apis/data-nj/search-permits).\n- Codes (`comu` and `treasury_code`) must be formatted as exact 4-digit strings (for example, `0905`).\n- Municipalities with zero issued permits during the specified `issued_since` and `issued_until` window are excluded from the results.\n- Certain jurisdictions (including Andover Borough, Lakehurst, National Park, Pine Beach, Victory Gardens, Walpack, Winfield, and Lower Alloways Creek) never submit reporting data to the DCA.\n- Data comes from NJ Construction Permit Data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-nj/municipalities",
+  "created_at": "2026-12-28T14:27:20.631Z"
+}

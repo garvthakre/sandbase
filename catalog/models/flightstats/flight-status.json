@@ -1,0 +1,57 @@
+{
+  "name": "flightstats/flight-status",
+  "display_name": "FlightStats Flight Status",
+  "type": "api",
+  "vendor": "FlightStats",
+  "vendor_slug": "flightstats",
+  "description": "Status, delay, gate or diversion of a specific flight.",
+  "tags": [
+    "api",
+    "flightstats",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "flightstats",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/flightstats/flight-status"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "flight"
+    ],
+    "properties": {
+      "date": {
+        "type": "string",
+        "description": "Local departure date, YYYY-MM-DD, from seven days back to three ahead. Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      },
+      "flight": {
+        "type": "string",
+        "example": "BA285",
+        "description": "IATA airline code and number, e.g. UA862 or BA 285. Airlines FlightStats lists under a starred duplicate code keep the star: BS*147 (US-Bangla), 2A*, VQ*."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FlightStats Flight Status API\n\nThis API retrieves flight status, schedule updates, terminal and gate assignments, and aircraft details for a specified flight number. It requires an IATA flight designator and accepts an optional departure date. When no date is supplied, it returns flights spanning yesterday, today, and tomorrow in UTC, identifying the instance closest to the current time.\n\n## Use cases\n\n- Display real-time departure gates and terminal assignments on airport transfer apps.\n- Monitor flight delays and status changes to automate traveler itinerary alerts.\n- Check whether an inbound flight has landed or diverted before sending ground transportation.\n- Identify marketing codeshares and operating carriers for a specific scheduled flight.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/flightstats/flight-status\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"flight\": \"BA285\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `date` | string | No | Local departure date, YYYY-MM-DD, from seven days back to three ahead. Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `flight` | string | Yes | IATA airline code and number, e.g. UA862 or BA 285. Airlines FlightStats lists under a starred duplicate code keep the star: BS*147 (US-Bangla), 2A*, VQ*. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 3,\n  \"current_flight_id\": 1427323261,\n  \"date\": null,\n  \"flights\": [\n    {\n      \"aircraft\": {\n        \"iata\": \"388\",\n        \"name\": \"Airbus A380-800 Passenger\"\n      },\n      \"airline\": {\n        \"iata\": \"BA\",\n        \"name\": \"British Airways\"\n      },\n      \"arrival\": {\n        \"baggage\": null,\n        \"city\": \"San Francisco\",\n        \"country\": \"US\",\n        \"gate\": null,\n        \"iata\": \"SFO\",\n        \"latest_kind\": \"actual\",\n        \"latest_time\": \"2026-12-27T15:07:00\",\n        \"latest_time_utc\": \"2026-12-27T23:07:00Z\",\n        \"name\": \"San Francisco International Airport\",\n        \"scheduled_time\": \"2026-12-27T14:55:00\",\n        \"scheduled_time_utc\": \"2026-12-27T22:55:00Z\",\n        \"terminal\": \"INTL\",\n        \"timezone\": \"America/Los_Angeles\"\n      },\n      \"arrival_delay_minutes\": 12,\n      \"codeshares\": [\n        \"AA6996\"\n      ],\n      \"departure\": {\n        \"baggage\": null,\n        \"city\": \"London\",\n        \"country\": \"GB\",\n        \"gate\": \"C56\",\n        \"iata\": \"LHR\",\n        \"latest_kind\": \"actual\",\n        \"latest_time\": \"2026-12-27T11:42:00\",\n        \"latest_time_utc\": \"2026-12-27T11:42:00Z\",\n        \"name\": \"London Heathrow Airport\",\n        \"scheduled_time\": \"2026-12-27T11:45:00\",\n        \"scheduled_time_utc\": \"2026-12-27T11:45:00Z\",\n        \"terminal\": \"5\",\n        \"timezone\": \"Europe/London\"\n      },\n      \"departure_delay_minutes\": 0,\n      \"diverted_airport\": null,\n      \"diverted_to_origin\": null,\n      \"duration\": \"11h 25m\",\n      \"flight\": \"BA285\",\n      \"flight_id\": 1427185414,\n      \"operated_by\": null,\n      \"status\": \"landed\",\n      \"status_description\": \"On time\",\n      \"status_text\": \"Arrived\",\n      \"tracker_url\": \"https://www.flightstats.com/v2/flight-tracker/BA/285?year=2026&month=12&date=27&flightId=1427185414\"\n    }\n  ],\n  \"observed_at_ms\": 1798437669483,\n  \"query\": \"BA285\",\n  \"source_url\": \"https://www.flightstats.com/v2/flight-tracker/BA/285?year=2026&month=12&date=28&flightId=1427323261\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `current_flight_id` | Internal identifier for the flight instance occurring nearest to the current UTC time when no date is specified. |\n| `flights[].status` | Operational state of the flight, such as 'scheduled' or 'landed'. |\n| `flights[].departure.gate` | Departure gate identifier at the origin airport, or null if unassigned. |\n| `flights[].departure.terminal` | Departure terminal at the origin airport. |\n| `flights[].departure.latest_time_utc` | Most recent actual or estimated departure timestamp in UTC ISO 8601 format. |\n| `flights[].arrival_delay_minutes` | Arrival delay duration expressed in integer minutes. |\n| `flights[].aircraft.name` | Manufacturer and model description of the assigned aircraft. |\n| `flights[].codeshares[]` | List of partner airline flight numbers marketing the same flight leg. |\n| `flights[].diverted_airport` | IATA code or airport details if the flight diverted to an alternate destination, otherwise null. |\n\n## Notes\n\n- The flight parameter accepts standard IATA designators (e.g., BA285) as well as starred duplicate carrier codes (e.g., BS*147).\n- The optional date parameter must use the YYYY-MM-DD format and is limited to a window of seven days in the past to three days in the future.\n- Omitted departure dates return up to three consecutive days of flight instances, with current_flight_id highlighting the one nearest to current time.\n- Data comes from FlightStats and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/flightstats/flight-status",
+  "created_at": "2026-12-28T05:11:40.896Z"
+}

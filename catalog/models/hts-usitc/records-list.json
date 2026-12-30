@@ -1,0 +1,61 @@
+{
+  "name": "hts-usitc/records-list",
+  "display_name": "USITC Harmonized Tariff Schedule Records List",
+  "type": "api",
+  "vendor": "USITC Harmonized Tariff Schedule",
+  "vendor_slug": "hts-usitc",
+  "description": "Full collection of the schedule: start with no cursor (chapter 01) or at a chapter, follow `next_cursor` until it is null.",
+  "tags": [
+    "api",
+    "hts-usitc",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "hts-usitc",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/hts-usitc/records-list"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 500,
+        "description": "Rows per page. Default 500; 5000 returns any chapter in one page (chapter 99, the largest, has about 3,350 rows)."
+      },
+      "chapter": {
+        "type": "string",
+        "example": "01",
+        "description": "Chapter to start at, `01`..`99` (two digits). Default `01`. Not with `continuation`. Pattern: ^[0-9]{2}$."
+      },
+      "continuation": {
+        "type": "string",
+        "example": "next_cursor",
+        "description": "`next_cursor` from the previous page; pins the revision, chapter and row offset."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# USITC Harmonized Tariff Schedule Records List API\n\nThis API returns line items from the current revision of the United States Harmonized Tariff Schedule (HTS), segmented by two-digit chapters. Requests take an optional starting chapter, a page limit, and a continuation cursor to iterate sequentially through the schedule. It is intended for collecting and synchronizing the full tariff database.\n\n## Use cases\n\n- Ingesting the entire active Harmonized Tariff Schedule into a local customs database.\n- Updating trade classification trees and duty rates in ERP or supply chain systems.\n- Reconstructing tariff category hierarchies using indent levels and parent record identifiers.\n- Extracting chapter-by-chapter tariff line data for trade policy compliance reviews.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/hts-usitc/records-list\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `chapter` | string | No | Chapter to start at, `01`..`99` (two digits). Default `01`. Not with `continuation`. Pattern: ^[0-9]{2}$. |\n| `continuation` | string | No | `next_cursor` from the previous page; pins the revision, chapter and row offset. |\n| `limit` | number | No | Rows per page. Default 500; 5000 returns any chapter in one page (chapter 99, the largest, has about 3,350 rows). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"chapter\": \"01\",\n  \"next_cursor\": \"2026HTSRev24:02:0\",\n  \"offset\": 0,\n  \"publication_id\": \"2026HTSRev24\",\n  \"records\": [\n    {\n      \"additional_duties\": null,\n      \"chapter\": \"01\",\n      \"description\": \"Live horses, asses, mules and hinnies:\",\n      \"footnotes\": [],\n      \"general\": \"\",\n      \"hs6\": null,\n      \"hts_level\": 4,\n      \"htsno\": \"0101\",\n      \"indent\": 0,\n      \"other\": \"\",\n      \"parent_htsno\": null,\n      \"publication_id\": \"2026HTSRev24\",\n      \"quota_quantity\": null,\n      \"retrieved_at\": \"2026-12-28T16:18:50Z\",\n      \"source_record_id\": \"0101\",\n      \"source_url\": \"https://hts.usitc.gov/reststop/exportList?from=0100&to=0199&format=JSON&styles=false\",\n      \"special\": \"\",\n      \"statistical_suffix\": null,\n      \"superior\": false,\n      \"units\": []\n    }\n  ],\n  \"retrieved_at\": \"2026-12-28T16:18:50Z\",\n  \"segment_record_count\": 126,\n  \"segment_url\": \"https://hts.usitc.gov/reststop/exportList?from=0100&to=0199&format=JSON&styles=false\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `publication_id` | Identifier of the active HTS revision release, such as 2026HTSRev24. |\n| `next_cursor` | Opaque cursor string encoding the revision, chapter, and offset for the next page, or null on the final page. |\n| `records[].source_record_id` | Unique record identifier, matching the HTS number or formatted as chapter and ordinal for unnumbered headers. |\n| `records[].htsno` | Formatted Harmonized Tariff Schedule code, or null for unnumbered intermediate headings. |\n| `records[].description` | Official textual description of the commodity, heading, or tariff category. |\n| `records[].indent` | Zero-based integer representing the hierarchical nesting depth of the item. |\n| `records[].parent_htsno` | HTS code of the immediate parent heading, or null if the record is a top-level heading. |\n| `records[].hs6` | Six-digit international Harmonized System code derived from the tariff line, or null if not applicable. |\n| `records[].general` | General statutory rate of duty for imported goods from countries with normal trade relations. |\n\n## Notes\n\n- Paginate by passing the previous response's next_cursor into the continuation parameter; do not provide chapter when using continuation.\n- If the USITC releases a new publication revision during an active crawl, continuation calls will fail with a publication_changed error rather than mixing revisions.\n- Chapter 77 is reserved and skipped automatically along with any other empty chapters.\n- To retrieve individual lines by identifier instead of walking entire chapters, use [hts-usitc/records-get](/apis/hts-usitc/records-get).\n- Data comes from USITC Harmonized Tariff Schedule and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/hts-usitc/records-list",
+  "created_at": "2026-12-28T14:49:03.698Z"
+}

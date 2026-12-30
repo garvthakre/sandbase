@@ -1,0 +1,94 @@
+{
+  "name": "ieeexplore-ieee/search-articles",
+  "display_name": "IEEE Xplore Search Articles",
+  "type": "api",
+  "vendor": "IEEE Xplore",
+  "vendor_slug": "ieeexplore-ieee",
+  "description": "Discovery: find documents on a topic, resolve a DOI to an article number, or list an author's publications.",
+  "tags": [
+    "api",
+    "ieeexplore-ieee",
+    "search"
+  ],
+  "capabilities": [
+    "api",
+    "ieeexplore-ieee",
+    "search"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/ieeexplore-ieee/search-articles"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "doi": {
+        "type": "string",
+        "description": "Exact DOI to resolve, e.g. 10.1109/EMBC.2017.8036930 (a https://doi.org/ prefix is accepted). Sent as a fielded DOI query."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page number; pass next_page from the previous result to continue."
+      },
+      "sort": {
+        "type": "string",
+        "example": "relevance",
+        "description": "Sort."
+      },
+      "query": {
+        "type": "string",
+        "example": "cuffless blood pressure ECG PPG",
+        "description": "Free-text query (IEEE Xplore basic search syntax; fielded terms such as \"Document Title\":term work). At least one of query, doi or author_id is required."
+      },
+      "year_to": {
+        "type": "number",
+        "example": 1800,
+        "description": "Latest publication year (inclusive). Defaults to 2100 when only year_from is given."
+      },
+      "author_id": {
+        "type": "string",
+        "description": "Restrict to one IEEE Xplore author id (from authors[].author_id or get_author); lists that author's publications when query is omitted. Pattern: ^[0-9]{1,18}$."
+      },
+      "year_from": {
+        "type": "number",
+        "example": 1800,
+        "description": "Earliest publication year (inclusive). Defaults to 1800 when only year_to is given."
+      },
+      "content_types": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"Journals\"]"
+        ],
+        "description": "Restrict to these content types (site facet ContentType)."
+      },
+      "rows_per_page": {
+        "type": "number",
+        "example": 25,
+        "description": "Rows per page."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# IEEE Xplore Search Articles API\n\nThis API searches IEEE Xplore for journal articles, conference papers, standards, and books using keywords, DOIs, or author IDs. It returns matching bibliographic records, citation metrics, truncated abstracts, and aggregate facets for publication year and content type. Requests require at least one search criterion: query, doi, or author_id.\n\n## Use cases\n\n- Discover recent IEEE conference and journal papers on a specific research topic.\n- Resolve a known DOI string to an internal IEEE article number and direct document URL.\n- List and paginate through all published works associated with an IEEE author ID.\n- Filter technical publications by content type and publication year ranges.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/ieeexplore-ieee/search-articles\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"cuffless blood pressure ECG PPG\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `author_id` | string | No | Restrict to one IEEE Xplore author id (from authors[].author_id or get_author); lists that author's publications when query is omitted. Pattern: ^[0-9]{1,18}$. |\n| `content_types` | array<string> | No | Restrict to these content types (site facet ContentType). |\n| `doi` | string | No | Exact DOI to resolve, e.g. 10.1109/EMBC.2017.8036930 (a https://doi.org/ prefix is accepted). Sent as a fielded DOI query. |\n| `page` | number | No | 1-based page number; pass next_page from the previous result to continue. |\n| `query` | string | No | Free-text query (IEEE Xplore basic search syntax; fielded terms such as \"Document Title\":term work). At least one of query, doi or author_id is required. |\n| `rows_per_page` | number | No | Rows per page. |\n| `sort` | string | No | Sort. |\n| `year_from` | number | No | Earliest publication year (inclusive). Defaults to 1800 when only year_to is given. |\n| `year_to` | number | No | Latest publication year (inclusive). Defaults to 2100 when only year_from is given. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"author_id\": null,\n  \"doi\": null,\n  \"end_record\": 25,\n  \"facets\": [\n    {\n      \"id\": \"ContentType\",\n      \"name\": \"Content Type\",\n      \"options\": [\n        {\n          \"count\": 112,\n          \"id\": \"ContentType:Conferences\",\n          \"name\": \"Conferences\"\n        }\n      ]\n    }\n  ],\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798442354138,\n  \"page\": 1,\n  \"query\": \"cuffless blood pressure ECG PPG\",\n  \"results\": [\n    {\n      \"abstract_snippet\": \"Pulse transit time (PTT) has been identified as a potential indicator to estimate blood pressure (BP) continuously and cufflessly in the previous studies, bu...\",\n      \"access_type\": \"locked\",\n      \"article_number\": \"8036930\",\n      \"authors\": [\n        {\n          \"author_id\": \"37067863900\",\n          \"name\": \"Wan-Hua Lin\"\n        }\n      ],\n      \"citation_count\": 36,\n      \"content_type\": \"Conferences\",\n      \"document_type\": \"Conference Paper\",\n      \"doi\": \"10.1109/EMBC.2017.8036930\",\n      \"download_count\": 2490,\n      \"end_page\": \"741\",\n      \"is_early_access\": false,\n      \"issue\": null,\n      \"issue_number\": \"8036736\",\n      \"patent_citation_count\": 0,\n      \"pdf_url\": \"https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=8036930\",\n      \"publication_date\": \"11-15 July 2017\",\n      \"publication_number\": \"8026122\",\n      \"publication_title\": \"2017 39th Annual International Conference of the IEEE Engineering in Medicine and Biology Society (EMBC)\",\n      \"publication_year\": \"2017\",\n      \"publisher\": \"IEEE\",\n      \"start_page\": \"738\",\n      \"title\": \"Using a new PPG indicator to increase the accuracy of PTT-based continuous cuffless blood pressure estimation\",\n      \"url\": \"https://ieeexplore.ieee.org/document/8036930\",\n      \"volume\": null\n    }\n  ],\n  \"rows_per_page\": 25,\n  \"search_url\": \"https://ieeexplore.ieee.org/search/searchresult.jsp?newsearch=true&queryText=cuffless+blood+pressure+ECG+PPG\",\n  \"start_record\": 0,\n  \"total_pages\": 7,\n  \"total_records\": 155\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `results[].article_number` | Unique numeric identifier for the document in IEEE Xplore, returned as a string. |\n| `results[].title` | Full title of the article, paper, standard, or book chapter. |\n| `results[].authors[].author_id` | Numeric IEEE identifier string for the specific author. |\n| `results[].doi` | Digital Object Identifier assigned to the publication. |\n| `results[].abstract_snippet` | Truncated preview of the document abstract ending in an ellipsis. |\n| `results[].citation_count` | Total count of external citations referencing this publication. |\n| `results[].publication_year` | Year the document was officially published, represented as a four-digit string. |\n| `facets[].options[].count` | Total number of matching documents available within a given facet category or year. |\n| `next_page` | Next 1-based page number to fetch, or null if there are no further pages. |\n\n## Notes\n\n- At least one of query, doi, or author_id must be provided in the request payload.\n- Pass the value from next_page into page along with the original parameters to navigate through results.\n- Use [ieeexplore-ieee/get-article](/apis/ieeexplore-ieee/get-article) with a returned article_number to retrieve the full abstract, indexed keywords, and complete metadata.\n- Data comes from IEEE Xplore and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/ieeexplore-ieee/search-articles",
+  "created_at": "2026-12-28T05:14:54.266Z"
+}

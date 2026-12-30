@@ -1,0 +1,94 @@
+{
+  "name": "geckoterminal/pool-ohlcv",
+  "display_name": "GeckoTerminal Pool Ohlcv",
+  "type": "api",
+  "vendor": "GeckoTerminal",
+  "vendor_slug": "geckoterminal",
+  "description": "Pull historical OHLCV candlestick data for DEX pools using network, pool address, and timeframe. Return candles denominated in USD or quote tokens.",
+  "tags": [
+    "api",
+    "geckoterminal",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "geckoterminal",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/geckoterminal/pool-ohlcv"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "network",
+      "pool_address",
+      "timeframe"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 100,
+        "description": "Candles per call (max 1000)."
+      },
+      "network": {
+        "type": "string",
+        "example": "solana",
+        "description": "GeckoTerminal network id, e.g. `solana`, `eth`, `base`, `bsc` (see list_networks). Pattern: ^[A-Za-z0-9_-]+$."
+      },
+      "currency": {
+        "type": "string",
+        "example": "usd",
+        "description": "Price currency: `usd` (default) or `token` (the quote token)."
+      },
+      "aggregate": {
+        "type": "number",
+        "example": 1,
+        "description": "Candle width in timeframe units: minute 1|5|15, hour 1|4|12, day 1."
+      },
+      "timeframe": {
+        "type": "string",
+        "example": "minute",
+        "description": "Candle timeframe."
+      },
+      "token_param": {
+        "type": "string",
+        "description": "Which side to chart: `base` (default), `quote`, or a token address in the pool. Pattern: ^[A-Za-z0-9_.:-]+$."
+      },
+      "pool_address": {
+        "type": "string",
+        "example": "Q2sPHPdUWFMg7M7wwrQKLrn619cAucfRsmhVJffodSp",
+        "description": "Pool address (bare or `{network}_{address}`). Pattern: ^[A-Za-z0-9_.:-]+$."
+      },
+      "before_timestamp": {
+        "type": "number",
+        "example": 10,
+        "description": "Return candles strictly before this Unix timestamp (seconds); take it from the previous page's `next_before_timestamp`. Omit for the latest candles."
+      },
+      "include_empty_intervals": {
+        "type": "boolean",
+        "example": false,
+        "description": "Emit zero-trade intervals too."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# GeckoTerminal Pool Ohlcv API\n\nReturns historical OHLCV (open, high, low, close, volume) candlestick data for a specified decentralized exchange pool. It requires a network identifier, pool address, and timeframe interval such as minute, hour, or day. Candles can be denominated in USD or the quote token and are returned sorted newest first.\n\n## Use cases\n\n- Rendering interactive price and volume charts across custom time intervals for decentralized trading pairs.\n- Backtesting trading strategies against historical multi-resolution price and volume intervals.\n- Auditing past price spikes and extreme liquidity movements during specific market events.\n- Paginating backwards through months of minute-level pool data to build continuous historical datasets.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/geckoterminal/pool-ohlcv\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"network\": \"solana\", \"pool_address\": \"Q2sPHPdUWFMg7M7wwrQKLrn619cAucfRsmhVJffodSp\", \"timeframe\": \"minute\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `aggregate` | number | No | Candle width in timeframe units: minute 1/5/15, hour 1/4/12, day 1. |\n| `before_timestamp` | number | No | Return candles strictly before this Unix timestamp (seconds); take it from the previous page's `next_before_timestamp`. Omit for the latest candles. |\n| `currency` | string | No | Price currency: `usd` (default) or `token` (the quote token). |\n| `include_empty_intervals` | boolean | No | Emit zero-trade intervals too. |\n| `limit` | number | No | Candles per call (max 1000). |\n| `network` | string | Yes | GeckoTerminal network id, e.g. `solana`, `eth`, `base`, `bsc` (see list_networks). Pattern: ^[A-Za-z0-9_-]+$. |\n| `pool_address` | string | Yes | Pool address (bare or `{network}_{address}`). Pattern: ^[A-Za-z0-9_.:-]+$. |\n| `timeframe` | string | Yes | Candle timeframe. |\n| `token_param` | string | No | Which side to chart: `base` (default), `quote`, or a token address in the pool. Pattern: ^[A-Za-z0-9_.:-]+$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"aggregate\": 1,\n  \"base\": {\n    \"address\": \"Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk\",\n    \"coingecko_coin_id\": \"useless-3\",\n    \"name\": \"USELESS COIN\",\n    \"symbol\": \"USELESS\"\n  },\n  \"before_timestamp\": null,\n  \"candles\": [\n    {\n      \"close\": 0.1137177111588386,\n      \"high\": 0.1137177111588386,\n      \"low\": 0.1129652829840022,\n      \"open\": 0.1129652829840022,\n      \"timestamp\": 1798477380,\n      \"volume\": 1628.2283957499424\n    }\n  ],\n  \"count\": 100,\n  \"currency\": \"usd\",\n  \"limit\": 100,\n  \"network\": \"solana\",\n  \"newest_timestamp\": 1798477380,\n  \"next_before_timestamp\": 1798467300,\n  \"observed_at_ms\": 1798477749080,\n  \"oldest_timestamp\": 1798467300,\n  \"pool_address\": \"Q2sPHPdUWFMg7M7wwrQKLrn619cAucfRsmhVJffodSp\",\n  \"quote\": {\n    \"address\": \"So11111111111111111111111111111111111111112\",\n    \"coingecko_coin_id\": \"wrapped-solana\",\n    \"name\": \"Wrapped SOL\",\n    \"symbol\": \"SOL\"\n  },\n  \"source_url\": \"https://api.geckoterminal.com/api/v2/networks/solana/pools/Q2sPHPdUWFMg7M7wwrQKLrn619cAucfRsmhVJffodSp/ohlcv/minute?aggregate=1&limit=100&currency=usd\",\n  \"timeframe\": \"minute\",\n  \"token\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `candles[].timestamp` | Unix timestamp in seconds marking the start of the candlestick interval. |\n| `candles[].open` | Opening price of the token during the interval, priced in USD or the quote token. |\n| `candles[].high` | Highest recorded price of the token within the candlestick interval. |\n| `candles[].low` | Lowest recorded price of the token within the candlestick interval. |\n| `candles[].close` | Closing price of the token at the end of the interval. |\n| `candles[].volume` | Total trading volume transacted during the interval, measured in USD or the quote token. |\n| `next_before_timestamp` | Unix timestamp in seconds of the oldest returned candle, used as the before_timestamp parameter to fetch the next page. |\n| `base.symbol` | Trading ticker symbol of the pool's base asset. |\n| `quote.symbol` | Trading ticker symbol of the pool's quote asset. |\n\n## Notes\n\n- Valid `aggregate` candle intervals are 1, 5, or 15 for minute timeframes; 1, 4, or 12 for hour timeframes; and 1 for day timeframes.\n- Pagination walks backward in time: pass the returned `next_before_timestamp` value into `before_timestamp` on the subsequent request.\n- Up to 1000 candles are returned per call, with candles sorted in reverse chronological order (newest first).\n- Pool addresses and network IDs can be verified using [geckoterminal/list-networks](/apis/geckoterminal/list-networks) and [geckoterminal/pool](/apis/geckoterminal/pool).\n- Data comes from GeckoTerminal and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/geckoterminal/pool-ohlcv",
+  "created_at": "2026-12-28T14:41:13.582Z"
+}

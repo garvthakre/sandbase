@@ -1,0 +1,72 @@
+{
+  "name": "food-nutrition-canada-ca/get-food",
+  "display_name": "Canadian Nutrient File, Health Canada Get Food",
+  "type": "api",
+  "vendor": "Canadian Nutrient File, Health Canada",
+  "vendor_slug": "food-nutrition-canada-ca",
+  "description": "After `search_foods` or `search_foods_by_nutrient` returned a food code, or when the user pastes a food-nutrition.canada.ca serving-portion or nutrientReport URL.",
+  "tags": [
+    "api",
+    "food-nutrition-canada-ca",
+    "places"
+  ],
+  "capabilities": [
+    "api",
+    "food-nutrition-canada-ca",
+    "places"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/food-nutrition-canada-ca/get-food"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A CNF page URL carrying the food code: https://food-nutrition.canada.ca/cnf-fce/serving-portion?id={food_code} or .../nutrientReport-rapportAliment?food-aliment-id={food_code}&id=..."
+      },
+      "lang": {
+        "type": "string",
+        "example": "en",
+        "description": "Language of the description, nutrient names, measure, refuse, yield and source texts."
+      },
+      "measure": {
+        "type": "string",
+        "example": "value_per_measure",
+        "description": "One of the food's measure names as the CNF writes them (e.g. '250ml', '100ml diced', '1 slice'); spaces, commas and case are ignored. Adds `value_per_measure` to every nutrient row and sets `selected_measure`."
+      },
+      "food_code": {
+        "type": "number",
+        "example": 61,
+        "description": "CNF food code (e.g. 61 Milk, fluid, partly skimmed, 2% M.F.; 119 Cheese, cheddar). Give this or `url`."
+      },
+      "nutrient_ids": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "description": "Return only these CNF nutrient ids (`nutrient_name_id` from `list_nutrients`). An id that is not in the CNF nutrient dictionary is invalid input; a known nutrient the CNF does not report for this food is simply absent."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Canadian Nutrient File, Health Canada Get Food API\n\nThis endpoint returns the complete Canadian Nutrient File (CNF) record for a single food item, including its nutritional composition per 100 grams, standard serving measures, refuse portions, and yields. It accepts either an integer food code or a CNF web page URL, with optional filters for language, specific nutrient IDs, and portion measure conversions. Unreported nutrients are omitted rather than zero-filled.\n\n## Use cases\n\n- Retrieve comprehensive macro- and micronutrient profiles for a food selected from search results.\n- Convert nutrient quantities from per-100g baselines to standard household serving sizes like slices or millilitres.\n- Parse food nutrition records directly from pasted CNF serving-portion or nutrientReport URLs.\n- Calculate net edible weight by evaluating reported refuse percentages for whole ingredients.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/food-nutrition-canada-ca/get-food\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"food_code\": 61}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `food_code` | number | No | CNF food code (e.g. 61 Milk, fluid, partly skimmed, 2% M.F.; 119 Cheese, cheddar). Give this or `url`. |\n| `lang` | string | No | Language of the description, nutrient names, measure, refuse, yield and source texts. |\n| `measure` | string | No | One of the food's measure names as the CNF writes them (e.g. '250ml', '100ml diced', '1 slice'); spaces, commas and case are ignored. Adds `value_per_measure` to every nutrient row and sets `selected_measure`. |\n| `nutrient_ids` | array<number> | No | Return only these CNF nutrient ids (`nutrient_name_id` from `list_nutrients`). An id that is not in the CNF nutrient dictionary is invalid input; a known nutrient the CNF does not report for this food is simply absent. |\n| `url` | string | No | A CNF page URL carrying the food code: https://food-nutrition.canada.ca/cnf-fce/serving-portion?id={food_code} or .../nutrientReport-rapportAliment?food-aliment-id={food_code}&id=... |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"attribution\": \"Canadian Nutrient File, Health Canada. Open Government Licence - Canada.\",\n  \"data_version\": \"CNF 2015 (online publication; Health Canada states it will not be updated while a CNF 2026 dataset is prepared)\",\n  \"description\": \"Milk, fluid, partly skimmed, 2% M.F.\",\n  \"food_code\": 61,\n  \"lang\": \"en\",\n  \"measures\": [\n    {\n      \"conversion_factor\": 1.03128,\n      \"grams\": 103.128,\n      \"measure_name\": \"100ml\"\n    }\n  ],\n  \"nutrient_count\": 123,\n  \"nutrients\": [\n    {\n      \"decimals\": 2,\n      \"group_id\": 1,\n      \"group_name\": \"Proximates\",\n      \"name\": \"MOISTURE\",\n      \"number_observation\": 17,\n      \"nutrient_name_id\": 255,\n      \"source_description\": \"No change from USDA\",\n      \"source_id\": 0,\n      \"standard_error\": 0,\n      \"symbol\": \"H2O\",\n      \"tagname\": \"WATER\",\n      \"unit\": \"g\",\n      \"value_per_100g\": 89.21,\n      \"value_per_measure\": null,\n      \"web_name\": \"Moisture\"\n    }\n  ],\n  \"observed_at_ms\": 1798478255386,\n  \"refuse\": [\n    {\n      \"refuse_amount\": 0,\n      \"refuse_name\": \"total refuse\"\n    }\n  ],\n  \"selected_measure\": null,\n  \"source_url\": \"https://food-nutrition.canada.ca/api/canadian-nutrient-file/nutrientamount/?lang=en&id=61&type=json\",\n  \"url\": \"https://food-nutrition.canada.ca/cnf-fce/serving-portion?id=61\",\n  \"yields\": []\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `food_code` | The unique Canadian Nutrient File identifier for the food item. |\n| `description` | The official descriptive name of the food item in the requested language. |\n| `measures[]` | List of standard serving measures for the food, including gram weights and conversion factors relative to 100 grams. |\n| `measures[].measure_name` | The label of the household measure, such as '100ml' or '250ml'. |\n| `measures[].grams` | The weight of the serving measure in grams. |\n| `nutrients[].nutrient_name_id` | The unique numeric identifier for the specific nutrient. |\n| `nutrients[].unit` | The measurement unit for the nutrient value, such as 'g', 'mg', 'µg', or 'kcal'. |\n| `nutrients[].value_per_100g` | The quantity of the nutrient present per 100 grams of edible portion. |\n| `nutrients[].value_per_measure` | The quantity of the nutrient calculated for the measure specified in the request parameter, or null if no measure was requested. |\n| `refuse[]` | The percentage and description of inedible refuse associated with the food. |\n\n## Notes\n\n- You must provide either `food_code` or `url`; food codes can be discovered using [search-foods](/apis/food-nutrition-canada-ca/search-foods) or [search-foods-by-nutrient](/apis/food-nutrition-canada-ca/search-foods-by-nutrient).\n- Setting the optional `measure` parameter populates `value_per_measure` for each nutrient entry and sets `selected_measure` in the response.\n- You can restrict returned nutrients by passing valid IDs to `nutrient_ids`, which can be cross-referenced via [list-nutrients](/apis/food-nutrition-canada-ca/list-nutrients); invalid nutrient IDs will return an error, while unreported nutrients are omitted.\n- If the provided food code does not exist in the CNF database, the endpoint responds with an empty list or not-found status.\n- Data comes from Canadian Nutrient File, Health Canada and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/food-nutrition-canada-ca/get-food",
+  "created_at": "2026-12-28T14:37:31.861Z"
+}

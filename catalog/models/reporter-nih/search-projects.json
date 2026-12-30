@@ -1,0 +1,167 @@
+{
+  "name": "reporter-nih/search-projects",
+  "display_name": "NIH RePORTER Search Projects",
+  "type": "api",
+  "vendor": "NIH RePORTER",
+  "vendor_slug": "reporter-nih",
+  "description": "Find NIH grants for a topic, a researcher or an institution; get appl_id for project and core_project_num for publications.",
+  "tags": [
+    "api",
+    "reporter-nih",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "reporter-nih",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/reporter-nih/search-projects"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "sort": {
+        "type": "string",
+        "example": "relevance",
+        "description": "Sort."
+      },
+      "text": {
+        "type": "string",
+        "description": "Words searched in project titles, abstracts and RCDC terms. All words must match by default; wrap a phrase in double quotes for an exact match."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Projects per page (RePORTER allows at most 500)."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Rows to skip; pass next_offset from the previous page with the same criteria. RePORTER pages no further than offset 14,999."
+      },
+      "pi_name": {
+        "type": "string",
+        "example": "Seung K Kim",
+        "description": "Principal investigator name, partial match on any name part, e.g. \"Seung K Kim\" or \"Attardi\"."
+      },
+      "agencies": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Administering or funding institute/agency abbreviations, e.g. [\"NCI\", \"NIGMS\", \"AHRQ\"]."
+      },
+      "org_name": {
+        "type": "string",
+        "description": "Funded organization name; RePORTER matches it as a prefix/wildcard (\"Stanford\" also matches \"Stanford Research Institute\") unless org_name_exact is true."
+      },
+      "date_added": {
+        "type": "object",
+        "description": "Only records added to RePORTER in this date range."
+      },
+      "org_states": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Organization state or territory codes, e.g. [\"CA\", \"MA\"]."
+      },
+      "sort_order": {
+        "type": "string",
+        "example": "desc",
+        "description": "Applies to every sort except relevance."
+      },
+      "text_fields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"title\"]"
+        ],
+        "description": "Limit the text search to these fields (default all three). Requires text."
+      },
+      "fiscal_years": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "example": [
+          2024
+        ],
+        "description": "Federal fiscal years of the award records, e.g. [2024, 2025]."
+      },
+      "pi_profile_id": {
+        "type": "number",
+        "example": 10,
+        "description": "RePORTER PI profile id from a previous result: every project of exactly that investigator."
+      },
+      "text_operator": {
+        "type": "string",
+        "example": "and",
+        "description": "How text words combine: and (all words), or (any word), advanced (RePORTER boolean syntax). Requires text."
+      },
+      "activity_codes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "NIH activity codes, e.g. [\"R01\", \"R21\", \"P01\"]."
+      },
+      "org_name_exact": {
+        "type": "boolean",
+        "example": false,
+        "description": "Match org_name exactly as RePORTER spells it, e.g. \"STANFORD UNIVERSITY\". Requires org_name."
+      },
+      "award_notice_date": {
+        "type": "object",
+        "description": "Only records whose notice of award is dated in this range."
+      },
+      "exclude_subprojects": {
+        "type": "boolean",
+        "example": false,
+        "description": "Drop the component subprojects of multi-project awards (P01, U54, ...) and keep their parent records."
+      },
+      "opportunity_numbers": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Funding opportunity numbers (NOFO), e.g. [\"PAR-21-250\"]: every award made under them, all fiscal years. Join key to grants-gov."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NIH RePORTER Search Projects API\n\nThis endpoint searches NIH-funded research projects matching keywords, researchers, institutions, fiscal years, or award metadata. It accepts filter parameters via a POST request body, including text query configurations, agency codes, and date ranges. Responses return a paginated list of project-year award records containing award amounts, administering institutes, principal investigator details, and cross-reference identifiers.\n\n## Use cases\n\n- Find all NIH research grants awarded to a specific investigator using their name or PI profile ID.\n- Retrieve annual funding amounts and active project identifiers for a target university or research organization.\n- Identify active grants funded under a specific Notice of Funding Opportunity (NOFO) number.\n- Search biomedical research awards by keyword across project titles, abstracts, and RCDC terms.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/reporter-nih/search-projects\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"fiscal_years\": [2024], \"limit\": 10, \"pi_name\": \"Seung K Kim\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `activity_codes` | array<string> | No | NIH activity codes, e.g. [\"R01\", \"R21\", \"P01\"]. |\n| `agencies` | array<string> | No | Administering or funding institute/agency abbreviations, e.g. [\"NCI\", \"NIGMS\", \"AHRQ\"]. |\n| `award_notice_date` | object | No | Only records whose notice of award is dated in this range. |\n| `date_added` | object | No | Only records added to RePORTER in this date range. |\n| `exclude_subprojects` | boolean | No | Drop the component subprojects of multi-project awards (P01, U54, ...) and keep their parent records. |\n| `fiscal_years` | array<number> | No | Federal fiscal years of the award records, e.g. [2024, 2025]. |\n| `limit` | number | No | Projects per page (RePORTER allows at most 500). |\n| `offset` | number | No | Rows to skip; pass next_offset from the previous page with the same criteria. RePORTER pages no further than offset 14,999. |\n| `opportunity_numbers` | array<string> | No | Funding opportunity numbers (NOFO), e.g. [\"PAR-21-250\"]: every award made under them, all fiscal years. Join key to grants-gov. |\n| `org_name` | string | No | Funded organization name; RePORTER matches it as a prefix/wildcard (\"Stanford\" also matches \"Stanford Research Institute\") unless org_name_exact is true. |\n| `org_name_exact` | boolean | No | Match org_name exactly as RePORTER spells it, e.g. \"STANFORD UNIVERSITY\". Requires org_name. |\n| `org_states` | array<string> | No | Organization state or territory codes, e.g. [\"CA\", \"MA\"]. |\n| `pi_name` | string | No | Principal investigator name, partial match on any name part, e.g. \"Seung K Kim\" or \"Attardi\". |\n| `pi_profile_id` | number | No | RePORTER PI profile id from a previous result: every project of exactly that investigator. |\n| `sort` | string | No | Sort. |\n| `sort_order` | string | No | Applies to every sort except relevance. |\n| `text` | string | No | Words searched in project titles, abstracts and RCDC terms. All words must match by default; wrap a phrase in double quotes for an exact match. |\n| `text_fields` | array<string> | No | Limit the text search to these fields (default all three). Requires text. |\n| `text_operator` | string | No | How text words combine: and (all words), or (any word), advanced (RePORTER boolean syntax). Requires text. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"limit\": 10,\n  \"next_offset\": 10,\n  \"observed_at_ms\": 1798476646595,\n  \"offset\": 0,\n  \"projects\": [\n    {\n      \"activity_code\": \"P30\",\n      \"agency\": {\n        \"abbreviation\": \"NIDDK\",\n        \"code\": \"DK\",\n        \"name\": \"National Institute of Diabetes and Digestive and Kidney Diseases\"\n      },\n      \"appl_id\": 10889124,\n      \"award_amount\": 1967401,\n      \"award_notice_date\": \"2024-06-25\",\n      \"contact_pi_name\": \"KIM, SEUNG K\",\n      \"core_project_num\": \"P30DK116074\",\n      \"fiscal_year\": 2024,\n      \"funding_mechanism\": \"Research Centers\",\n      \"is_active\": false,\n      \"organization\": {\n        \"city\": \"STANFORD\",\n        \"country\": \"UNITED STATES\",\n        \"department\": \"INTERNAL MEDICINE/MEDICINE\",\n        \"name\": \"STANFORD UNIVERSITY\",\n        \"state\": \"CA\",\n        \"uei\": \"HJD6G4D6TJY5\"\n      },\n      \"principal_investigators\": [\n        {\n          \"first_name\": \"Seung\",\n          \"full_name\": \"Seung K Kim\",\n          \"is_contact_pi\": true,\n          \"last_name\": \"Kim\",\n          \"middle_name\": \"K\",\n          \"profile_id\": 1927492,\n          \"title\": \"PROFESSOR\"\n        }\n      ],\n      \"project_end_date\": \"2027-06-30\",\n      \"project_num\": \"5P30DK116074-08\",\n      \"project_start_date\": \"2017-09-15\",\n      \"subproject_id\": null,\n      \"title\": \"Stanford Diabetes Research Center\",\n      \"url\": \"https://reporter.nih.gov/project-details/10889124\"\n    }\n  ],\n  \"search_url\": \"https://reporter.nih.gov/search/AYbw0tBxC06UjxtIZSU35w/projects\",\n  \"total\": 13\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `projects[].appl_id` | The unique NIH application identification integer for the specific award year. |\n| `projects[].core_project_num` | The base award identifier across budget years, used to link multi-year grants and publications. |\n| `projects[].award_amount` | The funding amount awarded for the specified fiscal year in US dollars. |\n| `projects[].award_notice_date` | The issuance date of the notice of grant award in YYYY-MM-DD format. |\n| `projects[].agency.abbreviation` | The standard abbreviation of the administering NIH institute or center, such as NIDDK or NIDCR. |\n| `projects[].organization.uei` | The 12-character Unique Entity Identifier of the recipient institution. |\n| `projects[].principal_investigators[].profile_id` | The unique RePORTER person profile integer for the investigator. |\n| `projects[].principal_investigators[].is_contact_pi` | A boolean indicating whether this researcher serves as the primary contact PI for the award. |\n| `total` | The total number of project-year records matching the query criteria across all pages. |\n| `next_offset` | The integer offset to provide in subsequent requests to retrieve the next page of results. |\n\n## Notes\n\n- Pagination supports up to 500 rows per request via `limit`, but the `offset` parameter cannot exceed 14,999.\n- Text search defaults to requiring all provided words across titles, abstracts, and terms, but can be refined using `text_fields` and `text_operator`.\n- Use the returned `appl_id` to retrieve full single-award details via [reporter-nih/project](/apis/reporter-nih/project) or `core_project_num` to fetch linked research outputs via [reporter-nih/publications](/apis/reporter-nih/publications).\n- Data comes from NIH RePORTER and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/reporter-nih/search-projects",
+  "created_at": "2026-12-28T15:20:52.546Z"
+}

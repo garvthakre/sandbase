@@ -1,0 +1,59 @@
+{
+  "name": "sse-com-cn/market-overview",
+  "display_name": "Shanghai Stock Exchange Market Overview",
+  "type": "api",
+  "vendor": "Shanghai Stock Exchange",
+  "vendor_slug": "sse-com-cn",
+  "description": "Historical or latest month-end / year-end / daily counts of listed stocks per board and the market-wide trading statistics behind them.",
+  "tags": [
+    "api",
+    "sse-com-cn",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "sse-com-cn",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/sse-com-cn/market-overview"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "date": {
+        "type": "string",
+        "description": "Period key: yyyy-MM-dd for day (any day of the week for week), yyyy-MM for month, yyyy for year. Empty or omitted = the latest published period (not allowed for week)."
+      },
+      "period": {
+        "type": "string",
+        "example": "month",
+        "description": "Which overview table: 每日概况 (day), 每周概况 (week), 每月概况 (month) or 每年概况 (year)."
+      },
+      "end_date": {
+        "type": "string",
+        "description": "Week only: last day of the week window, yyyy-MM-dd. Default: the Friday of the week containing `date`."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Shanghai Stock Exchange Market Overview API\n\nThis API provides aggregated market overview statistics for the Shanghai Stock Exchange categorized by trading board, including Main Board A, Main Board B, and the STAR Market. It delivers period-level aggregates such as listed company counts, total and negotiable market capitalization, turnover volume, turnover amounts, average P/E ratios, and periodic turnover extremes. Users can query by timeframe table (day, week, month, or year) and target dates.\n\n## Use cases\n\n- Tracking historical changes in listed company counts across SSE boards on a monthly or yearly basis.\n- Comparing aggregate valuation metrics like average P/E ratios between the Main Board and the STAR Market.\n- Monitoring market liquidity and trading activity using total turnover amount and turnover rates.\n- Identifying peak trading days within a given month or week through turnover high and low records.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/sse-com-cn/market-overview\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `date` | string | No | Period key: yyyy-MM-dd for day (any day of the week for week), yyyy-MM for month, yyyy for year. Empty or omitted = the latest published period (not allowed for week). |\n| `end_date` | string | No | Week only: last day of the week window, yyyy-MM-dd. Default: the Friday of the week containing `date`. |\n| `period` | string | No | Which overview table: 每日概况 (day), 每周概况 (week), 每月概况 (month) or 每年概况 (year). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"boards\": [\n    {\n      \"avg_pe\": 13.46,\n      \"board\": \"main_board_a\",\n      \"board_code\": \"01\",\n      \"data_date\": \"2026-11-30\",\n      \"high_turnover_amount\": {\n        \"date\": \"2026-11-30\",\n        \"value\": 6705.1098\n      },\n      \"high_turnover_volume\": {\n        \"date\": \"2026-11-27\",\n        \"value\": 571.4238\n      },\n      \"listed_count\": 1700,\n      \"low_turnover_amount\": {\n        \"date\": \"2026-11-19\",\n        \"value\": 4092.4866\n      },\n      \"low_turnover_volume\": {\n        \"date\": \"2026-11-10\",\n        \"value\": 364.2859\n      },\n      \"negotiable_market_value_100m_cny\": 483376.28,\n      \"negotiable_turnover_rate_pct\": 22.5021,\n      \"total_market_value_100m_cny\": 503029.12,\n      \"trade_date\": \"2026-11-30\",\n      \"trade_num\": 1700,\n      \"trading_days\": 21,\n      \"turnover_amount_100m_cny\": 108390.2083,\n      \"turnover_rate_pct\": 21.6289,\n      \"turnover_volume_100m_shares\": 9401.419\n    }\n  ],\n  \"data_date\": \"2026-11-30\",\n  \"date_requested\": null,\n  \"end_date_requested\": null,\n  \"observed_at_ms\": 1798474818350,\n  \"page_url\": \"https://www.sse.com.cn/market/stockdata/overview/monthly/\",\n  \"period\": \"month\",\n  \"source_url\": \"https://query.sse.com.cn/commonQuery.do?sqlId=COMMON_SSE_SJ_GPSJ_CJGK_MYGK_C&PRODUCT_CODE=01%2C02%2C03%2C11%2C17&type=inParams&SEARCH_DATE=\",\n  \"units\": {\n    \"market_value\": \"亿元 (100 million CNY)\",\n    \"rates\": \"percent\",\n    \"turnover_amount\": \"亿元 (100 million CNY)\",\n    \"turnover_volume\": \"亿股/亿份 (100 million shares or units)\"\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `period` | The reporting interval of the overview table, such as day, week, month, or year. |\n| `data_date` | The cutoff date representing the reporting period in YYYY-MM-DD format. |\n| `boards[].board` | The identifier of the trading board, such as main_board_a, main_board_b, or star. |\n| `boards[].listed_count` | The total number of listed securities on the specified board as of the period end. |\n| `boards[].total_market_value_100m_cny` | The total market capitalization of all listed stocks on the board, measured in units of 100 million CNY. |\n| `boards[].negotiable_market_value_100m_cny` | The negotiable (free-float) market capitalization for the board, denominated in 100 million CNY. |\n| `boards[].turnover_amount_100m_cny` | The total traded turnover amount during the period, measured in 100 million CNY. |\n| `boards[].avg_pe` | The weighted average price-to-earnings ratio across all stocks on the board. |\n| `boards[].high_turnover_amount.date` | The specific trading date on which the period's highest daily turnover amount occurred. |\n| `boards[].high_turnover_amount.value` | The maximum single-day turnover amount reached during the period, measured in 100 million CNY. |\n\n## Notes\n\n- The `date` parameter accepts `yyyy-MM-dd` for daily or weekly periods, `yyyy-MM` for monthly periods, and `yyyy` for annual periods; omitting it returns the most recent published period.\n- Weekly overview queries require `date` to be specified and accept an optional `end_date` (defaults to the Friday of that week).\n- Daily, monthly, and yearly historical records are available back to December 2021; periods prior to this date return `not_found`.\n- For month-end counts dating back to 2019, use [sse-com-cn/stock-statistics](/apis/sse-com-cn/stock-statistics).\n- Data comes from Shanghai Stock Exchange and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/sse-com-cn/market-overview",
+  "created_at": "2026-12-28T15:29:10.772Z"
+}

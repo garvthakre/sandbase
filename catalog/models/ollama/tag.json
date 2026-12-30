@@ -1,0 +1,64 @@
+{
+  "name": "ollama/tag",
+  "display_name": "Ollama model library Tag",
+  "type": "api",
+  "vendor": "Ollama model library",
+  "vendor_slug": "ollama",
+  "description": "Get exact download bytes and layer digests for a tag; pass a model layer's `short_digest` to layer_metadata for GGUF metadata such as context_length and embedding_length.",
+  "tags": [
+    "api",
+    "ollama",
+    "gen-ai"
+  ],
+  "capabilities": [
+    "api",
+    "ollama",
+    "gen-ai"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/ollama/tag"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "model_param",
+      "tag"
+    ],
+    "properties": {
+      "tag": {
+        "type": "string",
+        "example": "latest",
+        "description": "Tag after the colon, e.g. `latest`, `0.6b`, `137m-v1.5-fp16`. Pattern: ^[A-Za-z0-9._-]+$."
+      },
+      "model_param": {
+        "type": "string",
+        "example": "nomic-embed-text",
+        "description": "Model name as on ollama.com: `nomic-embed-text` (official, namespace `library`) or `namespace/name` for a community model (e.g. `aiconjured/embeddinggemma-300M-NVFP4-Q8-GGUF`). No `:tag`. Pattern: ^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)?$."
+      },
+      "include_manifest": {
+        "type": "boolean",
+        "example": false,
+        "description": "Also fetch the registry manifest (one extra request) for exact byte sizes. Default true."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Ollama model library Tag API\n\nReturns detailed metadata, model configuration, and layer information for a specific tag of an Ollama model. It accepts a model identifier, a tag string, and an optional flag to fetch exact OCI registry byte sizes. The output includes model architecture, parameter counts, runtime settings, and individual blob digests.\n\n## Use cases\n\n- Verify exact download sizes and layer byte totals before pulling an image.\n- Extract the short_digest of a model layer to inspect downstream GGUF tensor details.\n- Inspect runtime parameters such as default context window length (num_ctx).\n- Audit layer digests and license contents for compliance before deployment.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/ollama/tag\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"model_param\": \"nomic-embed-text\", \"tag\": \"latest\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `include_manifest` | boolean | No | Also fetch the registry manifest (one extra request) for exact byte sizes. Default true. |\n| `model_param` | string | Yes | Model name as on ollama.com: `nomic-embed-text` (official, namespace `library`) or `namespace/name` for a community model (e.g. `aiconjured/embeddinggemma-300M-NVFP4-Q8-GGUF`). No `:tag`. Pattern: ^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)?$. |\n| `tag` | string | Yes | Tag after the colon, e.g. `latest`, `0.6b`, `137m-v1.5-fp16`. Pattern: ^[A-Za-z0-9._-]+$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"architecture\": \"nomic-bert\",\n  \"capabilities\": [\n    \"embedding\"\n  ],\n  \"description\": \"A high-performing open embedding model with a large token context window.\",\n  \"layers\": [\n    {\n      \"short_digest\": \"970aa74c0a90\",\n      \"size_text\": \"274MB\",\n      \"summary\": \"arch nomic-bert · parameters 137M · quantization F16\",\n      \"type\": \"model\",\n      \"url\": \"https://ollama.com/library/nomic-embed-text:latest/blobs/970aa74c0a90\"\n    }\n  ],\n  \"manifest\": {\n    \"config\": {\n      \"digest\": \"sha256:31df23ea7daa448f9ccdbbcecce6c14689c8552222b80defd3830707c0139d4f\",\n      \"media_type\": \"application/vnd.docker.container.image.v1+json\",\n      \"size_bytes\": 420\n    },\n    \"layers\": [\n      {\n        \"digest\": \"sha256:970aa74c0a90ef7482477cf803618e776e173c007bf957f635f1015bfcfef0e6\",\n        \"media_type\": \"application/vnd.ollama.image.model\",\n        \"size_bytes\": 274290656\n      }\n    ],\n    \"media_type\": \"application/vnd.docker.distribution.manifest.v2+json\",\n    \"schema_version\": 2,\n    \"total_bytes\": 274302450,\n    \"url\": \"https://registry.ollama.ai/v2/library/nomic-embed-text/manifests/latest\"\n  },\n  \"model\": \"nomic-embed-text\",\n  \"model_url\": \"https://ollama.com/library/nomic-embed-text\",\n  \"name\": \"nomic-embed-text:latest\",\n  \"namespace\": \"library\",\n  \"observed_at_ms\": 1798478184458,\n  \"parameters\": \"137M\",\n  \"params\": {\n    \"num_ctx\": 8192\n  },\n  \"pulls\": 102000000,\n  \"pulls_text\": \"102M\",\n  \"quantization\": \"F16\",\n  \"short_digest\": \"0a109f422b47\",\n  \"size_text\": \"274MB\",\n  \"sizes\": [],\n  \"tag\": \"latest\",\n  \"updated_at\": \"2024-02-21T17:26:00Z\",\n  \"updated_relative\": \"2 years ago\",\n  \"url\": \"https://ollama.com/library/nomic-embed-text:latest\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `architecture` | Neural network architecture type of the model, such as 'nomic-bert'. |\n| `capabilities[]` | Model functionality tags supported by the build, such as 'embedding'. |\n| `layers[].short_digest` | First 12 characters of the SHA256 digest identifying the specific layer blob. |\n| `layers[].type` | Purpose of the layer blob, such as 'model', 'license', or 'params'. |\n| `manifest.total_bytes` | Sum of all layer sizes in the manifest, expressed as an integer byte count. |\n| `manifest.layers[].digest` | Full SHA256 digest string with 'sha256:' prefix for the OCI registry layer. |\n| `parameters` | Total parameter count of the model represented as a string, such as '137M'. |\n| `params.num_ctx` | Default context window size in tokens configured in the model parameters. |\n| `quantization` | Weight quantization format used in the model weights, such as 'F16'. |\n\n## Notes\n\n- The model_param input accepts plain names for official library models (e.g. 'nomic-embed-text') or 'namespace/name' for community models, excluding the ':tag' suffix.\n- Setting include_manifest to false skips the secondary registry request, omitting the manifest object and its exact byte counts.\n- To retrieve available tags for a given model prior to calling this endpoint, use [ollama/model-tags](/apis/ollama/model-tags).\n- Data comes from Ollama model library and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/ollama/tag",
+  "created_at": "2026-12-28T15:09:20.444Z"
+}

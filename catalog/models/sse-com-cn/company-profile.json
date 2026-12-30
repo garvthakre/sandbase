@@ -1,0 +1,53 @@
+{
+  "name": "sse-com-cn/company-profile",
+  "display_name": "Shanghai Stock Exchange Company Profile",
+  "type": "api",
+  "vendor": "Shanghai Stock Exchange",
+  "vendor_slug": "sse-com-cn",
+  "description": "Details of one listed company after finding its code with listed_stocks.",
+  "tags": [
+    "api",
+    "sse-com-cn",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "sse-com-cn",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/sse-com-cn/company-profile"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "company_code"
+    ],
+    "properties": {
+      "company_code": {
+        "type": "string",
+        "example": "600000",
+        "description": "6-digit company / A-share code, e.g. 600000."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Shanghai Stock Exchange Company Profile API\n\nThis API returns profile and registration details for a single company listed on the Shanghai Stock Exchange based on its 6-digit company code. Returned data includes company names in Chinese and English, listing dates, CSRC industry classifications, key personnel and contact details, share capital structure, and the latest top-10 shareholders. It aggregates information from four underlying exchange queries into a single response.\n\n## Use cases\n\n- Look up registered office addresses, legal representatives, and investor contact information for a specific issuer.\n- Inspect the breakdown of restricted versus unrestricted domestic share capital in units of 10,000 shares.\n- Retrieve the top-10 shareholders, their respective ownership ratios, and reporting dates.\n- Determine A-share and B-share listing codes, listing dates, and trading status for an entity.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/sse-com-cn/company-profile\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"company_code\": \"600000\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `company_code` | string | Yes | 6-digit company / A-share code, e.g. 600000. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"a_list_date\": \"1999-11-10\",\n  \"a_status\": \"上市\",\n  \"a_stock_code\": \"600000\",\n  \"b_list_date\": null,\n  \"b_status\": null,\n  \"b_stock_code\": null,\n  \"board_secretary\": \"张健\",\n  \"capital_structure\": {\n    \"a_restricted_shares_10k\": 0,\n    \"a_unrestricted_shares_10k\": 3330583.83,\n    \"as_of\": \"2026-12-28\",\n    \"b_shares_10k\": 0,\n    \"cdr_10k\": 0,\n    \"special_shares_10k\": null,\n    \"total_domestic_shares_10k\": 3330583.83,\n    \"total_unrestricted_shares_10k\": 3330583.83\n  },\n  \"city_code\": \"310000\",\n  \"company_abbr\": \"浦发银行\",\n  \"company_abbr_en\": \"SPD BANK\",\n  \"company_code\": \"600000\",\n  \"company_name\": \"上海浦东发展银行股份有限公司\",\n  \"company_name_en\": \"Shanghai Pudong Development Bank Co.,Ltd.\",\n  \"convertible_bond_abbr\": null,\n  \"convertible_bond_code\": null,\n  \"differentiated_voting_rights\": \"N\",\n  \"email\": \"SHAzhdjshbgs@spdb.com.cn\",\n  \"foreign_listing\": \"否\",\n  \"foreign_listing_address\": null,\n  \"industry\": \"金融业\",\n  \"industry_class\": \"货币金融服务\",\n  \"industry_class_code\": \"66\",\n  \"industry_code\": \"J\",\n  \"investor_phone\": \"63611226\",\n  \"legal_representative\": \"张为忠\",\n  \"list_board\": \"1\",\n  \"name\": \"浦发银行\",\n  \"name_b\": null,\n  \"observed_at_ms\": 1798474817918,\n  \"office_address\": \"上海市中山东一路12号\",\n  \"office_postcode\": \"200002\",\n  \"other_abbr\": \"浦发转债\",\n  \"other_code\": \"110059\",\n  \"product_status\": \"D  F  N\",\n  \"profit_flag\": \"Y\",\n  \"province_code\": \"310000\",\n  \"region\": \"上海市\",\n  \"registered_address\": \"上海市黄浦区中山东一路12号\",\n  \"security\": {\n    \"name\": \"浦发银行\",\n    \"sub_type\": \"ASH\",\n    \"type\": \"ES\"\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `company_code` | The 6-digit Shanghai Stock Exchange company identifier as a string. |\n| `a_list_date` | The A-share listing date formatted as YYYY-MM-DD, or null if not applicable. |\n| `industry` | The top-level CSRC industry category name in Chinese. |\n| `capital_structure.a_unrestricted_shares_10k` | The volume of unrestricted A-shares expressed in units of 10,000 shares. |\n| `capital_structure.as_of` | The effective date for the share capital structure record in YYYY-MM-DD format. |\n| `top_shareholders[].name` | The full name of the shareholder entity or investment account. |\n| `top_shareholders[].rank` | The shareholder ranking position ordered by shareholding size. |\n| `top_shareholders[].ratio_pct` | The percentage of total equity held by the shareholder. |\n| `top_shareholders[].shares` | The absolute number of individual shares held by the shareholder. |\n\n## Notes\n\n- The input company_code must be a 6-digit string; invalid or unlisted codes return a not_found response.\n- To obtain valid 6-digit company codes, consult [sse-com-cn/listed-stocks](/apis/sse-com-cn/listed-stocks).\n- Each call aggregates four underlying exchange queries into a unified profile.\n- Data comes from Shanghai Stock Exchange and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/sse-com-cn/company-profile",
+  "created_at": "2026-12-28T15:29:03.49Z"
+}

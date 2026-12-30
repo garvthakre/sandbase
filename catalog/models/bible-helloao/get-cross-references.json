@@ -1,0 +1,80 @@
+{
+  "name": "bible-helloao/get-cross-references",
+  "display_name": "Free Use Bible API Get Cross References",
+  "type": "api",
+  "vendor": "Free Use Bible API",
+  "vendor_slug": "bible-helloao",
+  "description": "Find related verses or parallel passages for a verse, build a topical Bible study, or support a claim with other scripture.",
+  "tags": [
+    "api",
+    "bible-helloao",
+    "search"
+  ],
+  "capabilities": [
+    "api",
+    "bible-helloao",
+    "search"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/bible-helloao/get-cross-references"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "book": {
+        "type": "string",
+        "description": "Book name, abbreviation or USFM code (John, Jn, JHN, 1 Corinthians, Song of Songs); use with chapter instead of reference."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Cross references per verse, highest score first; default 10."
+      },
+      "chapter": {
+        "type": "number",
+        "example": 10,
+        "description": "Chapter number, with book."
+      },
+      "min_score": {
+        "type": "number",
+        "example": 10,
+        "description": "Keep only references with at least this many net votes."
+      },
+      "reference": {
+        "type": "string",
+        "example": "John 3:16",
+        "description": "A Bible reference: book name or abbreviation, chapter and optional verse or range, e.g. \"John 3:16\", \"Jn 3:16-18\", \"1 Cor 13\", \"Ps 23\", \"Rom 8:28-9:1\", \"Gen. 1:1\". Single-chapter books take verses directly (\"Jude 3\"). Use this or book with chapter."
+      },
+      "verse_end": {
+        "type": "number",
+        "example": 10,
+        "description": "Last verse, with verse_start; defaults to verse_start."
+      },
+      "verse_start": {
+        "type": "number",
+        "example": 10,
+        "description": "First verse, with book and chapter; omit for the whole chapter."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Free Use Bible API Get Cross References API\n\nThis API retrieves community-ranked cross references and related scripture passages for a specific Bible verse, verse range, or chapter. Requests require either a single reference string (such as \"John 3:16\") or a book identifier paired with a chapter number. The returned payload contains metadata about the dataset and an array of cross references sorted by user vote score.\n\n## Use cases\n\n- Display parallel verses and thematic cross references alongside a primary scripture reading view.\n- Filter for high-confidence related verses using minimum score thresholds during topical Bible study prep.\n- Generate scripture-backed citation suggestions for study bibles or reference tools.\n- Fetch associated verses across books to construct visual topical connection graphs.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/bible-helloao/get-cross-references\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"reference\": \"John 3:16\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `book` | string | No | Book name, abbreviation or USFM code (John, Jn, JHN, 1 Corinthians, Song of Songs); use with chapter instead of reference. |\n| `chapter` | number | No | Chapter number, with book. |\n| `limit` | number | No | Cross references per verse, highest score first; default 10. |\n| `min_score` | number | No | Keep only references with at least this many net votes. |\n| `reference` | string | No | A Bible reference: book name or abbreviation, chapter and optional verse or range, e.g. \"John 3:16\", \"Jn 3:16-18\", \"1 Cor 13\", \"Ps 23\", \"Rom 8:28-9:1\", \"Gen. 1:1\". Single-chapter books take verses directly (\"Jude 3\"). Use this or book with chapter. |\n| `verse_end` | number | No | Last verse, with verse_start; defaults to verse_start. |\n| `verse_start` | number | No | First verse, with book and chapter; omit for the whole chapter. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 10,\n  \"dataset\": {\n    \"attribution\": \"Cross references from OpenBible.info (CC BY 4.0), via the Free Use Bible API\",\n    \"id\": \"open-cross-ref\",\n    \"license_notes\": \"Changes were made to the data to fit the Free Use Bible API format.\",\n    \"license_url\": \"https://creativecommons.org/licenses/by/4.0/\",\n    \"name\": \"Bible Cross References\",\n    \"website\": \"https://www.openbible.info/labs/cross-references/\"\n  },\n  \"observed_at_ms\": 1798442333136,\n  \"reference\": \"John 3:16\",\n  \"source_url\": \"https://bible.helloao.org/api/d/open-cross-ref/JHN/3.json\",\n  \"verses\": [\n    {\n      \"reference\": \"John 3:16\",\n      \"references\": [\n        {\n          \"book\": \"ROM\",\n          \"book_name\": \"Romans\",\n          \"chapter\": 5,\n          \"end_verse\": null,\n          \"reference\": \"Romans 5:8\",\n          \"score\": 935,\n          \"verse\": 8\n        }\n      ],\n      \"verse\": 16\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of cross reference entries returned in the response. |\n| `reference` | The input Bible passage or verse reference parsed by the service. |\n| `observed_at_ms` | The timestamp in milliseconds indicating when the data was observed or generated. |\n| `verses[]` | The list of source verses queried, each containing its associated cross references. |\n| `verses[].reference` | The specific source verse string being referenced (for example, \"John 3:16\"). |\n| `verses[].verse` | The integer verse number within the source chapter. |\n| `verses[].references[]` | The array of external passages related to the source verse, ordered by vote score. |\n| `verses[].references[].book` | The three-letter USFM code representing the referenced book (such as \"ROM\" or \"1JN\"). |\n| `verses[].references[].reference` | The human-readable string representation of the referenced passage. |\n| `verses[].references[].score` | The integer vote score indicating the community ranking strength of the cross reference. |\n\n## Notes\n\n- Specify either a combined string like \"reference\": \"John 3:16\" or separate \"book\" and \"chapter\" values, optionally bounded by \"verse_start\" and \"verse_end\".\n- Queries are limited to one chapter per API request.\n- Results default to 10 cross references per verse, but can be adjusted using \"limit\" and filtered by net votes with \"min_score\".\n- The API returns reference citations and scores only; to retrieve the actual scripture text for each reference, use the [bible-helloao/get-passage](/apis/bible-helloao/get-passage) endpoint.\n- Data comes from Free Use Bible API and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/bible-helloao/get-cross-references",
+  "created_at": "2026-12-28T04:19:33.447Z"
+}

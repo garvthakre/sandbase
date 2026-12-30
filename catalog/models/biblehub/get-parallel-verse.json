@@ -1,0 +1,75 @@
+{
+  "name": "biblehub/get-parallel-verse",
+  "display_name": "Bible Hub Get Parallel Verse",
+  "type": "api",
+  "vendor": "Bible Hub",
+  "vendor_slug": "biblehub",
+  "description": "Compare wordings of a verse across translations, quote a verse in a specific public-domain translation, or show how older English Bibles rendered it.",
+  "tags": [
+    "api",
+    "biblehub",
+    "search"
+  ],
+  "capabilities": [
+    "api",
+    "biblehub",
+    "search"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/biblehub/get-parallel-verse"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "book": {
+        "type": "string",
+        "description": "Book name, abbreviation or USFM code (John, Jn, JHN, 1 Corinthians, Song of Songs); use with chapter and verse instead of reference."
+      },
+      "verse": {
+        "type": "number",
+        "example": 10,
+        "description": "Verse number, with book and chapter."
+      },
+      "chapter": {
+        "type": "number",
+        "example": 10,
+        "description": "Chapter number, with book."
+      },
+      "reference": {
+        "type": "string",
+        "example": "John 3:16",
+        "description": "One verse: book name or abbreviation, chapter and verse, e.g. \"John 3:16\", \"Jn 3:16\", \"Ps 23:1\", \"1 Cor 13:4\", \"Jude 3\". Use this or book with chapter and verse."
+      },
+      "translations": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Only these translations, by id or name: kjv, bsb, asv, web, dbt (Darby), ylt, drb (Douay-Rheims), geneva, tyndale, jps, sep (Brenton), \"Young's Literal Translation\"."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Bible Hub Get Parallel Verse API\n\nThis API retrieves a single Bible verse rendered across all public-domain translations available on Bible Hub, including modern public-domain versions and historical English texts. It requires either a unified reference string or separate book, chapter, and verse parameters, with an optional filter for specific translation identifiers. Copyrighted translations are excluded from results and cataloged separately in the response.\n\n## Use cases\n\n- Display side-by-side translation differences for a target verse in a Bible study tool.\n- Retrieve copyright-free Scripture quotations in translations like the Berean Standard Bible or King James Version for automated publication.\n- Examine early modern English phrasing of a passage using historical texts such as Tyndale, Coverdale, or the Geneva Bible.\n- Provide adjacent verse navigation links for scripture reading interfaces.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/biblehub/get-parallel-verse\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"reference\": \"John 3:16\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `book` | string | No | Book name, abbreviation or USFM code (John, Jn, JHN, 1 Corinthians, Song of Songs); use with chapter and verse instead of reference. |\n| `chapter` | number | No | Chapter number, with book. |\n| `reference` | string | No | One verse: book name or abbreviation, chapter and verse, e.g. \"John 3:16\", \"Jn 3:16\", \"Ps 23:1\", \"1 Cor 13:4\", \"Jude 3\". Use this or book with chapter and verse. |\n| `translations` | array<string> | No | Only these translations, by id or name: kjv, bsb, asv, web, dbt (Darby), ylt, drb (Douay-Rheims), geneva, tyndale, jps, sep (Brenton), \"Young's Literal Translation\". |\n| `verse` | number | No | Verse number, with book and chapter. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"book\": {\n    \"id\": \"JHN\",\n    \"name\": \"John\",\n    \"slug\": \"john\"\n  },\n  \"chapter\": 3,\n  \"next\": \"John 3:17\",\n  \"observed_at_ms\": 1798442907108,\n  \"omitted\": [\n    {\n      \"id\": \"niv\",\n      \"license\": \"copyrighted\",\n      \"name\": \"New International Version\",\n      \"reason\": \"copyrighted work; not served\"\n    }\n  ],\n  \"previous\": \"John 3:15\",\n  \"reference\": \"John 3:16\",\n  \"source\": {\n    \"name\": \"Bible Hub\",\n    \"terms_url\": \"https://biblehub.com/terms.htm\",\n    \"url\": \"https://biblehub.com/\"\n  },\n  \"translations\": [\n    {\n      \"id\": \"bsb\",\n      \"license\": \"public_domain\",\n      \"license_note\": \"Dedicated to the public domain on 2023-04-30 (berean.bible/terms.htm).\",\n      \"name\": \"Berean Standard Bible\",\n      \"published\": \"2016-2022\",\n      \"text\": \"For God so loved the world that He gave His one and only Son, that everyone who believes in Him shall not perish but have eternal life.\",\n      \"url\": \"https://biblehub.com/bsb/john/3.htm\"\n    }\n  ],\n  \"url\": \"https://biblehub.com/parallel/john/3-16.htm\",\n  \"verse\": 16\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `reference` | The normalized reference string of the requested verse, such as 'John 3:16'. |\n| `book.id` | The standard 3-letter USFM book code, such as 'JHN'. |\n| `translations[].id` | The short identifier code for the Bible translation, such as 'bsb' or 'kjv'. |\n| `translations[].text` | The complete verse text rendered in the specific translation. |\n| `translations[].license_note` | Legal notes and dates explaining the public domain status of the translation. |\n| `omitted[].name` | The display name of a translation excluded from the results due to active copyright. |\n| `next` | The reference string for the immediately following verse in canonical order. |\n| `previous` | The reference string for the immediately preceding verse in canonical order. |\n| `observed_at_ms` | The Unix timestamp in milliseconds when the data was retrieved. |\n\n## Notes\n\n- Pass a target verse using either the `reference` string (e.g., 'Ps 23:1') or by specifying `book`, `chapter`, and `verse` fields.\n- Requesting only copyrighted translations results in an `invalid_input` error, and requesting a non-existent chapter or verse returns `not_found`.\n- To read verse-by-verse historical notes alongside these parallel texts, query [biblehub/get-verse-commentaries](/apis/biblehub/get-verse-commentaries).\n- Data comes from Bible Hub and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/biblehub/get-parallel-verse",
+  "created_at": "2026-12-28T04:20:43.249Z"
+}

@@ -1,0 +1,69 @@
+{
+  "name": "numbeo/list-city-rankings",
+  "display_name": "Numbeo List City Rankings",
+  "type": "api",
+  "vendor": "Numbeo",
+  "vendor_slug": "numbeo",
+  "description": "Get city cost of living rankings with comparative indices for rent, groceries, and purchasing power. Filter by country, UN region, and release period.",
+  "tags": [
+    "api",
+    "numbeo",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "numbeo",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/numbeo/list-city-rankings"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Rows per page (client-side window over the single ranking page Numbeo serves). Default 100."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "0-based row offset; pass the returned next_offset to continue."
+      },
+      "region": {
+        "type": "string",
+        "example": "002",
+        "description": "UN M49 region filter: 002 Africa, 019 America, 142 Asia, 150 Europe, 009 Oceania. Default: worldwide."
+      },
+      "country": {
+        "type": "string",
+        "description": "Keep only rows whose country equals this name (case-insensitive, as Numbeo prints it, e.g. \"Germany\", \"United States\"; not an ISO code). Numbeo's current index lists only cities with enough recent entries, so a country can be absent there but present in a semi-annual release (e.g. Nigeria: no current row, Lagos in 2025-mid). No matching row returns not_found."
+      },
+      "release": {
+        "type": "string",
+        "description": "Numbeo release: \"current\" (rolling index, updated continuously) or a semi-annual snapshot \"YYYY\" / \"YYYY-mid\" (2009 .. 2026-mid; mid-year snapshots start in 2014). Pattern: ^(current|20[0-9]{2}(-mid)?)$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Numbeo List City Rankings API\n\nThis API returns Numbeo's cost of living rankings by city, providing comparative indices for rent, groceries, restaurants, and local purchasing power benchmarked against New York City (baseline 100). Requests can retrieve the current rolling index or historical semi-annual releases, with optional filters for country, UN M49 region, and pagination.\n\n## Use cases\n\n- Compare cost of living and rent indices across cities within a specific country like Germany or Japan.\n- Benchmark European cities using historical semi-annual releases such as 2024-mid.\n- Identify the most affordable metropolitan areas in a specific UN region using M49 codes.\n- Shortlist global relocation destinations ranked by local purchasing power.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/numbeo/list-city-rankings\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `country` | string | No | Keep only rows whose country equals this name (case-insensitive, as Numbeo prints it, e.g. \"Germany\", \"United States\"; not an ISO code). Numbeo's current index lists only cities with enough recent entries, so a country can be absent there but present in a semi-annual release (e.g. Nigeria: no current row, Lagos in 2025-mid). No matching row returns not_found. |\n| `limit` | number | No | Rows per page (client-side window over the single ranking page Numbeo serves). Default 100. |\n| `offset` | number | No | 0-based row offset; pass the returned next_offset to continue. |\n| `region` | string | No | UN M49 region filter: 002 Africa, 019 America, 142 Asia, 150 Europe, 009 Oceania. Default: worldwide. |\n| `release` | string | No | Numbeo release: \"current\" (rolling index, updated continuously) or a semi-annual snapshot \"YYYY\" / \"YYYY-mid\" (2009 .. 2026-mid; mid-year snapshots start in 2014). Pattern: ^(current/20[0-9]{2}(-mid)?)$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"country_filter\": null,\n  \"next_offset\": 100,\n  \"observed_at_ms\": 1798474711887,\n  \"offset\": 0,\n  \"region\": null,\n  \"release\": \"current\",\n  \"rows\": [\n    {\n      \"city\": \"George Town\",\n      \"city_slug\": \"George-Town-Cayman-Islands\",\n      \"cost_of_living_index\": 119.4,\n      \"cost_of_living_plus_rent_index\": 93.9,\n      \"country\": \"Cayman Islands\",\n      \"groceries_index\": 126.9,\n      \"local_purchasing_power_index\": 165.5,\n      \"rank\": 1,\n      \"rent_index\": 66.4,\n      \"restaurant_price_index\": 99.5,\n      \"url\": \"https://www.numbeo.com/cost-of-living/in/George-Town-Cayman-Islands\"\n    }\n  ],\n  \"title\": \"Current Cost of Living Index\",\n  \"total\": 527,\n  \"url\": \"https://www.numbeo.com/cost-of-living/rankings_current.jsp\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | Total count of ranked cities matching the applied release and geographical filters. |\n| `next_offset` | The 0-based row index to pass into the next request to fetch the subsequent page of cities. |\n| `rows[].rank` | Numerical rank of the city sorted by overall cost of living index. |\n| `rows[].city` | Name of the ranked city. |\n| `rows[].country` | Country where the city is located, matching Numbeo's display name. |\n| `rows[].cost_of_living_index` | Consumer goods cost index excluding rent, relative to New York City (NYC = 100). |\n| `rows[].rent_index` | Estimated apartment rent cost index relative to New York City (NYC = 100). |\n| `rows[].groceries_index` | Estimated grocery price index relative to New York City (NYC = 100). |\n| `rows[].local_purchasing_power_index` | Relative purchasing power of typical net salaries in that city compared to New York City (NYC = 100). |\n\n## Notes\n\n- Pagination is controlled using limit (default 100) and offset; pass the returned next_offset to iterate through all rows.\n- The country filter requires full country names as displayed by Numbeo (e.g., 'United States' or 'Germany') rather than ISO country codes.\n- The release parameter supports 'current' for the rolling index, or historical snapshots formatted as 'YYYY' or 'YYYY-mid' (available from 2009 onwards, with mid-year editions starting in 2014).\n- For nationwide aggregated rankings instead of city breakdowns, use [numbeo/list-country-rankings](/apis/numbeo/list-country-rankings).\n- Data comes from Numbeo and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/numbeo/list-city-rankings",
+  "created_at": "2026-12-28T15:07:07.668Z"
+}

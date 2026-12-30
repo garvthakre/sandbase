@@ -1,0 +1,90 @@
+{
+  "name": "todaytix/search-shows",
+  "display_name": "TodayTix Search Shows",
+  "type": "api",
+  "vendor": "TodayTix",
+  "vendor_slug": "todaytix",
+  "description": "Find shows by city, keyword or date, then pass a show id to show or showtimes.",
+  "tags": [
+    "api",
+    "todaytix",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "todaytix",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/todaytix/search-shows"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "location_id"
+    ],
+    "properties": {
+      "date": {
+        "type": "string",
+        "description": "Only shows with a performance on this local date, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "limit": {
+        "type": "number",
+        "example": 20,
+        "description": "Shows per page."
+      },
+      "query": {
+        "type": "string",
+        "description": "Keyword matched against show names (e.g. `hamilton`). Omit to browse the whole city."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "0-based offset; use next_offset from the previous page."
+      },
+      "sort_by": {
+        "type": "string",
+        "example": "price",
+        "description": "`price` (lowest regular price) or `recent_views` (recently viewed); omitted, the site orders by popularity."
+      },
+      "timezone": {
+        "type": "string",
+        "description": "IANA timezone the `date` is in. Defaults to the city's timezone for the known location ids; required with `date` for any other id."
+      },
+      "max_price": {
+        "type": "number",
+        "example": 10,
+        "description": "Only shows whose lowest regular price is at most this amount in the city's currency."
+      },
+      "sort_order": {
+        "type": "string",
+        "example": "asc",
+        "description": "Direction for sort_by; the site's default when omitted."
+      },
+      "location_id": {
+        "type": "number",
+        "example": 10,
+        "description": "TodayTix city id from locations (1 New York, 2 London, 3 Chicago, 4 SF Bay Area, 5 Los Angeles, 6 Washington DC, 7 Boston, 17 Sydney, 18 Melbourne, 19 Brisbane, 93 Perth, 95 Adelaide)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# TodayTix Search Shows API\n\nReturns a list of theatrical and event show summaries for a specified city. Accepts a location ID alongside optional filters for keyword search, performance date, maximum ticket price, and sort order. Output includes pagination metadata and show summaries that can be referenced against individual show endpoints.\n\n## Use cases\n\n- Discover active stage productions running in a specific metropolitan area.\n- Search for theater productions by title keyword to obtain their unique show IDs.\n- Filter shows that have performances scheduled on a target calendar date.\n- Browse productions whose lowest standard ticket price falls below a specified budget.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/todaytix/search-shows\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"location_id\": 10}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `date` | string | No | Only shows with a performance on this local date, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `limit` | number | No | Shows per page. |\n| `location_id` | number | Yes | TodayTix city id from locations (1 New York, 2 London, 3 Chicago, 4 SF Bay Area, 5 Los Angeles, 6 Washington DC, 7 Boston, 17 Sydney, 18 Melbourne, 19 Brisbane, 93 Perth, 95 Adelaide). |\n| `max_price` | number | No | Only shows whose lowest regular price is at most this amount in the city's currency. |\n| `offset` | number | No | 0-based offset; use next_offset from the previous page. |\n| `query` | string | No | Keyword matched against show names (e.g. `hamilton`). Omit to browse the whole city. |\n| `sort_by` | string | No | `price` (lowest regular price) or `recent_views` (recently viewed); omitted, the site orders by popularity. |\n| `sort_order` | string | No | Direction for sort_by; the site's default when omitted. |\n| `timezone` | string | No | IANA timezone the `date` is in. Defaults to the city's timezone for the known location ids; required with `date` for any other id. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"currency\": null,\n  \"date\": null,\n  \"limit\": 20,\n  \"location_id\": 10,\n  \"max_price\": null,\n  \"next_offset\": null,\n  \"observed_at_ms\": 1798473151729,\n  \"offset\": 0,\n  \"query\": null,\n  \"returned\": 0,\n  \"shows\": [],\n  \"sort_by\": null,\n  \"sort_order\": null,\n  \"source_url\": \"https://api.todaytix.com/api/v2/shows?fieldset=SHOW_SUMMARY&location=10&limit=20&offset=0&includeAggregations=false\",\n  \"timezone\": null,\n  \"total\": 0\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `shows` | List of show summary objects matching the search and filter criteria. |\n| `total` | Total count of shows matching the query across all pages. |\n| `returned` | Number of show records included in the current response page. |\n| `limit` | Maximum number of shows requested for the response page. |\n| `offset` | Zero-based starting index for the current page. |\n| `next_offset` | Offset value to pass in the next request to fetch the next page, or null if no further results remain. |\n| `location_id` | Numerical identifier for the TodayTix market or city searched. |\n| `observed_at_ms` | Unix timestamp in milliseconds recording when the search results were generated. |\n\n## Notes\n\n- Valid `location_id` values can be discovered using [todaytix/locations](/apis/todaytix/locations).\n- Pagination uses zero-based `offset` and `limit` parameters; continue fetching by passing the returned `next_offset` until it is null.\n- When filtering by `date`, provide the date as `YYYY-MM-DD` and supply an IANA `timezone` string if using a non-standard city ID.\n- Pass a discovered show ID to [todaytix/show](/apis/todaytix/show) for complete event metadata or to [todaytix/showtimes](/apis/todaytix/showtimes) for performance schedules.\n- Data comes from TodayTix and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/todaytix/search-shows",
+  "created_at": "2026-12-28T15:34:18.753Z"
+}

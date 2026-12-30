@@ -1,0 +1,55 @@
+{
+  "name": "amazon-com-au/reviews",
+  "display_name": "Amazon Australia Reviews",
+  "type": "api",
+  "vendor": "Amazon Australia",
+  "vendor_slug": "amazon-com-au",
+  "description": "Retrieve customer review text, rating, date, verified-buy status and source links for an Amazon.com.au ASIN.",
+  "tags": [
+    "api",
+    "amazon-com-au",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "amazon-com-au",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/amazon-com-au/reviews"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "HTTPS amazon.com.au /dp/ASIN or /gp/product/ASIN URL. Supply this or asin. Pattern: ^https://(?:www\\.)?amazon\\.com\\.au/(?:[^?#]*/)?(?:dp|gp/product)/[A-Za-z0-9]{10}(?:[/?#]|$)."
+      },
+      "asin": {
+        "type": "string",
+        "example": "B09B8TGJST",
+        "description": "Amazon.com.au ASIN (10 letters or digits; ISBN-10 for books). Pattern: ^[A-Za-z0-9]{10}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Amazon Australia Reviews API\n\nThe Amazon Australia Reviews API retrieves customer reviews and aggregate rating data visible on an Amazon.com.au product listing. It accepts either a 10-character Amazon Standard Identification Number (ASIN) or a direct product page URL. The response includes overall star ratings, review counts, a percentage star histogram, and a sample of top reviews with text and metadata.\n\n## Use cases\n\n- Monitor verified buyer sentiment and common feedback on Australian product listings.\n- Track average product ratings and star breakdown distributions over time.\n- Extract customer-reported product issues for specific variations such as color or size.\n- Audit helpful vote counts on top reviews to identify influential customer feedback.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/amazon-com-au/reviews\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"asin\": \"B09B8TGJST\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `asin` | string | No | Amazon.com.au ASIN (10 letters or digits; ISBN-10 for books). Pattern: ^[A-Za-z0-9]{10}$. |\n| `url` | string | No | HTTPS amazon.com.au /dp/ASIN or /gp/product/ASIN URL. Supply this or asin. Pattern: ^https://(?:www\\.)?amazon\\.com\\.au/(?:[^?#]*/)?(?:dp/gp/product)/[A-Za-z0-9]{10}(?:[/?#]/$). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"asin\": \"B09B8TGJST\",\n  \"asin_redirected\": false,\n  \"count\": 8,\n  \"count_text\": \"1,560 reviews\",\n  \"country\": \"AU\",\n  \"coverage\": \"product_page_sample\",\n  \"histogram\": [\n    {\n      \"percent\": 77,\n      \"stars\": 5\n    }\n  ],\n  \"observed_at_ms\": 1798477189212,\n  \"rating\": 4.6,\n  \"rating_count\": 1560,\n  \"rating_text\": \"4.6 out of 5 stars\",\n  \"requested_asin\": \"B09B8TGJST\",\n  \"reviews\": [\n    {\n      \"author\": \"Miss Dysfunktion\",\n      \"country\": \"Australia\",\n      \"date\": \"2026-07-10\",\n      \"date_text\": \"Reviewed in Australia on 10 July 2026\",\n      \"helpful_votes\": 5,\n      \"id\": \"R3LYIP65LR2HI9\",\n      \"rating\": 5,\n      \"section\": \"australia\",\n      \"text\": \"This is my third Echo device, which probably tells you everything you need to know about whether I'd recommend them.\\nEach one I've owned has been an upgrade ...\",\n      \"title\": \"Apparently I'm collecting Echo devices now\",\n      \"url\": \"https://www.amazon.com.au/gp/customer-reviews/R3LYIP65LR2HI9\",\n      \"variation\": [\n        \"Colour Name: Charcoal\"\n      ],\n      \"verified_purchase\": true\n    }\n  ],\n  \"title\": \"Echo Dot (5th Gen) | Bluetooth smart speaker with big vibrant sound and Wi-Fi | Deep Sea Blue, with Alexa+ Early Access\",\n  \"url\": \"https://www.amazon.com.au/dp/B09B8TGJST\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `asin` | The 10-character Amazon Standard Identification Number for the reviewed item. |\n| `rating` | The average overall product rating, expressed as a decimal number out of 5. |\n| `rating_count` | The total number of customer ratings recorded for the product. |\n| `histogram[].stars` | The specific star tier for the distribution entry, ranging from 1 to 5. |\n| `histogram[].percent` | The percentage of total ratings assigned to the corresponding star level. |\n| `reviews[].id` | The unique identifier string assigned to the individual customer review. |\n| `reviews[].date` | The publication date of the review formatted as YYYY-MM-DD. |\n| `reviews[].helpful_votes` | The number of other customers who marked the review as helpful. |\n| `reviews[].verified_purchase` | A boolean indicating whether the reviewer purchased the item via Amazon. |\n| `reviews[].variation[]` | A list of product attributes detailing the specific item variant purchased by the reviewer. |\n\n## Notes\n\n- Requests require either a 10-character alphanumeric 'asin' or a valid Amazon.com.au product 'url'.\n- Returned review lists represent a sample of top reviews visible to unauthenticated users; paginated and filtered review histories are not supported.\n- For core product pricing, availability, and seller details, use the [amazon-com-au/product](/apis/amazon-com-au/product) API.\n- Data comes from Amazon Australia and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/amazon-com-au/reviews",
+  "created_at": "2026-12-28T13:56:38.351Z"
+}

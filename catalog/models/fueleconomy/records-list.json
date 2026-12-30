@@ -1,0 +1,68 @@
+{
+  "name": "fueleconomy/records-list",
+  "display_name": "fueleconomy.gov vehicle fuel economy Records List",
+  "type": "api",
+  "vendor": "fueleconomy.gov vehicle fuel economy",
+  "vendor_slug": "fueleconomy",
+  "description": "Collecting the whole fuel_economy_emissions table or one model year.",
+  "tags": [
+    "api",
+    "fueleconomy",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "fueleconomy",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/fueleconomy/records-list"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "dataset"
+    ],
+    "properties": {
+      "year": {
+        "type": "number",
+        "example": 1900,
+        "description": "Model year filter (vehicles only), e.g. 2026."
+      },
+      "dataset": {
+        "type": "string",
+        "example": "vehicles",
+        "description": "`vehicles` (84 columns, ~50k rows) or `emissions` (8 columns, ~53k rows keyed by vehicle id)."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 10,
+        "description": "Records per page, 1 to 5000 (default 5000)."
+      },
+      "continuation": {
+        "type": "string",
+        "example": "next_cursor",
+        "description": "Opaque cursor from the previous page (`next_cursor`); it carries dataset, year, offset and publication id."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# fueleconomy.gov vehicle fuel economy Records List API\n\nThe full current list of one dataset from a single zip download (vehicles.csv.zip, 2.2 MB inflating to 21.8 MB; or emissions.csv.zip), ordered by numeric id, up to 5000 records per page. The cursor pins the publication (Last-Modified date + ETag); when the publisher replaces the file mid-listing the call fails with invalid_input at /continuation, issue code publication_changed, instead of mixing versions. `year` filters vehicles before paging.\n\n## When to use\n\nCollecting the whole fuel_economy_emissions table or one model year. Each page re-downloads the zip; the runner keeps nothing between calls.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/fueleconomy/records-list\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"dataset\": \"vehicles\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `continuation` | string | No | Opaque cursor from the previous page (`next_cursor`); it carries dataset, year, offset and publication id. |\n| `dataset` | string | Yes | `vehicles` (84 columns, ~50k rows) or `emissions` (8 columns, ~53k rows keyed by vehicle id). |\n| `page_size` | number | No | Records per page, 1 to 5000 (default 5000). |\n| `year` | number | No | Model year filter (vehicles only), e.g. 2026. |\n\n## Example response\n\nExample response published by the data provider, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"content_hash\": \"33d32caa0343cdb11c47be631e8a80b7ed7c351ee8503646a4e96485bd67b22f\",\n  \"content_type\": \"application/x-zip-compressed\",\n  \"count\": 1,\n  \"dataset\": \"vehicles\",\n  \"etag\": \"6637174b4b50dd1:0\",\n  \"file_record_count\": 50407,\n  \"file_url\": \"https://www.fueleconomy.gov/feg/epadata/vehicles.csv.zip\",\n  \"has_more\": true,\n  \"next_cursor\": \"vehicles|2026|1|vehicles:2026-09-29:6637174b4b50dd1:0\",\n  \"observed_at_ms\": 1792358477271,\n  \"offset\": 0,\n  \"order\": \"id ascending (numeric)\",\n  \"publication_id\": \"vehicles:2026-09-29:6637174b4b50dd1:0\",\n  \"published_at\": \"2026-09-29T19:47:00Z\",\n  \"records\": [\n    {\n      \"UCity\": 25.4,\n      \"UHighway\": 37.3,\n      \"VClass\": \"Small Sport Utility Vehicle 4WD\",\n      \"atvType\": null,\n      \"barrels08\": 14.167142857142858,\n      \"baseModel\": \"Passport\",\n      \"charge240\": 0,\n      \"city08\": 19,\n      \"cityA08\": 0,\n      \"cityE\": 0,\n      \"co2\": 424,\n      \"co2A\": null,\n      \"co2TailpipeAGpm\": 0,\n      \"co2TailpipeGpm\": 424,\n      \"comb08\": 21,\n      \"combA08\": 0,\n      \"combE\": 0,\n      \"createdOn\": \"2025-03-14T00:00:00-04:00\",\n      \"cylinders\": 6,\n      \"displ\": 3.5,\n      \"drive\": \"All-Wheel Drive\",\n      \"eng_dscr\": \"SIDI\",\n      \"evMotor\": null,\n      \"extra\": {\n        \"UCityA\": \"0.0\",\n        \"UHighwayA\": \"0.0\",\n        \"barrelsA08\": \"0.0\",\n        \"c240Dscr\": null,\n        \"c240bDscr\": null,\n        \"charge120\": \"0.0\",\n        \"charge240b\": \"0.0\",\n        \"city08U\": \"19.0\",\n        \"cityA08U\": \"0.0\",\n        \"cityCD\": \"0.0\",\n        \"cityUF\": \"0.0\",\n        \"comb08U\": \"21.0\",\n        \"combA08U\": \"0.0\",\n        \"combinedCD\": \"0.0\",\n        \"combinedUF\": \"0.0\",\n        \"engId\": \"381\",\n        \"fuelCostA08\": \"0\",\n        \"ghgScoreA\": \"-1\",\n        \"highway08U\": \"25.0\",\n        \"highwayA08U\": \"0.0\",\n        \"highwayCD\": \"0.0\",\n        \"highwayUF\": \"0.0\",\n        \"hlv\": \"0\",\n        \"hpv\": \"0\",\n        \"lv2\": \"0\",\n        \"lv4\": \"0\",\n        \"mpgData\": \"N\",\n        \"phevBlended\": \"false\",\n        \"pv2\": \"0\",\n        \"pv4\": \"0\",\n        \"rangeCityA\": \"0.0\",\n        \"rangeHwyA\": \"0.0\",\n        \"sCharger\": null,\n        \"tCharger\": null,\n        \"trans_dscr\": null,\n        \"youSaveSpend\": \"-4000\"\n      },\n      \"feScore\": 4,\n      \"fuelCost08\": 3200,\n      \"fuelType\": \"Regular\",\n      \"fuelType1\": \"Regular Gasoline\",\n      \"fuelType2\": null,\n      \"ghgScore\": 4,\n      \"guzzler\": null,\n      \"highway08\": 25,\n      \"highwayA08\": 0,\n      \"highwayE\": 0,\n      \"id\": 48983,\n      \"make\": \"Honda\",\n      \"mfrCode\": \"HNX\",\n      \"model\": \"Passport AWD\",\n      \"modifiedOn\": \"2025-04-01T00:00:00-04:00\",\n      \"not_available_raw\": {\n        \"co2A\": \"-1\"\n      }\n    }\n  ],\n  \"retrieved_at\": \"2026-10-18T21:21:16Z\",\n  \"size\": 2212193,\n  \"total_records\": 1172,\n  \"year\": 2026\n}\n```\n\n## Notes\n\n- Data comes from fueleconomy.gov vehicle fuel economy and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/fueleconomy/records-list",
+  "created_at": "2026-12-28T14:40:29.057Z"
+}

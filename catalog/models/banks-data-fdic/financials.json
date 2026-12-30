@@ -1,0 +1,106 @@
+{
+  "name": "banks-data-fdic/financials",
+  "display_name": "FDIC BankFind Suite Financials",
+  "type": "api",
+  "vendor": "FDIC BankFind Suite",
+  "vendor_slug": "banks-data-fdic",
+  "description": "A bank's balance sheet, earnings, capital and asset quality over time, or every bank in one quarter.",
+  "tags": [
+    "api",
+    "banks-data-fdic",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "banks-data-fdic",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/banks-data-fdic/financials"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "to": {
+        "type": "string",
+        "description": "Latest quarter-end report date to include, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "cert": {
+        "type": "number",
+        "example": 10,
+        "description": "FDIC certificate number, the institution id shared by every BankFind dataset (3511 = Wells Fargo Bank, N.A.; 628 = JPMorgan Chase Bank, N.A.). Find it with `institutions`. A number no institution has ever held is not_found."
+      },
+      "from": {
+        "type": "string",
+        "description": "Earliest quarter-end report date to include, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "state": {
+        "type": "string",
+        "description": "Two-letter state or territory code, matched against `STALP`, the headquarters state. Pattern: ^[A-Za-z]{2,3}$."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page of the same query (the record offset)."
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Projection: column names to return instead of the default set, e.g. [\"ASSET\", \"DEP\", \"NETINC\", \"ROA\", \"IDT1CER\", \"DEPUNINS\"]. The identity columns are always added and every record carries `ID`. An unknown name is ignored. The FDIC's column definitions are at https://api.fdic.gov/banks/docs/."
+      },
+      "filters": {
+        "type": "string",
+        "example": "FIELD:value",
+        "description": "Raw BankFind filter, ANDed with the other inputs. Lucene-style: `FIELD:value`, `FIELD:\"two words\"`, `FIELD:(\"A\",\"B\")` for any of several, `FIELD:[low TO high]` for an inclusive range (`*` open), `!(FIELD:value)` to exclude, `AND`/`OR` between terms. Column names are upper case and values match exactly as stored, case included. An unknown column matches nothing (an empty result, not an error); a syntax error is invalid_input."
+      },
+      "sort_by": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Columns to sort by, in priority order, e.g. [\"ASSET\"]. Defaults to `REPDTE` descending (latest quarter first). Unique tiebreak columns are always appended so offset paging is stable. An unsortable or unknown column is invalid_input."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 25,
+        "description": "Records per page."
+      },
+      "sort_order": {
+        "type": "string",
+        "example": "asc",
+        "description": "Direction for every sort column. Defaults to the direction of the default sort."
+      },
+      "report_date": {
+        "type": "string",
+        "description": "One quarter-end report date, YYYY-MM-DD (`2026-06-30`). Not combinable with `from` / `to`. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FDIC BankFind Suite Financials API\n\nReturns quarterly Call Report and Thrift Financial Report financial data for FDIC-insured institutions dating back to March 1984. Each record contains balance sheet, income statement, capital ratio, and asset quality metrics for a single institution and quarter. You can query across all banks for a given report date or track a single institution across quarters using its certificate number.\n\n## Use cases\n\n- Track an individual bank's net income, non-performing loans, and capital ratios across multiple quarters.\n- Compare total assets, domestic deposits, and efficiency ratios across all institutions for a specific quarter end.\n- Analyze industry-wide exposure to uninsured deposits across reporting dates.\n- Screen for institutions meeting specific return on assets (ROA) or regulatory capital thresholds.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/banks-data-fdic/financials\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cert` | number | No | FDIC certificate number, the institution id shared by every BankFind dataset (3511 = Wells Fargo Bank, N.A.; 628 = JPMorgan Chase Bank, N.A.). Find it with `institutions`. A number no institution has ever held is not_found. |\n| `cursor` | string | No | next_cursor from the previous page of the same query (the record offset). |\n| `fields` | array<string> | No | Projection: column names to return instead of the default set, e.g. [\"ASSET\", \"DEP\", \"NETINC\", \"ROA\", \"IDT1CER\", \"DEPUNINS\"]. The identity columns are always added and every record carries `ID`. An unknown name is ignored. The FDIC's column definitions are at https://api.fdic.gov/banks/docs/. |\n| `filters` | string | No | Raw BankFind filter, ANDed with the other inputs. Lucene-style: `FIELD:value`, `FIELD:\"two words\"`, `FIELD:(\"A\",\"B\")` for any of several, `FIELD:[low TO high]` for an inclusive range (`*` open), `!(FIELD:value)` to exclude, `AND`/`OR` between terms. Column names are upper case and values match exactly as stored, case included. An unknown column matches nothing (an empty result, not an error); a syntax error is invalid_input. |\n| `from` | string | No | Earliest quarter-end report date to include, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `page_size` | number | No | Records per page. |\n| `report_date` | string | No | One quarter-end report date, YYYY-MM-DD (`2026-06-30`). Not combinable with `from` / `to`. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `sort_by` | array<string> | No | Columns to sort by, in priority order, e.g. [\"ASSET\"]. Defaults to `REPDTE` descending (latest quarter first). Unique tiebreak columns are always appended so offset paging is stable. An unsortable or unknown column is invalid_input. |\n| `sort_order` | string | No | Direction for every sort column. Defaults to the direction of the default sort. |\n| `state` | string | No | Two-letter state or territory code, matched against `STALP`, the headquarters state. Pattern: ^[A-Za-z]{2,3}$. |\n| `to` | string | No | Latest quarter-end report date to include, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 25,\n  \"dataset\": \"financials\",\n  \"filters\": null,\n  \"index_created_at\": \"2026-11-19T16:41:28Z\",\n  \"next_cursor\": \"25\",\n  \"observed_at_ms\": 1798474949939,\n  \"offset\": 0,\n  \"records\": [\n    {\n      \"ACTIVE\": 1,\n      \"AOA\": 205,\n      \"AOAR\": 0.02040410072658505,\n      \"ASDROTH\": null,\n      \"ASDRRES\": null,\n      \"ASSET\": 10047,\n      \"ASTEMPM\": null,\n      \"BKCLASS\": \"NC\",\n      \"BKPREM\": 0,\n      \"CALLFORM\": 51,\n      \"CB\": null,\n      \"CBLRIND\": 1,\n      \"CBSA\": \"NEW YORK-NEWARK-JERSEY CITY, NY-NJ\",\n      \"CERT\": 91407,\n      \"CHBAL\": 1000,\n      \"CITY\": \"NEW YORK\",\n      \"COREDEP\": 0,\n      \"DEP\": 0,\n      \"DEPALLEX\": 0,\n      \"DEPBEFEX\": 0,\n      \"DEPCSBQ\": 0,\n      \"DEPDASTR\": 0,\n      \"DEPDOM\": 0,\n      \"DEPFOR\": null,\n      \"DEPIDOM\": 0,\n      \"DEPINS\": 0,\n      \"DEPNIDOM\": 0,\n      \"DEPUNINS\": 0,\n      \"EEFFR\": 25.396825396825395,\n      \"EFFDATE\": 20260928,\n      \"EINTEXP\": 0,\n      \"ELNANTR\": 0,\n      \"ELNATR\": 0,\n      \"ELNATRY\": 0,\n      \"ENDEFYMD\": null,\n      \"EQ\": 10040,\n      \"EQCDIV\": 0,\n      \"EQCDIVNTINC\": 0,\n      \"EQCSTKRX\": 10000,\n      \"EQTOT\": 10040\n    }\n  ],\n  \"search\": null,\n  \"sort_by\": [\n    \"REPDTE\"\n  ],\n  \"sort_order\": \"desc\",\n  \"source_url\": \"https://api.fdic.gov/banks/financials?sort_by=REPDTE%2CCERT&sort_order=DESC&limit=25&offset=0\",\n  \"total_count\": 1687023\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `records[].ID` | Composite identifier combining the institution's FDIC certificate number and the report date formatted as CERT_YYYYMMDD. |\n| `records[].CERT` | FDIC certificate number assigned to the institution. |\n| `records[].REPDTE` | Report date representing the end of the financial quarter, formatted as YYYYMMDD. |\n| `records[].ASSET` | Total bank assets expressed in thousands of dollars. |\n| `records[].DEP` | Total deposits held by the institution expressed in thousands of dollars. |\n| `records[].DEPUNINS` | Estimated uninsured deposits held by the institution expressed in thousands of dollars. |\n| `records[].NETINC` | Year-to-date net income expressed in thousands of dollars. |\n| `records[].ROA` | Annualized return on assets expressed as a percentage. |\n| `records[].RBC1AAJ` | Tier 1 leverage capital ratio expressed as a percentage. |\n| `next_cursor` | Opaque cursor string representing the record offset to pass into the cursor parameter for subsequent pages. |\n\n## Notes\n\n- Financial monetary amounts are reported in thousands of dollars, while earnings and performance ratios are reported as percentages.\n- Filter by `cert` to retrieve time-series reports for an institution; lookup numbers using [institutions](/apis/banks-data-fdic/institutions).\n- Dates for `report_date`, `from`, and `to` require `YYYY-MM-DD` format, though `REPDTE` in returned records is formatted as `YYYYMMDD`.\n- For aggregate state or industry-level totals instead of institution-level reports, use [summary](/apis/banks-data-fdic/summary).\n- Data comes from FDIC BankFind Suite and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/banks-data-fdic/financials",
+  "created_at": "2026-12-28T14:07:02.051Z"
+}

@@ -1,0 +1,132 @@
+{
+  "name": "apps-fcc/search-authorizations",
+  "display_name": "FCC Equipment Authorization Search Authorizations",
+  "type": "api",
+  "vendor": "FCC Equipment Authorization",
+  "vendor_slug": "apps-fcc",
+  "description": "To find FCC equipment authorization filings by grantee, applicant, date range or technical filters; use lookup_fcc_id for one exact FCC ID.",
+  "tags": [
+    "api",
+    "apps-fcc",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "apps-fcc",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/apps-fcc/search-authorizations"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Continuation from a previous page (meta.page.next_cursor): the site's 1-based FromRec offset of the next page."
+      },
+      "tcb_code": {
+        "type": "string",
+        "description": "Telecommunication Certification Body code, e.g. US0101."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 25,
+        "description": "Rows per page (the form's show_records; 500 accepted by the site)."
+      },
+      "tcb_scope": {
+        "type": "string",
+        "description": "TCB scope code A1..A4, B1..B4. Pattern: ^[AB][1-4]$."
+      },
+      "rule_parts": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Up to 3 FCC rule parts as the form lists them (e.g. 15C, 22H, 90)."
+      },
+      "grantee_code": {
+        "type": "string",
+        "example": "IPH",
+        "description": "Grantee code (3 or 5 characters), e.g. IPH."
+      },
+      "modular_type": {
+        "type": "string",
+        "example": "1",
+        "description": "1 single modular, 2 limited single modular, 3 split modular, 4 limited split modular approval."
+      },
+      "product_code": {
+        "type": "string",
+        "description": "Product code (the FCC ID after the grantee code, hyphen included), up to 14 characters; prefix match unless product_exact_match."
+      },
+      "applicant_name": {
+        "type": "string",
+        "description": "Applicant / grantee name (the site matches a prefix)."
+      },
+      "equipment_class": {
+        "type": "string",
+        "description": "Numeric equipment class code from the site's search form select (e.g. 103 = DTS Digital Transmission System). Pattern: ^[0-9]{1,4}$."
+      },
+      "application_status": {
+        "type": "string",
+        "example": "granted",
+        "description": "granted (default: all granted statuses), all (grants, dismissals and denials), GI (grant issued), IP (permissive change issued), IM (modification of FCC ID issued), DM (dismissed), DN (denied)."
+      },
+      "application_purpose": {
+        "type": "string",
+        "example": "I",
+        "description": "I = Change in FCC ID, P = Class II Permissive Change, S = Class III Permissive Change, O = Original Grant."
+      },
+      "lower_frequency_mhz": {
+        "type": "number",
+        "example": 10,
+        "description": "Lower frequency filter in MHz."
+      },
+      "product_description": {
+        "type": "string",
+        "description": "Free-text product description filter."
+      },
+      "product_exact_match": {
+        "type": "boolean",
+        "example": false,
+        "description": "Match product_code exactly instead of as a prefix."
+      },
+      "upper_frequency_mhz": {
+        "type": "number",
+        "example": 10,
+        "description": "Upper frequency filter in MHz."
+      },
+      "final_action_date_to": {
+        "type": "string",
+        "description": "Latest final action (grant) date, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "final_action_date_from": {
+        "type": "string",
+        "description": "Earliest final action (grant) date, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FCC Equipment Authorization Search Authorizations API\n\nThis API searches FCC Equipment Authorization System filings using grantee codes, applicant names, date ranges, or technical parameters such as frequencies and equipment classes. It returns paginated rows containing filing metadata, frequency bands, and application identifiers. At least one search filter must be provided in the request.\n\n## Use cases\n\n- Monitor all new equipment authorization grants issued to a specific grantee code over a defined date range.\n- Identify wireless devices certified to operate within specific lower and upper frequency thresholds.\n- Track authorization filings assigned to specific Telecommunication Certification Bodies or modular approval types.\n- Discover historical FCC IDs and their associated application IDs for detailed exhibit and grant retrieval.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/apps-fcc/search-authorizations\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"grantee_code\": \"IPH\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `applicant_name` | string | No | Applicant / grantee name (the site matches a prefix). |\n| `application_purpose` | string | No | I = Change in FCC ID, P = Class II Permissive Change, S = Class III Permissive Change, O = Original Grant. |\n| `application_status` | string | No | granted (default: all granted statuses), all (grants, dismissals and denials), GI (grant issued), IP (permissive change issued), IM (modification of FCC ID issued), DM (dismissed), DN (denied). |\n| `cursor` | string | No | Continuation from a previous page (meta.page.next_cursor): the site's 1-based FromRec offset of the next page. |\n| `equipment_class` | string | No | Numeric equipment class code from the site's search form select (e.g. 103 = DTS Digital Transmission System). Pattern: ^[0-9]{1,4}$. |\n| `final_action_date_from` | string | No | Earliest final action (grant) date, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `final_action_date_to` | string | No | Latest final action (grant) date, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `grantee_code` | string | No | Grantee code (3 or 5 characters), e.g. IPH. |\n| `lower_frequency_mhz` | number | No | Lower frequency filter in MHz. |\n| `modular_type` | string | No | 1 single modular, 2 limited single modular, 3 split modular, 4 limited split modular approval. |\n| `page_size` | number | No | Rows per page (the form's show_records; 500 accepted by the site). |\n| `product_code` | string | No | Product code (the FCC ID after the grantee code, hyphen included), up to 14 characters; prefix match unless product_exact_match. |\n| `product_description` | string | No | Free-text product description filter. |\n| `product_exact_match` | boolean | No | Match product_code exactly instead of as a prefix. |\n| `rule_parts` | array<string> | No | Up to 3 FCC rule parts as the form lists them (e.g. 15C, 22H, 90). |\n| `tcb_code` | string | No | Telecommunication Certification Body code, e.g. US0101. |\n| `tcb_scope` | string | No | TCB scope code A1..A4, B1..B4. Pattern: ^[AB][1-4]$. |\n| `upper_frequency_mhz` | number | No | Upper frequency filter in MHz. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"from_record\": 1,\n  \"observed_at_ms\": 1798442239686,\n  \"results\": [\n    {\n      \"address\": null,\n      \"applicant_name\": \"Garmin International Inc\",\n      \"application_id\": \"zhn+H2UNuBYZ9LiLlR9c5A==\",\n      \"application_purpose\": \"Original Equipment\",\n      \"city\": \"Olathe\",\n      \"country\": \"United States\",\n      \"fcc_id\": \"IPH-00228\",\n      \"final_action_date\": \"1998-10-14\",\n      \"grantee_code\": \"IPH\",\n      \"lower_frequency_mhz\": 824.01,\n      \"product_code\": \"-00228\",\n      \"state\": \"KS\",\n      \"upper_frequency_mhz\": 848.97,\n      \"urls\": {\n        \"correspondence\": \"https://apps.fcc.gov/oetcf/eas/reports/ViewCorrespondenceReport.cfm?calledFromFrame=N&RequestTimeout=500&application_id=zhn%2BH2UNuBYZ9LiLlR9c5A%3D%3D&fcc_id...\",\n        \"exhibits\": \"https://apps.fcc.gov/oetcf/eas/reports/ViewExhibitReport.cfm?mode=Exhibits&RequestTimeout=500&calledFromFrame=N&application_id=zhn%2BH2UNuBYZ9LiLlR9c5A%3D%3D...\",\n        \"exhibits_summary\": \"https://apps.fcc.gov/oetcf/eas/reports/ViewExhibitReport.cfm?mode=Sum&calledFromFrame=N&RequestTimeout=500&application_id=zhn%2BH2UNuBYZ9LiLlR9c5A%3D%3D&fcc_...\",\n        \"form_731_pdf\": null,\n        \"grant\": \"https://apps.fcc.gov/oetcf/eas/reports/Eas731GrantForm.cfm?mode=COPY&RequestTimeout=500&application_id=zhn%2BH2UNuBYZ9LiLlR9c5A%3D%3D&fcc_id=IPH-00228\"\n      },\n      \"zip_code\": \"66062\"\n    }\n  ],\n  \"source_url\": \"https://apps.fcc.gov/oetcf/eas/reports/GenericSearchResult.cfm?RequestTimeout=500\",\n  \"to_record\": 25,\n  \"total_count\": 1947\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total_count` | Total number of filing and frequency band records matching the query criteria. |\n| `from_record` | One-based index of the first record returned in the current page. |\n| `to_record` | One-based index of the last record returned in the current page. |\n| `results[].application_id` | Opaque application identifier string used to fetch specific grants, exhibits, and details. |\n| `results[].fcc_id` | Full FCC identifier, consisting of the grantee code and product code. |\n| `results[].final_action_date` | Date the final action or grant was issued, formatted as YYYY-MM-DD. |\n| `results[].lower_frequency_mhz` | Lower operating frequency bound for the certified band in megahertz (MHz). |\n| `results[].upper_frequency_mhz` | Upper operating frequency bound for the certified band in megahertz (MHz). |\n| `results[].urls.grant` | Direct URL to the FCC Form 731 grant documentation for the authorization. |\n| `results[].urls.exhibits` | Direct URL to view submitted filing exhibits such as test reports and user manuals. |\n\n## Notes\n\n- A search that yields no matches returns a 200 response with `total_count` set to 0 and an empty `results` array.\n- Results return one row per filing and frequency band combination; paginated navigation uses the `cursor` parameter mapped to the offset record number with `page_size` up to 500.\n- Dates for `final_action_date_from` and `final_action_date_to` must follow the `YYYY-MM-DD` format.\n- For querying a single known FCC identifier directly rather than searching, use [apps-fcc/lookup-fcc-id](/apis/apps-fcc/lookup-fcc-id).\n- Data comes from FCC Equipment Authorization and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/apps-fcc/search-authorizations",
+  "created_at": "2026-12-28T04:12:03.116Z"
+}

@@ -1,0 +1,89 @@
+{
+  "name": "data-edmonton-ca/rows",
+  "display_name": "City of Edmonton Open Data Rows",
+  "type": "api",
+  "vendor": "City of Edmonton Open Data",
+  "vendor_slug": "data-edmonton-ca",
+  "description": "Any question that needs actual records from a Edmonton Open Data dataset.",
+  "tags": [
+    "api",
+    "data-edmonton-ca",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "data-edmonton-ca",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-edmonton-ca/rows"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "dataset_id"
+    ],
+    "properties": {
+      "q": {
+        "type": "string",
+        "description": "SoQL $q full-text search across all text columns."
+      },
+      "group": {
+        "type": "string",
+        "description": "SoQL $group; pair with aggregates in `select`."
+      },
+      "limit": {
+        "type": "number",
+        "example": 100,
+        "description": "Rows per page. The portal caps a request at 50000; wide datasets with geometry should use far less."
+      },
+      "order": {
+        "type": "string",
+        "example": "issue_date DESC",
+        "description": "SoQL $order, for example `issue_date DESC` or `count(*) DESC`. Default `:id` when no `group` is given."
+      },
+      "where": {
+        "type": "string",
+        "example": "address like '%86 STREET NW'",
+        "description": "SoQL $where, for example `address like '%86 STREET NW'`, `issue_date between '2026-09-01T00:00:00' and '2026-09-30T23:59:59'`, `within_circle(geometry_point,53.5449,-113.4885,200)`."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Row offset to start from: the `next_cursor` of the previous page. Pattern: ^[0-9]{1,12}$."
+      },
+      "select": {
+        "type": "string",
+        "example": "address,construction_value",
+        "description": "SoQL $select, for example `address,construction_value` or `job_category,count(*)`. Default: all columns."
+      },
+      "filters": {
+        "type": "object",
+        "description": "Bare equality filters sent as `field=value` query parameters (for example {\"job_category\": \"Commercial Final\"}); keys must be column field names, values strings."
+      },
+      "dataset_id": {
+        "type": "string",
+        "example": "24uj-dj8v",
+        "description": "4x4 id (for example `24uj-dj8v`) or a data.edmonton.ca URL containing it."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# City of Edmonton Open Data Rows API\n\nQueries raw records from any City of Edmonton Open Data dataset using Socrata Query Language (SoQL). Requests require a 4x4 dataset identifier and support custom filtering, column selection, text searches, aggregations, and spatial predicates. The response returns an array of matching rows along with metadata describing the field types and pagination state.\n\n## Use cases\n\n- Retrieve historical building permit records within a specific Edmonton neighbourhood.\n- Perform spatial radius searches around geographic coordinates using geospatial functions like within_circle.\n- Calculate aggregated metrics such as permit counts grouped by construction work type.\n- Full-text search dataset records for specific commercial business names or project descriptions.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-edmonton-ca/rows\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"dataset_id\": \"24uj-dj8v\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | Row offset to start from: the `next_cursor` of the previous page. Pattern: ^[0-9]{1,12}$. |\n| `dataset_id` | string | Yes | 4x4 id (for example `24uj-dj8v`) or a data.edmonton.ca URL containing it. |\n| `filters` | object | No | Bare equality filters sent as `field=value` query parameters (for example {\"job_category\": \"Commercial Final\"}); keys must be column field names, values strings. |\n| `group` | string | No | SoQL $group; pair with aggregates in `select`. |\n| `limit` | number | No | Rows per page. The portal caps a request at 50000; wide datasets with geometry should use far less. |\n| `order` | string | No | SoQL $order, for example `issue_date DESC` or `count(*) DESC`. Default `:id` when no `group` is given. |\n| `q` | string | No | SoQL $q full-text search across all text columns. |\n| `select` | string | No | SoQL $select, for example `address,construction_value` or `job_category,count(*)`. Default: all columns. |\n| `where` | string | No | SoQL $where, for example `address like '%86 STREET NW'`, `issue_date between '2026-09-01T00:00:00' and '2026-09-30T23:59:59'`, `within_circle(geometry_point,53.5449,-113.4885,200)`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"columns\": [\n    {\n      \"datatype\": \"text\",\n      \"field_name\": \"row_id\"\n    }\n  ],\n  \"count\": 100,\n  \"data_last_modified\": \"Mon, 28 Dec 2026 10:21:46 GMT\",\n  \"dataset_id\": \"24uj-dj8v\",\n  \"limit\": 100,\n  \"next_cursor\": \"100\",\n  \"observed_at_ms\": 1798473807870,\n  \"offset\": 0,\n  \"rows\": [\n    {\n      \"address\": \"128, 1 - KINGSWAY GARDEN MALL NW\",\n      \"building_type\": \"Malls, Office/Retail (512)\",\n      \"construction_value\": \"340000\",\n      \"count\": \"1\",\n      \"floor_area\": \"3400\",\n      \"issue_date\": \"2009-03-23T00:00:00.000\",\n      \"job_category\": \"Commercial Final\",\n      \"job_description\": \"To construct interior alterations to a general retail, cru 128,  \\\"Aritzia\\\", Kingsway Garden Mall.\",\n      \"legal_description\": \"Plan 1620578 Blk 7 Lot 277\",\n      \"month_number\": \"3\",\n      \"neighbourhood\": \"SPRUCE AVENUE\",\n      \"neighbourhood_numberr\": \"1230\",\n      \"permit_date\": \"2009-03-23T00:00:00.000\",\n      \"row_id\": \"0-84781494\",\n      \"units_added\": \"0\",\n      \"work_type\": \"(03) Interior Alterations\",\n      \"year\": \"2009\"\n    }\n  ],\n  \"source_url\": \"https://data.edmonton.ca/resource/24uj-dj8v.json?%24order=%3Aid&%24limit=100\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `dataset_id` | The 4x4 identifier of the queried Edmonton Open Data dataset. |\n| `count` | The number of records returned in the current page. |\n| `limit` | The maximum number of rows requested per page, capped at 50,000. |\n| `offset` | The starting row index for the current page. |\n| `next_cursor` | The row offset string to pass into cursor to retrieve the subsequent page of records. |\n| `data_last_modified` | Timestamp indicating when the underlying dataset was last updated on the portal, in HTTP-date format. |\n| `columns[].field_name` | The programmatic column name as defined in the dataset schema. |\n| `columns[].datatype` | The Socrata data type for the column, such as text, number, or floating_timestamp. |\n| `rows[]` | An object representing a single dataset record, where numeric and date values are formatted as strings and spatial fields return as GeoJSON. |\n| `source_url` | The fully formed SODA 2.1 endpoint URL used to retrieve the data. |\n\n## Notes\n\n- Find valid 4x4 dataset identifiers using [data-edmonton-ca/datasets](/apis/data-edmonton-ca/datasets) and inspect available column names with [data-edmonton-ca/dataset](/apis/data-edmonton-ca/dataset).\n- To size results before querying, check the total matching volume with [data-edmonton-ca/row-count](/apis/data-edmonton-ca/row-count).\n- Pagination is handled using `cursor` (representing the row offset) and `limit`; when `order` and `group` are omitted, records are sorted by internal row ID `:id` for page stability.\n- An invalid SoQL query or non-existent column name returns an `invalid_input` error containing the portal's diagnostic message, while empty search results return a successful response with a `count` of 0.\n- Data comes from City of Edmonton Open Data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-edmonton-ca/rows",
+  "created_at": "2026-12-28T14:26:29.157Z"
+}

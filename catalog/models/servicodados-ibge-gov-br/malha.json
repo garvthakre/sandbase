@@ -1,0 +1,69 @@
+{
+  "name": "servicodados-ibge-gov-br/malha",
+  "display_name": "IBGE service data API Malha",
+  "type": "api",
+  "vendor": "IBGE service data API",
+  "vendor_slug": "servicodados-ibge-gov-br",
+  "description": "Draw or geo-join a Brazilian state, municipality or region; get its centroid and area in km2.",
+  "tags": [
+    "api",
+    "servicodados-ibge-gov-br",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "servicodados-ibge-gov-br",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/servicodados-ibge-gov-br/malha"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "id",
+      "nivel"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "example": "3550308",
+        "description": "IBGE code (35 or SP for a state, 3550308 for a municipality, BR for the country). Pattern: ^[A-Za-z0-9]{1,9}$."
+      },
+      "nivel": {
+        "type": "string",
+        "example": "municipios",
+        "description": "Nivel."
+      },
+      "qualidade": {
+        "type": "string",
+        "example": "minima",
+        "description": "Qualidade."
+      },
+      "intrarregiao": {
+        "type": "string",
+        "example": "regiao",
+        "description": "Split the mesh into the localities of this level (e.g. municipio inside a state)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# IBGE service data API Malha API\n\nThis API returns the geographic boundary mesh and spatial metadata for a specified Brazilian administrative locality in GeoJSON format. It requires the geographic level (`nivel`) and the locality code (`id`), with optional parameters to control geometric simplification quality and subdivide the mesh into internal regions. Responses combine standard GeoJSON feature collections with locality metadata, including land area, centroid coordinates, and bounding coordinates.\n\n## Use cases\n\n- Rendering administrative boundary overlays for Brazilian municipalities and states on interactive web maps.\n- Performing spatial joins to link customer or asset coordinates to specific IBGE administrative areas.\n- Extracting official locality surface area values in square kilometers and centroid points for geographic analysis.\n- Generating subdivided choropleth map layers by splitting a state or region into its constituent municipalities.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/servicodados-ibge-gov-br/malha\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"id\": \"3550308\", \"nivel\": \"municipios\", \"qualidade\": \"minima\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `id` | string | Yes | IBGE code (35 or SP for a state, 3550308 for a municipality, BR for the country). Pattern: ^[A-Za-z0-9]{1,9}$. |\n| `intrarregiao` | string | No | Split the mesh into the localities of this level (e.g. municipio inside a state). |\n| `nivel` | string | Yes | Nivel. |\n| `qualidade` | string | No | Qualidade. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"feature_count\": 1,\n  \"geojson\": {\n    \"features\": [\n      {\n        \"geometry\": {\n          \"coordinates\": [\n            [\n              [\n                -46.8061\n              ]\n            ]\n          ],\n          \"type\": \"Polygon\"\n        },\n        \"properties\": {\n          \"codarea\": \"3550308\"\n        },\n        \"type\": \"Feature\"\n      }\n    ],\n    \"type\": \"FeatureCollection\"\n  },\n  \"id\": \"3550308\",\n  \"metadados\": {\n    \"area\": {\n      \"dimensao\": \"1522.683\",\n      \"unidade\": {\n        \"id\": \"km2\",\n        \"nome\": \"Quilômetros quadrados\"\n      }\n    },\n    \"centroide\": {\n      \"latitude\": -23.6504,\n      \"longitude\": -46.6482\n    },\n    \"id\": \"3550308\",\n    \"nivel-geografico\": \"município\",\n    \"nome\": \"São Paulo\",\n    \"regiao-limitrofe\": [\n      {\n        \"latitude\": -23.3568,\n        \"longitude\": -46.8263\n      }\n    ]\n  },\n  \"nivel\": \"municipios\",\n  \"observed_at_ms\": 1798477814349,\n  \"source_url\": \"https://servicodados.ibge.gov.br/api/v4/malhas/municipios/3550308?formato=application%2Fvnd.geo%2Bjson&qualidade=minima\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `feature_count` | The total number of GeoJSON features returned in the geometry collection. |\n| `geojson.features[].geometry.coordinates` | Array of coordinate pairs representing longitude and latitude points that form the boundary polygons. |\n| `geojson.features[].properties.codarea` | The IBGE locality code identifying the specific geographic feature. |\n| `metadados.area.dimensao` | The total measured area of the locality represented as a numeric string. |\n| `metadados.area.unidade.id` | The measurement unit for the area value, typically km2 (square kilometers). |\n| `metadados.centroide.latitude` | The latitude of the locality's geographic centroid in decimal degrees. |\n| `metadados.centroide.longitude` | The longitude of the locality's geographic center in decimal degrees. |\n| `metadados.nome` | The official name of the administrative locality. |\n| `metadados.regiao-limitrofe[]` | Coordinate objects specifying the latitude and longitude bounds of the locality's bounding box. |\n\n## Notes\n\n- Locality identifiers (`id`) accept standard IBGE numeric codes or two-letter state abbreviations, which can be retrieved using [servicodados-ibge-gov-br/localidades](/apis/servicodados-ibge-gov-br/localidades).\n- Set `qualidade` to `minima` for typical web mapping; setting it to `maxima` yields unsimplified boundaries that can result in multi-megabyte payloads.\n- The optional `intrarregiao` parameter breaks down the requested locality into subordinate units, such as returning all municipalities within a given state mesh.\n- Data comes from IBGE service data API and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/servicodados-ibge-gov-br/malha",
+  "created_at": "2026-12-28T15:25:27.295Z"
+}

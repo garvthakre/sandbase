@@ -1,0 +1,67 @@
+{
+  "name": "prices-azure/get-meter",
+  "display_name": "Azure Retail Prices Get Meter",
+  "type": "api",
+  "vendor": "Azure Retail Prices",
+  "vendor_slug": "prices-azure",
+  "description": "When you have a `meter_id` (from search_prices, get_sku_prices, an Azure invoice or a cost export) and want its list price and the SKUs it covers.",
+  "tags": [
+    "api",
+    "prices-azure",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "prices-azure",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/prices-azure/get-meter"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "meter_id"
+    ],
+    "properties": {
+      "meter_id": {
+        "type": "string",
+        "example": "ae331802-83a5-4b9e-b287-85675f794e3d",
+        "description": "Billing meter GUID. Pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$."
+      },
+      "currency_code": {
+        "type": "string",
+        "example": "USD",
+        "description": "Billing currency, ISO 4217. Default USD. Pattern: ^[A-Z]{3}$."
+      },
+      "arm_region_name": {
+        "type": "string",
+        "description": "Optional ARM region slug (`eastus`) the meter belongs to. Meters are regional, and naming the region makes the lookup an indexed query (~0.2 s) instead of a catalog scan (~4 s). Pattern: ^[a-z0-9]{2,40}$."
+      },
+      "include_savings_plan": {
+        "type": "boolean",
+        "example": false,
+        "description": "Request api-version 2023-01-01-preview to get `savings_plan` on eligible rows."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Azure Retail Prices Get Meter API\n\nReturns all active Azure retail price records associated with a specific billing meter GUID. It requires a `meter_id` and accepts an optional region name, currency code, and savings plan toggle. Because multiple SKUs can share a single underlying billing meter, the endpoint returns an array of matching price entries.\n\n## Use cases\n\n- Look up list rates and covered SKUs using a meter GUID extracted from an Azure invoice or cost export file.\n- Verify whether multiple related virtual machine sizes share the same billing meter and hourly consumption price.\n- Find the current retail unit price and unit of measure for a specific meter ID discovered via [prices-azure/search-prices](/apis/prices-azure/search-prices).\n- Identify which SKU and product IDs correspond to an unidentified meter ID when mapping historical usage records.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/prices-azure/get-meter\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"meter_id\": \"ae331802-83a5-4b9e-b287-85675f794e3d\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `arm_region_name` | string | No | Optional ARM region slug (`eastus`) the meter belongs to. Meters are regional, and naming the region makes the lookup an indexed query (~0.2 s) instead of a catalog scan (~4 s). Pattern: ^[a-z0-9]{2,40}$. |\n| `currency_code` | string | No | Billing currency, ISO 4217. Default USD. Pattern: ^[A-Z]{3}$. |\n| `include_savings_plan` | boolean | No | Request api-version 2023-01-01-preview to get `savings_plan` on eligible rows. |\n| `meter_id` | string | Yes | Billing meter GUID. Pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"billing_currency\": \"USD\",\n  \"count\": 2,\n  \"items\": [\n    {\n      \"arm_region_name\": \"eastus\",\n      \"arm_sku_name\": \"Standard_D2_v3\",\n      \"currency_code\": \"USD\",\n      \"effective_end_date\": null,\n      \"effective_start_date\": \"2017-12-15T00:00:00Z\",\n      \"is_primary_meter_region\": true,\n      \"location\": \"US East\",\n      \"meter_id\": \"ae331802-83a5-4b9e-b287-85675f794e3d\",\n      \"meter_name\": \"D2 v3/D2s v3\",\n      \"price_type\": \"Consumption\",\n      \"product_id\": \"DZH318Z0BQ4K\",\n      \"product_name\": \"Virtual Machines Dv3 Series\",\n      \"reservation_term\": null,\n      \"retail_price\": 0.096,\n      \"savings_plan\": null,\n      \"service_family\": \"Compute\",\n      \"service_id\": \"DZH313Z7MMC8\",\n      \"service_name\": \"Virtual Machines\",\n      \"sku_id\": \"DZH318Z0BQ4K/00WV\",\n      \"sku_name\": \"D2 v3\",\n      \"tier_minimum_units\": 0,\n      \"unit_of_measure\": \"1 Hour\",\n      \"unit_price\": 0.096\n    }\n  ],\n  \"meter_id\": \"ae331802-83a5-4b9e-b287-85675f794e3d\",\n  \"meter_name\": \"D2 v3/D2s v3\",\n  \"observed_at_ms\": 1798474348059,\n  \"source_url\": \"https://prices.azure.com/api/retail/prices?$filter=meterId%20eq%20%27ae331802-83a5-4b9e-b287-85675f794e3d%27\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `meter_id` | The standard GUID string that uniquely identifies the billing meter. |\n| `billing_currency` | Three-letter ISO 4217 currency code used for all monetary amounts in the response. |\n| `count` | The total number of price items returned for this meter. |\n| `items[].arm_sku_name` | The ARM resource identifier string for the SKU billed against this meter, such as `Standard_D2_v3`. |\n| `items[].retail_price` | The standard undiscounted retail price charged per unit of measure, expressed as a decimal number. |\n| `items[].unit_of_measure` | The unit baseline used for billing intervals, such as `1 Hour`. |\n| `items[].effective_start_date` | An ISO 8601 timestamp indicating when this pricing tier became active. |\n| `items[].is_primary_meter_region` | Boolean flag showing whether the item represents the primary regional entry for the meter. |\n| `items[].product_id` | The internal Azure product catalog identifier string associated with the SKU. |\n\n## Notes\n\n- Providing `arm_region_name` targets an indexed regional query, reducing lookup time compared to scanning the global catalog.\n- If the provided `meter_id` GUID does not exist in the Azure retail catalog, the API returns a `not_found` error.\n- Set `include_savings_plan` to `true` if you need the `savings_plan` object populated on eligible reservation rows.\n- To find meter identifiers from SKU names or service types instead of looking them up directly, use [prices-azure/search-prices](/apis/prices-azure/search-prices) or [prices-azure/get-sku-prices](/apis/prices-azure/get-sku-prices).\n- Data comes from Azure Retail Prices and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/prices-azure/get-meter",
+  "created_at": "2026-12-28T15:16:30.958Z"
+}

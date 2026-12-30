@@ -1,0 +1,74 @@
+{
+  "name": "azroc-my-site/search-contractors",
+  "display_name": "Arizona Registrar of Contractors Search Contractors",
+  "type": "api",
+  "vendor": "Arizona Registrar of Contractors",
+  "vendor_slug": "azroc-my-site",
+  "description": "Start here to find a contractor and the `license_id` of each of its licenses; then call get_license for the full record, bonds and complaints.",
+  "tags": [
+    "api",
+    "azroc-my-site",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "azroc-my-site",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/azroc-my-site/search-contractors"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "city": {
+        "type": "string",
+        "description": "Arizona city of the licensee (e.g. 'Flagstaff')."
+      },
+      "query": {
+        "type": "string",
+        "example": "Sunstate Plumbing",
+        "description": "Business name, person name ('First Last') or ROC license number ('084810' or 'ROC 084810'). Optional when classifications or city is given."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "`next_cursor` of the previous page (an offset into the same search)."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 25,
+        "description": "Accounts per page (client-side paging over the full server result)."
+      },
+      "classifications": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "License classifications to filter by, spelled as list_classifications returns them (e.g. 'C-37 Plumbing')."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Arizona Registrar of Contractors Search Contractors API\n\nThis API queries the Arizona Registrar of Contractors (ROC) database to return contractor business accounts, their associated personnel, and all held licenses. Searches require at least one filter criterion: a text query (business name, individual name, or ROC license number), a list of license classifications, or an Arizona city. It returns matching business accounts grouped with their active or inactive licenses and license IDs.\n\n## Use cases\n\n- Locate a contractor's internal license ID using their company name or 6-digit ROC license number.\n- Find all licensed contractors holding specific trade classifications within a particular Arizona city.\n- Identify key personnel, officers, and qualifying parties tied to an Arizona contractor account.\n- Verify whether a contractor holds active, suspended, or expired licenses across multiple trade classifications.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/azroc-my-site/search-contractors\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"Sunstate Plumbing\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `city` | string | No | Arizona city of the licensee (e.g. 'Flagstaff'). |\n| `classifications` | array<string> | No | License classifications to filter by, spelled as list_classifications returns them (e.g. 'C-37 Plumbing'). |\n| `cursor` | string | No | `next_cursor` of the previous page (an offset into the same search). |\n| `page_size` | number | No | Accounts per page (client-side paging over the full server result). |\n| `query` | string | No | Business name, person name ('First Last') or ROC license number ('084810' or 'ROC 084810'). Optional when classifications or city is given. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"accounts\": [\n    {\n      \"account_id\": \"001t000000MIrY7AAL\",\n      \"address\": \"Peoria, AZ, 85345\",\n      \"contacts\": [\n        {\n          \"name\": \"Bonnie Wilson\",\n          \"role\": \"Officer\"\n        }\n      ],\n      \"dba_name\": null,\n      \"licenses\": [\n        {\n          \"classification\": \"C-37 Plumbing\",\n          \"license_id\": \"a0ot0000000NcO3AAK\",\n          \"license_number\": \"ROC 084810\",\n          \"qp_exempt\": true,\n          \"qualifying_party\": null,\n          \"source_url\": \"https://azroc.my.site.com/AZRoc/s/contractor-search?licenseId=a0ot0000000NcO3AAK\",\n          \"status\": \"Active\"\n        }\n      ],\n      \"name\": \"Sunstate Plumbing Inc\",\n      \"phone\": \"(623) 937-4258\"\n    }\n  ],\n  \"city\": null,\n  \"classifications\": null,\n  \"next_cursor\": null,\n  \"observed_at_ms\": 1798442599374,\n  \"offset\": 0,\n  \"query\": \"Sunstate Plumbing\",\n  \"source_url\": \"https://azroc.my.site.com/AZRoc/s/contractor-search\",\n  \"total_accounts\": 1,\n  \"total_licenses\": 2\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `accounts[].account_id` | Unique alphanumeric identifier for the contractor's business account record. |\n| `accounts[].name` | Legal registered business name of the contracting company. |\n| `accounts[].contacts[].role` | Official capacity of the associated individual, such as Officer. |\n| `accounts[].licenses[].license_id` | Unique alphanumeric identifier for the specific license record, used to retrieve full license details. |\n| `accounts[].licenses[].license_number` | State-assigned license number, formatted with the prefix followed by six digits (e.g., 'ROC 084810'). |\n| `accounts[].licenses[].status` | Current standing of the license, such as Active, Suspended, Revoked, or Expired. |\n| `accounts[].licenses[].classification` | License trade classification code and title, such as 'C-37 Plumbing'. |\n| `total_accounts` | Total number of contractor accounts matching the search criteria across all pages. |\n| `next_cursor` | Pagination token representing the offset for the next page of results, or null if on the last page. |\n\n## Notes\n\n- At least one of `query`, `classifications`, or `city` must be supplied; requests with no matching records return an empty `accounts` list.\n- Classification strings must match the standard naming returned by [azroc-my-site/list-classifications](/apis/azroc-my-site/list-classifications), and matching includes broader family variants (e.g., filtering by 'C-42' also returns 'CR-42').\n- Pagination is handled client-side via `page_size` and `cursor`, re-querying the source for subsequent pages.\n- Use the returned `licenses[].license_id` to fetch detailed disciplinary actions, bonding information, and history via [azroc-my-site/get-license](/apis/azroc-my-site/get-license).\n- Data comes from Arizona Registrar of Contractors and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/azroc-my-site/search-contractors",
+  "created_at": "2026-12-28T04:15:42.96Z"
+}

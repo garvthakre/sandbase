@@ -1,0 +1,68 @@
+{
+  "name": "aistockmap/list-mops-announcements",
+  "display_name": "Aistockmap List Mops Announcements",
+  "type": "api",
+  "vendor": "Aistockmap",
+  "vendor_slug": "aistockmap",
+  "description": "Use for Taiwan corporate disclosures.",
+  "tags": [
+    "api",
+    "aistockmap",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "aistockmap",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/aistockmap/list-mops-announcements"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "code": {
+        "type": "string",
+        "example": "2330",
+        "description": "Stock code as Aistockmap uses it: TW 4-6 digit code (2330, 00400A), US ticker (NVDA), JP {code}.JP, KR {code}.KS. Case-insensitive; normalized to upper case. Pattern: ^[A-Za-z0-9][A-Za-z0-9.\\-]{0,11}$."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Limit."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from a previous page (an offset)."
+      },
+      "end_date": {
+        "type": "string",
+        "description": "Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Aistockmap List Mops Announcements API\n\nThis API retrieves official material-information announcements from Taiwan's Market Observation Post System (MOPS), sorted with newest items first. It accepts an optional company stock code and date range filters, returning paginated disclosure records. Use it to track regulatory filings, earnings call notices, and corporate actions for Taiwanese listed entities.\n\n## Use cases\n\n- Monitor real-time regulatory disclosures and material events for specific Taiwanese equities.\n- Track corporate earnings call dates, locations, and agenda details for investor relations workflows.\n- Audit debt issuances and security disposition filings across defined historical date windows.\n- Collect company announcements alongside press coverage retrieved via [aistockmap/get-company-news](/apis/aistockmap/get-company-news).\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/aistockmap/list-mops-announcements\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"code\": \"2330\", \"limit\": 10}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `code` | string | No | Stock code as Aistockmap uses it: TW 4-6 digit code (2330, 00400A), US ticker (NVDA), JP {code}.JP, KR {code}.KS. Case-insensitive; normalized to upper case. Pattern: ^[A-Za-z0-9][A-Za-z0-9.\\-]{0,11}$. |\n| `cursor` | string | No | next_cursor from a previous page (an offset). |\n| `end_date` | string | No | Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `limit` | number | No | Limit. |\n| `start_date` | string | No | Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"announcements\": [\n    {\n      \"code\": \"2330\",\n      \"content\": \"符合條款第四條第XX款：12\\n事實發生日：116/01/14\\n1.召開法人說明會之日期：116/01/14\\n2.召開法人說明會之時間：14 時 00 分 \\n3.召開法人說明會之地點：台北文華東方酒店B2 文華廳 (台北市松山區敦化北路158號)\\n4.法人說明會擇要訊息：(1)公布本公司2026年第4季財務報告及2...\",\n      \"created_at\": \"2026-12-24 12:06:13\",\n      \"event_date\": \"20270114\",\n      \"id\": \"113258\",\n      \"name\": \"台積電\",\n      \"pub_date\": \"20261224\",\n      \"pub_time\": \"15:52:50\",\n      \"source\": \"公開資訊觀測站\",\n      \"speaker\": \"黃仁昭\",\n      \"subject\": \"公告本公司115年第四季法人說明會將於116年1月14日召開\"\n    }\n  ],\n  \"code\": \"2330\",\n  \"count\": 10,\n  \"end_date\": null,\n  \"has_more\": true,\n  \"limit\": 10,\n  \"next_cursor\": \"10\",\n  \"observed_at_ms\": 1798477711413,\n  \"offset\": 0,\n  \"start_date\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `announcements[].code` | The stock ticker or identifier of the company publishing the announcement. |\n| `announcements[].name` | The corporate name of the company in Traditional Chinese. |\n| `announcements[].subject` | The official headline or title of the material information disclosure. |\n| `announcements[].content` | The full text body of the disclosure, typically formatted as numbered clauses. |\n| `announcements[].event_date` | The date when the underlying corporate event occurred or is scheduled to occur, in YYYYMMDD format. |\n| `announcements[].pub_date` | The date the announcement was published to MOPS, formatted as YYYYMMDD. |\n| `announcements[].pub_time` | The publication time on MOPS, formatted as HH:MM:SS. |\n| `has_more` | Boolean flag indicating whether additional records remain beyond the current response window. |\n| `next_cursor` | The pagination offset string to supply in the cursor parameter of the next request. |\n\n## Notes\n\n- Filter dates using start_date and end_date in YYYY-MM-DD format.\n- Stock codes accept Taiwan formats (e.g., 2330), US tickers, and international extensions, and are normalized to uppercase.\n- Pagination is offset-based; pass next_cursor into the cursor parameter to retrieve subsequent pages.\n- To look up company identifiers prior to querying announcements, use [aistockmap/search-companies](/apis/aistockmap/search-companies).\n- Data comes from Aistockmap and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/aistockmap/list-mops-announcements",
+  "created_at": "2026-12-28T13:54:15.649Z"
+}

@@ -1,0 +1,115 @@
+{
+  "name": "usajobs/search-announcements",
+  "display_name": "USAJOBS federal job announcements Search Announcements",
+  "type": "api",
+  "vendor": "USAJOBS federal job announcements",
+  "vendor_slug": "usajobs",
+  "description": "You need federal job postings for an occupation, agency or time window, for example 2210 IT jobs at an agency, postings that opened last month, or which jobs are accepting applications now.",
+  "tags": [
+    "api",
+    "usajobs",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "usajobs",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/usajobs/search-announcements"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "grade": {
+        "type": "number",
+        "example": 10,
+        "description": "Client-side: keep postings whose grade range includes this grade, e.g. 13 for GS-13."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Results per call, default 25."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous call with the same filters."
+      },
+      "location": {
+        "type": "string",
+        "description": "Client-side: keep postings with a location whose city, state or country contains this text (case-insensitive), e.g. Denver, Texas, Japan."
+      },
+      "closed_to": {
+        "type": "string",
+        "description": "Announcement closes on or before this date. Pattern: ^\\s*[0-9]{4}-[0-9]{2}-[0-9]{2}\\s*$."
+      },
+      "opened_to": {
+        "type": "string",
+        "description": "Announcement opened on or before this date. Pattern: ^\\s*[0-9]{4}-[0-9]{2}-[0-9]{2}\\s*$."
+      },
+      "closed_from": {
+        "type": "string",
+        "description": "Announcement closes on or after this date. Use today's date to find postings that are still open or recently closed. Pattern: ^\\s*[0-9]{4}-[0-9]{2}-[0-9]{2}\\s*$."
+      },
+      "hiring_path": {
+        "type": "string",
+        "description": "Client-side: keep postings open to a hiring path containing this text, e.g. 'the public', 'veterans', 'students', 'recent graduates', 'military spouses'."
+      },
+      "opened_from": {
+        "type": "string",
+        "description": "Announcement opened on or after this date (YYYY-MM-DD). Pattern: ^\\s*[0-9]{4}-[0-9]{2}-[0-9]{2}\\s*$."
+      },
+      "remote_only": {
+        "type": "boolean",
+        "example": false,
+        "description": "Client-side: keep postings listing 'Anywhere in the U.S. (remote job)'."
+      },
+      "title_contains": {
+        "type": "string",
+        "description": "Client-side: keep postings whose title contains this text (case-insensitive). Applied to fetched pages only."
+      },
+      "position_series": {
+        "type": "string",
+        "example": "2210",
+        "description": "Four-digit OPM occupational series, e.g. 2210 (IT Management) or 0343 (Management and Program Analysis). See lookup_occupational_series. Pattern: ^\\s*[0-9]{4}\\s*$."
+      },
+      "hiring_agency_code": {
+        "type": "string",
+        "description": "Hiring agency code, e.g. VALA (Veterans Benefits Administration) or IN10 (National Park Service). See lookup_agencies. Pattern: ^\\s*[A-Za-z0-9]{2,8}\\s*$."
+      },
+      "announcement_number": {
+        "type": "string",
+        "description": "Agency announcement number, exact."
+      },
+      "accepting_applications": {
+        "type": "boolean",
+        "example": false,
+        "description": "Keep postings whose status is Accepting applications. Also asks USAJOBS only for postings closing today or later (closed_from defaults to today), so it counts as a server-side filter."
+      },
+      "hiring_department_code": {
+        "type": "string",
+        "description": "Department code, e.g. VA, IN, DD (Defense). Pattern: ^\\s*[A-Za-z0-9]{2,8}\\s*$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# USAJOBS federal job announcements Search Announcements API\n\nThis API searches current and historical federal job announcements from USAJOBS. Every query requires at least one primary search filter: an occupational series, an agency or department code, an announcement number, an open or close date range, or the accepting applications flag. It returns matching job announcements with salary ranges, grade levels, hiring paths, locations, and direct links to usajobs.gov.\n\n## Use cases\n\n- Find all active IT Management (series 2210) job announcements currently accepting applications.\n- Track newly opened postings at a specific agency using its hiring agency or department code.\n- Review historical federal job announcements opened or closed during a specific month.\n- Filter federal job opportunities by grade level, hiring path, and remote work availability.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/usajobs/search-announcements\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"opened_from\": \"2025-01-01\", \"opened_to\": \"2025-01-31\", \"position_series\": \"2210\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `accepting_applications` | boolean | No | Keep postings whose status is Accepting applications. Also asks USAJOBS only for postings closing today or later (closed_from defaults to today), so it counts as a server-side filter. |\n| `announcement_number` | string | No | Agency announcement number, exact. |\n| `closed_from` | string | No | Announcement closes on or after this date. Use today's date to find postings that are still open or recently closed. Pattern: ^\\s*[0-9]{4}-[0-9]{2}-[0-9]{2}\\s*$. |\n| `closed_to` | string | No | Announcement closes on or before this date. Pattern: ^\\s*[0-9]{4}-[0-9]{2}-[0-9]{2}\\s*$. |\n| `cursor` | string | No | next_cursor from the previous call with the same filters. |\n| `grade` | number | No | Client-side: keep postings whose grade range includes this grade, e.g. 13 for GS-13. |\n| `hiring_agency_code` | string | No | Hiring agency code, e.g. VALA (Veterans Benefits Administration) or IN10 (National Park Service). See lookup_agencies. Pattern: ^\\s*[A-Za-z0-9]{2,8}\\s*$. |\n| `hiring_department_code` | string | No | Department code, e.g. VA, IN, DD (Defense). Pattern: ^\\s*[A-Za-z0-9]{2,8}\\s*$. |\n| `hiring_path` | string | No | Client-side: keep postings open to a hiring path containing this text, e.g. 'the public', 'veterans', 'students', 'recent graduates', 'military spouses'. |\n| `limit` | number | No | Results per call, default 25. |\n| `location` | string | No | Client-side: keep postings with a location whose city, state or country contains this text (case-insensitive), e.g. Denver, Texas, Japan. |\n| `opened_from` | string | No | Announcement opened on or after this date (YYYY-MM-DD). Pattern: ^\\s*[0-9]{4}-[0-9]{2}-[0-9]{2}\\s*$. |\n| `opened_to` | string | No | Announcement opened on or before this date. Pattern: ^\\s*[0-9]{4}-[0-9]{2}-[0-9]{2}\\s*$. |\n| `position_series` | string | No | Four-digit OPM occupational series, e.g. 2210 (IT Management) or 0343 (Management and Program Analysis). See lookup_occupational_series. Pattern: ^\\s*[0-9]{4}\\s*$. |\n| `remote_only` | boolean | No | Client-side: keep postings listing 'Anywhere in the U.S. (remote job)'. |\n| `title_contains` | string | No | Client-side: keep postings whose title contains this text (case-insensitive). Applied to fetched pages only. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"filters\": {\n    \"accepting_applications\": false,\n    \"announcement_number\": null,\n    \"closed_from\": null,\n    \"closed_to\": null,\n    \"grade\": null,\n    \"hiring_agency_code\": null,\n    \"hiring_department_code\": null,\n    \"hiring_path\": null,\n    \"location\": null,\n    \"opened_from\": \"2025-01-01\",\n    \"opened_to\": \"2025-01-31\",\n    \"pay_scale\": null,\n    \"position_series\": \"2210\",\n    \"remote_only\": false,\n    \"title_contains\": null\n  },\n  \"next_cursor\": \"-~25\",\n  \"observed_at_ms\": 1798442781023,\n  \"records_scanned\": 25,\n  \"results\": [\n    {\n      \"agency\": \"U.S. Army Cyber Command\",\n      \"agency_code\": \"AR2A\",\n      \"announcement_number\": \"KB247490217052\",\n      \"apply_outside_usajobs\": false,\n      \"appointment_type\": \"Permanent\",\n      \"closed_early\": \"2024-01-31\",\n      \"closes\": \"2025-01-06\",\n      \"closing_type\": \"Closing Date\",\n      \"control_number\": \"770635000\",\n      \"department\": \"Department of the Army\",\n      \"department_code\": \"AR\",\n      \"drug_test_required\": false,\n      \"grade_max\": \"13\",\n      \"grade_min\": \"13\",\n      \"hiring_paths\": [\n        \"Federal employees - Competitive service\"\n      ],\n      \"locations\": [\n        {\n          \"city\": \"Fort Gordon\",\n          \"country\": \"United States\",\n          \"state\": \"Georgia\"\n        }\n      ],\n      \"opened\": \"2025-01-01\",\n      \"pay_scale\": \"GG\",\n      \"promotion_potential\": \"None\",\n      \"relocation_reimbursed\": false,\n      \"remote\": false,\n      \"salary_max\": 134435,\n      \"salary_min\": 103409,\n      \"salary_type\": \"Per Year\",\n      \"security_clearance\": \"Top Secret\",\n      \"security_clearance_required\": true,\n      \"series\": [\n        \"2210\"\n      ],\n      \"service_type\": \"Excepted\",\n      \"status\": \"Job canceled\",\n      \"subelement\": \"U.S. Army Cyber Command\",\n      \"supervisory\": true,\n      \"telework_eligible\": false,\n      \"title\": \"Information Technology Specialist (Policy and Planning)\",\n      \"total_openings\": \"1\",\n      \"travel_requirement\": \"25% or less\",\n      \"url\": \"https://www.usajobs.gov/job/770635000\",\n      \"who_may_apply\": null,\n      \"work_schedule\": \"Full-time\"\n    }\n  ],\n  \"returned\": 25,\n  \"source\": \"USAJOBS (U.S. Office of Personnel Management), Historic JOA public data API at data.usajobs.gov\",\n  \"total_count\": 931\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `results[].title` | Official job title of the announcement. |\n| `results[].agency` | Name of the hiring agency or sub-agency. |\n| `results[].series[]` | Four-digit OPM occupational series codes associated with the position. |\n| `results[].salary_min` | Minimum compensation for the role as a numeric amount. |\n| `results[].salary_max` | Maximum compensation for the role as a numeric amount. |\n| `results[].salary_type` | Payment frequency for the stated salary range, such as 'Per Year'. |\n| `results[].locations[].city` | City name for the job duty location. |\n| `results[].status` | Current announcement status, such as 'Job canceled' or 'Applications under review'. |\n| `results[].url` | Direct link to the job posting on usajobs.gov. |\n| `next_cursor` | Opaque cursor string to pass into the cursor parameter to fetch the next batch of records. |\n\n## Notes\n\n- At least one server-side parameter is required: position_series, hiring_agency_code, hiring_department_code, announcement_number, an opened or closed date range, or accepting_applications set to true.\n- All date inputs (opened_from, opened_to, closed_from, closed_to) must use the YYYY-MM-DD format.\n- Results are ordered by USAJOBS search rank rather than by date, and pagination is handled by passing next_cursor into the cursor parameter.\n- Valid codes for position_series and hiring_agency_code can be identified using [usajobs/lookup-occupational-series](/apis/usajobs/lookup-occupational-series) and [usajobs/lookup-agencies](/apis/usajobs/lookup-agencies).\n- Data comes from USAJOBS federal job announcements and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/usajobs/search-announcements",
+  "created_at": "2026-12-28T05:33:15.065Z"
+}

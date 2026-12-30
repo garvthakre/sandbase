@@ -1,0 +1,59 @@
+{
+  "name": "notion/list-templates",
+  "display_name": "Notion Docs, Help Center, List Templates",
+  "type": "api",
+  "vendor": "Notion Docs, Help Center,",
+  "vendor_slug": "notion",
+  "description": "To browse Notion templates for a use case (`projects`, `work`, `school`, `personal`, `ai-skills`, subcategory slugs) or to watch a category for new and updated templates.",
+  "tags": [
+    "api",
+    "notion",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "notion",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/notion/list-templates"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "1-based page of a category. Defaults to 1."
+      },
+      "locale": {
+        "type": "string",
+        "description": "Help center locale: `en` (default) or one of `ar`, `da`, `de`, `en-gb`, `es`, `es-es`, `fi`, `fr`, `he`, `id`, `it`, `ja`, `ko`, `nb`, `nl`, `pt`, `sv`, `th`, `vi`, `zh-cn`, `zh-tw`. Aliases such as `zh`, `pt-br` and `en-au` map to their site locale. A localized URL selects its locale too."
+      },
+      "category": {
+        "type": "string",
+        "description": "Category or subcategory slug, e.g. `projects` or `roadmaps-calendars`."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Notion Docs, Help Center, List Templates API\n\nThis API retrieves templates and categories from the Notion template gallery. When called with a category slug, it returns paginated templates sorted by popularity along with subcategory metadata. When called without parameters, it returns the gallery homepage's featured categories and top templates.\n\n## Use cases\n\n- Browse templates for specific use cases like project management, personal finance, or education.\n- Monitor a specific category slug for newly added or updated community templates.\n- Collect template metadata and public preview site URLs across various localized gallery pages.\n- Map category structures and template counts across different gallery sections.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/notion/list-templates\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `category` | string | No | Category or subcategory slug, e.g. `projects` or `roadmaps-calendars`. |\n| `locale` | string | No | Help center locale: `en` (default) or one of `ar`, `da`, `de`, `en-gb`, `es`, `es-es`, `fi`, `fr`, `he`, `id`, `it`, `ja`, `ko`, `nb`, `nl`, `pt`, `sv`, `th`, `vi`, `zh-cn`, `zh-tw`. Aliases such as `zh`, `pt-br` and `en-au` map to their site locale. A localized URL selects its locale too. |\n| `page` | number | No | 1-based page of a category. Defaults to 1. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"categories\": [\n    {\n      \"name\": \"New Years\",\n      \"slug\": \"new-years\",\n      \"template_count\": 606,\n      \"url\": \"https://www.notion.com/templates/category/new-years\"\n    }\n  ],\n  \"category\": null,\n  \"count\": 6,\n  \"next_page\": null,\n  \"observed_at_ms\": 1798475124230,\n  \"query\": {\n    \"category\": null,\n    \"locale\": \"en\",\n    \"page\": 1\n  },\n  \"source_url\": \"https://www.notion.com/templates\",\n  \"templates\": [\n    {\n      \"categories\": [\n        {\n          \"name\": \"Company Planning\",\n          \"slug\": \"company-planning\"\n        }\n      ],\n      \"created_at\": \"2026-12-03T06:22:09.266Z\",\n      \"creator\": {\n        \"name\": \"System4Business Co\",\n        \"url\": \"https://www.notion.com/@templatesforbusiness\",\n        \"username\": \"templatesforbusiness\"\n      },\n      \"description\": \"Turn your business ambitions into actionable plans and stay focused on achieving measurable results in 2027.\",\n      \"made_by\": \"community\",\n      \"name\": \"2027 Agency Goals Planner\",\n      \"public_site_url\": \"https://witty-replace-010.notion.site/2027-Agency-Goals-Planner-aa9eb5570f2783f885c60117f796b948\",\n      \"slug\": \"2027-agency-goals-planner\",\n      \"updated_at\": \"2026-12-03T06:22:09.266Z\",\n      \"url\": \"https://www.notion.com/templates/2027-agency-goals-planner\"\n    }\n  ],\n  \"total_count\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `categories[].name` | Display name of the template gallery category. |\n| `categories[].slug` | URL-safe identifier for the category, used as the category parameter in requests. |\n| `categories[].template_count` | Total number of templates indexed under the category. |\n| `templates[].name` | Title of the template. |\n| `templates[].slug` | Unique URL slug for the template. |\n| `templates[].creator.name` | Display name of the user or organization that published the template. |\n| `templates[].public_site_url` | URL to the public Notion site where the template can be previewed or duplicated. |\n| `templates[].created_at` | ISO 8601 timestamp of when the template was published. |\n| `templates[].categories[].slug` | Category or subcategory slug assigned to the template. |\n| `observed_at_ms` | Unix epoch timestamp in milliseconds when the gallery data was captured. |\n\n## Notes\n\n- Category pages return 24 templates per page and use 1-based pagination via the `page` parameter.\n- Specifying an unknown or invalid `category` returns a `not_found` error.\n- The `locale` parameter accepts standard locale codes (such as `en`, `fr`, `ja`) or regional aliases like `pt-br` and `zh`.\n- To retrieve comprehensive details for a single template, pass its slug to [notion/get-template](/apis/notion/get-template).\n- Data comes from Notion Docs, Help Center, and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/notion/list-templates",
+  "created_at": "2026-12-28T15:07:05.89Z"
+}

@@ -1,0 +1,55 @@
+{
+  "name": "amazon-co-uk/product",
+  "display_name": "Amazon UK Product",
+  "type": "api",
+  "vendor": "Amazon UK",
+  "vendor_slug": "amazon-co-uk",
+  "description": "Get public Amazon.co.uk product details by ASIN or URL: title, brand, GBP price and list price, stock text, buy-box seller and shipper ('Vendido por' / 'Enviado por'), rating summary, images, feature bullets,…",
+  "tags": [
+    "api",
+    "amazon-co-uk",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "amazon-co-uk",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/amazon-co-uk/product"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "HTTPS amazon.co.uk product URL (/dp/{asin} or /gp/product/{asin}). Pattern: ^https://(?:www\\.)?amazon\\.co\\.uk/(?:[^?#]*/)?(?:dp|gp/product)/[A-Za-z0-9]{10}(?:[/?#]|$)."
+      },
+      "asin": {
+        "type": "string",
+        "example": "B09B96TG33",
+        "description": "Amazon.co.uk ASIN, or ISBN-10 for books. Pattern: ^[A-Za-z0-9]{10}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Amazon UK Product API\n\nThis API retrieves product information from Amazon.co.uk using either a 10-character ASIN or a product page URL. It returns listing titles, brand names, GBP pricing, stock availability, buy-box fulfillment information, review metrics, specifications, and variation trees.\n\n## Use cases\n\n- Monitor product availability and real-time buy-box prices in GBP for specific ASINs.\n- Track buy-box ownership by checking the active seller name, merchant ID, and fulfillment status.\n- Extract product specifications, feature bullet points, and image galleries for catalog enrichment.\n- Map product relationships and discover alternate ASINs across variation dimensions like size and color.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/amazon-co-uk/product\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"asin\": \"B09B96TG33\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `asin` | string | No | Amazon.co.uk ASIN, or ISBN-10 for books. Pattern: ^[A-Za-z0-9]{10}$. |\n| `url` | string | No | HTTPS amazon.co.uk product URL (/dp/{asin} or /gp/product/{asin}). Pattern: ^https://(?:www\\.)?amazon\\.co\\.uk/(?:[^?#]*/)?(?:dp/gp/product)/[A-Za-z0-9]{10}(?:[/?#]/$). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"asin\": \"B09B96TG33\",\n  \"asin_redirected\": false,\n  \"availability_text\": \"In stock\",\n  \"brand\": \"Amazon\",\n  \"byline\": \"Brand: Amazon\",\n  \"country\": \"GB\",\n  \"features\": [\n    \"BIG VIBRANT SOUND: Experience improved audio – clearer vocals, richer bass – for an immersive Echo Dot experience.\"\n  ],\n  \"fulfilled_by_amazon\": true,\n  \"in_stock\": true,\n  \"list_price\": {\n    \"amount\": 79.99,\n    \"currency\": \"GBP\",\n    \"display\": \"£79.99\"\n  },\n  \"observed_at_ms\": 1798477141947,\n  \"photos\": [\n    {\n      \"thumbnail_url\": \"https://m.media-amazon.com/images/I/31HD6Z6MjoL._AC_SR40,60_.jpg\",\n      \"url\": \"https://m.media-amazon.com/images/I/71K1KFhR+xL._AC_SL1500_.jpg\"\n    }\n  ],\n  \"price\": {\n    \"amount\": 29.99,\n    \"currency\": \"GBP\",\n    \"display\": \"£29.99\"\n  },\n  \"requested_asin\": \"B09B96TG33\",\n  \"review_summary\": {\n    \"count_text\": \"(56,115)\",\n    \"rating\": 4.7,\n    \"rating_count\": 56115,\n    \"rating_text\": \"4.7 out of 5 stars\"\n  },\n  \"savings_percent\": 63,\n  \"seller\": \"Amazon\",\n  \"seller_id\": null,\n  \"ships_from\": \"Amazon\",\n  \"sold_by_amazon\": true,\n  \"specifications\": [\n    {\n      \"name\": \"Size\",\n      \"value\": \"100 x 100 x 89 mm\"\n    }\n  ],\n  \"title\": \"Amazon Echo Dot (5th Gen), Charcoal\",\n  \"url\": \"https://www.amazon.co.uk/dp/B09B96TG33\",\n  \"variations\": {\n    \"dimensions\": [\n      {\n        \"key\": \"color_name\",\n        \"label\": \"Colour Name\",\n        \"values\": [\n          \"Charcoal\"\n        ]\n      }\n    ],\n    \"variants\": [\n      {\n        \"asin\": \"B09B96TG33\",\n        \"attributes\": {\n          \"color_name\": \"Charcoal\",\n          \"configuration\": \"Device Only\",\n          \"size_name\": \"Device Only\"\n        },\n        \"selected\": true,\n        \"url\": \"https://www.amazon.co.uk/dp/B09B96TG33\"\n      }\n    ]\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `asin` | The 10-character standard identifier for the resolved Amazon product. |\n| `price.amount` | The current buy-box offer price as a decimal number in GBP. |\n| `list_price.amount` | The manufacturer suggested retail price or baseline reference price as a decimal number. |\n| `in_stock` | Boolean flag indicating whether the item is currently available for purchase. |\n| `seller` | The display name of the buy-box merchant selling the product. |\n| `fulfilled_by_amazon` | Boolean flag showing whether the product order is dispatched directly by Amazon. |\n| `review_summary.rating` | The average customer star rating represented as a floating-point number out of 5. |\n| `photos[].url` | Direct URL to a full-resolution product gallery image. |\n| `variations.variants[].asin` | The 10-character ASIN corresponding to an individual product variation item. |\n\n## Notes\n\n- Requests require either a valid 10-character alphanumeric ASIN string or a standard amazon.co.uk product URL containing an ASIN.\n- If the requested ASIN has been redirected to another identifier, `asin_redirected` is set to true and `requested_asin` will reflect the original input.\n- To search for listings by keywords or category rather than a specific ASIN, use [amazon-co-uk/search](/apis/amazon-co-uk/search).\n- Data comes from Amazon UK and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/amazon-co-uk/product",
+  "created_at": "2026-12-28T13:55:18.158Z"
+}

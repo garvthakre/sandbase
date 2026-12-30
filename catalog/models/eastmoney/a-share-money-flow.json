@@ -1,0 +1,58 @@
+{
+  "name": "eastmoney/a-share-money-flow",
+  "display_name": "Eastmoney A-share market data A Share Money Flow",
+  "type": "api",
+  "vendor": "Eastmoney A-share market data",
+  "vendor_slug": "eastmoney",
+  "description": "Where money moved in a Chinese stock: main-force or institutional net inflow, big-order versus retail flow by day, for a code such as 600519 or 000938.SZ.",
+  "tags": [
+    "api",
+    "eastmoney",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "eastmoney",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/eastmoney/a-share-money-flow"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "symbol"
+    ],
+    "properties": {
+      "days": {
+        "type": "number",
+        "example": 10,
+        "description": "Trading days of daily flow, newest last; defaults to 20."
+      },
+      "symbol": {
+        "type": "string",
+        "example": "000158.SZ",
+        "description": "A-share code: 600519, 600519.SH, SH600519, sh600519, 000938.SZ or 920186.BJ. Bare codes map by prefix: 6/9 Shanghai, 0/2/3 Shenzhen, 92/8/4 Beijing."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Eastmoney A-share market data A Share Money Flow API\n\nThis API returns historical and intraday daily money flow data for a single mainland China A-share stock, breaking down net inflows and turnover percentages across order sizes. It requires an A-share symbol and accepts an optional parameter to set the number of trading days returned.\n\n## Use cases\n\n- Track institutional or main-force capital accumulation and distribution trends over recent trading days.\n- Compare net capital flows between retail traders (small orders) and large institutions (super-large and large orders).\n- Monitor intraday live net capital inflows before the 15:00 market close to gauge daily institutional momentum.\n- Combine daily order-size flows with price change percentages to identify divergence between volume and price movement.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/eastmoney/a-share-money-flow\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"symbol\": \"000158.SZ\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `days` | number | No | Trading days of daily flow, newest last; defaults to 20. |\n| `symbol` | string | Yes | A-share code: 600519, 600519.SH, SH600519, sh600519, 000938.SZ or 920186.BJ. Bare codes map by prefix: 6/9 Shanghai, 0/2/3 Shenzhen, 92/8/4 Beijing. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"code\": \"000158\",\n  \"days\": [\n    {\n      \"change_pct\": 10,\n      \"close\": 18.48,\n      \"date\": \"2026-12-01\",\n      \"is_today\": false,\n      \"large_net\": -58291464,\n      \"large_pct\": -21.35,\n      \"main_net\": 177401096,\n      \"main_pct\": 64.98,\n      \"medium_net\": -81453981,\n      \"medium_pct\": -29.84,\n      \"partial\": false,\n      \"small_net\": -95947106,\n      \"small_pct\": -35.14,\n      \"super_large_net\": 235692560,\n      \"super_large_pct\": 86.33\n    }\n  ],\n  \"name\": \"常山北明\",\n  \"observed_at_ms\": 1798474905284,\n  \"secid\": \"0.000158\",\n  \"source_url\": \"https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get?lmt=20&klt=101&secid=0.000158&fields1=f1,f2,f3,f7&fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,...\",\n  \"symbol\": \"000158.SZ\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `code` | The bare stock ticker code without exchange suffixes, represented as a string. |\n| `name` | The Chinese company name corresponding to the requested stock symbol. |\n| `days[].date` | The trading date for the record formatted as YYYY-MM-DD. |\n| `days[].close` | The closing price or latest trading price of the stock in CNY. |\n| `days[].change_pct` | The percentage change in stock price compared to the previous trading day's close. |\n| `days[].main_net` | The net capital inflow from main-force orders (sum of super-large and large orders) in CNY. |\n| `days[].main_pct` | Net main-force capital inflow expressed as a percentage of total turnover. |\n| `days[].super_large_net` | The net capital inflow specifically from super-large orders in CNY. |\n| `days[].small_net` | The net capital inflow from small retail orders in CNY. |\n| `days[].partial` | Boolean flag indicating whether the day's record is incomplete and still updating during active market hours. |\n\n## Notes\n\n- Symbols accept bare numbers or exchange-tagged formats (such as 000158.SZ, SH600519, or 920186.BJ); bare codes are mapped automatically to Shanghai (6/9), Shenzhen (0/2/3), or Beijing (92/8/4).\n- The `days` array defaults to 20 trading days sorted chronologically from oldest to newest; the current trading day's data updates continuously until market close at 15:00.\n- Only Mainland China A-shares (Shanghai, Shenzhen, and Beijing) are supported; Hong Kong stocks and US-listed ADRs will not return data.\n- For market-wide sentiment or momentum context, see [eastmoney/a-share-limit-pool](/apis/eastmoney/a-share-limit-pool) and [eastmoney/a-share-market-breadth](/apis/eastmoney/a-share-market-breadth).\n- Data comes from Eastmoney A-share market data and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/eastmoney/a-share-money-flow",
+  "created_at": "2026-12-28T14:32:22.359Z"
+}

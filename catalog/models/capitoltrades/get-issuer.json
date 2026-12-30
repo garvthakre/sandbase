@@ -1,0 +1,56 @@
+{
+  "name": "capitoltrades/get-issuer",
+  "display_name": "Capitol Trades Get Issuer",
+  "type": "api",
+  "vendor": "Capitol Trades",
+  "vendor_slug": "capitoltrades",
+  "description": "You have an issuer_id (from search_issuers, list_issuers or a trade row) or a pasted issuer URL.",
+  "tags": [
+    "api",
+    "capitoltrades",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "capitoltrades",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/capitoltrades/get-issuer"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "https://www.capitoltrades.com/issuers/{issuer_id}",
+        "description": "Alternatively, a pasted `https://www.capitoltrades.com/issuers/{issuer_id}` URL."
+      },
+      "issuer_id": {
+        "type": "string",
+        "example": "429789",
+        "description": "Numeric issuer id, e.g. `429789` (Apple). Pattern: ^[0-9]+$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Capitol Trades Get Issuer API\n\nThis API retrieves profile and performance data for a single security issuer. It returns company identifiers, sector classifications, politician trading statistics, and end-of-day price histories. Requests require either a numeric issuer ID or a Capitol Trades issuer URL.\n\n## Use cases\n\n- Look up company metadata and ticker symbols using an issuer ID from a trade record.\n- Evaluate politician trading volume and unique politician counts for a specific public company.\n- Retrieve end-of-day closing price series to correlate stock performance with politician transaction dates.\n- Fetch trailing and period-to-date performance metrics such as YTD, MTD, and market capitalization.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/capitoltrades/get-issuer\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"issuer_id\": \"429789\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `issuer_id` | string | No | Numeric issuer id, e.g. `429789` (Apple). Pattern: ^[0-9]+$. |\n| `url` | string | No | Alternatively, a pasted `https://www.capitoltrades.com/issuers/{issuer_id}` URL. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"c2iq\": \"B9LVU1B7\",\n  \"country\": \"us\",\n  \"issuer_id\": \"429789\",\n  \"name\": \"Apple Inc\",\n  \"observed_at_ms\": 1798477735539,\n  \"performance\": {\n    \"eod_price_count\": 250,\n    \"eod_prices\": [\n      {\n        \"close\": 345.67,\n        \"date\": \"2026-12-24\"\n      }\n    ],\n    \"latest_eod_price\": {\n      \"close\": 345.67,\n      \"date\": \"2026-12-24\"\n    },\n    \"mcap\": 5026245788300,\n    \"mtd\": -8.33,\n    \"mtd_change\": -0.0235,\n    \"qtd\": 12.65,\n    \"qtd_change\": 0.038,\n    \"trailing_1\": 3.24,\n    \"trailing_1_change\": 0.0095,\n    \"trailing_30\": -12.87,\n    \"trailing_30_change\": -0.0359,\n    \"trailing_365\": 72.27,\n    \"trailing_365_change\": 0.2643,\n    \"trailing_7\": 3.66,\n    \"trailing_7_change\": 0.0107,\n    \"trailing_90\": 7.27,\n    \"trailing_90_change\": 0.0215,\n    \"wtd\": 7.91,\n    \"wtd_change\": 0.0234,\n    \"ytd\": 73.81,\n    \"ytd_change\": 0.2715\n  },\n  \"sector\": \"information-technology\",\n  \"source\": \"bff.capitoltrades.com\",\n  \"state\": \"ca\",\n  \"stats\": {\n    \"count_politicians\": 61,\n    \"count_trades\": 312,\n    \"date_first_traded\": \"2024-01-02\",\n    \"date_last_traded\": \"2026-12-11\",\n    \"volume\": 57238860\n  },\n  \"ticker\": \"AAPL:US\",\n  \"url\": \"https://www.capitoltrades.com/issuers/429789\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `issuer_id` | Unique numeric identifier for the issuer. |\n| `ticker` | Stock ticker symbol and country code formatted as TICKER:COUNTRY. |\n| `sector` | Industry sector classification of the issuer. |\n| `performance.mcap` | Total market capitalization value. |\n| `performance.eod_prices[].date` | Trading day date for the closing price in YYYY-MM-DD format. |\n| `performance.eod_prices[].close` | End-of-day closing price for the specified date. |\n| `stats.count_politicians` | Total count of distinct politicians who have traded this issuer. |\n| `stats.count_trades` | Total number of recorded trades made by politicians in this issuer. |\n| `stats.volume` | Total estimated trade volume reported in USD. |\n| `stats.date_last_traded` | Date of the most recently recorded politician trade in YYYY-MM-DD format. |\n\n## Notes\n\n- Requests accept either a numeric `issuer_id` or a complete issuer `url` pointing to `https://www.capitoltrades.com/issuers/{issuer_id}`.\n- Issuer IDs can be located using [capitoltrades/search-issuers](/apis/capitoltrades/search-issuers) or [capitoltrades/list-issuers](/apis/capitoltrades/list-issuers).\n- The `performance.eod_prices` array supplies historical closing prices, while trailing fields provide precalculated price change percentages for 1, 7, 30, 90, and 365-day windows.\n- Data comes from Capitol Trades and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/capitoltrades/get-issuer",
+  "created_at": "2026-12-28T14:16:04.579Z"
+}

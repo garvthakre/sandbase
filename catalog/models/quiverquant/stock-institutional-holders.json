@@ -1,0 +1,58 @@
+{
+  "name": "quiverquant/stock-institutional-holders",
+  "display_name": "Quiver Quantitative Stock Institutional Holders",
+  "type": "api",
+  "vendor": "Quiver Quantitative",
+  "vendor_slug": "quiverquant",
+  "description": "Who owns a stock institutionally; fund names key into institution_leaderboard and the site's institution pages.",
+  "tags": [
+    "api",
+    "quiverquant",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "quiverquant",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/quiverquant/stock-institutional-holders"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "ticker"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum number of holders (applied to shares and options separately) to return (default 50)."
+      },
+      "ticker": {
+        "type": "string",
+        "example": "NVDA",
+        "description": "Ticker as Quiver spells it (NVDA, BRK.B). Case-insensitive. Pattern: ^[A-Za-z0-9.\\-]{1,12}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Quiver Quantitative Stock Institutional Holders API\n\nThis API returns 13F institutional equity holdings and major call and put option positions for a specified stock ticker. It provides fund names, total shares held, quarterly position changes, filing dates, and current dollar values. The endpoint requires a ticker symbol and optionally accepts a limit on the number of holders returned.\n\n## Use cases\n\n- Identify the largest institutional shareholders and index funds invested in a public company.\n- Track quarter-over-quarter net share changes and position rebalancing by major investment managers.\n- Inspect large call and put option positions held by institutional hedge funds and market makers.\n- Extract standardized institution names to cross-reference against fund-level holding data.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/quiverquant/stock-institutional-holders\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"limit\": 10, \"ticker\": \"NVDA\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Maximum number of holders (applied to shares and options separately) to return (default 50). |\n| `ticker` | string | Yes | Ticker as Quiver spells it (NVDA, BRK.B). Case-insensitive. Pattern: ^[A-Za-z0-9.\\-]{1,12}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"holders\": [\n    {\n      \"change_shares\": -1032471,\n      \"filed_at\": \"2026-11-13T20:52:08\",\n      \"fund\": \"BlackRock, Inc.\",\n      \"new_position\": false,\n      \"pct_change\": -0.0005316757941237186,\n      \"report_period\": \"2026-09-30\",\n      \"shares\": 1940885915,\n      \"url\": \"https://www.quiverquant.com/institutions/BlackRock%2C%20Inc./\",\n      \"value_usd\": 443259525267.7\n    }\n  ],\n  \"observed_at_ms\": 1798477697623,\n  \"option_holders\": [\n    {\n      \"change_shares\": 2599100,\n      \"filed_at\": \"2026-11-16T00:00:00\",\n      \"fund\": \"SUSQUEHANNA INTERNATIONAL GROUP, LLP\",\n      \"new_position\": false,\n      \"option_type\": \"Call\",\n      \"pct_change\": 0.023527995336222848,\n      \"report_period\": \"2026-09-30\",\n      \"shares\": 113067500,\n      \"url\": \"https://www.quiverquant.com/institutions/SUSQUEHANNA%20INTERNATIONAL%20GROUP%2C%20LLP/\",\n      \"value_usd\": 25822355650\n    }\n  ],\n  \"returned_holders\": 10,\n  \"returned_option_holders\": 10,\n  \"source_url\": \"https://www.quiverquant.com/stock/NVDA/\",\n  \"ticker\": \"NVDA\",\n  \"total_holders\": 5927,\n  \"total_option_holders\": 470\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `holders[].fund` | Legal name of the institutional investment manager holding the position. |\n| `holders[].shares` | Total count of shares held by the institution as of the reporting date. |\n| `holders[].change_shares` | Net change in total shares held since the prior 13F reporting period. |\n| `holders[].pct_change` | Decimal percentage change in shares owned compared to the prior report period. |\n| `holders[].value_usd` | Total market value of the equity position in US dollars at the end of the reporting period. |\n| `holders[].report_period` | End date of the fiscal quarter covered by the 13F filing in YYYY-MM-DD format. |\n| `option_holders[].option_type` | Type of derivative position held by the institution, typically 'Call' or 'Put'. |\n| `total_holders` | Total number of institutional equity holders on record for the ticker. |\n| `total_option_holders` | Total number of institutional option positions reported for the ticker. |\n\n## Notes\n\n- The 'ticker' parameter is case-insensitive and accepts standard stock symbols up to 12 characters (for example, 'NVDA' or 'BRK.B').\n- The 'limit' parameter defaults to 50 and is applied independently to both the 'holders' array and the 'option_holders' array.\n- Fund names returned in 'holders[].fund' can be cross-referenced with the [quiverquant/institution-leaderboard](/apis/quiverquant/institution-leaderboard) API to view broader fund portfolios.\n- Data comes from Quiver Quantitative and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/quiverquant/stock-institutional-holders",
+  "created_at": "2026-12-28T15:18:14.413Z"
+}

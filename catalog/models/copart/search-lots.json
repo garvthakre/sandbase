@@ -1,0 +1,138 @@
+{
+  "name": "copart/search-lots",
+  "display_name": "Copart Search Lots",
+  "type": "api",
+  "vendor": "Copart",
+  "vendor_slug": "copart",
+  "description": "Start here to find lots and their lot_number.",
+  "tags": [
+    "api",
+    "copart",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "copart",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/copart/search-lots"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "make": {
+        "type": "string",
+        "example": "Nissan",
+        "description": "Make as Copart lists it, case-insensitive (e.g. `Nissan`, `Mercedes-Benz`)."
+      },
+      "page": {
+        "type": "number",
+        "example": 0,
+        "description": "0-based page."
+      },
+      "size": {
+        "type": "number",
+        "example": 20,
+        "description": "Lots per page (Copart's web app uses 20, 50 and 100; 50 is the maximum here)."
+      },
+      "sort": {
+        "type": "string",
+        "example": "auction_date",
+        "description": "`auction_date`: lots with a scheduled sale first, soonest sale first (Copart's default for filtered searches). `relevance`: Copart's free-text ordering."
+      },
+      "query": {
+        "type": "string",
+        "description": "Free text: keywords, a lot number or a VIN fragment. Omit for a pure filter search."
+      },
+      "damage": {
+        "type": "string",
+        "example": "DAMAGECODE_RR",
+        "description": "Primary damage: a Copart code (`DAMAGECODE_RR`) or its label (`Rear End`, `Front End`, `Side`, `Hail`, `Water/Flood`, `Rollover`, `Minor Dent/Scratches`, `Mechanical`, `Undercarriage`, `Vandalism`, `Top/Roof`, `Burn`, `All Over`, `Normal Wear`)."
+      },
+      "location": {
+        "type": "string",
+        "example": "TX - DALLAS SOUTH",
+        "description": "Yard name exactly as Copart lists it, e.g. `TX - DALLAS SOUTH` (see locations or a lot's yard_name)."
+      },
+      "year_max": {
+        "type": "number",
+        "example": 1900,
+        "description": "Year max."
+      },
+      "year_min": {
+        "type": "number",
+        "example": 1900,
+        "description": "Year min."
+      },
+      "buy_it_now": {
+        "type": "boolean",
+        "example": false,
+        "description": "true: only lots with a Buy It Now price."
+      },
+      "model_group": {
+        "type": "string",
+        "description": "Model group (`lmg`), e.g. `F150` covering every F-150 trim."
+      },
+      "model_param": {
+        "type": "string",
+        "example": "Armada",
+        "description": "Model as Copart lists it (e.g. `Armada`, `Silverado 1500`)."
+      },
+      "raw_filters": {
+        "type": "object",
+        "description": "Advanced: Copart facet filters as returned in `facets[].values[].query`, keyed by the facet key (e.g. {\"PRID\": [\"damage_type_code:DAMAGECODE_RR\"], \"LOC\": [\"yard_name:\\\"TX - DALLAS SOUTH\\\"\"]}). Keys are 2-10 upper-case letters; values are arrays of Solr filter strings up to 200 characters. Merged with the structured filters."
+      },
+      "title_group": {
+        "type": "string",
+        "example": "TITLEGROUP_C",
+        "description": "Title group: a code (`TITLEGROUP_C`) or its label (`Clean Title`, `Salvage Title`, `Non Repairable`)."
+      },
+      "odometer_max": {
+        "type": "number",
+        "example": 10,
+        "description": "Odometer max."
+      },
+      "odometer_min": {
+        "type": "number",
+        "example": 10,
+        "description": "Odometer min."
+      },
+      "vehicle_type": {
+        "type": "string",
+        "example": "VEHTYPE_V",
+        "description": "Vehicle type: a code (`VEHTYPE_V`) or a home-page label (`Automobiles`, `Pickup Trucks`, `Motorcycles`, `Boats`, `RVs`, `Heavy Duty Trucks`, `Trailers`, ...; see categories)."
+      },
+      "run_and_drive": {
+        "type": "boolean",
+        "example": false,
+        "description": "true: only lots Copart marks Run and Drive."
+      },
+      "include_facets": {
+        "type": "boolean",
+        "example": false,
+        "description": "Also return Copart's facet counts for this result set (years, damage types, yards, models, sale dates, ...). Adds roughly 20-40 KB."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Copart Search Lots API\n\nThis API searches US Copart auction inventory using structured filters such as make, model, year, damage, title status, and yard location, or via free-text queries like VIN fragments and keywords. It returns a paginated list of vehicle lots containing bid amounts, odometer readings, estimated retail values, damage classifications, and auction scheduling. It can also return facet counts to help build dynamic search filters.\n\n## Use cases\n\n- Find active auction lots matching a specific vehicle make, model, and year range.\n- Filter salvage inventory by primary damage type and yard location for parts sourcing.\n- Identify vehicles eligible for immediate purchase using the Buy It Now filter.\n- Retrieve lot numbers for a given VIN fragment to check auction status and estimated values.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/copart/search-lots\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"make\": \"Nissan\", \"model_param\": \"Armada\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `buy_it_now` | boolean | No | true: only lots with a Buy It Now price. |\n| `damage` | string | No | Primary damage: a Copart code (`DAMAGECODE_RR`) or its label (`Rear End`, `Front End`, `Side`, `Hail`, `Water/Flood`, `Rollover`, `Minor Dent/Scratches`, `Mechanical`, `Undercarriage`, `Vandalism`, `Top/Roof`, `Burn`, `All Over`, `Normal Wear`). |\n| `include_facets` | boolean | No | Also return Copart's facet counts for this result set (years, damage types, yards, models, sale dates, ...). Adds roughly 20-40 KB. |\n| `location` | string | No | Yard name exactly as Copart lists it, e.g. `TX - DALLAS SOUTH` (see locations or a lot's yard_name). |\n| `make` | string | No | Make as Copart lists it, case-insensitive (e.g. `Nissan`, `Mercedes-Benz`). |\n| `model_param` | string | No | Model as Copart lists it (e.g. `Armada`, `Silverado 1500`). |\n| `model_group` | string | No | Model group (`lmg`), e.g. `F150` covering every F-150 trim. |\n| `odometer_max` | number | No | Odometer max. |\n| `odometer_min` | number | No | Odometer min. |\n| `page` | number | No | 0-based page. |\n| `query` | string | No | Free text: keywords, a lot number or a VIN fragment. Omit for a pure filter search. |\n| `raw_filters` | object | No | Advanced: Copart facet filters as returned in `facets[].values[].query`, keyed by the facet key (e.g. {\"PRID\": [\"damage_type_code:DAMAGECODE_RR\"], \"LOC\": [\"yard_name:\\\"TX - DALLAS SOUTH\\\"\"]}). Keys are 2-10 upper-case letters; values are arrays of Solr filter strings up to 200 characters. Merged with the structured filters. |\n| `run_and_drive` | boolean | No | true: only lots Copart marks Run and Drive. |\n| `size` | number | No | Lots per page (Copart's web app uses 20, 50 and 100; 50 is the maximum here). |\n| `sort` | string | No | `auction_date`: lots with a scheduled sale first, soonest sale first (Copart's default for filtered searches). `relevance`: Copart's free-text ordering. |\n| `title_group` | string | No | Title group: a code (`TITLEGROUP_C`) or its label (`Clean Title`, `Salvage Title`, `Non Repairable`). |\n| `vehicle_type` | string | No | Vehicle type: a code (`VEHTYPE_V`) or a home-page label (`Automobiles`, `Pickup Trucks`, `Motorcycles`, `Boats`, `RVs`, `Heavy Duty Trucks`, `Trailers`, ...; see categories). |\n| `year_max` | number | No | Year max. |\n| `year_min` | number | No | Year min. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"applied_filters\": [\n    {\n      \"key\": \"MAKE\",\n      \"query\": \"lot_make_desc:\\\"NISSAN\\\"\"\n    }\n  ],\n  \"count\": 20,\n  \"country\": \"US\",\n  \"facets\": null,\n  \"lots\": [\n    {\n      \"auction_date_ms\": 1798470000000,\n      \"auction_name\": \"NC - CHINA GROVE\",\n      \"auction_time\": \"10:00:00\",\n      \"auction_time_zone\": \"EST\",\n      \"body_style\": \"4DR SPORT UTILITY\",\n      \"color\": \"WHITE\",\n      \"condition\": \"ENHANCED VEHICLES\",\n      \"currency\": \"USD\",\n      \"current_bid\": 300,\n      \"cylinders\": \"8\",\n      \"drive\": \"4X4 W/REAR WHEEL DRV\",\n      \"engine\": \"5.6L 8\",\n      \"estimated_retail_value\": 8082,\n      \"features\": [\n        \"Hot Items\"\n      ],\n      \"fuel_type\": \"GAS\",\n      \"has_keys\": \"NO\",\n      \"highlights\": [\n        \"CERT-E\"\n      ],\n      \"location_city\": \"CHINA GROVE\",\n      \"location_country\": \"USA\",\n      \"location_state\": \"NC\",\n      \"lot_number\": \"63618916\",\n      \"lot_status\": \"O\",\n      \"make\": \"NISSAN\",\n      \"model\": \"ARMADA\",\n      \"model_group\": \"ARMADA\",\n      \"odometer\": 0,\n      \"odometer_status\": \"NOT ACTUAL\",\n      \"primary_damage\": \"FRONT END\",\n      \"repair_cost\": 0,\n      \"sale_status\": \"Pure Sale\",\n      \"secondary_damage\": \"SIDE\",\n      \"seller_brand\": \"COPART\",\n      \"thumbnail_url\": \"https://cs.copart.com/v1/AUTH_svc.pdoc00001/lpp/0826/046a8f5ed3774d32b41b553ba5798c61_thb.jpg\",\n      \"title\": \"2015 NISSAN ARMADA PLATINUM\",\n      \"title_description\": \"SALVAGE CERTIFICATE OF TITLE\",\n      \"title_group\": \"SALVAGE TITLE\",\n      \"title_group_code\": \"TITLEGROUP_S\",\n      \"transmission\": \"AUTOMATIC\",\n      \"trim\": \"PLATINUM\",\n      \"url\": \"https://www.copart.com/lot/63618916/salvage-2015-nissan-armada-platinum-nc-china-grove\"\n    }\n  ],\n  \"next_page\": 1,\n  \"observed_at_ms\": 1798478641854,\n  \"page\": 0,\n  \"query\": null,\n  \"size\": 20,\n  \"total\": 614\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | Total number of lots matching the search criteria across all pages. |\n| `next_page` | Zero-based index for the next page of results, or null on the final page. |\n| `lots[].lot_number` | Copart identifier for the vehicle lot. |\n| `lots[].auction_date_ms` | Scheduled sale date and time as a Unix timestamp in milliseconds. |\n| `lots[].current_bid` | Current highest bid placed on the lot in the lot's currency. |\n| `lots[].estimated_retail_value` | Estimated pre-accident retail replacement value in USD. |\n| `lots[].odometer` | Recorded odometer reading as an integer. |\n| `lots[].primary_damage` | Primary damage reported for the vehicle, such as FRONT END or HAIL. |\n| `lots[].secondary_damage` | Secondary damage reported for the vehicle, or null if none is recorded. |\n| `lots[].yard_name` | Name of the Copart auction facility storing the vehicle, prefixed by state. |\n\n## Notes\n\n- Pagination is zero-based via the `page` parameter, and the `size` parameter allows up to 50 lots per request.\n- The `damage` request parameter filters exclusively by primary damage; secondary damage can only be verified within the lot response objects.\n- Use the returned `lots[].lot_number` with [copart/lot](/apis/copart/lot) to get full vehicle details or [copart/lot-images](/apis/copart/lot-images) to retrieve photo galleries.\n- Data comes from Copart and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/copart/search-lots",
+  "created_at": "2026-12-28T14:22:55.553Z"
+}

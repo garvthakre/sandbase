@@ -1,0 +1,73 @@
+{
+  "name": "sdmx-oecd/codelist-get",
+  "display_name": "OECD Data Explorer SDMX API Codelist Get",
+  "type": "api",
+  "vendor": "OECD Data Explorer SDMX API",
+  "vendor_slug": "sdmx-oecd",
+  "description": "To label codes seen in records (SECTOR S1311 = Central government, STANDARD_REVENUE T_1100 = Taxes on income, profits and capital gains of individuals, ...).",
+  "tags": [
+    "api",
+    "sdmx-oecd",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "sdmx-oecd",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/sdmx-oecd/codelist-get"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "agency",
+      "id"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "example": "CL_SECTOR",
+        "description": "Codelist id, e.g. CL_SECTOR, CL_STANDARD_REVENUE, CL_AREA. Pattern: ^[A-Za-z0-9_@-]{1,120}$."
+      },
+      "agency": {
+        "type": "string",
+        "example": "OECD",
+        "description": "Codelist agency, e.g. OECD, OECD.CTP.TPS, SDMX. Pattern: ^[A-Za-z0-9_.]{1,64}$."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Cursor."
+      },
+      "version": {
+        "type": "string",
+        "example": "latest",
+        "description": "Pattern: ^(latest|[0-9]+(\\.[0-9]+){0,2})$."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 500,
+        "description": "Page size."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# OECD Data Explorer SDMX API Codelist Get API\n\nThis API retrieves the code definitions, English labels, and hierarchical relationships for a specific SDMX codelist. It requires the codelist identifier and maintaining agency, with optional parameters to specify a version, page size, or cursor.\n\n## Use cases\n\n- Translate encoded dimension values retrieved from records into human-readable English labels.\n- Construct parent-child taxonomy trees for sectoral, geographic, or financial classifications.\n- Validate custom classification schemes against standardized OECD statistical definitions.\n- Sync reference metadata into local database lookup tables for reporting dashboards.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/sdmx-oecd/codelist-get\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"agency\": \"OECD\", \"id\": \"CL_SECTOR\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `agency` | string | Yes | Codelist agency, e.g. OECD, OECD.CTP.TPS, SDMX. Pattern: ^[A-Za-z0-9_.]{1,64}$. |\n| `cursor` | string | No | Cursor. |\n| `id` | string | Yes | Codelist id, e.g. CL_SECTOR, CL_STANDARD_REVENUE, CL_AREA. Pattern: ^[A-Za-z0-9_@-]{1,120}$. |\n| `page_size` | number | No | Page size. |\n| `version` | string | No | Pattern: ^(latest/[0-9]+(\\.[0-9]+){0,2})$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"agency_id\": \"OECD\",\n  \"attribution\": \"Source: OECD Data Explorer, https://data-explorer.oecd.org/ (SDMX API https://sdmx.oecd.org/public/rest/). OECD terms: https://www.oecd.org/en/about/terms-co...\",\n  \"codelist_ref\": \"OECD:CL_SECTOR(1.3)\",\n  \"codes\": [\n    {\n      \"code\": \"_Z\",\n      \"name\": \"Not applicable\",\n      \"parent\": null\n    }\n  ],\n  \"count\": 220,\n  \"id\": \"CL_SECTOR\",\n  \"is_partial\": false,\n  \"name\": \"Codelist for institutional sectors\",\n  \"next_cursor\": null,\n  \"observed_at_ms\": 1798476785461,\n  \"retrieved_at\": \"2026-12-28T16:53:05Z\",\n  \"source_url\": \"https://sdmx.oecd.org/public/rest/codelist/OECD/CL_SECTOR/latest\",\n  \"total\": 220,\n  \"version\": \"1.3\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `agency_id` | Identifier of the agency maintaining the codelist, such as OECD. |\n| `id` | Identifier of the codelist, such as CL_SECTOR. |\n| `name` | Human-readable English title describing the codelist. |\n| `version` | Version string of the codelist definition. |\n| `codes[].code` | Unique alphanumeric value representing a specific category or classification. |\n| `codes[].name` | English label describing the code. |\n| `codes[].parent` | Identifier of the parent code in the hierarchy, or null if it is a top-level item. |\n| `count` | Number of code items returned in the current response page. |\n| `total` | Total number of codes available across all pages for this codelist. |\n| `next_cursor` | Pagination token to supply in subsequent requests, or null if no further pages exist. |\n\n## Notes\n\n- The `version` parameter accepts either 'latest' or an exact version string matching semantic patterns like `1.3`.\n- When a codelist exceeds the `page_size`, pass the returned `next_cursor` value into the next request to iterate through remaining items.\n- Use this API alongside [sdmx-oecd/records-list](/apis/sdmx-oecd/records-list) to resolve dimensional codes into plain-language categories.\n- Data comes from OECD Data Explorer SDMX API and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/sdmx-oecd/codelist-get",
+  "created_at": "2026-12-28T15:23:49.549Z"
+}

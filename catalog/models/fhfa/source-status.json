@@ -1,0 +1,51 @@
+{
+  "name": "fhfa/source-status",
+  "display_name": "FHFA House Price Index datasets Source Status",
+  "type": "api",
+  "vendor": "FHFA House Price Index datasets",
+  "vendor_slug": "fhfa",
+  "description": "Before a collection run, to learn whether a dataset moved since the last snapshot, and to get the URL and size of files the downstream fetches itself (annual_zip5).",
+  "tags": [
+    "api",
+    "fhfa",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "fhfa",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/fhfa/source-status"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "dataset": {
+        "type": "string",
+        "example": "master",
+        "description": "Check one dataset in depth (content hash, latest period, record count). Omit for the cheap all-datasets header check."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FHFA House Price Index datasets Source Status API\n\nThis endpoint returns status metadata, download URLs, file sizes, and release schedules for FHFA House Price Index datasets. Making an empty request performs a fast HTTP header check across all available datasets to retrieve file availability and sizes. Specifying an optional dataset identifier triggers a deeper fetch to compute checksums, record counts, and the latest period covered.\n\n## Use cases\n\n- Checking file sizes and update timestamps before running scheduled data extraction pipelines.\n- Retrieving direct file URLs and size boundaries for datasets that require direct downstream downloading.\n- Fetching the official FHFA release calendar to align future ingestion jobs with scheduled data drops.\n- Verifying file integrity and latest reporting periods for specific tables like the HPI master file.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/fhfa/source-status\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `dataset` | string | No | Check one dataset in depth (content hash, latest period, record count). Omit for the cheap all-datasets header check. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"datasets\": [\n    {\n      \"content_type\": \"text/csv; charset=utf-8\",\n      \"dataset\": \"master\",\n      \"developmental\": false,\n      \"file_url\": \"https://www.fhfa.gov/hpi/download/monthly/hpi_master.csv\",\n      \"format\": \"csv\",\n      \"hand_off\": false,\n      \"last_modified\": null,\n      \"latest_period\": null,\n      \"list_supported\": true,\n      \"publication_id\": null,\n      \"record_count\": null,\n      \"retrieved_at\": \"2026-12-28T16:05:29Z\",\n      \"segment_key\": \"row_offset\",\n      \"sha256\": null,\n      \"sha256_scope\": null,\n      \"size_bytes\": 17265646,\n      \"title\": \"HPI master file: all indexes, all geographies (monthly and quarterly)\"\n    }\n  ],\n  \"mode\": \"headers\",\n  \"next_release\": {\n    \"date\": \"2026-12-29\",\n    \"last_included_data\": \"October 2026\",\n    \"release_type\": \"Monthly Index\"\n  },\n  \"observed_at_ms\": 1798473929858,\n  \"release_calendar\": [\n    {\n      \"date\": \"2026-12-29\",\n      \"last_included_data\": \"October 2026\",\n      \"release_type\": \"Monthly Index\"\n    }\n  ],\n  \"release_calendar_url\": \"https://www.fhfa.gov/data/hpi\",\n  \"retrieved_at\": \"2026-12-28T16:05:29Z\",\n  \"source_url\": \"https://www.fhfa.gov/data/hpi/datasets\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `datasets[].dataset` | Unique internal identifier string for the dataset, such as master, annual_state, or annual_cbsa. |\n| `datasets[].file_url` | Direct source download URL for the dataset file. |\n| `datasets[].size_bytes` | Total file size measured in bytes. |\n| `datasets[].hand_off` | Boolean flag indicating whether the file cannot be parsed inline and must be downloaded directly by the client. |\n| `datasets[].title` | Human-readable description and scope of the dataset. |\n| `mode` | Inspection mode executed for the response, such as headers for light checks. |\n| `next_release.date` | ISO 8601 calendar date (YYYY-MM-DD) of the next scheduled FHFA data release. |\n| `release_calendar[].release_type` | Category of publication scheduled on the calendar, such as Monthly Index or Quarterly Index. |\n\n## Notes\n\n- When the optional dataset parameter is omitted, the endpoint defaults to headers mode and leaves sha256, latest_period, record_count, and publication_id as null.\n- Large files exceeding internal processing caps (such as annual_zip5) always have hand_off set to true and return only URL and size attributes.\n- Downstream applications that need to query parsed row records should use [fhfa/records-list](/apis/fhfa/records-list) or [fhfa/records-get](/apis/fhfa/records-get).\n- Data comes from FHFA House Price Index datasets and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/fhfa/source-status",
+  "created_at": "2026-12-28T14:36:31.451Z"
+}

@@ -1,0 +1,72 @@
+{
+  "name": "txsmartbuy/search-grants",
+  "display_name": "Texas SmartBuy ESBD Search Grants",
+  "type": "api",
+  "vendor": "Texas SmartBuy ESBD",
+  "vendor_slug": "txsmartbuy",
+  "description": "Finding Texas state grant opportunities and their grant numbers before calling get_grant; the facets in the output give the ids the filters take.",
+  "tags": [
+    "api",
+    "txsmartbuy",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "txsmartbuy",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/txsmartbuy/search-grants"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page; 24 rows per page (fixed by the site). Use next_page from the previous call."
+      },
+      "keyword": {
+        "type": "string",
+        "description": "Free-text keyword. Bare keyword searches over the whole ESBD can take a minute upstream; combine with status, agency_number or dates when possible."
+      },
+      "agency_id": {
+        "type": "string",
+        "description": "Posting agency id from facets.agencies (e.g. 8542 Texas Workforce Commission). Pattern: ^[0-9]{1,12}$."
+      },
+      "include_expired": {
+        "type": "boolean",
+        "example": false,
+        "description": "Also return postings whose deadline has passed (the site's expired=yes)."
+      },
+      "activity_category_id": {
+        "type": "string",
+        "description": "Id from facets.activity_categories. Pattern: ^[0-9]{1,12}$."
+      },
+      "eligibility_activity_id": {
+        "type": "string",
+        "description": "Id from facets.eligibility_activities. Pattern: ^[0-9]{1,12}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Texas SmartBuy ESBD Search Grants API\n\nThis API searches Texas state grant opportunities published on the Electronic State Business Daily (ESBD). It accepts optional filters including keywords, posting agency IDs, activity category IDs, eligibility activity IDs, and a flag to include expired postings. Results return matching grant listings alongside facet metadata used for filtering.\n\n## Use cases\n\n- Discover open Texas state grant postings by subject keyword or funding agency.\n- Retrieve valid grant numbers to fetch detailed records using the grant detail endpoint.\n- Filter funding opportunities based on specific applicant eligibility categories.\n- Track newly posted grant announcements across state agencies using pagination.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/txsmartbuy/search-grants\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `activity_category_id` | string | No | Id from facets.activity_categories. Pattern: ^[0-9]{1,12}$. |\n| `agency_id` | string | No | Posting agency id from facets.agencies (e.g. 8542 Texas Workforce Commission). Pattern: ^[0-9]{1,12}$. |\n| `eligibility_activity_id` | string | No | Id from facets.eligibility_activities. Pattern: ^[0-9]{1,12}$. |\n| `include_expired` | boolean | No | Also return postings whose deadline has passed (the site's expired=yes). |\n| `keyword` | string | No | Free-text keyword. Bare keyword searches over the whole ESBD can take a minute upstream; combine with status, agency_number or dates when possible. |\n| `page` | number | No | 1-based page; 24 rows per page (fixed by the site). Use next_page from the previous call. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 24,\n  \"facets\": {\n    \"activity_categories\": [\n      {\n        \"id\": \"1\",\n        \"name\": \"Agriculture\"\n      }\n    ],\n    \"agencies\": [\n      {\n        \"id\": \"8251\",\n        \"name\": \"Cancer Prevention And Research Institute - 542\"\n      }\n    ],\n    \"agreement_types\": [\n      {\n        \"id\": \"1\",\n        \"name\": \"Competitive\"\n      }\n    ],\n    \"eligibility_activities\": [\n      {\n        \"id\": \"28\",\n        \"name\": \"Business - For Profit Business Other Than Small Businesses\"\n      }\n    ],\n    \"instrument_types\": [\n      {\n        \"id\": \"4\",\n        \"name\": \"Acquisition\"\n      }\n    ]\n  },\n  \"items\": [\n    {\n      \"agency_id\": \"8542\",\n      \"agency_name\": \"Texas Workforce Commission - 320\",\n      \"agency_url\": \"https://www.twc.texas.gov/agency/funding-opportunities\",\n      \"application_deadline_date\": \"2/2/2027\",\n      \"application_deadline_local\": \"2027-02-02T10:00:00\",\n      \"application_deadline_time\": \"10:00 AM\",\n      \"approved\": true,\n      \"contact\": {\n        \"email\": \"rfagrants@twc.texas.gov\",\n        \"name\": null,\n        \"phone\": \"(512) 936-4292\"\n      },\n      \"created\": \"12/10/2026 11:26 am\",\n      \"deadline_notes\": null,\n      \"grant_number\": \"320-32027-00074\",\n      \"internal_id\": \"175\",\n      \"last_modified\": \"12/23/2026 4:31 pm\",\n      \"post_date\": \"12/23/2026\",\n      \"post_date_local\": \"2026-12-23T16:30:00\",\n      \"post_date_time\": \"4:30 PM\",\n      \"source_url\": \"https://www.txsmartbuy.gov/esbd-grants/320-32027-00074\",\n      \"status\": \"Posted\",\n      \"status_code\": \"1\",\n      \"title\": \"Youth Science, Technology, Engineering, and Mathematics (STEM)\"\n    }\n  ],\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798441746974,\n  \"page\": 1,\n  \"page_size\": 24,\n  \"query\": {\n    \"activity_category_id\": null,\n    \"agency_id\": null,\n    \"eligibility_activity_id\": null,\n    \"include_expired\": false,\n    \"keyword\": null\n  },\n  \"source_url\": \"https://www.txsmartbuy.gov/esbd-grants\",\n  \"time_zone\": \"America/Chicago\",\n  \"total\": 163\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of grant opportunities returned in the current response page. |\n| `total` | The total number of grant postings that match the query filters across all pages. |\n| `page` | The current 1-based page number returned. |\n| `next_page` | The page number for the subsequent batch of results, or null if on the last page. |\n| `facets.agencies[].id` | The numeric identifier for a posting agency, usable in the agency_id request filter. |\n| `items[].grant_number` | The state identifier for the grant opportunity, formatted as a string. |\n| `items[].title` | The official title or program name of the grant opportunity. |\n| `items[].application_deadline_local` | The submission deadline formatted as an ISO 8601 timestamp in local Central time. |\n| `items[].contact.email` | The email address for the agency contact handling the grant posting. |\n| `items[].source_url` | The canonical web URL for the grant posting on the Texas SmartBuy website. |\n\n## Notes\n\n- Results are fixed at 24 items per page; advance through results by supplying the next_page value to the page parameter.\n- Filter IDs for activity_category_id, agency_id, and eligibility_activity_id can be obtained directly from the corresponding arrays in the facets object.\n- You can pass the returned items[].grant_number into [txsmartbuy/get-grant](/apis/txsmartbuy/get-grant) to retrieve the complete solicitation details and documentation.\n- Data comes from Texas SmartBuy ESBD and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/txsmartbuy/search-grants",
+  "created_at": "2026-12-28T05:32:34.643Z"
+}

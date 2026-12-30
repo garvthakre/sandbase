@@ -1,0 +1,53 @@
+{
+  "name": "cclerk-hctx/get-real-property-record",
+  "display_name": "Harris County Clerk records search Get Real Property Record",
+  "type": "api",
+  "vendor": "Harris County Clerk records search",
+  "vendor_slug": "cclerk-hctx",
+  "description": "You have a Harris County Clerk file number and need the indexed recording.",
+  "tags": [
+    "api",
+    "cclerk-hctx",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "cclerk-hctx",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/cclerk-hctx/get-real-property-record"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "file_number"
+    ],
+    "properties": {
+      "file_number": {
+        "type": "string",
+        "example": "RP-2026-375745",
+        "description": "Recording file number, e.g. RP-2026-375745. Pattern: ^[A-Za-z0-9-]{1,20}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Harris County Clerk records search Get Real Property Record API\n\nThis API retrieves a single Harris County, Texas real property recording using its unique file number. It returns instrument details including recording dates, document types, party names with their legal roles, legal property descriptions, and a direct link to the recorded document images. The endpoint requires only the recording's alphanumeric file number.\n\n## Use cases\n\n- Retrieve grantor and grantee names for a specific deed file number during title verification.\n- Check property legal descriptions such as block, lot, and subdivision for recorded land documents.\n- Obtain the official document viewing URL and page count for recorded instruments in Harris County.\n- Confirm recording dates and instrument classifications after locating a file number via property index searches.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/cclerk-hctx/get-real-property-record\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"file_number\": \"RP-2026-375745\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `file_number` | string | Yes | Recording file number, e.g. RP-2026-375745. Pattern: ^[A-Za-z0-9-]{1,20}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"observed_at_ms\": 1798473572902,\n  \"record\": {\n    \"document_access\": \"registered_login_required\",\n    \"document_url\": \"https://www.cclerk.hctx.net/applications/websearch/EComm/ViewEdocs.aspx?ID=ihpahpMbvcoWkF5RdbzIVf1JK3STjBfyXCCiXbmP04f9wrWFFkv3vmN9bJbn4cAiAizA7BCV5LgisL86I9...\",\n    \"file_date\": \"09/15/2026\",\n    \"file_date_iso\": \"2026-09-15\",\n    \"file_number\": \"RP-2026-375745\",\n    \"film_code\": \"RP-2026-375745\",\n    \"has_related_documents\": true,\n    \"instrument_type\": \"DEED\",\n    \"legal_descriptions\": [\n      {\n        \"abstract\": null,\n        \"block\": \"9\",\n        \"comment\": null,\n        \"description\": \"DEERBROOK ESTATES AMEDING PLAT NO 1\",\n        \"lot\": \"20\",\n        \"misc\": null,\n        \"outlot\": null,\n        \"reserve\": null,\n        \"section\": \"1\",\n        \"tract\": null,\n        \"unit\": null\n      }\n    ],\n    \"page\": null,\n    \"page_count\": 7,\n    \"parties\": [\n      {\n        \"name\": \"LYONS DONALD A SR\",\n        \"role\": \"Grantor\"\n      }\n    ],\n    \"volume\": null\n  },\n  \"results_url\": \"https://www.cclerk.hctx.net/applications/websearch/RP_R.aspx?ID=ELD/2XNlulRHzKZT6qnlkv/ScMAfrY1pAXmQDiOW/H4KpTjLyq1XeOmvqdEZJTWB80480ANQQbs4KTd8s4DAZZPkOFY1D...\",\n  \"source\": \"https://www.cclerk.hctx.net/applications/websearch/RP.aspx\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `observed_at_ms` | Unix timestamp in milliseconds recording when the property record data was fetched. |\n| `record.file_number` | The official Harris County Clerk recording file number matching the request. |\n| `record.file_date_iso` | The date the document was recorded, formatted as an ISO 8601 string (YYYY-MM-DD). |\n| `record.instrument_type` | The classification of the recorded real property document, such as DEED or LIEN. |\n| `record.document_url` | Direct URL to view the scanned document on the Harris County Clerk site, requiring registered user login. |\n| `record.page_count` | Total number of pages contained in the recorded document. |\n| `record.parties[].name` | Full legal name of an individual or entity listed on the recording. |\n| `record.parties[].role` | Legal role of the party on the instrument, such as Grantor or Grantee. |\n| `record.legal_descriptions[].description` | Subdivision or parcel description associated with the property. |\n| `record.has_related_documents` | Boolean flag indicating whether other indexed filings are linked to this instrument. |\n\n## Notes\n\n- The `file_number` parameter accepts alphanumeric characters and hyphens up to 20 characters (for example, `RP-2026-375745`).\n- If the file number does not exist in the clerk's index, the API indicates `not_found`.\n- Accessing the imaged document at `record.document_url` requires an authenticated login on the county clerk portal.\n- To discover file numbers using property names or dates, use [cclerk-hctx/search-real-property](/apis/cclerk-hctx/search-real-property).\n- Data comes from Harris County Clerk records search and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/cclerk-hctx/get-real-property-record",
+  "created_at": "2026-12-28T14:18:13.882Z"
+}

@@ -1,0 +1,70 @@
+{
+  "name": "vercel/search-docs",
+  "display_name": "Vercel Search Docs",
+  "type": "api",
+  "vendor": "Vercel",
+  "vendor_slug": "vercel",
+  "description": "To find the right Vercel docs page for a topic (functions, ISR, domains, AI Gateway, Sandbox, REST API endpoints), then read it with `get_page` using the returned `path`.",
+  "tags": [
+    "api",
+    "vercel",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "vercel",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/vercel/search-docs"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "q": {
+        "type": "string",
+        "example": "streaming functions",
+        "description": "Keywords, e.g. `streaming functions` or `custom domain dns`."
+      },
+      "group": {
+        "type": "string",
+        "description": "Docs product or reference section exactly as listed in `groups`, e.g. `Vercel Functions`, `AI SDK`, `REST API endpoints` (case-insensitive)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Results per call, 1 to 100. Defaults to 10."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Skip this many matches; pass the previous `next_offset` (also the continuation)."
+      },
+      "page_type": {
+        "type": "string",
+        "example": "How-to",
+        "description": "Sitemap page type: `How-to`, `Conceptual`, `Reference` or `Tutorial` (case-insensitive)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Vercel Search Docs API\n\nThis API searches and lists Vercel documentation, SDK, and REST API reference pages indexed from Vercel's semantic sitemap. It accepts keyword queries, page type filters, and topic group filters to locate relevant documents. When called with an empty request, it returns pages ordered by the documentation hierarchy.\n\n## Use cases\n\n- Locate relevant documentation paths before retrieving full page content via get-page.\n- Filter documentation by page type such as Conceptual, How-to, Reference, or Tutorial.\n- Search for specific Vercel features and configurations using multi-word keyword queries.\n- Browse documentation sections under specific product groups like Account Management or Vercel Functions.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/vercel/search-docs\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `group` | string | No | Docs product or reference section exactly as listed in `groups`, e.g. `Vercel Functions`, `AI SDK`, `REST API endpoints` (case-insensitive). |\n| `limit` | number | No | Results per call, 1 to 100. Defaults to 10. |\n| `offset` | number | No | Skip this many matches; pass the previous `next_offset` (also the continuation). |\n| `page_type` | string | No | Sitemap page type: `How-to`, `Conceptual`, `Reference` or `Tutorial` (case-insensitive). |\n| `q` | string | No | Keywords, e.g. `streaming functions` or `custom domain dns`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 10,\n  \"groups\": [\n    \"Account Management\"\n  ],\n  \"listed_count\": 2828,\n  \"next_offset\": 10,\n  \"observed_at_ms\": 1798475373396,\n  \"query\": {\n    \"group\": null,\n    \"limit\": 10,\n    \"offset\": 0,\n    \"page_type\": null,\n    \"q\": null\n  },\n  \"results\": [\n    {\n      \"depth\": 0,\n      \"group\": null,\n      \"last_updated\": \"2026-12-16\",\n      \"markdown_url\": \"https://vercel.com/docs.md\",\n      \"page_type\": \"Conceptual\",\n      \"path\": \"docs\",\n      \"prerequisites\": [],\n      \"rank\": 1,\n      \"score\": null,\n      \"summary\": \"Find guides and reference documentation for building, deploying, and managing applications with Vercel, including the CLI, SDKs, and APIs.\",\n      \"title\": \"Vercel Documentation\",\n      \"topics\": [],\n      \"url\": \"https://vercel.com/docs\"\n    }\n  ],\n  \"source_url\": \"https://vercel.com/docs/sitemap.md\",\n  \"total_count\": 2828\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of documentation pages returned in the current response batch. |\n| `groups` | An array of available documentation group names that can be used to filter queries. |\n| `next_offset` | The integer offset to supply in the subsequent request to fetch the next page of results, or null if no further pages exist. |\n| `total_count` | The total number of documentation entries matching the applied query and filter criteria. |\n| `source_url` | The URL of the source file used to construct the search index, such as the sitemap or llms.txt fallback. |\n| `results[].path` | The relative documentation path, usable as an identifier when fetching the complete page. |\n| `results[].page_type` | The classification of the documentation page, such as Conceptual, How-to, Reference, or Tutorial. |\n| `results[].summary` | A brief overview describing the content covered on the documentation page. |\n| `results[].markdown_url` | The direct URL pointing to the raw Markdown version of the documentation page. |\n| `results[].last_updated` | The ISO 8601 date string (YYYY-MM-DD) indicating when the page was last modified, or null when using the fallback source. |\n\n## Notes\n\n- Keyword searches passed to `q` require every word to match across the title, path, topics, and summary.\n- Pagination is handled via `offset` and `limit` (default 10, maximum 100); pass `next_offset` to retrieve subsequent pages.\n- Retrieve the full markdown content of any found result by passing its `results[].path` to [vercel/get-page](/apis/vercel/get-page).\n- Data comes from Vercel and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/vercel/search-docs",
+  "created_at": "2026-12-28T15:38:24.175Z"
+}

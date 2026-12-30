@@ -1,0 +1,71 @@
+{
+  "name": "psauction-se/list-auctions",
+  "display_name": "PS Auction List Auctions",
+  "type": "api",
+  "vendor": "PS Auction",
+  "vendor_slug": "psauction-se",
+  "description": "Discovering which auctions (bankruptcy estates, divestments, surplus sales) are open or recently closed on psauction.se before drilling into one with list_auction_items.",
+  "tags": [
+    "api",
+    "psauction-se",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "psauction-se",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/psauction-se/list-auctions"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Page."
+      },
+      "ended": {
+        "type": "boolean",
+        "example": false,
+        "description": "List ended auctions (`isEnded=1`) instead of current ones."
+      },
+      "limit": {
+        "type": "number",
+        "example": 50,
+        "description": "Auctions per page (client-side slice of the full calendar)."
+      },
+      "language": {
+        "type": "string",
+        "example": "sv",
+        "description": "Language."
+      },
+      "bankruptcy": {
+        "type": "boolean",
+        "example": false,
+        "description": "Apply the API's `bankruptcy=1` filter (bankruptcy-estate auctions)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# PS Auction List Auctions API\n\nReturns the PS Auction calendar containing active auctions or recently closed auctions with published results. Accepts optional filters for bankruptcy estate sales, ended status, language, and pagination settings. Each auction record includes identification numbers, closing schedules, item counts, locations, and direct URLs.\n\n## Use cases\n\n- Discover active liquidation and surplus sales to retrieve auction IDs for lot-level inspection.\n- Monitor upcoming closing dates across all active auctions on psauction.se.\n- Filter exclusively for bankruptcy estate auctions across Swedish regions.\n- Track recently concluded auctions to analyze historical auction outcomes.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/psauction-se/list-auctions\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `bankruptcy` | boolean | No | Apply the API's `bankruptcy=1` filter (bankruptcy-estate auctions). |\n| `ended` | boolean | No | List ended auctions (`isEnded=1`) instead of current ones. |\n| `language` | string | No | Language. |\n| `limit` | number | No | Auctions per page (client-side slice of the full calendar). |\n| `page` | number | No | Page. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"auctions\": [\n    {\n      \"auction_number\": 71727,\n      \"category\": \"Profma AB i konkurs\",\n      \"closing_day\": \"2026-12-29\",\n      \"description_html\": \"<p><u>Inga reservationspriser.</u></p>\\n\\n<p>Auktionen inneh&aring;ller bland annat stork&ouml;ks- och restaurangutrustning fr&aring;n Profma AB:s konkursbo. H...\",\n      \"ends_at\": \"2026-12-29T15:19:00+00:00\",\n      \"free_shipping\": false,\n      \"id\": 71777,\n      \"image_url\": \"https://d2q01ftr6ua4w.cloudfront.net/assets/images/thumb_10868215_auction_image_fixed_480x340.png?t=1797852018\",\n      \"is_bankruptcy\": false,\n      \"is_ended\": false,\n      \"location\": \"51250 Svenljunga\",\n      \"no_reserve\": false,\n      \"object_count\": 51,\n      \"slug\": \"profma-ab-i-konkurs-17\",\n      \"title\": \"Profma AB i konkurs\",\n      \"url\": \"https://psauction.se/auction/71727/profma-ab-i-konkurs-17\"\n    }\n  ],\n  \"bankruptcy\": false,\n  \"closing_days\": 13,\n  \"count\": 50,\n  \"ended\": false,\n  \"language\": \"sv\",\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798474309064,\n  \"page\": 1,\n  \"page_size\": 50,\n  \"total\": 124\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `auctions[].auction_number` | The public identifier of the auction, used as an input parameter for item listing endpoints. |\n| `auctions[].title` | The display name or title of the auction. |\n| `auctions[].closing_day` | The calendar date when the auction finishes, formatted as YYYY-MM-DD. |\n| `auctions[].ends_at` | The exact closing timestamp in ISO 8601 format with UTC offset. |\n| `auctions[].object_count` | The total number of individual lots or items available in the auction. |\n| `auctions[].location` | The postal code and city where the auction items are located. |\n| `auctions[].is_bankruptcy` | Boolean flag indicating whether the auction represents a bankruptcy estate liquidation. |\n| `auctions[].url` | The direct web URL to the auction page on psauction.se. |\n| `total` | The total count of auctions matching the filter parameters. |\n| `next_page` | The page index to supply in the request to fetch the next slice of results, or null if on the last page. |\n\n## Notes\n\n- Set `ended` to true to query completed auctions rather than currently active events.\n- Set `bankruptcy` to true to restrict results solely to bankruptcy estate liquidations.\n- Pagination fields `page` and `limit` control client-side slicing over the full matching auction calendar.\n- Pass `auctions[].auction_number` into [psauction-se/list-auction-items](/apis/psauction-se/list-auction-items) to retrieve individual lots within an auction.\n- Data comes from PS Auction and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/psauction-se/list-auctions",
+  "created_at": "2026-12-28T15:16:48.573Z"
+}

@@ -1,0 +1,120 @@
+{
+  "name": "isrctn/search",
+  "display_name": "ISRCTN Search",
+  "type": "api",
+  "vendor": "ISRCTN",
+  "vendor_slug": "isrctn",
+  "description": "Find ISRCTN studies on a topic, from a sponsor or funder, in a country or with a recruitment status, before calling study for the full record.",
+  "tags": [
+    "api",
+    "isrctn",
+    "health"
+  ],
+  "capabilities": [
+    "api",
+    "isrctn",
+    "health"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/isrctn/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "term": {
+        "type": "string",
+        "description": "Free text searched across the whole record, with AND, OR, NOT, quoted phrases and parentheses, e.g. \"tranexamic acid\" AND trauma. Field constraints from the ISRCTN API also work (condition:asthma). Unbalanced quotes or parentheses are refused: the registry would silently match nothing."
+      },
+      "phase": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"PHASE1\"]"
+        ],
+        "description": "Any of these phases; combined phases match both (PHASE2 matches Phase I/II, Phase II and Phase II/III)."
+      },
+      "title": {
+        "type": "string",
+        "description": "Words in the public or scientific title, or the acronym, matched as a phrase, e.g. \"RECOVERY\"."
+      },
+      "funder": {
+        "type": "string",
+        "description": "Funder name, matched as a phrase, e.g. \"Wellcome Trust\"."
+      },
+      "status": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"RECRUITING\"]"
+        ],
+        "description": "Keep studies whose overall or recruitment status is any of these, computed as ISRCTN computes them (see overall_status and recruitment_status). The registry does not index computed statuses, so each page is filtered after fetching: total_count is null and a page can come back short with a next_page_token."
+      },
+      "country": {
+        "type": "string",
+        "description": "Recruitment country as the registry names it (\"United Kingdom\", \"United States of America\", \"Korea, South\"); UK, US, USA and common aliases work. \"United Kingdom\" also matches studies that list only England, Scotland, Wales or Northern Ireland."
+      },
+      "sponsor": {
+        "type": "string",
+        "description": "Sponsor organisation, matched as a phrase, e.g. \"University of Oxford\"."
+      },
+      "condition": {
+        "type": "string",
+        "description": "Condition or disease, matched as a phrase, e.g. \"breast cancer\"."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 10,
+        "description": "Studies per page."
+      },
+      "page_token": {
+        "type": "string",
+        "description": "next_page_token from the previous page; return the same filters again."
+      },
+      "study_type": {
+        "type": "string",
+        "example": "INTERVENTIONAL",
+        "description": "Primary study design."
+      },
+      "intervention": {
+        "type": "string",
+        "description": "Intervention, drug or device, matched as a phrase, e.g. \"tranexamic acid\"."
+      },
+      "registered_to": {
+        "type": "string",
+        "description": "Registered on or before this date, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "updated_since": {
+        "type": "string",
+        "description": "Record edited on or after this date, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "registered_from": {
+        "type": "string",
+        "description": "Registered (ISRCTN assigned) on or after this date, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# ISRCTN Search API\n\nSearch the ISRCTN registry (GET /api/query). Combine free text with condition, intervention, sponsor, funder, title, recruitment country, phase, study type, registration or change dates, and a status filter computed the way ISRCTN computes recruitment status. Returns one page of study summaries, newest registration first, each with its ISRCTN, DOI, statuses, phases, conditions, lead sponsor, enrolment, key dates, countries and any ClinicalTrials.gov numbers, plus a page token. An empty result is a valid empty page.\n\n## When to use\n\nFind ISRCTN studies on a topic, from a sponsor or funder, in a country or with a recruitment status, before calling study for the full record. For a known ISRCTN, URL or NCT/EudraCT/IRAS number, call study directly.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/isrctn/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `condition` | string | No | Condition or disease, matched as a phrase, e.g. \"breast cancer\". |\n| `country` | string | No | Recruitment country as the registry names it (\"United Kingdom\", \"United States of America\", \"Korea, South\"); UK, US, USA and common aliases work. \"United Kingdom\" also matches studies that list only England, Scotland, Wales or Northern Ireland. |\n| `funder` | string | No | Funder name, matched as a phrase, e.g. \"Wellcome Trust\". |\n| `intervention` | string | No | Intervention, drug or device, matched as a phrase, e.g. \"tranexamic acid\". |\n| `page_size` | number | No | Studies per page. |\n| `page_token` | string | No | next_page_token from the previous page; return the same filters again. |\n| `phase` | array<string> | No | Any of these phases; combined phases match both (PHASE2 matches Phase I/II, Phase II and Phase II/III). |\n| `registered_from` | string | No | Registered (ISRCTN assigned) on or after this date, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `registered_to` | string | No | Registered on or before this date, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `sponsor` | string | No | Sponsor organisation, matched as a phrase, e.g. \"University of Oxford\". |\n| `status` | array<string> | No | Keep studies whose overall or recruitment status is any of these, computed as ISRCTN computes them (see overall_status and recruitment_status). The registry does not index computed statuses, so each page is filtered after fetching: total_count is null and a page can come back short with a next_page_token. |\n| `study_type` | string | No | Primary study design. |\n| `term` | string | No | Free text searched across the whole record, with AND, OR, NOT, quoted phrases and parentheses, e.g. \"tranexamic acid\" AND trauma. Field constraints from the ISRCTN API also work (condition:asthma). Unbalanced quotes or parentheses are refused: the registry would silently match nothing. |\n| `title` | string | No | Words in the public or scientific title, or the acronym, matched as a phrase, e.g. \"RECOVERY\". |\n| `updated_since` | string | No | Record edited on or after this date, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n\n## Example response\n\nExample response published by the data provider, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"api_url\": \"https://www.isrctn.com/api/query/format/default?q=condition%3A%22asthma%22%20AND%20%28recruitmentCountry%3A%22United%20Kingdom%22%20OR%20recruitmentCountry%3...\",\n  \"license\": {\n    \"attribution\": \"Study records from the ISRCTN registry (https://www.isrctn.com), contributed by each study's registering researchers under CC BY 4.0; cite a study by its DOI.\",\n    \"name\": \"CC BY 4.0\",\n    \"url\": \"https://creativecommons.org/licenses/by/4.0/\"\n  },\n  \"next_page_token\": \"20260827072933741657_1_a679746c\",\n  \"observed_at_ms\": 1792531058355,\n  \"query\": \"condition:\\\"asthma\\\" AND (recruitmentCountry:\\\"United Kingdom\\\" OR recruitmentCountry:\\\"England\\\" OR recruitmentCountry:\\\"Scotland\\\" OR recruitmentCountry:\\\"Wales\\\" OR...\",\n  \"studies\": [\n    {\n      \"acronym\": \"WRAPT\",\n      \"brief_title\": \"Weight reduction in asthma programme with tirzepatide\",\n      \"completion_date\": \"2028-01-01\",\n      \"conditions\": [\n        \"Asthma with obesity\"\n      ],\n      \"countries\": [\n        \"United Kingdom\"\n      ],\n      \"doi\": \"10.1186/ISRCTN91904759\",\n      \"enrollment\": {\n        \"count\": 138,\n        \"type\": \"ESTIMATED\"\n      },\n      \"has_results\": false,\n      \"interventions\": [\n        {\n          \"name\": \"Tirzepatide\",\n          \"type\": \"Drug\"\n        }\n      ],\n      \"isrctn\": \"ISRCTN91904759\",\n      \"last_updated_date\": \"2026-10-09\",\n      \"lead_sponsor\": {\n        \"class\": null,\n        \"name\": \"University of East Anglia\"\n      },\n      \"nct_ids\": [],\n      \"official_title\": \"Weight Reduction in Asthma Programme with Tirzepatide (WRAPT): clinical efficacy and mechanisms of action\",\n      \"overall_status\": \"ONGOING\",\n      \"phases\": [\n        \"PHASE2\"\n      ],\n      \"recruitment_end_date\": \"2027-10-31\",\n      \"recruitment_start_date\": \"2026-11-09\",\n      \"recruitment_status\": \"NOT_YET_RECRUITING\",\n      \"registered_date\": \"2026-09-21\",\n      \"source_url\": \"https://www.isrctn.com/ISRCTN91904759\",\n      \"study_type\": \"INTERVENTIONAL\",\n      \"why_stopped\": null\n    }\n  ],\n  \"total_count\": 177\n}\n```\n\n## Notes\n\n- Data comes from ISRCTN and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/isrctn/search",
+  "created_at": "2026-12-28T14:51:31.849Z"
+}

@@ -1,0 +1,107 @@
+{
+  "name": "ubuntu/cves",
+  "display_name": "Ubuntu Security Notices and CVE Tracker Cves",
+  "type": "api",
+  "vendor": "Ubuntu Security Notices and CVE Tracker",
+  "vendor_slug": "ubuntu",
+  "description": "Search Ubuntu security vulnerabilities, CVSS scores, and fixing USNs by package, release, priority, or status to evaluate patch availability.",
+  "tags": [
+    "api",
+    "ubuntu",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "ubuntu",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/ubuntu/cves"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A pasted ubuntu.com/security/cves list or cves.json URL (q, package, version, status, priority, order, sort_by, offset apply). Explicit fields win."
+      },
+      "sort": {
+        "type": "string",
+        "example": "published",
+        "description": "Sort by publication (default) or last change."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Results per page, default 10 (Ubuntu's maximum is 20)."
+      },
+      "order": {
+        "type": "string",
+        "example": "newest",
+        "description": "Default newest."
+      },
+      "query": {
+        "type": "string",
+        "description": "Text matched against the CVE id and descriptions."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor of a previous page."
+      },
+      "status": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"needed\"]"
+        ],
+        "description": "Package statuses to match (any)."
+      },
+      "package": {
+        "type": "string",
+        "example": "openssh",
+        "description": "Source package name, e.g. openssh, linux, nginx."
+      },
+      "release": {
+        "type": "string",
+        "description": "Ubuntu release as a codename (noble, jammy, focal) or version (24.04, 22.04); also accepts labels like 'Ubuntu 24.04 LTS'."
+      },
+      "priority": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"critical\"]"
+        ],
+        "description": "Ubuntu priorities to match (any)."
+      },
+      "exact_package": {
+        "type": "boolean",
+        "example": false,
+        "description": "Keep only CVEs listing exactly this package, with the given status on the given release. Default true."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Ubuntu Security Notices and CVE Tracker Cves API\n\nThis API searches the Ubuntu CVE tracker and returns matching security vulnerabilities along with their priority, CVSS scores, descriptions, fixing Ubuntu Security Notices (USNs), and per-release package patch statuses. It accepts filters such as package name, CVE identifier, keyword query, Ubuntu release version or codename, package status, and priority level. You can also query it using a direct Ubuntu CVE list or cves.json URL.\n\n## Use cases\n\n- List unpatched CVEs marked as 'needed' for a specific package on an active Ubuntu release.\n- Monitor newly published high or critical priority vulnerabilities affecting Ubuntu systems.\n- Check whether a specific software component is marked as not-affected, deferred, or pending across different Ubuntu versions.\n- Audit historical vulnerabilities and their corresponding USN fix announcements for package dependencies.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/ubuntu/cves\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"package\": \"openssh\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | next_cursor of a previous page. |\n| `exact_package` | boolean | No | Keep only CVEs listing exactly this package, with the given status on the given release. Default true. |\n| `limit` | number | No | Results per page, default 10 (Ubuntu's maximum is 20). |\n| `order` | string | No | Default newest. |\n| `package` | string | No | Source package name, e.g. openssh, linux, nginx. |\n| `priority` | array<string> | No | Ubuntu priorities to match (any). |\n| `query` | string | No | Text matched against the CVE id and descriptions. |\n| `release` | string | No | Ubuntu release as a codename (noble, jammy, focal) or version (24.04, 22.04); also accepts labels like 'Ubuntu 24.04 LTS'. |\n| `sort` | string | No | Sort by publication (default) or last change. |\n| `status` | array<string> | No | Package statuses to match (any). |\n| `url` | string | No | A pasted ubuntu.com/security/cves list or cves.json URL (q, package, version, status, priority, order, sort_by, offset apply). Explicit fields win. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 10,\n  \"next_cursor\": \"10\",\n  \"notice\": \"Ubuntu security notices and CVE data by Canonical Ltd. (https://ubuntu.com/security), also published under CC BY-SA 4.0 at https://security-metadata.canonica...\",\n  \"observed_at_ms\": 1798478065064,\n  \"results\": [\n    {\n      \"cvss\": {\n        \"v3_score\": 8.1,\n        \"v3_severity\": \"HIGH\",\n        \"v3_vector\": \"CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H\",\n        \"v4_vector\": null\n      },\n      \"description\": \"sshd in OpenSSH before 10.6p2 on Linux, when musl libc is used without PAM,\\nlacks a workaround for a password authentication bypass (related to\\nmisinterpreta...\",\n      \"id\": \"CVE-2026-123158\",\n      \"notices\": [],\n      \"packages\": [\n        {\n          \"name\": \"openssh\",\n          \"statuses\": [\n            {\n              \"component\": null,\n              \"detail\": null,\n              \"pocket\": \"security\",\n              \"release\": \"upstream\",\n              \"release_version\": null,\n              \"status\": \"needs-triage\"\n            }\n          ]\n        }\n      ],\n      \"priority\": \"high\",\n      \"published\": \"2026-11-05T16:17:00\",\n      \"status\": \"active\",\n      \"updated_at\": \"2026-11-18T10:00:56.901056+00:00\",\n      \"url\": \"https://ubuntu.com/security/CVE-2026-123158\"\n    }\n  ],\n  \"source_url\": \"https://ubuntu.com/security/cves.json?limit=20&offset=0&package=openssh\",\n  \"upstream_total\": 126\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of CVE records returned in the current response page. |\n| `next_cursor` | Pagination cursor token to pass into subsequent requests to retrieve the next page of results. |\n| `results[].id` | The common vulnerability and exposure identifier, such as CVE-2026-123158. |\n| `results[].priority` | The severity priority assigned by Ubuntu, such as critical, high, medium, or low. |\n| `results[].cvss.v3_score` | The CVSS version 3 base score as a floating-point number from 0.0 to 10.0, or null if unassigned. |\n| `results[].description` | Text summary describing the security flaw and how it manifests. |\n| `results[].packages[].name` | The Ubuntu source package name associated with the vulnerability. |\n| `results[].packages[].statuses[].release` | The target Ubuntu series codename (such as jammy or focal) or 'upstream'. |\n| `results[].packages[].statuses[].status` | The patch state for the release, such as needed, needs-triage, pending, deferred, released, or not-affected. |\n| `upstream_total` | The total number of matching CVEs found by the upstream Ubuntu tracker. |\n\n## Notes\n\n- Pagination is handled using the 'cursor' parameter with the value from 'next_cursor'; the 'limit' parameter defaults to 10 and cannot exceed 20.\n- The 'exact_package' parameter defaults to true to filter out substring package matches (like rust-openssl when searching for openssl).\n- Ubuntu releases can be provided as numeric versions (e.g., '22.04') or series codenames (e.g., 'jammy').\n- To look up full details for a single vulnerability or specific security advisory, refer to [ubuntu/cve](/apis/ubuntu/cve) or [ubuntu/notice](/apis/ubuntu/notice).\n- Data comes from Ubuntu Security Notices and CVE Tracker and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/ubuntu/cves",
+  "created_at": "2026-12-28T15:35:38.132Z"
+}

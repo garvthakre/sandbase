@@ -1,0 +1,80 @@
+{
+  "name": "join/jobs",
+  "display_name": "JOIN job ads Jobs",
+  "type": "api",
+  "vendor": "JOIN job ads",
+  "vendor_slug": "join",
+  "description": "Start here with an employer slug (or company_id from company) to enumerate its openings; pass next_page back as page.",
+  "tags": [
+    "api",
+    "join",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "join",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/join/jobs"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A pasted employer page URL https://join.com/companies/<slug>. Exactly one of company_slug, company_id or url. Pattern: ^https?://."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page; pass next_page back here. A page past the last one is rejected as invalid_input."
+      },
+      "city_id": {
+        "type": "string",
+        "description": "JOIN city UUID (filters.placeIds); from company offices[].city_id or aggregations.cities[].city_id. Pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 20,
+        "description": "Ads per page (the API accepted up to 50)."
+      },
+      "company_id": {
+        "type": "string",
+        "description": "JOIN's numeric company id (company.company_id). Exactly one of company_slug, company_id or url. Pattern: ^[0-9]{1,12}$."
+      },
+      "category_ids": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "description": "JOIN category ids (filters.categoryIds); ids from categories or aggregations.categories."
+      },
+      "company_slug": {
+        "type": "string",
+        "example": "accenture",
+        "description": "The employer's slug on join.com: the segment after https://join.com/companies/ (equals company.domain in JOIN payloads), e.g. accenture, join. Case-insensitive. Pattern: ^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# JOIN job ads Jobs API\n\nReturns a paginated list of active job advertisements for a specific employer on JOIN, along with category and city aggregation counts. It requires an employer identifier provided via company_slug, company_id, or url. Results can be filtered server-side by category IDs and city UUIDs.\n\n## Use cases\n\n- Enumerate all current job openings published by a specific company.\n- Filter an employer's open roles by department using category identifiers.\n- Analyze an employer's hiring distribution across different office cities and remote setups.\n- Extract job IDs to fetch detailed job profiles and compensation packages from the job details API.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/join/jobs\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"company_slug\": \"accenture\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `category_ids` | array<number> | No | JOIN category ids (filters.categoryIds); ids from categories or aggregations.categories. |\n| `city_id` | string | No | JOIN city UUID (filters.placeIds); from company offices[].city_id or aggregations.cities[].city_id. Pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$. |\n| `company_id` | string | No | JOIN's numeric company id (company.company_id). Exactly one of company_slug, company_id or url. Pattern: ^[0-9]{1,12}$. |\n| `company_slug` | string | No | The employer's slug on join.com: the segment after https://join.com/companies/ (equals company.domain in JOIN payloads), e.g. accenture, join. Case-insensitive. Pattern: ^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$. |\n| `page` | number | No | 1-based page; pass next_page back here. A page past the last one is rejected as invalid_input. |\n| `page_size` | number | No | Ads per page (the API accepted up to 50). |\n| `url` | string | No | A pasted employer page URL https://join.com/companies/<slug>. Exactly one of company_slug, company_id or url. Pattern: ^https?://. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"aggregations\": {\n    \"categories\": [\n      {\n        \"category_id\": 354,\n        \"count\": 1\n      }\n    ],\n    \"cities\": [\n      {\n        \"city_id\": \"04d66278-4ebb-4c00-a281-ed2aa195250d\",\n        \"count\": 2,\n        \"name\": \"Berlin, Germany\"\n      }\n    ]\n  },\n  \"category_ids\": null,\n  \"city_id\": null,\n  \"company\": {\n    \"id\": 1067,\n    \"name\": \"Accenture\",\n    \"slug\": \"accenture\",\n    \"url\": \"https://join.com/companies/accenture\"\n  },\n  \"count\": 20,\n  \"items\": [\n    {\n      \"category\": {\n        \"id\": 381,\n        \"name\": \"Manufacturing, Production\"\n      },\n      \"city\": {\n        \"country\": \"Germany\",\n        \"id\": \"f005f6e6-32a0-49d3-b1b5-0fe6496e2968\",\n        \"name\": \"Hamburg\",\n        \"region\": \"Hamburg\"\n      },\n      \"contract_type\": {\n        \"id\": 24,\n        \"name\": \"Permanent employment (Unbefristeter Arbeitsvertrag)\"\n      },\n      \"country\": {\n        \"iso3166\": \"DE\",\n        \"name\": \"Germany\"\n      },\n      \"created_at\": \"2026-12-21T09:04:40.920Z\",\n      \"employment_terms\": {\n        \"annual_vacation_days\": 26,\n        \"duration_months\": null,\n        \"probation_months\": 6,\n        \"start_date\": null,\n        \"weekly_working_hours\": 40\n      },\n      \"employment_type\": {\n        \"id\": 6,\n        \"name\": \"Employee\"\n      },\n      \"hybrid\": null,\n      \"id\": 17058378,\n      \"id_param\": \"17058378-herstellungsmitarbeiter-luftfahrt-all-genders\",\n      \"last_id\": 17058378,\n      \"remote_type\": null,\n      \"status\": \"ONLINE\",\n      \"title\": \"Herstellungsmitarbeiter Luftfahrt (all genders)\",\n      \"updated_at\": \"2026-12-21T09:30:18.123Z\",\n      \"url\": \"https://join.com/companies/accenture/17058378-herstellungsmitarbeiter-luftfahrt-all-genders\",\n      \"workplace_type\": \"ONSITE\"\n    }\n  ],\n  \"next_page\": null,\n  \"observed_at_ms\": 1798442047233,\n  \"page\": 1,\n  \"page_count\": 1,\n  \"page_size\": 20,\n  \"row_count\": 20,\n  \"source\": \"join.com\",\n  \"source_url\": \"https://join.com/candidate-api/graphql\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `aggregations.categories[].category_id` | Numeric identifier for the job category, usable in category_ids filters. |\n| `aggregations.cities[].city_id` | UUID of the location office, or null for remote roles, usable in the city_id filter. |\n| `items[].id` | Unique integer identifier for the job advertisement. |\n| `items[].workplace_type` | Workplace arrangement policy, such as ONSITE or HYBRID. |\n| `items[].employment_terms.weekly_working_hours` | Expected weekly commitment in working hours. |\n| `items[].employment_terms.annual_vacation_days` | Total allocated paid vacation days per calendar year. |\n| `items[].hybrid.weekly_in_office_days` | Required number of in-office working days per week for hybrid arrangements. |\n| `next_page` | Page number to supply in the subsequent request for pagination, or null if on the last page. |\n\n## Notes\n\n- Identify the employer using exactly one parameter: company_slug, company_id (from [join/company](/apis/join/company)), or url.\n- JOIN does not support free-text keyword search; filter listings by category_ids (discoverable via [join/categories](/apis/join/categories)) or city_id.\n- Salary information is omitted from list items; retrieve compensation and full descriptions using [join/job](/apis/join/job) with the listing id.\n- Pagination uses 1-based indexing with page sizes up to 50 ads, and querying a page past the final one returns an invalid_input error.\n- Data comes from JOIN job ads and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/join/jobs",
+  "created_at": "2026-12-28T05:14:39.128Z"
+}

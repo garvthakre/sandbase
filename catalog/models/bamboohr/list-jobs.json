@@ -1,0 +1,79 @@
+{
+  "name": "bamboohr/list-jobs",
+  "display_name": "BambooHR Careers List Jobs",
+  "type": "api",
+  "vendor": "BambooHR Careers",
+  "vendor_slug": "bamboohr",
+  "description": "Listing or searching open jobs on a company's <company>.bamboohr.com/careers board.",
+  "tags": [
+    "api",
+    "bamboohr",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "bamboohr",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/bamboohr/list-jobs"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "company"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum jobs to return per page (default 50)."
+      },
+      "query": {
+        "type": "string",
+        "description": "Case-insensitive substring filter on job title or department."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Zero-based offset into matching jobs (default 0)."
+      },
+      "company": {
+        "type": "string",
+        "example": "armstrongfluidtechnology",
+        "description": "Employer's BambooHR subdomain slug (e.g. armstrongfluidtechnology for armstrongfluidtechnology.bamboohr.com). Pattern: ^[a-zA-Z0-9][a-zA-Z0-9-]{0,62}$."
+      },
+      "location": {
+        "type": "string",
+        "description": "Case-insensitive substring filter on city, state, or country."
+      },
+      "department": {
+        "type": "string",
+        "description": "Case-insensitive substring filter on department name."
+      },
+      "continuation": {
+        "type": "string",
+        "description": "Opaque offset cursor returned by a previous page."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# BambooHR Careers List Jobs API\n\nThis API returns a list of active job postings published on an employer's BambooHR careers page. It requires the company's BambooHR subdomain slug as an input, with optional filters for department, location, and search keywords.\n\n## Use cases\n\n- Aggregating open job listings from specific employers onto a niche job board.\n- Monitoring open headcount across target companies by department or role.\n- Filtering open positions at an employer by city, state, or country.\n- Collecting job IDs to fetch full descriptions with [bamboohr/get-job](/apis/bamboohr/get-job).\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/bamboohr/list-jobs\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"company\": \"armstrongfluidtechnology\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `company` | string | Yes | Employer's BambooHR subdomain slug (e.g. armstrongfluidtechnology for armstrongfluidtechnology.bamboohr.com). Pattern: ^[a-zA-Z0-9][a-zA-Z0-9-]{0,62}$. |\n| `continuation` | string | No | Opaque offset cursor returned by a previous page. |\n| `department` | string | No | Case-insensitive substring filter on department name. |\n| `limit` | number | No | Maximum jobs to return per page (default 50). |\n| `location` | string | No | Case-insensitive substring filter on city, state, or country. |\n| `offset` | number | No | Zero-based offset into matching jobs (default 0). |\n| `query` | string | No | Case-insensitive substring filter on job title or department. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"board_total\": 165,\n  \"company\": \"armstrongfluidtechnology\",\n  \"items\": [\n    {\n      \"city\": \"Bengaluru\",\n      \"country\": null,\n      \"department\": \"Sales Support\",\n      \"department_id\": \"21275\",\n      \"employment_status\": \"Full-Time Permanent\",\n      \"id\": \"406\",\n      \"is_remote\": null,\n      \"location_type\": \"0\",\n      \"state\": \"Karnataka\",\n      \"title\": \"Graduate Engineer Trainee, Sales Support\",\n      \"url\": \"https://armstrongfluidtechnology.bamboohr.com/careers/406\"\n    }\n  ],\n  \"limit\": 50,\n  \"offset\": 0,\n  \"source_url\": \"https://armstrongfluidtechnology.bamboohr.com/careers/list\",\n  \"total_matching\": 165\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `board_total` | Total count of active job postings published on the company's career board. |\n| `total_matching` | Total count of job postings matching the query and filter parameters. |\n| `items[].id` | Unique string identifier for the job opening. |\n| `items[].title` | Official job title for the open position. |\n| `items[].department` | Name of the organizational department offering the role. |\n| `items[].employment_status` | Work schedule and contract classification, such as 'Full-Time Permanent'. |\n| `items[].city` | City where the role is based, or null if not specified. |\n| `items[].state` | State, province, or region where the role is based, or null if not specified. |\n| `items[].url` | Direct URL to view and apply for the job on BambooHR. |\n\n## Notes\n\n- The `company` parameter must be the subdomain slug rather than a full URL (e.g., 'armstrongfluidtechnology' for 'armstrongfluidtechnology.bamboohr.com').\n- Pagination defaults to 50 items per page and can be advanced using either the numerical `offset` parameter or the `continuation` cursor token.\n- Text filters (`department`, `location`, and `query`) perform case-insensitive substring matching against existing postings.\n- Data comes from BambooHR Careers and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/bamboohr/list-jobs",
+  "created_at": "2026-12-28T14:04:20.66Z"
+}

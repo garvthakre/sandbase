@@ -1,0 +1,65 @@
+{
+  "name": "yr-no/warnings",
+  "display_name": "Yr Warnings",
+  "type": "api",
+  "vendor": "Yr",
+  "vendor_slug": "yr-no",
+  "description": "Current severe-weather warnings for Norway and its sea areas.",
+  "tags": [
+    "api",
+    "yr-no",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "yr-no",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/yr-no/warnings"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A yr.no page URL containing the location id, e.g. https://www.yr.no/en/forecast/daily-table/1-73738/Norway/Oslo/Oslo/Blindern."
+      },
+      "language": {
+        "type": "string",
+        "example": "en",
+        "description": "Text language for names and descriptions: en (English), nb (Bokmål), nn (Nynorsk), sme (Northern Sami)."
+      },
+      "location_id": {
+        "type": "string",
+        "example": "<source>-<number>",
+        "description": "Yr location id `<source>-<number>` (e.g. 1-73738 Blindern, 1-92416 Bergen, 2-2950159 Berlin). Station ids `5-<MET station number>` (e.g. 5-18700) pin observations to that station. Pattern: ^[0-9]+-[0-9]+$."
+      },
+      "include_content": {
+        "type": "boolean",
+        "example": false,
+        "description": "Include the warning text blocks."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Yr Warnings API\n\nThis API retrieves active Common Alerting Protocol (CAP) severe-weather warnings issued by MET Norway for Norway and adjacent marine regions. It accepts an optional location identifier or Yr page URL to restrict alerts to a specific place, alongside parameters to specify language and include full descriptive text. If no location is supplied, it returns all currently active warnings nationwide.\n\n## Use cases\n\n- Monitor active gale and storm warnings across Norwegian maritime shipping routes.\n- Check whether severe weather alerts are currently active for a specific municipality before dispatching field crews.\n- Display color-coded warning banners on regional travel and transportation status dashboards.\n- Trigger push notifications when extreme weather advisories change or expire in monitored districts.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/yr-no/warnings\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `include_content` | boolean | No | Include the warning text blocks. |\n| `language` | string | No | Text language for names and descriptions: en (English), nb (Bokmål), nn (Nynorsk), sme (Northern Sami). |\n| `location_id` | string | No | Yr location id `<source>-<number>` (e.g. 1-73738 Blindern, 1-92416 Bergen, 2-2950159 Berlin). Station ids `5-<MET station number>` (e.g. 5-18700) pin observations to that station. Pattern: ^[0-9]+-[0-9]+$. |\n| `url` | string | No | A yr.no page URL containing the location id, e.g. https://www.yr.no/en/forecast/daily-table/1-73738/Norway/Oslo/Oslo/Blindern. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 59,\n  \"language\": \"en\",\n  \"location_id\": null,\n  \"observed_at_ms\": 1798476162536,\n  \"source_url\": \"https://www.yr.no/api/v0/warnings?language=en\",\n  \"warnings\": [\n    {\n      \"areas\": [\n        \"Andenes - Hekkingen\"\n      ],\n      \"content\": null,\n      \"counties\": [],\n      \"effective\": \"2026-12-27T10:00:00+01:00\",\n      \"event_status\": \"Ongoing\",\n      \"event_type\": \"Gale\",\n      \"expires\": \"2026-12-28T23:00:00+01:00\",\n      \"id\": \"2.49.0.1.578.0.20261228080948.002_1\",\n      \"is_land\": false,\n      \"is_marine\": true,\n      \"label\": \"Sea and coast\",\n      \"long_title\": \"Ongoing: Gale (Andenes - Hekkingen)\",\n      \"municipalities\": [],\n      \"onset\": \"2026-12-27T10:00:00+01:00\",\n      \"sender_name\": \"MET Norway\",\n      \"severity\": \"Moderate\",\n      \"short_title\": \"Ongoing: Gale\",\n      \"url\": \"https://www.yr.no/api/v0/warnings/2.49.0.1.578.0.20261228080948.002_1/\"\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of active warnings returned in the response list. |\n| `language` | The language code used for localized text fields, such as 'en', 'nb', 'nn', or 'sme'. |\n| `warnings[].id` | The unique identifier string assigned to the specific CAP warning alert. |\n| `warnings[].event_type` | The hazard category for the alert, such as 'Gale' or other severe weather phenomena. |\n| `warnings[].event_status` | The current state of the alert, such as 'Ongoing'. |\n| `warnings[].severity` | The risk classification level of the warning, such as 'Moderate'. |\n| `warnings[].onset` | The ISO 8601 timestamp with timezone offset indicating when the weather event begins. |\n| `warnings[].expires` | The ISO 8601 timestamp with timezone offset indicating when the warning is scheduled to end. |\n| `warnings[].is_marine` | A boolean indicating whether the warning applies to open sea, coastlines, or marine zones. |\n| `warnings[].areas[]` | The geographic areas, straits, or named coastal segments covered by the warning. |\n\n## Notes\n\n- To limit warnings to a specific area, provide a `location_id` matching the pattern `^[0-9]+-[0-9]+$` or look up identifiers using [yr-no/search-locations](/apis/yr-no/search-locations).\n- When querying a specific location that currently has no severe weather advisories, `warnings` returns an empty array.\n- Set `include_content` to `true` to receive detailed warning description blocks instead of null in the `content` field.\n- Data comes from Yr and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/yr-no/warnings",
+  "created_at": "2026-12-28T15:42:10.723Z"
+}

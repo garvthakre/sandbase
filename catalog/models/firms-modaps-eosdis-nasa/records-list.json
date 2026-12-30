@@ -1,0 +1,83 @@
+{
+  "name": "firms-modaps-eosdis-nasa/records-list",
+  "display_name": "NASA FIRMS active fire detections Records List",
+  "type": "api",
+  "vendor": "NASA FIRMS active fire detections",
+  "vendor_slug": "firms-modaps-eosdis-nasa",
+  "description": "Collect every current detection of a sensor for a window and region; walk regions instead of Global to keep 7d files small.",
+  "tags": [
+    "api",
+    "firms-modaps-eosdis-nasa",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "firms-modaps-eosdis-nasa",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/firms-modaps-eosdis-nasa/records-list"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "sensor",
+      "window"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 1000,
+        "description": "Maximum rows per page. Rows left in the fetched byte range are re-read on the next page."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "`next_cursor` from the previous page. Omit for the first page; a cursor from another file or sensor is rejected."
+      },
+      "region": {
+        "type": "string",
+        "example": "Global",
+        "description": "Default Global. landsat only posts Canada and USA_contiguous_and_Hawaii."
+      },
+      "sensor": {
+        "type": "string",
+        "example": "suomi-npp-viirs-c2",
+        "description": "Sensor."
+      },
+      "window": {
+        "type": "string",
+        "example": "24h",
+        "description": "Window."
+      },
+      "page_bytes": {
+        "type": "number",
+        "example": 4194304,
+        "description": "Bytes fetched per page (one Range request). Default 4 MiB."
+      },
+      "summary_only": {
+        "type": "boolean",
+        "example": false,
+        "description": "Count the rows of the page without returning them (records is empty)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NASA FIRMS active fire detections Records List API\n\nThis API returns active fire detection records parsed from NASA FIRMS CSV files for a designated sensor, time window, and geographic region. Each request reads a byte range pinned to a specific file publication to prevent version mixing across pages. Requests require at least the `sensor` and `window` parameters.\n\n## Use cases\n\n- Ingest daily global fire detection points from Suomi NPP VIIRS into an environmental monitoring database.\n- Count active fires across a specified region without downloading full data rows by enabling summary mode.\n- Walk segmented geographical regions over a 7-day window to process fire data in smaller byte chunks.\n- Verify source file checksums and publication timestamps to ensure reproducible tracking of fire activity.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/firms-modaps-eosdis-nasa/records-list\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"sensor\": \"suomi-npp-viirs-c2\", \"window\": \"24h\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | `next_cursor` from the previous page. Omit for the first page; a cursor from another file or sensor is rejected. |\n| `limit` | number | No | Maximum rows per page. Rows left in the fetched byte range are re-read on the next page. |\n| `page_bytes` | number | No | Bytes fetched per page (one Range request). Default 4 MiB. |\n| `region` | string | No | Default Global. landsat only posts Canada and USA_contiguous_and_Hawaii. |\n| `sensor` | string | Yes | Sensor. |\n| `summary_only` | boolean | No | Count the rows of the page without returning them (records is empty). |\n| `window` | string | Yes | Window. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"columns\": [\n    \"latitude\"\n  ],\n  \"count\": 0,\n  \"next_cursor\": null,\n  \"observed_at_ms\": 1798476184087,\n  \"page\": {\n    \"byte_end\": 112,\n    \"byte_start\": 0,\n    \"fetched_bytes\": 112,\n    \"rows\": 0,\n    \"sha256_verified\": true\n  },\n  \"publication\": {\n    \"etag\": \"\\\"cb29b22195c2bf4c59156adbc524a594\\\"\",\n    \"file_name\": \"SUOMI_VIIRS_C2_Global_24h.csv\",\n    \"file_url\": \"https://firms.modaps.eosdis.nasa.gov/data/active_fire/suomi-npp-viirs-c2/csv/SUOMI_VIIRS_C2_Global_24h.csv\",\n    \"publication_id\": \"SUOMI_VIIRS_C2_Global_24h.csv@fe0401e40606fd90dd4cf24dff508a93539089a4aecf701e2a3c85851fe9bf40\",\n    \"published_at\": \"2026-11-12T15:49:29Z\",\n    \"sha256\": \"fe0401e40606fd90dd4cf24dff508a93539089a4aecf701e2a3c85851fe9bf40\",\n    \"size_bytes\": 112\n  },\n  \"records\": [],\n  \"region\": \"Global\",\n  \"retrieved_at\": \"2026-12-28T16:43:04Z\",\n  \"sensor\": \"suomi-npp-viirs-c2\",\n  \"window\": \"24h\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `columns[]` | Column names included in the data file, such as coordinates and brightness temperatures. |\n| `count` | Number of detection records returned in the current page. |\n| `next_cursor` | Opaque pagination token encoding the next byte offset and file publication hash, or null if all bytes are read. |\n| `page.fetched_bytes` | Number of raw bytes retrieved from the source file in this request. |\n| `page.sha256_verified` | True if the full file was read in this page and matched the expected SHA-256 hash, otherwise false. |\n| `publication.file_name` | Name of the published NASA FIRMS active-fire CSV file. |\n| `publication.published_at` | UTC timestamp in ISO 8601 format showing when NASA FIRMS published this file version. |\n| `retrieved_at` | UTC timestamp in ISO 8601 format showing when the file data was retrieved. |\n\n## Notes\n\n- Pagination is byte-range based; pass `next_cursor` to continue, but if the file updates mid-walk, subsequent calls fail with issue code `publication_changed`.\n- Setting `summary_only` to `true` returns byte and row counts for the slice without populating the `records` array.\n- The `region` defaults to `Global`, though sensors such as `landsat` only support `Canada` and `USA_contiguous_and_Hawaii`.\n- To query spatial subsets instead of entire regional files, consider [firms-modaps-eosdis-nasa/fires-area](/apis/firms-modaps-eosdis-nasa/fires-area).\n- Data comes from NASA FIRMS active fire detections and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/firms-modaps-eosdis-nasa/records-list",
+  "created_at": "2026-12-28T14:38:17.312Z"
+}

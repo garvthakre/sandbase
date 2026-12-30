@@ -1,0 +1,55 @@
+{
+  "name": "digikey/product",
+  "display_name": "DigiKey US Product",
+  "type": "api",
+  "vendor": "DigiKey US",
+  "vendor_slug": "digikey",
+  "description": "You have a manufacturer part number, a DigiKey part number or a DigiKey product URL.",
+  "tags": [
+    "api",
+    "digikey",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "digikey",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/digikey/product"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "www.digikey.com product page, e.g. https://www.digikey.com/en/products/detail/raspberry-pi/SC0915/13624793"
+      },
+      "part_number": {
+        "type": "string",
+        "example": "ESP32-DEVKITC-32E",
+        "description": "Full manufacturer or DigiKey part number, ignoring case, e.g. ESP32-DEVKITC-32E or 296-9554-5-ND. Not a product name. Pass this or url."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# DigiKey US Product API\n\nThis API returns stock availability, lead times, and quantity-based pricing for a single electronic component listed on DigiKey US. It accepts either an exact manufacturer part number, a DigiKey part number, or a direct DigiKey product URL as input. Ambiguous part numbers that match multiple manufacturers or incomplete identifiers are rejected.\n\n## Use cases\n\n- Retrieving tier-based volume pricing across different packaging types for BOM cost estimation.\n- Checking live warehouse inventory and standard manufacturer lead times before ordering components.\n- Fetching technical documentation links and detailed descriptions for a known part number.\n- Monitoring backorder status and incoming inventory shipments for supply chain planning.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/digikey/product\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"part_number\": \"ESP32-DEVKITC-32E\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `part_number` | string | No | Full manufacturer or DigiKey part number, ignoring case, e.g. ESP32-DEVKITC-32E or 296-9554-5-ND. Not a product name. Pass this or url. |\n| `url` | string | No | www.digikey.com product page, e.g. https://www.digikey.com/en/products/detail/raspberry-pi/SC0915/13624793 |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"category\": [\n    \"Development Boards, Kits, Programmers\"\n  ],\n  \"currency\": \"USD\",\n  \"datasheet_url\": \"https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/7183/1965_ESP32-DevKitC_GSG_Ver1.4_2017.pdf\",\n  \"description\": \"ESP32-WROOM-32E 4MB FLASH\",\n  \"detailed_description\": \"The ESP32-DEVKITC-32E transceiver evaluation board from Espressif Systems is a powerful development tool for wireless communication technologies. It supports...\",\n  \"digikey_part_numbers\": [\n    \"1965-ESP32-DEVKITC-32E-ND\"\n  ],\n  \"manufacturer\": \"Espressif Systems\",\n  \"manufacturer_part_number\": \"ESP32-DEVKITC-32E\",\n  \"marketplace_only\": false,\n  \"notes\": [\n    \"Tariff Status: Tariff may apply if shipping to the United States. Tariff costs are calculated and will be displayed in the shopping cart.\"\n  ],\n  \"observed_at_ms\": 1798477295240,\n  \"part_status\": \"Active\",\n  \"pricing\": [\n    {\n      \"digikey_part_number\": \"1965-ESP32-DEVKITC-32E-ND\",\n      \"max_order_quantity\": null,\n      \"min_order_quantity\": 1,\n      \"packaging\": \"Bulk\",\n      \"price_breaks\": [\n        {\n          \"extended_price\": 10,\n          \"quantity\": 1,\n          \"unit_price\": 10\n        }\n      ]\n    }\n  ],\n  \"product_id\": \"12091810\",\n  \"stock\": {\n    \"backorder_allowed\": true,\n    \"incoming\": [],\n    \"manufacturer_lead_time\": \"8 Weeks\",\n    \"quantity\": 631,\n    \"status\": \"In-Stock: 631\"\n  },\n  \"url\": \"https://www.digikey.com/en/products/detail/espressif-systems/ESP32-DEVKITC-32E/12091810\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `manufacturer_part_number` | The exact part number assigned to the component by the manufacturer. |\n| `digikey_part_numbers[]` | A list of unique distributor SKU codes assigned to the product by DigiKey. |\n| `datasheet_url` | Direct URL to the official product datasheet PDF hosted on DigiKey servers. |\n| `stock.quantity` | The number of units immediately available in stock for dispatch. |\n| `stock.manufacturer_lead_time` | Estimated factory lead time for new production runs when inventory is exhausted, formatted as a duration string. |\n| `pricing[].packaging` | The packaging format for the given price tier, such as Bulk, Cut Tape, or Tape & Reel. |\n| `pricing[].price_breaks[].quantity` | The minimum unit purchase threshold required to qualify for the corresponding unit price. |\n| `pricing[].price_breaks[].unit_price` | The cost per single component at this quantity tier in USD. |\n| `observed_at_ms` | Unix timestamp in milliseconds when the stock and pricing data was recorded. |\n\n## Notes\n\n- Requests require either a full `part_number` or a DigiKey product `url`; do not provide descriptive product names.\n- If you only have general keywords or a product name, find the exact part number using [digikey/search](/apis/digikey/search) first.\n- Incomplete part numbers or part numbers shared by multiple manufacturers are rejected with candidate matches rather than returning a single product record.\n- Data comes from DigiKey US and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/digikey/product",
+  "created_at": "2026-12-28T14:31:07.267Z"
+}

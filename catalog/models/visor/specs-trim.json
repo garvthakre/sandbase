@@ -1,0 +1,71 @@
+{
+  "name": "visor/specs-trim",
+  "display_name": "Visor Specs Trim",
+  "type": "api",
+  "vendor": "Visor",
+  "vendor_slug": "visor",
+  "description": "Read one trim's configurations, options, and colors.",
+  "tags": [
+    "api",
+    "visor",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "visor",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/visor/specs-trim"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "make",
+      "model_param",
+      "year",
+      "trim"
+    ],
+    "properties": {
+      "make": {
+        "type": "string",
+        "example": "ford",
+        "description": "Make slug, such as ford."
+      },
+      "trim": {
+        "type": "string",
+        "example": "lariat",
+        "description": "Trim slug, such as lariat."
+      },
+      "year": {
+        "type": "string",
+        "example": "2023",
+        "description": "Four-digit model year."
+      },
+      "model_param": {
+        "type": "string",
+        "example": "f_150",
+        "description": "Model slug, such as f_150."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.001)",
+    "formula_variables": [],
+    "reference_price": 0.001
+  },
+  "readme": "# Visor Specs Trim API\n\nThe Visor Specs Trim API retrieves detailed specification data for a specific vehicle trim level, representing a single node in the OpenSpec hierarchy. It requires four URL slug parameters: make, model, model year, and trim. The response includes available child configurations, paint colors, pricing, factory options, and a reference to the parent year node.\n\n## Use cases\n\n- Display all available exterior colors, paint finishes, and color-specific MSRPs for a vehicle trim.\n- List manufacturer options and packages with pricing, option codes, and requirement rules.\n- Present a list of distinct body and powertrain configurations belonging to a specific trim level.\n- Navigate upward to the model year using [visor/specs-year](/apis/visor/specs-year) or downward into specific builds using [visor/specs-configuration](/apis/visor/specs-configuration).\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/visor/specs-trim\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"make\": \"ford\", \"model_param\": \"f_150\", \"year\": \"2023\", \"trim\": \"lariat\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `make` | string | Yes | Make slug, such as ford. |\n| `model_param` | string | Yes | Model slug, such as f_150. |\n| `year` | string | Yes | Four-digit model year. |\n| `trim` | string | Yes | Trim slug, such as lariat. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"data\": {\n    \"children\": [\n      {\n        \"name\": \"Lariat 4x2 SuperCrew 5.5ft Bed 2.7L V6 Turbo\",\n        \"spec_ref\": \"us/ford/f_150/2023/lariat/supercrew_4x2_55_27_ecoboost\"\n      }\n    ],\n    \"colors\": [\n      {\n        \"base_color\": \"black\",\n        \"category\": \"exterior_color\",\n        \"code\": \"UM\",\n        \"excludes\": [],\n        \"includes\": [],\n        \"msrp\": null,\n        \"name\": \"Agate Black Metallic\",\n        \"paint_finish\": \"metallic\",\n        \"requires\": [],\n        \"slug\": \"agate_black_metallic\",\n        \"status\": \"optional\"\n      }\n    ],\n    \"configurations\": [\n      {\n        \"code\": null,\n        \"destination_charge\": 1895,\n        \"msrp\": 57480,\n        \"name\": \"Lariat 4x2 SuperCrew 5.5ft Bed 2.7L V6 Turbo\",\n        \"spec_ref\": \"us/ford/f_150/2023/lariat/supercrew_4x2_55_27_ecoboost\"\n      }\n    ],\n    \"level\": \"trim\",\n    \"name\": \"Lariat\",\n    \"options\": [\n      {\n        \"category\": \"audio\",\n        \"code\": \"583\",\n        \"excludes\": [],\n        \"includes\": [],\n        \"msrp\": 610,\n        \"name\": \"B and O Sound System by Bang and Olufsen\",\n        \"requires\": [],\n        \"slug\": \"b_o_sound_system\",\n        \"status\": \"optional\"\n      }\n    ],\n    \"parent\": {\n      \"name\": \"2023\",\n      \"spec_ref\": \"us/ford/f_150/2023\"\n    },\n    \"spec_ref\": \"us/ford/f_150/2023/lariat\"\n  },\n  \"meta\": {\n    \"attribution\": \"Contains information from OpenSpec (https://openspec.visor.vin), made available under the Open Database License (ODbL) v1.0. License terms: https://openspec....\",\n    \"explorer_url\": \"https://openspec.visor.vin/us/ford/f-150/2023?trim=lariat\",\n    \"release\": \"04a6b5d\"\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `data.spec_ref` | The OpenSpec canonical reference path identifying this specific vehicle trim node. |\n| `data.name` | The marketing or consumer-facing name of the vehicle trim. |\n| `data.children[].spec_ref` | The canonical specification reference identifier for a child configuration under this trim. |\n| `data.colors[].paint_finish` | The finish style applied to the exterior paint, such as metallic or solid. |\n| `data.colors[].msrp` | The manufacturer suggested retail price for the color option in whole currency units, or null if unknown or standard. |\n| `data.configurations[].msrp` | The base manufacturer suggested retail price for the configuration in whole currency units. |\n| `data.configurations[].destination_charge` | The manufacturer delivery and destination fee for the configuration in whole currency units. |\n| `data.options[].category` | The functional classification category of the option item, such as audio. |\n| `data.parent.spec_ref` | The canonical specification reference for the parent node, pointing to the model year. |\n\n## Notes\n\n- A null value represents unknown data rather than an unequipped item or a cost of zero.\n- Input slugs like make, model_param, and trim must be formatted in lowercase snake_case (for example, f_150 and lariat).\n- Requesting a trim or specification reference that does not exist returns an HTTP 404 response.\n- To retrieve full mechanical specifications for any item in `data.configurations`, pass its `spec_ref` to [visor/specs-configuration](/apis/visor/specs-configuration).\n- Data comes from Visor and is returned as the source publishes it.\n\n## Pricing\n\n$0.001 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/visor/specs-trim",
+  "created_at": "2026-12-28T15:38:38.558Z"
+}

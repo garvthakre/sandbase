@@ -1,0 +1,69 @@
+{
+  "name": "faa/n-number-availability",
+  "display_name": "FAA public records N Number Availability",
+  "type": "api",
+  "vendor": "FAA public records",
+  "vendor_slug": "faa",
+  "description": "Pick a tail number for a new registration or reservation, or check which numbers in a vanity pattern are free.",
+  "tags": [
+    "api",
+    "faa",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "faa",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/faa/n-number-availability"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "end",
+      "start"
+    ],
+    "properties": {
+      "end": {
+        "type": "number",
+        "example": 699,
+        "description": "Last number of the range (inclusive). Digits + suffix letters must fit in 5 characters."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Page."
+      },
+      "start": {
+        "type": "number",
+        "example": 600,
+        "description": "First number of the range."
+      },
+      "suffix": {
+        "type": "string",
+        "example": "JB",
+        "description": "0-2 trailing letters (no I or O), e.g. JB. Omit for all-numeric N-numbers."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FAA public records N Number Availability API\n\nThis API returns unassigned and unreserved US aircraft N-numbers within a specified numeric range. It requires a starting number, an ending number, and accepts an optional one- or two-letter suffix along with a page number. Results reflect tail numbers available as of the FAA registry's most recent nightly update.\n\n## Use cases\n\n- Select an available tail number when registering a newly acquired aircraft.\n- Check for open registration numbers containing specific vanity initials or corporate codes.\n- Identify available sequential blocks of numbers for fleet aircraft registrations.\n- Screen candidate tail numbers prior to paying for an FAA N-number reservation.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/faa/n-number-availability\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"end\": 699, \"start\": 600, \"suffix\": \"JB\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `end` | number | Yes | Last number of the range (inclusive). Digits + suffix letters must fit in 5 characters. |\n| `page` | number | No | Page. |\n| `start` | number | Yes | First number of the range. |\n| `suffix` | string | No | 0-2 trailing letters (no I or O), e.g. JB. Omit for all-numeric N-numbers. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"available\": [\n    \"N628JB\"\n  ],\n  \"count\": 13,\n  \"end\": \"699\",\n  \"observed_at_ms\": 1798442745129,\n  \"page\": 1,\n  \"pages\": 1,\n  \"range\": \"N600JB to N699JB\",\n  \"showing_from\": 1,\n  \"showing_to\": 13,\n  \"source_url\": \"https://registry.faa.gov/AircraftInquiry/Search/NNumberAvailabilityResult?Characterstxt=JB&Starttxt=600&Endingtxt=699&Page=1\",\n  \"start\": \"600\",\n  \"suffix\": \"JB\",\n  \"total\": 13\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `available[]` | An available, unreserved FAA registration mark including the 'N' prefix. |\n| `count` | Number of available N-numbers returned on the current page. |\n| `total` | Total count of available N-numbers found across all pages for the requested range. |\n| `page` | Current page number of the search results. |\n| `pages` | Total number of pages available for the given query. |\n| `range` | String describing the queried start and end boundaries of the N-number search. |\n| `observed_at_ms` | Timestamp of the query observation represented as milliseconds since the Unix epoch. |\n| `source_url` | The official FAA registry URL corresponding to the submitted search query. |\n\n## Notes\n\n- The total length of the numeric digits and suffix characters must not exceed 5 characters.\n- The `suffix` parameter accepts up to two letters, but excludes the letters 'I' and 'O' per FAA standards.\n- Results are paginated with a maximum of 50 available tail numbers per page.\n- Availability reflects the registry's nightly snapshot; confirm individual numbers with [faa/aircraft](/apis/faa/aircraft) before filing registration requests.\n- Data comes from FAA public records and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/faa/n-number-availability",
+  "created_at": "2026-12-28T05:10:21.783Z"
+}

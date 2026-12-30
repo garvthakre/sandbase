@@ -1,0 +1,67 @@
+{
+  "name": "sleeper/players",
+  "display_name": "Sleeper Players",
+  "type": "api",
+  "vendor": "Sleeper",
+  "vendor_slug": "sleeper",
+  "description": "Check specific players before recommending them.",
+  "tags": [
+    "api",
+    "sleeper",
+    "sports"
+  ],
+  "capabilities": [
+    "api",
+    "sleeper",
+    "sports"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/sleeper/players"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "player_ids"
+    ],
+    "properties": {
+      "week": {
+        "type": "number",
+        "example": 10,
+        "description": "Regular-season NFL week 1-18 to check. Defaults to Sleeper's current NFL week."
+      },
+      "season": {
+        "type": "string",
+        "description": "Season year for the week, default the current one. Pattern: ^20[0-9]{2}$."
+      },
+      "player_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "9221"
+        ],
+        "description": "Sleeper player ids (team abbreviation for a defense), as returned by league_rosters, matchups or transactions."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Sleeper Players API\n\nThis API returns targeted profile, depth chart, injury, and schedule data for specific NFL players based on Sleeper player identifiers. It requires an array of player IDs and accepts optional season and week parameters to evaluate game availability. The response strips unnecessary data to provide only the fields required for lineup and roster decisions.\n\n## Use cases\n\n- Verify injury designations and bye weeks before recommending lineup changes.\n- Check whether a player's game has started to prevent invalid roster moves.\n- Look up player positions, teams, and depth chart ranks for prospective waiver claims.\n- Validate player status directly from roster rosters fetched via the league API.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/sleeper/players\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"player_ids\": [\"9221\"]}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `player_ids` | array<string> | Yes | Sleeper player ids (team abbreviation for a defense), as returned by league_rosters, matchups or transactions. |\n| `season` | string | No | Season year for the week, default the current one. Pattern: ^20[0-9]{2}$. |\n| `week` | number | No | Regular-season NFL week 1-18 to check. Defaults to Sleeper's current NFL week. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"missing_ids\": [],\n  \"observed_at_ms\": 1798478314021,\n  \"players\": [\n    {\n      \"bye_week\": 6,\n      \"depth_chart_order\": 1,\n      \"depth_chart_position\": \"RB\",\n      \"fantasy_positions\": [\n        \"RB\"\n      ],\n      \"flags\": [],\n      \"game\": {\n        \"date\": \"2026-12-28\",\n        \"game_id\": \"202611611\",\n        \"home\": true,\n        \"opponent\": \"NYG\",\n        \"status\": \"pre_game\"\n      },\n      \"injury_body_part\": null,\n      \"injury_start_date\": null,\n      \"injury_status\": null,\n      \"locked\": false,\n      \"name\": \"Jahmyr Gibbs\",\n      \"on_bye\": false,\n      \"player_id\": \"9221\",\n      \"position\": \"RB\",\n      \"practice_participation\": null,\n      \"status\": \"Active\",\n      \"team\": \"DET\",\n      \"week\": 16,\n      \"years_exp\": 3\n    }\n  ],\n  \"season\": \"2026\",\n  \"season_type\": \"regular\",\n  \"week\": 16\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `missing_ids` | An array of requested player IDs that were not recognized or found in Sleeper's database. |\n| `observed_at_ms` | Unix timestamp in milliseconds indicating when the player status was recorded. |\n| `players[].player_id` | The unique Sleeper identifier for the player, or the team abbreviation in the case of a team defense. |\n| `players[].depth_chart_order` | The player's numeric depth order on their team's depth chart, where 1 indicates the primary starter. |\n| `players[].fantasy_positions[]` | The eligible fantasy football positions for the player, such as RB, WR, or TE. |\n| `players[].injury_status` | The official NFL injury designation for the player, such as Questionable or Out, or null if healthy. |\n| `players[].locked` | A boolean indicating whether the player's game has started or completed, preventing further roster modifications. |\n| `players[].on_bye` | A boolean indicating whether the player's team is on a bye during the queried week. |\n| `players[].game.status` | The current game status string, such as 'pre_game', for the player's scheduled match. |\n| `season` | The four-digit season year evaluated for the query. |\n\n## Notes\n\n- Player IDs can be sourced from endpoints like [sleeper/league-rosters](/apis/sleeper/league-rosters) or [sleeper/matchups](/apis/sleeper/matchups).\n- If none of the requested player IDs are found, the API returns a not_found response, while partially matched batches populate missing IDs into missing_ids.\n- The week parameter accepts values from 1 to 18 and defaults to the current NFL week if omitted.\n- Data comes from Sleeper and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/sleeper/players",
+  "created_at": "2026-12-28T15:26:47.429Z"
+}

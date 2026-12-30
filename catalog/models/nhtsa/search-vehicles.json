@@ -1,0 +1,63 @@
+{
+  "name": "nhtsa/search-vehicles",
+  "display_name": "NHTSA Search Vehicles",
+  "type": "api",
+  "vendor": "NHTSA",
+  "vendor_slug": "nhtsa",
+  "description": "Find the NHTSA vehicle_id for a year/make/model when you do not have a VIN, or list every trim/series variant.",
+  "tags": [
+    "api",
+    "nhtsa",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "nhtsa",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/nhtsa/search-vehicles"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "max": {
+        "type": "number",
+        "example": 10,
+        "description": "Page size."
+      },
+      "query": {
+        "type": "string",
+        "example": "2020 Toyota Camry",
+        "description": "Free text, typically 'year make model'."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Zero-based offset; pass next_offset to continue."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NHTSA Search Vehicles API\n\nThe NHTSA Search Vehicles API performs a free-text search across NHTSA vehicle records to return matching vehicle configurations, identifiers, and safety issue aggregates. It accepts a search query string, typically a year, make, and model, along with optional offset and limit parameters for pagination. The response includes internal NHTSA IDs, NCAP safety rating IDs, drive configurations, and counts for recalls, investigations, and complaints.\n\n## Use cases\n\n- Look up a NHTSA vehicle_id for a year, make, and model combination when you do not possess a VIN.\n- Enumerate all drive variants, series, and trims available for a specific model year.\n- Check high-level counts of active safety recalls and consumer complaints across related vehicle trims.\n- Obtain an ncap_id to retrieve official crash test and safety rating details.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/nhtsa/search-vehicles\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"2020 Toyota Camry\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `max` | number | No | Page size. |\n| `offset` | number | No | Zero-based offset; pass next_offset to continue. |\n| `query` | string | Yes | Free text, typically 'year make model'. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 3,\n  \"next_offset\": null,\n  \"observed_at_ms\": 1798437509998,\n  \"offset\": 0,\n  \"query\": \"2020 Toyota Camry\",\n  \"total\": 3,\n  \"vehicles\": [\n    {\n      \"active\": false,\n      \"artemis_id\": 3953719,\n      \"class\": null,\n      \"counts\": {\n        \"complaints\": 281,\n        \"investigations\": 0,\n        \"manufacturer_communications\": 253,\n        \"recalls\": 3\n      },\n      \"make\": \"TOYOTA\",\n      \"manufacturer\": \"TOYOTA MOTOR CORPORATION\",\n      \"model\": \"CAMRY\",\n      \"model_year\": 2020,\n      \"ncap_id\": 14720,\n      \"ncap_rated\": true,\n      \"over_the_air_update\": false,\n      \"park_it\": false,\n      \"park_outside\": false,\n      \"picture_url\": \"https://static.nhtsa.gov/images/vehicles/13080_st0640_046.png\",\n      \"series\": \"FWD\",\n      \"source_url\": \"https://api.nhtsa.gov/vehicles/12050/details?data=recalls&productDetail=minimal\",\n      \"trim\": \"4 DR\",\n      \"vehicle_id\": 12050\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | The total number of vehicle records matching the search query across all pages. |\n| `next_offset` | The zero-based offset value to pass in the subsequent request for pagination, or null if there are no more results. |\n| `vehicles[].vehicle_id` | The unique NHTSA numeric identifier assigned to the specific vehicle configuration. |\n| `vehicles[].ncap_id` | The identifier used to locate safety ratings within the NHTSA New Car Assessment Program. |\n| `vehicles[].series` | The drivetrain or series configuration of the vehicle, such as FWD or AWD. |\n| `vehicles[].counts.recalls` | The total number of safety recall campaigns associated with this vehicle model variant. |\n| `vehicles[].counts.complaints` | The total count of consumer safety complaints submitted to the NHTSA for this configuration. |\n| `vehicles[].counts.investigations` | The number of formal safety defect investigations opened for this vehicle. |\n| `vehicles[].picture_url` | A direct URL pointing to an image of the vehicle configuration hosted on the NHTSA static server. |\n\n## Notes\n\n- Searches are standard free text; passing 'YYYY Make Model' (such as '2020 Toyota Camry') provides the most accurate matches.\n- Pagination is controlled using the zero-based `offset` parameter and the page size `max`; fetch subsequent pages by passing the returned `next_offset` value.\n- When you have a 17-character VIN instead of a text query, use [nhtsa/decode-vin](/apis/nhtsa/decode-vin) to resolve vehicle specifications.\n- Use the retrieved `vehicle_id` to query detailed safety records with [nhtsa/vehicle-recalls](/apis/nhtsa/vehicle-recalls) or [nhtsa/vehicle-complaints](/apis/nhtsa/vehicle-complaints).\n- Data comes from NHTSA and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/nhtsa/search-vehicles",
+  "created_at": "2026-12-28T05:20:26.362Z"
+}

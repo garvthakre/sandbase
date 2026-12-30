@@ -1,0 +1,67 @@
+{
+  "name": "bcb-gov-br/credit-rates",
+  "display_name": "Banco Central do Brasil open data Credit Rates",
+  "type": "api",
+  "vendor": "Banco Central do Brasil open data",
+  "vendor_slug": "bcb-gov-br",
+  "description": "Compare mortgage (financiamento imobiliário) lending rates by bank for a month.",
+  "tags": [
+    "api",
+    "bcb-gov-br",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "bcb-gov-br",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/bcb-gov-br/credit-rates"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "mes"
+    ],
+    "properties": {
+      "mes": {
+        "type": "string",
+        "example": "Ago-2026",
+        "description": "Month: YYYY-MM (e.g. 2026-08) or the server's Mmm-yyyy Portuguese abbreviation (Jan, Fev, Mar, Abr, Mai, Jun, Jul, Ago, Set, Out, Nov, Dez). Pattern: ^([0-9]{4}-[0-9]{2}|[A-Za-z]{3}-[0-9]{4})$."
+      },
+      "top": {
+        "type": "number",
+        "example": 100,
+        "description": "Top."
+      },
+      "skip": {
+        "type": "number",
+        "example": 0,
+        "description": "Skip."
+      },
+      "modalidade": {
+        "type": "string",
+        "description": "Case-sensitive substring of the modality name, e.g. 'imobiliário' or 'Cartão de crédito'."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Banco Central do Brasil open data Credit Rates API\n\nThis API returns monthly average credit interest rates and institutional rankings for individual real estate financing (financiamento imobiliário) from Banco Central do Brasil. It requires a target month and returns monthly and annual percentage rates across lending institutions. It covers only the six residential mortgage modalities; all other credit types are published in daily cycles.\n\n## Use cases\n\n- Compare monthly and annual mortgage lending rates across commercial banks for a specific month.\n- Benchmark an institution's real estate financing position against the lowest market rates.\n- Track historical monthly shifts in Brazilian home financing interest rates.\n- Filter mortgage offerings by contract type, such as fixed-rate or market-indexed credit lines.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/bcb-gov-br/credit-rates\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"mes\": \"Ago-2026\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `mes` | string | Yes | Month: YYYY-MM (e.g. 2026-08) or the server's Mmm-yyyy Portuguese abbreviation (Jan, Fev, Mar, Abr, Mai, Jun, Jul, Ago, Set, Out, Nov, Dez). Pattern: ^([0-9]{4}-[0-9]{2}/[A-Za-z]{3}-[0-9]{4})$. |\n| `modalidade` | string | No | Case-sensitive substring of the modality name, e.g. 'imobiliário' or 'Cartão de crédito'. |\n| `skip` | number | No | Skip. |\n| `top` | number | No | Top. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 38,\n  \"entity\": \"TaxasJurosMensalPorMes\",\n  \"next_skip\": null,\n  \"observed_at_ms\": 1798474791999,\n  \"rows\": [\n    {\n      \"InstituicaoFinanceira\": \"CAIXA ECONOMICA FEDERAL\",\n      \"Mes\": \"Ago-2026\",\n      \"Modalidade\": \"Financiamento imobiliário com taxas de mercado - Prefixado\",\n      \"Posicao\": 1,\n      \"TaxaJurosAoAno\": 10.76,\n      \"TaxaJurosAoMes\": 0.86\n    }\n  ],\n  \"servico\": \"taxaJuros\",\n  \"skip\": 0,\n  \"top\": 100,\n  \"url\": \"https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v1/odata/TaxasJurosMensalPorMes(Mes=@Mes)?@Mes=%27Ago-2026%27&$top=100&$skip=0&$format=json\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Total number of institution-rate records returned for the query. |\n| `next_skip` | Offset value to supply in the `skip` parameter for the next page, or null if no further records remain. |\n| `rows[].InstituicaoFinanceira` | Official trade name of the financial institution. |\n| `rows[].Mes` | Reporting month formatted as a Portuguese month abbreviation and year, such as 'Ago-2026'. |\n| `rows[].Modalidade` | Name of the credit modality, specifying the mortgage rate structure and indexation. |\n| `rows[].Posicao` | Ascending rank of the institution within the modality based on interest rate. |\n| `rows[].TaxaJurosAoMes` | Average monthly interest rate expressed as a percentage. |\n| `rows[].TaxaJurosAoAno` | Average annualized interest rate expressed as a percentage. |\n\n## Notes\n\n- The `mes` parameter accepts standard ISO format `YYYY-MM` (e.g., '2026-08') or the server's three-letter Portuguese abbreviation (e.g., 'Ago-2026').\n- A `count` of 0 indicates that data for the requested month has not yet been published.\n- The optional `modalidade` parameter performs a case- and accent-sensitive substring search against mortgage modality names.\n- This endpoint only lists mortgage modalities; for payroll loans, credit cards, overdrafts, and corporate lending, use [credit_rates_daily](/apis/bcb-gov-br/credit-rates-daily), or inspect [credit_modalities](/apis/bcb-gov-br/credit-modalities) for standard modality names.\n- Data comes from Banco Central do Brasil open data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/bcb-gov-br/credit-rates",
+  "created_at": "2026-12-28T14:08:15.643Z"
+}

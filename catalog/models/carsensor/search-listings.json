@@ -1,0 +1,97 @@
+{
+  "name": "carsensor/search-listings",
+  "display_name": "カーセンサー Search Listings",
+  "type": "api",
+  "vendor": "カーセンサー",
+  "vendor_slug": "carsensor",
+  "description": "Start here to find used cars for sale in Japan, compare prices for a model, or collect listing ids for get_listing.",
+  "tags": [
+    "api",
+    "carsensor",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "carsensor",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/carsensor/search-listings"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Result page, 1-based; 30 cars per page."
+      },
+      "sort": {
+        "type": "string",
+        "example": "recommended",
+        "description": "Sort order: recommended (site default), newest (新着順), total_price_* (支払総額), price_* (車両本体価格), year_*, mileage_*."
+      },
+      "maker": {
+        "type": "string",
+        "description": "Two-letter carsensor maker code, e.g. TO (トヨタ), NI (日産), HO (ホンダ), BM (BMW); list_models without a maker lists them. Pattern: ^[A-Za-z0-9]{2}$."
+      },
+      "keyword": {
+        "type": "string",
+        "description": "Free-word search as typed into the site (model names, grades, features), Japanese or Latin, e.g. プリウス, GT-R, ハリアー 4WD."
+      },
+      "year_max": {
+        "type": "number",
+        "example": 1900,
+        "description": "Latest first-registration year (年式)."
+      },
+      "year_min": {
+        "type": "number",
+        "example": 1900,
+        "description": "Earliest first-registration year (年式)."
+      },
+      "prefecture": {
+        "type": "string",
+        "description": "Where the car is sold: tokyo, osaka, kanagawa, aichi, hokkaido, fukuoka (any of the 47 prefectures as a romaji slug), a region (kanto, kansai, tokai, tohoku, hokuriku, chugoku, shikoku, kyushu) or the Japanese name (東京都, 大阪府)."
+      },
+      "model_param": {
+        "type": "string",
+        "description": "carsensor model code from list_models, e.g. TO_S009 (アルファード). With maker set, the short form S009 is accepted. Pattern: ^([A-Za-z0-9]{2}_)?[Ss][0-9]{3}$."
+      },
+      "price_max_yen": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum vehicle price (車両本体価格) in yen."
+      },
+      "price_min_yen": {
+        "type": "number",
+        "example": 10,
+        "description": "Minimum vehicle price (車両本体価格) in yen."
+      },
+      "mileage_max_km": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum odometer reading in km."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# カーセンサー Search Listings API\n\nThis API searches used car listings on carsensor.net across Japan and returns matched vehicles alongside aggregate counts. It accepts filters such as free-text keywords, manufacturer and model codes, geographic regions or prefectures, price ranges, registration year spans, and maximum mileage. Each result entry provides key vehicle specifications, pricing details, inspection and warranty status, and dealer information.\n\n## Use cases\n\n- Find used car inventory in specific Japanese prefectures based on make, model, and mileage constraints.\n- Track price distributions and total out-the-door costs across comparable vehicle listings in Japan.\n- Collect unique listing IDs to retrieve detailed vehicle profiles using the get-listing endpoint.\n- Monitor newly added used car inventory by querying sorted listings filtered by registration year.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/carsensor/search-listings\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `keyword` | string | No | Free-word search as typed into the site (model names, grades, features), Japanese or Latin, e.g. プリウス, GT-R, ハリアー 4WD. |\n| `maker` | string | No | Two-letter carsensor maker code, e.g. TO (トヨタ), NI (日産), HO (ホンダ), BM (BMW); list_models without a maker lists them. Pattern: ^[A-Za-z0-9]{2}$. |\n| `mileage_max_km` | number | No | Maximum odometer reading in km. |\n| `model_param` | string | No | carsensor model code from list_models, e.g. TO_S009 (アルファード). With maker set, the short form S009 is accepted. Pattern: ^([A-Za-z0-9]{2}_)?[Ss][0-9]{3}$. |\n| `page` | number | No | Result page, 1-based; 30 cars per page. |\n| `prefecture` | string | No | Where the car is sold: tokyo, osaka, kanagawa, aichi, hokkaido, fukuoka (any of the 47 prefectures as a romaji slug), a region (kanto, kansai, tokai, tohoku, hokuriku, chugoku, shikoku, kyushu) or the Japanese name (東京都, 大阪府). |\n| `price_max_yen` | number | No | Maximum vehicle price (車両本体価格) in yen. |\n| `price_min_yen` | number | No | Minimum vehicle price (車両本体価格) in yen. |\n| `sort` | string | No | Sort order: recommended (site default), newest (新着順), total_price_* (支払総額), price_* (車両本体価格), year_*, mileage_*. |\n| `year_max` | number | No | Latest first-registration year (年式). |\n| `year_min` | number | No | Earliest first-registration year (年式). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"listings\": [\n    {\n      \"base_price_yen\": 2263000,\n      \"catch_copy\": \"ワンオーナー アイサイトX 純正11.6型ナビ フロント/サイド/バックカメラ／全国販売納車OK♪ご遠方などでご来店が難しいお客様もお気軽にご相談下さい！詳しくは0120-45-0770まで！\",\n      \"city\": \"春日部市\",\n      \"dealer\": {\n        \"name\": \"カーセブン　春日部店　スバル専門店\",\n        \"review_count\": 831,\n        \"review_score\": 4.6,\n        \"shop_id\": \"050099006\",\n        \"url\": \"https://www.carsensor.net/shop/saitama/050099006/\"\n      },\n      \"displacement\": \"1800CC\",\n      \"image_url\": \"https://ccsrpcma.carsensor.net/CSphoto/bkkn/143/247/U00055143247/U00055143247_001L.JPG\",\n      \"inspection\": \"2028(R10)年12月\",\n      \"labels\": [\n        \"360°\"\n      ],\n      \"listing_id\": \"AU7591364799\",\n      \"maintenance\": \"法定整備付\",\n      \"maker\": \"スバル\",\n      \"mileage_km\": 34000,\n      \"prefecture\": \"埼玉県\",\n      \"repair_history\": \"なし\",\n      \"title\": \"レヴォーグ 1.8 スマート エディション アイサイトX有 4WD ワンオーナー アイサイトX 純正11.6型ナビ フロント/サイド/バックカメラ Bluetooth リヤビークルディテクション シートヒーター パワーシート フルセグ ETC ドライブレコーダー スマートキー\",\n      \"total_price_yen\": 2378000,\n      \"transmission\": \"フロアMTモード付CVT\",\n      \"url\": \"https://www.carsensor.net/usedcar/detail/AU7591364799/index.html\",\n      \"warranty\": \"保証付\",\n      \"year\": 2023\n    }\n  ],\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798476125080,\n  \"query\": {\n    \"keyword\": null,\n    \"maker\": null,\n    \"mileage_max_km\": null,\n    \"model\": null,\n    \"page\": 1,\n    \"prefecture_code\": null,\n    \"price_max_yen\": null,\n    \"price_min_yen\": null,\n    \"sort\": \"recommended\",\n    \"year_max\": null,\n    \"year_min\": null\n  },\n  \"source_url\": \"https://www.carsensor.net/usedcar/search.php?STID=CS210610\",\n  \"total\": 600885\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | Total count of car listings matching the specified search parameters. |\n| `next_page` | Next page number for paginating results, or null if on the last page. |\n| `listings[].listing_id` | Unique Carsensor listing identifier for the vehicle. |\n| `listings[].title` | Full listing headline including make, model, trim, and prominent accessories. |\n| `listings[].base_price_yen` | Base vehicle price in Japanese Yen (excluding additional fees). |\n| `listings[].total_price_yen` | Total estimated payment amount in Japanese Yen including standard purchase fees. |\n| `listings[].year` | Vehicle first registration year. |\n| `listings[].mileage_km` | Odometer reading of the vehicle in kilometers. |\n| `listings[].dealer.review_score` | Average customer review score for the listing dealership. |\n| `listings[].prefecture` | Prefecture name where the car is physically located and sold. |\n\n## Notes\n\n- Search results return up to 30 cars per page, controlled using the 1-based `page` parameter.\n- Look up valid manufacturer codes and model identifiers using [carsensor/list-models](/apis/carsensor/list-models) before querying with `maker` or `model_param`.\n- Prefectures can be passed as lowercase romaji slugs (e.g., `tokyo`, `osaka`), macro-regions (e.g., `kanto`, `kansai`), or Japanese text (e.g., `東京都`).\n- Retrieve comprehensive vehicle records by passing `listings[].listing_id` to [carsensor/get-listing](/apis/carsensor/get-listing).\n- Data comes from カーセンサー and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/carsensor/search-listings",
+  "created_at": "2026-12-28T14:14:25.057Z"
+}

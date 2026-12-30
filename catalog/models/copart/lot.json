@@ -1,0 +1,55 @@
+{
+  "name": "copart/lot",
+  "display_name": "Copart Lot",
+  "type": "api",
+  "vendor": "Copart",
+  "vendor_slug": "copart",
+  "description": "After search_lots gave you a lot_number, or when the user pastes a copart.com/lot/...",
+  "tags": [
+    "api",
+    "copart",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "copart",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/copart/lot"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Lot page URL, e.g. https://www.copart.com/lot/58179006/clean-title-2017-nissan-armada-sl-tx-dallas-south. Pattern: ^https?://(www\\.)?copart\\.com/lot/[0-9]{5,10}(/[^?#]*)?([?#].*)?$."
+      },
+      "lot_number": {
+        "type": "string",
+        "example": "51042006",
+        "description": "Copart lot number, e.g. `58179006`. Pattern: ^[0-9]{5,10}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Copart Lot API\n\nThis API retrieves full listing details for a single Copart vehicle lot, including auction timing, current bids, odometer readings, damage assessments, and location data. Requests require either a numeric Copart lot number or a direct Copart lot page URL.\n\n## Use cases\n\n- Fetch complete vehicle specifications and title data for lot numbers discovered via [copart/search-lots](/apis/copart/search-lots).\n- Parse user-submitted Copart listing URLs to extract live auction dates and bidding status.\n- Evaluate vehicle salvage opportunities by comparing repair costs against estimated retail values.\n- Verify primary damage categories and vehicle key status prior to submitting auction bids.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/copart/lot\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"lot_number\": \"51042006\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `lot_number` | string | No | Copart lot number, e.g. `58179006`. Pattern: ^[0-9]{5,10}$. |\n| `url` | string | No | Lot page URL, e.g. https://www.copart.com/lot/58179006/clean-title-2017-nissan-armada-sl-tx-dallas-south. Pattern: ^https?://(www\\.)?copart\\.com/lot/[0-9]{5,10}(/[^?#]*)?([?#].*)?$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"condition_report\": null,\n  \"country\": \"US\",\n  \"exterior_color\": null,\n  \"interior_color\": null,\n  \"last_updated_ms\": 1798134494000,\n  \"lot\": {\n    \"auction_date_ms\": 1798480800000,\n    \"auction_name\": \"MS - JACKSON\",\n    \"auction_time\": \"12:00:00\",\n    \"auction_time_zone\": \"CST\",\n    \"body_style\": \"SPORT UTILITY VEHICLE\",\n    \"color\": \"BLACK\",\n    \"condition\": \"ENGINE START PROGRAM\",\n    \"currency\": \"USD\",\n    \"current_bid\": 38000,\n    \"cylinders\": \"6\",\n    \"drive\": \"ALL WHEEL DRIVE\",\n    \"engine\": \"3.5L 6\",\n    \"estimated_retail_value\": 79354,\n    \"features\": [\n      \"No License Required\"\n    ],\n    \"fuel_type\": \"GAS\",\n    \"has_keys\": \"YES\",\n    \"highlights\": [\n      \"CERT-S\"\n    ],\n    \"location_city\": \"FLORENCE\",\n    \"location_country\": \"USA\",\n    \"location_state\": \"MS\",\n    \"lot_number\": \"51042006\",\n    \"lot_status\": \"O\",\n    \"make\": \"NISSAN\",\n    \"model\": \"ARMADA\",\n    \"model_group\": \"ARMADA\",\n    \"odometer\": 716,\n    \"odometer_status\": \"ACTUAL\",\n    \"primary_damage\": \"FRONT END\",\n    \"repair_cost\": 79354,\n    \"sale_status\": \"Minimum Bid\",\n    \"secondary_damage\": null,\n    \"seller_brand\": \"COPART\",\n    \"thumbnail_url\": \"https://cs.copart.com/v1/AUTH_svc.pdoc00001/lpp/0426/89f4027c5b124aa59a7f1fed13b51aa5_thb.jpg\",\n    \"title\": \"2026 NISSAN ARMADA PRO-4X\",\n    \"title_description\": \"CERT OF TITLE-SALVAGED\",\n    \"title_group\": \"SALVAGE TITLE\",\n    \"title_group_code\": \"TITLEGROUP_S\",\n    \"transmission\": \"AUTOMATIC\",\n    \"trim\": \"PRO-4X\",\n    \"url\": \"https://www.copart.com/lot/51042006/salvage-2026-nissan-armada-pro-4x-ms-jackson\"\n  },\n  \"observed_at_ms\": 1798478640364,\n  \"time_zone_iana\": \"America/Chicago\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `lot.lot_number` | The unique numeric identifier for the Copart listing. |\n| `lot.current_bid` | The current high bid amount in the currency specified by lot.currency. |\n| `lot.estimated_retail_value` | Estimated pre-accident retail market value of the vehicle in local currency. |\n| `lot.repair_cost` | Estimated cost to repair the vehicle's damage in local currency. |\n| `lot.odometer` | Recorded vehicle mileage as an integer. |\n| `lot.primary_damage` | Primary classified damage type, such as FRONT END or HAIL. |\n| `lot.auction_date_ms` | Scheduled auction start time expressed as a Unix epoch timestamp in milliseconds. |\n| `lot.vin_masked` | Vehicle Identification Number with the final six characters obscured. |\n| `condition_report` | Itemized damage inspection details and photos, or null when not available. |\n| `time_zone_iana` | Standard IANA time zone identifier for the storage yard hosting the vehicle. |\n\n## Notes\n\n- Provide either `lot_number` as a 5 to 10 digit string or `url` matching standard Copart lot page paths.\n- If extended lot details cannot be retrieved, `condition_report`, `exterior_color`, and `interior_color` return null.\n- Non-existent or unrecognized lot numbers return a not found error.\n- To obtain high-resolution vehicle photo sets for a listing, use [copart/lot-images](/apis/copart/lot-images).\n- Data comes from Copart and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/copart/lot",
+  "created_at": "2026-12-28T14:22:50.5Z"
+}

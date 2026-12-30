@@ -1,0 +1,63 @@
+{
+  "name": "action/search",
+  "display_name": "Action Search",
+  "type": "api",
+  "vendor": "Action",
+  "vendor_slug": "action",
+  "description": "Finding Action products and prices by keyword in a given country; pass `product_id` and the same `country` to `product` for specifications and EANs.",
+  "tags": [
+    "api",
+    "action",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "action",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/action/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page; pass the previous `next_page`."
+      },
+      "query": {
+        "type": "string",
+        "example": "kaars",
+        "description": "Search text in the market's language (product names, brands, product types)."
+      },
+      "country": {
+        "type": "string",
+        "example": "nl-nl",
+        "description": "Action market as the storefront's locale path prefix (language-country): nl-nl, nl-be, fr-be, de-de, de-at, de-ch, fr-ch, it-ch, fr-fr, fr-lu, it-it, es-es, pt-pt, pl-pl, cs-cz, sk-sk, sl-si, hr-hr, ro-ro. Defaults to nl-nl (Netherlands)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Action Search API\n\nThe Action Search API searches the Action catalog by keyword within a designated regional storefront. It accepts a search query, an optional locale-based country code, and a page number, returning up to 24 matching products per page along with pagination metadata. Each result includes basic product identifiers, pricing, images, ratings, promotional statuses, and store availability flags.\n\n## Use cases\n\n- Search for products and current shelf prices across specific Action country storefronts.\n- Track promotional pricing and weekly deal flags for target search terms.\n- Collect product IDs by keyword to fetch detailed specifications using the product endpoint.\n- Monitor regional assortment and product availability by querying different market locales.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/action/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"kaars\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `country` | string | No | Action market as the storefront's locale path prefix (language-country): nl-nl, nl-be, fr-be, de-de, de-at, de-ch, fr-ch, it-ch, fr-fr, fr-lu, it-it, es-es, pt-pt, pl-pl, cs-cz, sk-sk, sl-si, hr-hr, ro-ro. Defaults to nl-nl (Netherlands). |\n| `page` | number | No | 1-based page; pass the previous `next_page`. |\n| `query` | string | Yes | Search text in the market's language (product names, brands, product types). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 24,\n  \"country\": \"NL\",\n  \"currency\": \"EUR\",\n  \"items\": [\n    {\n      \"available_in_stores\": true,\n      \"brand\": null,\n      \"discount\": null,\n      \"image\": \"https://asset.action.com/image/upload/3203856_8712628500603-111_01_kvwif9\",\n      \"images\": [\n        \"https://asset.action.com/image/upload/3203856_8712628500603-111_01_kvwif9\"\n      ],\n      \"is_deal\": false,\n      \"is_new\": false,\n      \"labels\": [],\n      \"name\": \"Treewick geurkaars\",\n      \"original_price\": null,\n      \"price\": 1.42,\n      \"product_id\": \"3203856\",\n      \"promotion\": null,\n      \"rating\": {\n        \"average\": 4.5,\n        \"count\": 2\n      },\n      \"stock_level\": null,\n      \"subtitle\": \"8 x 6 x 6,5 cm | diverse varianten\",\n      \"unit_price\": \"€ 1,42/st\",\n      \"url\": \"https://www.action.com/nl-nl/p/3203856/treewick-geurkaars/\"\n    }\n  ],\n  \"language\": \"nl\",\n  \"market\": \"nl-nl\",\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798474258811,\n  \"page\": 1,\n  \"page_size\": 24,\n  \"pages\": 6,\n  \"query\": \"kaars\",\n  \"total\": 142\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | Total number of products matching the search query across all pages. |\n| `next_page` | The 1-based index of the subsequent results page, or null if there are no further pages. |\n| `items[].product_id` | Action internal article number as a string. |\n| `items[].name` | Product title as displayed in the specified market storefront. |\n| `items[].price` | Current shelf price as a floating-point number in the currency specified by the root currency field. |\n| `items[].original_price` | Struck-through regular price prior to discounts, or null if no discount applies. |\n| `items[].unit_price` | Calculated price per base unit formatted as a localized string with currency and unit symbol. |\n| `items[].available_in_stores` | Boolean indicating whether the product is carried in physical store assortments. |\n| `items[].rating.average` | Average customer review score on a 5-point scale. |\n| `items[].labels[].code` | Standardized category or sustainability badge identifier associated with the item. |\n\n## Notes\n\n- The country parameter must be a supported language-country market code (such as nl-nl, de-de, or fr-fr) and defaults to nl-nl.\n- Results are paginated up to 24 items per page; pass the value of next_page to page to retrieve subsequent batches.\n- Queries with no matching products return an empty items list and total set to 0.\n- Pass the returned items[].product_id and country to [action/product](/apis/action/product) to fetch complete specifications, descriptions, and EANs.\n- Data comes from Action and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/action/search",
+  "created_at": "2026-12-28T13:51:39.497Z"
+}

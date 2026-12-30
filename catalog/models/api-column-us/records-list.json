@@ -1,0 +1,73 @@
+{
+  "name": "api-column-us/records-list",
+  "display_name": "Column public notices Records List",
+  "type": "api",
+  "vendor": "Column public notices",
+  "vendor_slug": "api-column-us",
+  "description": "A complete snapshot of a segment for a downstream combiner.",
+  "tags": [
+    "api",
+    "api-column-us",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "api-column-us",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/api-column-us/records-list"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "state": {
+        "type": "string",
+        "example": "Montana",
+        "description": "US state name exactly as Column indexes it (`facets` with facet=state lists the 54 values, e.g. `Montana`, `Texas`, `DC`)."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page of the same segment and page_size. Carries the pinned publication_id."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 1000,
+        "description": "Runs per page. The whole segment is fetched regardless; this only sizes the returned slice."
+      },
+      "noticetype": {
+        "type": "string",
+        "example": "Request for Proposal",
+        "description": "Notice type exactly as Column indexes it (`facets` with facet=noticetype lists them, e.g. `Request for Proposal`, `Invitation to Bid`, `RFQ (Request for Qualifications)`)."
+      },
+      "published_to": {
+        "type": "string",
+        "description": "Latest run date (UTC calendar day, inclusive). Not before published_from. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "published_from": {
+        "type": "string",
+        "description": "Earliest run date (UTC calendar day, inclusive). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Column public notices Records List API\n\nThis API retrieves paginated lists of public notice runs for a specific segment defined by a US state and notice type, with optional publication date filters. Each call returns up to 1,000 records sorted ascending by publication timestamp and notice run ID. It includes detailed metadata such as notice text, buyer details, associated newspapers, solicitation numbers, and provenance tags.\n\n## Use cases\n\n- Export full historical snapshots of state-level RFPs and bids to feed downstream procurement databases.\n- Track public notice publication runs across local newspapers for specific public agencies.\n- Ingest procurement contact emails and phone numbers extracted from published legal notices.\n- Monitor changes and updates to public solicitations across specific publication date ranges.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/api-column-us/records-list\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | next_cursor from the previous page of the same segment and page_size. Carries the pinned publication_id. |\n| `noticetype` | string | No | Notice type exactly as Column indexes it (`facets` with facet=noticetype lists them, e.g. `Request for Proposal`, `Invitation to Bid`, `RFQ (Request for Qualifications)`). |\n| `page_size` | number | No | Runs per page. The whole segment is fetched regardless; this only sizes the returned slice. |\n| `published_from` | string | No | Earliest run date (UTC calendar day, inclusive). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `published_to` | string | No | Latest run date (UTC calendar day, inclusive). Not before published_from. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `state` | string | No | US state name exactly as Column indexes it (`facets` with facet=state lists the 54 values, e.g. `Montana`, `Texas`, `DC`). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"next_cursor\": \"v1.af30daf290931a1a.1000.c98d0c453a36312130423a3310bc4fdcbd26327c57520da16b94fa8d8ad6757c\",\n  \"observed_at_ms\": 1798473392801,\n  \"offset\": 0,\n  \"page_size\": 1000,\n  \"publication_id\": \"c98d0c453a36312130423a3310bc4fdcbd26327c57520da16b94fa8d8ad6757c\",\n  \"record_count\": 2099,\n  \"records\": [\n    {\n      \"api_url\": \"https://api.column.us/v1/column/default/search/public-notices\",\n      \"buyer\": \"Wildrose Fire Protection District\",\n      \"buyer_type\": \"special-district\",\n      \"category\": \"Request for Proposal\",\n      \"combo\": 0,\n      \"contact\": {\n        \"emails\": [\n          \"info@questcdn.com\"\n        ],\n        \"phones\": [\n          \"952-233-1632\"\n        ]\n      },\n      \"description\": \"\\n\\nADVERTISEMENT FOR BIDS\\n\\n\\n\\n\\nWildrose Fire Protection District\\n\\nWildrose Firehall Addition\\n\\nWildrose, ND\\n\\n\\n\\n\\nSealed Lump Sum Bids will be received for Wildro...\",\n      \"document_urls\": [\n        \"https://www.questcdn.com\"\n      ],\n      \"due_at\": \"2023-01-24\",\n      \"entities\": {\n        \"agency_name\": \"Wildrose Fire Protection District\",\n        \"bid_number\": \"8349037\",\n        \"due_date_raw\": \"2023-01-24T14:00:00Z\",\n        \"due_date_standardized\": \"2023-01-24T12:00:00.000Z\",\n        \"project_name\": \"Wildrose Firehall Addition\"\n      },\n      \"filer\": \"bAe7lLHZXyeXcOvW1eAx\",\n      \"highlighted_text\": null,\n      \"newspaper\": \"Sidney Herald\",\n      \"notice_id\": \"alO45E0jB7kzYKRXfSo1\",\n      \"paper_county\": \"Richland\",\n      \"pdf_url\": null,\n      \"posted_at\": \"2022-12-21\",\n      \"posted_at_ms\": 1671580800000,\n      \"provenance\": {\n        \"buyer\": \"source\",\n        \"buyer_type\": \"derived\",\n        \"contact\": \"derived\",\n        \"due_at\": \"source\",\n        \"solicitation_number\": \"source\",\n        \"status\": \"derived\"\n      },\n      \"publication_id\": \"c98d0c453a36312130423a3310bc4fdcbd26327c57520da16b94fa8d8ad6757c\",\n      \"retrieved_at\": \"2026-12-28T15:56:32Z\",\n      \"run_index\": 0,\n      \"solicitation_number\": \"8349037\",\n      \"source_record_id\": \"alO45E0jB7kzYKRXfSo1-0\",\n      \"source_url\": \"https://billingsgazette.column.us/search?activeNotice=alO45E0jB7kzYKRXfSo1-0\",\n      \"state\": \"Montana\",\n      \"status\": \"closed\",\n      \"title\": \"ADVERTISEMENT FOR BIDS\"\n    }\n  ],\n  \"retrieved_at\": \"2026-12-28T15:56:32Z\",\n  \"returned\": 1000,\n  \"segment\": {\n    \"noticetype\": \"Request for Proposal\",\n    \"published_from\": null,\n    \"published_to\": null,\n    \"state\": \"Montana\"\n  },\n  \"source_url\": \"https://api.column.us/v1/column/default/search/public-notices\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `next_cursor` | Pagination cursor string for retrieving the next slice of results, encoding the pinned publication ID and offset. |\n| `publication_id` | SHA-256 hash representing the full snapshot state of the segment at retrieval time. |\n| `record_count` | Total number of notice runs available across the entire matching segment. |\n| `records[].source_record_id` | Unique identifier for the individual notice publication run, composed of the notice ID and run index. |\n| `records[].notice_id` | Unique identifier for the parent public notice. |\n| `records[].buyer` | Name of the government agency or organization issuing the notice. |\n| `records[].posted_at` | Publication date of the specific notice run in YYYY-MM-DD format. |\n| `records[].due_at` | Submission deadline for the solicitation in YYYY-MM-DD format, or null if not specified. |\n| `records[].contact.emails[]` | Email addresses extracted from the notice text or metadata for inquiries. |\n| `records[].provenance.buyer` | Origin of the buyer field, indicating whether it was directly provided by the source or derived. |\n\n## Notes\n\n- Valid values for `state` and `noticetype` must match exact indexed strings, which can be discovered using [api-column-us/facets](/apis/api-column-us/facets).\n- Every page request recalculates the segment SHA-256; if the publication updates between pages, the API returns an `invalid_input` error with code `publication_changed`, requiring pagination to restart from the beginning.\n- Segments are capped at 10,000 runs; if a segment reaches this limit, split the requests into narrower windows using `published_from` and `published_to` (YYYY-MM-DD format).\n- To retrieve individual notice details by ID rather than a segment list, use [api-column-us/records-get](/apis/api-column-us/records-get).\n- Data comes from Column public notices and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/api-column-us/records-list",
+  "created_at": "2026-12-28T13:58:55.586Z"
+}

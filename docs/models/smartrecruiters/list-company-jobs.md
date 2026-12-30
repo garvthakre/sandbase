@@ -6,7 +6,7 @@
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 
-To enumerate a company's openings, e.g.
+List job postings for an employer using a company name or career URL. Filter listings by location or department keywords to gather current job IDs.
 
 ## Pricing
 

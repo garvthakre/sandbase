@@ -1,0 +1,75 @@
+{
+  "name": "mofcom-gov-cn/search-regulations",
+  "display_name": "MOFCOM laws and regulations Search Regulations",
+  "type": "api",
+  "vendor": "MOFCOM laws and regulations",
+  "vendor_slug": "mofcom-gov-cn",
+  "description": "Discovery of MOFCOM orders, rules and normative documents by keyword; feed the returned url into get_regulation for the full text.",
+  "tags": [
+    "api",
+    "mofcom-gov-cn",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "mofcom-gov-cn",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/mofcom-gov-cn/search-regulations"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page number (10 rows per page). Use next_page from the previous result."
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Facet tag ids from a previous page's facets[].options[].tag_id, e.g. xljb_部门规章 (效力级别), ywfl_国内贸易 (主题分类), fwdw_条法司 (发布机构), fbsj_2019 (公开年份), gwxs_部令 (公文形式), sxzt_现行有效 (时效状态)."
+      },
+      "query": {
+        "type": "string",
+        "description": "Keyword (Chinese), matched against the title or the full text depending on search_in. Empty or omitted lists every document of the selected source type."
+      },
+      "source": {
+        "type": "string",
+        "example": "all",
+        "description": "Source type as the site names it: all (default), swfg 商务法规 laws and regulations, wg 文告 gazette (legacy /article/*.shtml URLs that get_regulation cannot read), blgg 部令公告 ministerial orders and announcements."
+      },
+      "search_in": {
+        "type": "string",
+        "example": "title",
+        "description": "title: match the document title (default). content: full-text match; the source caps content results at 100 and returns a snippet per row."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# MOFCOM laws and regulations Search Regulations API\n\nThis endpoint searches the Chinese Ministry of Commerce (MOFCOM) laws and regulations database. It accepts an optional Chinese search query, target search field, source category, and facet tag filters. Responses return paginated metadata for matching regulations alongside aggregated facet counts.\n\n## Use cases\n\n- Locate trade and commerce regulatory announcements by title keywords.\n- Perform full-text searches across MOFCOM normative documents and ministerial orders.\n- Filter ministerial announcements by issuing department, topic, or effectiveness status.\n- Retrieve regulation URLs to supply to downstream extraction endpoints.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/mofcom-gov-cn/search-regulations\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `page` | number | No | 1-based page number (10 rows per page). Use next_page from the previous result. |\n| `query` | string | No | Keyword (Chinese), matched against the title or the full text depending on search_in. Empty or omitted lists every document of the selected source type. |\n| `search_in` | string | No | title: match the document title (default). content: full-text match; the source caps content results at 100 and returns a snippet per row. |\n| `source` | string | No | Source type as the site names it: all (default), swfg 商务法规 laws and regulations, wg 文告 gazette (legacy /article/*.shtml URLs that get_regulation cannot read), blgg 部令公告 ministerial orders and announcements. |\n| `tags` | array<string> | No | Facet tag ids from a previous page's facets[].options[].tag_id, e.g. xljb_部门规章 (效力级别), ywfl_国内贸易 (主题分类), fwdw_条法司 (发布机构), fbsj_2019 (公开年份), gwxs_部令 (公文形式), sxzt_现行有效 (时效状态). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"country\": \"CN\",\n  \"facets\": [\n    {\n      \"name\": \"效力级别\",\n      \"options\": [\n        {\n          \"count\": 170,\n          \"tag_id\": \"xljb_部门规章\",\n          \"value\": \"部门规章\"\n        }\n      ],\n      \"tag\": \"xljb\"\n    }\n  ],\n  \"language\": \"zh\",\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798473792010,\n  \"page\": 1,\n  \"page_count\": 240,\n  \"page_size\": 10,\n  \"query\": \"\",\n  \"records\": [\n    {\n      \"document_number\": null,\n      \"info_id\": \"20261203652801\",\n      \"publish_date\": \"2026-12-19\",\n      \"readable\": true,\n      \"snippet\": null,\n      \"title\": \"商务部公告2026年第69号 公布对原产于美国、韩国和欧盟的进口三元乙丙橡胶所适用反倾销措施的期终复审裁定\",\n      \"url\": \"https://www.mofcom.gov.cn/zcfb/blgg/art/2026/art_1a834049fb204fc385d4cf7ba855adc5.html\",\n      \"year\": \"2026\"\n    }\n  ],\n  \"search_in\": \"title\",\n  \"source\": \"all\",\n  \"tags\": [],\n  \"total\": 2398\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | The total number of matching regulatory records across all pages. |\n| `next_page` | The integer page number for the subsequent page of results, or null if on the last page. |\n| `facets[].name` | The descriptive Chinese label of the facet category, such as validity level or issuing authority. |\n| `facets[].options[].tag_id` | The unique tag identifier string to pass into the tags request array for filtering. |\n| `records[].info_id` | The unique MOFCOM database identifier string for the regulation. |\n| `records[].title` | The full official title of the regulation or public announcement. |\n| `records[].publish_date` | The publication date of the document in YYYY-MM-DD format. |\n| `records[].url` | The direct web URL to the document hosted on mofcom.gov.cn. |\n| `records[].readable` | A boolean indicating whether the target document URL format can be parsed for full text extraction. |\n\n## Notes\n\n- Results return 10 records per page; pass the next_page value into page to step through subsequent records.\n- Full-text search using search_in='content' is limited to a maximum of 100 matching hits by the underlying source.\n- Use the returned records[].url with [mofcom-gov-cn/get-regulation](/apis/mofcom-gov-cn/get-regulation) to retrieve complete regulation text.\n- Data comes from MOFCOM laws and regulations and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/mofcom-gov-cn/search-regulations",
+  "created_at": "2026-12-28T15:01:58.236Z"
+}

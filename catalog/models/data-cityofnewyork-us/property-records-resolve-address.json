@@ -1,0 +1,58 @@
+{
+  "name": "data-cityofnewyork-us/property-records-resolve-address",
+  "display_name": "NYC Open Data Property Records Resolve Address",
+  "type": "api",
+  "vendor": "NYC Open Data",
+  "vendor_slug": "data-cityofnewyork-us",
+  "description": "First step for any 'who owns / what was filed at <address>' question: turn the address into a BBL (for `property`, `acris_documents`) and a BIN (for `dob_permits`, `dob_violations`).",
+  "tags": [
+    "api",
+    "data-cityofnewyork-us",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "data-cityofnewyork-us",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-cityofnewyork-us/property-records-resolve-address"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "address_param"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 5,
+        "description": "Candidate matches per page (1-10, default 5)."
+      },
+      "address_param": {
+        "type": "string",
+        "example": "350 5th Avenue, Manhattan",
+        "description": "Street address, optionally with borough, city or ZIP: `350 5th Avenue, Manhattan`, `1 Centre St, New York, NY 10007`."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NYC Open Data Property Records Resolve Address API\n\nThis API resolves free-text New York City addresses into standardized location records, geographic coordinates, and official city identifiers. It accepts a street address string along with an optional match limit and returns ranked candidate records from the Property Address Directory. The resulting Borough-Block-Lot (BBL) and Building Identification Number (BIN) values serve as keys for downstream property and building searches.\n\n## Use cases\n\n- Convert user-submitted street addresses into 10-digit BBL identifiers for deed and tax record lookups.\n- Retrieve 7-digit BIN identifiers to inspect Department of Buildings filings, violations, and permits.\n- Standardize free-text address entries into official street names, house numbers, and postal codes.\n- Obtain latitude and longitude coordinates for map plotting and spatial queries within New York City.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-cityofnewyork-us/property-records-resolve-address\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"address_param\": \"350 5th Avenue, Manhattan\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `address_param` | string | Yes | Street address, optionally with borough, city or ZIP: `350 5th Avenue, Manhattan`, `1 Centre St, New York, NY 10007`. |\n| `limit` | number | No | Candidate matches per page (1-10, default 5). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 5,\n  \"matches\": [\n    {\n      \"accuracy\": \"point\",\n      \"bbl\": \"1008350041\",\n      \"bin\": \"1015862\",\n      \"borough\": \"Manhattan\",\n      \"confidence\": 0.8,\n      \"gid\": \"nycpad:venue:88849\",\n      \"house_number\": \"350\",\n      \"label\": \"350 5 AVENUE, New York, NY, USA\",\n      \"latitude\": 40.748441,\n      \"layer\": \"venue\",\n      \"locality\": \"New York\",\n      \"longitude\": -73.985656,\n      \"match_type\": \"fallback\",\n      \"name\": \"350 5 AVENUE\",\n      \"neighbourhood\": \"Midtown West\",\n      \"pad_version\": \"26d\",\n      \"postal_code\": \"10118\",\n      \"street\": \"5 AVENUE\"\n    }\n  ],\n  \"observed_at_ms\": 1798441468953,\n  \"query\": \"350 5th Avenue, Manhattan\",\n  \"source_url\": \"https://geosearch.planninglabs.nyc/v2/search?text=350+5th+Avenue%2C+Manhattan&size=5\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Total number of address match candidates returned in the response. |\n| `matches[].bbl` | Ten-digit Borough-Block-Lot parcel identifier used across city property records. |\n| `matches[].bin` | Seven-digit Building Identification Number assigned by the Department of Buildings. |\n| `matches[].borough` | Name of the borough where the candidate address is located. |\n| `matches[].confidence` | Geocoder relevance score between 0.0 and 1.0, where higher values indicate closer matches. |\n| `matches[].label` | Full standardized address string including house number, street, city, state, and country. |\n| `matches[].latitude` | WGS84 latitude coordinate in decimal degrees. |\n| `matches[].longitude` | WGS84 longitude coordinate in decimal degrees. |\n\n## Notes\n\n- The `limit` parameter controls the maximum candidate matches returned per query, accepting values from 1 to 10 (defaults to 5).\n- Unmatched queries return an HTTP 200 response with `count: 0` and an empty `matches` list rather than an error status.\n- Pass the returned `bbl` into [data-cityofnewyork-us/property-records-property](/apis/data-cityofnewyork-us/property-records-property) or [data-cityofnewyork-us/property-records-acris-documents](/apis/data-cityofnewyork-us/property-records-acris-documents) to fetch tax parcel data and recorded deeds.\n- Pass the returned `bin` into [data-cityofnewyork-us/property-records-dob-permits](/apis/data-cityofnewyork-us/property-records-dob-permits) or [data-cityofnewyork-us/property-records-dob-violations](/apis/data-cityofnewyork-us/property-records-dob-violations) to inspect municipal construction and enforcement filings.\n- Data comes from NYC Open Data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-cityofnewyork-us/property-records-resolve-address",
+  "created_at": "2026-12-28T05:05:45.736Z"
+}

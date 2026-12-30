@@ -1,0 +1,139 @@
+{
+  "name": "blocket-se/search-goods",
+  "display_name": "Blocket Search Goods",
+  "type": "api",
+  "vendor": "Blocket",
+  "vendor_slug": "blocket-se",
+  "description": "Finding or pricing used goods in Sweden: computers, electronics, furniture, wheels and car parts, sports gear, clothes, collectibles.",
+  "tags": [
+    "api",
+    "blocket-se",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "blocket-se",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/blocket-se/search-goods"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "1-based. Blocket serves at most 50 pages per search; narrow the filters to go further."
+      },
+      "sort": {
+        "type": "string",
+        "example": "relevance",
+        "description": "Default relevance. closest needs a radius."
+      },
+      "query": {
+        "type": "string",
+        "description": "Keywords as typed into Blocket's search box, normally in Swedish, e.g. tangentbord. Put place, price and category in their own fields."
+      },
+      "brands": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Blocket brand ids from filter_values, e.g. 650 for Lenovo. Many sellers leave the brand blank, so a brand name in query finds more."
+      },
+      "category": {
+        "type": "string",
+        "description": "One Blocket category code: 0.91 Business equipment, 0.67 Building and garden, 0.77 Animals and accessories, 0.93 Electronics and appliances, 0.90 Vehicle parts and accessories, 0.68 Parents and children, 0.71 Clothes, cosmetics and accessories, 0.76 Art and antiques, 0.78 Furniture and interior, 0.69 Sports and outdoors, 0.86 Entertainment and hobby. Narrower codes such as 1.93.3215 (Datorer, computers) come from filter_values."
+      },
+      "latitude": {
+        "type": "number",
+        "example": 10,
+        "description": "Centre of a radius search; needs longitude and radius_km."
+      },
+      "shipping": {
+        "type": "boolean",
+        "example": false,
+        "description": "true keeps only items Blocket marks as shippable."
+      },
+      "locations": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Blocket place codes, up to 10; results match any of them. Counties: 0.300010 Blekinge, 0.300020 Dalarna, 0.300009 Gotland, 0.300021 Gävleborg, 0.300013 Halland, 0.300023 Jämtland, 0.300006 Jönköping, 0.300008 Kalmar, 0.300007 Kronoberg, 0.300025 Norrbotten, 0.300012 Skåne, 0.300001 Stockholm, 0.300004 Södermanland, 0.300003 Uppsala, 0.300017 Värmland, 0.300024 Västerbotten, 0.300022 Västernorrland, 0.300019 Västmanland, 0.300014 Västra Götaland, 0.300018 Örebro, 0.300005 Östergötland. Municipalities (e.g. 1.300010.311080 for Karlskrona) come from filter_values. Not combinable with a radius."
+      },
+      "longitude": {
+        "type": "number",
+        "example": 10,
+        "description": "Centre of a radius search, e.g. 18.07 for Stockholm."
+      },
+      "max_price": {
+        "type": "number",
+        "example": 10,
+        "description": "SEK, inclusive."
+      },
+      "min_price": {
+        "type": "number",
+        "example": 10,
+        "description": "SEK, inclusive."
+      },
+      "radius_km": {
+        "type": "number",
+        "example": 10,
+        "description": "Radius around latitude and longitude, in kilometres."
+      },
+      "conditions": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"new\"]"
+        ],
+        "description": "Blocket's five grades: new, like new, good, visibly used, needs repair."
+      },
+      "trade_type": {
+        "type": "string",
+        "example": "for_sale",
+        "description": "Default: all three."
+      },
+      "seller_type": {
+        "type": "string",
+        "example": "private",
+        "description": "Seller type."
+      },
+      "published_today": {
+        "type": "boolean",
+        "example": false,
+        "description": "true keeps only listings published today."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.004)",
+    "formula_variables": [],
+    "reference_price": 0.004
+  },
+  "readme": "# Blocket Search Goods API\n\nThis API searches second-hand goods listed on Blocket in Sweden, returning around 50 items per page with details including titles, prices in SEK, locations, and photo URLs. Searches can be customized using parameters like keywords, category codes, geographic coordinates or region codes, price ranges, and seller types. Supplying an unapplied filter or unknown code results in an error rather than an empty response.\n\n## Use cases\n\n- Track second-hand electronics and computer hardware prices across Sweden.\n- Monitor newly published listings in specific regions for targeted furniture or appliance alerts.\n- Compare asking prices for used sports equipment, clothing, and collectibles by brand.\n- Identify available vehicle parts and accessories that offer shipping options.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/blocket-se/search-goods\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `brands` | array<string> | No | Blocket brand ids from filter_values, e.g. 650 for Lenovo. Many sellers leave the brand blank, so a brand name in query finds more. |\n| `category` | string | No | One Blocket category code: 0.91 Business equipment, 0.67 Building and garden, 0.77 Animals and accessories, 0.93 Electronics and appliances, 0.90 Vehicle parts and accessories, 0.68 Parents and children, 0.71 Clothes, cosmetics and accessories, 0.76 Art and antiques, 0.78 Furniture and interior, 0.69 Sports and outdoors, 0.86 Entertainment and hobby. Narrower codes such as 1.93.3215 (Datorer, computers) come from filter_values. |\n| `conditions` | array<string> | No | Blocket's five grades: new, like new, good, visibly used, needs repair. |\n| `latitude` | number | No | Centre of a radius search; needs longitude and radius_km. |\n| `locations` | array<string> | No | Blocket place codes, up to 10; results match any of them. Counties: 0.300010 Blekinge, 0.300020 Dalarna, 0.300009 Gotland, 0.300021 Gävleborg, 0.300013 Halland, 0.300023 Jämtland, 0.300006 Jönköping, 0.300008 Kalmar, 0.300007 Kronoberg, 0.300025 Norrbotten, 0.300012 Skåne, 0.300001 Stockholm, 0.300004 Södermanland, 0.300003 Uppsala, 0.300017 Värmland, 0.300024 Västerbotten, 0.300022 Västernorrland, 0.300019 Västmanland, 0.300014 Västra Götaland, 0.300018 Örebro, 0.300005 Östergötland. Municipalities (e.g. 1.300010.311080 for Karlskrona) come from filter_values. Not combinable with a radius. |\n| `longitude` | number | No | Centre of a radius search, e.g. 18.07 for Stockholm. |\n| `max_price` | number | No | SEK, inclusive. |\n| `min_price` | number | No | SEK, inclusive. |\n| `page` | number | No | 1-based. Blocket serves at most 50 pages per search; narrow the filters to go further. |\n| `published_today` | boolean | No | true keeps only listings published today. |\n| `query` | string | No | Keywords as typed into Blocket's search box, normally in Swedish, e.g. tangentbord. Put place, price and category in their own fields. |\n| `radius_km` | number | No | Radius around latitude and longitude, in kilometres. |\n| `seller_type` | string | No | Seller type. |\n| `shipping` | boolean | No | true keeps only items Blocket marks as shippable. |\n| `sort` | string | No | Default relevance. closest needs a radius. |\n| `trade_type` | string | No | Default: all three. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 53,\n  \"currency\": \"SEK\",\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798473085731,\n  \"page\": 1,\n  \"page_count\": 50,\n  \"results\": [\n    {\n      \"brand\": \"IKEA\",\n      \"buy_now\": false,\n      \"labels\": [\n        \"Privat\"\n      ],\n      \"listed_at_ms\": 1798473033000,\n      \"listing_id\": 29244392,\n      \"location\": \"Norrköping\",\n      \"photos\": [\n        \"https://images.blocketcdn.se/dynamic/default/item/29244392/128372bb-445a-489d-9f8f-181fd37323af\"\n      ],\n      \"price_sek\": 200,\n      \"seller_name\": null,\n      \"seller_type\": \"private\",\n      \"shipping\": false,\n      \"title\": \"Ikea Robin byrå\",\n      \"trade_type\": \"Säljes\",\n      \"url\": \"https://www.blocket.se/recommerce/forsale/item/29244392\"\n    }\n  ],\n  \"total_count\": 1024727\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of listing items returned in the current page response. |\n| `total_count` | The total number of listings matching the search query across all pages. |\n| `page` | The current 1-based page number returned by the query. |\n| `next_page` | The next page number available for pagination, or null if on the final page. |\n| `results[].listing_id` | The unique numeric identifier for the Blocket listing. |\n| `results[].title` | The headline title of the item listing. |\n| `results[].price_sek` | The asking price of the item listed in Swedish Krona (SEK). |\n| `results[].location` | The municipality or city where the listing is located. |\n| `results[].shipping` | Boolean indicating whether the seller offers delivery or shipping through Blocket. |\n| `results[].photos[]` | Direct URLs to photos uploaded by the seller for the item. |\n\n## Notes\n\n- Pagination is limited to a maximum of 50 pages; narrow price, location, or category filters to reach further results.\n- Radius searches require `latitude`, `longitude`, and `radius_km` together and cannot be combined with the `locations` parameter.\n- To obtain specific category, brand, or municipality codes, query [blocket-se/filter-values](/apis/blocket-se/filter-values).\n- Detailed descriptions, exact item condition ratings, and shipping fees are not returned in search results and require fetching via [blocket-se/listing](/apis/blocket-se/listing).\n- Data comes from Blocket and is returned as the source publishes it.\n\n## Pricing\n\n$0.004 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/blocket-se/search-goods",
+  "created_at": "2026-12-28T14:11:04.588Z"
+}

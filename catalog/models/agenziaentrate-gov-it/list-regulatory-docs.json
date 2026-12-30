@@ -1,0 +1,75 @@
+{
+  "name": "agenziaentrate-gov-it/list-regulatory-docs",
+  "display_name": "Agenzia delle Entrate List Regulatory Docs",
+  "type": "api",
+  "vendor": "Agenzia delle Entrate",
+  "vendor_slug": "agenziaentrate-gov-it",
+  "description": "To find Italian tax circulars, provvedimenti, resolutions, interpello answers (risposte) or press releases, current or archived by year and month, with direct document links.",
+  "tags": [
+    "api",
+    "agenziaentrate-gov-it",
+    "search"
+  ],
+  "capabilities": [
+    "api",
+    "agenziaentrate-gov-it",
+    "search"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/agenziaentrate-gov-it/list-regulatory-docs"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "year": {
+        "type": "number",
+        "example": 2000,
+        "description": "Optional publication year. Searches that year's archive pages newest month first instead of the latest listing page."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Max items to return (default 20)."
+      },
+      "month": {
+        "type": "number",
+        "example": 10,
+        "description": "Optional publication month 1 to 12; requires year. Searches only that month's archive page."
+      },
+      "query": {
+        "type": "string",
+        "description": "Optional case-insensitive substring filter on the listing heading and subject."
+      },
+      "number": {
+        "type": "number",
+        "example": 10,
+        "description": "Optional exact document number from the listing heading, e.g. 76 for 'Risposta n. 76'. Also matches a protocol number in a linked PDF name. Combine with year to reach archived documents."
+      },
+      "section": {
+        "type": "string",
+        "example": "circolari",
+        "description": "Regulatory section (default 'circolari')."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Agenzia delle Entrate List Regulatory Docs API\n\nThis API retrieves official regulatory documents from the Italian Revenue Agency (Agenzia delle Entrate) portal across categories such as circulars, administrative provisions, resolutions, rulings, and press releases. By default, it returns the most recent publications from the specified section, or searches archived records when provided with a year and optional month. Direct links to original document files or pages are returned alongside publication headings and descriptions.\n\n## Use cases\n\n- Track newly published tax circulars (circolari) and administrative provisions (provvedimenti) as they are issued.\n- Look up historical tax resolutions (risoluzioni) or rulings (interpelli) by publication year and specific document number.\n- Retrieve official PDF download URLs for compliance documentation and tax filing instructions.\n- Filter regulatory updates by topic keyword across specific months to monitor targeted legal changes.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/agenziaentrate-gov-it/list-regulatory-docs\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Max items to return (default 20). |\n| `month` | number | No | Optional publication month 1 to 12; requires year. Searches only that month's archive page. |\n| `number` | number | No | Optional exact document number from the listing heading, e.g. 76 for 'Risposta n. 76'. Also matches a protocol number in a linked PDF name. Combine with year to reach archived documents. |\n| `query` | string | No | Optional case-insensitive substring filter on the listing heading and subject. |\n| `section` | string | No | Regulatory section (default 'circolari'). |\n| `year` | number | No | Optional publication year. Searches that year's archive pages newest month first instead of the latest listing page. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 11,\n  \"coverage\": \"latest circolari listing page only, the most recent documents; pass year, and month, to search the archive\",\n  \"items\": [\n    {\n      \"heading\": \"Circolare n. 10 del 23/12/2026\",\n      \"title\": \"Circolari Reddito e Bilancio/1. IFRS 3 e articolo 3 del decreto-legge 27 marzo 2026, n. 38, convertito, con modificazioni, nella legge 22 maggio 2026, n. 88 ...\",\n      \"url\": \"https://www.agenziaentrate.gov.it/portale/documents/20143/10506772/Circolare_n_10_del_23_12_2026.pdf/c7735d76-e818-2f4c-971f-b6db1071e83a?t=1798043658527\"\n    }\n  ],\n  \"section\": \"circolari\",\n  \"source_urls\": [\n    \"https://www.agenziaentrate.gov.it/portale/normativa-e-prassi/circolari\"\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of document items returned in the current response. |\n| `coverage` | A human-readable description explaining whether the results reflect the latest published listing or an archive query by year and month. |\n| `section` | The regulatory document section that was queried, such as 'circolari', 'provvedimenti', or 'risoluzioni'. |\n| `source_urls[]` | The Agenzia delle Entrate portal page URL from which the listings were extracted. |\n| `items[].heading` | The document heading containing the document type, sequential number, and publication date formatted as DD/MM/YYYY. |\n| `items[].title` | The full subject title and legal description of the regulatory document. |\n| `items[].url` | The direct HTTPS URL to download the document PDF or view its portal entry. |\n\n## Notes\n\n- Omitting 'year' returns only the latest listing page (between 10 and 50 documents); specifying 'year' and optional 'month' (1–12) traverses the monthly archive pages.\n- For 'provvedimenti', protocol numbers are typically omitted from listing headings, so search instead by 'year', 'month', and relevant terms in 'query'.\n- Use 'limit' to control the maximum number of items returned (defaults to 20).\n- For feed-based monitoring of all legal publications, consider using [agenziaentrate-gov-it/list-normativa-rss](/apis/agenziaentrate-gov-it/list-normativa-rss).\n- Data comes from Agenzia delle Entrate and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/agenziaentrate-gov-it/list-regulatory-docs",
+  "created_at": "2026-12-28T13:53:34.921Z"
+}

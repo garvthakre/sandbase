@@ -1,8 +1,8 @@
-# SandBase data APIs · `google/scholar` to `imdb/title-release-expectation-query`
+# SandBase data APIs · `dataforseo/v3/serp/youtube/video_subtitles/live/advanced` to `dof-gob-mx/list-indicators`
 
-Page 13 of 30 · [All api ranges](../INDEX.md#api) · [Previous page](api-12.md) · [Next page](api-14.md)
+Page 13 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-12.md) · [Next page](api-14.md)
 
-[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1845 of 4384)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
+[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1882 of 7680)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
 
 Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https://sandbaseai.github.io/cli/#inspect) before running a request.
 
@@ -10,155 +10,155 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
-| [`google/scholar`](../models/google/scholar.md) | ~0.00085 | sync | Search Google Scholar for academic papers with title, authors, citation count, and PDF link. |
-| [`google/scholar-author`](../models/google/scholar-author.md) | 0.01 / call | sync | Get a Google Scholar author profile by author ID with affiliation, interests, citation counts, h-index, co-authors and… |
-| [`google/scholar-case-law`](../models/google/scholar-case-law.md) | 0.01 / call | sync | Retrieve legal case details from Google Scholar using a case identifier. The response contains court data, citations,… |
-| [`google/search`](../models/google/search.md) | 0.01 / call | sync | Get Google web results for a query with organic results, knowledge graph, local pack, top stories, related questions… |
-| [`google/short-videos`](../models/google/short-videos.md) | 0.01 / call | sync | Get Google's Short Videos results for a query: short-form clips from YouTube Shorts, TikTok, Instagram and others with… |
-| [`google/sports`](../models/google/sports.md) | 0.01 / call | sync | Retrieve sports data including schedules, standings, player rosters, and tournament brackets using Google Knowledge… |
-| [`google/translate`](../models/google/translate.md) | 0.01 / call | sync | Translate text with Google Translate between a source and target language code and get the translation with detected… |
-| [`google/travel-explore`](../models/google/travel-explore.md) | 0.01 / call | sync | Explore destinations from a departure airport on Google Travel, with cheapest flight and hotel prices, dates and… |
-| [`google/trends`](../models/google/trends.md) | 0.01 / call | sync | Get Google Trends data for up to five keywords: interest over time, interest by region, related topics and related… |
-| [`google/trends-autocomplete`](../models/google/trends-autocomplete.md) | 0.01 / call | sync | Get Google Trends topic and query suggestions for a keyword, with the topic ID to use in Google Trends lookups. |
-| [`google/trends-trending-now`](../models/google/trends-trending-now.md) | 0.01 / call | sync | List searches trending right now on Google in a country, with search volume, growth, start time and related queries,… |
-| [`google/videos`](../models/google/videos.md) | ~0.00085 | sync | Search Google for video results (YouTube and others) with title, link, thumbnail, and source. |
-| [`gov-contracts/au-contracts`](../models/gov-contracts/au-contracts.md) | example: 0.024 | sync | List recently released Australian federal government contracts within a chosen date range of up to 31 days. |
-| [`gov-contracts/cl-tender-detail`](../models/gov-contracts/cl-tender-detail.md) | example: 0.002396 | sync | Retrieve comprehensive metadata for a single Chilean public procurement tender using its tender identifier, OCID, or… |
-| [`gov-contracts/cl-tenders`](../models/gov-contracts/cl-tenders.md) | example: 0.0045 | sync | List public tender identifiers and official reference URLs for Chilean government procurement by month and year. |
-| [`gov-contracts/eu-awards`](../models/gov-contracts/eu-awards.md) | example: 0.019188 | sync | Search EU and EEA public contract award notices by country, CPV classification, date range, or keyword. Returns… |
-| [`gov-contracts/eu-tender-detail`](../models/gov-contracts/eu-tender-detail.md) | example: 0.002876 | sync | Look up details for an EU public procurement notice using its TED notice number or URL. Returns buyer details, tender… |
-| [`gov-contracts/pl-tender-detail`](../models/gov-contracts/pl-tender-detail.md) | example: 0.002396 | sync | Look up full details for a Polish public procurement notice using its BZP number. |
-| [`gov-contracts/pl-tenders`](../models/gov-contracts/pl-tenders.md) | example: 0.024 | sync | Search public procurement notices from the Polish BZP bulletin by keyword, CPV code, buyer name, or publication date… |
-| [`gov-contracts/ua-recent-tenders`](../models/gov-contracts/ua-recent-tenders.md) | example: 0.0045 | sync | List recently modified public procurement tenders from Ukraine with an optional row count limit. |
-| [`gov-contracts/ua-tender-detail`](../models/gov-contracts/ua-tender-detail.md) | example: 0.002396 | sync | Look up detailed procurement information for a single Ukrainian Prozorro tender by its 32-character internal… |
-| [`gov-contracts/ua-tenders`](../models/gov-contracts/ua-tenders.md) | example: 0.028791 | sync | Search Ukrainian public tenders on Prozorro by keyword, buyer name, or notice ID. Returns procurement details… |
-| [`gov-contracts/uk-tenders`](../models/gov-contracts/uk-tenders.md) | example: 0.024 | sync | Search UK public procurement notices from Contracts Finder by keyword, date range, or procurement stage. |
-| [`gov-contracts/us-agencies`](../models/gov-contracts/us-agencies.md) | example: 0.003 | sync | List top-level United States federal agencies with their current fiscal year budget authority, obligations, and… |
-| [`gov-contracts/us-grant-detail`](../models/gov-contracts/us-grant-detail.md) | example: 0.001437 | sync | Get comprehensive details for a specific United States federal funding opportunity using its opportunity identifier or… |
-| [`gov-contracts/us-grants`](../models/gov-contracts/us-grants.md) | example: 0.019188 | sync | Search federal funding opportunities from Grants.gov using keywords, agency codes, funding categories, and opportunity… |
-| [`gov-contracts/us-spending-by-agency`](../models/gov-contracts/us-spending-by-agency.md) | example: 0.024 | sync | List federal award totals aggregated by awarding agency across optional date ranges, categories, and keyword filters. |
-| [`gov-contracts/us-spending-by-industry`](../models/gov-contracts/us-spending-by-industry.md) | example: 0.024 | sync | List total United States federal contract spending aggregated by NAICS industry code. Filter results by award… |
-| [`gov-contracts/us-spending-by-product`](../models/gov-contracts/us-spending-by-product.md) | example: 0.024 | sync | List total federal contract spending aggregated and ranked by Product and Service Code for specified date ranges or… |
-| [`gov-contracts/us-spending-by-state`](../models/gov-contracts/us-spending-by-state.md) | example: 0.067188 | sync | Get federal award totals, population counts, and per-capita spending figures across US states and territories. |
-| [`gov-contracts/us-spending-trend`](../models/gov-contracts/us-spending-trend.md) | example: 0.016791 | sync | Get US federal spending totals aggregated by fiscal quarter, month, or fiscal year. Filter results by award category,… |
-| [`gov-contracts/us-top-recipients`](../models/gov-contracts/us-top-recipients.md) | example: 0.024 | sync | List companies and institutions ranked by total federal award amounts for a chosen date range and award category. |
-| [`graded-cards/graded-cert`](../models/graded-cards/graded-cert.md) | ~0.00338 | sync | Look up trading card details, grades, population counts, valuation estimates, and recent sales by certificate number… |
-| [`graded-cards/population`](../models/graded-cards/population.md) | ~0.00338 | sync | Get graded card population counts, gem rates, and grade distributions across grading companies using a card ID. |
-| [`graded-cards/population-search`](../models/graded-cards/population-search.md) | ~0.00225 | sync | Search graded trading cards across major grading services using descriptive text to find card identifiers, overall… |
-| [`greenhouse/board`](../models/greenhouse/board.md) | ~0.01 | sync | To confirm a board token exists on Greenhouse and read the employer's name and blurb before listing its openings with… |
-| [`greenhouse/departments`](../models/greenhouse/departments.md) | ~0.01 | sync | To discover department ids for search or to see how openings spread across departments. |
-| [`greenhouse/job`](../models/greenhouse/job.md) | ~0.01 | sync | When you have a job post id from jobs or search, or a pasted job page URL, and need the description, departments or… |
-| [`greenhouse/jobs`](../models/greenhouse/jobs.md) | ~0.01 | sync | Start here with a board token to enumerate every opening with id, title, location, requisition id, dates and the… |
-| [`greenhouse/offices`](../models/greenhouse/offices.md) | ~0.01 | sync | To discover office ids for search or to see where an employer is hiring. |
-| [`greenhouse/search`](../models/greenhouse/search.md) | ~0.01 | sync | When you need Greenhouse's own keyword search or a department/office filter, or the department of each post. |
-| [`grokipedia/article`](../models/grokipedia/article.md) | example: 0.001791 | sync | Retrieve full text, table of contents, internal links, and external references for a Grokipedia page using its URL. |
-| [`ground-travel/search`](../models/ground-travel/search.md) | ~0.00085 | sync | Search train and bus connections between European cities for a designated departure date. Returns scheduled operators,… |
-| [`guba/post-detail`](../models/guba/post-detail.md) | example: 0.025001 | sync | Get complete text and engagement statistics for a single Eastmoney Guba forum post using its web link. |
-| [`guba/stock-posts`](../models/guba/stock-posts.md) | example: 0.045 | sync | List user discussions and metrics from a specific Eastmoney Guba stock forum using a stock or index code. |
-| [`hacker-news/ask-stories`](../models/hacker-news/ask-stories.md) | example: 0.00625 | sync | List the newest Ask HN submissions from Hacker News with engagement metrics and author details. |
-| [`hacker-news/front-page`](../models/hacker-news/front-page.md) | example: 0.008166 | sync | List the stories currently ranked on the Hacker News front page along with their scores, submission URLs, and comment… |
-| [`hacker-news/profile`](../models/hacker-news/profile.md) | ~0.0015 | sync | Get a Hacker News user's public profile by username - karma, bio, and account details as clean JSON. |
-| [`hacker-news/search`](../models/hacker-news/search.md) | ~0.0015 | sync | Search Hacker News by keyword - matching stories with title, link, author, points, and comment count as clean JSON. |
-| [`hacker-news/show-stories`](../models/hacker-news/show-stories.md) | example: 0.00625 | sync | List the newest Show HN posts on Hacker News with ranks, vote counts, links, and submission details using cursor-based… |
-| [`hacker-news/story`](../models/hacker-news/story.md) | ~0.0015 | sync | Get a Hacker News story by id - title, link, author, points, and comment count as clean JSON. |
-| [`hacker-news/story-comments`](../models/hacker-news/story-comments.md) | ~0.0015 | sync | List the comments on a Hacker News story by id - text, author, and timestamp as clean JSON. |
-| [`hm/new-arrivals`](../models/hm/new-arrivals.md) | 0.03 / call | sync | Fetch new arrivals for a category. Returns recently added products with pricing and availability. Uses the same… |
-| [`hm/product-detail`](../models/hm/product-detail.md) | 0.03 / call | sync | Fetch product details including pricing, availability, color variants, and images for a given article code or product… |
-| [`hm/product-details-kr`](../models/hm/product-details-kr.md) | 0.03 / call | sync | Get full product details for a Korean H&M product including all color variants, size-level online availability, images… |
-| [`hm/product-listing`](../models/hm/product-listing.md) | 0.03 / call | sync | Fetch paginated product listings for a specific category path. Returns product hits with pricing, images, swatches,… |
-| [`hm/products-kr`](../models/hm/products-kr.md) | 0.03 / call | sync | List Korean H&M products by category path. Returns paginated products with Korean names, KRW prices, member prices,… |
-| [`hm/related-products-kr`](../models/hm/related-products-kr.md) | 0.03 / call | sync | Get styling and pairing recommendations for a Korean H&M product. |
-| [`hm/sale-products`](../models/hm/sale-products.md) | 0.03 / call | sync | Fetch sale/discounted products for a category. Returns products with both regular and discounted prices, discount… |
-| [`hm/search-products`](../models/hm/search-products.md) | 0.03 / call | sync | Search for products by keyword. Returns matching products with pricing, images, facets, and pagination. Uses H&M's… |
-| [`hm/search-products-kr`](../models/hm/search-products-kr.md) | 0.03 / call | sync | Search Korean H&M products by keyword. |
-| [`hm/similar-items`](../models/hm/similar-items.md) | 0.03 / call | sync | Fetch similar product recommendations for a given article code. Returns multiple recommendation lists (style_with,… |
-| [`hm/size-guide`](../models/hm/size-guide.md) | 0.03 / call | sync | Return the H&M size guide shown on a product page: measurement tables (chest, waist, hip, inside leg, etc. |
-| [`hm/store-finder`](../models/hm/store-finder.md) | 0.03 / call | sync | Fetch physical H&M store locations in the US. Optionally filter by city name using case-insensitive substring… |
-| [`home-depot/product`](../models/home-depot/product.md) | 0.015 / call | async | Get a Home Depot product by product ID: title, brand, model number, UPC, price, specifications, images, fulfillment… |
-| [`home-depot/product-reviews`](../models/home-depot/product-reviews.md) | 0.015 / call | async | Get Home Depot product reviews by product ID: overall rating, ratings histogram, recommendation counts, and reviews… |
-| [`home-depot/search`](../models/home-depot/search.md) | 0.015 / call | async | Search Home Depot products by keyword with price, brand, model number, rating, delivery and pickup availability,… |
-| [`homes-com/search`](../models/homes-com/search.md) | 0.00015 / call | async | Get Homes.com listings from a search results URL with address, price, beds, baths, size and listing link. |
-| [`hongguo/categories`](../models/hongguo/categories.md) | example: 0.002396 | sync | List genre categories for Hongguo short dramas, optionally filtered by production type such as live-action, animated,… |
-| [`hongguo/category-series`](../models/hongguo/category-series.md) | example: 0.012 | sync | List Hongguo short drama series filtered by genre, production type, target audience, and release window. Returns… |
-| [`hongguo/comment-replies`](../models/hongguo/comment-replies.md) | example: 0.012 | sync | List replies under a Hongguo series review or episode comment using its comment ID. Returns up to 20 replies per page… |
-| [`hongguo/community-feed`](../models/hongguo/community-feed.md) | example: 0.045 | sync | List recommended community posts and fan-made videos from Hongguo Short Drama with optional content type filtering. |
-| [`hongguo/community-video`](../models/hongguo/community-video.md) | example: 0.002396 | sync | Look up metadata and metrics for a single Hongguo fan-made video using its ID or community web link. |
-| [`hongguo/community-videos`](../models/hongguo/community-videos.md) | example: 0.012 | sync | Retrieve fan-made videos from the Hongguo Short Drama community recommendation feed using optional pagination tokens. |
-| [`hongguo/danmaku`](../models/hongguo/danmaku.md) | example: 0.012 | sync | List timed on-screen bullet comments for a specific episode of a Hongguo short drama series using its series ID or URL. |
-| [`hongguo/danmaku-stats`](../models/hongguo/danmaku-stats.md) | example: 0.002396 | sync | Get bullet-comment counts, 30-second timeline distributions, and durations for a Hongguo short drama episode using a… |
-| [`hongguo/episode-comments`](../models/hongguo/episode-comments.md) | example: 0.012 | sync | List viewer comments for a specific episode of a Hongguo short drama series using its series ID, website link, or app… |
-| [`hongguo/episode-stats`](../models/hongguo/episode-stats.md) | example: 0.002396 | sync | Get engagement metrics, including like and comment counts, for a specific episode of a Hongguo drama series using a… |
-| [`hongguo/episodes`](../models/hongguo/episodes.md) | example: 0.003583 | sync | Retrieve episode counts, completion status, and initial episode identifiers for a Hongguo short drama series using its… |
-| [`hongguo/library-search`](../models/hongguo/library-search.md) | example: 0.045 | sync | Search Hongguo short dramas matching keywords across titles, cast names, and genre tags. Returns series metadata,… |
-| [`hongguo/performer-profile`](../models/hongguo/performer-profile.md) | example: 0.002396 | sync | Get profile information and audience engagement metrics for a Hongguo Short Drama actor or director using their… |
-| [`hongguo/performer-search`](../models/hongguo/performer-search.md) | example: 0.045 | sync | Search for Hongguo Short Drama performers and directors by name to retrieve profiles, engagement metrics, and notable… |
-| [`hongguo/performer-works`](../models/hongguo/performer-works.md) | example: 0.012 | sync | List short drama series associated with a specific performer or director on Hongguo using their profile link or ID.… |
-| [`hongguo/post`](../models/hongguo/post.md) | example: 0.025001 | sync | Retrieve content, engagement metrics, and referenced drama series for a specific Hongguo community post or video using… |
-| [`hongguo/post-comments`](../models/hongguo/post-comments.md) | example: 0.025001 | sync | List comments on a Hongguo Short Drama community post or fan-made video using its post ID or web link. |
-| [`hongguo/post-replies`](../models/hongguo/post-replies.md) | example: 0.025001 | sync | Fetch threaded replies under a specific comment on a Hongguo Short Drama post or fan-made video. Requires a comment ID… |
-| [`hongguo/related-series`](../models/hongguo/related-series.md) | example: 0.012 | sync | List recommended short dramas related to a target series using a series ID, web link, or mobile share URL. |
-| [`hongguo/release-calendar`](../models/hongguo/release-calendar.md) | example: 0.012 | sync | List upcoming short drama series from Hongguo's reservation chart sorted by expected release date, with an optional… |
-| [`hongguo/search`](../models/hongguo/search.md) | example: 0.024 | sync | Search Hongguo short drama series by keyword and retrieve series metadata, heat scores, episode counts, and engagement… |
-| [`hongguo/search-suggest`](../models/hongguo/search-suggest.md) | example: 0.002396 | sync | Get real-time autocomplete suggestions and related entities from the Hongguo search box for any given text prefix or… |
-| [`hongguo/series-detail`](../models/hongguo/series-detail.md) | example: 0.002396 | sync | Retrieve metadata, performance metrics, episode counts, and cast information for a Hongguo short drama using its… |
-| [`hongguo/series-index`](../models/hongguo/series-index.md) | example: 0.012 | sync | List all series on Hongguo with their identifiers, web links, and platform modification timestamps using cursor… |
-| [`hongguo/series-reviews`](../models/hongguo/series-reviews.md) | example: 0.012 | sync | Retrieve user reviews, ratings, and engagement metrics for a Hongguo drama series using its series ID or web link. |
-| [`hongguo/series-seasons`](../models/hongguo/series-seasons.md) | example: 0.045 | sync | List all available seasons of a Hongguo short drama series ordered by season number using any season ID or series link. |
-| [`hongguo/toplist`](../models/hongguo/toplist.md) | example: 0.012 | sync | List top-ranking short drama series across Hongguo leaderboard categories such as hot, prestige, new, and bookmarked… |
-| [`house-clerk/member`](../models/house-clerk/member.md) | ~0.01 | sync | You have a Bioguide ID (from `vote`, `member_vote` or a congress.gov URL) and want the member's current profile. |
-| [`house-clerk/member-vote`](../models/house-clerk/member-vote.md) | ~0.01 | sync | Answering 'how did member X vote on roll call N of session S of the Cth Congress'. |
-| [`house-clerk/members`](../models/house-clerk/members.md) | ~0.01 | sync | Finding a member's Bioguide ID by state or party, or enumerating a delegation. |
-| [`house-clerk/vote`](../models/house-clerk/vote.md) | ~0.01 | sync | You know the congress, session and roll call number (for example from `votes` or from a… |
-| [`house-clerk/votes`](../models/house-clerk/votes.md) | ~0.01 | sync | Finding roll call numbers (to pass to `vote` or `member_vote`) for a bill, a date range or a session; browsing what… |
-| [`huggingface/card`](../models/huggingface/card.md) | ~0.01 | sync | The README model or dataset card of one repository at a revision: raw YAML front matter, markdown body, section… |
-| [`huggingface/daily-papers`](../models/huggingface/daily-papers.md) | example: 0.045 | sync | List ranked daily academic papers from Hugging Face for a specified date or the latest issue. |
-| [`huggingface/dataset`](../models/huggingface/dataset.md) | ~0.01 | sync | One dataset repository: canonical id, author, license(s), task categories, languages, size categories, 30-day and… |
-| [`huggingface/datasets`](../models/huggingface/datasets.md) | ~0.01 | sync | Search and list datasets by free text, author, task category, language, license, size category and tags, sorted by… |
-| [`huggingface/model`](../models/huggingface/model.md) | ~0.01 | sync | One model repository: canonical id, author, license(s), pipeline tag, library, 30-day and all-time downloads, likes,… |
-| [`huggingface/models`](../models/huggingface/models.md) | ~0.01 | sync | Search and list models by free text, author, task (pipeline tag), library, language, license and tags, sorted by… |
-| [`huggingface/search-spaces`](../models/huggingface/search-spaces.md) | example: 0.010791 | sync | Search public Hugging Face Spaces by keyword or author handle. Returns hosted application details including running… |
-| [`huggingface/user-info`](../models/huggingface/user-info.md) | example: 0.025001 | sync | Look up profile metadata and asset statistics for a Hugging Face user or organization using an account handle or… |
-| [`hunter/companies-find`](../models/hunter/companies-find.md) | 0.0049 / call | async | Look up a company's full profile — industry, size, location, tech stack — from its domain. |
-| [`hunter/discover-ai`](../models/hunter/discover-ai.md) | 0.1 / call | async | Describe target companies in plain language; an AI picks the filters and runs the search. |
-| [`hupu/board-threads`](../models/hupu/board-threads.md) | example: 0.045 | sync | List discussion threads from a designated Hupu board using its board slug or link. |
-| [`hupu/thread-detail`](../models/hupu/thread-detail.md) | example: 0.025001 | sync | Get content, author information, and engagement statistics for a single Hupu forum thread using its URL or thread ID. |
-| [`hupu/thread-replies`](../models/hupu/thread-replies.md) | example: 0.045 | sync | List paginated replies from a specific Hupu forum thread using its URL or thread ID. |
-| [`huya/profile`](../models/huya/profile.md) | example: 0.001249 | sync | Look up profile information and live streaming status for a Huya streamer using their room ID or room link. |
-| [`hybrid/video-data`](../models/hybrid/video-data.md) | 0.001 / call | sync | Parse a shared video link from Douyin, TikTok and other supported platforms and get the video details, author and… |
-| [`hyperliquid/account`](../models/hyperliquid/account.md) | ~0.01 | sync | Positions and liquidation prices for a trader, sub-account or vault address (from recent_trades users, account_fills… |
-| [`hyperliquid/account-fills`](../models/hyperliquid/account-fills.md) | ~0.01 | sync | Trade and liquidation history for an address. |
-| [`hyperliquid/account-funding`](../models/hyperliquid/account-funding.md) | ~0.01 | sync | Realized funding for a trader or vault. |
-| [`hyperliquid/account-ledger`](../models/hyperliquid/account-ledger.md) | ~0.01 | sync | Money movements and liquidation ledger entries for an address. |
-| [`hyperliquid/candles`](../models/hyperliquid/candles.md) | ~0.01 | sync | Price history for a coin from markets. |
-| [`hyperliquid/exchange-stats`](../models/hyperliquid/exchange-stats.md) | ~0.01 | sync | A quick health and size read of the exchange; the at-cap list tells which markets cannot take new open interest right… |
-| [`hyperliquid/funding-history`](../models/hyperliquid/funding-history.md) | ~0.01 | sync | Historical funding for a coin from markets. |
-| [`hyperliquid/markets`](../models/hyperliquid/markets.md) | ~0.01 | sync | Start here to discover coin identifiers and read live funding and open interest. |
-| [`hyperliquid/order-book`](../models/hyperliquid/order-book.md) | ~0.01 | sync | Current liquidity for a coin from markets. |
-| [`hyperliquid/predicted-fundings`](../models/hyperliquid/predicted-fundings.md) | ~0.01 | sync | Compare upcoming funding across venues or fetch the next Hyperliquid funding for all coins in one call. |
-| [`hyperliquid/recent-trades`](../models/hyperliquid/recent-trades.md) | ~0.01 | sync | Latest prints for a coin from markets. |
-| [`hyperliquid/vault`](../models/hyperliquid/vault.md) | ~0.01 | sync | Look up a vault such as HLP by its address. |
-| [`ikea/availability`](../models/ikea/availability.md) | ~0.01 | sync | Per-store stock and home-delivery or click-and-collect availability of an IKEA article in any IKEA market on… |
-| [`ikea/discover`](../models/ikea/discover.md) | ~0.01 | sync | Discover product cards on the first page of an IKEA category in any IKEA market on www.ikea.com… |
-| [`ikea/materials-care`](../models/ikea/materials-care.md) | ~0.01 | sync | Read component materials and care instructions of an IKEA product in any IKEA market on www.ikea.com… |
-| [`ikea/product`](../models/ikea/product.md) | 0.00015 / call | async | Get one IKEA product by URL with name, price, images, dimensions, materials, rating and store stock when a store ID is… |
-| [`ikea/reviews`](../models/ikea/reviews.md) | ~0.01 | sync | Read review excerpts embedded on an IKEA product page in any IKEA market on www.ikea.com (/{country}/{language}/… |
-| [`ikea/safety-documents`](../models/ikea/safety-documents.md) | ~0.01 | sync | Read IKEA product safety warnings and links to assembly or care PDFs in any IKEA market on www.ikea.com… |
-| [`ikea/search`](../models/ikea/search.md) | ~0.00085 | sync | Search IKEA's US store by keyword and get title, price, rating, and image for each product in one normalized response. |
-| [`ikea/variants`](../models/ikea/variants.md) | ~0.01 | sync | Read source-linked color/style alternatives of an IKEA product in any IKEA market on www.ikea.com… |
-| [`imdb/news-by-category-query`](../models/imdb/news-by-category-query.md) | 0.007143 / call | sync | Get IMDb news for a selected top, movie, TV, or celebrity category using language and country preferences. Use it to… |
-| [`imdb/streaming-picks-query`](../models/imdb/streaming-picks-query.md) | 0.007143 / call | sync | Get IMDb streaming picks for Prime Video using selected language and country preferences. Use it to explore streaming… |
-| [`imdb/title-awards-summary-query`](../models/imdb/title-awards-summary-query.md) | 0.007143 / call | sync | Get the IMDb awards summary for a title ID using selected language and country preferences. Use it to research a… |
-| [`imdb/title-base-query`](../models/imdb/title-base-query.md) | 0.007143 / call | sync | Get base IMDb information for a title ID using selected language and country preferences. Use it to perform a… |
-| [`imdb/title-box-office-summary`](../models/imdb/title-box-office-summary.md) | 0.007143 / call | sync | Get the IMDb box-office summary for a title ID using selected language and country preferences. Use it to research… |
-| [`imdb/title-chart-rankings`](../models/imdb/title-chart-rankings.md) | 0.007143 / call | sync | Get the IMDb Top 250 movie or TV chart selected by ranking type using language and country preferences. Use it to… |
-| [`imdb/title-countries-of-origin`](../models/imdb/title-countries-of-origin.md) | 0.007143 / call | sync | Get countries of origin associated with an IMDb title ID using selected language and country preferences. Use it to… |
-| [`imdb/title-critics-review-summary-query`](../models/imdb/title-critics-review-summary-query.md) | 0.007143 / call | sync | Get the IMDb critics-review summary for a title ID using selected language and country preferences. Use it to review… |
-| [`imdb/title-details-query`](../models/imdb/title-details-query.md) | 0.007143 / call | sync | Get IMDb title details for a title ID using selected language and country preferences. Use it to support detailed… |
-| [`imdb/title-did-you-know-query`](../models/imdb/title-did-you-know-query.md) | 0.007143 / call | sync | Get IMDb 'Did You Know' information for a title ID using selected language and country preferences. Use it to research… |
-| [`imdb/title-extended-details-query`](../models/imdb/title-extended-details-query.md) | 0.007143 / call | sync | Get extended IMDb details for a title ID using selected language and country preferences. Use it to enrich a title… |
-| [`imdb/title-more-like-this-query`](../models/imdb/title-more-like-this-query.md) | 0.007143 / call | sync | Get IMDb titles similar to a specified title ID using selected language and country preferences. Use it to support… |
-| [`imdb/title-plot-query`](../models/imdb/title-plot-query.md) | 0.007143 / call | sync | Get IMDb plot information for a title ID using selected language and country preferences. Use it to review a movie or… |
-| [`imdb/title-redux-overview-query`](../models/imdb/title-redux-overview-query.md) | 0.007143 / call | sync | Get the IMDb Redux overview for a title ID using selected language and country preferences. Use it to obtain a… |
-| [`imdb/title-release-expectation-query`](../models/imdb/title-release-expectation-query.md) | 0.007143 / call | sync | Get IMDb release-expectation information for a title ID using selected language and country preferences. Use it to… |
+| [`dataforseo/v3/serp/youtube/video_subtitles/live/advanced`](../models/dataforseo/v3/serp/youtube/video_subtitles/live/advanced.md) | 0.006 / call | sync | Fetch the subtitle track of a YouTube video with timestamps. Subtitles of a YouTube video by video_id and language. |
+| [`datahub-miamigis-opendata-arcgis/contractor-activity`](../models/datahub-miamigis-opendata-arcgis/contractor-activity.md) | ~0.01 | sync | Who is most active in Miami for a kind of work or period, or contractor market share; then search_permits with… |
+| [`datahub-miamigis-opendata-arcgis/get-permit`](../models/datahub-miamigis-opendata-arcgis/get-permit.md) | ~0.01 | sync | A permit number from search_permits or a City document, when every published detail is needed. |
+| [`datahub-miamigis-opendata-arcgis/search-permits`](../models/datahub-miamigis-opendata-arcgis/search-permits.md) | ~0.01 | sync | Permits at a Miami address or folio, one contractor's Miami permits, new construction or roofing activity, or polling… |
+| [`datausa/list-cubes`](../models/datausa/list-cubes.md) | ~0.002 | sync | Discovering cube names, dimension names, and measure names before running query_data. |
+| [`datausa/list-members`](../models/datausa/list-members.md) | ~0.001 | sync | Looking up valid member keys to pass in include filters for query_data. |
+| [`datausa/query-data`](../models/datausa/query-data.md) | ~0.002 | sync | Fetching structured time-series or cross-sectional Census, ACS, BLS, or NCES statistics from Data USA. |
+| [`datausa/search-profiles`](../models/datausa/search-profiles.md) | ~0.002 | sync | Finding Data USA entity IDs, slugs, and profile URLs for US locations, industries, occupations, or universities. |
+| [`datosabiertos-dgcp-gob-do/get-process`](../models/datosabiertos-dgcp-gob-do/get-process.md) | ~0.001 | sync | Use when you have a DGCP process_code and need full tender metadata, downloadable document links, and budgeted line… |
+| [`datosabiertos-dgcp-gob-do/list-buying-units`](../models/datosabiertos-dgcp-gob-do/list-buying-units.md) | ~0.001 | sync | Use to resolve a buying_unit_code to its full institution name, acronym, address, and contact email, or to browse… |
+| [`datosabiertos-dgcp-gob-do/search-contracts`](../models/datosabiertos-dgcp-gob-do/search-contracts.md) | ~0.001 | sync | Use to inspect awarded contract values, winners (RPE and legal name), payment terms, and portal links. |
+| [`datosabiertos-dgcp-gob-do/search-offers`](../models/datosabiertos-dgcp-gob-do/search-offers.md) | ~0.001 | sync | Use to see which suppliers bid on a tender, their quoted amounts, and bid evaluation status. |
+| [`datosabiertos-dgcp-gob-do/search-processes`](../models/datosabiertos-dgcp-gob-do/search-processes.md) | ~0.001 | sync | Use to discover or filter Dominican public tenders (licitaciones, compras menores, contrataciones directas). |
+| [`datosabiertos-dgcp-gob-do/search-suppliers`](../models/datosabiertos-dgcp-gob-do/search-suppliers.md) | ~0.001 | sync | Use to verify a vendor's RPE registration, legal form, MIPYME status, location, and contact details. |
+| [`dealnews/find-stores`](../models/dealnews/find-stores.md) | ~0.01 | sync | Before store_deals or store_coupons when the store name is ambiguous (Best Buy vs Best Buy Mobile), or to find a… |
+| [`dealnews/get-deal`](../models/dealnews/get-deal.md) | ~0.01 | sync | After trending_deals, search_deals or store_deals, or when the user pastes a dealnews.com deal link, to read the full… |
+| [`dealnews/search-deals`](../models/dealnews/search-deals.md) | ~0.01 | sync | Search active deal listings by keyword query. Retrieve prices, merchants, expiration dates, and links with optional… |
+| [`dealnews/store-deals`](../models/dealnews/store-deals.md) | ~0.01 | sync | Pull active deals, expiration dates, and metadata for a single retailer by providing a store name, ID, or URL, with… |
+| [`dealnews/trending-deals`](../models/dealnews/trending-deals.md) | ~0.01 | sync | Today's best or trending deals across all stores. |
+| [`dealsea/get-deal`](../models/dealsea/get-deal.md) | ~0.01 | sync | After a listing, or when the user pastes a dealsea.com/view-deal/ URL. |
+| [`dealsea/list-category-deals`](../models/dealsea/list-category-deals.md) | ~0.01 | sync | For deals in a product area (electronics, laptops, TVs, shoes, kitchen ...). |
+| [`dealsea/list-deals`](../models/dealsea/list-deals.md) | ~0.01 | sync | Start here for today's deals. |
+| [`dealsea/search-deals`](../models/dealsea/search-deals.md) | ~0.01 | sync | When the user names a product, brand or kind of item. |
+| [`decision-tcc-cci-gc-ca/get-decision`](../models/decision-tcc-cci-gc-ca/get-decision.md) | ~0.01 | sync | Read what the Court held and why, quote a paragraph, or get a judgment's file numbers, judge and procedure. |
+| [`decision-tcc-cci-gc-ca/list-decisions`](../models/decision-tcc-cci-gc-ca/list-decisions.md) | ~0.01 | sync | Browse what the Tax Court of Canada decided in a given year, or watch for new judgments (the current year lists the… |
+| [`decision-tcc-cci-gc-ca/resolve-citation`](../models/decision-tcc-cci-gc-ca/resolve-citation.md) | ~0.01 | sync | Turn a citation or docket number found in a notice of appeal, article or another judgment into the decision record,… |
+| [`decision-tcc-cci-gc-ca/search-decisions`](../models/decision-tcc-cci-gc-ca/search-decisions.md) | ~0.01 | sync | Find Tax Court of Canada cases on a tax topic ('input tax credits', 'gross negligence penalty', 'insurable… |
+| [`decisions-fca-caf-gc-ca/get-decision`](../models/decisions-fca-caf-gc-ca/get-decision.md) | ~0.01 | sync | Read a decision found with search_decisions, list_decisions or resolve_citation, or from a pasted… |
+| [`decisions-fca-caf-gc-ca/list-decisions`](../models/decisions-fca-caf-gc-ca/list-decisions.md) | ~0.01 | sync | Browse what the Court decided in a year, or poll the current year for new decisions. |
+| [`decisions-fca-caf-gc-ca/resolve-citation`](../models/decisions-fca-caf-gc-ca/resolve-citation.md) | ~0.01 | sync | Turn a citation or docket number found in another document into the decision's item id, then read it with get_decision. |
+| [`decisions-fca-caf-gc-ca/search-decisions`](../models/decisions-fca-caf-gc-ca/search-decisions.md) | ~0.01 | sync | Find Federal Court of Appeal cases on a legal topic ('procedural fairness', 'Income Tax Act section 231.2') or by… |
+| [`decisions-fct-cf-gc-ca/get-decision`](../models/decisions-fct-cf-gc-ca/get-decision.md) | ~0.01 | sync | Read what the Court held and why, quote a paragraph, or get a decision's citation, file numbers and judge. |
+| [`decisions-fct-cf-gc-ca/list-decisions`](../models/decisions-fct-cf-gc-ca/list-decisions.md) | ~0.01 | sync | See what the Federal Court decided in a given year or browse the latest decisions (pass the current year). |
+| [`decisions-fct-cf-gc-ca/resolve-citation`](../models/decisions-fct-cf-gc-ca/resolve-citation.md) | ~0.01 | sync | Turn a citation or docket number from a brief, an article or another judgment into an item id, then read the decision… |
+| [`decisions-fct-cf-gc-ca/search-decisions`](../models/decisions-fct-cf-gc-ca/search-decisions.md) | ~0.01 | sync | Find Federal Court cases on a legal topic ('procedural fairness', 'humanitarian and compassionate', 'patent… |
+| [`decisions-scc-csc-ca/get-decision`](../models/decisions-scc-csc-ca/get-decision.md) | ~0.01 | sync | Read what the Court held and why, quote a paragraph, or get a judgment's citations, docket and panel. |
+| [`decisions-scc-csc-ca/list-decisions`](../models/decisions-scc-csc-ca/list-decisions.md) | ~0.01 | sync | Browse what the Court decided in a year, or poll the current year for new judgments. |
+| [`decisions-scc-csc-ca/resolve-citation`](../models/decisions-scc-csc-ca/resolve-citation.md) | ~0.01 | sync | Turn a citation found in a brief, article or another judgment into the decision record, then read it with get_decision. |
+| [`decisions-scc-csc-ca/search-decisions`](../models/decisions-scc-csc-ca/search-decisions.md) | ~0.01 | sync | Find Supreme Court of Canada cases on a legal topic ('duty of care police investigation', 'Charter section 8 search')… |
+| [`delaware-corps/entity`](../models/delaware-corps/entity.md) | ~0.01 | sync | You have a Delaware file number (from `search` or a filing) and need the registration record and registered agent. |
+| [`delaware-corps/registered-agents`](../models/delaware-corps/registered-agents.md) | ~0.01 | sync | You need the contact details of a Delaware registered agent named on an entity record, or the full list of agents the… |
+| [`delaware-corps/search`](../models/delaware-corps/search.md) | ~0.01 | sync | You know an entity name or a Delaware file number and need the matching registrations and their file numbers; follow… |
+| [`dell/manual-chapter`](../models/dell/manual-chapter.md) | ~0.01 | sync | After support_documents gave you a book_id and a guid, read a chapter; use the returned toc to find the guid of… |
+| [`dell/search-products`](../models/dell/search-products.md) | ~0.01 | sync | Search Dell storefronts by keyword to retrieve product listings, offer IDs, stock availability, customer ratings, and… |
+| [`dell/support-documents`](../models/dell/support-documents.md) | ~0.01 | sync | Given a support product code (from support_search) or a shop platform code (from search_products, lowercased), list… |
+| [`dell/support-search`](../models/dell/support-search.md) | ~0.01 | sync | Turn a model number or product name (PB16250, XPS 13 9310, Latitude 5550) into a support product code such as… |
+| [`dell/tech-specs`](../models/dell/tech-specs.md) | ~0.01 | sync | Get technical specifications for Dell products by offer ID and locale. Retrieve categorized line items for processors,… |
+| [`deps/advisory`](../models/deps/advisory.md) | ~0.01 | sync | Expand an advisory id from `version.advisory_ids` or `dependencies`: what it is, how severe, which versions are… |
+| [`deps/dependencies`](../models/deps/dependencies.md) | ~0.01 | sync | See what a version pulls in transitively and how (which requirement led to which resolved version). |
+| [`deps/dependents`](../models/deps/dependents.md) | ~0.01 | sync | Get direct, indirect, and total downstream dependent counts for any package version by providing the package name,… |
+| [`deps/package`](../models/deps/package.md) | ~0.01 | sync | List the versions of a known package, find its default (latest) version, or check whether a version is deprecated. |
+| [`deps/project`](../models/deps/project.md) | ~0.01 | sync | Assess the repository behind a package (`related_projects[].project_id` from `version`, or a pasted… |
+| [`deps/requirements`](../models/deps/requirements.md) | ~0.01 | sync | Read what a version declares it needs (version ranges, dev/peer/optional groups, extras and environment markers)… |
+| [`deps/search`](../models/deps/search.md) | ~0.01 | sync | Find a package or repository by name or keyword across npm, PyPI, Go, Maven, Cargo, NuGet and RubyGems before calling… |
+| [`deps/version`](../models/deps/version.md) | ~0.01 | sync | Inspect a specific version: is it the default, deprecated, what licence, which advisories apply, is its provenance… |
+| [`deps/version-batch`](../models/deps/version-batch.md) | ~0.01 | sync | Look up many exact versions at once (a lockfile, a list of packages) instead of calling `version` repeatedly; pair… |
+| [`dergipark-org-tr/get-record`](../models/dergipark-org-tr/get-record.md) | ~0.002 | sync | Fetching title, multilingual abstracts, authors, DOI, and journal source for a specific DergiPark article. |
+| [`dergipark-org-tr/list-records`](../models/dergipark-org-tr/list-records.md) | ~0.002 | sync | Listing Turkish academic journal articles by date range or journal set with OAI-PMH resumptionToken pagination. |
+| [`dergipark-org-tr/list-sets`](../models/dergipark-org-tr/list-sets.md) | ~0.001 | sync | Discovering DergiPark journal setSpec codes (such as mulkiye, adyumbd) to filter list_records. |
+| [`destatis-de/latest-releases`](../models/destatis-de/latest-releases.md) | ~0.01 | sync | Track recent Destatis data publications, changed statistics, and new tables. Filter records by statistic code or… |
+| [`destatis-de/list-statistics`](../models/destatis-de/list-statistics.md) | ~0.01 | sync | Discover what Destatis posts without a search term: category 61 = prices, 611 = consumer prices, 12 = population, 4 =… |
+| [`destatis-de/search-statistics`](../models/destatis-de/search-statistics.md) | ~0.01 | sync | Start here with a topic (Verbraucherpreisindex, consumer price, Miete, Bevölkerung) to find statistic codes and table… |
+| [`destatis-de/statistic`](../models/destatis-de/statistic.md) | ~0.01 | sync | Get metadata, bilingual names, table counts, and associated data tables by EVAS statistic code, with optional… |
+| [`destatis-de/table-data`](../models/destatis-de/table-data.md) | ~0.01 | sync | Pull statistical data cells, variable definitions, and quality status symbols by table code with optional dimension… |
+| [`dev-to/get-article`](../models/dev-to/get-article.md) | ~0.01 | sync | When given a dev.to article link (https://dev.to/{user}/{slug}, including organization paths like… |
+| [`dev-to/get-comments`](../models/dev-to/get-comments.md) | ~0.01 | sync | Get hierarchical comment threads for any dev.to article by passing an article ID, full article URL, or an author… |
+| [`dev-to/list-articles`](../models/dev-to/list-articles.md) | ~0.01 | sync | To find recent or top dev.to posts on a topic (tag=rust), everything a writer or organization (username=aws-builders)… |
+| [`developer-apple/get-documentation`](../models/developer-apple/get-documentation.md) | ~0.01 | sync | Read the API contract of a framework or symbol, the requirements of an entitlement key, or the text of a documentation… |
+| [`developer-apple/list-symbols`](../models/developer-apple/list-symbols.md) | ~0.01 | sync | Enumerate the API surface of a framework (all types, methods and properties with their paths), or list every… |
+| [`developer-apple/list-technologies`](../models/developer-apple/list-technologies.md) | ~0.01 | sync | List Apple frameworks, developer tools, and module paths with abstracts and supported languages using group, query,… |
+| [`developer-apple/search`](../models/developer-apple/search.md) | ~0.01 | sync | Find the documentation path of a framework, symbol, entitlement or article by name or topic before calling… |
+| [`developer-mozilla/get-blog-post`](../models/developer-mozilla/get-blog-post.md) | ~0.01 | sync | Read a post found with list_blog_posts. |
+| [`developer-mozilla/get-browser-compat`](../models/developer-mozilla/get-browser-compat.md) | ~0.01 | sync | Get browser support matrices, implementation flags, and standardization status for web features by providing an MDN… |
+| [`developer-mozilla/get-document`](../models/developer-mozilla/get-document.md) | ~0.01 | sync | Read the official documentation for a slug or URL from search (or a known MDN URL) for a deep dive; follow… |
+| [`developer-mozilla/get-document-metadata`](../models/developer-mozilla/get-document-metadata.md) | ~0.01 | sync | Check a page's translations, last change or source file, or resolve a redirecting slug to its canonical URL, without… |
+| [`developer-mozilla/list-blog-posts`](../models/developer-mozilla/list-blog-posts.md) | ~0.01 | sync | Browse or paginate MDN's official blog; pass a `slug` to get_blog_post. |
+| [`developer-mozilla/search`](../models/developer-mozilla/search.md) | ~0.01 | sync | Start here to find the documentation page for a topic (WebSocket, proxy, CSP, an HTTP header...); pass a result's… |
+| [`developers-openai/changelog`](../models/developers-openai/changelog.md) | ~0.01 | sync | To see what changed in the OpenAI API recently, or when a model or feature was released. |
+| [`developers-openai/get-api-endpoint`](../models/developers-openai/get-api-endpoint.md) | ~0.01 | sync | To look up the parameters and response schema of an OpenAI API endpoint. |
+| [`developers-openai/get-model`](../models/developers-openai/get-model.md) | ~0.01 | sync | To check a model's context window, price, cutoff, endpoints or rate limits from OpenAI's own docs. |
+| [`developers-openai/get-page`](../models/developers-openai/get-page.md) | ~0.01 | sync | To read or quote an official OpenAI guide, reference or cookbook page, or just one section of it. |
+| [`developers-openai/list-models`](../models/developers-openai/list-models.md) | ~0.01 | sync | To see which OpenAI models exist, find a model ID, or pick a recommended model before calling get_model. |
+| [`developers-openai/model-deprecations`](../models/developers-openai/model-deprecations.md) | ~0.01 | sync | To check whether an OpenAI model or endpoint is deprecated, when it shuts down and what replaces it. |
+| [`developers-openai/model-pricing`](../models/developers-openai/model-pricing.md) | ~0.01 | sync | To compare OpenAI model prices or get the official per-token price of a model in a given processing tier. |
+| [`developers-openai/search-docs`](../models/developers-openai/search-docs.md) | ~0.01 | sync | To find which OpenAI docs page or section answers a question before reading it with get_page. |
+| [`deviantart/artwork-detail`](../models/deviantart/artwork-detail.md) | example: 0.003605 | sync | Get detailed metadata, media links, artist information, and engagement counts for a DeviantArt artwork using its web… |
+| [`deviantart/gallery`](../models/deviantart/gallery.md) | examples: 0.002084–0.008336 | sync | List gallery artworks from a DeviantArt profile with image URLs, metadata, and post dates using an artist username. |
+| [`deviantart/popular`](../models/deviantart/popular.md) | examples: 0.002084–0.008336 | sync | List popular artwork and deviations from DeviantArt with optional category filtering. Returns deviation details,… |
+| [`deviantart/profile`](../models/deviantart/profile.md) | example: 0.002084 | sync | Get public profile details for a DeviantArt artist using their username. |
+| [`deviantart/search`](../models/deviantart/search.md) | examples: 0.002084–0.008336 | sync | Search artwork on DeviantArt by keywords and optional medium categories. Returns matching deviation items with image… |
+| [`deviantart/search-artworks`](../models/deviantart/search-artworks.md) | example: 0.216 | sync | Search DeviantArt artworks by keyword to retrieve image links, metadata, and artist profiles. Returns up to 60 ranked… |
+| [`deviantart/user-gallery`](../models/deviantart/user-gallery.md) | example: 0.216 | sync | List artwork submissions from a DeviantArt creator's public gallery using a username or profile URL. Returns up to 60… |
+| [`deviantart/user-info`](../models/deviantart/user-info.md) | example: 0.003605 | sync | Look up public profile metrics and metadata for a DeviantArt creator using their username or profile URL. |
+| [`dewu/product-summary`](../models/dewu/product-summary.md) | example: 0.008334 | sync | Look up overall product price summaries for items on Dewu using an SPU identifier, product URL, or share link. |
+| [`dian-gov/list-draft-regulations`](../models/dian-gov/list-draft-regulations.md) | ~0.002 | sync | Monitoring upcoming Colombian tax and customs regulatory proposals published by DIAN for public consultation. |
+| [`dian-gov/list-indicators`](../models/dian-gov/list-indicators.md) | ~0.002 | sync | Checking the current official Colombian UVT (Unidad de Valor Tributario) and other DIAN economic/tax indicators. |
+| [`dian-gov/list-normativa`](../models/dian-gov/list-normativa.md) | ~0.002 | sync | Finding recent Colombian DIAN tax and customs resolutions, decrees, and official PDF links. |
+| [`dian-gov/list-press-releases`](../models/dian-gov/list-press-releases.md) | ~0.002 | sync | Tracking recent official announcements, tax deadlines, enforcement actions, and auctions published by DIAN Colombia. |
+| [`dianping/hot-rank-areas`](../models/dianping/hot-rank-areas.md) | example: 0.0045 | sync | List geographic districts and neighborhoods available for a specific Dianping hot ranking using its ranking key. |
+| [`dianping/hot-rank-list`](../models/dianping/hot-rank-list.md) | example: 0.045 | sync | List ranked venues from a Dianping category hot ranking leaderboard using a ranking key or shared link. |
+| [`dianping/must-eat-cities`](../models/dianping/must-eat-cities.md) | example: 0.0045 | sync | List domestic and international cities featured on Dianping's Must-Eat List (必吃榜) for a selected year. Accepts an… |
+| [`dianping/must-eat-list`](../models/dianping/must-eat-list.md) | example: 0.045 | sync | List all restaurants featured on the Dianping Must-Eat List for a specified city and year. Requires a city identifier… |
+| [`dianping/must-play-cities`](../models/dianping/must-play-cities.md) | example: 0.0045 | sync | List destination cities included in Dianping's Must-Play List along with their city identifiers and featured venue… |
+| [`dianping/must-play-list`](../models/dianping/must-play-list.md) | example: 0.045 | sync | Get the complete Dianping Must-Play List for a target city and year, including venue ratings, categories,… |
+| [`dianping/must-stay-cities`](../models/dianping/must-stay-cities.md) | example: 0.0045 | sync | List all cities featured on Dianping's Must-Stay hotel list along with city identifiers, hotel counts, and platform… |
+| [`dianping/must-stay-list`](../models/dianping/must-stay-list.md) | example: 0.045 | sync | Retrieve the complete Must-Stay List of hotels for a specified city on Dianping using its city ID. |
+| [`dianping/note-detail`](../models/dianping/note-detail.md) | example: 0.025001 | sync | Get detailed data for a specific Dianping exploration note using its numeric ID or discovery URL. Returns note… |
+| [`dianping/shop-detail`](../models/dianping/shop-detail.md) | example: 0.004791 | sync | Retrieve comprehensive shop profile data, ratings, business hours, and popular dishes from Dianping using a shop URL… |
+| [`dice/search`](../models/dice/search.md) | examples: 0.002084–0.01042 | sync | Search tech job postings on Dice by keyword, geographic location, and posting recency. Returns matching job listings… |
+| [`digikey/product`](../models/digikey/product.md) | ~0.01 | sync | You have a manufacturer part number, a DigiKey part number or a DigiKey product URL. |
+| [`digikey/search`](../models/digikey/search.md) | ~0.01 | sync | You have a product name or part of a part number, such as raspberry pi pico. |
+| [`diputados-gob-mx/law-articles`](../models/diputados-gob-mx/law-articles.md) | ~0.01 | sync | Quote a specific article of a Mexican federal law (LIVA, LISR, CFF, ...) or regulation with its effective-version dates. |
+| [`diputados-gob-mx/law-reforms`](../models/diputados-gob-mx/law-reforms.md) | ~0.01 | sync | Track the reform history of Mexican federal laws by LeyesBiblio code. Retrieve modifying decrees, original enactment… |
+| [`diputados-gob-mx/list-laws`](../models/diputados-gob-mx/list-laws.md) | ~0.01 | sync | List Mexican federal laws and regulations using query and kind filters to retrieve statute codes, publication dates,… |
+| [`diputados-gob-mx/recent-updates`](../models/diputados-gob-mx/recent-updates.md) | ~0.01 | sync | Find out when a law changed recently and what the change touched, before pulling the article text; or list every DOF… |
+| [`discogs/artist`](../models/discogs/artist.md) | ~0.01 | sync | One Discogs artist or group by artist ID: name, real name, profile text, name variations, aliases, members (for… |
+| [`discogs/artist-releases`](../models/discogs/artist-releases.md) | ~0.01 | sync | Releases by an artist (their discography as Discogs credits it), one page at a time: masters and standalone releases… |
+| [`discogs/label`](../models/discogs/label.md) | ~0.01 | sync | One Discogs label by label ID: name, profile, contact info, parent label, sublabels, external URLs and images. |
+| [`discogs/label-releases`](../models/discogs/label-releases.md) | ~0.01 | sync | A label's catalog, one page at a time: one row per catalog number, shown by its first release, with artist, title,… |
+| [`discogs/master`](../models/discogs/master.md) | ~0.01 | sync | One Discogs master release (the grouping of all pressings of the same album or single) by master ID: title, artists,… |
+| [`discogs/release`](../models/discogs/release.md) | ~0.01 | sync | One Discogs release (a specific pressing or edition) by release ID: artists, labels with catalog numbers, companies… |
+| [`discogs/search`](../models/discogs/search.md) | ~0.01 | sync | Search the Discogs database for releases, masters, artists or labels by free text, artist, release title, track,… |
+| [`discord/directory`](../models/discord/directory.md) | examples: 0.002084–0.01042 | sync | List discoverable public Discord servers filtered by category presets. Accepts an optional category filter, result… |
+| [`discord/search`](../models/discord/search.md) | examples: 0.002084–0.01042 | sync | Search public Discord servers by keyword to retrieve server details, member counts, online activity levels, and… |
+| [`discord/search-users`](../models/discord/search-users.md) | examples: 0.002084–0.01042 | sync | Search for public Discord accounts matching a query by username or display name. Returns matching user profiles,… |
+| [`discord/server`](../models/discord/server.md) | example: 0.002084 | sync | Retrieve public server metadata, member counts, and invite channel information using a Discord invite link or code. |
+| [`discord/server-info`](../models/discord/server-info.md) | example: 0.001 | sync | Look up public Discord server metadata and active member counts using an invite code, invite URL, or server ID. |
+| [`discord/server-widget`](../models/discord/server-widget.md) | example: 0.004791 | sync | Get public widget metadata for a Discord server using its numeric server ID. |
+| [`discounttire/search`](../models/discounttire/search.md) | ~0.01 | sync | Find tires and prices at Discount Tire for a size or a brand or model; pass a result id to product for specs and all… |
+| [`discourse/latest-topics`](../models/discourse/latest-topics.md) | example: 0.014395 | sync | List the latest active public topics from developer and AI Discourse forums with engagement metrics and category tags.… |
+| [`discourse/search-posts`](../models/discourse/search-posts.md) | example: 0.013209 | sync | Search public forum posts and replies across supported Discourse communities using full-text keywords. |
+| [`discourse/topic-detail`](../models/discourse/topic-detail.md) | example: 0.005041 | sync | Get posts and thread metrics from a forum topic using a topic URL or numeric topic identifier. |
+| [`dlapiperdataprotection/get-country-law`](../models/dlapiperdataprotection/get-country-law.md) | ~0.002 | sync | Reading a jurisdiction's data protection statutes, regulators, transfer rules, breach notification, or enforcement… |
+| [`dlapiperdataprotection/list-countries`](../models/dlapiperdataprotection/list-countries.md) | ~0.002 | sync | Discovering country slugs and URLs before reading country data protection laws with get_country_law. |
+| [`docs-higgsfield/get-model`](../models/docs-higgsfield/get-model.md) | ~0.01 | sync | To build or check a Higgsfield API request for a specific model: which endpoints a family offers, and the exact… |
+| [`docs-higgsfield/get-page`](../models/docs-higgsfield/get-page.md) | ~0.01 | sync | To read primary Higgsfield API documentation: quickstart, authentication, request lifecycle, polling, webhooks, file… |
+| [`docs-higgsfield/list-endpoints`](../models/docs-higgsfield/list-endpoints.md) | ~0.01 | sync | For the shared API reference (request status, cancel) and a machine-readable view of the documented operations. |
+| [`docs-higgsfield/list-models`](../models/docs-higgsfield/list-models.md) | ~0.01 | sync | To see which models the Higgsfield API documents (Kling, Seedance, Wan, MiniMax, SOUL, Recraft and more) before… |
+| [`docs-higgsfield/list-pages`](../models/docs-higgsfield/list-pages.md) | ~0.01 | sync | To see what the Higgsfield API docs cover (getting started, request lifecycle, SDKs, organizations, API reference,… |
+| [`docs-higgsfield/search-docs`](../models/docs-higgsfield/search-docs.md) | ~0.01 | sync | To find which Higgsfield API docs page or model workflow covers a topic (authentication, polling, webhooks, uploads,… |
+| [`dodsbirsttr-mil/get-release-schedule`](../models/dodsbirsttr-mil/get-release-schedule.md) | ~0.01 | sync | Answer when the next topics will be released or close, independent of a specific solicitation. |
+| [`dodsbirsttr-mil/get-solicitation-releases`](../models/dodsbirsttr-mil/get-solicitation-releases.md) | ~0.01 | sync | Get the deadline calendar and instruction documents of a BAA after list_solicitations. |
+| [`dodsbirsttr-mil/get-topic`](../models/dodsbirsttr-mil/get-topic.md) | ~0.01 | sync | Read a topic's requirements after a search, or jump straight to a known topic number such as N241-032. |
+| [`dodsbirsttr-mil/get-topic-questions`](../models/dodsbirsttr-mil/get-topic-questions.md) | ~0.01 | sync | See clarifications the government published for a topic; an empty list is a legitimate answer for topics without… |
+| [`dodsbirsttr-mil/list-filter-values`](../models/dodsbirsttr-mil/list-filter-values.md) | ~0.01 | sync | Resolve human filter labels to the ids search_topics expects. |
+| [`dodsbirsttr-mil/list-solicitations`](../models/dodsbirsttr-mil/list-solicitations.md) | ~0.01 | sync | Discover cycle_names for search_topics or solicitation_cycle_ids for get_solicitation_releases. |
+| [`dodsbirsttr-mil/search-topics`](../models/dodsbirsttr-mil/search-topics.md) | ~0.01 | sync | Find topics and their deadlines; take topic_id into get_topic or get_topic_questions. |
+| [`dof-gob-mx/get-notice`](../models/dof-gob-mx/get-notice.md) | ~0.001 | sync | Reading the full official text of a Mexican federal decree, resolution, or agency notice identified from the DOF daily… |
+| [`dof-gob-mx/list-daily-summary`](../models/dof-gob-mx/list-daily-summary.md) | ~0.002 | sync | Tracking newly published Mexican federal decrees, resolutions, and agency notices in today's DOF edition. |
+| [`dof-gob-mx/list-indicators`](../models/dof-gob-mx/list-indicators.md) | ~0.002 | sync | Fetching official Mexican legal/tax exchange rates (DOLAR), inflation-indexed UDIS, and Banxico TIIE rates published… |
 
-Page 13 of 30 · [All api ranges](../INDEX.md#api) · [Previous page](api-12.md) · [Next page](api-14.md)
+Page 13 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-12.md) · [Next page](api-14.md)

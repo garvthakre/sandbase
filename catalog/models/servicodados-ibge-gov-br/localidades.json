@@ -1,0 +1,76 @@
+{
+  "name": "servicodados-ibge-gov-br/localidades",
+  "display_name": "IBGE service data API Localidades",
+  "type": "api",
+  "vendor": "IBGE service data API",
+  "vendor_slug": "servicodados-ibge-gov-br",
+  "description": "Resolve IBGE codes before querying agregados (N3 = estado id, N6 = municipio id), enumerate the municipalities of a state, or find a municipality by (partial, accent-insensitive) name.",
+  "tags": [
+    "api",
+    "servicodados-ibge-gov-br",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "servicodados-ibge-gov-br",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/servicodados-ibge-gov-br/localidades"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "nivel"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 100,
+        "description": "Items per page (default 100)."
+      },
+      "nivel": {
+        "type": "string",
+        "example": "regioes",
+        "description": "Level to list."
+      },
+      "query": {
+        "type": "string",
+        "description": "Case- and accent-insensitive substring of `nome` applied client-side (e.g. `sao paulo`, `campinas`)."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "next_offset from the previous page of the same query."
+      },
+      "parent_id": {
+        "type": "string",
+        "description": "Parent id: numeric IBGE code or, for estados, the two-letter sigla (35 or SP). Pattern: ^[A-Za-z0-9]{1,9}$."
+      },
+      "parent_nivel": {
+        "type": "string",
+        "example": "regioes",
+        "description": "Level of the bounding parent (estados for municipios of a state, municipios for its distritos, regioes for its estados, ...)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# IBGE service data API Localidades API\n\nThis API lists Brazilian geographic divisions, including regions, states, intermediate regions, municipalities, and districts. Requests require specifying a geographic level (`nivel`), and detailed levels like municipalities or districts require specifying a bounding parent level and parent ID. It returns matching records sorted alphabetically by name with support for substring filtering and pagination.\n\n## Use cases\n\n- Look up IBGE municipality and state codes to query statistical datasets in [servicodados-ibge-gov-br/agregado-dados](/apis/servicodados-ibge-gov-br/agregado-dados).\n- List all municipalities within a given state by providing the state abbreviation or numeric code.\n- Search for a municipality or district using a partial, case- and accent-insensitive name string.\n- Retrieve the standard IBGE IDs and two-letter abbreviations for the five Brazilian macro-regions.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/servicodados-ibge-gov-br/localidades\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"nivel\": \"regioes\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Items per page (default 100). |\n| `nivel` | string | Yes | Level to list. |\n| `offset` | number | No | next_offset from the previous page of the same query. |\n| `parent_id` | string | No | Parent id: numeric IBGE code or, for estados, the two-letter sigla (35 or SP). Pattern: ^[A-Za-z0-9]{1,9}$. |\n| `parent_nivel` | string | No | Level of the bounding parent (estados for municipios of a state, municipios for its distritos, regioes for its estados, ...). |\n| `query` | string | No | Case- and accent-insensitive substring of `nome` applied client-side (e.g. `sao paulo`, `campinas`). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 5,\n  \"items\": [\n    {\n      \"id\": 5,\n      \"nome\": \"Centro-Oeste\",\n      \"sigla\": \"CO\"\n    }\n  ],\n  \"next_offset\": null,\n  \"nivel\": \"regioes\",\n  \"observed_at_ms\": 1798474962899,\n  \"parent\": null,\n  \"query\": null,\n  \"source_url\": \"https://servicodados.ibge.gov.br/api/v1/localidades/regioes?orderBy=nome\",\n  \"total\": 5\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of items returned in the current page. |\n| `total` | The total number of localities matching the criteria across all pages. |\n| `items[].id` | The unique numeric IBGE code assigned to the locality. |\n| `items[].nome` | The official name of the locality. |\n| `items[].sigla` | The standard two-letter abbreviation for the locality, if applicable. |\n| `next_offset` | The offset value to supply in the next request to fetch the subsequent page, or null if on the last page. |\n| `nivel` | The geographic classification level returned by the query. |\n| `observed_at_ms` | The Unix epoch timestamp in milliseconds when the query was executed. |\n| `source_url` | The underlying URL queried to retrieve the locality data. |\n\n## Notes\n\n- Queries for `municipios`, `distritos`, and `subdistritos` require `parent_nivel` and `parent_id` (such as a state abbreviation like `SP` or a numeric code) to prevent querying the entire nationwide catalog at once.\n- Pagination is handled via `limit` (default is 100) and `offset`; when all matching records have been retrieved, `next_offset` returns `null`.\n- The `query` parameter matches substrings inside `nome` without sensitivity to casing or diacritics.\n- Locality IDs retrieved from this endpoint correspond to geographic breakdown codes used in [servicodados-ibge-gov-br/agregado-dados](/apis/servicodados-ibge-gov-br/agregado-dados).\n- Data comes from IBGE service data API and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/servicodados-ibge-gov-br/localidades",
+  "created_at": "2026-12-28T15:25:25.238Z"
+}

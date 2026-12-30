@@ -1,0 +1,58 @@
+{
+  "name": "faa/dealer-search",
+  "display_name": "FAA public records Dealer Search",
+  "type": "api",
+  "vendor": "FAA public records",
+  "vendor_slug": "faa",
+  "description": "Find whether a company holds (or held) an FAA dealer aircraft registration certificate.",
+  "tags": [
+    "api",
+    "faa",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "faa",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/faa/dealer-search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "dealer_name"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Page."
+      },
+      "dealer_name": {
+        "type": "string",
+        "example": "CIRRUS",
+        "description": "Dealer name or its beginning, e.g. CIRRUS."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FAA public records Dealer Search API\n\nThis API returns FAA aircraft dealer registration certificates matched by business name, covering both active and expired records. It provides certificate numbers, legal entity names, mailing addresses, ownership types, and issuance and expiration dates. Queries require a dealer name prefix and an optional page number.\n\n## Use cases\n\n- Verify whether an aircraft broker holds a valid, active FAA dealer certificate prior to closing a transaction.\n- Review historical certification dates and past registered addresses for an aviation dealer.\n- Confirm the legal entity structure of an aircraft dealer against state business filings.\n- Audit aircraft sales companies to identify expired or lapsed dealer registrations.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/faa/dealer-search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"dealer_name\": \"CIRRUS\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `dealer_name` | string | Yes | Dealer name or its beginning, e.g. CIRRUS. |\n| `page` | number | No | Page. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 6,\n  \"dealer_name\": \"CIRRUS\",\n  \"dealers\": [\n    {\n      \"address\": \"110 N NEWSTEAD AVE APT 304, SAINT LOUIS, MO 63108-2268\",\n      \"certificate_number\": \"D004539\",\n      \"expiration_date\": \"2015-03-14\",\n      \"issue_date\": \"2014-03-15\",\n      \"name\": \"CIRRUS 1 LLC\",\n      \"ownership\": \"LLC\"\n    }\n  ],\n  \"observed_at_ms\": 1798441143687,\n  \"page\": 1,\n  \"pages\": 1,\n  \"showing_from\": 1,\n  \"showing_to\": 6,\n  \"source_url\": \"https://registry.faa.gov/AircraftInquiry/Search/DealerResult?Dealertxt=CIRRUS&Page=1\",\n  \"total\": 6\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `dealers[].name` | Registered legal name of the dealer entity. |\n| `dealers[].certificate_number` | FAA dealer registration certificate identifier, typically beginning with a letter prefix such as 'D'. |\n| `dealers[].address` | Complete physical or mailing address associated with the dealer certificate. |\n| `dealers[].ownership` | Legal ownership or entity type of the dealer, such as 'LLC' or 'Corporation'. |\n| `dealers[].issue_date` | Date the dealer certificate was issued, in YYYY-MM-DD format. |\n| `dealers[].expiration_date` | Date the certificate expires or expired, in YYYY-MM-DD format. |\n| `total` | Total number of dealer records matching the search query across all pages. |\n| `observed_at_ms` | Unix timestamp in milliseconds indicating when the record was retrieved. |\n\n## Notes\n\n- The dealer_name query matches as a prefix against uppercase registry names, and results include expired certificates alongside active ones.\n- Results return up to 50 certificates per page; pass the page parameter to navigate additional records.\n- To search for specific aircraft registered to or sold by these dealers, use the [faa/aircraft-search](/apis/faa/aircraft-search) API.\n- Data comes from FAA public records and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/faa/dealer-search",
+  "created_at": "2026-12-28T05:10:17.663Z"
+}

@@ -1,11 +1,12 @@
-# Baidu API: 11 endpoints with pricing and code examples
+# Baidu API: 12 endpoints with pricing and code examples
 
-Call 11 Baidu endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
+Call 12 Baidu endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
 
 | Endpoint | What it does | Price |
 |---|---|---|
 | [`baidu/board-by-tab`](../models/baidu/board-by-tab.md) | General-purpose endpoint to retrieve any board tab (realtime, novel, movie, teleplay) with optional tag filtering. Returns ranked items… | $0.03 per call |
 | [`baidu/homepage-summary`](../models/baidu/homepage-summary.md) | Fetch the main home/board overview page summary with cloud trending topics and top items for all categories (realtime, novel, movie,… | $0.03 per call |
+| [`baidu/keyword-search-index`](../models/baidu/keyword-search-index.md) | Look up the Baidu Search Index for a specific keyword on a single calendar day by region and device type. | $0.042857 per call |
 | [`baidu/maps`](../models/baidu/maps.md) | Search places on Baidu Maps by keyword in a city or around coordinates, with name, address, category, rating, phone and coordinates. | $0.01 per call |
 | [`baidu/movie-rankings`](../models/baidu/movie-rankings.md) | Fetch the hot movie rankings from the Baidu Top board. Returns ranked movies with scores and available filter tags for genre and region. | $0.03 per call |
 | [`baidu/news`](../models/baidu/news.md) | Baidu News results for a keyword: headline, source, date, snippet and link. | $0.015 per call |

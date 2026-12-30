@@ -1,8 +1,8 @@
-# SandBase data APIs · `sunbiz/search` to `tiktok/app-v3/music-chart-list`
+# SandBase data APIs · `gov-pl/search` to `hongguo/danmaku-stats`
 
-Page 23 of 30 · [All api ranges](../INDEX.md#api) · [Previous page](api-22.md) · [Next page](api-24.md)
+Page 23 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-22.md) · [Next page](api-24.md)
 
-[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1845 of 4384)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
+[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1882 of 7680)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
 
 Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https://sandbaseai.github.io/cli/#inspect) before running a request.
 
@@ -10,155 +10,155 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
-| [`sunbiz/search`](../models/sunbiz/search.md) | ~0.01 | sync | Browse the official alphabetical entity name list from a query. |
-| [`taobao/category-products`](../models/taobao/category-products.md) | example: 0.028791 | sync | List the top 20 items featured on a Taobao category page using a category identifier or page link. |
-| [`taobao/item/description-images`](../models/taobao/item/description-images.md) | 0.021429 / call | sync | Get the description HTML and the list of description images for a Taobao or Tmall product by item ID, for catalog… |
-| [`taobao/item/detail`](../models/taobao/item/detail.md) | 0.021429 / call | sync | Get a Taobao or Tmall product by item ID: title, images, price, SKU options, delivery and seller details. |
-| [`taobao/item/detail-v2`](../models/taobao/item/detail-v2.md) | 0.02 / call | sync | Get a Taobao or Tmall product by item ID: title, images, video, prices, attributes, SKU options with stock, shop and… |
-| [`taobao/item/questions`](../models/taobao/item/questions.md) | 0.021429 / call | sync | Get buyer questions and answers for a Taobao or Tmall product by item ID, page by page. |
-| [`taobao/item/reviews`](../models/taobao/item/reviews.md) | 0.028571 / call | sync | Get Taobao and Tmall product reviews by item ID with pagination, sorted by latest or default, for customer feedback… |
-| [`taobao/search/items`](../models/taobao/search/items.md) | 0.028571 / call | sync | Search Taobao and Tmall products by keyword with titles, prices, images, sales and shop info. Sort by sales or price,… |
-| [`taobao/shop-item-list`](../models/taobao/shop-item-list.md) | 0.028571 / call | sync | Get products from a Taobao or Tmall shop using both seller or user ID and shop ID, with page-based pagination and… |
-| [`taobao/shop/detail`](../models/taobao/shop/detail.md) | 0.021429 / call | sync | Get a Taobao or Tmall shop's homepage info, shop categories and default product listing by seller ID and shop ID. Use… |
-| [`taobao/shop/items`](../models/taobao/shop/items.md) | 0.021429 / call | sync | List products in a Taobao or Tmall shop by seller ID and shop ID, with optional keyword search, shop-category filter,… |
-| [`taobao/trending-searches`](../models/taobao/trending-searches.md) | example: 0.0045 | sync | List trending search queries from the Taobao home page search box, with an optional limit parameter to cap the number… |
-| [`taptap/app-detail`](../models/taptap/app-detail.md) | example: 0.002313 | sync | Look up comprehensive metadata for a specific TapTap game listing using its numeric ID or page link. |
-| [`taptap/reviews`](../models/taptap/reviews.md) | example: 0.022563 | sync | Get player reviews for a TapTap game by providing a game ID or page link. Returns review text, scores, playtime,… |
-| [`taptap/top-chart`](../models/taptap/top-chart.md) | example: 0.012063 | sync | List top-ranking games from TapTap charts based on hot downloads, pre-registrations, player count, or new releases. |
-| [`target/product`](../models/target/product.md) | ~0.00085 | sync | Fetch a Target.com product by URL and get title, price, brand, rating, description, and images in one normalized… |
-| [`target/reviews`](../models/target/reviews.md) | ~0.00085 | sync | Pull a page of 10 customer reviews for any Target.com product by URL, newest first or by helpfulness or rating:… |
-| [`target/search`](../models/target/search.md) | 0.015 / call | async | Search Target products by keyword with TCIN, brand, price, sale price, rating, reviews and pickup, delivery and… |
-| [`tavily/extract`](../models/tavily/extract.md) | ~0.0016 | sync | Extracts clean text content from specified web pages using their URLs. Supports basic or advanced extraction depth and… |
-| [`tavily/map`](../models/tavily/map.md) | ~0.04 | sync | Discovers the URL structure of a target website without extracting full page content. Accepts a starting URL, maximum… |
-| [`tavily/search`](../models/tavily/search.md) | examples: 0.008–0.016 | sync | AI-optimized web search for agents and RAG: ranked results with titles, URLs and relevant content, depth control, news… |
-| [`telegram/group`](../models/telegram/group.md) | example: 0.001 | sync | Look up public group metadata, member counts, and configured administrator bots for a specified Telegram group. |
-| [`telegram/members`](../models/telegram/members.md) | examples: 0.001–0.05 | sync | List visible members of a public Telegram group using its username or link. |
-| [`telegram/search`](../models/telegram/search.md) | examples: 0.001–0.005 | sync | Search public Telegram channel messages matching a keyword query. Returns matching posts along with channel metadata,… |
-| [`telegram/user-profile`](../models/telegram/user-profile.md) | example: 0.001 | sync | Get public profile details for a Telegram personal account or bot using a username or profile link. |
-| [`telegram/web/batch-channel-info`](../models/telegram/web/batch-channel-info.md) | 0.008 / call | sync | Returns basic channel profile details including title, description, and verified status for multiple public Telegram… |
-| [`telegram/web/channel-info`](../models/telegram/web/channel-info.md) | 0.001 / call | sync | Returns public metadata for a Telegram channel, including title, description, verified status, and username, using the… |
-| [`telegram/web/channel-posts`](../models/telegram/web/channel-posts.md) | 0.001 / call (free quota) | sync | Get a public Telegram channel's recent posts: text, media, forwards, replies, link previews, reactions, views and… |
-| [`telegram/web/channel-search`](../models/telegram/web/channel-search.md) | 0.001 / call | sync | Returns messages matching a search keyword from a specific Telegram channel. Filter results using channel username,… |
-| [`telegram/web/post-comments`](../models/telegram/web/post-comments.md) | 0.001 / call (free quota) | sync | Returns comments from the linked discussion group of a specified Telegram channel post. Filters include the channel… |
-| [`telegram/web/post-detail`](../models/telegram/web/post-detail.md) | 0.001 / call | sync | Retrieves details for a single public Telegram channel post parsed from the web embed view. Provide the channel… |
-| [`telegram/web/similar-channels`](../models/telegram/web/similar-channels.md) | 0.001 / call | sync | Returns Telegram's official similar channel recommendations based on a specified channel username for channel… |
-| [`temu/batch-get-products`](../models/temu/batch-get-products.md) | 0.03 / call | sync | Batch fetch product data for multiple product IDs in one call (up to 40). For each product ID, returns both raw API… |
-| [`temu/batch-get-stores`](../models/temu/batch-get-stores.md) | 0.03 / call | sync | Batch fetch store products for multiple mall IDs in one call (up to 20). |
-| [`temu/continue-batch-store-session`](../models/temu/continue-batch-store-session.md) | 0.03 / call | sync | Continue paginated store sessions started by batch_get_stores. Accepts an array of opaque session tokens (from… |
-| [`temu/continue-search-session`](../models/temu/continue-search-session.md) | 0.03 / call | sync | Continue a paginated search session started by start_search_session. |
-| [`temu/homepage-featured`](../models/temu/homepage-featured.md) | 0.03 / call | sync | Retrieve featured/trending products from the Temu homepage. |
-| [`temu/product-details`](../models/temu/product-details.md) | 0.03 / call | sync | Retrieve product details for a specific product by its numeric ID, including variant/SKU data. |
-| [`temu/product-images`](../models/temu/product-images.md) | 0.03 / call | sync | Retrieve product image URLs for one or more products by their numeric IDs (up to 40 per request). |
-| [`temu/search-products`](../models/temu/search-products.md) | 0.03 / call | sync | Full-text search over Temu's product catalog by keyword. |
-| [`temu/start-search-session`](../models/temu/start-search-session.md) | 0.03 / call | sync | Start a paginated search session over Temu's product catalog. |
-| [`temu/store-products`](../models/temu/store-products.md) | 0.03 / call | sync | Retrieve products listed by a specific store/seller on Temu, identified by mall_id. |
-| [`tencent-huxuan/finder-publisher-rank-finder-content`](../models/tencent-huxuan/finder-publisher-rank-finder-content.md) | 0.042857 / call | sync | List QQ Huxuan hot Video Account content by month and creator category, with six descending sort metrics and… |
-| [`tencent-huxuan/finder-publisher-search`](../models/tencent-huxuan/finder-publisher-search.md) | 0.071429 / call | sync | Search or browses QQ Huxuan Video Account creators by optional nickname keyword with page-number pagination. Use it to… |
-| [`tencent-huxuan/mp-publisher-search`](../models/tencent-huxuan/mp-publisher-search.md) | 0.071429 / call | sync | Search or browses QQ Huxuan Official Account creators by optional nickname or account keyword with page-number… |
-| [`tendata/company/search`](../models/tendata/company/search.md) | example: 0 | async | Fuzzy-match a company name to trade company IDs, optionally filtered by ISO3 country code, for use in other customs… |
-| [`tendata/trade/destination-countries`](../models/tendata/trade/destination-countries.md) | ~0.016 | async | Break down the customs records that match a trade query by destination country, with weight, USD value and shipment… |
-| [`tendata/trade/exporter-names`](../models/tendata/trade/exporter-names.md) | ~0.0016 | async | List the names of exporters that match a customs trade query, without aggregates, as a low-cost way to build a… |
-| [`tendata/trade/exporters`](../models/tendata/trade/exporters.md) | ~0.019 | async | Rank exporters that match a customs trade query (HS code, product, countries, ports, date window), with aggregated… |
-| [`tendata/trade/exporters-summary`](../models/tendata/trade/exporters-summary.md) | ~0.064 | async | Get one aggregate summary of the exporters that match a customs trade query: exporter count, total weight, USD value… |
-| [`tendata/trade/hs-codes`](../models/tendata/trade/hs-codes.md) | ~0.016 | async | Break down the customs records that match a trade query by HS code, with weight, USD value and shipment count for each… |
-| [`tendata/trade/importer-names`](../models/tendata/trade/importer-names.md) | ~0.0016 | async | List the names of importers that match a customs trade query, without aggregates, as a low-cost way to build a… |
-| [`tendata/trade/importers`](../models/tendata/trade/importers.md) | ~0.019 | async | Rank importers that match a customs trade query (HS code, product, countries, ports, date window), with aggregated… |
-| [`tendata/trade/importers-summary`](../models/tendata/trade/importers-summary.md) | ~0.064 | async | Get one aggregate summary of the importers that match a customs trade query: importer count, total weight, USD value… |
-| [`tendata/trade/origin-countries`](../models/tendata/trade/origin-countries.md) | ~0.016 | async | Break down the customs records that match a trade query by country of origin, with weight, USD value and shipment… |
-| [`tendata/trade/record-count`](../models/tendata/trade/record-count.md) | example: 0 | async | Count the customs records that match a trade query before paying for rows, to check that filters are narrow enough. |
-| [`tendata/trade/volume-trend`](../models/tendata/trade/volume-trend.md) | ~0.019 | async | Get the weight, USD value and shipment count of the customs records that match a trade query for each month or year in… |
-| [`tesco/product`](../models/tesco/product.md) | 0.01 / call | sync | Retrieve product specifications, pricing, nutrition facts, and customer reviews from Tesco stores using a product… |
-| [`tesco/search`](../models/tesco/search.md) | 0.01 / call | sync | Search Tesco grocery stores across multiple regions to retrieve product listings, current prices, promotional offers,… |
-| [`thomasnet/company`](../models/thomasnet/company.md) | examples: 0.002084–0.04168 | sync | Search for industrial suppliers and manufacturers by company name on Thomasnet. Returns supplier profiles containing… |
-| [`thomasnet/search`](../models/thomasnet/search.md) | examples: 0.002084–0.02084 | sync | Search North American industrial manufacturers, distributors, and service providers by keyword. Filter company… |
-| [`threads/communities`](../models/threads/communities.md) | example: 0.001 | sync | List ranked topic communities on Threads along with member counts, icons, and rankings using page-based navigation… |
-| [`threads/engagement`](../models/threads/engagement.md) | example: 0.001 | sync | Get aggregate interaction metrics, posting frequency, and top-performing posts for a Threads profile using their… |
-| [`threads/feed`](../models/threads/feed.md) | example: 0.001 | sync | Retrieve recommended posts from the Threads feed with engagement metrics, author details, and attached media assets. |
-| [`threads/followers`](../models/threads/followers.md) | example: 0.001 | sync | Retrieve aggregate follower counts, following numbers, and profile status metrics for a specified Threads handle. |
-| [`threads/followers-list`](../models/threads/followers-list.md) | example: 0.001188 | sync | List recent followers for a specified Threads profile using a username or profile URL. |
-| [`threads/following-list`](../models/threads/following-list.md) | example: 0.001188 | sync | List accounts followed by a specific Threads profile using their username or profile URL. |
-| [`threads/location-posts`](../models/threads/location-posts.md) | example: 0.001 | sync | List posts tagged with a specific location ID on Threads, with options to sort by popularity or recency. |
-| [`threads/post-activity`](../models/threads/post-activity.md) | example: 0.001896 | sync | List user interactions such as likes, reposts, and quotes for a given Threads post URL. |
-| [`threads/posts-batch`](../models/threads/posts-batch.md) | example: 0.001 | sync | Get post details, engagement counts, author metadata, and media links for multiple Threads posts using a list of post… |
-| [`threads/profiles-batch`](../models/threads/profiles-batch.md) | example: 0.001 | sync | Get profile metadata, follower metrics, and topic tags for multiple Threads accounts at once using an array of… |
-| [`threads/search-suggest`](../models/threads/search-suggest.md) | example: 0.001 | sync | Look up keyword suggestions, related topics, and matching user profiles for a search query on Threads. |
-| [`threads/suggested-profiles`](../models/threads/suggested-profiles.md) | example: 0.001 | sync | List suggested user profiles on Threads alongside their account metrics. Accepts an optional pagination token to fetch… |
-| [`threads/thread`](../models/threads/thread.md) | example: 0.001 | sync | Retrieve all connected posts in a conversation thread on Threads from a post URL. |
-| [`threads/topic-posts`](../models/threads/topic-posts.md) | example: 0.001 | sync | List posts tagged with a specific topic or community on Threads. Filter results by topic name and sort by popularity… |
-| [`threads/trend-posts`](../models/threads/trend-posts.md) | example: 0.001 | sync | List public Threads posts associated with a specific trending topic using its trend identifier and keyword. |
-| [`threads/trending`](../models/threads/trending.md) | example: 0.001 | sync | List active trending topics, keywords, and discussion summaries on Threads without requiring input parameters. |
-| [`threads/user-media`](../models/threads/user-media.md) | example: 0.001 | sync | List media-focused posts including images, carousels, and videos from a targeted Threads account. |
-| [`threads/web/post-detail`](../models/threads/web/post-detail.md) | 0.002 / call | sync | Returns detailed information for a specific Threads post using its numeric ID. Call this endpoint to inspect post… |
-| [`threads/web/post-detail-v2`](../models/threads/web/post-detail-v2.md) | 0.002 / call | sync | Returns detailed information for a specific Threads post. Queries can be performed using either a full post link or a… |
-| [`threads/web/post-detail-v3`](../models/threads/web/post-detail-v3.md) | 0.002 / call | sync | Get core text content and engagement metrics for a Threads post using its full URL. Returns flat fields including… |
-| [`threads/web/post-detail-v4`](../models/threads/web/post-detail-v4.md) | 0.002 / call | sync | Get comprehensive data for a public Threads post by providing its numeric ID, short code, or web URL. The response… |
-| [`threads/web/search-posts-v2`](../models/threads/web/search-posts-v2.md) | 0.004 / call | sync | Search top posts on Threads by keyword, exact phrase, and custom timestamp ranges. |
-| [`threads/web/search-profiles`](../models/threads/web/search-profiles.md) | 0.003 / call | sync | Searches Threads user profiles based on a specified text query string. Returns matching user accounts and profile… |
-| [`threads/web/search-profiles-v2`](../models/threads/web/search-profiles-v2.md) | 0.004 / call | sync | Search Threads profiles by keyword. Returns matching user accounts with their profile identifiers, display names,… |
-| [`threads/web/search-recent`](../models/threads/web/search-recent.md) | 0.002 / call (free quota) | sync | Searches recent public Threads posts matching a specified keyword or hashtag. |
-| [`threads/web/search-recent-v2`](../models/threads/web/search-recent-v2.md) | 0.004 / call | sync | Search recent Threads posts grouped into thread structures using keywords or exact phrases. Returns thread items, post… |
-| [`threads/web/search-top-v2`](../models/threads/web/search-top-v2.md) | 0.004 / call | sync | Search top Threads posts grouped by conversation thread using keywords and time filters. |
-| [`threads/web/user-info`](../models/threads/web/user-info.md) | 0.002 / call (free quota) | sync | Get a Threads (Meta) user profile by username: name, bio, follower count and verification status. |
-| [`threads/web/user-info-by-id`](../models/threads/web/user-info-by-id.md) | 0.002 / call (free quota) | sync | Returns detailed Threads user profile information based on a specified user ID. Ideal for retrieving public account… |
-| [`threads/web/user-posts`](../models/threads/web/user-posts.md) | 0.002 / call (free quota) | sync | Returns a list of posts from a specified Threads account. Accepts a user identifier and an optional pagination cursor… |
-| [`threads/web/user-replies`](../models/threads/web/user-replies.md) | 0.002 / call | sync | Returns a list of replies posted by a specific Threads user. Query replies using a target user identifier and an… |
-| [`threads/web/user-reposts`](../models/threads/web/user-reposts.md) | 0.002 / call | sync | Returns a list of reposted threads for a specified Threads user account. Requires the user ID and supports pagination… |
-| [`thumbtack/reviews`](../models/thumbtack/reviews.md) | 0.01 / call | sync | List customer reviews for a specific professional service on Thumbtack using its service ID. Filter and sort feedback… |
-| [`thumbtack/search`](../models/thumbtack/search.md) | 0.01 / call | sync | Search for local service professionals and businesses on Thumbtack by service keyword and ZIP Code. Returns matching… |
-| [`tieba/comments`](../models/tieba/comments.md) | example: 0.024063 | sync | Retrieve content and floor-level replies from a Baidu Tieba thread using a post ID or URL. |
-| [`tieba/forum-posts`](../models/tieba/forum-posts.md) | example: 0.063063 | sync | List posts from a specific Baidu Tieba forum sorted by latest reply, newest thread, or featured status. |
-| [`tieba/search`](../models/tieba/search.md) | example: 0.042063 | sync | Search posts across Baidu Tieba by keyword with optional forum and sorting filters. Returns post titles, text… |
-| [`tiktok-ads-library/ad-details`](../models/tiktok-ads-library/ad-details.md) | 0.03 / call | sync | Get detailed information about a specific ad including advertiser info, targeting (location, age, gender), and… |
-| [`tiktok-ads-library/search-ads`](../models/tiktok-ads-library/search-ads.md) | 0.06 / call | sync | Search the TikTok Ad Library for ads matching a query (advertiser name or keyword). |
-| [`tiktok-ads-library/supported-regions`](../models/tiktok-ads-library/supported-regions.md) | 0.03 / call | sync | Get the list of supported regions/countries available for filtering in the TikTok Ad Library. Returns European region… |
-| [`tiktok-shop/categories`](../models/tiktok-shop/categories.md) | ~0.0012 | sync | List the TikTok Shop category tree for a market: top-level categories with ids, slugs, and images, each with its child… |
-| [`tiktok-shop/creator`](../models/tiktok-shop/creator.md) | ~0.0055 | sync | TikTok Shop creator performance by handle: GMV range, promoted product count, brand collaborations, follower… |
-| [`tiktok-shop/product`](../models/tiktok-shop/product.md) | ~0.0012 | sync | Fetch TikTok Shop product details (title, price, sales, seller, and ratings) from a product URL. |
-| [`tiktok-shop/product-reviews`](../models/tiktok-shop/product-reviews.md) | ~0.00095 | sync | Fetch customer reviews for a TikTok Shop product by URL (rating, text, reviewer, country, and verified-buyer flag). |
-| [`tiktok-shop/search`](../models/tiktok-shop/search.md) | ~0.00095 | sync | Search TikTok Shop products by keyword across 15 countries: price, sales, rating, and seller info per product, in one… |
-| [`tiktok-shop/search-suggestions`](../models/tiktok-shop/search-suggestions.md) | ~0.00095 | sync | Get TikTok Shop search autocomplete terms for a keyword: the long-tail queries shoppers actually type, for keyword and… |
-| [`tiktok-shop/shop-products`](../models/tiktok-shop/shop-products.md) | ~0.0012 | sync | List every product of a TikTok Shop store by URL (title, price, sales, and rating per product plus shop-level stats)… |
-| [`tiktok-shop/user-showcase`](../models/tiktok-shop/user-showcase.md) | ~0.0012 | sync | List the TikTok Shop products a creator showcases (title, price, rating, and sales per product). |
-| [`tiktok/ad-library-ad`](../models/tiktok/ad-library-ad.md) | ~0.0012 | sync | Fetch full details for a single TikTok ad (brand, title, spend, CTR, objectives, landing page, and video info). |
-| [`tiktok/ad-library-search`](../models/tiktok/ad-library-search.md) | ~0.0008 | sync | Search TikTok's public Ads Library by keyword or advertiser (advertiser, title, audience band, run dates, library… |
-| [`tiktok/ad-transparency-search`](../models/tiktok/ad-transparency-search.md) | ~0.0008 | sync | Search TikTok's EU Commercial Content Library by keyword or advertiser ID. |
-| [`tiktok/ads/ad-interactive-analysis`](../models/tiktok/ads/ad-interactive-analysis.md) | 0.001 / call | sync | Returns audience retention and interaction analytics across video timestamps for a specified ad creative. Supports… |
-| [`tiktok/ads/ad-keyframe-analysis`](../models/tiktok/ads/ad-keyframe-analysis.md) | 0.001 / call | sync | Returns keyframe performance metrics across video ad timestamps for a specified material ID, including retention and… |
-| [`tiktok/ads/ad-percentile`](../models/tiktok/ads/ad-percentile.md) | 0.001 / call | sync | Returns ad performance percentile rankings within the industry for a specific ad material. Supports filtering by… |
-| [`tiktok/ads/ads-detail`](../models/tiktok/ads/ads-detail.md) | 0.001 / call | sync | Returns detailed information about a single TikTok ad, including creative content, creator information, and engagement… |
-| [`tiktok/ads/configure-safety`](../models/tiktok/ads/configure-safety.md) | 0.001 / call | sync | Returns the safety and availability configuration switches for TikTok Creative Center search modules. It indicates… |
-| [`tiktok/ads/creators-card`](../models/tiktok/ads/creators-card.md) | 0.001 / call | sync | Get creators card on TikTok. Returns the platform data as structured JSON. |
-| [`tiktok/ads/location-list`](../models/tiktok/ads/location-list.md) | 0.001 / call | sync | Returns the list of supported locations available for advertising targeting on TikTok. Access standard geographical… |
-| [`tiktok/ads/query-suggestions`](../models/tiktok/ads/query-suggestions.md) | 0.001 / call | sync | Returns popular or keyword-based ad search suggestions across TikTok. Filter results by target country code, scenario… |
-| [`tiktok/ads/recommended-ads`](../models/tiktok/ads/recommended-ads.md) | 0.001 / call | sync | Returns similar recommended TikTok ads based on a specified ad material ID. Supports optional filtering by industry ID… |
-| [`tiktok/ads/search-ads`](../models/tiktok/ads/search-ads.md) | 0.001 / call | sync | Searches ad materials in the TikTok Creative Center using filters such as keyword, industry, country, and performance… |
-| [`tiktok/ads/top-ads-spotlight`](../models/tiktok/ads/top-ads-spotlight.md) | 0.001 / call | sync | Returns top spotlight ad cases, highlights, and performance metrics across industries or filtered by a specific… |
-| [`tiktok/ads/top-contents-item-detail`](../models/tiktok/ads/top-contents-item-detail.md) | 0.001 / call | sync | Get top contents item detail on TikTok. Returns the platform data as structured JSON. |
-| [`tiktok/ads/top-contents-list`](../models/tiktok/ads/top-contents-list.md) | 0.001 / call | sync | Get top contents list on TikTok. Returns the platform data as structured JSON. |
-| [`tiktok/ads/trends-hashtag-list`](../models/tiktok/ads/trends-hashtag-list.md) | 0.001 / call (free quota) | sync | Get trending TikTok hashtags from TikTok Creative Center by country and industry: rank, posts, views and popularity… |
-| [`tiktok/analytics/comment-keywords`](../models/tiktok/analytics/comment-keywords.md) | 0.001 / call | sync | Returns extracted keywords and topics from user comments on a TikTok video. Queries are filtered by the unique video… |
-| [`tiktok/analytics/creator-info-and-milestones`](../models/tiktok/analytics/creator-info-and-milestones.md) | 0.001 / call | sync | Returns creator details and milestone history for a specified TikTok account. Looks up account growth events and… |
-| [`tiktok/analytics/detect-fake-views`](../models/tiktok/analytics/detect-fake-views.md) | 0.01 / call | sync | Check whether a TikTok video has fake views. Paste a video ID and get a fake-view score, the estimated share of… |
-| [`tiktok/analytics/video-metrics`](../models/tiktok/analytics/video-metrics.md) | 0.001 / call (free quota) | sync | Retrieve detailed analytics for TikTok videos, including total views, likes, comments, favorites, and 14-day daily… |
-| [`tiktok/app-v3/check-live-room-online`](../models/tiktok/app-v3/check-live-room-online.md) | 0.001 / call | sync | Check whether a TikTok LIVE room is currently live by room ID. |
-| [`tiktok/app-v3/check-live-room-online-batch`](../models/tiktok/app-v3/check-live-room-online-batch.md) | 0.01 / call | sync | Returns the online availability status for multiple TikTok broadcast rooms in a single request. Accepts a list of up… |
-| [`tiktok/app-v3/content-translate`](../models/tiktok/app-v3/content-translate.md) | 0.001 / call | sync | Translates provided text content into a designated target language. Accepts source text up to 5000 characters and… |
-| [`tiktok/app-v3/creator-search-insights`](../models/tiktok/app-v3/creator-search-insights.md) | 0.001 / call (free quota) | sync | Get TikTok Creator Search Insights: trending search queries with popularity scores, trend history and video counts,… |
-| [`tiktok/app-v3/creator-search-insights-detail`](../models/tiktok/app-v3/creator-search-insights-detail.md) | 0.001 / call (free quota) | sync | Get detailed statistics for a TikTok Creator Search Insights query: popularity over time and audience breakdown by… |
-| [`tiktok/app-v3/creator-search-insights-trend`](../models/tiktok/app-v3/creator-search-insights-trend.md) | 0.001 / call | sync | Returns creator search insights trend data, covering search popularity across regions and time periods for a specified… |
-| [`tiktok/app-v3/creator-search-insights-videos`](../models/tiktok/app-v3/creator-search-insights-videos.md) | 0.001 / call (free quota) | sync | Returns popular videos related to a specific search term from creator search insights. Results support pagination… |
-| [`tiktok/app-v3/general-search-result`](../models/tiktok/app-v3/general-search-result.md) | 0.001 / call (free quota) | sync | Search TikTok by keyword across videos and users (Top tab). Returns videos with descriptions, authors and play, like,… |
-| [`tiktok/app-v3/hashtag-detail`](../models/tiktok/app-v3/hashtag-detail.md) | 0.001 / call | sync | Returns detailed information for a specified TikTok hashtag. Queries require a hashtag identifier and accept an… |
-| [`tiktok/app-v3/hashtag-search-result`](../models/tiktok/app-v3/hashtag-search-result.md) | 0.001 / call (free quota) | sync | Returns TikTok hashtag search results matching a specified search keyword. Includes challenge details such as hashtag… |
-| [`tiktok/app-v3/hashtag-video-list`](../models/tiktok/app-v3/hashtag-video-list.md) | 0.001 / call (free quota) | sync | Returns a list of videos associated with a specific hashtag on TikTok. Filter results by region and paginate through… |
-| [`tiktok/app-v3/live-daily-rank`](../models/tiktok/app-v3/live-daily-rank.md) | 0.001 / call (free quota) | sync | Get TikTok LIVE rankings: hourly, weekly, rookie and other leaderboards with rank, score and creator. |
-| [`tiktok/app-v3/live-ranking-list`](../models/tiktok/app-v3/live-ranking-list.md) | 0.001 / call | sync | Returns the audience ranking list for a stream room based on the specified room identifier and anchor identifier.… |
-| [`tiktok/app-v3/live-room-info`](../models/tiktok/app-v3/live-room-info.md) | 0.001 / call | sync | Returns data and details for a specified broadcast stream room on TikTok. Requires the unique target stream identifier… |
-| [`tiktok/app-v3/live-room-product-list`](../models/tiktok/app-v3/live-room-product-list.md) | 0.001 / call (free quota) | sync | Returns the list of showcase products featured in a broadcast session based on the specified room and author… |
-| [`tiktok/app-v3/live-search-result`](../models/tiktok/app-v3/live-search-result.md) | 0.001 / call | sync | Returns search results for active broadcasts matching a specified keyword. Supports filtering by country code and… |
-| [`tiktok/app-v3/location-search`](../models/tiktok/app-v3/location-search.md) | 0.001 / call | sync | Searches for locations on TikTok using a text query. Returns matching place results with pagination support via offset… |
-| [`tiktok/app-v3/multi-video`](../models/tiktok/app-v3/multi-video.md) | 0.01 / call | sync | Returns metadata and post details for multiple TikTok videos simultaneously. Takes an array of video IDs in the… |
-| [`tiktok/app-v3/multi-video-v2`](../models/tiktok/app-v3/multi-video-v2.md) | 0.025 / call | sync | Returns metadata and details for multiple TikTok videos in a single request using an array of video identifiers. |
-| [`tiktok/app-v3/music-chart-list`](../models/tiktok/app-v3/music-chart-list.md) | 0.001 / call | sync | Returns TikTok music chart rankings and track details. Supports filtering by chart type scene alongside cursor-based… |
+| [`gov-pl/search`](../models/gov-pl/search.md) | ~0.002 | sync | Finding Polish government services, legal guides, or ministry announcements by keyword. |
+| [`gov-uk/get-manual`](../models/gov-uk/get-manual.md) | ~0.01 | sync | To browse an HMRC internal manual or a guidance manual's contents, find the section to read with get_page, or see what… |
+| [`gov-uk/get-page`](../models/gov-uk/get-page.md) | ~0.01 | sync | To read an official GOV.UK page verbatim with its dates and documents: a publication or consultation and its PDFs, a… |
+| [`gov-uk/list-organisations`](../models/gov-uk/list-organisations.md) | ~0.01 | sync | To find an organisation's slug for search's organisation filter, or to see which body superseded a closed one. |
+| [`gov-uk/list-product-safety-alerts`](../models/gov-uk/list-product-safety-alerts.md) | ~0.01 | sync | Find UK product safety alerts, reports, and recalls filtered by keyword, product category, risk level, alert type, and… |
+| [`gov-uk/search`](../models/gov-uk/search.md) | ~0.01 | sync | Search GOV.UK documents, consultations, and guidance by keyword, department, or date range. Retrieve document titles,… |
+| [`govinfo/browse-collection`](../models/govinfo/browse-collection.md) | ~0.01 | sync | Walk the U.S. |
+| [`govinfo/collections`](../models/govinfo/collections.md) | ~0.01 | sync | Discover collection codes for `search`'s `collections` filter or `browse_collection`. |
+| [`govinfo/document-details`](../models/govinfo/document-details.md) | ~0.01 | sync | After `search`, `uscode_section`, `uscode_section_versions` or `browse_collection` returned a `package_id` (and… |
+| [`govinfo/document-text`](../models/govinfo/document-text.md) | ~0.01 | sync | Read the official text of a section, bill, law or other document after `uscode_section`, `uscode_section_versions`,… |
+| [`govinfo/search`](../models/govinfo/search.md) | ~0.01 | sync | Find documents when you do not have an identifier yet. |
+| [`govinfo/uscode-section`](../models/govinfo/uscode-section.md) | ~0.01 | sync | Look up metadata, document links, and granule IDs for a specific US Code citation by title and section number, with… |
+| [`govinfo/uscode-section-versions`](../models/govinfo/uscode-section-versions.md) | ~0.01 | sync | Trace how a section's codified text location evolved across editions, or pick an edition year before calling… |
+| [`govtribe/get-award`](../models/govtribe/get-award.md) | ~0.01 | sync | You have a govtribe.com/award/... |
+| [`govtribe/get-opportunity`](../models/govtribe/get-opportunity.md) | ~0.01 | sync | You have a govtribe.com/opportunity/... |
+| [`govtribe/get-vendor`](../models/govtribe/get-vendor.md) | ~0.01 | sync | You have a govtribe.com/vendors/... |
+| [`govtribe/list-opportunities`](../models/govtribe/list-opportunities.md) | ~0.01 | sync | Browse current federal opportunities or recent awards in an industry (NAICS), product or service category (PSC) or… |
+| [`gpai/get-announcement`](../models/gpai/get-announcement.md) | ~0.01 | sync | Reading the terms of an announced auction event. |
+| [`gpai/get-asset-lot`](../models/gpai/get-asset-lot.md) | ~0.01 | sync | Reading the full terms and current state of a lot found with search_asset_lots or pasted as a zc/detail URL. |
+| [`gpai/get-rule`](../models/gpai/get-rule.md) | ~0.01 | sync | Get full text and metadata for 公拍网 platform rules and help articles by rule ID or URL. Returns HTML content, plain… |
+| [`gpai/list-announcements`](../models/gpai/list-announcements.md) | ~0.01 | sync | Upcoming auction events across houses; the announcement_id feeds get_announcement. |
+| [`gpai/list-rules`](../models/gpai/list-rules.md) | ~0.01 | sync | Discovering which trading rules the platform posts before reading them with get_rule. |
+| [`gpai/search-asset-lots`](../models/gpai/search-asset-lots.md) | ~0.01 | sync | Finding lots to bid on or to monitor; the item_id it returns feeds get_asset_lot. |
+| [`gpai/search-judicial-lots`](../models/gpai/search-judicial-lots.md) | ~0.01 | sync | Court-ordered disposals (vehicles, property, equity). |
+| [`graded-cards/graded-cert`](../models/graded-cards/graded-cert.md) | ~0.00338 | sync | Look up trading card details, grades, population counts, valuation estimates, and recent sales by certificate number… |
+| [`graded-cards/population`](../models/graded-cards/population.md) | ~0.00338 | sync | Get graded card population counts, gem rates, and grade distributions across grading companies using a card ID. |
+| [`graded-cards/population-search`](../models/graded-cards/population-search.md) | ~0.00225 | sync | Search graded trading cards across major grading services using descriptive text to find card identifiers, overall… |
+| [`grants/detail`](../models/grants/detail.md) | ~0.01 | sync | Full Grants.gov opportunity record by stable numeric ID: eligibility, funding amounts, deadlines, amendments,… |
+| [`grants/facets`](../models/grants/facets.md) | ~0.01 | sync | Filter vocabularies with live hit counts: statuses, agency codes (with sub-agencies), eligibility codes, funding… |
+| [`grants/search`](../models/grants/search.md) | ~0.01 | sync | Search Grants.gov funding opportunities by keyword, agency, status, eligibility, funding category, assistance listing… |
+| [`greenhouse/board`](../models/greenhouse/board.md) | ~0.01 | sync | To confirm a board token exists on Greenhouse and read the employer's name and blurb before listing its openings with… |
+| [`greenhouse/departments`](../models/greenhouse/departments.md) | ~0.01 | sync | To discover department ids for search or to see how openings spread across departments. |
+| [`greenhouse/job`](../models/greenhouse/job.md) | ~0.01 | sync | When you have a job post id from jobs or search, or a pasted job page URL, and need the description, departments or… |
+| [`greenhouse/jobs`](../models/greenhouse/jobs.md) | ~0.01 | sync | Start here with a board token to enumerate every opening with id, title, location, requisition id, dates and the… |
+| [`greenhouse/offices`](../models/greenhouse/offices.md) | ~0.01 | sync | To discover office ids for search or to see where an employer is hiring. |
+| [`greenhouse/search`](../models/greenhouse/search.md) | ~0.01 | sync | When you need Greenhouse's own keyword search or a department/office filter, or the department of each post. |
+| [`grokipedia/article`](../models/grokipedia/article.md) | example: 0.001791 | sync | Retrieve full text, table of contents, internal links, and external references for a Grokipedia page using its URL. |
+| [`ground-travel/search`](../models/ground-travel/search.md) | ~0.00085 | sync | Search train and bus connections between European cities for a designated departure date. Returns scheduled operators,… |
+| [`gsa/search-ceiling-rates`](../models/gsa/search-ceiling-rates.md) | ~0.002 | sync | Search GSA MAS awarded labor category hourly ceiling rates, vendor details, and contracts by keyword, education level,… |
+| [`guba/post-detail`](../models/guba/post-detail.md) | example: 0.025001 | sync | Get complete text and engagement statistics for a single Eastmoney Guba forum post using its web link. |
+| [`guba/stock-posts`](../models/guba/stock-posts.md) | example: 0.045 | sync | List user discussions and metrics from a specific Eastmoney Guba stock forum using a stock or index code. |
+| [`guinnessworldrecords/get-record`](../models/guinnessworldrecords/get-record.md) | ~0.002 | sync | Reading the official holder, measurement, location, date, and description of a specific Guinness World Record. |
+| [`guinnessworldrecords/list-categories`](../models/guinnessworldrecords/list-categories.md) | ~0.002 | sync | Discovering official Guinness World Records categories and how many records exist per category. |
+| [`guinnessworldrecords/search-records`](../models/guinnessworldrecords/search-records.md) | ~0.002 | sync | Finding official world record titles, slugs, URLs, and statuses matching a topic or keyword. |
+| [`gupy/company`](../models/gupy/company.md) | ~0.01 | sync | To confirm a Gupy employer subdomain exists and inspect its branding, description, total open jobs, and hiring… |
+| [`gupy/company-jobs`](../models/gupy/company-jobs.md) | ~0.01 | sync | To enumerate open positions at a known Gupy employer subdomain, optionally filtered by keyword, workplace mode, city,… |
+| [`gupy/job`](../models/gupy/job.md) | ~0.01 | sync | To read the complete job description, requirements, hiring stages, and deadlines for a specific Gupy posting obtained… |
+| [`gupy/search-jobs`](../models/gupy/search-jobs.md) | ~0.01 | sync | To discover open jobs across Gupy Brazil by keyword, workplace mode (remote, hybrid, on-site), or Brazilian state, and… |
+| [`gutenberg-gutendex/get-book`](../models/gutenberg-gutendex/get-book.md) | ~0.004 | sync | Fetch full metadata and download links for a specific Project Gutenberg book id. |
+| [`gutenberg-gutendex/search-books`](../models/gutenberg-gutendex/search-books.md) | ~0.004 | sync | Discover Project Gutenberg book ids and download links by title, author, topic, or language. |
+| [`hacker-news/ask-stories`](../models/hacker-news/ask-stories.md) | example: 0.00625 | sync | List the newest Ask HN submissions from Hacker News with engagement metrics and author details. |
+| [`hacker-news/front-page`](../models/hacker-news/front-page.md) | example: 0.008166 | sync | List the stories currently ranked on the Hacker News front page along with their scores, submission URLs, and comment… |
+| [`hacker-news/profile`](../models/hacker-news/profile.md) | ~0.0015 | sync | Get a Hacker News user's public profile by username - karma, bio, and account details as clean JSON. |
+| [`hacker-news/search`](../models/hacker-news/search.md) | ~0.0015 | sync | Search Hacker News by keyword - matching stories with title, link, author, points, and comment count as clean JSON. |
+| [`hacker-news/show-stories`](../models/hacker-news/show-stories.md) | example: 0.00625 | sync | List the newest Show HN posts on Hacker News with ranks, vote counts, links, and submission details using cursor-based… |
+| [`hacker-news/story`](../models/hacker-news/story.md) | ~0.0015 | sync | Get a Hacker News story by id - title, link, author, points, and comment count as clean JSON. |
+| [`hacker-news/story-comments`](../models/hacker-news/story-comments.md) | ~0.0015 | sync | List the comments on a Hacker News story by id - text, author, and timestamp as clean JSON. |
+| [`hal-science/get-document`](../models/hal-science/get-document.md) | ~0.002 | sync | Use when you have a HAL identifier (such as hal-03950000) or a hal.science document URL and need its complete metadata. |
+| [`hal-science/search-authors`](../models/hal-science/search-authors.md) | ~0.002 | sync | Use when resolving researcher names, idHAL handles, or ORCID IDs in HAL. |
+| [`hal-science/search-documents`](../models/hal-science/search-documents.md) | ~0.002 | sync | Use when searching HAL (hal.science) for academic articles, preprints, conference papers, theses, or open-access… |
+| [`hal-science/search-structures`](../models/hal-science/search-structures.md) | ~0.002 | sync | Use when looking up research organizations, French/international labs, acronyms, or ROR IDs in HAL. |
+| [`haraj-com-sa/category-counts`](../models/haraj-com-sa/category-counts.md) | ~0.002 | sync | Comparing cities before a search, or sizing a category. |
+| [`haraj-com-sa/filter-values`](../models/haraj-com-sa/filter-values.md) | ~0.001 | sync | Before a search that needs a category or city name you do not have. |
+| [`haraj-com-sa/listing`](../models/haraj-com-sa/listing.md) | ~0.004 | sync | Checking one ad found with search or pasted as a haraj.com.sa link: is it still up, what does the seller ask, and what… |
+| [`haraj-com-sa/search`](../models/haraj-com-sa/search.md) | ~0.004 | sync | Finding or pricing used vehicles, motorcycles, goods, property, services or business offers in Saudi Arabia. |
+| [`haraj-com-sa/seller-ads`](../models/haraj-com-sa/seller-ads.md) | ~0.004 | sync | Seeing everything one advertiser offers, or checking which cities they advertise in. |
+| [`hemkop-se/get-category-tree`](../models/hemkop-se/get-category-tree.md) | ~0.01 | sync | Discover category paths for list_category_products when you do not have one from a product breadcrumb. |
+| [`hemkop-se/get-product`](../models/hemkop-se/get-product.md) | ~0.01 | sync | One known product from search_products, list_category_products, list_store_offers or a pasted hemkop.se/produkt/ URL. |
+| [`hemkop-se/get-recipe`](../models/hemkop-se/get-recipe.md) | ~0.01 | sync | Full recipe from a search_recipes id or a hemkop.se/recept/ URL slug. |
+| [`hemkop-se/get-store`](../models/hemkop-se/get-store.md) | ~0.01 | sync | Details for a store id from search_stores. |
+| [`hemkop-se/list-category-products`](../models/hemkop-se/list-category-products.md) | ~0.01 | sync | Browse an assortment (all milk, all coffee) instead of searching by keyword. |
+| [`hemkop-se/list-store-offers`](../models/hemkop-se/list-store-offers.md) | ~0.01 | sync | What is on offer this week at a given store. |
+| [`hemkop-se/search-products`](../models/hemkop-se/search-products.md) | ~0.01 | sync | Start here for a Swedish grocery price lookup: find a product code, then get_product for full details. |
+| [`hemkop-se/search-recipes`](../models/hemkop-se/search-recipes.md) | ~0.01 | sync | Find a recipe id for get_recipe. |
+| [`hemkop-se/search-stores`](../models/hemkop-se/search-stores.md) | ~0.01 | sync | Get a store_id for list_store_offers or get_store. |
+| [`hetzner/cloud-servers`](../models/hetzner/cloud-servers.md) | ~0.01 | sync | Compare Hetzner Cloud VM prices across locations or find the cheapest type with a given vCPU count. |
+| [`hetzner/dedicated-servers`](../models/hetzner/dedicated-servers.md) | ~0.01 | sync | Compare dedicated bare-metal servers or find the product key for a model before calling dedicated_server or… |
+| [`hetzner/product-price`](../models/hetzner/product-price.md) | ~0.01 | sync | Price a product key returned by dedicated_servers, or any ROBOT_/CLOUD_ id seen on hetzner.com. |
+| [`hetzner/server-auction`](../models/hetzner/server-auction.md) | ~0.01 | sync | Find available servers in the Hetzner Server Auction by CPU, RAM, and datacenter to return hardware specs, pricing,… |
+| [`hetzner/tax-rates`](../models/hetzner/tax-rates.md) | ~0.01 | sync | Turn a net Hetzner price into the gross price for a customer country. |
+| [`hibid/auction`](../models/hibid/auction.md) | ~0.01 | sync | After `search_auctions` or `search_lots`, or when given a hibid.com/catalog/{id} URL. |
+| [`hibid/auctioneers`](../models/hibid/auctioneers.md) | ~0.01 | sync | To find an auctioneer_id for `search_auctions`, or to resolve an auctioneer subdomain (its site id) to the company… |
+| [`hibid/lot`](../models/hibid/lot.md) | ~0.01 | sync | After `search_lots`, or when given a hibid.com/lot/{id} URL. |
+| [`hibid/lot-bids`](../models/hibid/lot-bids.md) | ~0.01 | sync | To see how a lot is being bid on. |
+| [`hibid/search-auctions`](../models/hibid/search-auctions.md) | ~0.01 | sync | Search active and archived HiBid auctions by keyword, location, auctioneer, or date. Returns event dates, locations,… |
+| [`hibid/search-lots`](../models/hibid/search-lots.md) | ~0.01 | sync | Start here to find lot ids (for `lot` and `lot_bids`) and auction ids, or to list one auction's catalog (auction_id,… |
+| [`higgsfield/get-blog-post`](../models/higgsfield/get-blog-post.md) | ~0.01 | sync | Get Markdown text, metadata, headings, and structured FAQs from a Higgsfield blog post URL, with an optional character… |
+| [`higgsfield/get-changelog`](../models/higgsfield/get-changelog.md) | ~0.01 | sync | To see what Higgsfield shipped recently, when a model became available, or whether a feature is on Higgsfield MCP. |
+| [`higgsfield/get-help-article`](../models/higgsfield/get-help-article.md) | ~0.01 | sync | Pull Higgsfield help-center articles in Markdown using a target URL. Retrieve structured metadata, body text, section… |
+| [`higgsfield/get-pricing`](../models/higgsfield/get-pricing.md) | ~0.01 | sync | To answer what Higgsfield costs, which plan includes a model, how many credits a Kling, Seedance, Veo or Nano Banana… |
+| [`higgsfield/list-blog-posts`](../models/higgsfield/list-blog-posts.md) | ~0.01 | sync | List Higgsfield blog post metadata including titles, URLs, and dates. Filter articles by category or search terms with… |
+| [`himalayas/list-jobs`](../models/himalayas/list-jobs.md) | ~0.002 | sync | Listing recent remote jobs on Himalayas with cursor pagination. |
+| [`himalayas/search-jobs`](../models/himalayas/search-jobs.md) | ~0.002 | sync | Searching remote tech roles on Himalayas by skill, title, or company keyword. |
+| [`hipcamp/autocomplete`](../models/hipcamp/autocomplete.md) | ~0.01 | sync | Turn a place name into coordinates for search_lands, or find a land or public campground by name. |
+| [`hipcamp/land`](../models/hipcamp/land.md) | ~0.01 | sync | After search_lands or a pasted hipcamp.com/land URL. |
+| [`hipcamp/land-calendar`](../models/hipcamp/land-calendar.md) | ~0.01 | sync | Calendar view of what is already booked or closed for a land or a single site. |
+| [`hipcamp/land-reviews`](../models/hipcamp/land-reviews.md) | ~0.01 | sync | Read reviews for a land from search_lands or land; pass next_cursor to continue. |
+| [`hipcamp/land-sites`](../models/hipcamp/land-sites.md) | ~0.01 | sync | Dated availability check and price breakdown for a land found by search_lands or land. |
+| [`hipcamp/public-campground-availability`](../models/hipcamp/public-campground-availability.md) | ~0.01 | sync | After autocomplete returns a campground_public result; pass its numeric id. |
+| [`hipcamp/search-lands`](../models/hipcamp/search-lands.md) | ~0.01 | sync | Start here to find lands near a place; use autocomplete first to turn a place name into coordinates. |
+| [`hirebase/companies-get`](../models/hirebase/companies-get.md) | ~0.008 | sync | One company's profile from its Hirebase slug: size, industries, headquarters, funding, culture and services. |
+| [`hirebase/companies-jobs`](../models/hirebase/companies-jobs.md) | ~0.4 | sync | List one company's open jobs from its Hirebase slug, optionally by category or source board. |
+| [`hirebase/companies-search`](../models/hirebase/companies-search.md) | ~0.2 | sync | Find companies by name, website, LinkedIn page, description, industry, headquarters, funding or technology, and get… |
+| [`hirebase/insights-company`](../models/hirebase/insights-company.md) | ~0.168 | sync | One company's hiring aggregates: salary percentiles, remote share, top roles and technologies across its jobs. |
+| [`hirebase/insights-market`](../models/hirebase/insights-market.md) | ~0.168 | sync | Aggregate a job market in one call: which companies hire most, salary percentiles, remote share and top technologies… |
+| [`hirebase/insights-salary-benchmark`](../models/hirebase/insights-salary-benchmark.md) | ~0.336 | sync | Benchmark a role's posted salary against comparable postings: percentiles, sample size, trend and where a proposed… |
+| [`hirebase/jobs-lookup`](../models/hirebase/jobs-lookup.md) | ~0.4 | sync | Get the Hirebase records for job posting URLs you already have. |
+| [`hirebase/jobs-neural-search`](../models/hirebase/jobs-neural-search.md) | ~0.08 | sync | Find jobs by meaning from a free-text description, from jobs you already have, or from a resume, optionally with hard… |
+| [`hirebase/jobs-search`](../models/hirebase/jobs-search.md) | ~0.4 | sync | Use to see which companies are hiring for a role right now, a hiring signal for sales prospecting and recruiting: each… |
+| [`hkexnews-hk/get-document`](../models/hkexnews-hk/get-document.md) | ~0.01 | sync | Download (part of) a document URL returned by search_announcements, list_latest, list_ipo_applications or… |
+| [`hkexnews-hk/list-ipo-applications`](../models/hkexnews-hk/list-ipo-applications.md) | ~0.01 | sync | Who has applied to list on HKEX, and where their application proof or PHIP documents are. |
+| [`hkexnews-hk/list-latest`](../models/hkexnews-hk/list-latest.md) | ~0.01 | sync | What was published on HKEX today or this week, without a stock filter. |
+| [`hkexnews-hk/lookup-stock`](../models/hkexnews-hk/lookup-stock.md) | ~0.01 | sync | Before search_announcements when you know a stock code or company name but not the HKEXnews stock_id. |
+| [`hkexnews-hk/search-announcements`](../models/hkexnews-hk/search-announcements.md) | ~0.01 | sync | Announcements, prospectuses, circulars, results or any disclosure for a specific stock or headline category within a… |
+| [`hkexnews-hk/search-fulltext`](../models/hkexnews-hk/search-fulltext.md) | ~0.01 | sync | Search HKEXnews filing text using keywords or exact phrases. Get document URLs, match summaries, file sizes, and… |
+| [`hm/new-arrivals`](../models/hm/new-arrivals.md) | 0.03 / call | sync | Fetch new arrivals for a category. Returns recently added products with pricing and availability. Uses the same… |
+| [`hm/product-detail`](../models/hm/product-detail.md) | 0.03 / call | sync | Fetch product details including pricing, availability, color variants, and images for a given article code or product… |
+| [`hm/product-details-kr`](../models/hm/product-details-kr.md) | 0.03 / call | sync | Get full product details for a Korean H&M product including all color variants, size-level online availability, images… |
+| [`hm/product-listing`](../models/hm/product-listing.md) | 0.03 / call | sync | Fetch paginated product listings for a specific category path. Returns product hits with pricing, images, swatches,… |
+| [`hm/products-kr`](../models/hm/products-kr.md) | 0.03 / call | sync | List Korean H&M products by category path. Returns paginated products with Korean names, KRW prices, member prices,… |
+| [`hm/related-products-kr`](../models/hm/related-products-kr.md) | 0.03 / call | sync | Get styling and pairing recommendations for a Korean H&M product. |
+| [`hm/sale-products`](../models/hm/sale-products.md) | 0.03 / call | sync | Fetch sale/discounted products for a category. Returns products with both regular and discounted prices, discount… |
+| [`hm/search-products`](../models/hm/search-products.md) | 0.03 / call | sync | Search for products by keyword. Returns matching products with pricing, images, facets, and pagination. Uses H&M's… |
+| [`hm/search-products-kr`](../models/hm/search-products-kr.md) | 0.03 / call | sync | Search Korean H&M products by keyword. |
+| [`hm/similar-items`](../models/hm/similar-items.md) | 0.03 / call | sync | Fetch similar product recommendations for a given article code. Returns multiple recommendation lists (style_with,… |
+| [`hm/size-guide`](../models/hm/size-guide.md) | 0.03 / call | sync | Return the H&M size guide shown on a product page: measurement tables (chest, waist, hip, inside leg, etc. |
+| [`hm/store-finder`](../models/hm/store-finder.md) | 0.03 / call | sync | Fetch physical H&M store locations in the US. Optionally filter by city name using case-insensitive substring… |
+| [`home-assistant/get-integration`](../models/home-assistant/get-integration.md) | ~0.001 | sync | Look up a Home Assistant integration by domain slug to retrieve metadata, IoT class, quality scale rating, and… |
+| [`home-assistant/get-registry-summary`](../models/home-assistant/get-registry-summary.md) | ~0.001 | sync | When you want aggregate statistics across all Home Assistant integrations. |
+| [`home-assistant/search-integrations`](../models/home-assistant/search-integrations.md) | ~0.002 | sync | Search the Home Assistant registry for integration records and count totals filtered by keyword query, integration… |
+| [`home-depot/product`](../models/home-depot/product.md) | 0.015 / call | async | Get a Home Depot product by product ID: title, brand, model number, UPC, price, specifications, images, fulfillment… |
+| [`home-depot/product-reviews`](../models/home-depot/product-reviews.md) | 0.015 / call | async | Get Home Depot product reviews by product ID: overall rating, ratings histogram, recommendation counts, and reviews… |
+| [`home-depot/search`](../models/home-depot/search.md) | 0.015 / call | async | Search Home Depot products by keyword with price, brand, model number, rating, delivery and pickup availability,… |
+| [`home-treasury/bill-rates`](../models/home-treasury/bill-rates.md) | ~0.002 | sync | Pull daily U.S. Treasury bill yields, bank discount rates, and CUSIPs for 4-week to 52-week tenors by date, month,… |
+| [`home-treasury/long-term-rates`](../models/home-treasury/long-term-rates.md) | ~0.002 | sync | Long-term Treasury rates or the real long-term average on a day, a month or a year. |
+| [`home-treasury/par-yield-curve`](../models/home-treasury/par-yield-curve.md) | ~0.002 | sync | Pull daily U.S. Treasury par yield curve rates for 1-month to 30-year maturities from 1990 to present. Filter curves… |
+| [`home-treasury/real-yield-curve`](../models/home-treasury/real-yield-curve.md) | ~0.002 | sync | Get U.S. Treasury daily par real yield curve rates for 5 to 30-year maturities. Query TIPS yields by date, month,… |
+| [`homes-co-jp/get-building`](../models/homes-co-jp/get-building.md) | ~0.01 | sync | After search_buildings, with the building_id (or the pasted /archive/b-{id}/ URL). |
+| [`homes-co-jp/get-rental`](../models/homes-co-jp/get-rental.md) | ~0.01 | sync | With a room_hash from get_building's listed_rooms or a pasted https://www.homes.co.jp/chintai/room/{hash}/ URL. |
+| [`homes-co-jp/get-unit`](../models/homes-co-jp/get-unit.md) | ~0.01 | sync | After get_building, with a unit_id from its units[] (or the pasted /archive/b-{id}/u-{unit}/ URL), when you need one… |
+| [`homes-co-jp/search-buildings`](../models/homes-co-jp/search-buildings.md) | ~0.01 | sync | Search buildings in Japan by address or name keyword. Get building identifiers, transit access, year built, layout… |
+| [`homes-com/search`](../models/homes-com/search.md) | 0.00015 / call | async | Get Homes.com listings from a search results URL with address, price, beds, baths, size and listing link. |
+| [`hongguo/categories`](../models/hongguo/categories.md) | example: 0.002396 | sync | List genre categories for Hongguo short dramas, optionally filtered by production type such as live-action, animated,… |
+| [`hongguo/category-series`](../models/hongguo/category-series.md) | example: 0.012 | sync | List Hongguo short drama series filtered by genre, production type, target audience, and release window. Returns… |
+| [`hongguo/comment-replies`](../models/hongguo/comment-replies.md) | example: 0.012 | sync | List replies under a Hongguo series review or episode comment using its comment ID. Returns up to 20 replies per page… |
+| [`hongguo/community-feed`](../models/hongguo/community-feed.md) | example: 0.045 | sync | List recommended community posts and fan-made videos from Hongguo Short Drama with optional content type filtering. |
+| [`hongguo/community-video`](../models/hongguo/community-video.md) | example: 0.002396 | sync | Look up metadata and metrics for a single Hongguo fan-made video using its ID or community web link. |
+| [`hongguo/community-videos`](../models/hongguo/community-videos.md) | example: 0.012 | sync | Retrieve fan-made videos from the Hongguo Short Drama community recommendation feed using optional pagination tokens. |
+| [`hongguo/danmaku`](../models/hongguo/danmaku.md) | example: 0.012 | sync | List timed on-screen bullet comments for a specific episode of a Hongguo short drama series using its series ID or URL. |
+| [`hongguo/danmaku-stats`](../models/hongguo/danmaku-stats.md) | example: 0.002396 | sync | Get bullet-comment counts, 30-second timeline distributions, and durations for a Hongguo short drama episode using a… |
 
-Page 23 of 30 · [All api ranges](../INDEX.md#api) · [Previous page](api-22.md) · [Next page](api-24.md)
+Page 23 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-22.md) · [Next page](api-24.md)

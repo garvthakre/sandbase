@@ -1,0 +1,61 @@
+{
+  "name": "mempool-space/block-transactions",
+  "display_name": "mempool.space Block Transactions",
+  "type": "api",
+  "vendor": "mempool.space",
+  "vendor_slug": "mempool-space",
+  "description": "Listing what a block contains or finding its coinbase transaction.",
+  "tags": [
+    "api",
+    "mempool-space",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "mempool-space",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/mempool-space/block-transactions"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "hash": {
+        "type": "string",
+        "example": "00000000000000000000473b59b53a84a0af3b9c2cd13f868adda949b5842086",
+        "description": "Block hash (64 hex characters) or a `https://mempool.space/block/<hash or height>` URL. return `hash` or `height`, not both. Pattern: ^(?:[0-9a-fA-F]{64}|https?://(?:www\\.)?mempool\\.space/\\S*)$."
+      },
+      "height": {
+        "type": "number",
+        "example": 10,
+        "description": "Block height (0 = genesis). return `hash` or `height`, not both."
+      },
+      "start_index": {
+        "type": "number",
+        "example": 10,
+        "description": "Position of the first transaction (multiple of 25, default 0); pass the previous page's `next_start_index`."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# mempool.space Block Transactions API\n\nThis API returns a paginated list of compact transaction summaries for a Bitcoin block in execution order. It requires either a 64-character block hash (or block URL) or a block height, and supports an optional start index parameter for pagination.\n\n## Use cases\n\n- Identifying the coinbase transaction and miner payout for a mined block.\n- Auditing the order and inclusion of transactions within a block.\n- Collecting transaction IDs, fees, and sizes across a block without downloading full script payloads.\n- Iterating through all transactions in high-volume blocks to compute aggregate fee metrics.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/mempool-space/block-transactions\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"hash\": \"00000000000000000000473b59b53a84a0af3b9c2cd13f868adda949b5842086\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `hash` | string | No | Block hash (64 hex characters) or a `https://mempool.space/block/<hash or height>` URL. return `hash` or `height`, not both. Pattern: ^(?:[0-9a-fA-F]{64}/https?://(?:www\\.)?mempool\\.space/\\S*)$. |\n| `height` | number | No | Block height (0 = genesis). return `hash` or `height`, not both. |\n| `start_index` | number | No | Position of the first transaction (multiple of 25, default 0); pass the previous page's `next_start_index`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"api_url\": \"https://mempool.space/api/block/00000000000000000000473b59b53a84a0af3b9c2cd13f868adda949b5842086/txs/0\",\n  \"count\": 25,\n  \"hash\": \"00000000000000000000473b59b53a84a0af3b9c2cd13f868adda949b5842086\",\n  \"height\": 982028,\n  \"next_start_index\": 25,\n  \"observed_at_ms\": 1798477790966,\n  \"start_index\": 0,\n  \"transactions\": [\n    {\n      \"fee_sats\": 0,\n      \"index\": 0,\n      \"input_count\": 1,\n      \"is_coinbase\": true,\n      \"output_count\": 4,\n      \"total_output_btc\": \"3.15460679\",\n      \"total_output_sats\": 315460679,\n      \"txid\": \"e26d8cf508b8ebda95923530602f7e32c1b8ca735a811f22fa763ccf85d1d632\",\n      \"vsize\": 347,\n      \"weight\": 1388\n    }\n  ],\n  \"tx_count\": 3648,\n  \"url\": \"https://mempool.space/block/00000000000000000000473b59b53a84a0af3b9c2cd13f868adda949b5842086\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `hash` | The 64-character hexadecimal hash of the block. |\n| `height` | The sequential height of the block on the Bitcoin mainnet. |\n| `tx_count` | The total number of transactions contained in the block. |\n| `next_start_index` | The offset to provide as start_index in the next request to fetch the subsequent page of transactions. |\n| `transactions[].txid` | The 64-character hexadecimal transaction identifier. |\n| `transactions[].is_coinbase` | True if the transaction is the block reward and fee collection transaction, otherwise false. |\n| `transactions[].fee_sats` | Transaction fee paid to miners, measured in satoshis (0 for coinbase transactions). |\n| `transactions[].vsize` | The virtual size of the transaction, expressed in virtual bytes (vB). |\n| `transactions[].total_output_sats` | The sum of all output values in the transaction, denominated in satoshis. |\n\n## Notes\n\n- Supply either `hash` or `height` in the request, but not both.\n- Transactions are returned in pages of 25; pass `next_start_index` as the `start_index` parameter to retrieve the next set.\n- For complete input and output details, such as spent UTXOs and recipient addresses, pass `transactions[].txid` to [mempool-space/get-transaction](/apis/mempool-space/get-transaction).\n- Data comes from mempool.space and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/mempool-space/block-transactions",
+  "created_at": "2026-12-28T14:58:40.251Z"
+}

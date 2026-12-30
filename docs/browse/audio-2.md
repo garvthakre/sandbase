@@ -1,8 +1,8 @@
-# SandBase audio models · `stability-ai/stable-audio/3/small/music/audio-to-audio` to `x-ai/grok-voice`
+# SandBase audio models · `stability-ai/stable-audio/3/medium/text-to-audio` to `x-ai/grok-voice`
 
 Page 2 of 2 · [All audio ranges](../INDEX.md#audio) · [Previous page](audio-1.md)
 
-[Search all audio models](https://sandbaseai.github.io/cli/catalog/#filters=type=audio) · [Compare USD per call (32 of 168)](https://sandbaseai.github.io/cli/catalog/#filters=type=audio&sort=call) · [Speech inputs and pricing](https://sandbaseai.github.io/cli/search/#speech) · [语音输入与查价示例](https://sandbaseai.github.io/cli/zh/search/#speech)
+[Search all audio models](https://sandbaseai.github.io/cli/catalog/#filters=type=audio) · [Compare USD per call (32 of 171)](https://sandbaseai.github.io/cli/catalog/#filters=type=audio&sort=call) · [Speech inputs and pricing](https://sandbaseai.github.io/cli/search/#speech) · [语音输入与查价示例](https://sandbaseai.github.io/cli/zh/search/#speech)
 
 [Transcribe a recording or read text aloud](../guides/media-selection.md) · [录音转文字与文字转语音](../guides/media-selection.zh-CN.md)
 
@@ -12,6 +12,9 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
+| [`stability-ai/stable-audio/3/medium/text-to-audio`](../models/stability-ai/stable-audio/3/medium/text-to-audio.md) | 0.0376 / call | async | Stable Audio 3 Medium by Stability AI generates music, ambience and sound design up to about 6 minutes from a text… |
+| [`stability-ai/stable-audio/3/small/music/audio-inpainting`](../models/stability-ai/stable-audio/3/small/music/audio-inpainting.md) | 0.026 / call | async | Stable Audio 3 Small Music by Stability AI regenerates a chosen time range inside an existing clip from a text prompt… |
+| [`stability-ai/stable-audio/3/small/music/audio-outpainting`](../models/stability-ai/stable-audio/3/small/music/audio-outpainting.md) | 0.0265 / call | async | Stable Audio 3 Small Music by Stability AI extends an existing clip with new audio before or after it, guided by a… |
 | [`stability-ai/stable-audio/3/small/music/audio-to-audio`](../models/stability-ai/stable-audio/3/small/music/audio-to-audio.md) | 0.0248 / call | async | Stable Audio 3 Small Music by Stability AI transforms an existing clip into new music guided by a text prompt, with an… |
 | [`stability-ai/stable-audio/3/small/music/base/audio-inpainting`](../models/stability-ai/stable-audio/3/small/music/base/audio-inpainting.md) | 0.0333 / call | async | Stable Audio 3 Small Music Base by Stability AI regenerates a chosen time range inside an existing clip from a text… |
 | [`stability-ai/stable-audio/3/small/music/base/audio-outpainting`](../models/stability-ai/stable-audio/3/small/music/base/audio-outpainting.md) | 0.0339 / call | async | Stable Audio 3 Small Music Base by Stability AI extends an existing clip with new audio before or after it, guided by… |

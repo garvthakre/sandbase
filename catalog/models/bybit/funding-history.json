@@ -1,0 +1,58 @@
+{
+  "name": "bybit/funding-history",
+  "display_name": "Bybit Funding History",
+  "type": "api",
+  "vendor": "Bybit",
+  "vendor_slug": "bybit",
+  "description": "Funding rate history for a perpetual.",
+  "tags": [
+    "api",
+    "bybit",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "bybit",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/bybit/funding-history"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "symbol"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Page."
+      },
+      "symbol": {
+        "type": "string",
+        "example": "SOXLUSDT",
+        "description": "Bybit derivatives symbol name as the site states it, e.g. KORUUSDT, SOXLUSDT, BTCUSDT (USDT perpetual), BTCPERP (USDC perpetual), BTCUSD (inverse). Pattern: ^[A-Z0-9]{2,30}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Bybit Funding History API\n\nReturns historical settled funding rates for Bybit perpetual and inverse derivative contracts, ordered from newest to oldest. It requires a contract symbol and supports an optional page number for pagination. Responses deliver 20 records per page alongside pagination metadata.\n\n## Use cases\n\n- Calculate historical carrying costs and funding yields for perpetual swap positions.\n- Backtest delta-neutral funding rate arbitrage strategies between spot and derivative markets.\n- Analyze market sentiment shifts indicated by transitions between positive and negative funding rates.\n- Audit and reconcile historical funding fee settlements across trading accounts.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/bybit/funding-history\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"symbol\": \"SOXLUSDT\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `page` | number | No | Page. |\n| `symbol` | string | Yes | Bybit derivatives symbol name as the site states it, e.g. KORUUSDT, SOXLUSDT, BTCUSDT (USDT perpetual), BTCPERP (USDC perpetual), BTCUSD (inverse). Pattern: ^[A-Z0-9]{2,30}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 20,\n  \"last_page\": 34,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798474645859,\n  \"page\": 1,\n  \"rows\": [\n    {\n      \"funding_rate\": \"0\",\n      \"id\": \"3376964\",\n      \"time\": \"2026-12-28 16:00:00\"\n    }\n  ],\n  \"source_url\": \"https://www.bybit.com/x-api/contract/v5/support/query-funding-rate-list?symbol=SOXLUSDT&date=&page=1\",\n  \"symbol\": \"SOXLUSDT\",\n  \"time_now_ms\": 1798474645731\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `symbol` | The Bybit derivatives symbol that was queried. |\n| `page` | The current page number of the returned dataset. |\n| `next_page` | The page number for the subsequent batch of records. |\n| `last_page` | The final page number available for this symbol's history. |\n| `count` | The number of funding rate records returned in the current page. |\n| `rows[].id` | Unique numeric string identifier for the funding rate settlement event. |\n| `rows[].time` | Timestamp of the funding settlement in YYYY-MM-DD HH:MM:SS format. |\n| `rows[].funding_rate` | The settled funding rate expressed as a signed decimal string. |\n| `observed_at_ms` | Unix timestamp in milliseconds when the funding data was recorded. |\n\n## Notes\n\n- Symbols must match Bybit uppercase naming conventions (such as USDT perpetuals like SOXLUSDT, USDC perpetuals like BTCPERP, or inverse contracts like BTCUSD); valid symbols can be retrieved via [bybit/derivatives-symbols](/apis/bybit/derivatives-symbols).\n- Results return up to 20 rows per page, sorted newest first; advance through older data by incrementing the page parameter up to last_page.\n- Querying an invalid or unrecognized symbol returns a not_found error response.\n- Funding history can be evaluated alongside open market activity using [bybit/open-interest](/apis/bybit/open-interest).\n- Data comes from Bybit and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/bybit/funding-history",
+  "created_at": "2026-12-28T14:14:29.154Z"
+}

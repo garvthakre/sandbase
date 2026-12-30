@@ -1,0 +1,74 @@
+{
+  "name": "datosabiertos-dgcp-gob-do/search-contracts",
+  "display_name": "Dominican Republic DGCP Search Contracts",
+  "type": "api",
+  "vendor": "Dominican Republic DGCP",
+  "vendor_slug": "datosabiertos-dgcp-gob-do",
+  "description": "Use to inspect awarded contract values, winners (RPE and legal name), payment terms, and portal links.",
+  "tags": [
+    "api",
+    "datosabiertos-dgcp-gob-do",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "datosabiertos-dgcp-gob-do",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/datosabiertos-dgcp-gob-do/search-contracts"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Page."
+      },
+      "limit": {
+        "type": "number",
+        "example": 20,
+        "description": "Limit."
+      },
+      "process_code": {
+        "type": "string",
+        "description": "DGCP process code associated with the contract."
+      },
+      "supplier_rpe": {
+        "type": "number",
+        "example": 10,
+        "description": "Numeric supplier RPE identifier."
+      },
+      "contract_code": {
+        "type": "string",
+        "description": "Exact DGCP contract code (e.g. HFMG-2026-00476)."
+      },
+      "buying_unit_code": {
+        "type": "number",
+        "example": 10,
+        "description": "Numeric buying unit code."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.001)",
+    "formula_variables": [],
+    "reference_price": 0.001
+  },
+  "readme": "# Dominican Republic DGCP Search Contracts API\n\nThis API retrieves awarded Dominican Republic public procurement contracts from the DGCP system, detailing contract amounts, awarded vendors, payment terms, and direct portal links. It accepts optional search filters including contract code, tender process code, supplier RPE, and buying unit code. Pagination parameters can be supplied to navigate large volumes of procurement records.\n\n## Use cases\n\n- Verify contract values and payment schedules awarded to a specific vendor using their supplier RPE identifier.\n- Monitor active and canceled contract awards for a specific government agency using its buying unit code.\n- Retrieve the final executed contract details linked to a known procurement tender process code.\n- Collect direct portal URLs to access formal contract dossiers on the official DGCP procurement portal.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/datosabiertos-dgcp-gob-do/search-contracts\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `buying_unit_code` | number | No | Numeric buying unit code. |\n| `contract_code` | string | No | Exact DGCP contract code (e.g. HFMG-2026-00476). |\n| `limit` | number | No | Limit. |\n| `page` | number | No | Page. |\n| `process_code` | string | No | DGCP process code associated with the contract. |\n| `supplier_rpe` | number | No | Numeric supplier RPE identifier. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 20,\n  \"has_next\": true,\n  \"limit\": 20,\n  \"next_page\": 2,\n  \"page\": 1,\n  \"pages\": 37920,\n  \"records\": [\n    {\n      \"award_status\": \"Cancelada\",\n      \"awarded_at\": \"2026-12-24T20:31:46.1533333Z\",\n      \"buying_unit\": \"Hospital Traumatologico de Azua\",\n      \"buying_unit_code\": 1571,\n      \"contract_code\": \"HTA-2026-00209\",\n      \"contract_status\": \"Cancelado\",\n      \"contract_url\": \"https://comunidad.comprasdominicana.gob.do/Public/Tendering/ContractDetailView/Index?UniqueIdentifier=DO1.PCCNTR.2466508&AwardContractDetailId=792801\",\n      \"contracted_value\": 2053200,\n      \"created_at\": \"2026-12-24T20:32:36.77775Z\",\n      \"currency\": \"DOP\",\n      \"description\": \"ADQUISICION, INSTALACION Y PUESTA EN FUNCIONAMIENTO DE SISTEMA OSMOSIS INVERSA\",\n      \"invoice_payment_term\": \"120 días\",\n      \"payment_method\": \"Transferencia\",\n      \"process_code\": \"HTA-DAF-CM-2026-0018\",\n      \"supplier_name\": \"Inversiones Dumé Infante, EIRL\",\n      \"supplier_rpe\": \"102738\"\n    }\n  ],\n  \"source_url\": \"https://datosabiertos.dgcp.gob.do/api-dgcp/v1/contratos?page=1&limit=20\",\n  \"total\": 758393\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `records[].contract_code` | Official DGCP contract identifier, such as HTA-2026-00209. |\n| `records[].contract_status` | Current operational status of the contract, such as Activo or Cancelado. |\n| `records[].contracted_value` | Total awarded monetary value of the contract in the indicated currency. |\n| `records[].currency` | Currency denomination for the contract value, typically DOP. |\n| `records[].supplier_name` | Registered legal entity name of the supplier awarded the contract. |\n| `records[].supplier_rpe` | National Supplier Registry (RPE) identifier for the contractor. |\n| `records[].buying_unit_code` | Numeric identifier representing the contracting government agency or institution. |\n| `records[].invoice_payment_term` | Agreed invoice payment timeframe stated in the contract, such as 30 días or 120 días. |\n| `records[].contract_url` | Direct URL to view the contract details and documents in the DGCP public portal. |\n| `total` | Total number of contract records matching the search criteria across all pages. |\n\n## Notes\n\n- Results are paginated using the page and limit query parameters, with next_page and has_next indicating whether additional records exist.\n- When filtering by supplier_rpe or buying_unit_code, pass the corresponding numeric identifiers.\n- To retrieve institution names and metadata for buying_unit_code values, use [datosabiertos-dgcp-gob-do/list-buying-units](/apis/datosabiertos-dgcp-gob-do/list-buying-units).\n- To view full procurement process details associated with a returned process_code, reference [datosabiertos-dgcp-gob-do/get-process](/apis/datosabiertos-dgcp-gob-do/get-process).\n- Data comes from Dominican Republic DGCP and is returned as the source publishes it.\n\n## Pricing\n\n$0.001 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/datosabiertos-dgcp-gob-do/search-contracts",
+  "created_at": "2026-12-28T05:06:28.224Z"
+}

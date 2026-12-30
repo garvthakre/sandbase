@@ -1,0 +1,53 @@
+{
+  "name": "hetzner/product-price",
+  "display_name": "Hetzner pricing Product Price",
+  "type": "api",
+  "vendor": "Hetzner pricing",
+  "vendor_slug": "hetzner",
+  "description": "Price a product key returned by dedicated_servers, or any ROBOT_/CLOUD_ id seen on hetzner.com.",
+  "tags": [
+    "api",
+    "hetzner",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "hetzner",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/hetzner/product-price"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "product_id"
+    ],
+    "properties": {
+      "product_id": {
+        "type": "string",
+        "example": "ROBOT_1719+ROBOT_1266",
+        "description": "One id or several joined with `+`, e.g. CLOUD_132 or ROBOT_1719+ROBOT_1266. Pattern: ^[A-Za-z]+_[0-9]+(\\+[A-Za-z]+_[0-9]+)*$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Hetzner pricing Product Price API\n\nThis API returns location-specific pricing for Hetzner infrastructure products, broken down by hourly, monthly, and setup costs in EUR and USD. It requires a product identifier such as a dedicated server (`ROBOT_`), cloud resource (`CLOUD_`), or hosting package (`KONSOLEH_`), with support for joining multiple IDs with `+` to calculate bundle totals. All returned rates are net amounts that exclude VAT.\n\n## Use cases\n\n- Look up the monthly or hourly cost for dedicated server IDs returned by the [hetzner/dedicated-servers](/apis/hetzner/dedicated-servers) API.\n- Calculate the combined setup and recurring cost of a server bundled with specific add-ons like extra IPv4 addresses.\n- Compare hosting prices across different Hetzner datacenters such as Helsinki, Nuremberg, and Falkenstein.\n- Retrieve raw net rates to calculate consumer pricing by pairing with [hetzner/tax-rates](/apis/hetzner/tax-rates).\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/hetzner/product-price\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"product_id\": \"ROBOT_1719+ROBOT_1266\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `product_id` | string | Yes | One id or several joined with `+`, e.g. CLOUD_132 or ROBOT_1719+ROBOT_1266. Pattern: ^[A-Za-z]+_[0-9]+(\\+[A-Za-z]+_[0-9]+)*$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"components\": [\n    \"ROBOT_1719\"\n  ],\n  \"count\": 3,\n  \"locations\": [\n    {\n      \"active\": true,\n      \"country_code\": \"fi\",\n      \"datacenter\": \"HEL1\",\n      \"hourly\": {\n        \"EUR\": 0.1586,\n        \"USD\": 0.1907\n      },\n      \"monthly\": {\n        \"EUR\": 99,\n        \"USD\": 119\n      },\n      \"setup\": {\n        \"EUR\": 49,\n        \"USD\": 59\n      }\n    }\n  ],\n  \"observed_at_ms\": 1798477283925,\n  \"product_id\": \"ROBOT_1719+ROBOT_1266\",\n  \"source_url\": \"https://website-price-api.hetzner.com/api/v1/products/ROBOT_1719%2BROBOT_1266\",\n  \"vat_included\": false\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `product_id` | The requested product identifier string, including any combined IDs joined by `+`. |\n| `components[]` | List of individual product identifiers parsed from the request and included in the pricing calculation. |\n| `count` | Total number of datacenter locations returned in the response. |\n| `locations[].datacenter` | Identifier code for the datacenter facility, such as `HEL1`, `NBG1`, or `FSN1`. |\n| `locations[].country_code` | Two-letter ISO country code where the datacenter is located. |\n| `locations[].active` | Boolean flag indicating whether the product is currently available for purchase at this location. |\n| `locations[].hourly` | Object containing the hourly cost net of VAT, broken down by currency (`EUR` and `USD`). |\n| `locations[].monthly` | Object containing the recurring monthly cost net of VAT, broken down by currency (`EUR` and `USD`). |\n| `locations[].setup` | Object containing the one-time setup fee net of VAT, broken down by currency (`EUR` and `USD`). |\n| `vat_included` | Boolean flag indicating whether the returned price values include value-added tax. |\n\n## Notes\n\n- The `product_id` parameter accepts a single product key or multiple keys concatenated with a `+` symbol (for example, `ROBOT_1719+ROBOT_1266`).\n- Product IDs must conform to the format `^[A-Za-z]+_[0-9]+(\\+[A-Za-z]+_[0-9]+)*$`, covering prefixes like `ROBOT_`, `CLOUD_`, and `KONSOLEH_`.\n- Prices exclude VAT (`vat_included` is false); you can apply local tax percentages using [hetzner/tax-rates](/apis/hetzner/tax-rates).\n- Data comes from Hetzner pricing and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/hetzner/product-price",
+  "created_at": "2026-12-28T14:46:34.838Z"
+}

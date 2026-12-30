@@ -1,0 +1,67 @@
+{
+  "name": "legislation-gov-uk/lookup-identifier",
+  "display_name": "legislation.gov.uk Lookup Identifier",
+  "type": "api",
+  "vendor": "legislation.gov.uk",
+  "vendor_slug": "legislation-gov-uk",
+  "description": "When you have an exact or near-exact title and need the `type`/`year`/`number` key; use `search_legislation` for word searches and paging.",
+  "tags": [
+    "api",
+    "legislation-gov-uk",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "legislation-gov-uk",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/legislation-gov-uk/lookup-identifier"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "title"
+    ],
+    "properties": {
+      "type": {
+        "type": "string",
+        "description": "Legislation type code to narrow the match (`ukpga`, `uksi`, `asp`, ...). Pattern: ^[a-z]{2,6}$."
+      },
+      "year": {
+        "type": "number",
+        "example": 1200,
+        "description": "Year."
+      },
+      "title": {
+        "type": "string",
+        "example": "Planning Act 2008",
+        "description": "Title, e.g. `Planning Act 2008`."
+      },
+      "number": {
+        "type": "number",
+        "example": 10,
+        "description": "Number."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# legislation.gov.uk Lookup Identifier API\n\nThis API resolves a legislation title into its canonical legislation identifier and structural keys, including type, year, and number. It accepts a title string along with optional filters for legislation type, year, and number to narrow the query. When a unique match is found, it returns the resolved identifier metadata, or a list of candidate items if the title is ambiguous.\n\n## Use cases\n\n- Resolving cited act titles in legal documents into structural keys to fetch full legislative text.\n- Validating whether an entered legislation title maps to a single valid UK statute or statutory instrument.\n- Disambiguating multiple pieces of legislation that share similar or identical short titles.\n- Retrieving canonical legislation.gov.uk web and contents URLs using plain title strings.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/legislation-gov-uk/lookup-identifier\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"title\": \"Planning Act 2008\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `number` | number | No | Number. |\n| `title` | string | Yes | Title, e.g. `Planning Act 2008`. |\n| `type` | string | No | Legislation type code to narrow the match (`ukpga`, `uksi`, `asp`, ...). Pattern: ^[a-z]{2,6}$. |\n| `year` | number | No | Year. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"candidates\": [],\n  \"match\": {\n    \"contents_url\": \"https://www.legislation.gov.uk/ukpga/2008/29/contents\",\n    \"document_url\": \"https://www.legislation.gov.uk/ukpga/2008/29\",\n    \"id_uri\": \"http://www.legislation.gov.uk/id/ukpga/2008/29\",\n    \"identifier\": \"ukpga/2008/29\",\n    \"number\": \"29\",\n    \"type\": \"ukpga\",\n    \"year\": 2008\n  },\n  \"observed_at_ms\": 1798436821900,\n  \"query\": {\n    \"number\": null,\n    \"title\": \"Planning Act 2008\",\n    \"type\": null,\n    \"year\": null\n  },\n  \"resolved\": true,\n  \"source_url\": \"https://www.legislation.gov.uk/id?title=Planning+Act+2008\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `resolved` | Boolean flag indicating whether the query resolved to a single, unambiguous legislation item. |\n| `candidates` | List of candidate legislation items returned when the title matches multiple records. |\n| `match.identifier` | The resolved canonical identifier path composed of type, year, and number (for example, `ukpga/2008/29`). |\n| `match.type` | The legislation type code, such as `ukpga` for UK Public General Acts. |\n| `match.year` | The calendar year of the legislation as an integer. |\n| `match.number` | The official act chapter or instrument number, returned as a string. |\n| `match.id_uri` | The canonical URI assigned to the legislation record on legislation.gov.uk. |\n| `observed_at_ms` | Unix epoch timestamp in milliseconds when the lookup resolution was executed. |\n| `source_url` | The legislation.gov.uk URL queried to perform the title resolution. |\n\n## Notes\n\n- The `type` parameter must be a 2- to 6-character lowercase code, such as `ukpga`, `uksi`, or `asp`.\n- Uncached lookups can take several seconds to resolve against the underlying registry.\n- For free-text searches or paginated browsing rather than exact title resolution, use [legislation-gov-uk/search-legislation](/apis/legislation-gov-uk/search-legislation).\n- Once an identifier is resolved, use [legislation-gov-uk/get-contents](/apis/legislation-gov-uk/get-contents) to inspect the table of contents for that item.\n- Data comes from legislation.gov.uk and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/legislation-gov-uk/lookup-identifier",
+  "created_at": "2026-12-28T05:16:37.301Z"
+}

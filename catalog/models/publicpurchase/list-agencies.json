@@ -1,0 +1,53 @@
+{
+  "name": "publicpurchase/list-agencies",
+  "display_name": "Publicpurchase.com List Agencies",
+  "type": "api",
+  "vendor": "Publicpurchase.com",
+  "vendor_slug": "publicpurchase",
+  "description": "Find an agency's `agency_id` for `list_agency_open_bids` or `get_agency`, or enumerate the agencies of a state or province.",
+  "tags": [
+    "api",
+    "publicpurchase",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "publicpurchase",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/publicpurchase/list-agencies"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "region"
+    ],
+    "properties": {
+      "region": {
+        "type": "string",
+        "example": "WA",
+        "description": "Two-letter US state/territory or Canadian province code, e.g. `WA`, `UT`, `ON` (see `list_regions`). Pattern: ^[A-Za-z]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Publicpurchase.com List Agencies API\n\nThis API returns all public procurement agencies registered under a given state or province on Public Purchase, including both native and syndicated organizations. It requires a two-letter region code representing a US state, territory, or Canadian province. The response provides agency names, unique identifiers, portal URLs, and listing types.\n\n## Use cases\n\n- Discover an agency's unique identifier to fetch its current solicitations using publicpurchase/list-agency-open-bids.\n- Compile a complete registry of local government buyers, school districts, and public authorities in a specific state.\n- Determine whether an agency manages bids directly on the portal or references an external syndicated site.\n- Retrieve direct URLs to an agency's public bid board and buyer home page.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/publicpurchase/list-agencies\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"region\": \"WA\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `region` | string | Yes | Two-letter US state/territory or Canadian province code, e.g. `WA`, `UT`, `ON` (see `list_regions`). Pattern: ^[A-Za-z]{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"agencies\": [\n    {\n      \"agency_id\": \"asotinco,wa\",\n      \"home_url\": \"https://www.publicpurchase.com/gems/asotinco,wa/buyer/public/home\",\n      \"kind\": \"native\",\n      \"name\": \"Asotin County\",\n      \"public_bids_url\": \"https://www.publicpurchase.com/gems/asotinco,wa/buyer/public/publicInfo\",\n      \"syndicated_org_id\": null\n    }\n  ],\n  \"count\": 269,\n  \"observed_at_ms\": 1798473354608,\n  \"region\": \"WA\",\n  \"region_name\": \"Washington\",\n  \"source_url\": \"https://www.publicpurchase.com/gems/global/home/getAgenciesByRegion?region=WA\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `agencies[].agency_id` | Unique identifier slug for the agency, formatted as a slug like 'asotinco,wa' or with a syndicated prefix. |\n| `agencies[].name` | Official display name of the public agency, school district, or municipality. |\n| `agencies[].kind` | Hosting status of the agency on the platform, indicating 'native' for fully hosted agencies or syndicated for external organizations. |\n| `agencies[].home_url` | URL pointing to the agency's primary buyer home page on Public Purchase. |\n| `agencies[].public_bids_url` | URL to the public open-bid page where active solicitations and agency procurement notices are listed. |\n| `agencies[].syndicated_org_id` | Numeric identifier assigned to syndicated agencies, or null if the agency is native. |\n| `count` | Total number of agencies returned for the specified region. |\n| `observed_at_ms` | Unix timestamp in milliseconds recording when the agency data was captured. |\n| `region` | Two-letter region code specified in the request. |\n| `region_name` | Full name of the state, province, or territory corresponding to the region code. |\n\n## Notes\n\n- Valid two-letter codes for the region parameter can be discovered via [publicpurchase/list-regions](/apis/publicpurchase/list-regions).\n- Results are returned as a single unpaginated list, with up to approximately 1,100 agencies in large regions like California.\n- A known region with zero registered buyers returns a valid empty agencies array, whereas an invalid or unknown code returns a not_found error.\n- Obtained agency_id values can be passed directly to [publicpurchase/list-agency-open-bids](/apis/publicpurchase/list-agency-open-bids) and [publicpurchase/get-agency](/apis/publicpurchase/get-agency).\n- Data comes from Publicpurchase.com and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/publicpurchase/list-agencies",
+  "created_at": "2026-12-28T15:47:16.976Z"
+}

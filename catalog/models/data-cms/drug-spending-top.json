@@ -1,0 +1,78 @@
+{
+  "name": "data-cms/drug-spending-top",
+  "display_name": "CMS data.cms.gov Drug Spending Top",
+  "type": "api",
+  "vendor": "CMS data.cms.gov",
+  "vendor_slug": "data-cms",
+  "description": "Questions about the top spenders or movers: \"which drugs cost Medicare Part D the most in 2024\", \"which Part B drugs rose fastest in price per unit\", \"which drugs with over $1 billion in Part D spending cost the most…",
+  "tags": [
+    "api",
+    "data-cms",
+    "health"
+  ],
+  "capabilities": [
+    "api",
+    "data-cms",
+    "health"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-cms/drug-spending-top"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "program"
+    ],
+    "properties": {
+      "year": {
+        "type": "number",
+        "example": 2000,
+        "description": "Calendar year to rank; defaults to the latest year in the current release (2024). Years outside the release are invalid_input."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Limit."
+      },
+      "order": {
+        "type": "string",
+        "example": "desc",
+        "description": "`desc` for highest first."
+      },
+      "program": {
+        "type": "string",
+        "example": "part_d",
+        "description": "The dataset to rank. `part_d`: Medicare Part D, prescriptions patients take themselves. `part_b`: Medicare Part B, drugs given in doctors' offices and hospital outpatient departments, by HCPCS code. `medicaid`: Medicaid outpatient prescriptions."
+      },
+      "sort_by": {
+        "type": "string",
+        "example": "total_spending",
+        "description": "`total_beneficiaries` and `avg_spending_per_beneficiary` are Medicare only (Medicaid posts no patient counts). `avg_spending_per_unit_change` ranks the latest year against the year before, so it takes no other `year`; pair it with `min_total_spending` to skip small drugs."
+      },
+      "min_total_spending": {
+        "type": "number",
+        "example": 10,
+        "description": "Only drugs with at least this total spending in USD in `year`."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# CMS data.cms.gov Drug Spending Top API\n\nThis endpoint returns ranked drug spending and utilization records from CMS datasets for Medicare Part D, Medicare Part B, or Medicaid. It requires the target program and accepts parameters for sort metric, sort direction, spending floor, target year, and result limit.\n\n## Use cases\n\n- Identify the highest-expenditure prescription drugs covered under Medicare Part D for a specific calendar year.\n- Find provider-administered Part B drugs experiencing the fastest annual price increases per dosage unit.\n- Rank high-spend Medicare medications by average cost per patient.\n- Determine the drugs with the highest total claim volumes across Medicaid outpatient programs.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-cms/drug-spending-top\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"program\": \"part_d\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Limit. |\n| `min_total_spending` | number | No | Only drugs with at least this total spending in USD in `year`. |\n| `order` | string | No | `desc` for highest first. |\n| `program` | string | Yes | The dataset to rank. `part_d`: Medicare Part D, prescriptions patients take themselves. `part_b`: Medicare Part B, drugs given in doctors' offices and hospital outpatient departments, by HCPCS code. `medicaid`: Medicaid outpatient prescriptions. |\n| `sort_by` | string | No | `total_beneficiaries` and `avg_spending_per_beneficiary` are Medicare only (Medicaid posts no patient counts). `avg_spending_per_unit_change` ranks the latest year against the year before, so it takes no other `year`; pair it with `min_total_spending` to skip small drugs. |\n| `year` | number | No | Calendar year to rank; defaults to the latest year in the current release (2024). Years outside the release are invalid_input. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"datasets\": [\n    {\n      \"name\": \"Medicare Part D Spending by Drug\",\n      \"program\": \"part_d\",\n      \"source_updated_at\": \"2026-06-09\",\n      \"source_url\": \"https://data.cms.gov/summary-statistics-on-use-and-payments/medicare-medicaid-spending-by-drug/medicare-part-d-spending-by-drug\",\n      \"years\": [\n        2020\n      ]\n    }\n  ],\n  \"license\": {\n    \"attribution\": \"Source: Centers for Medicare & Medicaid Services (CMS), Medicare Part D Spending by Drug. Use does not imply CMS endorsement.\",\n    \"name\": \"Public domain (U.S. Government work)\",\n    \"url\": \"https://data.cms.gov/about\"\n  },\n  \"min_total_spending\": null,\n  \"order\": \"desc\",\n  \"program\": \"part_d\",\n  \"results\": [\n    {\n      \"average_sales_price\": null,\n      \"avg_spending_per_unit_cagr\": {\n        \"from_year\": 2020,\n        \"percent\": 5.1,\n        \"to_year\": 2024\n      },\n      \"avg_spending_per_unit_change\": {\n        \"from_year\": 2023,\n        \"percent\": -1.1,\n        \"to_year\": 2024\n      },\n      \"brand_name\": \"Eliquis\",\n      \"generic_name\": \"Apixaban\",\n      \"hcpcs_code\": null,\n      \"hcpcs_description\": null,\n      \"manufacturers\": [\n        \"BMS Primarycare\"\n      ],\n      \"name_note\": null,\n      \"program\": \"part_d\",\n      \"source_url\": \"https://data.cms.gov/summary-statistics-on-use-and-payments/medicare-medicaid-spending-by-drug/medicare-part-d-spending-by-drug\",\n      \"years\": [\n        {\n          \"avg_spending_per_beneficiary\": 4695.1157126,\n          \"avg_spending_per_claim\": 863.41559248,\n          \"avg_spending_per_dosage_unit\": 9.6370356894,\n          \"outlier\": false,\n          \"total_beneficiaries\": 4424796,\n          \"total_claims\": 24061332,\n          \"total_dosage_units\": 2156238528.8,\n          \"total_spending\": 20774929225,\n          \"year\": 2024\n        }\n      ]\n    }\n  ],\n  \"sort_by\": \"total_spending\",\n  \"source_updated_at\": \"2026-06-09\",\n  \"source_url\": \"https://data.cms.gov/summary-statistics-on-use-and-payments/medicare-medicaid-spending-by-drug/medicare-part-d-spending-by-drug\",\n  \"year\": 2024\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `program` | The CMS drug program dataset that was ranked, such as part_d, part_b, or medicaid. |\n| `year` | The calendar year used as the baseline for ranking. |\n| `results[].brand_name` | Trade or brand name of the drug, or null if unbranded. |\n| `results[].generic_name` | Chemical or active ingredient name of the drug. |\n| `results[].manufacturers[]` | Labeler or manufacturer names associated with the drug record. |\n| `results[].avg_spending_per_unit_change.percent` | Percentage change in average spending per dosage unit between the prior year and the target year. |\n| `results[].years[].total_spending` | Gross program spending in USD for that calendar year, calculated before manufacturer rebates. |\n| `results[].years[].total_beneficiaries` | Number of unique Medicare beneficiaries receiving the drug, or null for Medicaid records. |\n| `results[].years[].avg_spending_per_beneficiary` | Average program spending in USD per receiving beneficiary for that calendar year. |\n| `results[].years[].avg_spending_per_dosage_unit` | Average program spending in USD for a single dosage unit (such as a tablet or milliliter). |\n\n## Notes\n\n- Sorting by total_beneficiaries or avg_spending_per_beneficiary is restricted to Medicare datasets because Medicaid does not publish patient counts.\n- When sorting by avg_spending_per_unit_change, do not provide a custom year; the calculation always evaluates the most recent dataset year against the preceding year.\n- Part D and Medicaid datasets are consolidated at the drug level, meaning a drug appears once in rankings regardless of how many manufacturers produce it.\n- To retrieve historical records for a specific named medication rather than generating rankings, use [data-cms/drug-spending-search](/apis/data-cms/drug-spending-search).\n- Data comes from CMS data.cms.gov and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-cms/drug-spending-top",
+  "created_at": "2026-12-28T14:26:19.56Z"
+}

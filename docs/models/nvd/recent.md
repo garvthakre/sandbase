@@ -6,7 +6,7 @@
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 
-Monitoring: what NVD published or changed recently, e.g.
+Track recent NVD CVE records filtered by rolling day window, CVSS v3 severity, and CISA KEV status. Get CVSS metrics, CWE tags, and CPE matches.
 
 ## Pricing
 

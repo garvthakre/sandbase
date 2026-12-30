@@ -1,0 +1,100 @@
+{
+  "name": "web-pcc-gov-tw/search-tenders",
+  "display_name": "Taiwan Government e-Procurement Search Tenders",
+  "type": "api",
+  "vendor": "Taiwan Government e-Procurement",
+  "vendor_slug": "web-pcc-gov-tw",
+  "description": "Finding Taiwan public tenders by keyword, agency or case number, or listing notices published in a date window; then call tender_detail with a result's pk.",
+  "tags": [
+    "api",
+    "web-pcc-gov-tw",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "web-pcc-gov-tw",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/web-pcc-gov-tw/search-tenders"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "1-based page number; use the previous call's next_page."
+      },
+      "org_id": {
+        "type": "string",
+        "description": "Agency code (機關代碼) from lookup_agency, e.g. 3.13.31.25 or A.17.1."
+      },
+      "case_no": {
+        "type": "string",
+        "description": "Agency case number (標案案號), e.g. CGH115032. The site allows a case-number search without a date window."
+      },
+      "category": {
+        "type": "string",
+        "example": "all",
+        "description": "Procurement category (採購性質): works=工程類, goods=財物類, services=勞務類. Default all."
+      },
+      "end_date": {
+        "type": "string",
+        "description": "Notice date window end, Gregorian YYYY-MM-DD (Asia/Taipei). Pattern: ^\\d{4}[-/]\\d{2}[-/]\\d{2}$."
+      },
+      "org_name": {
+        "type": "string",
+        "description": "Agency name keyword (機關名稱)."
+      },
+      "date_type": {
+        "type": "string",
+        "example": "today",
+        "description": "Date filter: today (當日 notices), open_for_bidding (等標期內, deadline not yet passed), range (公告日期 between start_date and end_date). Default: range when start_date or end_date is given, otherwise today. A case_no search without dates defaults to an unbounded range (the site's form submits 日期區間 with both dates blank, matching every notice of that case); query.date_type then echoes range with null start_date/end_date."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 10,
+        "description": "Rows per page; the site offers 10, 20, 50 or 100. Default 50."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Notice date window start, Gregorian YYYY-MM-DD (Asia/Taipei). Pattern: ^\\d{4}[-/]\\d{2}[-/]\\d{2}$."
+      },
+      "tender_way": {
+        "type": "string",
+        "example": "all",
+        "description": "Tendering method (招標方式); default all. open=公開招標, e_quotation=公開取得電子報價單, quotation_or_proposal=公開取得報價單或企劃書, restricted_evaluated=經公開評選或公開徵求之限制性招標, selective_list=選擇性招標(建立合格廠商名單), selective_list_invite=選擇性招標(後續邀標), selective_case=選擇性招標(個案), e_bidding=電子競價, restricted=限制性招標(未經公開評選)."
+      },
+      "tender_name": {
+        "type": "string",
+        "description": "Keyword matched against the tender name (標案名稱), e.g. 資訊系統."
+      },
+      "tender_type": {
+        "type": "string",
+        "example": "tender",
+        "description": "Notice type: tender (招標公告, default), appeal (公開徵求), public_read (公開閱覽), forecast (政府採購預告)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Taiwan Government e-Procurement Search Tenders API\n\nThis API searches Taiwan government electronic procurement notices, including tender calls, appeals, public viewings, and procurement forecasts. It returns a paginated list of tender records containing agency details, tender names, procurement categories, budget amounts, and primary key identifiers. Users can query by keywords, agency ID or name, case number, tendering method, and notice publication dates.\n\n## Use cases\n\n- Search for active government procurement opportunities by keyword or agency name.\n- Monitor newly posted public tenders published across Taiwan agencies on a specific date.\n- Retrieve the unique base64 primary key (`pk`) required to fetch complete procurement specifications.\n- Track historical tender notices associated with a specific agency case number.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/web-pcc-gov-tw/search-tenders\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `case_no` | string | No | Agency case number (標案案號), e.g. CGH115032. The site allows a case-number search without a date window. |\n| `category` | string | No | Procurement category (採購性質): works=工程類, goods=財物類, services=勞務類. Default all. |\n| `date_type` | string | No | Date filter: today (當日 notices), open_for_bidding (等標期內, deadline not yet passed), range (公告日期 between start_date and end_date). Default: range when start_date or end_date is given, otherwise today. A case_no search without dates defaults to an unbounded range (the site's form submits 日期區間 with both dates blank, matching every notice of that case); query.date_type then echoes range with null start_date/end_date. |\n| `end_date` | string | No | Notice date window end, Gregorian YYYY-MM-DD (Asia/Taipei). Pattern: ^\\d{4}[-/]\\d{2}[-/]\\d{2}$. |\n| `org_id` | string | No | Agency code (機關代碼) from lookup_agency, e.g. 3.13.31.25 or A.17.1. |\n| `org_name` | string | No | Agency name keyword (機關名稱). |\n| `page` | number | No | 1-based page number; use the previous call's next_page. |\n| `page_size` | number | No | Rows per page; the site offers 10, 20, 50 or 100. Default 50. |\n| `start_date` | string | No | Notice date window start, Gregorian YYYY-MM-DD (Asia/Taipei). Pattern: ^\\d{4}[-/]\\d{2}[-/]\\d{2}$. |\n| `tender_name` | string | No | Keyword matched against the tender name (標案名稱), e.g. 資訊系統. |\n| `tender_type` | string | No | Notice type: tender (招標公告, default), appeal (公開徵求), public_read (公開閱覽), forecast (政府採購預告). |\n| `tender_way` | string | No | Tendering method (招標方式); default all. open=公開招標, e_quotation=公開取得電子報價單, quotation_or_proposal=公開取得報價單或企劃書, restricted_evaluated=經公開評選或公開徵求之限制性招標, selective_list=選擇性招標(建立合格廠商名單), selective_list_invite=選擇性招標(後續邀標), selective_case=選擇性招標(個案), e_bidding=電子競價, restricted=限制性招標(未經公開評選). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"has_next\": true,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798441549058,\n  \"page\": 1,\n  \"page_size\": 50,\n  \"query\": {\n    \"case_no\": null,\n    \"category\": \"all\",\n    \"date_type\": \"today\",\n    \"end_date\": null,\n    \"org_id\": null,\n    \"org_name\": null,\n    \"start_date\": null,\n    \"tender_name\": null,\n    \"tender_type\": \"tender\",\n    \"tender_way\": \"all\"\n  },\n  \"results\": [\n    {\n      \"budget_twd\": 19089000,\n      \"case_no\": \"D116-0101\",\n      \"category\": \"財物類\",\n      \"correction_note\": null,\n      \"deadline\": null,\n      \"deadline_roc\": null,\n      \"detail_url\": \"https://web.pcc.gov.tw/prkms/urlSelector/common/tpam?pk=NzE0MjcxNTg=\",\n      \"notice_date\": \"2026-12-28\",\n      \"notice_date_roc\": \"115/12/28\",\n      \"org_id\": \"3.82.14.1\",\n      \"org_name\": \"新北市立聯合醫院\",\n      \"pk\": \"NzE0MjcxNTg=|3.82.14.1|D116-0101\",\n      \"row\": 1,\n      \"tender_name\": \"藥品FETROJA for Injection 1g 開口契約\",\n      \"tender_way\": \"公開招標\",\n      \"transmission_seq\": null\n    }\n  ],\n  \"source\": {\n    \"data_through\": \"2026-12-28\",\n    \"kind\": \"mirror\",\n    \"name\": \"pcc-api.openfun.app, g0v mirror of 政府電子採購網\",\n    \"terms\": \"Mirror of web.pcc.gov.tw; reuse follows the site's 著作權聲明 (cite 政府電子採購網 as the source)\",\n    \"url\": \"https://pcc-api.openfun.app/api/listbydate?date=20261228\"\n  },\n  \"source_url\": \"https://pcc-api.openfun.app/api/listbydate?date=20261228\",\n  \"total_count\": 810\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `has_next` | A boolean indicating whether there are additional pages of results available. |\n| `next_page` | The 1-based page number to request in the subsequent query, or null if on the last page. |\n| `total_count` | The total number of tender notices matching the given search criteria. |\n| `results[].pk` | The composite primary key consisting of the base64 tender identifier, agency code, and case number separated by pipes. |\n| `results[].case_no` | The procurement case number assigned by the publishing agency. |\n| `results[].tender_name` | The official title or description of the procurement tender. |\n| `results[].budget_twd` | The allocated tender budget expressed in New Taiwan Dollars (TWD). |\n| `results[].org_id` | The hierarchical agency code of the issuing government entity. |\n| `results[].notice_date` | The tender publication date formatted as Gregorian YYYY-MM-DD. |\n| `results[].notice_date_roc` | The tender publication date in Republic of China format (YYY/MM/DD). |\n\n## Notes\n\n- Pass the base64 string from `results[].pk` to [web-pcc-gov-tw/tender-detail](/apis/web-pcc-gov-tw/tender-detail) to retrieve comprehensive tender specifications.\n- Agency codes for the `org_id` parameter can be resolved using [web-pcc-gov-tw/lookup-agency](/apis/web-pcc-gov-tw/lookup-agency).\n- Pagination is controlled via `page` (1-based) and `page_size` (supporting 10, 20, 50, or 100 items per page).\n- Date filters `start_date` and `end_date` require Gregorian dates formatted as YYYY-MM-DD in the Asia/Taipei timezone.\n- Data comes from Taiwan Government e-Procurement and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/web-pcc-gov-tw/search-tenders",
+  "created_at": "2026-12-28T05:30:30.991Z"
+}

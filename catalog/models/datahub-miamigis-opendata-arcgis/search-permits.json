@@ -1,0 +1,109 @@
+{
+  "name": "datahub-miamigis-opendata-arcgis/search-permits",
+  "display_name": "City of Miami Open Data Search Permits",
+  "type": "api",
+  "vendor": "City of Miami Open Data",
+  "vendor_slug": "datahub-miamigis-opendata-arcgis",
+  "description": "Permits at a Miami address or folio, one contractor's Miami permits, new construction or roofing activity, or polling for what changed: pass updated_since (the last day you checked) with sort updated_desc.",
+  "tags": [
+    "api",
+    "datahub-miamigis-opendata-arcgis",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "datahub-miamigis-opendata-arcgis",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/datahub-miamigis-opendata-arcgis/search-permits"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "sort": {
+        "type": "string",
+        "example": "issued_desc",
+        "description": "issued_desc: newest issue date first; applied_desc: newest application first; updated_desc: most recent status change first; valuation_desc: largest total cost first."
+      },
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Records per page."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page; repeat the same filters with it. Pattern: ^[0-9]+$."
+      },
+      "status": {
+        "type": "string",
+        "description": "Case-insensitive substring over status (Active, Final, Expired, Revoked, Hold) and its reason (stop work order)."
+      },
+      "parcel_id": {
+        "type": "string",
+        "description": "Miami-Dade folio number, 13 digits with or without dashes (0141220010740 or 01-4122-001-0740). Exact match. Pattern: ^[0-9][0-9 .-]{10,15}[0-9]$."
+      },
+      "contractor": {
+        "type": "string",
+        "description": "Case-insensitive substring of the contractor company name (power design, roofing)."
+      },
+      "permit_type": {
+        "type": "string",
+        "description": "Case-insensitive substring over scope of work (new construction, roofing, electrical, demolition), property type (residential, commercial) and work items (single family residence, pool, flat roof)."
+      },
+      "issued_since": {
+        "type": "string",
+        "description": "Only permits issued on or after this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "issued_until": {
+        "type": "string",
+        "description": "Only permits issued on or before this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "address_param": {
+        "type": "string",
+        "description": "Street address or part of it, matched case-insensitively as a substring of the site address. It is converted to the City's spelling first: ordinals become numbers, street types and directions are abbreviated (Avenue to AV, Northwest to NW), and unit, city, state and ZIP are dropped, so the match covers the whole building."
+      },
+      "applied_since": {
+        "type": "string",
+        "description": "Only permits whose application was created (PlanCreatedDate) on or after this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "applied_until": {
+        "type": "string",
+        "description": "Only permits whose application was created on or before this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "min_valuation": {
+        "type": "number",
+        "example": 10,
+        "description": "Only permits whose total cost is at least this many USD."
+      },
+      "updated_since": {
+        "type": "string",
+        "description": "YYYY-MM-DD or RFC 3339 timestamp: only permits whose status date is on or after that day. The status date moves when a permit is issued, finalized, expires, is revoked, put on hold or reactivated; edits that keep the status do not move it. The time part is ignored because the layer records Miami local times. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}([Tt ][0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?([Zz]|[+-][0-9]{2}:[0-9]{2}))?$."
+      },
+      "application_number": {
+        "type": "string",
+        "description": "City application number (BD26009977) or process number (BD26009977001): every permit filed under it, such as the building, electrical, plumbing and mechanical permits of one job. Pattern: ^[A-Za-z]{2}[0-9]{8}([0-9]{3})?$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# City of Miami Open Data Search Permits API\n\nReturns City of Miami building department permits issued from 2014 onward, including scope of work, project valuation, status, and contractor details. Queries can filter by street address, Miami-Dade folio, contractor name, application or process number, dates, and permit classifications. Results default to sorting by newest issue date, but can also be ordered by application date, status change, or valuation.\n\n## Use cases\n\n- Look up historical and active building permits associated with a specific street address or Miami-Dade parcel folio.\n- Track all permits filed or completed by a specific contractor company.\n- Monitor new construction or roofing permits that meet a minimum valuation threshold.\n- Poll for recent permit status changes by filtering on updated_since with descending status sort order.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/datahub-miamigis-opendata-arcgis/search-permits\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `address_param` | string | No | Street address or part of it, matched case-insensitively as a substring of the site address. It is converted to the City's spelling first: ordinals become numbers, street types and directions are abbreviated (Avenue to AV, Northwest to NW), and unit, city, state and ZIP are dropped, so the match covers the whole building. |\n| `application_number` | string | No | City application number (BD26009977) or process number (BD26009977001): every permit filed under it, such as the building, electrical, plumbing and mechanical permits of one job. Pattern: ^[A-Za-z]{2}[0-9]{8}([0-9]{3})?$. |\n| `applied_since` | string | No | Only permits whose application was created (PlanCreatedDate) on or after this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `applied_until` | string | No | Only permits whose application was created on or before this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `contractor` | string | No | Case-insensitive substring of the contractor company name (power design, roofing). |\n| `cursor` | string | No | next_cursor from the previous page; repeat the same filters with it. Pattern: ^[0-9]+$. |\n| `issued_since` | string | No | Only permits issued on or after this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `issued_until` | string | No | Only permits issued on or before this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `limit` | number | No | Records per page. |\n| `min_valuation` | number | No | Only permits whose total cost is at least this many USD. |\n| `parcel_id` | string | No | Miami-Dade folio number, 13 digits with or without dashes (0141220010740 or 01-4122-001-0740). Exact match. Pattern: ^[0-9][0-9 .-]{10,15}[0-9]$. |\n| `permit_type` | string | No | Case-insensitive substring over scope of work (new construction, roofing, electrical, demolition), property type (residential, commercial) and work items (single family residence, pool, flat roof). |\n| `sort` | string | No | issued_desc: newest issue date first; applied_desc: newest application first; updated_desc: most recent status change first; valuation_desc: largest total cost first. |\n| `status` | string | No | Case-insensitive substring over status (Active, Final, Expired, Revoked, Hold) and its reason (stop work order). |\n| `updated_since` | string | No | YYYY-MM-DD or RFC 3339 timestamp: only permits whose status date is on or after that day. The status date moves when a permit is issued, finalized, expires, is revoked, put on hold or reactivated; edits that keep the status do not move it. The time part is ignored because the layer records Miami local times. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}([Tt ][0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?([Zz]/[+-][0-9]{2}:[0-9]{2}))?$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 25,\n  \"dataset\": {\n    \"id\": \"1d6fc60b087c4bcaa22345f429a2ec5a_0\",\n    \"name\": \"Building Permits Since 2014\",\n    \"portal\": \"datahub-miamigis.opendata.arcgis.com\",\n    \"updated_at\": \"2026-12-28T14:02:00Z\",\n    \"url\": \"https://datahub-miamigis.opendata.arcgis.com/datasets/MiamiGIS::building-permits-since-2014\"\n  },\n  \"jurisdiction\": {\n    \"county\": \"Miami-Dade County\",\n    \"name\": \"City of Miami\",\n    \"state\": \"FL\"\n  },\n  \"license\": {\n    \"attribution\": \"City of Miami, Department of Innovation and Technology, GIS Team: Building Permits Since 2014 (City of Miami Building Department), https://datahub-miamigis.o...\",\n    \"name\": \"Creative Commons Attribution 4.0 International (CC BY 4.0)\",\n    \"url\": \"https://creativecommons.org/licenses/by/4.0/\"\n  },\n  \"next_cursor\": \"25\",\n  \"observed_at_ms\": 1798473877937,\n  \"records\": [\n    {\n      \"address\": \"3810 LOQUAT AV\",\n      \"applied_date\": \"2026-12-27\",\n      \"city\": \"Miami\",\n      \"completed_date\": null,\n      \"contractors\": [\n        {\n          \"company\": \"Cool Air USA Inc.\",\n          \"license_number\": null,\n          \"name\": null,\n          \"phone\": null,\n          \"role\": \"contractor\"\n        }\n      ],\n      \"description\": null,\n      \"expires_date\": null,\n      \"housing_units\": null,\n      \"issued_date\": \"2026-12-27\",\n      \"latitude\": 25.723305750152,\n      \"license\": {\n        \"attribution\": \"City of Miami, Department of Innovation and Technology, GIS Team: Building Permits Since 2014 (City of Miami Building Department), https://datahub-miamigis.o...\",\n        \"name\": \"Creative Commons Attribution 4.0 International (CC BY 4.0)\",\n        \"url\": \"https://creativecommons.org/licenses/by/4.0/\"\n      },\n      \"longitude\": -80.2548770879665,\n      \"parcel_id\": \"0141200160260\",\n      \"permit_class\": \"Residential\",\n      \"permit_number\": \"BD26029500001MA001\",\n      \"permit_type\": \"MECHANICAL\",\n      \"process_number\": \"BD26029500001\",\n      \"source_url\": \"https://services1.arcgis.com/CvuPhqcTQpZPT9qY/arcgis/rest/services/Building_Permits_Since_2014/FeatureServer/0/query?where=PermitNumber+%3D+%27BD26029500001M...\",\n      \"square_feet\": 0,\n      \"state\": \"FL\",\n      \"status\": \"Active\",\n      \"status_date\": \"2026-12-27\",\n      \"status_reason\": \"Permit is Active. Ready for Inspections.\",\n      \"valuation_usd\": 8214.99,\n      \"work_class\": \"REPLACE SAME LOCATION CENTRAL AC / HEATING SYSTEM\",\n      \"zip\": null\n    }\n  ],\n  \"source_url\": \"https://services1.arcgis.com/CvuPhqcTQpZPT9qY/arcgis/rest/services/Building_Permits_Since_2014/FeatureServer/0/query?where=1%3D1&outFields=PermitNumber%2CPro...\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `records[].permit_number` | Unique identification code assigned to the individual permit by the City of Miami. |\n| `records[].process_number` | Parent job or process identifier grouping related trade permits under a single application. |\n| `records[].address` | Site address formatted in the City of Miami's standard abbreviated street spelling. |\n| `records[].parcel_id` | The 13-digit Miami-Dade County property folio identifier. |\n| `records[].valuation_usd` | Estimated total job cost declared for the permit, expressed in US dollars. |\n| `records[].square_feet` | Total affected area covered by the permit, measured in square feet. |\n| `records[].contractors[].company` | Business name of the licensed contractor responsible for the permitted work. |\n| `records[].status` | Current lifecycle state of the permit, such as Active, Final, Expired, or Hold. |\n| `records[].status_date` | Calendar date when the permit's current status was recorded, in YYYY-MM-DD format. |\n| `next_cursor` | Pagination token to pass into the cursor parameter to retrieve the next set of matching records. |\n\n## Notes\n\n- Addresses passed to address_param are automatically normalized: ordinals become numbers, directions and street types are abbreviated, and unit/city details are stripped to match against the full building.\n- Dates must be provided in YYYY-MM-DD format (or RFC 3339 for updated_since), with times ignored due to local Miami time reporting.\n- Use [datahub-miamigis-opendata-arcgis/get-permit](/apis/datahub-miamigis-opendata-arcgis/get-permit) to fetch all published attributes for a specific permit, or [datahub-miamigis-opendata-arcgis/contractor-activity](/apis/datahub-miamigis-opendata-arcgis/contractor-activity) to analyze and rank contractor permit volumes.\n- Data comes from City of Miami Open Data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/datahub-miamigis-opendata-arcgis/search-permits",
+  "created_at": "2026-12-28T14:28:35.217Z"
+}

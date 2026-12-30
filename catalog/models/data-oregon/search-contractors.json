@@ -1,0 +1,99 @@
+{
+  "name": "data-oregon/search-contractors",
+  "display_name": "Oregon Open Data Portal Search Contractors",
+  "type": "api",
+  "vendor": "Oregon Open Data Portal",
+  "vendor_slug": "data-oregon",
+  "description": "Find an Oregon contractor by business or person name, licence number, city, ZIP, county or licence type, or poll CCB for licences and endorsements registered since a date.",
+  "tags": [
+    "api",
+    "data-oregon",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "data-oregon",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-oregon/search-contractors"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "zip": {
+        "type": "string",
+        "description": "Five-digit ZIP code; also matches ZIP+4 entries. Pattern: ^[0-9]{5}$."
+      },
+      "city": {
+        "type": "string",
+        "description": "City, exact and case-insensitive (`Portland`)."
+      },
+      "name": {
+        "type": "string",
+        "description": "Case-insensitive substring of the licensee name; ccb also matches the responsible managing individual, bcd also DBA names. Must not contain % or _."
+      },
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Licences per page."
+      },
+      "county": {
+        "type": "string",
+        "description": "County, exact and case-insensitive; a trailing `County` is ignored. CCB also uses `Out of State`."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from a previous call with the same filters."
+      },
+      "source": {
+        "type": "string",
+        "example": "ccb",
+        "description": "`ccb`: Construction Contractors Board active licences (g77e-6bhs, daily). `bcd`: Building Codes Division active trade licences and certifications (vhbr-cuaq, monthly)."
+      },
+      "specialty": {
+        "type": "string",
+        "example": "Residential General",
+        "description": "Case-insensitive substring. ccb: endorsement name (`Residential General`, `Home Inspector`). bcd: profession (Electrical, Plumbing, Boiler, Elevator, Prefab, Certification, Combo License, RV and Manuf Dwellings)."
+      },
+      "issued_since": {
+        "type": "string",
+        "description": "ccb only. Licences with an endorsement first registered on or after this date, YYYY-MM-DD. Results are newest registration first, so this polls for new licences and endorsements. Both datasets are reloaded wholesale, so per-row change times cannot track changes. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "license_type": {
+        "type": "string",
+        "example": "Plumbing Contractor",
+        "description": "Case-insensitive substring. ccb: endorsement code, e.g. RGC (residential general), RSC (residential specialty), CGC1/CGC2 (commercial general), CSC1/CSC2, RLC, LBPR (lead-based paint), OCHI (home inspector), OCLS (locksmith). bcd: licence type, e.g. `Plumbing Contractor`, `JP-Journeyman Plumber`, `C-Electrical Contractor`."
+      },
+      "expires_after": {
+        "type": "string",
+        "description": "Only licences with an endorsement (ccb) or licence (bcd) expiring after this date, YYYY-MM-DD. BCD rows without an expiration (most certifications) are excluded. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "license_number": {
+        "type": "string",
+        "example": "28417",
+        "description": "Licence number, exact (CCB `28417` or `5001OCLS`, BCD `26-45C`); case-insensitive. Pattern: ^[A-Za-z0-9-]+$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Oregon Open Data Portal Search Contractors API\n\nThis API searches active contractor licenses and certifications from Oregon's Construction Contractors Board (CCB) and Building Codes Division (BCD). It accepts search parameters such as licensee name, license number, geographic location, and license type or code. All returned records represent active licenses sorted with newest registrations first.\n\n## Use cases\n\n- Verify the active status, insurance coverage, and bond amounts for a general contractor in Oregon.\n- Search for licensed plumbers, electricians, or building inspectors in a specific city or county.\n- Monitor newly issued CCB contractor licenses and endorsements registered since a given date.\n- Look up a contractor's assigned Responsible Managing Individual using a business name or license number.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-oregon/search-contractors\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `city` | string | No | City, exact and case-insensitive (`Portland`). |\n| `county` | string | No | County, exact and case-insensitive; a trailing `County` is ignored. CCB also uses `Out of State`. |\n| `cursor` | string | No | next_cursor from a previous call with the same filters. |\n| `expires_after` | string | No | Only licences with an endorsement (ccb) or licence (bcd) expiring after this date, YYYY-MM-DD. BCD rows without an expiration (most certifications) are excluded. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `issued_since` | string | No | ccb only. Licences with an endorsement first registered on or after this date, YYYY-MM-DD. Results are newest registration first, so this polls for new licences and endorsements. Both datasets are reloaded wholesale, so per-row change times cannot track changes. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `license_number` | string | No | Licence number, exact (CCB `28417` or `5001OCLS`, BCD `26-45C`); case-insensitive. Pattern: ^[A-Za-z0-9-]+$. |\n| `license_type` | string | No | Case-insensitive substring. ccb: endorsement code, e.g. RGC (residential general), RSC (residential specialty), CGC1/CGC2 (commercial general), CSC1/CSC2, RLC, LBPR (lead-based paint), OCHI (home inspector), OCLS (locksmith). bcd: licence type, e.g. `Plumbing Contractor`, `JP-Journeyman Plumber`, `C-Electrical Contractor`. |\n| `limit` | number | No | Licences per page. |\n| `name` | string | No | Case-insensitive substring of the licensee name; ccb also matches the responsible managing individual, bcd also DBA names. Must not contain % or _. |\n| `source` | string | No | `ccb`: Construction Contractors Board active licences (g77e-6bhs, daily). `bcd`: Building Codes Division active trade licences and certifications (vhbr-cuaq, monthly). |\n| `specialty` | string | No | Case-insensitive substring. ccb: endorsement name (`Residential General`, `Home Inspector`). bcd: profession (Electrical, Plumbing, Boiler, Elevator, Prefab, Certification, Combo License, RV and Manuf Dwellings). |\n| `zip` | string | No | Five-digit ZIP code; also matches ZIP+4 entries. Pattern: ^[0-9]{5}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 25,\n  \"dataset\": {\n    \"id\": \"g77e-6bhs\",\n    \"name\": \"CCB Active Licenses\",\n    \"portal\": \"data.oregon.gov\",\n    \"updated_at\": \"2026-12-27T18:05:54Z\",\n    \"url\": \"https://data.oregon.gov/d/g77e-6bhs\"\n  },\n  \"license\": {\n    \"attribution\": \"Oregon Construction Contractors Board, CCB Active Licenses (data.oregon.gov dataset g77e-6bhs)\",\n    \"name\": \"Public Domain U.S. Government\",\n    \"url\": \"https://www.usa.gov/government-works\"\n  },\n  \"next_cursor\": \"25\",\n  \"observed_at_ms\": 1798473758827,\n  \"records\": [\n    {\n      \"address\": \"502E REEDER DR\",\n      \"bonds\": [\n        {\n          \"amount_usd\": 25000,\n          \"company\": \"WESTERN SURETY COMPANY\",\n          \"effective_date\": null,\n          \"expiration_date\": \"2028-09-17\"\n        }\n      ],\n      \"business_name\": \"G1 CONCRETE LLC\",\n      \"city\": \"HERMISTON\",\n      \"county\": \"Umatilla\",\n      \"dba_names\": null,\n      \"discipline\": null,\n      \"effective_date\": null,\n      \"endorsements\": [\n        {\n          \"code\": \"RGC\",\n          \"expiration_date\": \"2028-09-17\",\n          \"issue_date\": \"2029-09-17\",\n          \"name\": \"Residential General Contractor\"\n        }\n      ],\n      \"expiration_date\": \"2028-09-17\",\n      \"insurance\": [\n        {\n          \"amount_usd\": 1000000,\n          \"company\": \"NAUTILUS INSURANCE COMPANY\",\n          \"expiration_date\": \"2027-07-27\"\n        }\n      ],\n      \"issue_date\": \"2029-09-17\",\n      \"license\": {\n        \"attribution\": \"Oregon Construction Contractors Board, CCB Active Licenses (data.oregon.gov dataset g77e-6bhs)\",\n        \"name\": \"Public Domain U.S. Government\",\n        \"url\": \"https://www.usa.gov/government-works\"\n      },\n      \"license_number\": \"263578\",\n      \"license_type\": \"RGC\",\n      \"person_name\": null,\n      \"phone\": \"5417204919\",\n      \"principals\": [\n        {\n          \"name\": \"GUILLERMO JESUS RODAS PEREZ\",\n          \"title\": \"Responsible Managing Individual\"\n        }\n      ],\n      \"registry_id\": null,\n      \"related_licenses\": [],\n      \"source_url\": \"https://data.oregon.gov/resource/g77e-6bhs.json?license_number=263578\",\n      \"specialties\": [\n        \"Residential General Contractor\"\n      ],\n      \"state\": \"OR\",\n      \"status\": \"active\",\n      \"suspend_date\": null,\n      \"zip\": \"97838\"\n    }\n  ],\n  \"source\": \"ccb\",\n  \"source_url\": \"https://data.oregon.gov/resource/g77e-6bhs.json?%24select=license_number%2C+license_type+%3D+%27OCHI%27+AS+ochi%2C+max%28orig_regis_date%3A%3Afloating_timest...\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of license records returned in the current response page. |\n| `next_cursor` | An opaque pagination string to pass into subsequent requests to retrieve the next page of results. |\n| `records[].license_number` | The unique identifier assigned to the license or certification by the state agency. |\n| `records[].business_name` | The legal business entity name associated with the contractor license, or null if issued to an individual. |\n| `records[].endorsements[].code` | The short alphanumeric classification code for the license endorsement, such as RGC or LBPR. |\n| `records[].endorsements[].expiration_date` | The date when the endorsement expires, formatted as YYYY-MM-DD. |\n| `records[].bonds[].amount_usd` | The total surety bond coverage value on file, expressed in whole US dollars. |\n| `records[].insurance[].company` | The name of the insurance carrier providing liability coverage for the contractor. |\n| `records[].principals[].name` | The full legal name of a designated officer or Responsible Managing Individual for the license. |\n\n## Notes\n\n- Date filters `expires_after` and `issued_since` require `YYYY-MM-DD` formatting; `issued_since` is only supported when `source` is set to `ccb`.\n- All records in both registries are active, so no status filter is provided, and queries yielding zero matches return a successful response with an empty `records` array.\n- Pass `records[].license_number` and the matching `source` into [data-oregon/get-license](/apis/data-oregon/get-license) to retrieve raw underlying registry rows for a specific contractor.\n- Data comes from Oregon Open Data Portal and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-oregon/search-contractors",
+  "created_at": "2026-12-28T14:27:36.634Z"
+}

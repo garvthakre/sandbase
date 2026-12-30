@@ -1,0 +1,79 @@
+{
+  "name": "fantasypros/injury-report",
+  "display_name": "FantasyPros NFL rankings and projections Injury Report",
+  "type": "api",
+  "vendor": "FantasyPros NFL rankings and projections",
+  "vendor_slug": "fantasypros",
+  "description": "Who is hurt before setting a lineup, or one team's or position's injury designations for a week.",
+  "tags": [
+    "api",
+    "fantasypros",
+    "sports"
+  ],
+  "capabilities": [
+    "api",
+    "fantasypros",
+    "sports"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/fantasypros/injury-report"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "team": {
+        "type": "string",
+        "description": "Keep only this team's players (abbreviation such as DET, KC, SF). Pattern: ^[A-Za-z]{2,3}$."
+      },
+      "week": {
+        "type": "number",
+        "example": 10,
+        "description": "NFL week. Omit for the site's current report."
+      },
+      "limit": {
+        "type": "number",
+        "example": 100,
+        "description": "Page size. Default 100."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Skip this many matching entries (the previous page's next_offset)."
+      },
+      "season": {
+        "type": "number",
+        "example": 2012,
+        "description": "Season year; used with week. Omit for the current season."
+      },
+      "status": {
+        "type": "string",
+        "description": "Keep only this status, matched case-insensitively against the site's label (Questionable, Doubtful, Out, IR, PUP, Suspended, ...) or its short code (Q, D, O, IR)."
+      },
+      "position": {
+        "type": "string",
+        "example": "QB",
+        "description": "Keep only this position."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FantasyPros NFL rankings and projections Injury Report API\n\nThis API returns the current or historical NFL injury report, detailing player statuses, specific injuries, practice participation logs, and estimated probabilities of playing. All query parameters are optional, defaulting to the latest active week across all teams and positions. Users can narrow results by team, position, status, season, or week, and paginate through entries using offset limits.\n\n## Use cases\n\n- Check game-day availability and injury designations before finalizing fantasy football starting lineups.\n- Filter injury statuses by position to evaluate waiver wire opportunities for backup running backs or wide receivers.\n- Track weekly practice participation trends (such as DNP or limited sessions) for questionable players.\n- Retrieve past season and week injury reports to conduct historical player availability analysis.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/fantasypros/injury-report\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Page size. Default 100. |\n| `offset` | number | No | Skip this many matching entries (the previous page's next_offset). |\n| `position` | string | No | Keep only this position. |\n| `season` | number | No | Season year; used with week. Omit for the current season. |\n| `status` | string | No | Keep only this status, matched case-insensitively against the site's label (Questionable, Doubtful, Out, IR, PUP, Suspended, ...) or its short code (Q, D, O, IR). |\n| `team` | string | No | Keep only this team's players (abbreviation such as DET, KC, SF). Pattern: ^[A-Za-z]{2,3}$. |\n| `week` | number | No | NFL week. Omit for the site's current report. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 100,\n  \"covid_count\": 0,\n  \"filters\": {\n    \"position\": null,\n    \"status\": null,\n    \"team\": null\n  },\n  \"injuries\": [\n    {\n      \"comment\": null,\n      \"filename\": \"bijan-robinson.php\",\n      \"injury_type\": \"Knee\",\n      \"injury_update_date\": \"2026-12-26 16:41:41\",\n      \"ir_weeks\": [],\n      \"name\": \"Bijan Robinson\",\n      \"player_id\": 23133,\n      \"player_url\": \"https://www.fantasypros.com/nfl/players/bijan-robinson.php\",\n      \"position\": \"RB\",\n      \"practice\": [\n        \"DNP\"\n      ],\n      \"practice_report_injury_type\": \"knee\",\n      \"probability_of_playing\": 0,\n      \"rank\": 9,\n      \"status\": \"OUT\",\n      \"status_short\": \"O\",\n      \"team\": \"ATL\",\n      \"yahoo_id\": \"40055\"\n    }\n  ],\n  \"matched_count\": 500,\n  \"next_offset\": 100,\n  \"observed_at_ms\": 1798475793103,\n  \"offset\": 0,\n  \"season\": null,\n  \"source_url\": \"https://partners.fantasypros.com/api/v1/player-injuries.php?sport=NFL\",\n  \"sport\": \"NFL\",\n  \"total_count\": 500,\n  \"week\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `injuries[].name` | Full name of the injured player. |\n| `injuries[].team` | Two- or three-letter abbreviation of the player's NFL team (e.g., ATL, SEA). |\n| `injuries[].position` | Player's primary position abbreviation, such as RB or WR. |\n| `injuries[].status` | Official injury designation, such as OUT, Questionable, Doubtful, or IR. |\n| `injuries[].injury_type` | Specific body part or condition causing the designation, such as Knee or Concussion. |\n| `injuries[].practice[]` | Three-entry list indicating participation status across practice days, such as DNP or Limit. |\n| `injuries[].probability_of_playing` | Estimated likelihood of the player dressing and playing, represented as a numeric probability from 0 to 100. |\n| `injuries[].injury_update_date` | Timestamp of the most recent injury report change in YYYY-MM-DD HH:MM:SS format. |\n| `next_offset` | Offset value to supply in the subsequent request to fetch the next page of results, or null when exhausted. |\n\n## Notes\n\n- Pagination is managed via `limit` (default 100, maximum 200) and `offset`, with `next_offset` providing the marker for subsequent queries.\n- Omit both `season` and `week` to return the most recently published injury report for the current week.\n- Filter by player status using either complete labels (such as 'Questionable' or 'Out') or single-letter codes ('Q', 'O').\n- To review how injuries impact forecasted performance, combine these statuses with projected points using [fantasypros/projections](/apis/fantasypros/projections).\n- Data comes from FantasyPros NFL rankings and projections and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/fantasypros/injury-report",
+  "created_at": "2026-12-28T14:35:09.422Z"
+}

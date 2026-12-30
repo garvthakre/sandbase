@@ -1,0 +1,100 @@
+{
+  "name": "world-openfoodfacts/search",
+  "display_name": "Open Food Facts Search",
+  "type": "api",
+  "vendor": "Open Food Facts",
+  "vendor_slug": "world-openfoodfacts",
+  "description": "Search food products by query, brand, category, or Nutri-Score. Retrieve matching barcodes, nutrition facts per 100g, NOVA groups, and summary metadata.",
+  "tags": [
+    "api",
+    "world-openfoodfacts",
+    "places"
+  ],
+  "capabilities": [
+    "api",
+    "world-openfoodfacts",
+    "places"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/world-openfoodfacts/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "lang": {
+        "type": "string",
+        "description": "Language the text is matched in and names are returned in; default `en`. Pattern: ^[a-z]{2}$."
+      },
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "1-based page; the service refuses to page past 10000 hits, so page * page_size must stay within 10000."
+      },
+      "sort": {
+        "type": "string",
+        "example": "relevance",
+        "description": "`relevance` (default; score order), `popularity` (unique scans, descending) or `recent` (last edit, descending)."
+      },
+      "brand": {
+        "type": "string",
+        "example": "coca-cola",
+        "description": "Brand tag (`coca-cola`, `oatly`); lower-case slug. A prefix such as the `xx:` on the brand ids `suggest` returns is accepted and stripped."
+      },
+      "query": {
+        "type": "string",
+        "example": "oat milk",
+        "description": "Free text, e.g. `oat milk`. At least one of `query`, `country`, `category`, `brand`, `nutriscore_grade`, `nova_group` is required."
+      },
+      "facets": {
+        "type": "boolean",
+        "example": false,
+        "description": "When true, return facet counts for `brands_tags`, `nutrition_grades` and `countries_tags` (default false)."
+      },
+      "country": {
+        "type": "string",
+        "example": "en:france",
+        "description": "Selling country as a taxonomy id (`en:france`) or bare slug (`france`, `united-states`). Matched against the index's `countries` taxonomy."
+      },
+      "category": {
+        "type": "string",
+        "example": "en:oat-milks",
+        "description": "Category taxonomy id (`en:oat-milks`) or bare slug (`oat-milks`); `suggest` returns these ids."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 10,
+        "description": "Hits per page, default 24."
+      },
+      "nova_group": {
+        "type": "number",
+        "example": 4,
+        "description": "Nova group."
+      },
+      "nutriscore_grade": {
+        "type": "string",
+        "example": "a",
+        "description": "Nutriscore grade."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Open Food Facts Search API\n\nThe Open Food Facts Search API searches food products using free text and structured filters such as brand, category, country, NOVA group, and Nutri-Score. It requires at least one search criterion (`query`, `brand`, `category`, `country`, `nutriscore_grade`, or `nova_group`). Each matching hit returns summary metadata, nutritional values per 100g, barcode identifiers, and dietary scores.\n\n## Use cases\n\n- Search for products by name and brand to retrieve their barcodes and Nutri-Score grades.\n- Filter plant-based food items sold in a specific country to analyze average sugar and saturated fat levels.\n- Find relevant barcodes for oat milk products to look up full item details using the product endpoint.\n- Retrieve product image links and category tags to populate catalog listings in an application.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/world-openfoodfacts/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"oat milk\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `brand` | string | No | Brand tag (`coca-cola`, `oatly`); lower-case slug. A prefix such as the `xx:` on the brand ids `suggest` returns is accepted and stripped. |\n| `category` | string | No | Category taxonomy id (`en:oat-milks`) or bare slug (`oat-milks`); `suggest` returns these ids. |\n| `country` | string | No | Selling country as a taxonomy id (`en:france`) or bare slug (`france`, `united-states`). Matched against the index's `countries` taxonomy. |\n| `facets` | boolean | No | When true, return facet counts for `brands_tags`, `nutrition_grades` and `countries_tags` (default false). |\n| `lang` | string | No | Language the text is matched in and names are returned in; default `en`. Pattern: ^[a-z]{2}$. |\n| `nova_group` | number | No | Nova group. |\n| `nutriscore_grade` | string | No | Nutriscore grade. |\n| `page` | number | No | 1-based page; the service refuses to page past 10000 hits, so page * page_size must stay within 10000. |\n| `page_size` | number | No | Hits per page, default 24. |\n| `query` | string | No | Free text, e.g. `oat milk`. At least one of `query`, `country`, `category`, `brand`, `nutriscore_grade`, `nova_group` is required. |\n| `sort` | string | No | `relevance` (default; score order), `popularity` (unique scans, descending) or `recent` (last edit, descending). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"attribution\": {\n    \"data_license\": \"ODbL 1.0\",\n    \"images_license\": \"CC BY-SA 3.0\",\n    \"source_url\": \"https://world.openfoodfacts.org/\",\n    \"text\": \"Data from Open Food Facts (https://world.openfoodfacts.org), licensed under the Open Database License (ODbL) with contents under the Database Contents Licens...\"\n  },\n  \"count\": 980,\n  \"count_is_exact\": true,\n  \"facets\": [],\n  \"filters\": {\n    \"brand\": null,\n    \"category\": null,\n    \"country\": null,\n    \"nova_group\": null,\n    \"nutriscore_grade\": null\n  },\n  \"hits\": [\n    {\n      \"allergens_tags\": [],\n      \"barcode\": \"0028000678098\",\n      \"brands\": [\n        \"nesquik\"\n      ],\n      \"brands_tags\": [\n        \"nesquik\"\n      ],\n      \"categories_tags\": [\n        \"en:plant-based-foods-and-beverages\"\n      ],\n      \"countries_tags\": [\n        \"en:united-states\"\n      ],\n      \"ecoscore_grade\": \"c\",\n      \"generic_name\": null,\n      \"image_small_url\": \"https://images.openfoodfacts.org/images/products/002/800/067/8098/front_en.3.200.jpg\",\n      \"image_url\": \"https://images.openfoodfacts.org/images/products/002/800/067/8098/front_en.3.400.jpg\",\n      \"last_modified_t\": 1748669460,\n      \"name\": \"Oat Milk\",\n      \"nova_group\": null,\n      \"nutriments_100g\": {\n        \"carbohydrates\": 20,\n        \"energy_kcal\": 54.1667,\n        \"energy_kj\": null,\n        \"fat\": 1.8875,\n        \"fiber\": null,\n        \"proteins\": 2.5,\n        \"salt\": 0.15625,\n        \"saturated_fat\": 1.25,\n        \"sodium\": 0.0625,\n        \"sugars\": 5\n      },\n      \"nutriscore_grade\": \"c\",\n      \"quantity\": null,\n      \"unique_scans_n\": null,\n      \"url\": \"https://world.openfoodfacts.org/product/0028000678098\"\n    }\n  ],\n  \"lang\": \"en\",\n  \"observed_at_ms\": 1798478219171,\n  \"page\": 1,\n  \"page_count\": 41,\n  \"page_size\": 24,\n  \"query\": \"oat milk\",\n  \"sort\": \"relevance\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of products matching the search query and filters. |\n| `hits[].barcode` | The barcode string identifying the product. |\n| `hits[].name` | The localized product name in the requested language. |\n| `hits[].brands` | A list of brand names associated with the product. |\n| `hits[].nutriscore_grade` | The Nutri-Score rating letter (such as 'a', 'b', 'c', or 'unknown'). |\n| `hits[].nutriments_100g.energy_kcal` | The energy value of the product per 100 grams, measured in kilocalories. |\n| `hits[].nutriments_100g.sugars` | Total sugar content per 100 grams, measured in grams. |\n| `hits[].image_url` | The URL pointing to the medium-sized front packaging photo, or null if missing. |\n| `hits[].last_modified_t` | The Unix timestamp in seconds when the product record was last modified. |\n\n## Notes\n\n- At least one filter or query parameter (`query`, `country`, `category`, `brand`, `nutriscore_grade`, or `nova_group`) must be supplied.\n- Use [world-openfoodfacts/suggest](/apis/world-openfoodfacts/suggest) to discover the exact taxonomy slugs required for `category` and `brand` filters.\n- Retrieve the complete product record with ingredients and full nutrition data by passing `hits[].barcode` to [world-openfoodfacts/product](/apis/world-openfoodfacts/product).\n- Pagination is 1-based and cannot exceed 10,000 total hits (`page * page_size` must not exceed 10,000).\n- Data comes from Open Food Facts and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/world-openfoodfacts/search",
+  "created_at": "2026-12-28T15:41:31.026Z"
+}

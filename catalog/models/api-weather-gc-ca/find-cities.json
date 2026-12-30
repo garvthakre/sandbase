@@ -1,0 +1,80 @@
+{
+  "name": "api-weather-gc-ca/find-cities",
+  "display_name": "Environment and Climate Change Find Cities",
+  "type": "api",
+  "vendor": "Environment and Climate Change",
+  "vendor_slug": "api-weather-gc-ca",
+  "description": "Before city_weather when the user names a place loosely or you need every forecast location near a point.",
+  "tags": [
+    "api",
+    "api-weather-gc-ca",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "api-weather-gc-ca",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/api-weather-gc-ca/find-cities"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "lat": {
+        "type": "number",
+        "example": 10,
+        "description": "Latitude in decimal degrees (Canada spans about 41 to 84). Give with lon."
+      },
+      "lon": {
+        "type": "number",
+        "example": 10,
+        "description": "Longitude in decimal degrees, west negative (Canada spans about -142 to -52). Give with lat."
+      },
+      "lang": {
+        "type": "string",
+        "example": "en",
+        "description": "Language of names and texts: en (English) or fr (French). Numbers are the same in both."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Limit."
+      },
+      "query": {
+        "type": "string",
+        "example": "Toronto",
+        "description": "Place name, English or French."
+      },
+      "province": {
+        "type": "string",
+        "description": "Two-letter province or territory code (ON, QC, BC, AB, MB, SK, NS, NB, NL, PE, YT, NT, NU). Pattern: ^[A-Za-z]{2}$."
+      },
+      "radius_km": {
+        "type": "number",
+        "example": 50,
+        "description": "Search radius around lat/lon."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Environment and Climate Change Find Cities API\n\nThis API searches for Environment and Climate Change Canada (ECCC) forecast locations by name or spatial coordinates. It accepts a free-text name query, a latitude and longitude pair with a radius, or an optional province filter. The response returns matching locations with their station IDs, coordinates, province, and region names.\n\n## Use cases\n\n- Look up location IDs needed to fetch detailed forecasts from the [api-weather-gc-ca/city-weather](/apis/api-weather-gc-ca/city-weather) endpoint.\n- Resolve user-entered city names or partial place names into standardized Canadian weather locations.\n- Find all nearby official weather forecast points within a specific radius of GPS coordinates.\n- Retrieve the appropriate location identifiers to monitor regional weather warnings via [api-weather-gc-ca/weather-alerts](/apis/api-weather-gc-ca/weather-alerts).\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/api-weather-gc-ca/find-cities\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"Toronto\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `lang` | string | No | Language of names and texts: en (English) or fr (French). Numbers are the same in both. |\n| `lat` | number | No | Latitude in decimal degrees (Canada spans about 41 to 84). Give with lon. |\n| `limit` | number | No | Limit. |\n| `lon` | number | No | Longitude in decimal degrees, west negative (Canada spans about -142 to -52). Give with lat. |\n| `province` | string | No | Two-letter province or territory code (ON, QC, BC, AB, MB, SK, NS, NB, NL, PE, YT, NT, NU). Pattern: ^[A-Za-z]{2}$. |\n| `query` | string | No | Place name, English or French. |\n| `radius_km` | number | No | Search radius around lat/lon. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"attribution\": \"Data Source: Environment and Climate Change Canada\",\n  \"cities\": [\n    {\n      \"distance_km\": null,\n      \"id\": \"on-143\",\n      \"latitude\": 43.65,\n      \"longitude\": -79.38,\n      \"name\": \"Toronto\",\n      \"province\": \"ON\",\n      \"region\": \"City of Toronto\",\n      \"url\": \"https://weather.gc.ca/en/location/index.html?coords=43.65,-79.38\"\n    }\n  ],\n  \"count\": 7,\n  \"lang\": \"en\",\n  \"licence_url\": \"https://eccc-msc.github.io/open-data/licence/readme_en/\",\n  \"observed_at_ms\": 1798478662170,\n  \"query\": \"Toronto\",\n  \"source_url\": \"https://api.weather.gc.ca/collections/citypageweather-realtime/items?f=json&q=Toronto&limit=50\",\n  \"total\": 7\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `cities[].id` | Unique location identifier used by ECCC weather and alert APIs, such as on-143. |\n| `cities[].name` | Name of the city or forecast location in the requested language. |\n| `cities[].province` | Two-letter Canadian province or territory code, such as ON or QC. |\n| `cities[].region` | Official forecast region containing the location. |\n| `cities[].latitude` | Latitude of the forecast location in decimal degrees. |\n| `cities[].longitude` | Longitude of the forecast location in decimal degrees. |\n| `cities[].distance_km` | Calculated distance from the requested coordinates in kilometers, or null when searching by name. |\n| `cities[].url` | Direct link to the public ECCC weather webpage for the coordinates. |\n| `count` | Number of location records returned in the current response array. |\n| `total` | Total count of matching locations found for the search criteria. |\n\n## Notes\n\n- Coordinate searches require both lat and lon, with west longitudes represented as negative numbers.\n- Searches can be constrained to a single province using a two-letter territory code like ON, QC, or BC.\n- Failed text searches return a not_found error, while coordinate searches with no locations in radius_km return an empty cities list.\n- Use the returned cities[].id values as inputs to [api-weather-gc-ca/city-weather](/apis/api-weather-gc-ca/city-weather) and [api-weather-gc-ca/weather-alerts](/apis/api-weather-gc-ca/weather-alerts).\n- Data comes from Environment and Climate Change and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/api-weather-gc-ca/find-cities",
+  "created_at": "2026-12-28T13:59:13.983Z"
+}

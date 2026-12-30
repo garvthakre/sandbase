@@ -1,0 +1,88 @@
+{
+  "name": "gutenberg-gutendex/search-books",
+  "display_name": "Gutendex Search Books",
+  "type": "api",
+  "vendor": "Gutendex",
+  "vendor_slug": "gutenberg-gutendex",
+  "description": "Discover Project Gutenberg book ids and download links by title, author, topic, or language.",
+  "tags": [
+    "api",
+    "gutenberg-gutendex",
+    "search"
+  ],
+  "capabilities": [
+    "api",
+    "gutenberg-gutendex",
+    "search"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/gutenberg-gutendex/search-books"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "1-based page number (default 1; Gutendex returns up to 32 per page)."
+      },
+      "sort": {
+        "type": "string",
+        "example": "popular",
+        "description": "Result ordering (default popular). ascending and descending are by book id on Gutendex; the gutenberg.org fallback orders descending by release date, which can differ slightly from id order, and refuses ascending."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum books to return from the page (default 10, max 32)."
+      },
+      "query": {
+        "type": "string",
+        "description": "Another name for search; pass one of them."
+      },
+      "topic": {
+        "type": "string",
+        "description": "Case-insensitive substring match against subjects and bookshelves, e.g. children or sci-fi."
+      },
+      "search": {
+        "type": "string",
+        "description": "Search keywords matching author names and book titles, e.g. pride and prejudice."
+      },
+      "copyright": {
+        "type": "boolean",
+        "example": false,
+        "description": "Filter by copyright status (false for public-domain works). Gutendex only: the gutenberg.org fallback refuses it."
+      },
+      "languages": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Two-letter ISO 639-1 language codes, as a comma-separated string or a list, e.g. en, en,fr or [\"de\"]. The gutenberg.org fallback takes one language only."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.004)",
+    "formula_variables": [],
+    "reference_price": 0.004
+  },
+  "readme": "# Gutendex Search Books API\n\nThis API searches the Project Gutenberg ebook catalog and returns matching books with metadata, download statistics, and direct links to format files such as EPUB, HTML, and plain text. Searches accept text keywords for titles and authors, topic keywords, language codes, copyright flags, and pagination parameters. All request parameters are optional.\n\n## Use cases\n\n- Find public-domain classic novels and their direct EPUB download links by title or author name.\n- Filter ebooks by topic keywords like 'children' or 'sci-fi' to populate curated genre collections.\n- Discover high-demand public-domain books by sorting catalog results by popularity.\n- Retrieve direct text file URLs for literary works filtered by specific ISO 639-1 language codes.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/gutenberg-gutendex/search-books\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `copyright` | boolean | No | Filter by copyright status (false for public-domain works). Gutendex only: the gutenberg.org fallback refuses it. |\n| `languages` | array<string> | No | Two-letter ISO 639-1 language codes, as a comma-separated string or a list, e.g. en, en,fr or [\"de\"]. The gutenberg.org fallback takes one language only. |\n| `limit` | number | No | Maximum books to return from the page (default 10, max 32). |\n| `page` | number | No | 1-based page number (default 1; Gutendex returns up to 32 per page). |\n| `query` | string | No | Another name for search; pass one of them. |\n| `search` | string | No | Search keywords matching author names and book titles, e.g. pride and prejudice. |\n| `sort` | string | No | Result ordering (default popular). ascending and descending are by book id on Gutendex; the gutenberg.org fallback orders descending by release date, which can differ slightly from id order, and refuses ascending. |\n| `topic` | string | No | Case-insensitive substring match against subjects and bookshelves, e.g. children or sci-fi. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 10,\n  \"has_next\": true,\n  \"page\": 1,\n  \"results\": [\n    {\n      \"authors\": [\n        {\n          \"birth_year\": 1775,\n          \"death_year\": 1817,\n          \"name\": \"Austen, Jane\"\n        }\n      ],\n      \"bookshelves\": [\n        \"Best Books Ever Listings\"\n      ],\n      \"copyright\": false,\n      \"cover_url\": \"https://www.gutenberg.org/cache/epub/1342/pg1342.cover.medium.jpg\",\n      \"download_count\": 208430,\n      \"epub_url\": \"https://www.gutenberg.org/ebooks/1342.epub3.images\",\n      \"gutenberg_url\": \"https://www.gutenberg.org/ebooks/1342\",\n      \"html_url\": \"https://www.gutenberg.org/ebooks/1342.html.images\",\n      \"id\": 1342,\n      \"languages\": [\n        \"en\"\n      ],\n      \"media_type\": \"Text\",\n      \"subjects\": [\n        \"Courtship -- Fiction\"\n      ],\n      \"text_url\": \"https://www.gutenberg.org/ebooks/1342.txt.utf-8\",\n      \"title\": \"Pride and Prejudice\"\n    }\n  ],\n  \"source\": \"gutendex\",\n  \"total_count\": 79827\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total_count` | Total number of books matching the query across all pages, or null when using the catalog fallback. |\n| `source` | The backend source that fulfilled the query, such as 'gutendex'. |\n| `results[].id` | Project Gutenberg unique identifier for the book. |\n| `results[].title` | Full title of the book. |\n| `results[].authors[].name` | Author's name, formatted as last name followed by first name. |\n| `results[].download_count` | Total recorded downloads for this book on Project Gutenberg. |\n| `results[].copyright` | Boolean flag indicating if the work is copyrighted; false represents public domain. |\n| `results[].epub_url` | Direct URL to download the EPUB format with images. |\n| `results[].text_url` | Direct URL to the UTF-8 plain text version of the book. |\n| `has_next` | Boolean indicating whether additional pages of results are available. |\n\n## Notes\n\n- Pagination uses 1-based indexing via the `page` parameter, returning up to 32 items per page with a configurable `limit` (default 10, maximum 32).\n- Keywords can be passed using either `search` or `query`, while `languages` accepts an array or a comma-separated string of two-letter ISO 639-1 codes.\n- If a single book's details are already known by identifier, retrieve its complete metadata using [gutenberg-gutendex/get-book](/apis/gutenberg-gutendex/get-book).\n- Data comes from Gutendex and is returned as the source publishes it.\n\n## Pricing\n\n$0.004 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/gutenberg-gutendex/search-books",
+  "created_at": "2026-12-28T14:47:17.559Z"
+}

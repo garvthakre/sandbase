@@ -1,0 +1,78 @@
+{
+  "name": "data-cms/clinician-procedure-volume-hospitals",
+  "display_name": "CMS data.cms.gov Clinician Procedure Volume Hospitals",
+  "type": "api",
+  "vendor": "CMS data.cms.gov",
+  "vendor_slug": "data-cms",
+  "description": "Find Medicare-certified hospitals and their CMS overall star ratings.",
+  "tags": [
+    "api",
+    "data-cms",
+    "health"
+  ],
+  "capabilities": [
+    "api",
+    "data-cms",
+    "health"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-cms/clinician-procedure-volume-hospitals"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "city": {
+        "type": "string",
+        "description": "City name, exact match, case-insensitive."
+      },
+      "name": {
+        "type": "string",
+        "description": "Case-insensitive substring of the hospital name."
+      },
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Results per page."
+      },
+      "state": {
+        "type": "string",
+        "example": "MN",
+        "description": "Two-letter USPS state or territory code. Pattern: ^[A-Za-z]{2}$."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Results to skip; pass next_offset from the previous page."
+      },
+      "zip_code": {
+        "type": "string",
+        "description": "Five-digit ZIP code, exact match. Pattern: ^[0-9]{5}$."
+      },
+      "star_rating": {
+        "type": "number",
+        "example": 1,
+        "description": "Only facilities with exactly this star rating."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# CMS data.cms.gov Clinician Procedure Volume Hospitals API\n\nThis API searches CMS Care Compare Hospital General Information records and returns facility profiles, including CMS Overall Hospital Quality Star Ratings, emergency service availability, ownership structure, and facility identifiers. Queries require at least one geographic or identifying filter: state, city, zip_code, or facility name. Results are sorted by CMS Certification Number (CCN) and support offset-based pagination.\n\n## Use cases\n\n- Locate Medicare-certified acute care hospitals within a specific state or five-digit ZIP code.\n- Filter regional facilities by their CMS Overall Hospital Quality Star Rating.\n- Verify emergency care availability and hospital ownership types across a geographic market.\n- Retrieve CMS Certification Numbers (CCNs) to query detailed measure groups using [data-cms/clinician-procedure-volume-hospital](/apis/data-cms/clinician-procedure-volume-hospital).\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-cms/clinician-procedure-volume-hospitals\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"state\": \"MN\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `city` | string | No | City name, exact match, case-insensitive. |\n| `limit` | number | No | Results per page. |\n| `name` | string | No | Case-insensitive substring of the hospital name. |\n| `offset` | number | No | Results to skip; pass next_offset from the previous page. |\n| `star_rating` | number | No | Only facilities with exactly this star rating. |\n| `state` | string | No | Two-letter USPS state or territory code. Pattern: ^[A-Za-z]{2}$. |\n| `zip_code` | string | No | Five-digit ZIP code, exact match. Pattern: ^[0-9]{5}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"limit\": 25,\n  \"next_offset\": 25,\n  \"offset\": 0,\n  \"results\": [\n    {\n      \"address\": \"3300 OAKDALE NORTH\",\n      \"ccn\": \"240001\",\n      \"city\": \"ROBBINSDALE\",\n      \"county\": \"HENNEPIN\",\n      \"emergency_services\": true,\n      \"hospital_type\": \"Acute Care Hospitals\",\n      \"name\": \"NORTH MEMORIAL HEALTH HOSPITAL\",\n      \"overall_rating\": 1,\n      \"overall_rating_footnote\": null,\n      \"ownership\": \"Voluntary non-profit - Private\",\n      \"phone\": \"(763) 520-5200\",\n      \"state\": \"MN\",\n      \"zip_code\": \"55422\"\n    }\n  ],\n  \"source_url\": \"https://data.cms.gov/provider-data/api/1/datastore/query/xubh-q36u/0?conditions%5B0%5D%5Bproperty%5D=state&conditions%5B0%5D%5Bvalue%5D=MN&sorts%5B0%5D%5Bpro...\",\n  \"total\": 136\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | The total number of facilities matching the filter criteria across all pages. |\n| `next_offset` | The offset integer to supply in the subsequent request to retrieve the next page of results, or null when on the final page. |\n| `results[].ccn` | The six-digit CMS Certification Number uniquely identifying the healthcare facility. |\n| `results[].name` | The registered legal or operational name of the hospital. |\n| `results[].hospital_type` | The category of hospital, such as Acute Care Hospitals or Critical Access Hospitals. |\n| `results[].ownership` | The legal ownership and operating structure, such as Voluntary non-profit - Private or Government - Local. |\n| `results[].emergency_services` | A boolean indicating whether the facility provides emergency department services. |\n| `results[].overall_rating` | The CMS Overall Hospital Quality Star Rating represented as an integer from 1 to 5, or null if unrated. |\n| `results[].overall_rating_footnote` | Footnote text or code explaining why an overall star rating is missing or qualified, or null if no footnote applies. |\n\n## Notes\n\n- At least one of `state` (two-letter code), `city`, `zip_code` (five digits), or `name` must be provided in the request.\n- Queries with zero matching records return an empty `results` array with `total` set to 0.\n- Pagination is handled using `limit` and `offset`, where `next_offset` from the response indicates the next offset value to query.\n- For facility-specific clinical measure breakdowns using a hospital's CCN, use [data-cms/clinician-procedure-volume-hospital](/apis/data-cms/clinician-procedure-volume-hospital).\n- Data comes from CMS data.cms.gov and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-cms/clinician-procedure-volume-hospitals",
+  "created_at": "2026-12-28T14:25:51.002Z"
+}

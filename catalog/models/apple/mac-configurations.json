@@ -1,0 +1,60 @@
+{
+  "name": "apple/mac-configurations",
+  "display_name": "Apple Store Mac Configurations",
+  "type": "api",
+  "vendor": "Apple Store",
+  "vendor_slug": "apple",
+  "description": "First call for any Mac pricing question: discover the collection id, chip keys or core-count keys and dimension values for a storefront, then price a configuration with mac_configuration_price.",
+  "tags": [
+    "api",
+    "apple",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "apple",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/apple/mac-configurations"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A pasted apple.com/{sf}/shop/buy-mac/{family} URL instead of storefront + family."
+      },
+      "family": {
+        "type": "string",
+        "example": "mac-mini",
+        "description": "Buy-page family slug, e.g. mac-mini, macbook-air, macbook-pro, macbook-pro-proled-xdr, imac, macbook-neo, mac-studio. Pattern: ^[a-z][a-z0-9-]{1,40}$."
+      },
+      "storefront": {
+        "type": "string",
+        "example": "tw",
+        "description": "Apple storefront path segment: 'tw' for Taiwan (apple.com/tw/shop), 'us' for the United States (apple.com/shop, no prefix), 'uk', 'jp', 'de', ... Verified: tw, us. Pattern: ^[a-z]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Apple Store Mac Configurations API\n\nThis API returns the base specifications, available configuration options, retail part numbers, and starting prices for a Mac hardware family on an Apple storefront. It accepts either a Mac family slug and two-letter storefront code, or a direct buy-page URL.\n\n## Use cases\n\n- Discover valid dimension keys and CTO collection IDs needed to query customized pricing in [apple/mac-configuration-price](/apis/apple/mac-configuration-price).\n- Extract standard off-the-shelf retail part numbers (SKUs) for preconfigured Mac models.\n- Inspect regional starting prices and available currency codes for Mac hardware across international storefronts.\n- Map available CPU, GPU, memory, storage, and networking options for a specific Mac product family.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/apple/mac-configurations\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"family\": \"mac-mini\", \"storefront\": \"tw\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `family` | string | No | Buy-page family slug, e.g. mac-mini, macbook-air, macbook-pro, macbook-pro-proled-xdr, imac, macbook-neo, mac-studio. Pattern: ^[a-z][a-z0-9-]{1,40}$. |\n| `storefront` | string | No | Apple storefront path segment: 'tw' for Taiwan (apple.com/tw/shop), 'us' for the United States (apple.com/shop, no prefix), 'uk', 'jp', 'de', ... Verified: tw, us. Pattern: ^[a-z]{2}$. |\n| `url` | string | No | A pasted apple.com/{sf}/shop/buy-mac/{family} URL instead of storefront + family. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"collection\": \"MAC_MINI_2026_COLLECTION\",\n  \"currency\": \"TWD\",\n  \"dimensions\": [\n    {\n      \"name\": \"processor-dimensionChip\",\n      \"values\": [\n        {\n          \"label\": \"M6 晶片 疾速飛快，效能表現躍升新境界，助你輕鬆搞定日常的個人、專業和創意任務。\",\n          \"value\": \"m6\"\n        }\n      ]\n    }\n  ],\n  \"family\": \"mac-mini\",\n  \"observed_at_ms\": 1798477210461,\n  \"products\": [\n    {\n      \"chip\": \"m6\",\n      \"chip_label\": \"M6 晶片 疾速飛快，效能表現躍升新境界，助你輕鬆搞定日常的個人、專業和創意任務。\",\n      \"coming_soon\": false,\n      \"container_part_number\": \"RO_MACMINI_M6_GOO_BET_BES_2026\",\n      \"cpu_cores\": \"12\",\n      \"gpu_cores\": \"12\",\n      \"option_parts\": {\n        \"countrykit\": \"TA065-CLXF\",\n        \"ethernet_adapter\": \"065-CLWG\",\n        \"memory\": \"065-CLVY\",\n        \"processor\": \"065-CLVT\",\n        \"software_final\": \"065-CLXM\",\n        \"software_logic\": \"065-CLXP\",\n        \"storage\": \"065-CLW4\",\n        \"thunderbolt\": \"065-CLWJ\"\n      },\n      \"price_key\": \"m6-12-12\",\n      \"standard_part_number\": \"MHQK4TA/A\",\n      \"starting_price\": {\n        \"amount\": 29900,\n        \"display\": \"NT$29,900\"\n      },\n      \"type\": \"PRECONFIGURED_BTR\"\n    }\n  ],\n  \"storefront\": \"tw\",\n  \"title\": \"購買 Mac mini - Apple (台灣)\",\n  \"url\": \"https://www.apple.com/tw/shop/buy-mac/mac-mini\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `collection` | Identifier for the product collection required when requesting custom configuration pricing. |\n| `currency` | Three-letter ISO 4217 currency code for the storefront's prices. |\n| `dimensions[].name` | Identifier for a configurable hardware or software option category, such as processor or ethernet adapter. |\n| `dimensions[].values[].value` | Machine-readable option key representing a selectable value within a dimension. |\n| `products[].price_key` | Key representing the chip and core-count combination used to calculate custom configuration pricing. |\n| `products[].standard_part_number` | Standard retail SKU for preconfigured models, or null if the tier is strictly configurable. |\n| `products[].starting_price.amount` | Base price for the standard configuration as an integer in the local currency unit. |\n| `products[].option_parts` | Map of component categories to their default internal Apple part numbers. |\n| `observed_at_ms` | Unix timestamp in milliseconds when the page data was captured. |\n\n## Notes\n\n- You must supply either a full buy-page `url` or both `family` and a two-letter `storefront` code.\n- The returned `collection` and `products[].price_key` values serve as the primary inputs for [apple/mac-configuration-price](/apis/apple/mac-configuration-price).\n- Preconfigured retail tiers have a non-null `standard_part_number`, while custom base tiers return `null` and have a `type` of `CONFIGURABLE`.\n- Data comes from Apple Store and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/apple/mac-configurations",
+  "created_at": "2026-12-28T14:00:06.258Z"
+}

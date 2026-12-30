@@ -1,0 +1,76 @@
+{
+  "name": "yandex/reverse-image",
+  "display_name": "Yandex Reverse Image Search",
+  "type": "api",
+  "vendor": "Yandex",
+  "vendor_slug": "yandex",
+  "description": "Search Yandex with an image link to retrieve web pages containing the picture, alternative resolutions, and visually similar results.",
+  "tags": [
+    "api",
+    "yandex",
+    "search"
+  ],
+  "capabilities": [
+    "api",
+    "yandex",
+    "search"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/yandex/reverse-image"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "url"
+    ],
+    "properties": {
+      "url": {
+        "type": "string",
+        "format": "uri",
+        "example": "https://upload.wikimedia.org/wikipedia/commons/a/a9/Example.jpg",
+        "description": "Public direct link to the image file to search with (.jpg, .png, .webp). Some hosts refuse Yandex's image downloader; such an image is refused with no charge."
+      }
+    },
+    "additionalProperties": false
+  },
+  "response_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "model": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "outputs": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "object",
+              "description": "Normalized result for this request."
+            }
+          }
+        }
+      }
+    }
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "usage_based",
+    "note": "Billed per call from metered usage; the reference price is typical.",
+    "reference_price": 0.0014
+  },
+  "readme": "# Yandex Reverse Image Search API\n\nThis endpoint accepts a public direct URL to an image file and queries Yandex image search. It returns pages embedding the image, other available dimensions of the file, visually related images, and direct search result links.\n\n## Use cases\n\n- Locate the original context and source domain of an uncredited photo.\n- Find higher-resolution versions of a low-quality or cropped image.\n- Monitor unauthorized web copies and re-hosted graphics for brand protection.\n- Identify objects, products, or landmarks by browsing visually related images.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/yandex/reverse-image\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"url\": \"https://upload.wikimedia.org/wikipedia/commons/a/a9/Example.jpg\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `url` | string | Yes | Public direct link to the image file to search with (.jpg, .png, .webp). Some hosts refuse Yandex's image downloader; such an image is refused with no charge. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"data\": {\n    \"imageUrl\": \"https://upload.wikimedia.org/wikipedia/commons/a/a9/Example.jpg\",\n    \"otherSizes\": [\n      {\n        \"height\": 580,\n        \"image\": \"https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Example_en.svg/560px-Example_en.svg.png\",\n        \"width\": 560\n      }\n    ],\n    \"searchUrl\": \"https://yandex.com.tr/gorsel/search?cbir_id=1598221%2F8_r5MB6LwbgthPpb6x_Ogg6135&rpt=imageview\",\n    \"similarImages\": [\n      {\n        \"image\": \"https://c8.alamy.com/comp/KTJBJR/the-term-example-refers-to-a-representative-or-typical-instance-of-KTJBJR.jpg\",\n        \"searchUrl\": \"https://yandex.com/gorsel/search?img_url=https%3A%2F%2Fc8.alamy.com%2Fcomp%2FKTJBJR%2Fthe-term-example-refers-to-a-representative-or-typical-instance-of-KTJB...\",\n        \"thumbnail\": \"https://avatars.mds.yandex.net/i?id=5f0b58ade8e2cf0a31b5956094bea716ce99fdb9-5279990-images-thumbs&n=13\",\n        \"title\": \"AB test A_external_wikipedia (удалю Нейросети в бизнесе Дзен\"\n      }\n    ],\n    \"sites\": [\n      {\n        \"description\": \"35. AB test A_external_wikipedia (удалю. \",\n        \"domain\": \"dzen.ru\",\n        \"image\": \"https://avatars.dzeninfra.ru/get-zen_doc/271828/pub_6a82e1db555ebb3cfc3a23bd_6a82e1db555ebb3cfc3a23be/scale_1200\",\n        \"imageHeight\": 800,\n        \"imageWidth\": 773,\n        \"thumbnail\": \"https://avatars.mds.yandex.net/i?id=5f0b58ade8e2cf0a31b5956094bea716ce99fdb9-5279990-images-thumbs&n=13&w=296&h=180\",\n        \"title\": \"AB test A_external_wikipedia (удалю Нейросети в бизнесе Дзен\",\n        \"url\": \"https://dzen.ru/a/aoLh21Veuzz8OiO9\"\n      }\n    ]\n  },\n  \"found\": true\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `found` | Indicates whether Yandex found search results for the provided image. |\n| `data.imageUrl` | The input image address used for the reverse search query. |\n| `data.searchUrl` | Direct link to view the reverse image search results on Yandex. |\n| `data.otherSizes[].image` | Link to an alternative size of the query image. |\n| `data.otherSizes[].width` | Width in pixels of the alternative image version. |\n| `data.otherSizes[].height` | Height in pixels of the alternative image version. |\n| `data.similarImages[].image` | Direct link to a visually similar image. |\n| `data.similarImages[].title` | Page or media title associated with the similar image. |\n| `data.sites[].domain` | Web domain where an instance of the image is hosted. |\n| `data.sites[].url` | Webpage address that contains the detected image. |\n\n## Notes\n\n- Input URLs must point directly to public .jpg, .png, or .webp image files.\n- Images hosted on servers that block Yandex scrapers will fail to return results.\n\n## Pricing\n\nBilled at the data source's reported cost for the call, at most $0.0014 per call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/yandex/reverse-image",
+  "created_at": "2026-12-29T01:00:16.886Z"
+}

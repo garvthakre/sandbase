@@ -1,0 +1,67 @@
+{
+  "name": "neso-energy/query-datastore",
+  "display_name": "National Energy System Operator Query Datastore",
+  "type": "api",
+  "vendor": "National Energy System Operator",
+  "vendor_slug": "neso-energy",
+  "description": "Fetching actual time-series rows (such as half-hourly demand forecasts or balancing metrics) from a resource whose datastore_active is true.",
+  "tags": [
+    "api",
+    "neso-energy",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "neso-energy",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/neso-energy/query-datastore"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "resource_id"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum rows to return (default 25, max 500)."
+      },
+      "query": {
+        "type": "string",
+        "description": "Optional full-text filter across record fields."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Zero-based pagination offset (default 0)."
+      },
+      "resource_id": {
+        "type": "string",
+        "example": "aec5601a-7f3e-4c4c-bf56-d8e4184d3c5b",
+        "description": "CKAN resource UUID from get_dataset (e.g. aec5601a-7f3e-4c4c-bf56-d8e4184d3c5b)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# National Energy System Operator Query Datastore API\n\nThe National Energy System Operator Query Datastore API returns tabular records from CKAN resources marked as datastore-active. It requires a target resource UUID and accepts optional parameters for row limits, pagination offset, and full-text keyword filtering. The response delivers schema field metadata along with row-level energy and grid metrics.\n\n## Use cases\n\n- Extract time-series rows for day-ahead electricity demand forecasts.\n- Retrieve historical system balancing metrics for energy market analysis.\n- Page through large datasets of grid operational data using pagination parameters.\n- Filter records using full-text queries to find specific operational events.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/neso-energy/query-datastore\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"resource_id\": \"aec5601a-7f3e-4c4c-bf56-d8e4184d3c5b\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Maximum rows to return (default 25, max 500). |\n| `offset` | number | No | Zero-based pagination offset (default 0). |\n| `query` | string | No | Optional full-text filter across record fields. |\n| `resource_id` | string | Yes | CKAN resource UUID from get_dataset (e.g. aec5601a-7f3e-4c4c-bf56-d8e4184d3c5b). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"fields\": [\n    {\n      \"field_type\": \"int\",\n      \"id\": \"_id\"\n    }\n  ],\n  \"limit\": 25,\n  \"offset\": 0,\n  \"record_count\": 11,\n  \"records\": [\n    {\n      \"CARDINALPOINT\": \"4C\",\n      \"CP_END_TIME\": 0,\n      \"CP_ST_TIME\": 0,\n      \"CP_TYPE\": \"F\",\n      \"DAYSAHEAD\": 1,\n      \"FORECASTDEMAND\": 24513,\n      \"F_Point\": null,\n      \"TARGETDATE\": 20261229,\n      \"_id\": 1\n    }\n  ],\n  \"resource_id\": \"aec5601a-7f3e-4c4c-bf56-d8e4184d3c5b\",\n  \"source_url\": \"https://api.neso.energy/api/3/action/datastore_search?resource_id=aec5601a-7f3e-4c4c-bf56-d8e4184d3c5b&limit=25&offset=0\",\n  \"total\": 11\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `fields[].id` | Column identifier or field name in the datastore resource schema. |\n| `fields[].field_type` | Data type assigned to the column, such as 'int' or 'int4'. |\n| `limit` | Maximum number of records requested to return per response. |\n| `offset` | Zero-based pagination index representing the starting row position. |\n| `record_count` | Actual number of records returned in this response batch. |\n| `total` | Total number of available records matching the query in the datastore. |\n| `records[]._id` | Unique integer identifier for the row within the datastore table. |\n| `records[].TARGETDATE` | Target date for the energy observation or forecast, formatted as YYYYMMDD. |\n| `records[].FORECASTDEMAND` | Forecasted electrical demand value. |\n| `source_url` | Direct URL to the underlying CKAN datastore search endpoint for the request. |\n\n## Notes\n\n- Obtain a valid `resource_id` by inspecting the resources of a dataset retrieved via [neso-energy/get-dataset](/apis/neso-energy/get-dataset).\n- Pagination is controlled using `limit` (default 25, maximum 500) and zero-based `offset`.\n- Full-text search can be performed by passing a string to the `query` parameter to filter matching records.\n- Data comes from National Energy System Operator and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/neso-energy/query-datastore",
+  "created_at": "2026-12-28T15:04:08.163Z"
+}

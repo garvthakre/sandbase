@@ -1,0 +1,60 @@
+{
+  "name": "bambulab/product",
+  "display_name": "Bambu Lab Product",
+  "type": "api",
+  "vendor": "Bambu Lab",
+  "vendor_slug": "bambulab",
+  "description": "Checking the official price, stock, colours or bundle contents of a printer, filament or part.",
+  "tags": [
+    "api",
+    "bambulab",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "bambulab",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/bambulab/product"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A product address on us.store.bambulab.com or eu.store.bambulab.com, e.g. https://us.store.bambulab.com/products/p2s. Give it alone."
+      },
+      "store": {
+        "type": "string",
+        "example": "us",
+        "description": "us or eu, together with handle."
+      },
+      "handle": {
+        "type": "string",
+        "example": "front-housing-assembly-x1-series",
+        "description": "Last part of the product address, e.g. pla-basic-filament. Find it with list_products."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.004)",
+    "formula_variables": [],
+    "reference_price": 0.004
+  },
+  "readme": "# Bambu Lab Product API\n\nReturns product details, shipping terms, and all item variants from the official Bambu Lab US or EU online store. The endpoint requires either a full product URL alone, or a product handle accompanied by the target store code.\n\n## Use cases\n\n- Monitoring stock availability and restock dates for specific 3D printer spare parts.\n- Tracking current and regular retail prices across the US and EU store regions.\n- Verifying available color options and compatibility attributes for filament or accessories.\n- Extracting per-item purchase limits and regional shipping rules for specific hardware.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/bambulab/product\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"handle\": \"front-housing-assembly-x1-series\", \"store\": \"us\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `handle` | string | No | Last part of the product address, e.g. pla-basic-filament. Find it with list_products. |\n| `store` | string | No | us or eu, together with handle. |\n| `url` | string | No | A product address on us.store.bambulab.com or eu.store.bambulab.com, e.g. https://us.store.bambulab.com/products/p2s. Give it alone. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"currency\": \"USD\",\n  \"details\": [],\n  \"handle\": \"front-housing-assembly-x1-series\",\n  \"linked_variant_id\": null,\n  \"name\": \"Front Housing Assembly - X1 Series\",\n  \"observed_at_ms\": 1798477309959,\n  \"page_rendered_at\": \"2026-12-28T17:01:49.662Z\",\n  \"price_notes\": [],\n  \"product_id\": \"6945416249480\",\n  \"requested_handle\": \"front-housing-assembly-x1-series\",\n  \"shipping\": \"- Free shipping on orders over $59 (excludes Printers, AMS, and Smoke Purifier).\\n- Free shipping on orders over $199 to remote areas including Alaska, Hawaii...\",\n  \"store\": \"us\",\n  \"url\": \"https://us.store.bambulab.com/products/front-housing-assembly-x1-series\",\n  \"variant_count\": 1,\n  \"variants\": [\n    {\n      \"availability\": \"in_stock\",\n      \"availability_label\": null,\n      \"bulk_prices\": [],\n      \"color_codes\": [],\n      \"currency\": \"USD\",\n      \"expected_at_ms\": null,\n      \"image\": \"https://store.bblcdn.com/s7/default/47e5dc056bd945528f459122568be479/2.png\",\n      \"max_quantity\": 400,\n      \"name\": \"X1 Series\",\n      \"note\": null,\n      \"offer\": null,\n      \"options\": [\n        {\n          \"name\": \"Compatibility\",\n          \"value\": \"X1 Series\"\n        }\n      ],\n      \"price\": 19.99,\n      \"regular_price\": 19.99,\n      \"regular_price_label\": \"Typical Price\",\n      \"store\": \"us\",\n      \"url\": \"https://us.store.bambulab.com/products/front-housing-assembly-x1-series?id=40922405372040\",\n      \"variant_id\": \"40922405372040\"\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `product_id` | The numeric identifier assigned to the product by the store platform, represented as a string. |\n| `name` | The full title of the product as displayed on the storefront. |\n| `currency` | The standard three-letter currency code used for pricing in the selected store, such as USD or EUR. |\n| `shipping` | Plain text outlining regional delivery policies, free shipping thresholds, and product exclusions. |\n| `variants[].variant_id` | The unique identifier string for a specific product option or configuration. |\n| `variants[].availability` | The inventory state of the variant, such as in_stock or out_of_stock. |\n| `variants[].price` | The active purchase price for the variant as a decimal number. |\n| `variants[].regular_price` | The standard list price of the variant before discounts or promotions as a decimal number. |\n| `variants[].max_quantity` | The maximum number of units allowed per order for this variant, or null if unconstrained. |\n| `variants[].options[].name` | The category name of the variant option, such as Compatibility or Color. |\n\n## Notes\n\n- Requests must provide either the full product url on its own or both the handle and store parameters together.\n- Only the US (us) and EU (eu) regional stores are supported; other regional domains such as UK, Canada, and Australia are not valid inputs.\n- Product handles can be discovered using [bambulab/list-products](/apis/bambulab/list-products).\n- Data comes from Bambu Lab and is returned as the source publishes it.\n\n## Pricing\n\n$0.004 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/bambulab/product",
+  "created_at": "2026-12-28T14:05:54.893Z"
+}

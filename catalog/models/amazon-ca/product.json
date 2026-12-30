@@ -1,0 +1,60 @@
+{
+  "name": "amazon-ca/product",
+  "display_name": "Amazon Canada Product",
+  "type": "api",
+  "vendor": "Amazon Canada",
+  "vendor_slug": "amazon-ca",
+  "description": "Full catalogue record for one ASIN.",
+  "tags": [
+    "api",
+    "amazon-ca",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "amazon-ca",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/amazon-ca/product"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "HTTPS amazon.ca product URL containing /dp/{asin} or /gp/product/{asin}. Supply this or `asin`. amazon.com URLs are rejected: that storefront is covered by the amazon-com program."
+      },
+      "asin": {
+        "type": "string",
+        "example": "B00NTCH52W",
+        "description": "Amazon Standard Identification Number, 10 letters or digits (case-insensitive). Supply this or `url`. Pattern: ^[A-Za-z0-9]{10}$."
+      },
+      "language": {
+        "type": "string",
+        "example": "en",
+        "description": "Storefront language: `en` (en-CA, default) or `fr` (fr-CA, served under the /-/fr/ path prefix). Prices stay in CAD; text fields follow the language."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Amazon Canada Product API\n\nThe Amazon Canada Product API returns complete catalogue details for a single product listing on amazon.ca, including title, buy-box price, fulfillment status, customer ratings, feature bullets, and full variation dimensions. Requests require either a 10-character ASIN or a valid amazon.ca product URL, with an optional language parameter for English or French.\n\n## Use cases\n\n- Syncing full product catalog attributes such as specifications, images, and feature bullet points into an internal database.\n- Monitoring buy-box pricing, seller identity, and stock availability for specific ASINs across the Canadian marketplace.\n- Mapping sibling variations and ASIN relationships across attributes like size, pack count, or color.\n- Auditing listing quality by tracking customer review scores, total rating counts, and badge statuses.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/amazon-ca/product\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"asin\": \"B00NTCH52W\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `asin` | string | No | Amazon Standard Identification Number, 10 letters or digits (case-insensitive). Supply this or `url`. Pattern: ^[A-Za-z0-9]{10}$. |\n| `language` | string | No | Storefront language: `en` (en-CA, default) or `fr` (fr-CA, served under the /-/fr/ path prefix). Prices stay in CAD; text fields follow the language. |\n| `url` | string | No | HTTPS amazon.ca product URL containing /dp/{asin} or /gp/product/{asin}. Supply this or `asin`. amazon.com URLs are rejected: that storefront is covered by the amazon-com program. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"asin\": \"B00NTCH52W\",\n  \"availability_text\": \"In Stock\",\n  \"bestseller_rank_text\": null,\n  \"brand\": \"Amazon Basics\",\n  \"byline\": \"Visit the Amazon Basics Store\",\n  \"condition\": null,\n  \"country\": \"CA\",\n  \"coupon_text\": null,\n  \"deal_badge\": \"Limited-time deal\",\n  \"delivery_date_text\": \"Saturday, January 2\",\n  \"delivery_location\": \"Balzac T4B 2T3\",\n  \"delivery_price_text\": \"FREE\",\n  \"delivery_text\": \"FREE delivery Saturday, January 2 on your first order\",\n  \"features\": [\n    \"IN THE BOX: 20-pack of 1.5 volt AA alkaline batteries for reliable performance across a wide range of devices\"\n  ],\n  \"fulfilled_by_amazon\": true,\n  \"has_other_offers\": false,\n  \"in_stock\": true,\n  \"language\": \"en\",\n  \"list_price\": {\n    \"amount\": null,\n    \"currency\": null,\n    \"display\": null\n  },\n  \"observed_at_ms\": 1798477161387,\n  \"offer_state\": \"featured_offer\",\n  \"other_offers_text\": null,\n  \"photos\": [\n    {\n      \"thumbnail_url\": \"https://m.media-amazon.com/images/I/51lTeiXf-GL._AC_US40_.jpg\",\n      \"url\": \"https://m.media-amazon.com/images/I/81x9-Q9qLfL._AC_SL1500_.jpg\"\n    }\n  ],\n  \"price\": {\n    \"amount\": 8.5,\n    \"currency\": \"CAD\",\n    \"display\": \"$8.50\"\n  },\n  \"rating\": 4.6,\n  \"rating_count\": 292086,\n  \"rating_count_text\": \"(292,086)\",\n  \"rating_text\": \"4.6 out of 5 stars\",\n  \"redirected\": false,\n  \"savings_percent\": null,\n  \"savings_text\": null,\n  \"secondary_delivery_text\": \"Or fastest delivery Saturday, January 2\",\n  \"seller\": \"Amazon.ca\",\n  \"seller_id\": null,\n  \"served_asin\": \"B00NTCH52W\",\n  \"ships_from\": \"Amazon.ca\",\n  \"sold_by_amazon\": true,\n  \"specifications\": [\n    {\n      \"name\": \"Number of Batteries\",\n      \"value\": \"20 AA batteries required. (included)\"\n    }\n  ],\n  \"title\": \"Amazon Basics 20-Pack AA Alkaline High-Performance Batteries, 1.5 Volt, 10-Year Shelf Life\",\n  \"unit_price_text\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `asin` | The 10-character Amazon Standard Identification Number of the requested product. |\n| `price.amount` | The current buy-box price amount as a numeric float in Canadian Dollars (CAD). |\n| `in_stock` | Boolean indicating whether the product is currently available for purchase. |\n| `rating` | Average customer review score on a scale from 1.0 to 5.0. |\n| `features[]` | List of feature bullet points displayed on the product detail page. |\n| `photos[].url` | Direct HTTPS URL to the full-size product image asset. |\n| `specifications[].name` | The label or attribute name in the product technical details table. |\n| `variations.variants[].asin` | The ASIN of a sibling product variation. |\n| `observed_at_ms` | Unix timestamp in milliseconds representing when the product page data was retrieved. |\n\n## Notes\n\n- You must provide either `asin` (a 10-character alphanumeric string) or a canonical `url` containing `/dp/{asin}` or `/gp/product/{asin}` on amazon.ca; amazon.com URLs are rejected.\n- Set `language` to `en` (default) or `fr` to retrieve localized textual content while keeping currency values in CAD.\n- If you only require the current buy-box price, seller, and inventory status without full catalog metadata, use [amazon-ca/offer](/apis/amazon-ca/offer).\n- Data comes from Amazon Canada and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/amazon-ca/product",
+  "created_at": "2026-12-28T13:56:21.431Z"
+}

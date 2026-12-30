@@ -1,0 +1,103 @@
+{
+  "name": "regulations/documents",
+  "display_name": "Regulations.gov Documents",
+  "type": "api",
+  "vendor": "Regulations.gov",
+  "vendor_slug": "regulations",
+  "description": "List what a docket contains, find the rule or proposed rule behind a Federal Register number, or find documents open for comment.",
+  "tags": [
+    "api",
+    "regulations",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "regulations",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/regulations/documents"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page number. Regulations.gov serves at most 40 pages per filter set; narrow the filters (dates) to reach deeper records."
+      },
+      "sort": {
+        "type": "string",
+        "example": "-postedDate",
+        "description": "Sort."
+      },
+      "agency_id": {
+        "type": "string",
+        "description": "Agency acronym as regulations.gov uses it (`EPA`, `FDA`, `DOT`); see `agencies`. Pattern: ^[A-Za-z0-9-]{1,20}$."
+      },
+      "docket_id": {
+        "type": "string",
+        "example": "EPA-HQ-OAR-2024-0358",
+        "description": "Regulations.gov docket id, e.g. `EPA-HQ-OAR-2024-0358`. Pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]{1,79}$."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 25,
+        "description": "Records per page, 5-250 (regulations.gov refuses fewer than 5 and more than 250)."
+      },
+      "posted_to": {
+        "type": "string",
+        "example": "YYYY-MM-DD",
+        "description": "`YYYY-MM-DD`, inclusive. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "fr_doc_num": {
+        "type": "string",
+        "description": "Federal Register document number, e.g. `2024-31227`. Pattern: ^[A-Za-z0-9]{1,4}-[0-9]{1,7}$."
+      },
+      "posted_from": {
+        "type": "string",
+        "example": "YYYY-MM-DD",
+        "description": "`YYYY-MM-DD`, inclusive. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "search_term": {
+        "type": "string",
+        "description": "Search term."
+      },
+      "document_type": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"Rule\"]"
+        ],
+        "description": "One or more regulations.gov document types."
+      },
+      "within_comment_period": {
+        "type": "boolean",
+        "example": false,
+        "description": "True: only documents whose comment period is open now."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Regulations.gov Documents API\n\nReturns a paginated list of regulatory documents, metadata, and category totals from Regulations.gov. It accepts search filters such as agency ID, docket ID, Federal Register document number, keywords, document types, date ranges, and comment period status.\n\n## Use cases\n\n- List all regulatory notices, proposed rules, or final rules published under a specific docket ID.\n- Look up the Regulations.gov document associated with a specific Federal Register publication number.\n- Find all documents currently open for public comment across a specific agency.\n- Track newly posted regulatory documents by filtering for a recent posted-date range.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/regulations/documents\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `agency_id` | string | No | Agency acronym as regulations.gov uses it (`EPA`, `FDA`, `DOT`); see `agencies`. Pattern: ^[A-Za-z0-9-]{1,20}$. |\n| `docket_id` | string | No | Regulations.gov docket id, e.g. `EPA-HQ-OAR-2024-0358`. Pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]{1,79}$. |\n| `document_type` | array<string> | No | One or more regulations.gov document types. |\n| `fr_doc_num` | string | No | Federal Register document number, e.g. `2024-31227`. Pattern: ^[A-Za-z0-9]{1,4}-[0-9]{1,7}$. |\n| `page` | number | No | 1-based page number. Regulations.gov serves at most 40 pages per filter set; narrow the filters (dates) to reach deeper records. |\n| `page_size` | number | No | Records per page, 5-250 (regulations.gov refuses fewer than 5 and more than 250). |\n| `posted_from` | string | No | `YYYY-MM-DD`, inclusive. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `posted_to` | string | No | `YYYY-MM-DD`, inclusive. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `search_term` | string | No | Search term. |\n| `sort` | string | No | Sort. |\n| `within_comment_period` | boolean | No | True: only documents whose comment period is open now. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"document_type_counts\": [\n    {\n      \"count\": 737119,\n      \"label\": \"Other\"\n    }\n  ],\n  \"documents\": [\n    {\n      \"agency_id\": \"FERC\",\n      \"allow_late_comments\": false,\n      \"comment_end_date\": \"2027-02-27T04:59:59Z\",\n      \"comment_start_date\": \"2026-12-28T05:00:00Z\",\n      \"docket_id\": null,\n      \"document_id\": \"FERC-2026-7592-0001\",\n      \"document_type\": \"Notice\",\n      \"fr_doc_num\": \"2026-26310\",\n      \"last_modified_date\": \"2026-12-28T18:25:37Z\",\n      \"object_id\": \"09000064b97e0b57\",\n      \"open_for_comment\": true,\n      \"posted_date\": \"2026-12-28T05:00:00Z\",\n      \"subtype\": null,\n      \"title\": \"Commission Information Collection Activities (Ferc-583); Comment Request; Extension\",\n      \"url\": \"https://www.regulations.gov/document/FERC-2026-7592-0001\",\n      \"withdrawn\": false,\n      \"within_comment_period\": true\n    }\n  ],\n  \"has_next\": true,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798473453753,\n  \"page\": 1,\n  \"page_size\": 25,\n  \"source_url\": \"https://api.regulations.gov/v4/documents?sort=-postedDate&page%5Bsize%5D=25&page%5Bnumber%5D=1\",\n  \"total_count\": 2008678,\n  \"total_pages\": 40\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total_count` | Total number of documents matching the filter criteria across all available pages. |\n| `document_type_counts[].label` | Name of the document category, such as 'Notice', 'Other', or 'Supporting & Related Material'. |\n| `document_type_counts[].count` | Total number of documents matching the search criteria that fall under this specific category. |\n| `documents[].document_id` | Unique Regulations.gov identifier for the document, such as 'FERC-2026-7592-0001'. |\n| `documents[].agency_id` | Acronym of the federal agency responsible for the document, such as 'FERC' or 'SEC'. |\n| `documents[].fr_doc_num` | Federal Register publication document number, or null if not applicable. |\n| `documents[].posted_date` | ISO 8601 UTC timestamp indicating when the document was posted to Regulations.gov. |\n| `documents[].open_for_comment` | Boolean indicating whether the document is currently accepting public comments. |\n| `documents[].comment_end_date` | ISO 8601 UTC timestamp indicating when the public comment period closes, or null if no deadline is set. |\n| `has_next` | Boolean indicating whether another page of results is available. |\n\n## Notes\n\n- Pagination is 1-based and strictly limited to 40 pages per query; narrow date windows using `posted_from` and `posted_to` (`YYYY-MM-DD`) to access older or deeper records.\n- Page size (`page_size`) must be an integer between 5 and 250 records per request.\n- Agency acronyms passed to `agency_id` must match Regulations.gov identifiers, which can be verified using [regulations/agencies](/apis/regulations/agencies).\n- To retrieve individual document content or download attached files, use [regulations/document](/apis/regulations/document) with a specific `document_id`.\n- Data comes from Regulations.gov and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/regulations/documents",
+  "created_at": "2026-12-28T15:20:33.855Z"
+}

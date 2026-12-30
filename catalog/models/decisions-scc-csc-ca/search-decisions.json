@@ -1,0 +1,76 @@
+{
+  "name": "decisions-scc-csc-ca/search-decisions",
+  "display_name": "Supreme Court of Canada Judgments Search Decisions",
+  "type": "api",
+  "vendor": "Supreme Court of Canada Judgments",
+  "vendor_slug": "decisions-scc-csc-ca",
+  "description": "Find Supreme Court of Canada cases on a legal topic ('duty of care police investigation', 'Charter section 8 search') or by party name.",
+  "tags": [
+    "api",
+    "decisions-scc-csc-ca",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "decisions-scc-csc-ca",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/decisions-scc-csc-ca/search-decisions"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "Result page, 25 per page (default 1); the next page number is the continuation cursor."
+      },
+      "sort": {
+        "type": "string",
+        "example": "relevance",
+        "description": "'relevance' (default) or 'date' (newest first)."
+      },
+      "query": {
+        "type": "string",
+        "example": "duty of care",
+        "description": "Words to find in the judgments; the site's syntax applies (quotes for a phrase)."
+      },
+      "date_to": {
+        "type": "string",
+        "description": "Latest judgment date, YYYY-MM-DD. Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      },
+      "language": {
+        "type": "string",
+        "example": "en",
+        "description": "Page language: 'en' (default) or 'fr'. Every judgment is published in both official languages."
+      },
+      "date_from": {
+        "type": "string",
+        "description": "Earliest judgment date, YYYY-MM-DD. Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Supreme Court of Canada Judgments Search Decisions API\n\nThis API performs full-text searches across Supreme Court of Canada judgments hosted on decisions.scc-csc.ca. It accepts text search terms alongside optional date filters and sorting preferences, returning up to 25 judgment records per page with a total hit count. Each record includes case titles, citations, publication dates, subject tags, and document links.\n\n## Use cases\n\n- Search for landmark rulings on specific legal doctrines such as duty of care or warrantless search powers.\n- Find historical judgments involving a named party, corporation, or government body.\n- Track Supreme Court rulings issued within a defined date range, sorted from newest to oldest.\n- Retrieve the internal item identifiers and official citations required to fetch full judgment text.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/decisions-scc-csc-ca/search-decisions\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"duty of care\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `date_from` | string | No | Earliest judgment date, YYYY-MM-DD. Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `date_to` | string | No | Latest judgment date, YYYY-MM-DD. Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `language` | string | No | Page language: 'en' (default) or 'fr'. Every judgment is published in both official languages. |\n| `page` | number | No | Result page, 25 per page (default 1); the next page number is the continuation cursor. |\n| `query` | string | Yes | Words to find in the judgments; the site's syntax applies (quotes for a phrase). |\n| `sort` | string | No | 'relevance' (default) or 'date' (newest first). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"date_from\": null,\n  \"date_to\": null,\n  \"language\": \"en\",\n  \"observed_at_ms\": 1798441721534,\n  \"page\": 1,\n  \"query\": \"duty of care\",\n  \"results\": [\n    {\n      \"decision_date\": \"2007-10-04\",\n      \"item_id\": 2382,\n      \"neutral_citation\": \"2007 SCC 41\",\n      \"pdf_url\": \"https://decisions.scc-csc.ca/scc-csc/scc-csc/en/2382/1/document.do\",\n      \"report_citation\": \"[2007] 3 SCR 129\",\n      \"subjects\": [\n        \"Professional law\"\n      ],\n      \"title\": \"Hill v. Hamilton-Wentworth Regional Police Services Board\",\n      \"url\": \"https://decisions.scc-csc.ca/scc-csc/scc-csc/en/item/2382/index.do\"\n    }\n  ],\n  \"sort\": \"relevance\",\n  \"source_url\": \"https://decisions.scc-csc.ca/scc-csc/en/d/s/index.do?cont=duty+of+care&ref=&d1=&d2=&p=&col=1&su=&or=\",\n  \"total\": 1462\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | Total number of decisions matching the search parameters across all pages. |\n| `page` | Current page number returned in the response, starting at 1. |\n| `results[].item_id` | Unique integer identifier assigned to the decision on the Court's database. |\n| `results[].title` | Style of cause or case name for the decision. |\n| `results[].decision_date` | Date the judgment was rendered, formatted as YYYY-MM-DD. |\n| `results[].neutral_citation` | Official neutral citation assigned to the judgment, such as '2007 SCC 41'. |\n| `results[].report_citation` | Print citation in the Canada Supreme Court Reports (SCR), or null if unassigned. |\n| `results[].subjects` | Array of legal topic strings categorized by the Court, which may be empty. |\n| `results[].pdf_url` | Direct URL to download the official judgment PDF. |\n| `results[].url` | Web page URL for the judgment record on decisions.scc-csc.ca. |\n\n## Notes\n\n- Date filters `date_from` and `date_to` must strictly follow the YYYY-MM-DD format.\n- Results are paginated at 25 items per page; advance through the record set by incrementing the `page` parameter.\n- Phrases can be enclosed in double quotes within the `query` string to match exact word sequences.\n- Use [decisions-scc-csc-ca/get-decision](/apis/decisions-scc-csc-ca/get-decision) with a returned `item_id` to read the full judgment text, or [decisions-scc-csc-ca/resolve-citation](/apis/decisions-scc-csc-ca/resolve-citation) if you already possess an exact SCR or neutral citation.\n- Data comes from Supreme Court of Canada Judgments and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/decisions-scc-csc-ca/search-decisions",
+  "created_at": "2026-12-28T05:05:49.828Z"
+}

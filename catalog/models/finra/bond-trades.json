@@ -1,0 +1,73 @@
+{
+  "name": "finra/bond-trades",
+  "display_name": "FINRA bond, equity short Bond Trades",
+  "type": "api",
+  "vendor": "FINRA bond, equity short",
+  "vendor_slug": "finra",
+  "description": "Trade-level history for a symbol or CUSIP.",
+  "tags": [
+    "api",
+    "finra",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "finra",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/finra/bond-trades"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "cusip": {
+        "type": "string",
+        "description": "9-character CUSIP; resolved to its TRACE symbol through the securities master first. Pattern: ^[A-Za-z0-9]{9}$."
+      },
+      "limit": {
+        "type": "number",
+        "example": 50,
+        "description": "Limit."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Offset."
+      },
+      "symbol": {
+        "type": "string",
+        "example": "AAPL4880748",
+        "description": "FINRA TRACE symbol (e.g. AAPL4880748). Pattern: ^[A-Za-z0-9.]+$."
+      },
+      "end_date": {
+        "type": "string",
+        "description": "YYYY-MM-DD; default today (UTC). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "YYYY-MM-DD; default 7 days before end_date. FINRA serves roughly one year of intraday history. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FINRA bond, equity short Bond Trades API\n\nThis endpoint returns individual TRACE secondary market trade records for a corporate or agency bond, sorted with the most recent executions first. Queries require an identifier—either a TRACE symbol or a 9-character CUSIP—along with optional start and end dates. Each trade record includes execution timestamp, volume, price, yield, reporting side, and regulatory modifiers.\n\n## Use cases\n\n- Auditing best execution by verifying execution timestamps, prices, and counterparty classifications against benchmark data.\n- Analyzing intraday liquidity and spread behavior for a specific bond over recent trading sessions.\n- Measuring institutional versus retail trade activity by tracking transaction quantities and dealer-to-customer trades.\n- Calculating volume-weighted average prices (VWAP) over custom intraday or multi-day intervals.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/finra/bond-trades\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"symbol\": \"AAPL4880748\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cusip` | string | No | 9-character CUSIP; resolved to its TRACE symbol through the securities master first. Pattern: ^[A-Za-z0-9]{9}$. |\n| `end_date` | string | No | YYYY-MM-DD; default today (UTC). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `limit` | number | No | Limit. |\n| `offset` | number | No | Offset. |\n| `start_date` | string | No | YYYY-MM-DD; default 7 days before end_date. FINRA serves roughly one year of intraday history. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `symbol` | string | No | FINRA TRACE symbol (e.g. AAPL4880748). Pattern: ^[A-Za-z0-9.]+$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"cusip\": \"037833DQ0\",\n  \"end_date\": \"2026-12-28\",\n  \"issuer_name\": \"APPLE INC\",\n  \"limit\": 50,\n  \"next_offset\": null,\n  \"observed_at_ms\": 1798477691364,\n  \"offset\": 0,\n  \"source\": \"FixedIncomeMarket/CorporateAndAgencyTradeHistory\",\n  \"start_date\": \"2026-12-21\",\n  \"symbol\": \"AAPL4880748\",\n  \"total\": 25,\n  \"trades\": [\n    {\n      \"as_of\": null,\n      \"ats\": null,\n      \"contra_party_type\": \"C\",\n      \"execution_date\": \"2026-12-24\",\n      \"execution_time\": \"11:25:38\",\n      \"modifier\": null,\n      \"modifier2\": null,\n      \"price\": 60.916,\n      \"quantity\": 2000,\n      \"quantity_capped\": false,\n      \"remuneration\": \"C\",\n      \"reporting_party_type\": \"D\",\n      \"side\": \"B\",\n      \"special_price\": null,\n      \"status\": \"M\",\n      \"yield\": 6.172919\n    }\n  ],\n  \"url\": \"https://www.finra.org/finra-data/fixed-income/trade-history?symbol=AAPL4880748&bondType=CA\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `trades[].execution_date` | Date the transaction occurred, formatted as YYYY-MM-DD. |\n| `trades[].execution_time` | Time the transaction was executed, formatted as HH:MM:SS. |\n| `trades[].price` | Executed bond price expressed as a percentage of par value. |\n| `trades[].quantity` | Total face value quantity of bonds transacted. |\n| `trades[].yield` | Calculated annual yield for the trade execution, expressed as a percentage. |\n| `trades[].side` | Capacity of the reporting party in the trade, where 'B' denotes a buy and 'S' denotes a sell. |\n| `trades[].contra_party_type` | Counterparty type code, such as 'D' for dealer or 'C' for customer. |\n| `trades[].ats` | Flag indicating if the execution occurred on an Alternative Trading System ('Y' or null). |\n| `total` | Total count of trade records returned for the specified query and date range. |\n\n## Notes\n\n- Input either a TRACE `symbol` or a 9-character `cusip`; if provided, the CUSIP is resolved to its TRACE symbol prior to execution.\n- Dates must follow `YYYY-MM-DD` format; when omitted, `end_date` defaults to today (UTC) and `start_date` defaults to 7 days prior, with roughly one year of history available.\n- Pagination is controlled using `limit` and `offset`; `next_offset` provides the value for retrieving the next page of records, returning null on the final page.\n- For summary pricing data or finding symbols, see [finra/bond-search](/apis/finra/bond-search) and [finra/bond-price-history](/apis/finra/bond-price-history).\n- Data comes from FINRA bond, equity short and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/finra/bond-trades",
+  "created_at": "2026-12-28T14:37:28.187Z"
+}

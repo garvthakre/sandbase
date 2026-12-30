@@ -1,0 +1,67 @@
+{
+  "name": "destatis-de/search-statistics",
+  "display_name": "Destatis GENESIS-Online Search Statistics",
+  "type": "api",
+  "vendor": "Destatis GENESIS-Online",
+  "vendor_slug": "destatis-de",
+  "description": "Start here with a topic (Verbraucherpreisindex, consumer price, Miete, Bevölkerung) to find statistic codes and table codes; then call statistic (tables of one statistic) or table_data (cells of one table).",
+  "tags": [
+    "api",
+    "destatis-de",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "destatis-de",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/destatis-de/search-statistics"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "query": {
+        "type": "string",
+        "example": "Verbraucherpreisindex",
+        "description": "Search term(s). GENESIS matches whole words in the language given; German terms find more."
+      },
+      "language": {
+        "type": "string",
+        "example": "de",
+        "description": "Language of the search index to query (labels are always returned in both)."
+      },
+      "operator": {
+        "type": "string",
+        "example": "AND",
+        "description": "How several words combine."
+      },
+      "region_variable": {
+        "type": "string",
+        "description": "Keep only statistics offering this regional breakdown variable, e.g. DLAND (16 Länder), KREISE (districts), DINSG (Germany). Pattern: ^[A-Za-z0-9_]{1,10}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Destatis GENESIS-Online Search Statistics API\n\nThis endpoint performs a full-text search across the Destatis GENESIS-Online catalog using a search query and optional regional or linguistic filters. It returns matched statistic codes, table codes, and variable codes, along with fully resolved metadata including subject categories and regional breakdowns for each matched statistic. Use this endpoint to identify relevant statistic and table identifiers before querying specific data tables.\n\n## Use cases\n\n- Locate the official statistic codes and table identifiers associated with consumer price indices or inflation.\n- Filter economic statistics to only those that offer breakdown data by German federal state (Länder).\n- Discover variable and classification codes associated with housing and rental price statistics.\n- Retrieve the direct Destatis catalog URLs and bilingual titles for demographic and population datasets.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/destatis-de/search-statistics\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"Verbraucherpreisindex\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `language` | string | No | Language of the search index to query (labels are always returned in both). |\n| `operator` | string | No | How several words combine. |\n| `query` | string | Yes | Search term(s). GENESIS matches whole words in the language given; German terms find more. |\n| `region_variable` | string | No | Keep only statistics offering this regional breakdown variable, e.g. DLAND (16 Länder), KREISE (districts), DINSG (Germany). Pattern: ^[A-Za-z0-9_]{1,10}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 2,\n  \"language\": \"de\",\n  \"observed_at_ms\": 1798474806259,\n  \"operator\": \"AND\",\n  \"query\": \"Verbraucherpreisindex\",\n  \"statistics\": [\n    {\n      \"categories\": [\n        {\n          \"code\": \"6\",\n          \"name\": {\n            \"de\": \"Preise, Verdienste, Einkommen und Verbrauch\",\n            \"en\": \"Prices, earnings, income, consumption expenditure\"\n          }\n        }\n      ],\n      \"code\": \"61111\",\n      \"name\": {\n        \"de\": \"Verbraucherpreisindex für Deutschland\",\n        \"en\": \"Consumer price index for Germany\"\n      },\n      \"region_variables\": [\n        {\n          \"code\": \"DLAND\",\n          \"name\": {\n            \"de\": \"Bundesländer\",\n            \"en\": \"Länder\"\n          }\n        }\n      ],\n      \"url\": \"https://genesis.destatis.de/datenbank/online/statistic/61111/details\",\n      \"variables\": [\n        {\n          \"code\": \"PREIS1\",\n          \"name\": {\n            \"de\": \"Verbraucherpreisindex\",\n            \"en\": \"Consumer price index\"\n          }\n        }\n      ]\n    }\n  ],\n  \"table_codes\": [\n    \"61111-0020\"\n  ],\n  \"terms\": [\n    \"verbraucherpreisindex\"\n  ],\n  \"unresolved_statistic_codes\": [],\n  \"url\": \"https://genesis.destatis.de/datenbank/online/search?searchTerm=Verbraucherpreisindex&language=de\",\n  \"variable_codes\": [\n    \"PREIS3\"\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of statistics returned in the search results. |\n| `statistics[].code` | The unique numerical identifier for the statistic (e.g., '61111'). |\n| `statistics[].name.de` | The official German title of the statistic. |\n| `statistics[].name.en` | The official English title of the statistic. |\n| `statistics[].categories[].code` | The classification code for the subject area hierarchy. |\n| `statistics[].region_variables[].code` | The identifier for the available regional breakdown, such as DLAND for federal states or DINSG for national level. |\n| `statistics[].variables[].code` | The code representing a measurement or classification variable within the statistic (e.g., PREIS1). |\n| `table_codes[]` | A list of unique table identifier strings that match the search query across the database. |\n| `variable_codes[]` | A list of all individual variable code strings matching the search query. |\n| `observed_at_ms` | The Unix timestamp in milliseconds indicating when the search result was generated. |\n\n## Notes\n\n- The search index matches whole words in the specified language, and querying in German typically yields more results than English.\n- Use the returned table codes with [destatis-de/table-data](/apis/destatis-de/table-data) to fetch actual cell values, or inspect a specific statistic code using [destatis-de/statistic](/apis/destatis-de/statistic).\n- Setting `region_variable` restricts results to statistics that include specific regional aggregation levels, such as `DLAND` (16 Länder) or `KREISE` (districts).\n- Data comes from Destatis GENESIS-Online and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/destatis-de/search-statistics",
+  "created_at": "2026-12-28T14:29:59.755Z"
+}

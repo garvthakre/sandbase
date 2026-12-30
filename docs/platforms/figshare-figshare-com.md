@@ -1,0 +1,24 @@
+# Figshare (figshare.com) API: 4 endpoints with pricing and code examples
+
+Call 4 Figshare (figshare.com) endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
+
+| Endpoint | What it does | Price |
+|---|---|---|
+| [`figshare/get-article`](../models/figshare/get-article.md) | When you have a Figshare article ID and need its full description, authors, license, and downloadable file list. | variable (reference: $0.002) |
+| [`figshare/list-articles`](../models/figshare/list-articles.md) | When browsing the latest public datasets, figures, or software published on Figshare. | variable (reference: $0.002) |
+| [`figshare/list-categories`](../models/figshare/list-categories.md) | When discovering Figshare subject taxonomy category IDs and hierarchy paths. | variable (reference: $0.002) |
+| [`figshare/search-articles`](../models/figshare/search-articles.md) | When searching Figshare for scientific datasets, code repositories, figures, or supplementary research outputs by keyword. | variable (reference: $0.002) |
+
+## Quick start
+
+[Preview `figshare/get-article` and its catalog price](https://sandbaseai.github.io/cli/catalog/#filters=q=figshare%2Fget-article) without an API key or a model call.
+
+The curl command below sends a live request and may incur charges.
+
+```bash
+curl https://api.sandbase.ai/v1/run \
+  -H "Authorization: Bearer $SANDBASE_API_KEY" -H 'Content-Type: application/json' \
+  -d '{"model": "figshare/get-article", "article_id": 35501313}'
+```
+
+Get a key at [sandbase.ai](https://www.sandbase.ai/console). Back to [all platforms](README.md).

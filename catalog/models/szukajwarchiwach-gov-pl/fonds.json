@@ -1,0 +1,55 @@
+{
+  "name": "szukajwarchiwach-gov-pl/fonds",
+  "display_name": "Szukaj w Archiwach Fonds",
+  "type": "api",
+  "vendor": "Szukaj w Archiwach",
+  "vendor_slug": "szukajwarchiwach-gov-pl",
+  "description": "Understanding a collection before going through it, and getting its series ids.",
+  "tags": [
+    "api",
+    "szukajwarchiwach-gov-pl",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "szukajwarchiwach-gov-pl",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/szukajwarchiwach-gov-pl/fonds"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A fonds page on szukajwarchiwach.gov.pl, e.g. https://www.szukajwarchiwach.gov.pl/zespol/-/zespol/95482. Give url or fonds_id, not both."
+      },
+      "fonds_id": {
+        "type": "number",
+        "example": 95482,
+        "description": "The number in the fonds page's address, e.g. 95482; not the archival reference."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.004)",
+    "formula_variables": [],
+    "reference_price": 0.004
+  },
+  "readme": "# Szukaj w Archiwach Fonds API\n\nThis API retrieves detailed metadata for a single archival fonds (zespół) from Szukaj w Archiwach. It returns administrative data, content summaries, creator history, language information, access conditions, unit and scan counts, and the list of component series. Requests require either a numerical `fonds_id` or a valid page `url`.\n\n## Use cases\n\n- Evaluating the scope, date range, and contents of an archival fonds before requesting records.\n- Extracting series IDs to browse sub-series or query units in subsequent requests.\n- Checking total scan counts and access conditions to determine digitization availability.\n- Reviewing the creator's administrative history and former names to verify provenance.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/szukajwarchiwach-gov-pl/fonds\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"fonds_id\": 95482}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `fonds_id` | number | No | The number in the fonds page's address, e.g. 95482; not the archival reference. |\n| `url` | string | No | A fonds page on szukajwarchiwach.gov.pl, e.g. https://www.szukajwarchiwach.gov.pl/zespol/-/zespol/95482. Give url or fonds_id, not both. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"access\": \"Udostępniany w całości\",\n  \"archive\": {\n    \"name\": \"Archiwum Państwowe w Kaliszu\",\n    \"url\": \"https://www.szukajwarchiwach.gov.pl/web/archiwum-panstwowe-w-kaliszu\"\n  },\n  \"classification\": \"urzędy stanu cywilnego i akta metrykalne\",\n  \"content\": \"Akta urodzeń (1826-1923, za lata 1809-1858 tylko skorowidz), akta małżeństw (1826-1923), akta zgonów (1826-1923).\",\n  \"creator\": null,\n  \"date_span\": \"1809-1923\",\n  \"dates\": \"1809-1923.\",\n  \"fonds_id\": 95482,\n  \"foreign_name\": null,\n  \"former_name\": \"Akta stanu cywilnego Parafii Ewangelicko-Augsburskiej Prażuchy, Urząd Stanu Cywilnego Prażuchy - parafia ewangelicko-augsburska, Księgi metrykalne parafii ew...\",\n  \"history\": \"Obowiązek urzędowej rejestracji urodzeń, małżeństw i zgonów na ziemiach polskich wprowadził w XVI w. kościół katolicki, a po nim w XVII w. kościół ewangelick...\",\n  \"languages\": [\n    \"rosyjski\"\n  ],\n  \"listed_unit_count\": 103,\n  \"name\": \"Akta stanu cywilnego Parafii Ewangelicko-Augsburskiej w Prażuchach\",\n  \"observed_at_ms\": 1798476610235,\n  \"reference\": \"11/739/0\",\n  \"scan_count\": 9133,\n  \"series\": [\n    {\n      \"dates\": \"1809 - 1916\",\n      \"name\": \"Akta urodzeń, małżeństw, zgonów\",\n      \"number\": \"1\",\n      \"scan_count\": 9133,\n      \"series_id\": 481829,\n      \"url\": \"https://www.szukajwarchiwach.gov.pl/seria?p_p_id=Seria&p_p_lifecycle=0&_Seria_nameofjsp=jednostki&_Seria_id_serii=481829\"\n    }\n  ],\n  \"url\": \"https://www.szukajwarchiwach.gov.pl/zespol/-/zespol/95482\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `fonds_id` | The unique numerical identifier for the fonds within the platform database. |\n| `reference` | The official archival reference code assigned to the collection, such as '11/739/0'. |\n| `name` | The primary official title of the archival collection. |\n| `archive.name` | The name of the physical state archive or institution holding the collection. |\n| `date_span` | The earliest and latest recorded years covered by records in the fonds, formatted as a year range. |\n| `content` | A narrative summary describing the types of records and document types contained in the collection. |\n| `languages[]` | The languages used in the documents within the fonds, such as Polish, German, or Russian. |\n| `listed_unit_count` | The total number of cataloged archival units belonging to the fonds. |\n| `scan_count` | The total number of digital image scans available for items in the fonds. |\n| `series[].series_id` | The unique numerical identifier for a constituent series inside the collection. |\n\n## Notes\n\n- Provide either `fonds_id` or `url` in the request, but not both.\n- The `fonds_id` is the internal portal ID from the URL path, distinct from the archival `reference` code.\n- Requests for unknown or nonexistent IDs return a `not_found` error.\n- To retrieve individual items belonging to the collection, query [szukajwarchiwach-gov-pl/list-units](/apis/szukajwarchiwach-gov-pl/list-units) using the collection's identifiers.\n- Data comes from Szukaj w Archiwach and is returned as the source publishes it.\n\n## Pricing\n\n$0.004 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/szukajwarchiwach-gov-pl/fonds",
+  "created_at": "2026-12-28T15:31:46.286Z"
+}

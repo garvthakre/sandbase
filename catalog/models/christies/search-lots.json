@@ -1,0 +1,93 @@
+{
+  "name": "christies/search-lots",
+  "display_name": "Christie's Search Lots",
+  "type": "api",
+  "vendor": "Christie's",
+  "vendor_slug": "christies",
+  "description": "Find lots by artist, title or keyword across all Christie's sales; refine with the `filter_groups` option ids.",
+  "tags": [
+    "api",
+    "christies",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "christies",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/christies/search-lots"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page; pass `next_page` from the previous result."
+      },
+      "sort": {
+        "type": "string",
+        "example": "relevance",
+        "description": "Sort order (`realized_*` applies to sold lots). The source has one chronological order per scope: `date_desc` (newest sale first) for `sold`, `date_asc` (soonest sale first) for `upcoming`; the opposite direction is an `invalid_input` error."
+      },
+      "query": {
+        "type": "string",
+        "example": "art",
+        "description": "Keyword(s): artist, title, medium..."
+      },
+      "scope": {
+        "type": "string",
+        "example": "sold",
+        "description": "`sold`: past lots with prices realised; `upcoming`: lots in open or future sales."
+      },
+      "filters": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"filter_groups[].options[].id\"]"
+        ],
+        "description": "Facet option ids from `filter_groups[].options[].id`, e.g. `CoaArtistValues{Pablo+Picasso}`."
+      },
+      "language": {
+        "type": "string",
+        "example": "en",
+        "description": "Site language for labels and formatted amounts (en verified with US context, fr with FR context)."
+      },
+      "estimate_low": {
+        "type": "number",
+        "example": 10,
+        "description": "Minimum estimate (sale currency units)."
+      },
+      "estimate_high": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum estimate."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Christie's Search Lots API\n\nThis API searches Christie's online catalog of past and upcoming auction lots using keyword queries and facet filters. It returns matching lots with sale details, estimates, and realized prices alongside available facet aggregates. Use it to find specific works across sales or monitor upcoming lots by artist, title, or medium.\n\n## Use cases\n\n- Track historical hammer and realized prices for a specific artist across past Christie's auctions.\n- Monitor upcoming lots matching specific keyword criteria to identify bidding opportunities.\n- Filter auction inventory by estimate ranges and category facets to find pieces within a target budget.\n- Retrieve Christie's internal object IDs and sale IDs to fetch deeper lot-level records.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/christies/search-lots\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"art\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `estimate_high` | number | No | Maximum estimate. |\n| `estimate_low` | number | No | Minimum estimate (sale currency units). |\n| `filters` | array<string> | No | Facet option ids from `filter_groups[].options[].id`, e.g. `CoaArtistValues{Pablo+Picasso}`. |\n| `language` | string | No | Site language for labels and formatted amounts (en verified with US context, fr with FR context). |\n| `page` | number | No | 1-based page; pass `next_page` from the previous result. |\n| `query` | string | Yes | Keyword(s): artist, title, medium... |\n| `scope` | string | No | `sold`: past lots with prices realised; `upcoming`: lots in open or future sales. |\n| `sort` | string | No | Sort order (`realized_*` applies to sold lots). The source has one chronological order per scope: `date_desc` (newest sale first) for `sold`, `date_asc` (soonest sale first) for `upcoming`; the opposite direction is an `invalid_input` error. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 20,\n  \"filter_groups\": [\n    {\n      \"count\": null,\n      \"display\": \"checkbox\",\n      \"high\": 0,\n      \"id\": \"SaleType\",\n      \"low\": 0,\n      \"options\": [\n        {\n          \"coa_id\": null,\n          \"count\": 42570,\n          \"id\": \"SaleType{NormalSale%7cOnlineOnly}\",\n          \"label\": \"Auction\"\n        }\n      ],\n      \"title\": \"Ways to Buy\"\n    }\n  ],\n  \"language\": \"en\",\n  \"lots\": [\n    {\n      \"analytics_id\": \"2625.528\",\n      \"consigner_information\": null,\n      \"current_bid_text\": null,\n      \"description_html\": \"Art & Language (Active since 1967) <BR>\\nIndex: Incident in a Museum VI <BR>\\nstamped with the artist's signature, signed and dated 'VI Art & LANGUAGE 1986 Mic...\",\n      \"end_date\": \"2011-11-09T00:00:00\",\n      \"estimate_high\": null,\n      \"estimate_low\": null,\n      \"estimate_on_request\": false,\n      \"estimate_text\": \"USD 65,000 - 85,000\",\n      \"estimate_visible\": true,\n      \"event_type\": \"Sale\",\n      \"image_url\": \"https://www.christies.com/img/lotimages/2011/NYR/2011_NYR_02625_0528_000(art_language_index_incident_in_a_museum_vi122007).jpg?mode=max\",\n      \"is_auction_over\": true,\n      \"is_in_progress\": false,\n      \"lot_number\": \"528\",\n      \"lot_withdrawn\": false,\n      \"object_id\": \"5503194\",\n      \"price_on_request\": false,\n      \"price_realised\": null,\n      \"price_realised_text\": \"USD 110,500\",\n      \"sale\": {\n        \"location\": \"New York\",\n        \"sale_id\": \"23611\",\n        \"sale_number\": \"2625\",\n        \"type\": \"NormalSale\"\n      },\n      \"sale_number\": \"2625\",\n      \"start_date\": \"2011-11-09T00:00:00\",\n      \"title_primary\": \"Art & Language (Active since 1967)\",\n      \"title_secondary\": \"Index: Incident in a Museum VI\",\n      \"title_tertiary\": null,\n      \"url\": \"https://www.christies.com/en/lot/lot-5503194\"\n    }\n  ],\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798474404612,\n  \"page\": 1,\n  \"query\": \"art\",\n  \"scope\": \"sold\",\n  \"sort\": \"relevance\",\n  \"total_pages\": 500,\n  \"total_results\": 42570\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of lot items returned in the current page response, up to 20. |\n| `total_results` | Total number of lots matching the search query and filter criteria across all pages. |\n| `filter_groups[].options[].id` | The facet identifier string to pass into the request filters array to narrow search results. |\n| `lots[].object_id` | Unique string identifier for the lot item, used to look up full lot records. |\n| `lots[].lot_number` | The lot catalog number assigned within its respective auction. |\n| `lots[].price_realised_text` | Formatted final hammer/realized price string including the sale currency code. |\n| `lots[].estimate_text` | Formatted low and high pre-sale estimate range string including currency code. |\n| `lots[].sale.sale_id` | Unique identifier for the auction sale containing this lot. |\n| `next_page` | The 1-based page number to request for the next set of 20 results, or null if on the last page. |\n\n## Notes\n\n- Pagination advances 20 lots per page; pass the integer from `next_page` into the `page` request parameter.\n- Chronological sorting depends on scope: use `date_desc` for `sold` lots and `date_asc` for `upcoming` lots; swapping the sort directions produces an `invalid_input` error.\n- Archive coverage extends back to approximately 1995; sales held earlier or only listed in printed catalogs return a `total_results` of 0.\n- To retrieve complete information for a specific lot discovered in search results, pass `lots[].object_id` to [christies/get-lot](/apis/christies/get-lot).\n- Data comes from Christie's and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/christies/search-lots",
+  "created_at": "2026-12-28T14:18:27.656Z"
+}

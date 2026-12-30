@@ -1,7 +1,10 @@
-# xAI models on SandBase · Pricing and examples
+# xAI models and data APIs on SandBase · Pricing and examples
+
+26 models · 14 data APIs
 
 Choose a category, then open an ID for pricing, inputs and code examples.
 
+- [Data APIs (14)](#data-apis)
 - [Language models (4)](#language-models)
 - [Image models (7)](#image-models)
 - [Video models (13)](#video-models)
@@ -9,6 +12,25 @@ Choose a category, then open an ID for pricing, inputs and code examples.
 - [Quick start](#quick-start)
 
 [Search xAI in the CLI catalog](https://sandbaseai.github.io/cli/catalog/#filters=q=platform%3A%22xAI%22) · Add keywords or filter by type and price. No API key required.
+
+## Data APIs
+
+| Endpoint | What it does | Price |
+|---|---|---|
+| [`x-ai/consumer-plans`](../models/x-ai/consumer-plans.md) | To compare SuperGrok and X plans, find what a plan includes (Grok Bot, Imagine video, API access, usage multiple) or its price. | variable (reference: $0.01) |
+| [`x-ai/get-bot-listing`](../models/x-ai/get-bot-listing.md) | To read what a marketplace bot does and how to import it, or check a Grok Bot plugin's publisher, marketplace link and terms. | variable (reference: $0.01) |
+| [`x-ai/get-model`](../models/x-ai/get-model.md) | To answer what a specific Grok model supports (modalities, tools, reasoning, context, regions, rate limits) or costs. | variable (reference: $0.01) |
+| [`x-ai/get-news-post`](../models/x-ai/get-news-post.md) | To read an xAI announcement such as a model launch, a compute partnership or a Grok Bot change, with its exact date. | variable (reference: $0.01) |
+| [`x-ai/get-page`](../models/x-ai/get-page.md) | To read official Grok API guidance such as rate limit tiers, prompt caching rules, structured outputs or the REST API reference, ideally… | variable (reference: $0.01) |
+| [`x-ai/get-site-page`](../models/x-ai/get-site-page.md) | Get page titles, outlines, links, and stripped Markdown content from x.ai, grok.com, and spacexsi.com by providing a relative path or full… | variable (reference: $0.01) |
+| [`x-ai/list-changelog`](../models/x-ai/list-changelog.md) | To see what shipped in a Grok Bot or Grok Build release, when a feature landed, or what changed recently. | variable (reference: $0.01) |
+| [`x-ai/list-marketplace-bots`](../models/x-ai/list-marketplace-bots.md) | To find ready-made Grok Bots for a job or browse a marketplace category before reading one with get_bot_listing. | variable (reference: $0.01) |
+| [`x-ai/list-models`](../models/x-ai/list-models.md) | To list current Grok API models, compare context windows and prices, or find which model xAI recommends for a task. | variable (reference: $0.01) |
+| [`x-ai/list-news`](../models/x-ai/list-news.md) | To find xAI announcements (model launches, Grok Bot, compute partnerships, Colossus) and their dates before reading one with get_news_post. | variable (reference: $0.01) |
+| [`x-ai/list-pages`](../models/x-ai/list-pages.md) | To browse what the docs cover, list every Grok Bot or Grok Build page, or find the model-capabilities guides, before reading one with… | variable (reference: $0.01) |
+| [`x-ai/model-pricing`](../models/x-ai/model-pricing.md) | To answer what a Grok model, tool call, batch request or storage costs. | variable (reference: $0.01) |
+| [`x-ai/release-notes`](../models/x-ai/release-notes.md) | To find when a Grok model, API feature, price or deprecation shipped, or what changed recently. | variable (reference: $0.01) |
+| [`x-ai/search-docs`](../models/x-ai/search-docs.md) | To find the docs.grok.com page for a Grok API topic (prompt caching, function calling, structured outputs, Batch API, rate limits, voice,… | variable (reference: $0.01) |
 
 ## Language models
 
@@ -58,14 +80,14 @@ Choose a category, then open an ID for pricing, inputs and code examples.
 
 ## Quick start
 
-[Preview `x-ai/grok-4.3` and its catalog price](https://sandbaseai.github.io/cli/catalog/#filters=q=x-ai%2Fgrok-4.3) without an API key or a model call.
+[Preview `x-ai/consumer-plans` and its catalog price](https://sandbaseai.github.io/cli/catalog/#filters=q=x-ai%2Fconsumer-plans) without an API key or a model call.
 
 The curl command below sends a live request and may incur charges.
 
 ```bash
-curl https://api.sandbase.ai/v1/chat/completions \
+curl https://api.sandbase.ai/v1/run \
   -H "Authorization: Bearer $SANDBASE_API_KEY" -H 'Content-Type: application/json' \
-  -d '{"model": "x-ai/grok-4.3", "messages": [{"role": "user", "content": "Hello"}]}'
+  -d '{"model": "x-ai/consumer-plans"}'
 ```
 
 Get a key at [sandbase.ai](https://www.sandbase.ai/console). Back to [all platforms](README.md).

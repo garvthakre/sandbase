@@ -6,7 +6,7 @@
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 
-Resolve an employer name to its Glassdoor employer id, e.g.
+Find Glassdoor employers matching a search term. Get autocomplete suggestions including company names, employer IDs, website domains, and logo URLs.
 
 ## Pricing
 

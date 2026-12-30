@@ -1,0 +1,80 @@
+{
+  "name": "comptroller-texas/search-sales-tax-locations",
+  "display_name": "Texas Comptroller Search Sales Tax Locations",
+  "type": "api",
+  "vendor": "Texas Comptroller",
+  "vendor_slug": "comptroller-texas",
+  "description": "Find which businesses hold sales tax permits in a ZIP code, or locate a store by its trade name when the legal name is unknown; chain taxpayer_id into get_sales_tax_permit_holder or get_franchise_account.",
+  "tags": [
+    "api",
+    "comptroller-texas",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "comptroller-texas",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/comptroller-texas/search-sales-tax-locations"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Page."
+      },
+      "status": {
+        "type": "string",
+        "example": "ACTIVE",
+        "description": "Status."
+      },
+      "sort_by": {
+        "type": "string",
+        "example": "taxpayer_id",
+        "description": "Sort column (the site's default is location_name)."
+      },
+      "zip_code": {
+        "type": "string",
+        "description": "Pattern: ^[0-9]{5}$."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 25,
+        "description": "Page size."
+      },
+      "sort_order": {
+        "type": "string",
+        "example": "ASC",
+        "description": "Sort order."
+      },
+      "location_name": {
+        "type": "string",
+        "example": "Tesla",
+        "description": "Location name."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Texas Comptroller Search Sales Tax Locations API\n\nThis API searches Texas sales tax permitted business locations using a 5-digit ZIP code or an outlet trade name. It returns a paginated list of matching physical locations along with address details, permit validity dates, permit status, and the associated taxpayer ID.\n\n## Use cases\n\n- List all permitted sales tax locations operating within a specific 5-digit Texas ZIP code.\n- Identify the legal taxpayer ID of a business when only its store or trade name is known.\n- Filter for currently active or inactive sales tax permits across retail outlets.\n- Retrieve taxpayer IDs to pass into [comptroller-texas/get-sales-tax-permit-holder](/apis/comptroller-texas/get-sales-tax-permit-holder) or [comptroller-texas/get-franchise-account](/apis/comptroller-texas/get-franchise-account) for full entity profiles.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/comptroller-texas/search-sales-tax-locations\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"location_name\": \"Tesla\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `location_name` | string | No | Location name. |\n| `page` | number | No | Page. |\n| `page_size` | number | No | Page size. |\n| `sort_by` | string | No | Sort column (the site's default is location_name). |\n| `sort_order` | string | No | Sort order. |\n| `status` | string | No | Status. |\n| `zip_code` | string | No | Pattern: ^[0-9]{5}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"has_more\": true,\n  \"locations\": [\n    {\n      \"city\": \"ARLINGTON\",\n      \"location_name\": \"TESLA\",\n      \"location_number\": \"00001\",\n      \"permit_end_date\": null,\n      \"permit_start_date\": \"2017-02-01\",\n      \"state\": \"TX\",\n      \"status\": \"INACTIVE\",\n      \"street\": \"1200 BALLPARK WAY\",\n      \"taxpayer_id\": \"32052717215\",\n      \"zip\": \"76011\"\n    }\n  ],\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798442611518,\n  \"page\": 1,\n  \"page_size\": 25,\n  \"query\": {\n    \"location_name\": \"Tesla\"\n  },\n  \"returned\": 25,\n  \"source_url\": \"https://comptroller.texas.gov/taxes/sales/taxpayer-search.php\",\n  \"total_count\": 82\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `locations[].location_name` | The registered trade or outlet name of the business location. |\n| `locations[].location_number` | The five-digit identifier assigned to this specific outlet by the state. |\n| `locations[].taxpayer_id` | The 11-digit Texas taxpayer identifier for the permit holder. |\n| `locations[].status` | The current permit status for the location, such as ACTIVE or INACTIVE. |\n| `locations[].street` | The street address where the permitted location operates. |\n| `locations[].permit_start_date` | The date the sales tax permit became effective, formatted as YYYY-MM-DD. |\n| `locations[].permit_end_date` | The date the sales tax permit ended in YYYY-MM-DD format, or null if still open. |\n| `total_count` | The total number of permitted locations matching the search query. |\n| `has_more` | Boolean flag indicating whether more pages of results are available. |\n\n## Notes\n\n- Queries accept either a `location_name` string or a 5-digit `zip_code` matching the regex `^[0-9]{5}$`.\n- Results are paginated with `page` and `page_size` (up to 100 entries per page), default-sorted by location name.\n- Use the returned `taxpayer_id` with [comptroller-texas/get-sales-tax-permit-holder](/apis/comptroller-texas/get-sales-tax-permit-holder) to retrieve owner information and mailing addresses.\n- Data comes from Texas Comptroller and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/comptroller-texas/search-sales-tax-locations",
+  "created_at": "2026-12-28T05:04:19.919Z"
+}

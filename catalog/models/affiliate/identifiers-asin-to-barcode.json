@@ -1,0 +1,64 @@
+{
+  "name": "affiliate/identifiers-asin-to-barcode",
+  "display_name": "Affiliate.com Identifiers Asin to Barcode",
+  "type": "api",
+  "vendor": "Affiliate.com",
+  "vendor_slug": "affiliate",
+  "description": "Find the UPC/EAN barcodes behind Amazon ASINs, to match an Amazon listing to other retailers.",
+  "tags": [
+    "api",
+    "affiliate",
+    "seo"
+  ],
+  "capabilities": [
+    "api",
+    "affiliate",
+    "seo"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/affiliate/identifiers-asin-to-barcode"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "asins"
+    ],
+    "properties": {
+      "asins": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "B0C792QRW6",
+          "B00AQUO5RI"
+        ],
+        "description": "Amazon ASINs, 1 to 10 per call (upstream limit)."
+      },
+      "locale": {
+        "type": "string",
+        "example": "US",
+        "description": "Amazon marketplace, for example `US`, `GB`, `DE`. Defaults to `US`."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.05)",
+    "formula_variables": [],
+    "reference_price": 0.05
+  },
+  "readme": "# Affiliate.com Identifiers Asin to Barcode API\n\nThis API converts Amazon Standard Identification Numbers (ASINs) into standard retail barcodes such as UPCs and EANs. It accepts a list of up to 10 ASINs alongside an optional Amazon marketplace locale code. The response returns an object mapping each input ASIN to an array of matching barcode strings.\n\n## Use cases\n\n- Cross-referencing Amazon catalog listings with inventory in internal warehouse management systems.\n- Matching Amazon products to listings from other retail stores for cross-merchant price tracking.\n- Converting scraped Amazon ASINs into standard UPCs or EANs for unified product catalog ingestion.\n- Identifying universal product barcodes to map affiliate links across multiple network merchants.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/affiliate/identifiers-asin-to-barcode\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"asins\": [\"B0C792QRW6\", \"B00AQUO5RI\"]}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `asins` | array<string> | Yes | Amazon ASINs, 1 to 10 per call (upstream limit). |\n| `locale` | string | No | Amazon marketplace, for example `US`, `GB`, `DE`. Defaults to `US`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"data\": {\n    \"B00AQUO5RI\": [\n      \"0615822003643\"\n    ],\n    \"B0C792QRW6\": [\n      \"0887276760049\"\n    ]\n  },\n  \"meta\": {\n    \"config\": {\n      \"asin\": {\n        \"locale\": \"US\"\n      }\n    },\n    \"from\": \"asin\",\n    \"from_total\": 2,\n    \"locale\": \"us\",\n    \"to\": \"barcode\",\n    \"to_total\": 2\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `data` | An object mapping each requested ASIN to an array of corresponding barcode strings. |\n| `meta.config.asin.locale` | The Amazon marketplace region configured for the lookup, such as US. |\n| `meta.from` | The source identifier format, which is fixed as asin. |\n| `meta.from_total` | The total number of input ASINs processed in the request. |\n| `meta.locale` | The lowercase code of the Amazon marketplace locale queried. |\n| `meta.to` | The target identifier format returned, which is fixed as barcode. |\n| `meta.to_total` | The total number of input ASINs successfully resolved to at least one barcode. |\n\n## Notes\n\n- Requests accept a minimum of 1 and a maximum of 10 ASIN strings in the asins parameter.\n- If an ASIN does not have any corresponding barcodes, its value in the data object is an empty array [].\n- The locale parameter defaults to US if omitted, but accepts other regions such as GB or DE.\n- To perform the inverse lookup, use the [affiliate/identifiers-barcode-to-asin](/apis/affiliate/identifiers-barcode-to-asin) API.\n- Data comes from Affiliate.com and is returned as the source publishes it.\n\n## Pricing\n\n$0.05 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/affiliate/identifiers-asin-to-barcode",
+  "created_at": "2026-12-28T13:53:49.561Z"
+}

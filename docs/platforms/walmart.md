@@ -1,6 +1,6 @@
-# Walmart API: 9 endpoints with pricing and code examples
+# Walmart API: 11 endpoints with pricing and code examples
 
-Call 9 Walmart endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
+Call 11 Walmart endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
 
 | Endpoint | What it does | Price |
 |---|---|---|
@@ -13,6 +13,8 @@ Call 9 Walmart endpoints through SandBase with one API key: no separate account,
 | [`walmart/search`](../models/walmart/search.md) | Search Walmart products by keyword with price, rating, reviews, seller and fulfillment badges, plus sorting, price filters and pagination. | $0.015 per call |
 | [`walmart/search-suggest`](../models/walmart/search-suggest.md) | Get search autocomplete suggestions and their rankings from the Walmart US store based on a partial keyword query. | $0.001 per run in this example (actual price may vary) |
 | [`walmart/seller`](../models/walmart/seller.md) | Get a Walmart marketplace seller page by seller ID, with seller profile, rating, review count and the seller's product listings. | $0.01 per call |
+| [`walmart/seller-products`](../models/walmart/seller-products.md) | List products sold by a specific Walmart Marketplace seller using their seller ID. Results include product identifiers, titles, prices,… | variable (reference: $0.00085) |
+| [`walmart/store`](../models/walmart/store.md) | Look up details for a physical Walmart store by its store number. Returns location coordinates, physical address, contact details, retail… | variable (reference: $0.00085) |
 
 ## Quick start
 

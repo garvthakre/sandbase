@@ -1,0 +1,91 @@
+{
+  "name": "businessregistration-utah/search-entities",
+  "display_name": "Utah business registry Search Entities",
+  "type": "api",
+  "vendor": "Utah business registry",
+  "vendor_slug": "businessregistration-utah",
+  "description": "Find Utah entities by name, entity number, principal or registered agent and get their business_id for the detail functions.",
+  "tags": [
+    "api",
+    "businessregistration-utah",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "businessregistration-utah",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/businessregistration-utah/search-entities"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "name": {
+        "type": "string",
+        "example": "ADOBE INC.",
+        "description": "Entity, DBA or reservation name text (3 characters or more, as the registry requires)."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based results page (25 rows per page; the registry serves at most 20 pages = 500 rows)."
+      },
+      "match": {
+        "type": "string",
+        "example": "starts_with",
+        "description": "How `name` is matched (the form's Starts With / Contains / Exact Match radios)."
+      },
+      "status": {
+        "type": "string",
+        "example": "active",
+        "description": "Entity status filter (the form's status dropdown: Active, Inactive, Cancelled, Pending)."
+      },
+      "entity_type": {
+        "type": "string",
+        "description": "Entity type key from list_lookup_values(kind: entity_types), e.g. B7 (Domestic Limited Liability Company), B10104 (Domestic Business Corporation), B10310 (Assumed Name (DBA)). Pattern: ^B[0-9]{1,6}$."
+      },
+      "entity_number": {
+        "type": "string",
+        "example": "<digits>-<4 digits>",
+        "description": "Public entity number in the registry's full form `<digits>-<4 digits>` (e.g. 12470848-0160). A bare business_id returned no records during reconnaissance."
+      },
+      "principal_name": {
+        "type": "string",
+        "description": "Principal (officer, member, manager) name text, 3 characters or more."
+      },
+      "formation_date_to": {
+        "type": "string",
+        "description": "Latest formation / registration date, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "formation_date_from": {
+        "type": "string",
+        "description": "Earliest formation / registration date, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "registered_agent_name": {
+        "type": "string",
+        "description": "Registered agent name text, 3 characters or more."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Utah business registry Search Entities API\n\nThis API searches the Utah business registry and returns paginated records of matching business entities, assumed names (DBAs), and name reservations. Queries can be executed using an entity name, full entity number, principal name, or registered agent name, with optional filters for registration status, entity type, and formation dates. Each matching record includes state identifiers, entity classifications, formation dates, and the internal business ID required for deeper record lookups.\n\n## Use cases\n\n- Look up an entity's internal business ID to retrieve full entity profiles or filing histories.\n- Verify the current legal status and registration date of a Utah business.\n- Search for businesses associated with a specific principal officer, manager, or registered agent.\n- Check existing registered entities and assumed names matching a given text string.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/businessregistration-utah/search-entities\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\": \"ADOBE INC.\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `entity_number` | string | No | Public entity number in the registry's full form `<digits>-<4 digits>` (e.g. 12470848-0160). A bare business_id returned no records during reconnaissance. |\n| `entity_type` | string | No | Entity type key from list_lookup_values(kind: entity_types), e.g. B7 (Domestic Limited Liability Company), B10104 (Domestic Business Corporation), B10310 (Assumed Name (DBA)). Pattern: ^B[0-9]{1,6}$. |\n| `formation_date_from` | string | No | Earliest formation / registration date, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `formation_date_to` | string | No | Latest formation / registration date, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `match` | string | No | How `name` is matched (the form's Starts With / Contains / Exact Match radios). |\n| `name` | string | No | Entity, DBA or reservation name text (3 characters or more, as the registry requires). |\n| `page` | number | No | 1-based results page (25 rows per page; the registry serves at most 20 pages = 500 rows). |\n| `principal_name` | string | No | Principal (officer, member, manager) name text, 3 characters or more. |\n| `registered_agent_name` | string | No | Registered agent name text, 3 characters or more. |\n| `status` | string | No | Entity status filter (the form's status dropdown: Active, Inactive, Cancelled, Pending). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"capped\": false,\n  \"count\": 1,\n  \"items_from\": 1,\n  \"items_to\": 1,\n  \"matched_total\": null,\n  \"observed_at_ms\": 1798476732557,\n  \"page\": 1,\n  \"page_count\": 1,\n  \"query\": {\n    \"entity_number\": null,\n    \"entity_type\": null,\n    \"formation_date_from\": null,\n    \"formation_date_to\": null,\n    \"match\": \"starts_with\",\n    \"name\": \"ADOBE INC.\",\n    \"principal_name\": null,\n    \"registered_agent_name\": null,\n    \"status\": null\n  },\n  \"results\": [\n    {\n      \"business_id\": \"6296390\",\n      \"detail_url\": \"https://businessregistration.utah.gov/BusinessSearch/BusinessInformation?businessId=6296390\",\n      \"entity_name\": \"ADOBE INC.\",\n      \"entity_number\": \"6296390-0143\",\n      \"entity_subtype\": \"Foreign Corporation\",\n      \"entity_type\": \"Foreign Business Corporation\",\n      \"file_date\": \"08/11/2006\",\n      \"file_date_iso\": \"2006-08-11\",\n      \"filing_datetime\": \"08/11/2006 12:00 AM\",\n      \"other_name\": null,\n      \"reservation_id\": null,\n      \"status\": \"Active\",\n      \"status_details\": \"Current\"\n    }\n  ],\n  \"source_url\": \"https://businessregistration.utah.gov/EntitySearch/OnlineEntitySearch\",\n  \"total\": 1\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `capped` | Boolean flag indicating whether the query exceeded the registry limit of 500 records and was truncated. |\n| `total` | Total count of matching records returned for the search query. |\n| `results[].business_id` | Internal registry identifier used to fetch comprehensive entity details. |\n| `results[].entity_number` | Public registration number formatted as digits followed by a four-digit suffix. |\n| `results[].entity_name` | Official registered name of the business entity, DBA, or reservation. |\n| `results[].entity_type` | Legal organization category, such as Foreign Business Corporation or Domestic Limited Liability Company. |\n| `results[].status` | Primary registration status, such as Active, Inactive, Cancelled, or Pending. |\n| `results[].status_details` | Secondary standing description, such as Current or Delinquent. |\n| `results[].file_date_iso` | Initial formation or filing date formatted as YYYY-MM-DD. |\n\n## Notes\n\n- Text queries for name, principal_name, and registered_agent_name require at least 3 characters.\n- Entity number searches must use the full formatted string (<digits>-<4 digits>) rather than a bare business ID.\n- Results return up to 25 items per page and cap at 20 pages (500 records total), setting capped to true if more matches exist.\n- Use the returned business_id with [businessregistration-utah/get-entity](/apis/businessregistration-utah/get-entity) or [businessregistration-utah/get-filing-history](/apis/businessregistration-utah/get-filing-history) to access full filings.\n- Data comes from Utah business registry and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/businessregistration-utah/search-entities",
+  "created_at": "2026-12-28T14:15:07.111Z"
+}

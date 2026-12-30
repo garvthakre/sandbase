@@ -1,0 +1,68 @@
+{
+  "name": "bls/bls-series-detail",
+  "display_name": "BLS labor statistics Bls Series Detail",
+  "type": "api",
+  "vendor": "BLS labor statistics",
+  "vendor_slug": "bls",
+  "description": "To learn what a series id means (its labels) without an API key, or to read history older than the API's 10-year window.",
+  "tags": [
+    "api",
+    "bls",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "bls",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/bls/bls-series-detail"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "series_id"
+    ],
+    "properties": {
+      "end_year": {
+        "type": "number",
+        "example": 1900,
+        "description": "Last year of the table; requires start_year."
+      },
+      "all_years": {
+        "type": "boolean",
+        "example": false,
+        "description": "Return the whole published history instead of the latest 10 years. Not combined with start_year/end_year."
+      },
+      "series_id": {
+        "type": "string",
+        "example": "CUUR0000SAF1",
+        "description": "BLS series id (LNS14000000, CUUR0000SA0, CES0000000001, LAUST060000000000003) or a pasted https://data.bls.gov/timeseries/<id> URL."
+      },
+      "start_year": {
+        "type": "number",
+        "example": 1900,
+        "description": "First year of the table; requires end_year."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# BLS labor statistics Bls Series Detail API\n\nThis API retrieves metadata catalog labels and historical observation data for a specific Bureau of Labor Statistics (BLS) series ID. It requires a `series_id` or series URL and can optionally take date range parameters such as `start_year` and `end_year` or `all_years`. The response contains survey descriptions, seasonal adjustment indicators, and periodic numeric values alongside original footnotes.\n\n## Use cases\n\n- Look up official survey labels, item categories, and adjustment statuses for an unfamiliar BLS series ID.\n- Retrieve the entire historical time series of a labor or price metric by setting `all_years` to true.\n- Extract specific historical date ranges for inflation or employment metrics without querying an entire dataset.\n- Capture raw numeric values and specific reporting footnote markers for statistical compliance audits.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/bls/bls-series-detail\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"series_id\": \"CUUR0000SAF1\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `all_years` | boolean | No | Return the whole published history instead of the latest 10 years. Not combined with start_year/end_year. |\n| `end_year` | number | No | Last year of the table; requires start_year. |\n| `series_id` | string | Yes | BLS series id (LNS14000000, CUUR0000SA0, CES0000000001, LAUST060000000000003) or a pasted https://data.bls.gov/timeseries/<id> URL. |\n| `start_year` | number | No | First year of the table; requires end_year. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"catalog\": [\n    {\n      \"label\": \"Series Id\",\n      \"value\": \"CUUR0000SAF1\"\n    }\n  ],\n  \"columns\": [\n    \"Jan\"\n  ],\n  \"count\": 152,\n  \"first_year\": 2016,\n  \"footnotes\": [\n    {\n      \"code\": \"X\",\n      \"text\": \"Data unavailable due to the 2025 lapse in appropriations\"\n    }\n  ],\n  \"last_year\": 2026,\n  \"observations\": [\n    {\n      \"footnote_codes\": [],\n      \"period\": \"M01\",\n      \"period_label\": \"Jan\",\n      \"raw_value\": \"248.631\",\n      \"value\": 248.631,\n      \"year\": 2016\n    }\n  ],\n  \"observed_at_ms\": 1798474740083,\n  \"seasonally_adjusted\": false,\n  \"series_id\": \"CUUR0000SAF1\",\n  \"source_url\": \"https://data.bls.gov/timeseries/CUUR0000SAF1\",\n  \"survey_name\": \"Consumer Price Index for All Urban Consumers (CPI-U)\",\n  \"title\": \"Food in U.S. city average, all urban consumers, not seasonally adjusted\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `series_id` | The unique BLS time-series identifier used to locate the dataset. |\n| `survey_name` | The formal name of the BLS survey associated with the series, such as the Consumer Price Index. |\n| `catalog[].label` | The descriptive metadata key for the series catalog attribute, such as 'Adjustment' or 'Series Title'. |\n| `catalog[].value` | The corresponding descriptive metadata string for the catalog attribute. |\n| `count` | The total number of observation records returned in the dataset. |\n| `observations[].period` | The standardized time period code for the observation, such as 'M01' for January. |\n| `observations[].value` | The reported numeric measurement for the given period as a float. |\n| `observations[].raw_value` | The exact original string representation of the observation value, preserving footnote symbols. |\n| `footnotes[].code` | The one-letter code identifying a specific reporting condition or anomaly in the data. |\n| `seasonally_adjusted` | A boolean indicating whether the series has been adjusted for seasonal variations. |\n\n## Notes\n\n- If neither `start_year`/`end_year` nor `all_years` is provided, the API defaults to returning the latest 10 years of data.\n- The `start_year` and `end_year` parameters must be supplied together and cannot be combined with `all_years`.\n- The `series_id` parameter accepts standard alphanumeric series IDs (like 'CUUR0000SAF1') or full 'https://data.bls.gov/timeseries/' URLs.\n- To fetch multiple series simultaneously rather than inspecting a single series, use [bls/bls-series](/apis/bls/bls-series).\n- Data comes from BLS labor statistics and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/bls/bls-series-detail",
+  "created_at": "2026-12-28T14:09:25.518Z"
+}

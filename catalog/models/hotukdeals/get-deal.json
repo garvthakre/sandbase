@@ -1,0 +1,55 @@
+{
+  "name": "hotukdeals/get-deal",
+  "display_name": "hotukdeals Get Deal",
+  "type": "api",
+  "vendor": "hotukdeals",
+  "vendor_slug": "hotukdeals",
+  "description": "After list_deals or search_deals, or when the user pastes a hotukdeals deal URL, to read the description, check the code or whether it expired.",
+  "tags": [
+    "api",
+    "hotukdeals",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "hotukdeals",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/hotukdeals/get-deal"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A hotukdeals.com /deals/<title>-<id> or /share-deal/<id> URL."
+      },
+      "deal_id": {
+        "type": "string",
+        "example": "5076121",
+        "description": "Thread id, e.g. 5028218. Pattern: ^[1-9][0-9]*$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# hotukdeals Get Deal API\n\nRetrieves comprehensive details for a single hotukdeals thread using either its numeric deal ID or its web URL. It returns thread content including title, pricing, merchant metadata, community voting metrics, voucher codes, and expiration status. Use this endpoint to inspect full deal data after finding candidates through listing or search queries.\n\n## Use cases\n\n- Verify whether a posted deal has expired before featuring it in an external price-tracking feed.\n- Extract active voucher codes and delivery terms from user-submitted deal URLs.\n- Fetch the full product description and original outbound retailer link for automated catalog syncs.\n- Track community sentiment and upvote temperature for a specific deal over time.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/hotukdeals/get-deal\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"deal_id\": \"5076121\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `deal_id` | string | No | Thread id, e.g. 5028218. Pattern: ^[1-9][0-9]*$. |\n| `url` | string | No | A hotukdeals.com /deals/<title>-<id> or /share-deal/<id> URL. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"author\": \"ZTS2023\",\n  \"comment_count\": 1,\n  \"deal_id\": \"5076121\",\n  \"description\": \"Citizen Men’s Automatic Tsuyosa Watch, Sapphire Crystal, Yellow Dial, Model: NJ0150-56Z\\nThe Citizen Men’s Automatic Tsuyosa Watch, available on Amazon for £1...\",\n  \"discount_percent\": null,\n  \"ends_at\": null,\n  \"group\": {\n    \"name\": \"Fashion & Accessories\",\n    \"slug\": \"fashion\"\n  },\n  \"groups\": [\n    {\n      \"name\": \"Watch\",\n      \"slug\": \"watch\"\n    }\n  ],\n  \"image_url\": \"https://images.hotukdeals.com/threads/raw/AGUDF/5076121_1/re/300x300/qt/60/5076121_1.jpg\",\n  \"is_expired\": false,\n  \"is_hot\": true,\n  \"is_local\": false,\n  \"link_host\": \"www.amazon.co.uk\",\n  \"merchant\": {\n    \"id\": \"1650\",\n    \"name\": \"Amazon\",\n    \"slug\": \"amazon-uk\"\n  },\n  \"next_best_price\": null,\n  \"observed_at_ms\": 1798478595074,\n  \"posted_at\": \"2026-12-28T13:47:35Z\",\n  \"price\": 173.42,\n  \"share_url\": \"https://www.hotukdeals.com/share-deal/5076121\",\n  \"shipping_free\": true,\n  \"shipping_price\": null,\n  \"starts_at\": null,\n  \"status\": \"Activated\",\n  \"temperature\": 135.29,\n  \"temperature_level\": \"Hot2\",\n  \"title\": \"Citizen Men’s Automatic Tsuyosa Watch, Sapphire Crystal, Yellow Dial, Model: NJ0150-56Z\",\n  \"type\": \"deal\",\n  \"updated_at\": \"2026-12-28T17:00:28Z\",\n  \"url\": \"https://www.hotukdeals.com/deals/citizen-mens-automatic-tsuyosa-watch-sapphire-crystal-yellow-dial-model-nj0150-56z-5076121\",\n  \"visit_url\": \"https://www.hotukdeals.com/visit/threadmain/5076121\",\n  \"voucher_code\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `deal_id` | Unique numeric string identifying the hotukdeals thread. |\n| `price` | Current listed deal price as a decimal number. |\n| `is_expired` | Boolean indicating whether the deal is marked as inactive or expired. |\n| `temperature` | Community voting score represented as degrees of temperature. |\n| `merchant.name` | Name of the retailer or retailer platform offering the item. |\n| `voucher_code` | Promo or discount code required to obtain the price, or null if none is needed. |\n| `groups[].slug` | URL-friendly identifier for each category or topic tag assigned to the thread. |\n| `visit_url` | Outbound redirect URL leading to the merchant's product page. |\n| `posted_at` | ISO 8601 timestamp representing when the thread was originally submitted. |\n\n## Notes\n\n- Provide either 'deal_id' (a positive integer string) or 'url' (a standard '/deals/<title>-<id>' or '/share-deal/<id>' path) to locate the thread.\n- Pair this endpoint with [hotukdeals/search-deals](/apis/hotukdeals/search-deals) or [hotukdeals/list-deals](/apis/hotukdeals/list-deals) to obtain deal IDs for batch lookup workflows.\n- Fields such as 'discount_percent', 'voucher_code', 'ends_at', and 'next_best_price' evaluate to null when not specified by the original poster.\n- Data comes from hotukdeals and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/hotukdeals/get-deal",
+  "created_at": "2026-12-28T14:48:20.26Z"
+}

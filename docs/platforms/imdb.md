@@ -1,8 +1,10 @@
-# IMDb API: 17 endpoints with pricing and code examples
+# IMDb API: 18 endpoints with pricing and code examples
 
-Call 17 IMDb endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
+Call 18 IMDb endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
 
 [Search IMDb in the CLI catalog](https://sandbaseai.github.io/cli/catalog/#filters=q=platform%3A%22IMDb%22) · Add keywords or filter by type and price. No API key required.
+
+[View 1 endpoint with a shared daily allowance](../browse/free-quota.md#quota-imdb) · [Check remaining calls](https://sandbaseai.github.io/cli/api-quota/)
 
 | Endpoint | What it does | Price |
 |---|---|---|
@@ -12,6 +14,7 @@ Call 17 IMDb endpoints through SandBase with one API key: no separate account, o
 | [`imdb/title-base-query`](../models/imdb/title-base-query.md) | Get base IMDb information for a title ID using selected language and country preferences. Use it to perform a lightweight title lookup or… | $0.007143 per call |
 | [`imdb/title-box-office-summary`](../models/imdb/title-box-office-summary.md) | Get the IMDb box-office summary for a title ID using selected language and country preferences. Use it to research reported theatrical… | $0.007143 per call |
 | [`imdb/title-chart-rankings`](../models/imdb/title-chart-rankings.md) | Get the IMDb Top 250 movie or TV chart selected by ranking type using language and country preferences. Use it to monitor chart positions… | $0.007143 per call |
+| [`imdb/title-contribution-questions`](../models/imdb/title-contribution-questions.md) | Get available contribution questions and prompts for an IMDb title using language and country preferences. | $0.007143 per call (free daily quota) |
 | [`imdb/title-countries-of-origin`](../models/imdb/title-countries-of-origin.md) | Get countries of origin associated with an IMDb title ID using selected language and country preferences. Use it to enrich regional… | $0.007143 per call |
 | [`imdb/title-critics-review-summary-query`](../models/imdb/title-critics-review-summary-query.md) | Get the IMDb critics-review summary for a title ID using selected language and country preferences. Use it to review critical reception or… | $0.007143 per call |
 | [`imdb/title-details-query`](../models/imdb/title-details-query.md) | Get IMDb title details for a title ID using selected language and country preferences. Use it to support detailed title research or enrich… | $0.007143 per call |

@@ -1,0 +1,55 @@
+{
+  "name": "paycomonline/job-map",
+  "display_name": "Paycom career pages Job Map",
+  "type": "api",
+  "vendor": "Paycom career pages",
+  "vendor_slug": "paycomonline",
+  "description": "To see where an employer is hiring or to list all open postings in one call without paging; use job for details.",
+  "tags": [
+    "api",
+    "paycomonline",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "paycomonline",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/paycomonline/job-map"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A pasted employer recruitment URL on paycomonline.net that carries the clientkey: .../v4/ats/web.php/jobs?clientkey=..., .../v4/ats/web.php/portal/{clientkey}/career-page or .../portal/{clientkey}/jobs/{job_id}. Exactly one of clientkey or url. Pattern: ^https?://(www\\.)?paycomonline\\.net/v4/ats/."
+      },
+      "clientkey": {
+        "type": "string",
+        "example": "870330F1FA6B5B9A3317D134FFAF1355",
+        "description": "The employer's 32-hex Paycom job-board key, i.e. the {clientkey} in https://www.paycomonline.net/v4/ats/web.php/portal/{clientkey}/career-page or ?clientkey=. Exactly one of clientkey or url. Pattern: ^[0-9A-Fa-f]{32}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Paycom career pages Job Map API\n\nThis API retrieves all open job postings on an employer's Paycom career board grouped by physical hiring location along with geographic coordinates. It requires either the employer's 32-character hexadecimal client key or a valid Paycom career page URL. The response includes complete location metadata and summaries for all current job openings without requiring pagination.\n\n## Use cases\n\n- Plot an employer's active job vacancies on an interactive geographic map.\n- Retrieve an employer's entire inventory of open jobs in a single request without pagination.\n- Track which locations have active hiring demand or priority openings.\n- Extract job IDs to fetch detailed job specifications via secondary endpoints.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/paycomonline/job-map\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"clientkey\": \"870330F1FA6B5B9A3317D134FFAF1355\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `clientkey` | string | No | The employer's 32-hex Paycom job-board key, i.e. the {clientkey} in https://www.paycomonline.net/v4/ats/web.php/portal/{clientkey}/career-page or ?clientkey=. Exactly one of clientkey or url. Pattern: ^[0-9A-Fa-f]{32}$. |\n| `url` | string | No | A pasted employer recruitment URL on paycomonline.net that carries the clientkey: .../v4/ats/web.php/jobs?clientkey=..., .../v4/ats/web.php/portal/{clientkey}/career-page or .../portal/{clientkey}/jobs/{job_id}. Exactly one of clientkey or url. Pattern: ^https?://(www\\.)?paycomonline\\.net/v4/ats/. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"career_page_url\": \"https://www.paycomonline.net/v4/ats/web.php/portal/870330F1FA6B5B9A3317D134FFAF1355/career-page\",\n  \"clientkey\": \"870330F1FA6B5B9A3317D134FFAF1355\",\n  \"job_count\": 8,\n  \"locations\": [\n    {\n      \"id\": \"location-22890\",\n      \"jobs\": [\n        {\n          \"is_hot_job\": true,\n          \"job_id\": 345653,\n          \"title\": \"Internal Legal Counsel\",\n          \"url\": \"https://www.paycomonline.net/v4/ats/web.php/portal/870330F1FA6B5B9A3317D134FFAF1355/jobs/345653\"\n        }\n      ],\n      \"label\": \"Manhattan, Queens, Bronx, Staten Island - New York, NY 10013\",\n      \"latitude\": 40.717287,\n      \"location_id\": \"locationId-22890\",\n      \"longitude\": -74.006968\n    }\n  ],\n  \"observed_at_ms\": 1798442278718,\n  \"source\": \"paycomonline.net\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `job_count` | The total number of open job postings listed across all locations. |\n| `locations[].id` | The internal DOM or CSS identifier for the location element on the career board. |\n| `locations[].location_id` | The identifier assigned by Paycom to the specific office or site. |\n| `locations[].label` | The human-readable name, address, or region describing the location. |\n| `locations[].latitude` | The geographic latitude coordinate of the location in decimal degrees. |\n| `locations[].longitude` | The geographic longitude coordinate of the location in decimal degrees. |\n| `locations[].jobs[].job_id` | The unique numerical identifier for the specific job posting. |\n| `locations[].jobs[].title` | The position title for the job listing. |\n| `locations[].jobs[].is_hot_job` | A boolean indicating whether the posting is flagged as a featured or priority hire. |\n| `observed_at_ms` | The Unix timestamp in milliseconds indicating when the data was retrieved. |\n\n## Notes\n\n- Requests must include exactly one of 'clientkey' (a 32-character hex string) or 'url' (a Paycom recruitment URL matching '^https?://(www\\.)?paycomonline\\.net/v4/ats/').\n- All open postings across all locations are returned in a single response, eliminating the need to handle pagination.\n- To retrieve full position details such as descriptions and salary data for a returned 'job_id', query [paycomonline/job](/apis/paycomonline/job).\n- Data comes from Paycom career pages and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/paycomonline/job-map",
+  "created_at": "2026-12-28T05:21:14.12Z"
+}

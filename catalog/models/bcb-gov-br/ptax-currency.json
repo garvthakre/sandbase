@@ -1,0 +1,75 @@
+{
+  "name": "bcb-gov-br/ptax-currency",
+  "display_name": "Banco Central do Brasil open data Ptax Currency",
+  "type": "api",
+  "vendor": "Banco Central do Brasil open data",
+  "vendor_slug": "bcb-gov-br",
+  "description": "Rates for EUR, GBP, JPY, ...",
+  "tags": [
+    "api",
+    "bcb-gov-br",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "bcb-gov-br",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/bcb-gov-br/ptax-currency"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "moeda"
+    ],
+    "properties": {
+      "top": {
+        "type": "number",
+        "example": 100,
+        "description": "Top."
+      },
+      "date": {
+        "type": "string",
+        "description": "One quotation date, YYYY-MM-DD. Mutually exclusive with the range. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "skip": {
+        "type": "number",
+        "example": 0,
+        "description": "Skip."
+      },
+      "moeda": {
+        "type": "string",
+        "example": "EUR",
+        "description": "Currency symbol from `ptax_currencies`, e.g. EUR. Pattern: ^[A-Za-z]{3}$."
+      },
+      "end_date": {
+        "type": "string",
+        "description": "Range end (inclusive), YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Range start (inclusive), YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Banco Central do Brasil open data Ptax Currency API\n\nThis API retrieves Banco Central do Brasil official PTAX exchange rate bulletins for non-BRL foreign currencies. It returns buy and sell rates against the Brazilian Real (BRL), along with US Dollar (USD) parities and bulletin classifications across intraday intervals. Requests require a valid three-letter currency code and either a specific date or an inclusive date range.\n\n## Use cases\n\n- Converting EUR, GBP, JPY, and other international currency balances into BRL for corporate financial reporting.\n- Auditing intraday exchange rate movements across opening, intermediate, and closing PTAX bulletins.\n- Tracking historical USD parity values for international foreign exchange operations.\n- Reconciling customs and cross-border trade invoices against statutory central bank exchange benchmarks.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/bcb-gov-br/ptax-currency\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"date\": \"2026-09-18\", \"moeda\": \"EUR\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `date` | string | No | One quotation date, YYYY-MM-DD. Mutually exclusive with the range. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `end_date` | string | No | Range end (inclusive), YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `moeda` | string | Yes | Currency symbol from `ptax_currencies`, e.g. EUR. Pattern: ^[A-Za-z]{3}$. |\n| `skip` | number | No | Skip. |\n| `start_date` | string | No | Range start (inclusive), YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `top` | number | No | Top. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 5,\n  \"date\": \"2026-09-18\",\n  \"end_date\": null,\n  \"moeda\": \"EUR\",\n  \"next_skip\": null,\n  \"observed_at_ms\": 1798477720333,\n  \"quotes\": [\n    {\n      \"cotacao_compra\": 5.8993,\n      \"cotacao_venda\": 5.9005,\n      \"data_hora_cotacao\": \"2026-09-18 10:02:17.05066\",\n      \"paridade_compra\": 1.1468,\n      \"paridade_venda\": 1.1469,\n      \"tipo_boletim\": \"Abertura\"\n    }\n  ],\n  \"start_date\": null,\n  \"url\": \"https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoMoedaDia(moeda=@moeda,dataCotacao=@dataCotacao)?@moeda=%27EUR%27&@dataCotacao=%2709-18-2...\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Total number of quote records returned in the current response. |\n| `moeda` | Three-letter ISO currency symbol evaluated in the query. |\n| `quotes[].cotacao_compra` | Official central bank buying rate of the currency expressed in Brazilian Real (BRL). |\n| `quotes[].cotacao_venda` | Official central bank selling rate of the currency expressed in Brazilian Real (BRL). |\n| `quotes[].data_hora_cotacao` | Timestamp when the bulletin was recorded, in YYYY-MM-DD HH:MM:SS.ffffff format. |\n| `quotes[].paridade_compra` | Buying parity rate of the foreign currency relative to the US Dollar (USD). |\n| `quotes[].paridade_venda` | Selling parity rate of the foreign currency relative to the US Dollar (USD). |\n| `quotes[].tipo_boletim` | Classification of the quotation bulletin, such as Abertura, Intermediário, or Fechamento PTAX. |\n| `next_skip` | Offset value to pass into skip for the next page, or null if there are no more records. |\n\n## Notes\n\n- Supported currency codes for moeda must be retrieved from [bcb-gov-br/ptax-currencies](/apis/bcb-gov-br/ptax-currencies); invalid codes return not_found.\n- Supply either a single date or a start_date and end_date range in YYYY-MM-DD format; the single date and range parameters are mutually exclusive.\n- Queries on weekends or exchange holidays legitimately return an empty quotes array.\n- For direct USD to BRL exchange rate bulletins without parity calculations, use [bcb-gov-br/ptax-usd](/apis/bcb-gov-br/ptax-usd).\n- Data comes from Banco Central do Brasil open data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/bcb-gov-br/ptax-currency",
+  "created_at": "2026-12-28T14:08:44.804Z"
+}

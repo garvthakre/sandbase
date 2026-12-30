@@ -1,0 +1,64 @@
+{
+  "name": "banxico-org-mx/target-rate",
+  "display_name": "Banco de México SIE statistics Target Rate",
+  "type": "api",
+  "vendor": "Banco de México SIE statistics",
+  "vendor_slug": "banxico-org-mx",
+  "description": "Mexico's policy rate now, on a date, or its history of hikes and cuts.",
+  "tags": [
+    "api",
+    "banxico-org-mx",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "banxico-org-mx",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/banxico-org-mx/target-rate"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "end_date": {
+        "type": "string",
+        "description": "Last date (inclusive), YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "language": {
+        "type": "string",
+        "example": "es",
+        "description": "Language of the SIE metadata (title, frequency, unit, announcement). Default \"es\": some series have no English title, which is then null."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "First date (inclusive), YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "include_daily": {
+        "type": "boolean",
+        "example": false,
+        "description": "Also return the daily target levels inside the window (default false)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Banco de México SIE statistics Target Rate API\n\nThis API provides Banco de México's target for the overnight interbank interest rate (tasa objetivo, series SF61745) since January 21, 2008. It returns the latest policy rate alongside a chronological list of interest rate changes, including basis point shifts and effective dates. All parameters are optional, allowing users to filter by date window and choose whether to include daily rate observations.\n\n## Use cases\n\n- Check Mexico's current central bank target interest rate.\n- Track historical monetary policy changes, including rate hikes and cuts across specific date ranges.\n- Analyze interest rate adjustments alongside basis point variations over time.\n- Retrieve daily policy rate levels for economic modeling and financial time-series analysis.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/banxico-org-mx/target-rate\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `end_date` | string | No | Last date (inclusive), YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `include_daily` | boolean | No | Also return the daily target levels inside the window (default false). |\n| `language` | string | No | Language of the SIE metadata (title, frequency, unit, announcement). Default \"es\": some series have no English title, which is then null. |\n| `start_date` | string | No | First date (inclusive), YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"announcement\": null,\n  \"attribution\": \"Fuente: Banco de México, Sistema de Información Económica (SIE)\",\n  \"available_period\": \"21/01/2008 - 28/12/2026\",\n  \"base\": null,\n  \"data_type\": \"Porcentajes\",\n  \"decision_count\": 72,\n  \"decisions\": [\n    {\n      \"change_bp\": 25,\n      \"direction\": \"increase\",\n      \"effective_date\": \"2008-06-20\",\n      \"previous_rate\": 7.5,\n      \"rate\": 7.75\n    }\n  ],\n  \"end_date\": null,\n  \"frequency\": \"Diaria\",\n  \"include_daily\": false,\n  \"information_type\": \"Niveles\",\n  \"language\": \"es\",\n  \"latest\": {\n    \"date\": \"2026-12-28\",\n    \"rate\": 6.25\n  },\n  \"observations\": [],\n  \"observed_at_ms\": 1798474951905,\n  \"series_id\": \"SF61745\",\n  \"sie_url\": \"https://www.banxico.org.mx/SieInternet/\",\n  \"start_date\": null,\n  \"title\": \"Tasa objetivo\",\n  \"unit\": \"Sin Unidad\",\n  \"url\": \"https://www.banxico.org.mx/SieInternet/consultarDirectorioInternetAction.do?accion=consultarSeries\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `series_id` | The Banco de México Economic Information System (SIE) identifier for the series, returning 'SF61745'. |\n| `title` | The name of the economic series, such as 'Tasa objetivo'. |\n| `latest.date` | The date of the most recent recorded target rate in YYYY-MM-DD format. |\n| `latest.rate` | The latest target policy interest rate expressed as a percentage. |\n| `decision_count` | The total number of monetary policy rate adjustments returned in the decisions array. |\n| `decisions[].effective_date` | The date the policy rate change took effect, formatted as YYYY-MM-DD. |\n| `decisions[].rate` | The newly established target rate as a percentage. |\n| `decisions[].previous_rate` | The target rate immediately prior to the adjustment, expressed as a percentage. |\n| `decisions[].change_bp` | The magnitude of the rate adjustment measured in basis points. |\n| `decisions[].direction` | The direction of the policy adjustment, such as 'increase' or 'decrease'. |\n\n## Notes\n\n- Dates for `start_date` and `end_date` must use the `YYYY-MM-DD` format.\n- The `decisions` array will return empty if no policy rate adjustments occurred within the specified date window.\n- The `effective_date` corresponds to the day the rate takes effect (typically the next business day after an announcement); for press releases and scheduled statement dates, see [banxico-org-mx/policy-announcements](/apis/banxico-org-mx/policy-announcements).\n- To retrieve full day-by-day target rate records instead of just rate changes, set `include_daily` to `true` to populate the `observations` array.\n- Data comes from Banco de México SIE statistics and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/banxico-org-mx/target-rate",
+  "created_at": "2026-12-28T14:06:26.433Z"
+}

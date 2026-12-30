@@ -1,0 +1,70 @@
+{
+  "name": "sefaria/get-links",
+  "display_name": "Sefaria Get Links",
+  "type": "api",
+  "vendor": "Sefaria",
+  "vendor_slug": "sefaria",
+  "description": "Use to find which commentators discuss a verse, where the Talmud or Midrash cites a Bible verse, or parallel passages.",
+  "tags": [
+    "api",
+    "sefaria",
+    "search"
+  ],
+  "capabilities": [
+    "api",
+    "sefaria",
+    "search"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/sefaria/get-links"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "ref"
+    ],
+    "properties": {
+      "ref": {
+        "type": "string",
+        "example": "Rashi on Genesis 1:1",
+        "description": "A Sefaria ref: Genesis 1:1, Exodus 20:2, Berakhot 2a. A whole chapter works but returns thousands of links."
+      },
+      "limit": {
+        "type": "number",
+        "example": 50,
+        "description": "Links per page."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page; repeat the same filters with it. Pattern: ^[0-9]+$."
+      },
+      "category": {
+        "type": "string",
+        "description": "Only links whose source is in this Sefaria category, case-insensitive: Commentary, Quoting Commentary, Talmud, Midrash, Tanakh, Mishnah, Halakhah, Targum, Kabbalah, Chasidut, Jewish Thought, Musar, Liturgy, Responsa, Reference."
+      },
+      "commentator": {
+        "type": "string",
+        "description": "Only links from this commentator (Rashi), case-insensitive."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Sefaria Get Links API\n\nThis API retrieves cross-references recorded by Sefaria for a given textual passage, such as related commentaries, Talmudic and Midrashic citations, and parallel verses. It requires a valid Sefaria reference string (`ref`) and accepts optional filters for category, commentator, page limit, and pagination cursor.\n\n## Use cases\n\n- Find all commentaries and super-commentaries connected to a specific Biblical verse.\n- Identify passages across the Talmud and Midrash that quote a targeted passage.\n- Discover related halakhic, Kabbalistic, or philosophical works cross-referenced to a text.\n- Aggregate reference counts grouped by category or specific commentator to measure textual cross-connectivity.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/sefaria/get-links\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"ref\": \"Rashi on Genesis 1:1\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `category` | string | No | Only links whose source is in this Sefaria category, case-insensitive: Commentary, Quoting Commentary, Talmud, Midrash, Tanakh, Mishnah, Halakhah, Targum, Kabbalah, Chasidut, Jewish Thought, Musar, Liturgy, Responsa, Reference. |\n| `commentator` | string | No | Only links from this commentator (Rashi), case-insensitive. |\n| `cursor` | string | No | next_cursor from the previous page; repeat the same filters with it. Pattern: ^[0-9]+$. |\n| `limit` | number | No | Links per page. |\n| `ref` | string | Yes | A Sefaria ref: Genesis 1:1, Exodus 20:2, Berakhot 2a. A whole chapter works but returns thousands of links. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"categories\": [\n    {\n      \"category\": \"Quoting Commentary\",\n      \"count\": 111\n    }\n  ],\n  \"category\": null,\n  \"commentator\": null,\n  \"commentators\": [\n    {\n      \"count\": 19,\n      \"name\": \"Siftei Chakhamim\",\n      \"name_he\": \"שפתי חכמים\"\n    }\n  ],\n  \"count\": 50,\n  \"license\": {\n    \"attribution\": \"Links data from Sefaria (www.sefaria.org), CC-BY\",\n    \"name\": \"CC-BY\",\n    \"url\": \"https://developers.sefaria.org/docs/usage-of-our-name-and-logo\"\n  },\n  \"links\": [\n    {\n      \"anchor_ref\": \"Rashi on Genesis 1:1:1-6:7:3\",\n      \"category\": \"Musar\",\n      \"commentator\": \"Shenei Luchot HaBerit\",\n      \"commentator_he\": \"שני לוחות הברית\",\n      \"composed_from\": 1611,\n      \"composed_to\": 1631,\n      \"has_english\": false,\n      \"he_ref\": \"שני לוחות הברית, ווי העמודים א׳:ג׳\",\n      \"index_title\": \"Shenei Luchot HaBerit\",\n      \"ref\": \"Shenei Luchot HaBerit, Vavei HaAmudim 1:3\",\n      \"type\": null,\n      \"url\": \"https://www.sefaria.org/Shenei_Luchot_HaBerit,_Vavei_HaAmudim.1.3\"\n    }\n  ],\n  \"next_cursor\": \"50\",\n  \"observed_at_ms\": 1798437611349,\n  \"ref\": \"Rashi on Genesis 1:1\",\n  \"total\": 274\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `ref` | The normalized Sefaria reference string queried in the request. |\n| `total` | The total number of links matching the query across all pages. |\n| `count` | The number of links returned in the current page. |\n| `next_cursor` | An opaque numeric string used as the cursor value to fetch the next page of results, or null if on the last page. |\n| `categories[].category` | The Sefaria category name for cross-references, such as Commentary or Chasidut. |\n| `categories[].count` | The total number of available cross-references under this specific category. |\n| `commentators[].name` | The English name of a commentator linked to the requested reference. |\n| `links[].ref` | The Sefaria reference identifier of the connected source text. |\n| `links[].anchor_ref` | The specific segment or span of the original source reference that the link attaches to. |\n| `links[].has_english` | A boolean indicating whether an English translation is available for the linked text. |\n\n## Notes\n\n- Paginate through result sets by supplying the `next_cursor` value into the `cursor` request parameter along with your original filter parameters.\n- Broad references such as full book chapters can return thousands of links; narrow queries to specific verses or segments to reduce payload size.\n- Link metadata is licensed under CC-BY, but reading the actual text content requires calling [sefaria/get-text](/apis/sefaria/get-text), which applies version-specific licenses.\n- Data comes from Sefaria and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/sefaria/get-links",
+  "created_at": "2026-12-28T05:25:20.12Z"
+}

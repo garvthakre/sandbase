@@ -1,0 +1,65 @@
+{
+  "name": "cnbc/section-articles",
+  "display_name": "CNBC Section Articles",
+  "type": "api",
+  "vendor": "CNBC",
+  "vendor_slug": "cnbc",
+  "description": "Browse a section feed; take the section id from an article's section or pass the path such as /politics/.",
+  "tags": [
+    "api",
+    "cnbc",
+    "search"
+  ],
+  "capabilities": [
+    "api",
+    "cnbc",
+    "search"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/cnbc/section-articles"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "path": {
+        "type": "string",
+        "description": "cnbc.com section path such as /politics/ or /markets/ (a full URL is accepted). Pattern: ^(https?://(www\\.)?cnbc\\.com)?/[a-z0-9][a-z0-9/-]*/$."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Offset."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 20,
+        "description": "Page size."
+      },
+      "section_id": {
+        "type": "number",
+        "example": 10000113,
+        "description": "CNBC section id, e.g. 10000113 (Politics & Policy)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# CNBC Section Articles API\n\nReturns recent articles and media assets published in a specific CNBC section or franchise, sorted from newest to oldest. Requests require either a numeric section ID or a valid cnbc.com section path URL. Results support offset-based pagination to retrieve older section content.\n\n## Use cases\n\n- Populating a dedicated category feed such as Politics or Markets on a news aggregator.\n- Tracking new articles from a section ID extracted from a specific story using [cnbc/article](/apis/cnbc/article).\n- Monitoring stock tickers tagged in recently published industry news sections.\n- Archiving published section headlines and author attributions on a regular schedule.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/cnbc/section-articles\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"section_id\": 10000113}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `offset` | number | No | Offset. |\n| `page_size` | number | No | Page size. |\n| `path` | string | No | cnbc.com section path such as /politics/ or /markets/ (a full URL is accepted). Pattern: ^(https?://(www\\.)?cnbc\\.com)?/[a-z0-9][a-z0-9/-]*/$. |\n| `section_id` | number | No | CNBC section id, e.g. 10000113 (Politics & Policy). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"articles\": [\n    {\n      \"authors\": [\n        {\n          \"name\": \"Lim Hui Jie\",\n          \"url\": \"https://www.cnbc.com/lim-hui-jie/\"\n        }\n      ],\n      \"date_last_published\": \"2026-12-28T02:29:02+0000\",\n      \"date_published\": \"2026-12-28T02:28:16+0000\",\n      \"description\": \"\\\"The Federal Reserve, not China, Russia, or anyone else, is our Country's biggest and most dangerous enemy\\\": Trump\",\n      \"headline\": \"The Federal Reserve is the 'most dangerous enemy' of the U.S., Trump says, calling for lower rates \",\n      \"id\": 108577541,\n      \"image_url\": \"https://image.cnbcfm.com/api/v1/image/108577075-1798065667536-gettyimages-2310650504-TRUMP_FARM_BILL.jpeg?v=1798065702\",\n      \"premium\": false,\n      \"section\": {\n        \"id\": 10000113,\n        \"title\": \"Politics & Policy\",\n        \"url\": \"https://www.cnbc.com/politics/\"\n      },\n      \"ticker_symbols\": [],\n      \"type\": \"cnbcnewsstory\",\n      \"url\": \"https://www.cnbc.com/2026/12/28/trump-fed-rates-inflation-warsh.html\",\n      \"video\": null\n    }\n  ],\n  \"next_offset\": 20,\n  \"observed_at_ms\": 1798442310533,\n  \"offset\": 0,\n  \"page_size\": 20,\n  \"section\": {\n    \"date_last_published\": \"2026-12-28T04:01:19+0000\",\n    \"id\": 10000113,\n    \"tag_name\": \"Politics\",\n    \"title\": \"Politics & Policy\",\n    \"type\": \"franchise\",\n    \"url\": \"https://www.cnbc.com/politics/\"\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `articles[].id` | Unique integer identifier for the published article or asset. |\n| `articles[].headline` | Title of the article as published on the site. |\n| `articles[].date_published` | Original publication timestamp in ISO 8601 format with timezone offset. |\n| `articles[].authors[].name` | Full name of the contributing journalist or author. |\n| `articles[].premium` | Boolean indicating whether the content requires a subscription to read. |\n| `articles[].ticker_symbols` | List of stock ticker symbols associated with the article, such as NVDA. |\n| `next_offset` | Integer offset value to supply in the next request to fetch the subsequent page of results. |\n| `section.id` | Numeric identifier of the queried section. |\n\n## Notes\n\n- Identify the section using either a numeric `section_id` or a `path` string formatted as a relative path like `/politics/` or a full URL.\n- Pagination is controlled using `offset` and `page_size`, and subsequent pages can be fetched using the returned `next_offset` value.\n- To look up articles by topic keyword rather than section hierarchy, use [cnbc/tag-articles](/apis/cnbc/tag-articles).\n- Data comes from CNBC and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/cnbc/section-articles",
+  "created_at": "2026-12-28T05:03:34.603Z"
+}

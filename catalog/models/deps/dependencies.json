@@ -1,0 +1,64 @@
+{
+  "name": "deps/dependencies",
+  "display_name": "deps.dev Dependencies",
+  "type": "api",
+  "vendor": "deps.dev",
+  "vendor_slug": "deps",
+  "description": "See what a version pulls in transitively and how (which requirement led to which resolved version).",
+  "tags": [
+    "api",
+    "deps",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "deps",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/deps/dependencies"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "name",
+      "system",
+      "version"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "example": "requests",
+        "description": "Package name exactly as the registry spells it: npm scopes (`@crawlee/puppeteer`), Go module paths (`github.com/gorilla/mux`), Maven `group:artifact` coordinates (`com.google.guava:guava`)."
+      },
+      "system": {
+        "type": "string",
+        "example": "PYPI",
+        "description": "Ecosystem: npm, pypi, go, maven, cargo, nuget or rubygems (either case)."
+      },
+      "version": {
+        "type": "string",
+        "description": "Version string exactly as published (Go keeps its `v` prefix, Maven its qualifier such as `33.7.1-jre`)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# deps.dev Dependencies API\n\nThis API returns the fully resolved dependency graph for a specific package version across supported package ecosystems. It provides a list of all nodes representing direct and transitive dependencies alongside the directed edges connecting them. To query the graph, provide the package ecosystem, exact package name, and version string.\n\n## Use cases\n\n- Inspect the entire tree of direct and transitive dependencies introduced by a specific release.\n- Trace which parent dependency and version constraint introduced a specific indirect package.\n- Check whether a package version includes bundled dependencies or encountered dependency resolution errors.\n- Audit software supply chains for deep transitive dependencies across ecosystems like npm, PyPI, Maven, and Cargo.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/deps/dependencies\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\": \"requests\", \"system\": \"PYPI\", \"version\": \"2.32.5\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `name` | string | Yes | Package name exactly as the registry spells it: npm scopes (`@crawlee/puppeteer`), Go module paths (`github.com/gorilla/mux`), Maven `group:artifact` coordinates (`com.google.guava:guava`). |\n| `system` | string | Yes | Ecosystem: npm, pypi, go, maven, cargo, nuget or rubygems (either case). |\n| `version` | string | Yes | Version string exactly as published (Go keeps its `v` prefix, Maven its qualifier such as `33.7.1-jre`). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"dependency_count\": 4,\n  \"direct_count\": 4,\n  \"edges\": [\n    {\n      \"from\": 0,\n      \"requirement\": \">=2017.4.17\",\n      \"to\": 1\n    }\n  ],\n  \"error\": null,\n  \"indirect_count\": 0,\n  \"name\": \"requests\",\n  \"nodes\": [\n    {\n      \"bundled\": false,\n      \"errors\": [],\n      \"index\": 0,\n      \"name\": \"requests\",\n      \"relation\": \"SELF\",\n      \"system\": \"PYPI\",\n      \"url\": \"https://deps.dev/pypi/requests/2.32.5\",\n      \"version\": \"2.32.5\"\n    }\n  ],\n  \"nodes_with_errors\": 0,\n  \"observed_at_ms\": 1798477983858,\n  \"source_url\": \"https://api.deps.dev/v3/systems/pypi/packages/requests/versions/2.32.5:dependencies\",\n  \"system\": \"PYPI\",\n  \"url\": \"https://deps.dev/pypi/requests/2.32.5/dependencies\",\n  \"version\": \"2.32.5\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `dependency_count` | Total count of direct and indirect dependencies resolved in the graph. |\n| `direct_count` | Number of direct dependencies required immediately by the root package. |\n| `indirect_count` | Number of transitive dependencies pulled in indirectly through other packages. |\n| `nodes[]` | List of package versions present in the dependency graph, where node at index 0 represents the requested package itself. |\n| `nodes[].relation` | Relationship of the dependency node relative to the root package, such as 'SELF', 'DIRECT', or 'INDIRECT'. |\n| `nodes[].bundled` | Boolean flag indicating whether the dependency is bundled directly inside the parent package. |\n| `edges[]` | Directed connections in the graph linking a parent package node to a resolved dependency node. |\n| `edges[].from` | Index of the source node in the nodes array that declares the dependency requirement. |\n| `edges[].to` | Index of the target node in the nodes array representing the resolved dependency package version. |\n| `edges[].requirement` | Version requirement or constraint string specified by the source node that led to the resolved version. |\n\n## Notes\n\n- Package names must match registry conventions exactly, including npm scopes (`@crawlee/puppeteer`), Go module paths (`github.com/gorilla/mux`), and Maven coordinates (`group:artifact`).\n- The `system` field accepts case-insensitive ecosystem names: `npm`, `pypi`, `go`, `maven`, `cargo`, `nuget`, or `rubygems`.\n- Node index 0 is always the root package specified in the request.\n- If a version is unknown or has not been resolved into a full graph yet, use [deps/requirements](/apis/deps/requirements) to inspect unresolved dependency requirements.\n- Data comes from deps.dev and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/deps/dependencies",
+  "created_at": "2026-12-28T14:29:39.017Z"
+}

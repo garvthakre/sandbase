@@ -1,0 +1,78 @@
+{
+  "name": "cbssports/projections",
+  "display_name": "CBS Sports fantasy football Projections",
+  "type": "api",
+  "vendor": "CBS Sports fantasy football",
+  "vendor_slug": "cbssports",
+  "description": "This week's or next week's projected points and stat lines for a football position, rest-of-season projections, or NBA fantasy basketball season and scoring-period projections.",
+  "tags": [
+    "api",
+    "cbssports",
+    "sports"
+  ],
+  "capabilities": [
+    "api",
+    "cbssports",
+    "sports"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/cbssports/projections"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "position"
+    ],
+    "properties": {
+      "type": {
+        "type": "string",
+        "example": "weekly",
+        "description": "weekly or ros (rest of season). Defaults to weekly for football and ros for basketball."
+      },
+      "week": {
+        "type": "number",
+        "example": 10,
+        "description": "Weekly type only. Football: NFL week 1-18; omit for the current week. The site posts the current and the next week; any other week is not_found. Basketball: a scoring period; the site posts the next two; omit for the rest of the current period."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Return only the top N rows. Omit for the whole table."
+      },
+      "sport": {
+        "type": "string",
+        "example": "football",
+        "description": "football (default, NFL) or basketball (NBA). Positions, scoring and periods differ by sport; an option of the other sport is invalid_input."
+      },
+      "scoring": {
+        "type": "string",
+        "example": "PPR",
+        "description": "Football only: PPR (a point per reception, the default) or STD (non-PPR). The site posts no half-PPR tables. Omit for basketball, whose tables use CBS points scoring."
+      },
+      "position": {
+        "type": "string",
+        "example": "QB",
+        "description": "Football: QB, RB, WR, TE, K or DST (team defense and special teams). Basketball: PG, SG, SF, PF, C, or G (guards) and F (forwards)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# CBS Sports fantasy football Projections API\n\nThis API returns CBS Sports fantasy projections, including estimated fantasy points and detailed projected stat lines for up to 100 players by position. It requires a target position and optionally accepts sport selection (football or basketball), scoring format, projection timeframe, and specific week or scoring period.\n\n## Use cases\n\n- Evaluate weekly NFL lineup start/sit decisions using projected fantasy points and passing or rushing stats.\n- Model rest-of-season trade values for fantasy football rosters under standard or PPR scoring rules.\n- Incorporate NBA projected stat lines into daily fantasy optimization algorithms for upcoming scoring periods.\n- Track position-level fantasy scoring expectations across upcoming NFL game weeks.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/cbssports/projections\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"position\": \"QB\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Return only the top N rows. Omit for the whole table. |\n| `position` | string | Yes | Football: QB, RB, WR, TE, K or DST (team defense and special teams). Basketball: PG, SG, SF, PF, C, or G (guards) and F (forwards). |\n| `scoring` | string | No | Football only: PPR (a point per reception, the default) or STD (non-PPR). The site posts no half-PPR tables. Omit for basketball, whose tables use CBS points scoring. |\n| `sport` | string | No | football (default, NFL) or basketball (NBA). Positions, scoring and periods differ by sport; an option of the other sport is invalid_input. |\n| `type` | string | No | weekly or ros (rest of season). Defaults to weekly for football and ros for basketball. |\n| `week` | number | No | Weekly type only. Football: NFL week 1-18; omit for the current week. The site posts the current and the next week; any other week is not_found. Basketball: a scoring period; the site posts the next two; omit for the rest of the current period. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 63,\n  \"observed_at_ms\": 1798475805934,\n  \"period_label\": \"Week 16 Proj\",\n  \"players\": [\n    {\n      \"fantasy_points\": 27.9,\n      \"fantasy_points_per_game\": 27.9,\n      \"name\": \"Trevor Lawrence\",\n      \"player_id\": 2967185,\n      \"player_url\": \"https://www.cbssports.com/nfl/players/2967185/trevor-lawrence/fantasy/\",\n      \"position\": \"QB\",\n      \"stats\": {\n        \"gp\": 1,\n        \"misc_fl\": 0.2,\n        \"passing_att\": 30.8,\n        \"passing_cmp\": 21.1,\n        \"passing_int\": 0.6,\n        \"passing_rate\": 115.4,\n        \"passing_td\": 2.5,\n        \"passing_yds\": 276,\n        \"passing_yds_per_g\": 276,\n        \"rushing_att\": 3.8,\n        \"rushing_avg\": 4.6,\n        \"rushing_td\": 0.3,\n        \"rushing_yds\": 17.3\n      },\n      \"team\": \"JAC\"\n    }\n  ],\n  \"position\": \"QB\",\n  \"projection_type\": \"weekly\",\n  \"scoring\": \"PPR\",\n  \"season\": 2026,\n  \"source_url\": \"https://www.cbssports.com/fantasy/football/stats/QB/2026/tp/projections/ppr/\",\n  \"sport\": \"NFL\",\n  \"total_count\": 63,\n  \"week\": 16\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Number of player projections returned in the current response. |\n| `period_label` | Human-readable description of the projection period, such as 'Week 16 Proj'. |\n| `players[].name` | Full name of the projected player. |\n| `players[].player_id` | CBS Sports unique numeric identifier for the player. |\n| `players[].fantasy_points` | Total projected fantasy points for the selected scoring format and period. |\n| `players[].stats.passing_yds` | Projected passing yards for the period. |\n| `players[].stats.passing_td` | Projected passing touchdowns for the period. |\n| `players[].stats.rushing_yds` | Projected rushing yards for the period. |\n| `players[].team` | Three-letter team abbreviation representing the player's team. |\n| `scoring` | Scoring system applied to the projection, such as PPR or STD. |\n\n## Notes\n\n- Weekly projections are available only for the current and immediately following week/period; requesting other weeks returns a not_found error.\n- Football scoring supports PPR (default) and STD, whereas basketball uses CBS points scoring and ignores the scoring parameter.\n- Results can be trimmed using the limit parameter, which caps output to the top N projected players.\n- For actual historical performance rather than future projections, query [cbssports/stats](/apis/cbssports/stats).\n- Data comes from CBS Sports fantasy football and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/cbssports/projections",
+  "created_at": "2026-12-28T14:15:11.359Z"
+}

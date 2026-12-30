@@ -1,0 +1,58 @@
+{
+  "name": "mempool-space/address-utxos",
+  "display_name": "mempool.space Address Utxos",
+  "type": "api",
+  "vendor": "mempool.space",
+  "vendor_slug": "mempool-space",
+  "description": "Seeing which coins an address can still spend, their sizes and ages.",
+  "tags": [
+    "api",
+    "mempool-space",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "mempool-space",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/mempool-space/address-utxos"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "address_param"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 100,
+        "description": "Rows to return (1..500, default 100)."
+      },
+      "address_param": {
+        "type": "string",
+        "example": "12cbQLTFMXRnSzktFkuoG3eHoMeFtpTu3S",
+        "description": "Bitcoin mainnet address: base58 P2PKH (`1...`) or P2SH (`3...`), bech32 segwit v0 (`bc1q...`) or bech32m taproot (`bc1p...`); or a `https://mempool.space/address/<address>` URL. Checksums are verified; testnet addresses are rejected. Pattern: ^(?:[13][1-9A-HJ-NP-Za-km-z]{25,34}|[bB][cC]1[02-9ac-hj-np-zAC-HJ-NP-Z]{8,87}|https?://(?:www\\.)?mempool\\.space/\\S*)$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# mempool.space Address Utxos API\n\nThis API returns the list of unspent transaction outputs (UTXOs) belonging to a single Bitcoin mainnet address, ordered newest first. It requires a valid Bitcoin mainnet address or mempool.space address URL and accepts an optional limit parameter.\n\n## Use cases\n\n- Select specific unspent outputs to build and fund a new Bitcoin transaction.\n- Audit the age and confirmation status of an address's spendable coins.\n- Identify dust outputs or fragmented balances held by a specific address.\n- Calculate aggregate unspent balances in both satoshis and full BTC.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/mempool-space/address-utxos\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"address_param\": \"12cbQLTFMXRnSzktFkuoG3eHoMeFtpTu3S\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `address_param` | string | Yes | Bitcoin mainnet address: base58 P2PKH (`1...`) or P2SH (`3...`), bech32 segwit v0 (`bc1q...`) or bech32m taproot (`bc1p...`); or a `https://mempool.space/address/<address>` URL. Checksums are verified; testnet addresses are rejected. Pattern: ^(?:[13][1-9A-HJ-NP-Za-km-z]{25,34}/[bB][cC]1[02-9ac-hj-np-zAC-HJ-NP-Z]{8,87}/https?://(?:www\\.)?mempool\\.space/\\S*)$. |\n| `limit` | number | No | Rows to return (1..500, default 100). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"address\": \"12cbQLTFMXRnSzktFkuoG3eHoMeFtpTu3S\",\n  \"api_url\": \"https://mempool.space/api/address/12cbQLTFMXRnSzktFkuoG3eHoMeFtpTu3S/utxo\",\n  \"count\": 100,\n  \"observed_at_ms\": 1798477788101,\n  \"total_btc\": \"0.44821446\",\n  \"total_count\": 139,\n  \"total_sats\": 44821446,\n  \"truncated\": true,\n  \"url\": \"https://mempool.space/address/12cbQLTFMXRnSzktFkuoG3eHoMeFtpTu3S\",\n  \"utxos\": [\n    {\n      \"block_height\": 981831,\n      \"block_time\": 1798374038,\n      \"confirmed\": true,\n      \"txid\": \"b676575ef56cb7a279292e5a70cf12a30d5a8ad9e882fcf449156c67f71d14c9\",\n      \"value_btc\": \"0.00408999\",\n      \"value_sats\": 408999,\n      \"vout\": 0\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `address` | The queried Bitcoin mainnet address string. |\n| `count` | The number of UTXO entries returned in this response. |\n| `total_count` | The total number of unspent outputs currently held by the address. |\n| `total_sats` | The sum of all unspent outputs held by the address, in satoshis. |\n| `total_btc` | The sum of all unspent outputs held by the address, formatted as a decimal string in BTC. |\n| `truncated` | Boolean indicating whether the returned UTXO list was limited and omits remaining outputs. |\n| `utxos[].txid` | The 64-character hexadecimal transaction ID where this unspent output was created. |\n| `utxos[].vout` | The zero-based index of the output within the parent transaction. |\n| `utxos[].value_sats` | The value of this unspent output in satoshis. |\n| `utxos[].confirmed` | Whether the output is included in a confirmed block on the Bitcoin blockchain. |\n\n## Notes\n\n- Accepts base58 (P2PKH, P2SH) and bech32/bech32m (segwit, taproot) Bitcoin mainnet addresses, or full mempool.space address URLs; testnet addresses are rejected.\n- The upstream provider supports addresses with up to 500 UTXOs and returns an error for larger sets; use [mempool-space/get-address](/apis/mempool-space/get-address) instead if you only need the total balance.\n- Addresses that have never transacted return a not-found status, while addresses that have spent all outputs return an empty `utxos` array.\n- Data comes from mempool.space and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/mempool-space/address-utxos",
+  "created_at": "2026-12-28T14:58:36.742Z"
+}

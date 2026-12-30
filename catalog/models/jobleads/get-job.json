@@ -1,0 +1,53 @@
+{
+  "name": "jobleads/get-job",
+  "display_name": "JobLeads Get Job",
+  "type": "api",
+  "vendor": "JobLeads",
+  "vendor_slug": "jobleads",
+  "description": "Given a jobleads.com job URL such as https://www.jobleads.com/us/job/{title}--{city}--{id}, or a URL from search_jobs, to read the full posting.",
+  "tags": [
+    "api",
+    "jobleads",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "jobleads",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/jobleads/get-job"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "url"
+    ],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "https://www.jobleads.com/us/job/onsite-staffing-coordinator-workforce-attendance-lead--hanover--eb87518da5e1634ee6ce1d0b1bedcaa66",
+        "description": "Job page URL, e.g. https://www.jobleads.com/gb/job/warehouse-office-manager--glasgow--ec8af3d4534810139dca5813a20e70a88. Pattern: ^https?://."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# JobLeads Get Job API\n\nThe JobLeads Get Job API retrieves structured data and the full description for a single JobLeads job posting. It accepts a specific JobLeads posting URL, such as one obtained from search results, and returns details including job title, company, salary ranges, location breakdown, and parsed qualification tags.\n\n## Use cases\n\n- Fetch full job descriptions and requirement tags for URLs discovered via search.\n- Extract structured salary minimums, maximums, and pay periods for compensation benchmarking.\n- Populate internal job boards or applicant tracking systems with structured job metadata.\n- Verify whether a specific JobLeads posting is still active or has expired.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/jobleads/get-job\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"url\": \"https://www.jobleads.com/us/job/onsite-staffing-coordinator-workforce-attendance-lead--hanover--eb87518da5e1634ee6ce1d0b1bedcaa66\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `url` | string | Yes | Job page URL, e.g. https://www.jobleads.com/gb/job/warehouse-office-manager--glasgow--ec8af3d4534810139dca5813a20e70a88. Pattern: ^https?://. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"company\": \"Axiom Staffing Group\",\n  \"contract_type\": \"Full time\",\n  \"country\": \"US\",\n  \"date_posted\": \"2026-09-01\",\n  \"description\": \"Axiom Staffing is seeking an onsite Staffing Coordinator at a local distribution center in Hanover, PA. The Onsite Staffing Coordinator manages the day-to-da...\",\n  \"education\": [\n    \"High school diploma\"\n  ],\n  \"employment_types\": [\n    \"FULL_TIME\"\n  ],\n  \"id\": \"eb87518da5e1634ee6ce1d0b1bedcaa66\",\n  \"location\": {\n    \"city\": \"Hanover\",\n    \"country\": \"US\",\n    \"postal_code\": \"17331\",\n    \"region\": \"York County\",\n    \"text\": \"Hanover (York County)\"\n  },\n  \"observed_at_ms\": 1798436659342,\n  \"posted_label\": \"14 days+\",\n  \"qualifications\": [\n    \"High school diploma or equivalent.\"\n  ],\n  \"responsibilities\": [\n    \"Monitor daily attendance, call-offs, tardiness, and staffing levels.\"\n  ],\n  \"salary\": {\n    \"currency\": \"USD\",\n    \"max\": 30000,\n    \"min\": 22000,\n    \"period\": \"year\",\n    \"text\": \"USD 22,000 - 30,000\"\n  },\n  \"skills\": [\n    \"Communication\"\n  ],\n  \"summary\": \"Axiom Staffing is seeking an onsite Staffing Coordinator at a local distribution center in Hanover, PA. The Onsite Staffing Coordinator manages the day-to-da...\",\n  \"title\": \"Onsite Staffing Coordinator: Workforce & Attendance Lead\",\n  \"tools\": [\n    \"Timekeeping software\"\n  ],\n  \"url\": \"https://www.jobleads.com/us/job/onsite-staffing-coordinator-workforce-attendance-lead--hanover--eb87518da5e1634ee6ce1d0b1bedcaa66\",\n  \"workplace\": \"On-site\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `id` | Unique alphanumeric identifier of the job posting extracted from the URL. |\n| `title` | Job title as listed on the posting. |\n| `company` | Name of the hiring company or recruitment agency. |\n| `workplace` | Work arrangement classification, such as On-site, Hybrid, or Remote. |\n| `location.text` | Human-readable location string, including city and region or county. |\n| `salary.min` | Lower bound of the advertised salary range as a numeric value. |\n| `salary.period` | Pay frequency for the stated salary, such as year or hour. |\n| `date_posted` | Original publication date of the listing in YYYY-MM-DD format. |\n| `qualifications[]` | List of parsed candidate qualifications and experience requirements. |\n| `description` | Full text of the job description formatted as Markdown. |\n\n## Notes\n\n- The url parameter must be a fully qualified JobLeads URL starting with http:// or https://, commonly obtained from [jobleads/search-jobs](/apis/jobleads/search-jobs).\n- Postings that have expired or been taken down by JobLeads return a not_found error status.\n- The salary object is populated only when compensation figures are explicitly stated in the job listing; otherwise, it may be omitted or null.\n- Data comes from JobLeads and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/jobleads/get-job",
+  "created_at": "2026-12-28T05:15:37.854Z"
+}

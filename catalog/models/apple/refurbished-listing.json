@@ -1,0 +1,63 @@
+{
+  "name": "apple/refurbished-listing",
+  "display_name": "Apple Store Refurbished Listing",
+  "type": "api",
+  "vendor": "Apple Store",
+  "vendor_slug": "apple",
+  "description": "List certified refurbished Apple inventory by storefront and line of business. Retrieve available models, specs, shipping turnaround, and product URLs.",
+  "tags": [
+    "api",
+    "apple",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "apple",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/apple/refurbished-listing"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "lob",
+      "storefront"
+    ],
+    "properties": {
+      "lob": {
+        "type": "string",
+        "example": "mac",
+        "description": "Line of business segment of the refurbished URL: mac, ipad, iphone, watch, appletv, accessories, homepod, airpods. Pattern: ^[a-z][a-z0-9-]{1,30}$."
+      },
+      "storefront": {
+        "type": "string",
+        "example": "tw",
+        "description": "Two-letter storefront path segment: tw, us, uk, jp, ... (`us` is the plain /shop path). Pattern: ^[a-z]{2}$."
+      },
+      "model_param": {
+        "type": "string",
+        "description": "Optional model slug as in the URL (mac-mini, macbook-air, imac, ipad-pro). Omit for the whole line of business. Pattern: ^[a-z][a-z0-9-]{1,40}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Apple Store Refurbished Listing API\n\nThis API retrieves current certified-refurbished inventory from Apple storefronts for a specified line of business, such as Mac, iPad, or iPhone. It requires a storefront country code and a line of business slug, with an optional model filter. Responses include available product listings, pricing, shipping turnaround times, filter dimensions, and product URLs.\n\n## Use cases\n\n- Track daily inventory fluctuations and restocks for refurbished Apple hardware in specific regions.\n- Monitor refurbished Mac and iPad pricing across different country storefronts.\n- Extract available hardware specifications such as memory, storage capacity, and release year for in-stock devices.\n- Verify shipping turnaround estimates and direct product links for currently available refurbished units.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/apple/refurbished-listing\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"lob\": \"mac\", \"storefront\": \"tw\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `lob` | string | Yes | Line of business segment of the refurbished URL: mac, ipad, iphone, watch, appletv, accessories, homepod, airpods. Pattern: ^[a-z][a-z0-9-]{1,30}$. |\n| `model_param` | string | No | Optional model slug as in the URL (mac-mini, macbook-air, imac, ipad-pro). Omit for the whole line of business. Pattern: ^[a-z][a-z0-9-]{1,40}$. |\n| `storefront` | string | Yes | Two-letter storefront path segment: tw, us, uk, jp, ... (`us` is the plain /shop path). Pattern: ^[a-z]{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 59,\n  \"currency\": \"TWD\",\n  \"dimensions\": [\n    {\n      \"key\": \"refurbClearModel\",\n      \"legend\": \"機型\",\n      \"values\": [\n        {\n          \"label\": \"MacBook Neo\",\n          \"value\": \"macbookneo\"\n        }\n      ]\n    }\n  ],\n  \"items\": [\n    {\n      \"base_part_number\": \"FHFA4\",\n      \"dimensions\": {\n        \"dimensionCapacity\": \"256gb\",\n        \"dimensionColor\": \"silver\",\n        \"dimensionRelYear\": \"2026\",\n        \"dimensionScreensize\": \"13inch\",\n        \"refurbClearModel\": \"macbookneo\",\n        \"tsMemorySize\": \"8gb\"\n      },\n      \"image_url\": \"https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-mac-neo-a18-pro-silver-202606?wid=800&hei=800&fmt=webp&qlt=90&.v=VFV6RG10eUMvaGwrUDMr...\",\n      \"part_number\": \"FHFA4TA/A\",\n      \"price\": {\n        \"amount\": 20490,\n        \"currency\": \"TWD\",\n        \"display\": \"NT$20,490\"\n      },\n      \"ships_in\": \"24 小時內\",\n      \"title\": \"MacBook Neo Apple A18 Pro 晶片 - 銀色 (整修品)\",\n      \"url\": \"https://www.apple.com/tw/shop/product/fhfa4ta/a/MacBook-Neo-Apple-A18-Pro-%E6%99%B6%E7%89%87-%E9%8A%80%E8%89%B2-%E6%95%B4%E4%BF%AE%E5%93%81\"\n    }\n  ],\n  \"lob\": \"mac\",\n  \"model\": null,\n  \"observed_at_ms\": 1798473952734,\n  \"storefront\": \"tw\",\n  \"title\": \"Mac 整修品 - Apple (台灣)\",\n  \"url\": \"https://www.apple.com/tw/shop/refurbished/mac\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Total number of refurbished items returned for the queried line of business and storefront. |\n| `currency` | Three-letter ISO currency code used for pricing in this storefront (for example, TWD or USD). |\n| `dimensions[].key` | Machine-readable identifier for a catalog facet filter, such as refurbClearModel or dimensionScreensize. |\n| `dimensions[].values[].label` | Localized display label for an individual filter facet option. |\n| `items[].part_number` | Full regional Apple part number assigned to the refurbished product unit. |\n| `items[].price.amount` | Current selling price represented as a numeric value in the storefront currency. |\n| `items[].ships_in` | Localized estimated dispatch turnaround time from order placement. |\n| `items[].dimensions.tsMemorySize` | Installed system memory capacity for the refurbished device (for example, 8gb). |\n| `items[].dimensions.dimensionCapacity` | Internal storage capacity of the refurbished unit (for example, 256gb or 512gb). |\n| `observed_at_ms` | Unix timestamp in milliseconds recording when the catalog snapshot was retrieved. |\n\n## Notes\n\n- The storefront parameter requires a two-letter lowercase country code (such as tw or jp), while the United States catalog uses us.\n- Refurbished stock levels fluctuate frequently throughout the day, so availability is only valid at the recorded timestamp.\n- You can inspect standard configuration options and base pricing for new machines via [apple/mac-configurations](/apis/apple/mac-configurations) or check retail stock using [apple/product-availability](/apis/apple/product-availability).\n- Data comes from Apple Store and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/apple/refurbished-listing",
+  "created_at": "2026-12-28T14:00:14.233Z"
+}

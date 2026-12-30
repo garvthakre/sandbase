@@ -1,0 +1,80 @@
+{
+  "name": "boe-es/daily-summary",
+  "display_name": "BOE (Boletín Oficial del Estado) Daily Summary",
+  "type": "api",
+  "vendor": "BOE (Boletín Oficial del Estado)",
+  "vendor_slug": "boe-es",
+  "description": "Listing official publications, laws, appointments, or mercantile notices published on a specific date in BOE or BORME.",
+  "tags": [
+    "api",
+    "boe-es",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "boe-es",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/boe-es/daily-summary"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "date"
+    ],
+    "properties": {
+      "date": {
+        "type": "string",
+        "example": "20250102",
+        "description": "Publication date in YYYYMMDD format (e.g. 20250102). Pattern: ^[0-9]{8}$."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum items per page (default 50, max 200)."
+      },
+      "query": {
+        "type": "string",
+        "description": "Optional filter on title, department, heading, section name or id: every word must appear, case- and accent-insensitive."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Zero-based item offset (default 0)."
+      },
+      "gazette": {
+        "type": "string",
+        "example": "boe",
+        "description": "Gazette to query: boe (default) or borme."
+      },
+      "section": {
+        "type": "string",
+        "description": "Optional section filter. BOE: 1, 2A, 2B, 3, 4 (IV. Administración de Justicia, court and insolvency edicts), 5A, 5B, 5C or T; roman numerals such as IV or V-B work, and 2 or 5 covers all its subsections. BORME: A, B or C (C holds legal notices such as meetings, mergers and dissolutions). Not every section is published every day."
+      },
+      "continuation": {
+        "type": "string",
+        "description": "Opaque offset cursor from a previous page."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# BOE (Boletín Oficial del Estado) Daily Summary API\n\nThis API retrieves the daily summary (sumario) of Spain's Official State Gazette (BOE) or the Mercantile Registry Gazette (BORME) for a specified date. It returns published official items alongside an overview of all active sections and item counts for that day. A target date formatted as YYYYMMDD is required.\n\n## Use cases\n\n- Tracking newly published laws, royal decrees, and ministerial orders issued on a specific date.\n- Monitoring official personnel appointments, retirements, and public job competition notices.\n- Scanning BORME publications for corporate legal notices such as mergers, dissolutions, and shareholder meetings.\n- Discovering newly published legal identifiers to inspect further via [boe-es/get-legislation](/apis/boe-es/get-legislation).\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/boe-es/daily-summary\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"date\": \"20250102\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `continuation` | string | No | Opaque offset cursor from a previous page. |\n| `date` | string | Yes | Publication date in YYYYMMDD format (e.g. 20250102). Pattern: ^[0-9]{8}$. |\n| `gazette` | string | No | Gazette to query: boe (default) or borme. |\n| `limit` | number | No | Maximum items per page (default 50, max 200). |\n| `offset` | number | No | Zero-based item offset (default 0). |\n| `query` | string | No | Optional filter on title, department, heading, section name or id: every word must appear, case- and accent-insensitive. |\n| `section` | string | No | Optional section filter. BOE: 1, 2A, 2B, 3, 4 (IV. Administración de Justicia, court and insolvency edicts), 5A, 5B, 5C or T; roman numerals such as IV or V-B work, and 2 or 5 covers all its subsections. BORME: A, B or C (C holds legal notices such as meetings, mergers and dissolutions). Not every section is published every day. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"date\": \"20250102\",\n  \"gazette\": \"BOE\",\n  \"issue_number\": \"2\",\n  \"items\": [\n    {\n      \"department_code\": \"1820\",\n      \"department_name\": \"CONSEJO GENERAL DEL PODER JUDICIAL\",\n      \"epigrafe\": \"Situaciones\",\n      \"id\": \"BOE-A-2025-54\",\n      \"section_code\": \"2A\",\n      \"section_name\": \"II. Autoridades y personal. - A. Nombramientos, situaciones e incidencias\",\n      \"title\": \"Acuerdo de 9 de octubre de 2024, del Pleno del Consejo General del Poder Judicial, por el que se declara la jubilación voluntaria de la Magistrada doña María...\",\n      \"url_html\": \"https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-54\",\n      \"url_pdf\": \"https://www.boe.es/boe/dias/2025/01/02/pdfs/BOE-A-2025-54.pdf\",\n      \"url_xml\": \"https://www.boe.es/diario_boe/xml.php?id=BOE-A-2025-54\"\n    }\n  ],\n  \"limit\": 50,\n  \"offset\": 0,\n  \"sections\": [\n    {\n      \"code\": \"2A\",\n      \"item_count\": 2,\n      \"name\": \"II. Autoridades y personal. - A. Nombramientos, situaciones e incidencias\"\n    }\n  ],\n  \"source_url\": \"https://www.boe.es/datosabiertos/api/boe/sumario/20250102\",\n  \"summary_id\": \"BOE-S-2025-2\",\n  \"summary_pdf_url\": \"https://www.boe.es/boe/dias/2025/01/02/pdfs/BOE-S-2025-2.pdf\",\n  \"total_items\": 120\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `date` | The publication date in YYYYMMDD format. |\n| `gazette` | The identifier of the queried gazette, such as BOE or BORME. |\n| `issue_number` | The official daily issue number of the gazette as a string. |\n| `total_items` | The total number of items published across the gazette on that day. |\n| `sections[].code` | The alphanumeric code identifying the gazette section, such as 2A, 3, or C. |\n| `sections[].item_count` | The number of items published in this specific section on the given day. |\n| `items[].id` | The unique official document identifier for the publication, such as BOE-A-2025-54. |\n| `items[].title` | The full title or summary description of the published official document. |\n| `items[].department_name` | The public entity or ministry that authored the publication. |\n| `items[].url_pdf` | The direct public URL to download the publication in PDF format. |\n\n## Notes\n\n- The date parameter must match the exact 8-digit format ^[0-9]{8}$ (e.g., 20250102).\n- Pagination supports up to 200 items per page using limit, with offset or continuation cursors for subsequent pages.\n- The sections array lists every published section and its total item count for the day, even when individual items are filtered out.\n- To search legislation across historical dates rather than daily summaries, use [boe-es/list-legislation](/apis/boe-es/list-legislation).\n- Data comes from BOE (Boletín Oficial del Estado) and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/boe-es/daily-summary",
+  "created_at": "2026-12-28T04:37:36.9Z"
+}

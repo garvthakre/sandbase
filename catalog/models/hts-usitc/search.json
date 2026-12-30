@@ -1,0 +1,58 @@
+{
+  "name": "hts-usitc/search",
+  "display_name": "USITC Harmonized Tariff Schedule Search",
+  "type": "api",
+  "vendor": "USITC Harmonized Tariff Schedule",
+  "vendor_slug": "hts-usitc",
+  "description": "Find candidate HTS numbers for an article by keyword, then `records_get` for the row in its heading context.",
+  "tags": [
+    "api",
+    "hts-usitc",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "hts-usitc",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/hts-usitc/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "keyword"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 100,
+        "description": "Maximum hits to return, in the server's order. Default 100."
+      },
+      "keyword": {
+        "type": "string",
+        "example": "copper",
+        "description": "Word, phrase or HTS number fragment; must contain a non-whitespace character."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# USITC Harmonized Tariff Schedule Search API\n\nThis API performs a keyword search across article descriptions and Harmonized Tariff Schedule (HTS) numbers in the active tariff schedule revision. It requires a search keyword and accepts an optional limit parameter to cap the number of returned records. The response includes an array of matching tariff items containing duty rates, statistical suffixes, and derived identifiers such as HS6 and chapter numbers.\n\n## Use cases\n\n- Identify candidate HTS numbers for commercial goods by searching common product terms or materials.\n- Look up applicable General, Special, and Column 2 duty rates for specific trade commodities.\n- Find HTS line items associated with a specific partial tariff code or 6-digit HS code prefix.\n- Determine reporting statistical suffixes and required units of quantity for customs classifications.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/hts-usitc/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"keyword\": \"copper\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `keyword` | string | Yes | Word, phrase or HTS number fragment; must contain a non-whitespace character. |\n| `limit` | number | No | Maximum hits to return, in the server's order. Default 100. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"hits\": [\n    {\n      \"additional_duties\": null,\n      \"chapter\": \"26\",\n      \"description\": \"Copper ores and concentrates\",\n      \"effective_period\": null,\n      \"footnotes\": [],\n      \"general\": \"1.7¢/kg on lead content\",\n      \"hs6\": \"260300\",\n      \"hts_level\": 8,\n      \"htsno\": \"2603.00.00\",\n      \"indent\": 0,\n      \"other\": \"8.8¢/kg on copper content + 3.3¢/kg on lead content + 3.7¢/kg on zinc content\",\n      \"publication_id\": \"2026HTSRev24\",\n      \"quota_quantity\": null,\n      \"retrieved_at\": \"2026-12-28T16:18:53Z\",\n      \"source_record_id\": \"2603.00.00\",\n      \"source_url\": \"https://hts.usitc.gov/reststop/search?keyword=copper\",\n      \"special\": \"Free (A,AU,BH,CL,CO,D,E,IL,JO,KR,MA,OM,P,PA,PE,S,SG)\",\n      \"statistical_suffix\": null,\n      \"units\": []\n    }\n  ],\n  \"keyword\": \"copper\",\n  \"publication_id\": \"2026HTSRev24\",\n  \"retrieved_at\": \"2026-12-28T16:18:53Z\",\n  \"source_url\": \"https://hts.usitc.gov/reststop/search?keyword=copper\",\n  \"total_hits\": 152,\n  \"truncated\": true\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `hits[].htsno` | The formatted Harmonized Tariff Schedule classification number for the matched entry. |\n| `hits[].description` | The item description or category text for the tariff line. |\n| `hits[].general` | The General Column 1 duty rate applied to imports from countries with normal trade relations. |\n| `hits[].special` | Preferential tariff rates and applicable free trade agreement program indicators. |\n| `hits[].hs6` | The derived 6-digit international Harmonized System code. |\n| `hits[].hts_level` | The classification depth of the record, such as 8 for tariff rate lines or 10 for statistical reporting lines. |\n| `hits[].units[]` | Measurement units required for reporting import quantities, such as kilograms or number of items. |\n| `total_hits` | The total number of matching records found by the search query before applying the result limit. |\n| `truncated` | A boolean indicating whether the returned hits array was capped by the limit parameter. |\n\n## Notes\n\n- The keyword parameter must contain at least one non-whitespace character and performs a substring match on both text descriptions and HTS numbers.\n- Searches that yield no matching records return a 200 response with an empty hits array and total_hits equal to 0.\n- The limit parameter controls how many hits are returned (defaulting to 100); compare length of hits to total_hits or inspect truncated to determine if more records exist.\n- After finding a candidate HTS code, use [hts-usitc/records-get](/apis/hts-usitc/records-get) to inspect the record within its complete heading hierarchy and indent context.\n- Data comes from USITC Harmonized Tariff Schedule and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/hts-usitc/search",
+  "created_at": "2026-12-28T14:49:10.438Z"
+}

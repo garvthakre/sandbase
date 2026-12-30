@@ -1,0 +1,62 @@
+{
+  "name": "cslb-ca/find-contractors-by-location",
+  "display_name": "California CSLB Find Contractors by Location",
+  "type": "api",
+  "vendor": "California CSLB",
+  "vendor_slug": "cslb-ca",
+  "description": "You need licensed contractors of a given classification (B, C-10, C-53 ...) near a California ZIP code or in a city.",
+  "tags": [
+    "api",
+    "cslb-ca",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "cslb-ca",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/cslb-ca/find-contractors-by-location"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "classification"
+    ],
+    "properties": {
+      "city": {
+        "type": "string",
+        "description": "California city name (at least 4 characters, as the form requires). Exactly one of zip_code or city."
+      },
+      "zip_code": {
+        "type": "string",
+        "example": "93464",
+        "description": "Five-digit ZIP code. Exactly one of zip_code or city. Pattern: ^[0-9]{5}$."
+      },
+      "classification": {
+        "type": "string",
+        "example": "C-53",
+        "description": "Classification option value of the form: A, B, B-2, C-10, C-53, C-61/D-35, ASB, HAZ ... (C53 and c-53 are normalised to C-53; a limited specialty given by its D number alone, D-21 or D21 as get_license prints it, resolves to C-61/D-21)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# California CSLB Find Contractors by Location API\n\nThe California CSLB Find Contractors by Location API retrieves currently licensed contractors holding a specified classification within a designated California ZIP code or city. It requires a contractor classification code along with exactly one location filter: a five-digit ZIP code or a city name. Responses return matching contractor records including business names, license numbers, registered addresses, and phone numbers.\n\n## Use cases\n\n- Finding licensed specialty trade contractors (such as C-53 Swimming Pool or C-10 Electrical) operating in a target ZIP code.\n- Populating local service directories with verified CSLB license numbers and contact details.\n- Verifying which active general building contractors (B) maintain their address of record in a specific city.\n- Mapping competitive subcontractor availability by trade classification across California regions.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/cslb-ca/find-contractors-by-location\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"classification\": \"C-53\", \"zip_code\": \"93464\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `city` | string | No | California city name (at least 4 characters, as the form requires). Exactly one of zip_code or city. |\n| `classification` | string | Yes | Classification option value of the form: A, B, B-2, C-10, C-53, C-61/D-35, ASB, HAZ ... (C53 and c-53 are normalised to C-53; a limited specialty given by its D number alone, D-21 or D21 as get_license prints it, resolves to C-61/D-21). |\n| `zip_code` | string | No | Five-digit ZIP code. Exactly one of zip_code or city. Pattern: ^[0-9]{5}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"classification\": {\n    \"code\": \"C-53\",\n    \"name\": \"Swimming Pool\"\n  },\n  \"contractors\": [\n    {\n      \"address\": \"PO BOX 423\",\n      \"business_name\": \"TURNER POOLS SERVICES\",\n      \"city\": \"SOLVANG\",\n      \"detail_url\": \"https://www.cslb.ca.gov/OnlineServices/CheckLicenseII/LicenseDetail.aspx?LicNum=1053788\",\n      \"license_number\": \"1053788\",\n      \"phone\": \"(805) 453-1205\",\n      \"zip_code\": \"93464\"\n    }\n  ],\n  \"count\": 1,\n  \"data_current_as_of\": \"Data current as of 12/27/2026 11:15:10 PM\",\n  \"observed_at_ms\": 1798442111163,\n  \"query\": {\n    \"city\": null,\n    \"classification\": \"C-53\",\n    \"zip_code\": \"93464\"\n  },\n  \"source_url\": \"https://www.cslb.ca.gov/OnlineServices/CheckLicenseII/ZipCodeSearch.aspx\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `classification.code` | The normalized CSLB license classification code (e.g., C-53). |\n| `classification.name` | The official title associated with the trade classification (e.g., Swimming Pool). |\n| `contractors[].license_number` | The contractor's official state license number as issued by the CSLB. |\n| `contractors[].business_name` | The registered business or entity name on file for the license. |\n| `contractors[].address` | The contractor's address of record, such as a street address or PO Box. |\n| `contractors[].phone` | The primary contact telephone number for the contractor. |\n| `contractors[].detail_url` | Direct URL to the contractor's public license detail record on the CSLB portal. |\n| `count` | Total number of licensed contractors returned in the results list. |\n| `data_current_as_of` | Date and time string indicating when the upstream CSLB database was last updated. |\n\n## Notes\n\n- Requests must include either 'zip_code' (5-digit string) or 'city' (string of at least 4 characters), but not both.\n- Classification codes are normalized automatically; for example, 'c53' resolves to 'C-53', and limited specialty numbers like 'D-21' resolve to 'C-61/D-21'.\n- Searches with zero matching contractors return a successful response with a 'count' of 0 and an empty 'contractors' list.\n- To retrieve full bond details, insurance coverage, and personnel for any returned license, use [cslb-ca/get-license](/apis/cslb-ca/get-license).\n- Data comes from California CSLB and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/cslb-ca/find-contractors-by-location",
+  "created_at": "2026-12-28T05:04:18.642Z"
+}

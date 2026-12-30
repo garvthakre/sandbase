@@ -1,0 +1,78 @@
+{
+  "name": "data-cms/clinician-procedure-volume-home-health-agencies",
+  "display_name": "CMS data.cms.gov Clinician Procedure Volume Home Health Agencies",
+  "type": "api",
+  "vendor": "CMS data.cms.gov",
+  "vendor_slug": "data-cms",
+  "description": "Find Medicare-certified home health agencies and their CMS quality star ratings.",
+  "tags": [
+    "api",
+    "data-cms",
+    "health"
+  ],
+  "capabilities": [
+    "api",
+    "data-cms",
+    "health"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-cms/clinician-procedure-volume-home-health-agencies"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "city": {
+        "type": "string",
+        "description": "City name, exact match, case-insensitive."
+      },
+      "name": {
+        "type": "string",
+        "description": "Case-insensitive substring of the home health agency name."
+      },
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Results per page."
+      },
+      "state": {
+        "type": "string",
+        "example": "MN",
+        "description": "Two-letter USPS state or territory code. Pattern: ^[A-Za-z]{2}$."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Results to skip; pass next_offset from the previous page."
+      },
+      "zip_code": {
+        "type": "string",
+        "description": "Five-digit ZIP code, exact match. Pattern: ^[0-9]{5}$."
+      },
+      "star_rating": {
+        "type": "number",
+        "example": 5,
+        "description": "Only agencies with exactly this star rating (half stars allowed)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# CMS data.cms.gov Clinician Procedure Volume Home Health Agencies API\n\nThis API searches Medicare-certified home health agencies from CMS Home Health Care Compare. Queries require at least one location or name filter, including state, city, zip_code, or name, with optional filtering by star rating. Responses return the agency's CMS Certification Number (CCN), address, ownership type, certification date, and quality of patient care star rating.\n\n## Use cases\n\n- Locate Medicare-certified home health agencies operating within a specific state or ZIP code.\n- Filter regional agencies that meet an exact quality of patient care star rating threshold.\n- Look up a provider's CMS Certification Number (CCN) using a partial agency name.\n- Audit provider ownership types and original Medicare certification dates across local markets.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-cms/clinician-procedure-volume-home-health-agencies\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"state\": \"MN\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `city` | string | No | City name, exact match, case-insensitive. |\n| `limit` | number | No | Results per page. |\n| `name` | string | No | Case-insensitive substring of the home health agency name. |\n| `offset` | number | No | Results to skip; pass next_offset from the previous page. |\n| `star_rating` | number | No | Only agencies with exactly this star rating (half stars allowed). |\n| `state` | string | No | Two-letter USPS state or territory code. Pattern: ^[A-Za-z]{2}$. |\n| `zip_code` | string | No | Five-digit ZIP code, exact match. Pattern: ^[0-9]{5}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"limit\": 25,\n  \"next_offset\": 25,\n  \"offset\": 0,\n  \"results\": [\n    {\n      \"address\": \"8590 EDINBURGH CENTER DRIVE\",\n      \"ccn\": \"247001\",\n      \"certification_date\": \"1994-01-27\",\n      \"city\": \"BROOKLYN PARK\",\n      \"name\": \"HENNEPIN HOME HEALTH CARE INC\",\n      \"ownership\": \"PROPRIETARY\",\n      \"phone\": \"7634255959\",\n      \"star_rating\": null,\n      \"star_rating_footnote\": \"The number of patient episodes for this measure is too small to report.\",\n      \"state\": \"MN\",\n      \"zip_code\": \"55443\"\n    }\n  ],\n  \"source_url\": \"https://data.cms.gov/provider-data/api/1/datastore/query/6jpm-sxkc/0?conditions%5B0%5D%5Bproperty%5D=state&conditions%5B0%5D%5Bvalue%5D=MN&sorts%5B0%5D%5Bpro...\",\n  \"total\": 138\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | Total count of home health agencies matching the query criteria. |\n| `next_offset` | Pagination index to pass into the offset parameter for the next page of results, or null if no further records exist. |\n| `results[].ccn` | Six-digit CMS Certification Number uniquely identifying the home health agency. |\n| `results[].name` | Legal or operating name of the home health agency. |\n| `results[].ownership` | Operating structure of the facility, such as PROPRIETARY or GOVERNMENT OPERATED. |\n| `results[].certification_date` | Date the agency was certified for Medicare participation, formatted as YYYY-MM-DD. |\n| `results[].star_rating` | Overall quality of patient care rating in half-star increments up to 5.0, or null if unrated. |\n| `results[].star_rating_footnote` | CMS explanation provided when a star rating is not reported or cannot be calculated. |\n| `results[].phone` | Ten-digit primary contact telephone number with area code and no punctuation. |\n\n## Notes\n\n- Requests must include at least one of state, city, zip_code, or name.\n- Results are ordered by CCN and paginated using offset and limit parameters.\n- Queries that match zero agencies return an empty results array with total set to 0.\n- To look up clinical measures and specific services offered by an agency, use [data-cms/clinician-procedure-volume-home-health-agency](/apis/data-cms/clinician-procedure-volume-home-health-agency) with the agency's CCN.\n- Data comes from CMS data.cms.gov and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-cms/clinician-procedure-volume-home-health-agencies",
+  "created_at": "2026-12-28T14:25:41.92Z"
+}

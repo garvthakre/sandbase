@@ -1,0 +1,73 @@
+{
+  "name": "recreation/campsites",
+  "display_name": "Recreation.gov Campsites",
+  "type": "api",
+  "vendor": "Recreation.gov",
+  "vendor_slug": "recreation",
+  "description": "List the sites of a campground_id, optionally filtered to a stay; then `campsite` for one site's full detail.",
+  "tags": [
+    "api",
+    "recreation",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "recreation",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/recreation/campsites"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "campground_id"
+    ],
+    "properties": {
+      "size": {
+        "type": "number",
+        "example": 20,
+        "description": "Sites per page (1-100)."
+      },
+      "start": {
+        "type": "number",
+        "example": 0,
+        "description": "Offset; use `next_start` from the previous page."
+      },
+      "end_date": {
+        "type": "string",
+        "example": "start_date",
+        "description": "Departure date YYYY-MM-DD, after `start_date`. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "start_date": {
+        "type": "string",
+        "example": "end_date",
+        "description": "Arrival date YYYY-MM-DD; with `end_date`, adds per-site availability for the stay. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "campground_id": {
+        "type": "string",
+        "example": "232447",
+        "description": "Recreation.gov campground id (digits), e.g. from `search`, or a pasted https://www.recreation.gov/camping/campgrounds/{id} URL."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Recreation.gov Campsites API\n\nReturns a paginated list of campsites for a specified campground, including site names, loops, types, coordinates, equipment rules, and base nightly rates. Requires a numeric campground ID or campground URL, with optional arrival and departure dates to retrieve stay-specific availability. Use this endpoint to inspect all individual sites in a campground before querying full site details.\n\n## Use cases\n\n- List all campsites in a campground to display loop layouts and RV length limits.\n- Check multi-site availability across a campground for a specific arrival and departure date range.\n- Plot campsite pins on an interactive map using geographic coordinates.\n- Filter campground inventory by site attributes such as pet allowances and accessibility.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/recreation/campsites\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"campground_id\": \"232447\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `campground_id` | string | Yes | Recreation.gov campground id (digits), e.g. from `search`, or a pasted https://www.recreation.gov/camping/campgrounds/{id} URL. |\n| `end_date` | string | No | Departure date YYYY-MM-DD, after `start_date`. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `size` | number | No | Sites per page (1-100). |\n| `start` | number | No | Offset; use `next_start` from the previous page. |\n| `start_date` | string | No | Arrival date YYYY-MM-DD; with `end_date`, adds per-site availability for the stay. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"campground_id\": \"232447\",\n  \"campground_name\": \"Upper Pines Campground\",\n  \"campsites\": [\n    {\n      \"accessible\": false,\n      \"attributes\": [\n        {\n          \"category\": \"site_details\",\n          \"name\": \"Pets Allowed\",\n          \"value\": \"Yes\"\n        }\n      ],\n      \"availability\": null,\n      \"average_rating\": 4.4583335,\n      \"campsite_id\": \"105\",\n      \"campsite_type\": \"STANDARD NONELECTRIC\",\n      \"latitude\": 37.73799345,\n      \"longitude\": -119.5643068,\n      \"loop\": \"Upper Pines\",\n      \"name\": \"001\",\n      \"number_of_ratings\": 24,\n      \"permitted_equipment\": [\n        {\n          \"max_length\": 0,\n          \"name\": \"Tent\"\n        }\n      ],\n      \"preview_image_url\": \"https://cdn.recreation.gov/public/2021/01/14/18/31/105_7c8f70b8-12f9-4464-b65c-2e1da0e8328f_700.webp\",\n      \"price_range\": {\n        \"amount_max\": 36,\n        \"amount_min\": 36,\n        \"currency\": \"USD\",\n        \"note\": null,\n        \"per_unit\": \"night\"\n      },\n      \"reservable\": true,\n      \"reserve_type\": \"Site-Specific\",\n      \"source_url\": \"https://www.recreation.gov/camping/campsites/105\",\n      \"status\": \"Open\",\n      \"type_of_use\": \"Overnight\"\n    }\n  ],\n  \"currency\": \"USD\",\n  \"end_date\": null,\n  \"fees_note\": \"Base use fees published by Recreation.gov, USD. The per-reservation fee and any taxes are unknown and not included.\",\n  \"next_start\": 20,\n  \"observed_at_ms\": 1798473192973,\n  \"size\": 20,\n  \"source_url\": \"https://www.recreation.gov/camping/campgrounds/232447\",\n  \"start\": 0,\n  \"start_date\": null,\n  \"total\": 237\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | Total number of indexed campsites available within the specified campground. |\n| `next_start` | Offset index to pass into the `start` parameter to fetch the next page of campsites. |\n| `campsites[].campsite_id` | Unique numeric string identifier for the individual campsite. |\n| `campsites[].loop` | Name of the loop or section within the campground where the site is located. |\n| `campsites[].permitted_equipment[].max_length` | Maximum permitted length for the equipment in feet, or 0 if unconstrained. |\n| `campsites[].price_range.amount_min` | Minimum base nightly rate in USD, excluding taxes and reservation fees. |\n| `campsites[].attributes[].value` | Configuration setting or rule for the named attribute, such as check-in times or pet rules. |\n| `campsites[].availability` | Availability status for the stay defined by `start_date` and `end_date`, or null if dates were not supplied. |\n\n## Notes\n\n- Pagination is controlled using `start` for offset and `size` for page limit (up to 100), with `next_start` providing the subsequent page offset.\n- Arrival and departure dates must follow the YYYY-MM-DD format; omitting them sets `campsites[].availability` to null.\n- An unknown campground ID or a campground with no indexed sites returns a `not_found` response.\n- Find campground IDs using [recreation/search](/apis/recreation/search), or retrieve single-site metadata using [recreation/campsite](/apis/recreation/campsite).\n- Data comes from Recreation.gov and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/recreation/campsites",
+  "created_at": "2026-12-28T15:19:37.682Z"
+}

@@ -1,0 +1,55 @@
+{
+  "name": "earthquake-usgs/event",
+  "display_name": "USGS Earthquake Catalog Event",
+  "type": "api",
+  "vendor": "USGS Earthquake Catalog",
+  "vendor_slug": "earthquake-usgs",
+  "description": "Look up one known earthquake's authoritative parameters and impact estimates: how strong the shaking was, the PAGER alert and whether fatalities or economic losses drove it, how many people reported feeling it.",
+  "tags": [
+    "api",
+    "earthquake-usgs",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "earthquake-usgs",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/earthquake-usgs/event"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "id": {
+        "type": "string",
+        "example": "us6000jllz",
+        "description": "ComCat event id such as us6000jllz or official20110311054624120_30 (case-insensitive). Pass id or url, not both. Pattern: ^[A-Za-z0-9_-]{2,64}$."
+      },
+      "url": {
+        "type": "string",
+        "description": "USGS event page URL, https://earthquake.usgs.gov/earthquakes/eventpage/<id>[/...]."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# USGS Earthquake Catalog Event API\n\nThis API retrieves authoritative details and impact summaries for a specific earthquake from the USGS Comprehensive Earthquake Catalog (ComCat). It requires either a unique ComCat event ID or a USGS event page URL to resolve the event. The response returns normalized hypocenter data alongside curated summaries for ShakeMap, PAGER, and Did You Feel It? products.\n\n## Use cases\n\n- Assess post-disaster impact severity using PAGER fatality and economic loss alert levels.\n- Retrieve maximum instrumental shaking intensity and version information from ShakeMap.\n- Evaluate citizen-reported shaking intensity and submission counts via Did You Feel It? (DYFI).\n- Look up definitive origin time, coordinates, depth, and magnitude for an earthquake found via search.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/earthquake-usgs/event\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"id\": \"us6000jllz\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `id` | string | No | ComCat event id such as us6000jllz or official20110311054624120_30 (case-insensitive). Pass id or url, not both. Pattern: ^[A-Za-z0-9_-]{2,64}$. |\n| `url` | string | No | USGS event page URL, https://earthquake.usgs.gov/earthquakes/eventpage/<id>[/...]. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"dyfi\": {\n    \"max_cdi\": 9.1,\n    \"responses\": 3182,\n    \"source\": \"us\",\n    \"updated\": \"2026-04-13T23:32:30.032Z\"\n  },\n  \"event\": {\n    \"alert\": \"red\",\n    \"azimuthal_gap_deg\": 17,\n    \"cdi\": 9.1,\n    \"code\": \"6000jllz\",\n    \"depth_km\": 10,\n    \"event_type\": \"earthquake\",\n    \"felt\": 3182,\n    \"id\": \"us6000jllz\",\n    \"ids\": [\n      \"us6000jllz\"\n    ],\n    \"latitude\": 37.2256,\n    \"longitude\": 37.0143,\n    \"magnitude\": 7.8,\n    \"magnitude_type\": \"mww\",\n    \"min_distance_deg\": 0.165,\n    \"mmi\": 9.537,\n    \"network\": \"us\",\n    \"place\": \"Pazarcik earthquake, Kahramanmaras earthquake sequence\",\n    \"product_types\": [\n      \"dyfi\"\n    ],\n    \"rms_s\": 0.66,\n    \"significance\": 2910,\n    \"sources\": [\n      \"us\"\n    ],\n    \"stations\": 266,\n    \"status\": \"reviewed\",\n    \"time\": \"2023-02-06T01:17:34.342Z\",\n    \"title\": \"M 7.8 - Pazarcik earthquake, Kahramanmaras earthquake sequence\",\n    \"tsunami\": false,\n    \"updated\": \"2026-04-13T23:32:30.032Z\",\n    \"url\": \"https://earthquake.usgs.gov/earthquakes/eventpage/us6000jllz\"\n  },\n  \"pager\": {\n    \"alert_level\": \"red\",\n    \"economic_alert\": \"red\",\n    \"fatality_alert\": \"red\",\n    \"max_mmi\": 9,\n    \"review_status\": \"automatic\",\n    \"source\": \"us\",\n    \"summary_alert\": \"economic\",\n    \"updated\": \"2023-04-14T18:13:56.124Z\"\n  },\n  \"shakemap\": {\n    \"map_status\": \"automatic\",\n    \"max_mmi\": 9.537,\n    \"review_status\": \"automatic\",\n    \"source\": \"us\",\n    \"updated\": \"2025-09-03T17:52:20.993Z\",\n    \"version\": \"19\"\n  },\n  \"source_url\": \"https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=us6000jllz&format=geojson\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `event.id` | The preferred ComCat identifier for the earthquake event. |\n| `event.magnitude` | The calculated magnitude of the earthquake as a float. |\n| `event.depth_km` | The focal depth of the earthquake origin in kilometers. |\n| `event.time` | The origin time of the earthquake in UTC ISO 8601 format. |\n| `event.mmi` | The maximum estimated Instrumental Intensity from ShakeMap on the Modified Mercalli Intensity scale. |\n| `pager.alert_level` | The overall PAGER impact alert level, such as green, yellow, orange, or red. |\n| `pager.summary_alert` | The primary factor that determined the overall PAGER alert level, such as economic or fatality. |\n| `dyfi.max_cdi` | The maximum reported Community Decimal Intensity calculated from citizen responses. |\n| `dyfi.responses` | The total number of Did You Feel It? response questionnaires submitted for this event. |\n| `shakemap.max_mmi` | The maximum estimated ground shaking intensity reported by the preferred ShakeMap. |\n\n## Notes\n\n- You must pass either `id` or `url`, but not both in the same request.\n- Historical or alternative event IDs (such as legacy regional catalog IDs) automatically resolve to the preferred ComCat event ID.\n- Product summary objects (`pager`, `shakemap`, `dyfi`) return `null` if the respective model or product has not been generated for the event.\n- If you do not already have an event ID, locate one using [earthquake-usgs/search](/apis/earthquake-usgs/search).\n- Data comes from USGS Earthquake Catalog and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/earthquake-usgs/event",
+  "created_at": "2026-12-28T14:33:00.747Z"
+}

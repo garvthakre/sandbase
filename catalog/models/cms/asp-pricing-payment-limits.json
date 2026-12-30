@@ -1,0 +1,80 @@
+{
+  "name": "cms/asp-pricing-payment-limits",
+  "display_name": "CMS Medicare Drug Prices Asp Pricing Payment Limits",
+  "type": "api",
+  "vendor": "CMS Medicare Drug Prices",
+  "vendor_slug": "cms",
+  "description": "For \"what does Medicare Part B salary for Keytruda this quarter\", \"what is the ASP payment limit for J9271\", \"which HCPCS code bills NDC 00006-3026-02 and how many billing units does it hold\" or \"what does Medicare salary…",
+  "tags": [
+    "api",
+    "cms",
+    "health"
+  ],
+  "capabilities": [
+    "api",
+    "cms",
+    "health"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/cms/asp-pricing-payment-limits"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "ndc": {
+        "type": "string",
+        "description": "An NDC-11 as 11 digits (`00006302602`) or hyphenated 5-4-2 (`00006-3026-02`), a hyphenated 10-digit NDC (4-4-2, 5-3-2 or 5-4-1), or an NDC-9 product code (`00006-3026`). A bare 10-digit NDC is ambiguous and rejected. Matches the crosswalk's NDCs."
+      },
+      "drug": {
+        "type": "string",
+        "example": "Inj pembrolizumab",
+        "description": "Brand or generic name, matched case-insensitively anywhere in the code's short description (`Inj pembrolizumab`) or in a crosswalk drug name (`Keytruda`): `keytruda`, `pembrolizumab`, `trastuzumab`. Biosimilars are listed under their brand names (`zarxio`), so the generic name finds only the reference product."
+      },
+      "hcpcs": {
+        "type": "string",
+        "example": "J9271",
+        "description": "A HCPCS Level II code, a letter and four digits: `J9271`. CPT codes (five digits) are AMA copyright and not served."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Most codes to return."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Codes to skip; pass `next_offset` for the next page."
+      },
+      "quarter": {
+        "type": "string",
+        "example": "2026-Q4",
+        "description": "Quarter the payment limits apply to, `2026-Q4`; defaults to the newest CMS has posted. `quarters_available` lists every quarter CMS links (from 2021-Q1). Pattern: ^[0-9]{4}-[Qq][1-4]$."
+      },
+      "include_ndcs": {
+        "type": "boolean",
+        "example": false,
+        "description": "List each code's NDCs from the crosswalk. Defaults to true when `drug`, `hcpcs` or `ndc` is given, false otherwise; `ndc_count` is always given. With `ndc`, only the matching NDCs are listed."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# CMS Medicare Drug Prices Asp Pricing Payment Limits API\n\nThis API returns Medicare Part B quarterly drug payment allowance limits by HCPCS Level II code, joined with the CMS ASP NDC-HCPCS crosswalk. It accepts queries filtered by drug name, HCPCS code, NDC, or target calendar quarter, or pages through all codes when no filters are provided. Each record provides the payment limit per billing unit, beneficiary coinsurance, dosage specifications, and associated NDC package details.\n\n## Use cases\n\n- Look up the current Medicare Part B payment limit and billing unit for a specific HCPCS code like J9271.\n- Identify which HCPCS billing code maps to a specific NDC and see how many billable units it contains.\n- Determine the beneficiary coinsurance percentage and allowance amount for physician-administered brand-name drugs.\n- Retrieve all active National Drug Codes (NDCs) associated with a given Part B billing code for a specific quarter.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/cms/asp-pricing-payment-limits\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `drug` | string | No | Brand or generic name, matched case-insensitively anywhere in the code's short description (`Inj pembrolizumab`) or in a crosswalk drug name (`Keytruda`): `keytruda`, `pembrolizumab`, `trastuzumab`. Biosimilars are listed under their brand names (`zarxio`), so the generic name finds only the reference product. |\n| `hcpcs` | string | No | A HCPCS Level II code, a letter and four digits: `J9271`. CPT codes (five digits) are AMA copyright and not served. |\n| `include_ndcs` | boolean | No | List each code's NDCs from the crosswalk. Defaults to true when `drug`, `hcpcs` or `ndc` is given, false otherwise; `ndc_count` is always given. With `ndc`, only the matching NDCs are listed. |\n| `limit` | number | No | Most codes to return. |\n| `ndc` | string | No | An NDC-11 as 11 digits (`00006302602`) or hyphenated 5-4-2 (`00006-3026-02`), a hyphenated 10-digit NDC (4-4-2, 5-3-2 or 5-4-1), or an NDC-9 product code (`00006-3026`). A bare 10-digit NDC is ambiguous and rejected. Matches the crosswalk's NDCs. |\n| `offset` | number | No | Codes to skip; pass `next_offset` for the next page. |\n| `quarter` | string | No | Quarter the payment limits apply to, `2026-Q4`; defaults to the newest CMS has posted. `quarters_available` lists every quarter CMS links (from 2021-Q1). Pattern: ^[0-9]{4}-[Qq][1-4]$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"asp_data_quarter\": \"2026-Q3\",\n  \"crosswalk_file_name\": \"section 508 version of January 2027 Medicare Part B NDC-HCPCS Crosswalk 122226.csv\",\n  \"crosswalk_file_url\": \"https://www.cms.gov/files/zip/january-2027-ndc-hcpcs-crosswalk-12-22-2026-final-file.zip\",\n  \"effective_from\": \"2027-01-01\",\n  \"effective_to\": \"2027-03-31\",\n  \"license\": {\n    \"attribution\": \"Source: Centers for Medicare & Medicaid Services (CMS), Medicare Part B Drug Average Sales Price (ASP) payment allowance limits and ASP NDC-HCPCS crosswalk. ...\",\n    \"name\": \"Public domain (U.S. Government work)\",\n    \"url\": \"https://www.cms.gov/about-cms/web-policies-important-links/about-website/link-to-us\"\n  },\n  \"next_offset\": 10,\n  \"offset\": 0,\n  \"payment_file_name\": \"section 508 version of January 2027 Medicare Part B Payment Limit File 121826.csv\",\n  \"payment_file_url\": \"https://www.cms.gov/files/zip/january-2027-medicare-part-b-payment-limit-files-12-22-2026-final-file.zip\",\n  \"quarter\": \"2027-Q1\",\n  \"quarters_available\": [\n    \"2027-Q1\"\n  ],\n  \"results\": [\n    {\n      \"blood_awp_percentage\": null,\n      \"blood_limit\": null,\n      \"clotting_factor\": false,\n      \"coinsurance_percentage\": 20,\n      \"dosage\": \"1 ML\",\n      \"hcpcs_code\": \"A9573\",\n      \"ndc_count\": 15,\n      \"ndcs\": null,\n      \"notes\": null,\n      \"payment_limit\": 3.139,\n      \"short_description\": \"Inj, gadopiclenol, 1 ml\",\n      \"vaccine_awp_percentage\": null,\n      \"vaccine_limit\": null\n    }\n  ],\n  \"source_url\": \"https://www.cms.gov/medicare/payment/part-b-drugs/asp-pricing-files\",\n  \"total_count\": 897\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `quarter` | The calendar quarter for which the payment limits are active, formatted as YYYY-QX. |\n| `effective_from` | The starting date for the payment limit validity period in YYYY-MM-DD format. |\n| `effective_to` | The ending date for the payment limit validity period in YYYY-MM-DD format. |\n| `total_count` | Total number of HCPCS codes matching the query criteria across all pages. |\n| `results[].hcpcs_code` | The five-character HCPCS Level II code (a letter followed by four digits). |\n| `results[].short_description` | CMS short text description of the drug and administration method. |\n| `results[].dosage` | The official billing unit and dosage amount associated with one unit of the HCPCS code. |\n| `results[].payment_limit` | Medicare Part B payment allowance limit in USD per billing unit. |\n| `results[].coinsurance_percentage` | The percentage of the payment limit that is the beneficiary's coinsurance responsibility. |\n| `results[].ndc_count` | The number of National Drug Codes crosswalked to this HCPCS code in the target quarter. |\n\n## Notes\n\n- Queries accept HCPCS Level II codes, hyphenated or 11-digit NDCs, and drug names; CPT codes (numeric five digits) are excluded due to AMA copyright.\n- Paginate through matching records using `limit` and `offset`, and use `next_offset` from the response to request subsequent pages.\n- The `include_ndcs` parameter defaults to false on global listings, but automatically defaults to true when querying by `drug`, `hcpcs`, or `ndc`.\n- To track pricing trends for a single HCPCS code across multiple historical quarters, use [cms/asp-pricing-payment-limit-history](/apis/cms/asp-pricing-payment-limit-history), or use [cms/negotiated-prices-search](/apis/cms/negotiated-prices-search) for IRA negotiated drug prices.\n- Data comes from CMS Medicare Drug Prices and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/cms/asp-pricing-payment-limits",
+  "created_at": "2026-12-28T14:20:25.696Z"
+}

@@ -1,0 +1,58 @@
+{
+  "name": "msc/vessel-schedule",
+  "display_name": "MSC shipment tracking and schedules Vessel Schedule",
+  "type": "api",
+  "vendor": "MSC shipment tracking and schedules",
+  "vendor_slug": "msc",
+  "description": "Where a vessel is and where it calls next; IMO numbers come from list_vessels, tracking events or sailing schedules.",
+  "tags": [
+    "api",
+    "msc",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "msc",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/msc/vessel-schedule"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "imo"
+    ],
+    "properties": {
+      "imo": {
+        "type": "string",
+        "example": "9720500",
+        "description": "IMO number, 7 digits. Pattern: ^[0-9]{7}$."
+      },
+      "language": {
+        "type": "string",
+        "example": "en",
+        "description": "Response language for labels (service names and messages stay as MSC posts them)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# MSC shipment tracking and schedules Vessel Schedule API\n\nThis API retrieves the current port-call rotation, active location, and basic profile of an MSC-operated vessel. It requires a seven-digit IMO number to look up the vessel, along with an optional language code for descriptive labels.\n\n## Use cases\n\n- Identify whether a specific vessel is currently berthed or in transit.\n- Look up planned arrival and departure dates for upcoming ports in a vessel's rotation.\n- Map vessel voyage numbers and service names to specific port legs.\n- Verify vessel registry metadata such as vessel name, flag, and build year.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/msc/vessel-schedule\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"imo\": \"9720500\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `imo` | string | Yes | IMO number, 7 digits. Pattern: ^[0-9]{7}$. |\n| `language` | string | No | Response language for labels (service names and messages stay as MSC posts them). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 5,\n  \"imo\": \"9720500\",\n  \"language\": \"en\",\n  \"observed_at_ms\": 1798441288775,\n  \"port_calls\": [\n    {\n      \"arrival\": \"2026-11-21T06:48:00\",\n      \"departure\": \"2026-11-23T13:36:00\",\n      \"is_current_location\": false,\n      \"port_name\": \"PORT LOUIS\",\n      \"service_name\": \"AUSTRALIA EXPRESS\",\n      \"un_locode\": \"MUPLU\",\n      \"voyage_number\": \"MA641A\"\n    }\n  ],\n  \"result_timestamp\": \"Search schedule results provided by MSC on 28.12.2026 at 08:01 Central Europe Standard Time\",\n  \"source_url\": \"https://www.msc.com/en/search-a-schedule\",\n  \"vessel\": {\n    \"built_year\": \"2016\",\n    \"flag\": \"PORTUGAL\",\n    \"flag_code\": null,\n    \"imo\": \"9720500\",\n    \"name\": \"MSC SASHA\"\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `vessel.name` | Registered commercial name of the vessel. |\n| `vessel.built_year` | Four-digit year the vessel was constructed. |\n| `port_calls[].port_name` | Common name of the calling port. |\n| `port_calls[].un_locode` | Five-character UN/LOCODE identifying the port location. |\n| `port_calls[].arrival` | Scheduled or actual arrival date and time in local port time without timezone offset. |\n| `port_calls[].departure` | Scheduled or actual departure date and time in local port time without timezone offset. |\n| `port_calls[].is_current_location` | Boolean flag indicating whether the vessel is currently situated at this port call. |\n| `port_calls[].voyage_number` | MSC voyage identifier assigned to this scheduled leg. |\n| `observed_at_ms` | Snapshot retrieval time expressed as a Unix epoch timestamp in milliseconds. |\n\n## Notes\n\n- The imo parameter must be an exact 7-digit numeric string matching the vessel's official IMO number.\n- Vessel IMO identifiers can be looked up using [msc/list-vessels](/apis/msc/list-vessels) or obtained from shipment milestones via [msc/track-shipment](/apis/msc/track-shipment).\n- All arrival and departure timestamps are given in the local time of the respective port, without explicit UTC offset indicators.\n- Data comes from MSC shipment tracking and schedules and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/msc/vessel-schedule",
+  "created_at": "2026-12-28T05:22:51.461Z"
+}

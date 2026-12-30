@@ -1,0 +1,99 @@
+{
+  "name": "news-ycombinator/search",
+  "display_name": "Hacker News Search",
+  "type": "api",
+  "vendor": "Hacker News",
+  "vendor_slug": "news-ycombinator",
+  "description": "Find stories or comments by keyword, author, story or date.",
+  "tags": [
+    "api",
+    "news-ycombinator",
+    "search"
+  ],
+  "capabilities": [
+    "api",
+    "news-ycombinator",
+    "search"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/news-ycombinator/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 0,
+        "description": "0-based page (default 0); page * hits_per_page must stay below 1000"
+      },
+      "sort": {
+        "type": "string",
+        "example": "relevance",
+        "description": "relevance (Algolia ranking, default when a query is given) or date (newest first, default otherwise)"
+      },
+      "type": {
+        "type": "string",
+        "example": "story",
+        "description": "Restrict to one Algolia tag"
+      },
+      "query": {
+        "type": "string",
+        "description": "Full-text query (title, url, author, comment text). Omit to filter only."
+      },
+      "since": {
+        "type": "number",
+        "example": 10,
+        "description": "created_at_i >= this Unix time"
+      },
+      "until": {
+        "type": "number",
+        "example": 10,
+        "description": "created_at_i <= this Unix time"
+      },
+      "author": {
+        "type": "string",
+        "description": "Only items by this username (case-sensitive) Pattern: ^[A-Za-z0-9_-]{2,15}$."
+      },
+      "story_id": {
+        "type": "number",
+        "example": 10,
+        "description": "Only items belonging to this story (comments of a thread)"
+      },
+      "min_points": {
+        "type": "number",
+        "example": 10,
+        "description": "Min points."
+      },
+      "min_comments": {
+        "type": "number",
+        "example": 10,
+        "description": "Min comments."
+      },
+      "hits_per_page": {
+        "type": "number",
+        "example": 20,
+        "description": "Hits per page."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Hacker News Search API\n\nThis endpoint searches Hacker News stories, comments, polls, and job postings using full-text keywords and structured filters. It accepts optional parameters such as search queries, author usernames, story IDs, score or comment count minimums, Unix date ranges, and sorting modes. The response contains paginated matching items alongside hit totals and pagination metadata.\n\n## Use cases\n\n- Searching for mentions of a company, product, or URL across comment text and titles.\n- Retrieving all comments posted within a specific discussion thread by story ID.\n- Tracking historical contributions and submissions published by a specific author username.\n- Finding high-engagement stories that exceed minimum upvote and comment thresholds over a given date range.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/news-ycombinator/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `author` | string | No | Only items by this username (case-sensitive) Pattern: ^[A-Za-z0-9_-]{2,15}$. |\n| `hits_per_page` | number | No | Hits per page. |\n| `min_comments` | number | No | Min comments. |\n| `min_points` | number | No | Min points. |\n| `page` | number | No | 0-based page (default 0); page * hits_per_page must stay below 1000 |\n| `query` | string | No | Full-text query (title, url, author, comment text). Omit to filter only. |\n| `since` | number | No | created_at_i >= this Unix time |\n| `sort` | string | No | relevance (Algolia ranking, default when a query is given) or date (newest first, default otherwise) |\n| `story_id` | number | No | Only items belonging to this story (comments of a thread) |\n| `type` | string | No | Restrict to one Algolia tag |\n| `until` | number | No | created_at_i <= this Unix time |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 20,\n  \"hits\": [\n    {\n      \"author\": \"cucumber3732842\",\n      \"comment_text\": \"&gt;Here&#x27;s a funny little story. When I got married, I gave my wife a ring with many tiny diamonds. It wasn&#x27;t that expensive, relatively speaking. ...\",\n      \"created_at\": \"2026-12-28T15:47:36Z\",\n      \"created_at_i\": 1798472856,\n      \"hn_url\": \"https://news.ycombinator.com/item?id=51089361\",\n      \"id\": 51089361,\n      \"num_comments\": null,\n      \"parent_id\": 51086047,\n      \"points\": null,\n      \"story_id\": 51060602,\n      \"story_title\": \"China's lab-grown diamond boom, fading demand squeeze global industry\",\n      \"story_url\": \"https://www.reuters.com/business/retail-consumer/chinas-lab-grown-diamond-boom-fading-demand-squeeze-global-industry-2026-12-26/\",\n      \"tags\": [\n        \"comment\"\n      ],\n      \"title\": null,\n      \"type\": \"comment\",\n      \"updated_at\": \"2026-12-28T15:47:57Z\",\n      \"url\": null\n    }\n  ],\n  \"hits_per_page\": 20,\n  \"nb_hits\": 47274900,\n  \"nb_hits_exhaustive\": true,\n  \"nb_pages\": 50,\n  \"next_cursor\": \"1\",\n  \"numeric_filters\": [],\n  \"observed_at_ms\": 1798472889740,\n  \"page\": 0,\n  \"query\": null,\n  \"sort\": \"date\",\n  \"source_url\": \"https://hn.algolia.com/api/v1/search_by_date?page=0&hitsPerPage=20\",\n  \"tags\": []\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `hits[].id` | The unique numeric identifier for the Hacker News item. |\n| `hits[].author` | The username of the account that submitted the item. |\n| `hits[].type` | The item classification, such as comment, story, or job. |\n| `hits[].created_at` | The creation timestamp in ISO 8601 UTC format. |\n| `hits[].comment_text` | HTML-encoded text content for comments, or null for link posts and blank submissions. |\n| `hits[].story_id` | The numeric identifier of the parent story thread. |\n| `hits[].points` | The total upvote score of the item, which is null for comments. |\n| `nb_hits` | The total number of items matching the search query and filters. |\n| `page` | The 0-based page number of the current response. |\n\n## Notes\n\n- Pagination is 0-based using page and hits_per_page; the product of page and hits_per_page cannot exceed 1,000 items.\n- Results sort by relevance when a query parameter is provided, and by newest first (date) when query is omitted.\n- Time filters since and until must be provided as integer Unix timestamps in seconds.\n- To fetch current top, new, or best stories instead of searching historical archives, use [news-ycombinator/list-feed](/apis/news-ycombinator/list-feed).\n- Data comes from Hacker News and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/news-ycombinator/search",
+  "created_at": "2026-12-28T15:04:54.088Z"
+}

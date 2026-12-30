@@ -1,0 +1,55 @@
+{
+  "name": "rdap-verisign/domain-lookup",
+  "display_name": "Verisign RDAP Domain Lookup",
+  "type": "api",
+  "vendor": "Verisign RDAP",
+  "vendor_slug": "rdap-verisign",
+  "description": "Start here for any question about one specific .com/.net/.cc/.name domain.",
+  "tags": [
+    "api",
+    "rdap-verisign",
+    "seo"
+  ],
+  "capabilities": [
+    "api",
+    "rdap-verisign",
+    "seo"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/rdap-verisign/domain-lookup"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A Verisign RDAP domain URL, e.g. https://rdap.verisign.com/com/v1/domain/google.com. Mutually exclusive with domain. Pattern: ^https?://."
+      },
+      "domain": {
+        "type": "string",
+        "example": "verisign.com",
+        "description": "Second-level domain name with its TLD, e.g. noahsconstruction.com, verisign.net, nic.cc. Case-insensitive; Unicode (U-label) names are accepted and converted to punycode. Give domain or url."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Verisign RDAP Domain Lookup API\n\nReturns registry RDAP metadata for a single domain name within Verisign-operated TLDs, including .com, .net, .cc, and .name. Each record contains registration and expiration dates, sponsoring registrar contact details, active nameservers, EPP status codes, and DNSSEC DS records. Requests require either a domain name or a direct Verisign RDAP URL.\n\n## Use cases\n\n- Look up the expiration date and lifecycle timestamps for an existing .com or .net domain.\n- Retrieve the sponsoring registrar's IANA ID, abuse contact email, and registrar RDAP endpoint.\n- Check whether a domain is actively delegation-signed and extract its DNSSEC DS records.\n- Inspect EPP status flags to identify domain transfer, update, or deletion locks.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/rdap-verisign/domain-lookup\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"domain\": \"verisign.com\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `domain` | string | No | Second-level domain name with its TLD, e.g. noahsconstruction.com, verisign.net, nic.cc. Case-insensitive; Unicode (U-label) names are accepted and converted to punycode. Give domain or url. |\n| `url` | string | No | A Verisign RDAP domain URL, e.g. https://rdap.verisign.com/com/v1/domain/google.com. Mutually exclusive with domain. Pattern: ^https?://. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"dnssec\": {\n    \"delegation_signed\": true,\n    \"ds_records\": [\n      {\n        \"algorithm\": 8,\n        \"digest\": \"206D88653C43D99BF4567BBD7DF9C078DB357F59AA183741024D345723052E88\",\n        \"digest_type\": 2,\n        \"key_tag\": 55204\n      }\n    ]\n  },\n  \"domain\": \"verisign.com\",\n  \"expiration_date\": \"2034-06-01T04:00:00Z\",\n  \"handle\": \"2703255_DOMAIN_COM-VRSN\",\n  \"last_changed_at\": \"2025-02-07T17:08:30Z\",\n  \"nameservers\": [\n    \"av1.nstld.com\"\n  ],\n  \"observed_at_ms\": 1798477865053,\n  \"rdap_updated_at\": \"2026-12-28T17:10:48Z\",\n  \"registered\": true,\n  \"registrar\": {\n    \"abuse_email\": \"domainabuse@cscglobal.com\",\n    \"abuse_phone\": \"tel:8887802723\",\n    \"iana_id\": \"299\",\n    \"name\": \"CSC Corporate Domains, Inc.\",\n    \"rdap_url\": \"https://rdap.cscglobal.com/dbs/rdap-api/v1/domain/VERISIGN.COM\",\n    \"website\": \"http://cscdbs.com\"\n  },\n  \"registration_date\": \"1995-06-02T04:00:00Z\",\n  \"source_url\": \"https://rdap.verisign.com/com/v1/domain/verisign.com\",\n  \"status\": [\n    \"client delete prohibited\"\n  ],\n  \"tld\": \"com\",\n  \"unicode_name\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `domain` | The queried second-level domain and TLD in lowercase ASCII representation. |\n| `registration_date` | Initial domain registration timestamp in ISO 8601 UTC format. |\n| `expiration_date` | Registry expiration timestamp in ISO 8601 UTC format. |\n| `last_changed_at` | Timestamp when the domain record was last updated in the registry database, formatted as ISO 8601 UTC. |\n| `status[]` | EPP status code string applied to the domain, such as client transfer prohibited. |\n| `nameservers[]` | Fully qualified host name of an authoritative nameserver delegated for the domain. |\n| `registrar.iana_id` | IANA registrar identifier number for the sponsoring registrar as a string. |\n| `registrar.abuse_email` | Designated email address for reporting domain abuse to the sponsoring registrar. |\n| `dnssec.delegation_signed` | Boolean flag indicating whether DNSSEC delegation signer records are active at the registry. |\n| `dnssec.ds_records[].key_tag` | Numeric identifier matching the corresponding DNSKEY record in the delegated zone. |\n\n## Notes\n\n- Inputs are normalized automatically: trailing dots are removed, uppercase characters are lowercased, and internationalized domain names (U-labels) are converted to punycode A-labels.\n- The parameters domain and url are mutually exclusive; pass exactly one per request.\n- Unregistered domains return a not_found error, while subdomains, invalid syntax, or unsupported non-Verisign TLDs return an invalid_input error.\n- To check availability across multiple candidate domains at once, use [rdap-verisign/check-registration-status](/apis/rdap-verisign/check-registration-status).\n- Data comes from Verisign RDAP and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/rdap-verisign/domain-lookup",
+  "created_at": "2026-12-28T15:19:25.223Z"
+}

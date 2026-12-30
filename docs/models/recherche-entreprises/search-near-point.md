@@ -6,7 +6,7 @@
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 
-Local market mapping: which companies operate establishments around an address or coordinates, e.g.
+Find French companies and establishments within a radius of latitude and longitude coordinates. Filter results by NAF activity code or section.
 
 ## Pricing
 

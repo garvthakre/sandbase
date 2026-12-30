@@ -1,0 +1,79 @@
+{
+  "name": "szukajwarchiwach-gov-pl/search-civil-registers",
+  "display_name": "Szukaj w Archiwach Search Civil Registers",
+  "type": "api",
+  "vendor": "Szukaj w Archiwach",
+  "vendor_slug": "szukajwarchiwach-gov-pl",
+  "description": "Finding where the birth, marriage and death records of a town or parish are kept and whether they are scanned.",
+  "tags": [
+    "api",
+    "szukajwarchiwach-gov-pl",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "szukajwarchiwach-gov-pl",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/szukajwarchiwach-gov-pl/search-civil-registers"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "Starts at 1. A page past the end is an error."
+      },
+      "place": {
+        "type": "string",
+        "example": "Prażuchy",
+        "description": "Polish name of the town or village; matches names that begin with it, so Warszaw also finds Warszawice."
+      },
+      "parish": {
+        "type": "string",
+        "description": "Words from the dedication of the parish, e.g. św. Jana."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 10,
+        "description": "Rows per page, default 50."
+      },
+      "voivodeship": {
+        "type": "string",
+        "example": "Berlin",
+        "description": "Voivodeship of 1975 to 1998 the place lay in, or the country for places abroad."
+      },
+      "denomination": {
+        "type": "string",
+        "example": "adwentyści",
+        "description": "The site's own word, e.g. mojżeszowe (Jewish), rzymskokatolickie (Roman Catholic), urząd stanu cywilnego (civil registry office)."
+      },
+      "fonds_reference": {
+        "type": "string",
+        "description": "Fonds holding the registers, three numbers, e.g. 11/739/0."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.004)",
+    "formula_variables": [],
+    "reference_price": 0.004
+  },
+  "readme": "# Szukaj w Archiwach Search Civil Registers API\n\nThis API searches PRADZIAD, the Polish State Archives' catalog of historical civil and parish vital registers (births, marriages, and deaths). It accepts filters such as location, denomination, parish name, or archival reference and returns surviving register collections, their date ranges, and online scan counts. It indexes record collections and fonds, not the individual persons named within them.\n\n## Use cases\n\n- Locate surviving birth, marriage, and death registers for a specific town or village.\n- Check whether digitized scans are available online for a parish collection before retrieving individual records.\n- Identify the archival fonds ID holding vital records for a given religious denomination in a historical voivodeship.\n- Filter civil and parish records by archival reference code to verify repository holdings.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/szukajwarchiwach-gov-pl/search-civil-registers\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"place\": \"Prażuchy\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `denomination` | string | No | The site's own word, e.g. mojżeszowe (Jewish), rzymskokatolickie (Roman Catholic), urząd stanu cywilnego (civil registry office). |\n| `fonds_reference` | string | No | Fonds holding the registers, three numbers, e.g. 11/739/0. |\n| `page` | number | No | Starts at 1. A page past the end is an error. |\n| `page_size` | number | No | Rows per page, default 50. |\n| `parish` | string | No | Words from the dedication of the parish, e.g. św. Jana. |\n| `place` | string | No | Polish name of the town or village; matches names that begin with it, so Warszaw also finds Warszawice. |\n| `voivodeship` | string | No | Voivodeship of 1975 to 1998 the place lay in, or the country for places abroad. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"next_page\": null,\n  \"observed_at_ms\": 1798476618100,\n  \"page\": 1,\n  \"page_size\": 50,\n  \"registers\": [\n    {\n      \"dates\": \"1809-1923\",\n      \"denomination\": \"ewangelicko-augsburskie\",\n      \"fonds_id\": 95482,\n      \"fonds_reference\": \"11/739/0\",\n      \"parish\": null,\n      \"place\": \"Prażuchy\",\n      \"scan_count\": 9133,\n      \"url\": \"https://www.szukajwarchiwach.gov.pl/zespol/-/zespol/95482\",\n      \"voivodeship\": \"kaliskie\"\n    }\n  ],\n  \"total_count\": 2\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `page` | The current page number of results, starting at 1. |\n| `page_size` | The maximum number of register entries returned per page. |\n| `total_count` | The total number of register entries matching the search parameters. |\n| `registers[].fonds_id` | The integer identifier for the archival collection (fonds) containing the register. |\n| `registers[].fonds_reference` | The three-part archival reference code of the fonds, formatted as repository/fonds/series. |\n| `registers[].place` | The Polish name of the town, village, or locality where the records originated. |\n| `registers[].denomination` | The religious denomination or record-keeping authority, such as 'ewangelicko-augsburskie' or 'rzymskokatolickie'. |\n| `registers[].dates` | The date span covered by the surviving records, or null if unrecorded. |\n| `registers[].scan_count` | The total number of digital image scans available online for the fonds. |\n| `registers[].url` | The web URL to the fonds page on szukajwarchiwach.gov.pl. |\n\n## Notes\n\n- The `place` parameter performs prefix matching against Polish locality names (for example, 'Warszaw' also matches 'Warszawice').\n- The `voivodeship` parameter corresponds to Poland's 1975–1998 administrative divisions or the country name for foreign locations.\n- Requesting a `page` number beyond the available results causes an error.\n- Once you have a `fonds_id`, use [szukajwarchiwach-gov-pl/list-units](/apis/szukajwarchiwach-gov-pl/list-units) to browse specific year volumes, followed by [szukajwarchiwach-gov-pl/unit](/apis/szukajwarchiwach-gov-pl/unit) to access individual scans.\n- Data comes from Szukaj w Archiwach and is returned as the source publishes it.\n\n## Pricing\n\n$0.004 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/szukajwarchiwach-gov-pl/search-civil-registers",
+  "created_at": "2026-12-28T15:31:55.894Z"
+}

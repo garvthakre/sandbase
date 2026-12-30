@@ -11,7 +11,7 @@ Call 10 AMap endpoints through SandBase with one API key: no separate account, o
 | [`amap/route-cycling`](../models/amap/route-cycling.md) | Bicycle or e-bike routing inside mainland China. | variable (reference: $0.01) |
 | [`amap/route-driving`](../models/amap/route-driving.md) | Car routing inside mainland China with live traffic. | variable (reference: $0.01) |
 | [`amap/route-transit`](../models/amap/route-transit.md) | Bus and metro routing inside mainland China, within one city or between nearby cities. | variable (reference: $0.01) |
-| [`amap/route-walking`](../models/amap/route-walking.md) | Pedestrian routing inside mainland China, e.g. | variable (reference: $0.01) |
+| [`amap/route-walking`](../models/amap/route-walking.md) | Get pedestrian routes, walking distance, duration, and turn-by-turn navigation polylines in mainland China between origin and destination… | variable (reference: $0.01) |
 | [`amap/suggest-places`](../models/amap/suggest-places.md) | Start here to turn a place name, address or category word into POI ids and coordinates for `place_basic`, the route planners,… | variable (reference: $0.01) |
 | [`amap/weather`](../models/amap/weather.md) | Weather for a city or district adcode (from `cities`, `district` or `reverse_geocode`). | variable (reference: $0.01) |
 

@@ -1,0 +1,65 @@
+{
+  "name": "spreaker/list-user-shows",
+  "display_name": "Spreaker List User Shows",
+  "type": "api",
+  "vendor": "Spreaker",
+  "vendor_slug": "spreaker",
+  "description": "Enumerate a network's or author's podcasts after get_user.",
+  "tags": [
+    "api",
+    "spreaker",
+    "media"
+  ],
+  "capabilities": [
+    "api",
+    "spreaker",
+    "media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/spreaker/list-user-shows"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "--",
+        "description": "A www.spreaker.com/user/{slug}--{user_id} URL (the id after the final `--` is used)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 20,
+        "description": "Page size, 1-100 (Spreaker caps pages at 100). Default 20."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque continuation from a previous page's next_cursor (offset-based on this endpoint). Pattern: ^offset:[0-9]{1,9}$."
+      },
+      "user_id": {
+        "type": "number",
+        "example": 17859931,
+        "description": "Spreaker user id."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Spreaker List User Shows API\n\nThis endpoint returns a paginated list of podcast shows published by a specific Spreaker user account, including descriptive metadata, language settings, and categorization. Requests require either a numerical `user_id` or a Spreaker user profile `url` containing the user ID.\n\n## Use cases\n\n- Enumerate all podcast shows owned by an author discovered through [spreaker/get-user](/apis/spreaker/get-user).\n- Collect show identifiers to query episode listings with [spreaker/list-show-episodes](/apis/spreaker/list-show-episodes).\n- Audit a creator's catalog for explicit content flags and AI-generated metadata disclosures.\n- Track show update activity across a creator's network using recent episode publication timestamps.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/spreaker/list-user-shows\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"user_id\": 17859931}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | Opaque continuation from a previous page's next_cursor (offset-based on this endpoint). Pattern: ^offset:[0-9]{1,9}$. |\n| `limit` | number | No | Page size, 1-100 (Spreaker caps pages at 100). Default 20. |\n| `url` | string | No | A www.spreaker.com/user/{slug}--{user_id} URL (the id after the final `--` is used). |\n| `user_id` | number | No | Spreaker user id. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 20,\n  \"items\": [\n    {\n      \"ai_generated\": false,\n      \"author_id\": 17859931,\n      \"author_name\": \"The Podcast Network\",\n      \"category\": {\n        \"category_id\": 118,\n        \"level\": 2,\n        \"name\": \"Science Fiction\",\n        \"permalink\": \"fiction-science-fiction\"\n      },\n      \"category_2\": {\n        \"category_id\": 115,\n        \"level\": 1,\n        \"name\": \"Fiction\",\n        \"permalink\": \"fiction\"\n      },\n      \"category_2_id\": 115,\n      \"category_3\": {\n        \"category_id\": 92,\n        \"level\": 1,\n        \"name\": \"Arts\",\n        \"permalink\": \"arts\"\n      },\n      \"category_3_id\": 92,\n      \"category_id\": 118,\n      \"copyright\": null,\n      \"description\": \"Listen ad-free to the full library: solgood.org/listen\\n\\nEmbark on a journey through the cosmos and the human imagination with \\\"20 Short Science Fiction Stori...\",\n      \"description_html\": \"Listen ad-free to the full library: solgood.org/listen<br /><br />Embark on a journey through the cosmos and the human imagination with \\\"20 Short Science Fic...\",\n      \"episodes_sorting\": \"newest\",\n      \"explicit\": false,\n      \"image_original_url\": \"https://d3wo5wojvuv7l.cloudfront.net/images.spreaker.com/original/dce011cdbbe57b3f7c7c96f3b4ff4ec9.jpg\",\n      \"image_url\": \"https://d3wo5wojvuv7l.cloudfront.net/t_square_limited_160/images.spreaker.com/original/dce011cdbbe57b3f7c7c96f3b4ff4ec9.jpg\",\n      \"language\": \"en\",\n      \"last_episode_at\": \"2026-12-28T10:00:36Z\",\n      \"owner_name\": \"The Podcast Network\",\n      \"permalink\": null,\n      \"show_id\": 6501753,\n      \"site_url\": \"https://www.spreaker.com/podcast/20-short-science-fiction-stories--6501753\",\n      \"slug\": \"20-short-science-fiction-stories\",\n      \"title\": \"20 Short Science Fiction Stories\"\n    }\n  ],\n  \"next_cursor\": \"offset:20\",\n  \"observed_at_ms\": 1798478146276\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of podcast show items returned in the current page. |\n| `items[].show_id` | The unique numeric identifier for the Spreaker podcast show. |\n| `items[].title` | The title of the podcast show. |\n| `items[].ai_generated` | Boolean indicator showing whether the podcast content or metadata is marked as AI-generated. |\n| `items[].explicit` | Boolean flag indicating if the show contains explicit content. |\n| `items[].last_episode_at` | An ISO 8601 UTC timestamp of the most recent episode published under the show. |\n| `items[].category.name` | The display name of the show's primary category. |\n| `items[].image_original_url` | The absolute URL pointing to the original uncompressed cover artwork image. |\n| `next_cursor` | The continuation token formatted as `offset:{number}` used to request the next page of results. |\n| `observed_at_ms` | Unix millisecond timestamp indicating when the response payload was generated. |\n\n## Notes\n\n- Pagination uses offset tokens in the `cursor` parameter matching the regex `^offset:[0-9]{1,9}$`.\n- The `limit` parameter supports page sizes from 1 to 100, defaulting to 20.\n- When passing a `url`, the endpoint extracts the user identifier following the final `--` delimiter.\n- Data comes from Spreaker and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/spreaker/list-user-shows",
+  "created_at": "2026-12-28T15:28:22.126Z"
+}

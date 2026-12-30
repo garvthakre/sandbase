@@ -1,0 +1,69 @@
+{
+  "name": "find-tender-service-gov-uk/list-notices",
+  "display_name": "Find a Tender (UK) List Notices",
+  "type": "api",
+  "vendor": "Find a Tender (UK)",
+  "vendor_slug": "find-tender-service-gov-uk",
+  "description": "Bulk or incremental monitoring of UK above-threshold procurement notices.",
+  "tags": [
+    "api",
+    "find-tender-service-gov-uk",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "find-tender-service-gov-uk",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/find-tender-service-gov-uk/list-notices"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 100,
+        "description": "Releases per page (a page of 100 is about 1 MB)."
+      },
+      "stage": {
+        "type": "string",
+        "example": "planning",
+        "description": "Restrict to one stage."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "The `next_cursor` of a previous call. Pass it alone: it already carries the window, stage and limit."
+      },
+      "updated_to": {
+        "type": "string",
+        "description": "Only releases updated before this instant; same format. The server pins it to 'now' when omitted so a cursor walk is stable. Pattern: ^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2})?$."
+      },
+      "updated_from": {
+        "type": "string",
+        "example": "YYYY-MM-DD",
+        "description": "Only releases updated at or after this instant, `YYYY-MM-DD` or `YYYY-MM-DDTHH:MM:SS` (UK time). Pattern: ^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2})?$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Find a Tender (UK) List Notices API\n\nReturns summary rows of UK above-threshold procurement notices published on Find a Tender, sorted with the newest updates first. It accepts filters for update time windows and procurement stage, or a cursor string for traversing pages. Keyword queries are not supported on this endpoint.\n\n## Use cases\n\n- Ingesting newly published UK procurement notices on a recurring schedule.\n- Monitoring contract award notices and identifying winning suppliers.\n- Filtering recent public tender updates by procurement stage.\n- Backfilling historical UK procurement notice packages across specific time windows.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/find-tender-service-gov-uk/list-notices\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | The `next_cursor` of a previous call. Pass it alone: it already carries the window, stage and limit. |\n| `limit` | number | No | Releases per page (a page of 100 is about 1 MB). |\n| `stage` | string | No | Restrict to one stage. |\n| `updated_from` | string | No | Only releases updated at or after this instant, `YYYY-MM-DD` or `YYYY-MM-DDTHH:MM:SS` (UK time). Pattern: ^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2})?$. |\n| `updated_to` | string | No | Only releases updated before this instant; same format. The server pins it to 'now' when omitted so a cursor walk is stable. Pattern: ^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2})?$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 100,\n  \"country\": \"GB\",\n  \"language\": \"en\",\n  \"next_cursor\": \"https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?limit=100&updatedTo=2026-12-28T05:50:25&cursor=dXBkYXRlZFRvPTIwMjYtMTItMjhUMDU6NTA6MjV8bmV...\",\n  \"notices\": [\n    {\n      \"api_url\": \"https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages/122421-2026\",\n      \"buyer\": {\n        \"id\": \"GB-PPON-PHTN-1551-GCQH\",\n        \"name\": \"British Council\"\n      },\n      \"classification\": null,\n      \"date\": \"2026-12-28T03:49:15Z\",\n      \"lots_count\": null,\n      \"main_procurement_category\": null,\n      \"notice_id\": \"122421-2026\",\n      \"notice_url\": \"https://www.find-tender.service.gov.uk/Notice/122421-2026\",\n      \"ocid\": \"ocds-h6vhtk-07d3af\",\n      \"procurement_method\": null,\n      \"procurement_url\": \"https://www.find-tender.service.gov.uk/procurement/ocds-h6vhtk-07d3af\",\n      \"status\": null,\n      \"suppliers\": [],\n      \"tags\": [\n        \"contractAmendment\"\n      ],\n      \"tender_period_end\": null,\n      \"title\": \"Printing goodies items and event management for Practitioner's workshop and ELT networking event.\",\n      \"value\": null\n    }\n  ],\n  \"observed_at_ms\": 1798437025933,\n  \"package\": {\n    \"license\": \"http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/\",\n    \"ocds_version\": \"1.1\",\n    \"published_date\": \"2026-12-28T03:49:15Z\",\n    \"publisher\": \"Cabinet Office\",\n    \"uri\": \"https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?limit=100&updatedTo=2026-12-28T05:50:25\"\n  },\n  \"source_url\": \"https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?limit=100\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of notice records returned in the current response page. |\n| `next_cursor` | The full URL or token string used to retrieve the next page of results. |\n| `notices[].notice_id` | The unique identifier assigned to the notice publication, formatted as an index and year. |\n| `notices[].ocid` | The Open Contracting Data Standard identifier for the overall procurement process. |\n| `notices[].date` | The publication timestamp of the notice in ISO 8601 UTC format. |\n| `notices[].buyer.name` | The legal name of the contracting authority issuing the notice. |\n| `notices[].suppliers[].id` | The organization registry identifier for an awarded supplier, such as a Companies House number. |\n| `notices[].tags[]` | The OCDS release tags indicating the stage and type of the update, such as 'award' or 'contractAmendment'. |\n| `package.published_date` | The timestamp indicating when the release package was compiled by the publisher. |\n\n## Notes\n\n- To paginate, pass the value from `next_cursor` as the `cursor` parameter on subsequent requests; it retains the time window, limit, and stage filters.\n- Timestamp parameters `updated_from` and `updated_to` require UK time in either `YYYY-MM-DD` or `YYYY-MM-DDTHH:MM:SS` format.\n- This endpoint does not support free-text keyword search; use [find-tender-service-gov-uk/search-opportunities](/apis/find-tender-service-gov-uk/search-opportunities) to query opportunities by keyword.\n- Data comes from Find a Tender (UK) and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/find-tender-service-gov-uk/list-notices",
+  "created_at": "2026-12-28T05:11:42.634Z"
+}

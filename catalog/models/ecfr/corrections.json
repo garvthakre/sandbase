@@ -1,0 +1,59 @@
+{
+  "name": "ecfr/corrections",
+  "display_name": "eCFR (Code of Federal Regulations) Corrections",
+  "type": "api",
+  "vendor": "eCFR (Code of Federal Regulations)",
+  "vendor_slug": "ecfr",
+  "description": "To audit the published text of a title: what was wrong, where, and when it was fixed.",
+  "tags": [
+    "api",
+    "ecfr",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "ecfr",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/ecfr/corrections"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "date": {
+        "type": "string",
+        "description": "Corrections whose error occurred on or before this date and was corrected on or after it (i.e. outstanding on the date). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "title": {
+        "type": "string",
+        "example": "14",
+        "description": "CFR title number, 1-50, as a string ('14'). Pattern: ^[1-9][0-9]?$."
+      },
+      "error_corrected_date": {
+        "type": "string",
+        "description": "Only corrections made on this exact date. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# eCFR (Code of Federal Regulations) Corrections API\n\nThis API returns errata and corrections made to the Code of Federal Regulations by the Office of the Federal Register, including the corrective action taken, affected citations, and relevant publication dates. Requests require at least one filter: a CFR `title` number (1–50), a `date` to find errors active on that day, or an `error_corrected_date` for fixes made on a specific day. Supplying only `title` returns every recorded correction for that entire CFR title.\n\n## Use cases\n\n- Auditing historical publication errors and errata across a specific CFR title.\n- Identifying all regulatory text corrections implemented on a single date using `error_corrected_date`.\n- Checking which published regulatory errors were outstanding on a specific historical date during legal audits.\n- Connecting errata entries directly to the correcting Federal Register notice via `fr_citation`.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/ecfr/corrections\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"title\": \"14\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `date` | string | No | Corrections whose error occurred on or before this date and was corrected on or after it (i.e. outstanding on the date). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `error_corrected_date` | string | No | Only corrections made on this exact date. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `title` | string | No | CFR title number, 1-50, as a string ('14'). Pattern: ^[1-9][0-9]?$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"corrections\": [\n    {\n      \"cfr_references\": [\n        {\n          \"cfr_reference\": \"14 CFR Part 21\",\n          \"hierarchy\": {\n            \"appendix\": null,\n            \"chapter\": \"I\",\n            \"part\": \"21\",\n            \"section\": null,\n            \"subchapter\": \"C\",\n            \"subject_group\": null,\n            \"subpart\": null,\n            \"subtitle\": null,\n            \"title\": \"14\"\n          },\n          \"url\": \"https://www.ecfr.gov/current/title-14/part-21\"\n        }\n      ],\n      \"corrective_action\": \"Authority citation revised\",\n      \"display_in_toc\": false,\n      \"error_corrected\": \"2006-09-25\",\n      \"error_occurred\": \"2006-09-01\",\n      \"fr_citation\": \"71 FR 52258\",\n      \"id\": 96,\n      \"last_modified\": \"2021-12-22\",\n      \"position\": 1,\n      \"title\": 14,\n      \"year\": 2006\n    }\n  ],\n  \"count\": 84,\n  \"filters\": {\n    \"date\": null,\n    \"error_corrected_date\": null,\n    \"title\": \"14\"\n  },\n  \"observed_at_ms\": 1798442099713,\n  \"source_url\": \"https://www.ecfr.gov/api/admin/v1/corrections.json?title=14\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Total number of correction records matching the query parameters. |\n| `corrections[].corrective_action` | Description of the editorial fix applied to the CFR, such as 'Authority citation revised' or 'Added'. |\n| `corrections[].error_occurred` | Date the error was introduced into the CFR text, formatted as YYYY-MM-DD. |\n| `corrections[].error_corrected` | Date the error was officially corrected in the CFR, formatted as YYYY-MM-DD. |\n| `corrections[].fr_citation` | Federal Register citation associated with the correction, formatted as volume and page (e.g., '71 FR 52258'). |\n| `corrections[].cfr_references[].cfr_reference` | Standard legal citation string for the affected CFR provision, such as '14 CFR Part 21'. |\n| `corrections[].cfr_references[].hierarchy` | Structural placement of the corrected text, including chapter, subchapter, part, and section identifiers. |\n| `corrections[].cfr_references[].url` | Direct URL to view the affected CFR section or part on ecfr.gov. |\n\n## Notes\n\n- Requests require at least one of `title`, `date`, or `error_corrected_date`.\n- Date parameters must use the YYYY-MM-DD format; setting `date` returns errors that occurred on or before that date and were corrected on or after it.\n- To view full regulatory text or examine changes over time for a referenced section, use [ecfr/section](/apis/ecfr/section) or [ecfr/versions](/apis/ecfr/versions).\n- Data comes from eCFR (Code of Federal Regulations) and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/ecfr/corrections",
+  "created_at": "2026-12-28T05:06:56.831Z"
+}

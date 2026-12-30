@@ -1,0 +1,60 @@
+{
+  "name": "yr-no/forecast",
+  "display_name": "Yr Forecast",
+  "type": "api",
+  "vendor": "Yr",
+  "vendor_slug": "yr-no",
+  "description": "Forecast weather for any Yr location worldwide.",
+  "tags": [
+    "api",
+    "yr-no",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "yr-no",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/yr-no/forecast"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A yr.no page URL containing the location id, e.g. https://www.yr.no/en/forecast/daily-table/1-73738/Norway/Oslo/Oslo/Blindern."
+      },
+      "resolution": {
+        "type": "string",
+        "example": "daily",
+        "description": "Resolution."
+      },
+      "location_id": {
+        "type": "string",
+        "example": "1-73738",
+        "description": "Yr location id `<source>-<number>` (e.g. 1-73738 Blindern, 1-92416 Bergen, 2-2950159 Berlin). Station ids `5-<MET station number>` (e.g. 5-18700) pin observations to that station. Pattern: ^[0-9]+-[0-9]+$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Yr Forecast API\n\nThe Yr Forecast API returns weather forecast data across various temporal resolutions for worldwide locations. It requires either a Yr location ID or a valid yr.no location URL, along with a specified resolution.\n\n## Use cases\n\n- Displaying a 9-day high-level weather outlook on a travel planning dashboard.\n- Scheduling outdoor work over the next 48 hours using high-resolution hourly forecast data.\n- Tracking expected precipitation amounts and probabilities for local agricultural planning.\n- Monitoring forecast wind gust speeds to assess wind-related risks for event infrastructure.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/yr-no/forecast\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"location_id\": \"1-73738\", \"resolution\": \"daily\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `location_id` | string | No | Yr location id `<source>-<number>` (e.g. 1-73738 Blindern, 1-92416 Bergen, 2-2950159 Berlin). Station ids `5-<MET station number>` (e.g. 5-18700) pin observations to that station. Pattern: ^[0-9]+-[0-9]+$. |\n| `resolution` | string | No | Resolution. |\n| `url` | string | No | A yr.no page URL containing the location id, e.g. https://www.yr.no/en/forecast/daily-table/1-73738/Norway/Oslo/Oslo/Blindern. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 10,\n  \"created\": \"2026-12-28T17:28:51+01:00\",\n  \"intervals\": [\n    {\n      \"cloud_cover\": null,\n      \"dew_point\": null,\n      \"end\": \"2026-12-28T23:00:00+01:00\",\n      \"feels_like\": null,\n      \"humidity\": null,\n      \"precipitation\": 0,\n      \"precipitation_max\": null,\n      \"precipitation_min\": null,\n      \"precipitation_probability\": 0,\n      \"pressure\": null,\n      \"start\": \"2026-12-28T18:00:00+01:00\",\n      \"symbol_code\": \"partlycloudy_night\",\n      \"symbol_code_12h\": null,\n      \"symbol_code_6h\": null,\n      \"symbol_confidence\": \"Certain\",\n      \"symbols_12h\": [\n        \"partlycloudy_night\"\n      ],\n      \"symbols_6h\": [\n        \"partlycloudy_night\"\n      ],\n      \"temperature\": 0.6,\n      \"temperature_max\": 1.5,\n      \"temperature_min\": 0.6,\n      \"uv_index\": null,\n      \"wind_direction\": null,\n      \"wind_gust\": 2.5,\n      \"wind_max\": 1.5,\n      \"wind_min\": 0.4,\n      \"wind_speed\": null\n    }\n  ],\n  \"location_id\": \"1-73738\",\n  \"observed_at_ms\": 1798478640803,\n  \"resolution\": \"daily\",\n  \"source_url\": \"https://www.yr.no/api/v0/locations/1-73738/forecast\",\n  \"update\": \"2026-12-28T18:28:51+01:00\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `location_id` | The unique Yr location identifier matching the request, formatted as source-number. |\n| `resolution` | The time interval resolution applied to the forecast, such as daily, hourly, or six_hourly. |\n| `update` | ISO 8601 timestamp with timezone offset indicating when the forecast model was last updated. |\n| `count` | The total number of forecast interval objects returned in the response. |\n| `intervals[].start` | ISO 8601 timestamp with timezone offset marking the start of the forecast period. |\n| `intervals[].end` | ISO 8601 timestamp with timezone offset marking the end of the forecast period. |\n| `intervals[].symbol_code` | The weather condition symbol identifier representing the dominant forecast condition for the interval. |\n| `intervals[].temperature` | Forecast air temperature in degrees Celsius for the interval. |\n| `intervals[].precipitation` | Expected total precipitation amount in millimeters for the interval. |\n| `intervals[].precipitation_probability` | Probability of precipitation occurring during the interval, expressed as an integer percentage from 0 to 100. |\n\n## Notes\n\n- Location identifiers must follow the `^[0-9]+-[0-9]+$` pattern, which can be discovered using [yr-no/search-locations](/apis/yr-no/search-locations).\n- You can provide either a `location_id` directly or extract it from a full yr.no webpage URL via the `url` parameter.\n- Certain metrics like `humidity`, `pressure`, or `cloud_cover` may return `null` depending on the selected resolution and forecast horizon.\n- For real-time observed weather at nearby stations rather than forecast models, use [yr-no/observations](/apis/yr-no/observations).\n- Data comes from Yr and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/yr-no/forecast",
+  "created_at": "2026-12-28T15:41:49.638Z"
+}

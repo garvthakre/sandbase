@@ -1,0 +1,69 @@
+{
+  "name": "avature/job",
+  "display_name": "Avature career portals Job",
+  "type": "api",
+  "vendor": "Avature career portals",
+  "vendor_slug": "avature",
+  "description": "Use this after jobs (or with a pasted Avature job URL) to read the complete job description, qualifications, structured metadata fields and apply link.",
+  "tags": [
+    "api",
+    "avature",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "avature",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/avature/job"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A pasted Avature job detail URL such as https://uclahealth.avature.net/careers/JobDetail/32654 or https://maximus.avature.net/careers/Job-Description/.../45607. Pattern: ^https?://."
+      },
+      "slug": {
+        "type": "string",
+        "description": "Optional URL slug segment before job_id. Pattern: ^[A-Za-z0-9._-]{1,200}$."
+      },
+      "job_id": {
+        "type": "string",
+        "example": "32654",
+        "description": "Numeric Avature job identifier (e.g. 32654, 46591). Pattern: ^[0-9]{1,15}$."
+      },
+      "tenant": {
+        "type": "string",
+        "example": "uclahealth",
+        "description": "The employer's Avature subdomain label (e.g. uclahealth, bloomberg, maximus). Pattern: ^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$."
+      },
+      "portal_path": {
+        "type": "string",
+        "example": "careers",
+        "description": "Portal URL path segment (defaults to careers). Omit when passing url. Pattern: ^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Avature career portals Job API\n\nThis endpoint retrieves full details for a single job posting hosted on an Avature career portal. It returns the job title, full description text, direct application link, and custom portal metadata. Requests require either an Avature job detail URL or a combination of the tenant name and job ID.\n\n## Use cases\n\n- Fetch the complete description and requirements for a posting discovered via the [avature/jobs](/apis/avature/jobs) endpoint.\n- Extract the direct application URL and job reference ID from a pasted Avature posting link.\n- Ingest structured job attributes such as work schedules and location tags into an internal database.\n- Track updates to specific job listings and their posting status over time.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/avature/job\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"job_id\": \"32654\", \"tenant\": \"uclahealth\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `job_id` | string | No | Numeric Avature job identifier (e.g. 32654, 46591). Pattern: ^[0-9]{1,15}$. |\n| `portal_path` | string | No | Portal URL path segment (defaults to careers). Omit when passing url. Pattern: ^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$. |\n| `slug` | string | No | Optional URL slug segment before job_id. Pattern: ^[A-Za-z0-9._-]{1,200}$. |\n| `tenant` | string | No | The employer's Avature subdomain label (e.g. uclahealth, bloomberg, maximus). Pattern: ^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$. |\n| `url` | string | No | A pasted Avature job detail URL such as https://uclahealth.avature.net/careers/JobDetail/32654 or https://maximus.avature.net/careers/Job-Description/.../45607. Pattern: ^https?://. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"apply_url\": \"https://uclahealth.avature.net/careers/ApplicationMethods?jobId=32654\",\n  \"department\": null,\n  \"description_text\": \"Primary Duties and Responsibilities At UCLA Health, our people are here for more than a career. They’re committed to elevating the lives of everyone they com...\",\n  \"employment_type\": \"4 - Staff: Limited\",\n  \"id\": \"32654\",\n  \"location\": \"Los Angeles, CA, USA\",\n  \"metadata\": [\n    {\n      \"label\": \"Work Location\",\n      \"value\": \"Los Angeles, CA, USA\"\n    }\n  ],\n  \"observed_at_ms\": 1798476589747,\n  \"portal_name\": \"External Careers\",\n  \"portal_path\": \"careers\",\n  \"posted_date\": \"08/25/2026\",\n  \"reference\": \"32568\",\n  \"source\": \"avature.net\",\n  \"source_url\": \"https://uclahealth.avature.net/careers/JobDetail/32654\",\n  \"tenant\": \"uclahealth\",\n  \"title\": \"On-Call Chaplain\",\n  \"url\": \"https://uclahealth.avature.net/careers/JobDetail/32654\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `id` | The numeric identifier for the job posting as a string. |\n| `title` | The job position title. |\n| `description_text` | The full plain-text description of the job, including duties and qualifications. |\n| `apply_url` | The direct web address where applicants can submit their application for the job. |\n| `employment_type` | The employment classification or category, such as staff or limited duration. |\n| `location` | The primary geographic location of the role as a formatted string. |\n| `metadata[].label` | The display name for a portal-specific custom attribute, such as Work Schedule. |\n| `metadata[].value` | The corresponding value for the portal-specific custom attribute. |\n| `posted_date` | The date the job was published, formatted as MM/DD/YYYY. |\n| `observed_at_ms` | The Unix timestamp in milliseconds when the job data was fetched. |\n\n## Notes\n\n- Supply either a full Avature URL in `url`, or provide both `tenant` and `job_id` (`portal_path` defaults to 'careers' if omitted).\n- When `url` is passed, omit `portal_path`, `slug`, and `tenant` parameters.\n- Use [avature/jobs](/apis/avature/jobs) to search or list open IDs across an employer's portal before fetching details.\n- Data comes from Avature career portals and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/avature/job",
+  "created_at": "2026-12-28T14:02:18.282Z"
+}

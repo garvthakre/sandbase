@@ -6,7 +6,7 @@
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 
-Find an application's approval letters, labels or FDA reviews and their dates, e.g.
+Pull FDA regulatory documents, approval letters, and product labels across NDA, ANDA, or BLA submissions using a formatted drug application number.
 
 ## Pricing
 

@@ -1,0 +1,63 @@
+{
+  "name": "eia/facet-values",
+  "display_name": "US Energy Information Administration Facet Values",
+  "type": "api",
+  "vendor": "US Energy Information Administration",
+  "vendor_slug": "eia",
+  "description": "List every value of one facet on a route (for example `sectorid` on `electricity/retail-sales`, or `series` on `petroleum/pri/spt`) with its code, readable name and alias, so `data` can be filtered by code.",
+  "tags": [
+    "api",
+    "eia",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "eia",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/eia/facet-values"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "facet_id",
+      "route"
+    ],
+    "properties": {
+      "route": {
+        "type": "string",
+        "example": "electricity/retail-sales",
+        "description": "Route path with data, such as `electricity/retail-sales`. Pattern: ^/?[a-z0-9_-]+(/[a-z0-9_-]+)*/?$."
+      },
+      "facet_id": {
+        "type": "string",
+        "example": "sectorid",
+        "description": "Facet id from the route's metadata, such as `stateid` or `series`. Pattern: ^[A-Za-z0-9_-]+$."
+      },
+      "api_key_param": {
+        "type": "string",
+        "description": "Registered EIA API key. Omitted, the public data-browser key is discovered live (see `routes`). Pattern: ^[A-Za-z0-9_]+$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# US Energy Information Administration Facet Values API\n\nThis endpoint returns all available values, codes, and descriptive names for a specific metadata facet on a given EIA route. It requires the route path and the target facet identifier, such as sector or series. The returned codes can be used to construct filtered time-series queries.\n\n## Use cases\n\n- Populating user interface filter menus with readable names and corresponding facet IDs.\n- Looking up the exact code needed to filter petroleum or electricity datasets by series or sector.\n- Mapping short raw codes like COM and RES to human-readable labels in report visualizations.\n- Validating facet parameters prior to requesting series data from the data endpoint.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/eia/facet-values\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"facet_id\": \"sectorid\", \"route\": \"electricity/retail-sales\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `api_key_param` | string | No | Registered EIA API key. Omitted, the public data-browser key is discovered live (see `routes`). Pattern: ^[A-Za-z0-9_]+$. |\n| `facet_id` | string | Yes | Facet id from the route's metadata, such as `stateid` or `series`. Pattern: ^[A-Za-z0-9_-]+$. |\n| `route` | string | Yes | Route path with data, such as `electricity/retail-sales`. Pattern: ^/?[a-z0-9_-]+(/[a-z0-9_-]+)*/?$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"complete\": true,\n  \"count\": 6,\n  \"facet_id\": \"sectorid\",\n  \"next_cursor\": null,\n  \"observed_at_ms\": 1798476121045,\n  \"records\": [\n    {\n      \"alias\": \"(OTH) other\",\n      \"facet_id\": \"sectorid\",\n      \"id\": \"OTH\",\n      \"name\": \"other\",\n      \"route\": \"electricity/retail-sales\",\n      \"source_url\": \"https://api.eia.gov/v2/electricity/retail-sales/facet/sectorid\"\n    }\n  ],\n  \"retrieved_at\": \"2026-12-28T16:42:01Z\",\n  \"route\": \"electricity/retail-sales\",\n  \"schema_version\": \"1.0.0\",\n  \"source_updated_at\": null,\n  \"source_url\": \"https://api.eia.gov/v2/electricity/retail-sales/facet/sectorid\",\n  \"total\": 6,\n  \"warnings\": []\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `facet_id` | The identifier of the queried facet, such as sectorid or stateid. |\n| `route` | The route path associated with the facet values, such as electricity/retail-sales. |\n| `count` | The number of facet records returned in this response. |\n| `total` | The total number of facet values available for this route and facet ID. |\n| `records` | List of valid facet values and their display metadata. |\n| `records[].id` | The specific code or identifier used to filter data queries for this facet value. |\n| `records[].name` | The standard human-readable name of the facet value. |\n| `records[].alias` | A display label that combines the code and readable name. |\n| `retrieved_at` | ISO 8601 UTC timestamp indicating when the response was retrieved. |\n\n## Notes\n\n- To discover available facet IDs for a given route, query [eia/routes](/apis/eia/routes).\n- Use the values in `records[].id` as parameter filters when querying records via [eia/data](/apis/eia/data).\n- Pagination state is represented by `next_cursor`, which evaluates to `null` and sets `complete` to `true` when all facet values have been returned.\n- If `api_key_param` is omitted, requests default to an automatically discovered public key.\n- Data comes from US Energy Information Administration and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/eia/facet-values",
+  "created_at": "2026-12-28T14:33:13.671Z"
+}

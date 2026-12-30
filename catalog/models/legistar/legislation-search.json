@@ -1,0 +1,105 @@
+{
+  "name": "legistar/legislation-search",
+  "display_name": "Legistar Legislation Search",
+  "type": "api",
+  "vendor": "Legistar",
+  "vendor_slug": "legistar",
+  "description": "Search a city's legislative files (ordinances, resolutions, council bills, rezonings, appointments) in its Legistar system by title keyword (an address, a street, rezone, zoning), type, status, sponsoring body, passed…",
+  "tags": [
+    "api",
+    "legistar",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "legistar",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/legistar/legislation-search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "client"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page; has_more says whether the next page exists."
+      },
+      "sort": {
+        "type": "string",
+        "example": "passed_desc",
+        "description": "Ordering. Defaults to modified_desc with modified_since, passed_desc with a passed window, otherwise introduced_desc."
+      },
+      "type": {
+        "type": "string",
+        "description": "Substring of the matter type name (Ordinance, Resolution, Council Bill, Bill, Appointment). Type names differ per client."
+      },
+      "query": {
+        "type": "string",
+        "description": "Case-insensitive substring of the matter title: an address or street (406 South Quitman), rezone, zoning, short-term rental."
+      },
+      "client": {
+        "type": "string",
+        "example": "seattle",
+        "description": "Legistar client slug: the subdomain of the city's or county's legistar.com portal (seattle for seattle.legistar.com). Open clients verified 2026-10-27 include seattle, denver, pittsburgh, baltimore, oakland, milwaukee, mecklenburg, sanjose, cabq, boston, metro, nashville, columbus, kingcounty, louisville, stpaul, pima, phoenix, alexandria, sonoma-county and madison. nyc and phila need a Legistar token (upstream_blocked); an unknown slug is not_found. Pattern: ^[a-z0-9][a-z0-9-]{1,39}$."
+      },
+      "status": {
+        "type": "string",
+        "description": "Substring of the status name (Passed, Adopted, Failed, In Committee)."
+      },
+      "body_id": {
+        "type": "number",
+        "example": 10,
+        "description": "Only matters whose current body has this BodyId (see bodies)."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 20,
+        "description": "Records per page, 1 to 100."
+      },
+      "passed_since": {
+        "type": "string",
+        "description": "Only matters passed on or after this date (MatterPassedDate). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "passed_until": {
+        "type": "string",
+        "description": "Only matters passed on or before this date. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "modified_since": {
+        "type": "string",
+        "description": "Only matters created or changed at or after this instant (MatterLastModifiedUtc): YYYY-MM-DD (midnight UTC) or RFC 3339 such as 2026-10-20T08:30:00Z or 2026-10-20T01:30:00-07:00. Pass the newest last_modified_utc you have seen to poll for changes; defaults the order to modified_desc. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}([Tt][0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,7})?([Zz]|[+-][0-9]{2}:[0-9]{2}))?$."
+      },
+      "introduced_since": {
+        "type": "string",
+        "description": "Only matters introduced on or after this date (MatterIntroDate). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "introduced_until": {
+        "type": "string",
+        "description": "Only matters introduced on or before this date. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Legistar Legislation Search API\n\nThis API searches municipal legislative files, including ordinances, resolutions, council bills, and rezonings, across city and county Legistar systems. It requires a municipal client slug and supports filtering by title keywords, status, matter type, committee body ID, and date ranges. Results are returned as paginated summaries containing matter IDs, file numbers, titles, statuses, and public portal URLs.\n\n## Use cases\n\n- Track rezoning proposals and development ordinances matching specific street names or neighborhood keywords.\n- Poll for newly introduced or updated legislation using the modified timestamp filter.\n- Filter all ordinances and resolutions passed by city council within a specific fiscal year or date window.\n- Retrieve matters assigned to a specific municipal committee to monitor its active pipeline.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/legistar/legislation-search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"client\": \"seattle\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `body_id` | number | No | Only matters whose current body has this BodyId (see bodies). |\n| `client` | string | Yes | Legistar client slug: the subdomain of the city's or county's legistar.com portal (seattle for seattle.legistar.com). Open clients verified 2026-10-27 include seattle, denver, pittsburgh, baltimore, oakland, milwaukee, mecklenburg, sanjose, cabq, boston, metro, nashville, columbus, kingcounty, louisville, stpaul, pima, phoenix, alexandria, sonoma-county and madison. nyc and phila need a Legistar token (upstream_blocked); an unknown slug is not_found. Pattern: ^[a-z0-9][a-z0-9-]{1,39}$. |\n| `introduced_since` | string | No | Only matters introduced on or after this date (MatterIntroDate). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `introduced_until` | string | No | Only matters introduced on or before this date. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `modified_since` | string | No | Only matters created or changed at or after this instant (MatterLastModifiedUtc): YYYY-MM-DD (midnight UTC) or RFC 3339 such as 2026-10-20T08:30:00Z or 2026-10-20T01:30:00-07:00. Pass the newest last_modified_utc you have seen to poll for changes; defaults the order to modified_desc. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}([Tt][0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,7})?([Zz]/[+-][0-9]{2}:[0-9]{2}))?$. |\n| `page` | number | No | 1-based page; has_more says whether the next page exists. |\n| `page_size` | number | No | Records per page, 1 to 100. |\n| `passed_since` | string | No | Only matters passed on or after this date (MatterPassedDate). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `passed_until` | string | No | Only matters passed on or before this date. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `query` | string | No | Case-insensitive substring of the matter title: an address or street (406 South Quitman), rezone, zoning, short-term rental. |\n| `sort` | string | No | Ordering. Defaults to modified_desc with modified_since, passed_desc with a passed window, otherwise introduced_desc. |\n| `status` | string | No | Substring of the status name (Passed, Adopted, Failed, In Committee). |\n| `type` | string | No | Substring of the matter type name (Ordinance, Resolution, Council Bill, Bill, Appointment). Type names differ per client. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"client\": \"seattle\",\n  \"count\": 20,\n  \"has_more\": true,\n  \"license\": {\n    \"attribution\": \"seattle legislative records, published through the Legistar Web API (Granicus)\",\n    \"name\": \"Public record\",\n    \"url\": \"https://seattle.legistar.com\"\n  },\n  \"observed_at_ms\": 1798437250657,\n  \"operation\": \"legislation_search\",\n  \"page\": 1,\n  \"page_size\": 20,\n  \"records\": [\n    {\n      \"agenda_date\": \"2026-12-15\",\n      \"api_url\": \"https://webapi.legistar.com/v1/seattle/matters/17797\",\n      \"body_id\": 169,\n      \"body_name\": \"City Clerk\",\n      \"enactment_date\": null,\n      \"enactment_number\": null,\n      \"file_number\": \"Min 590\",\n      \"guid\": \"B8920F05-CD0F-4D5E-A7DB-DE14AD080143\",\n      \"intro_date\": \"2026-12-14\",\n      \"last_modified_utc\": \"2026-12-17T17:44:03.987Z\",\n      \"license\": {\n        \"attribution\": \"seattle legislative records, published through the Legistar Web API (Granicus)\",\n        \"name\": \"Public record\",\n        \"url\": \"https://seattle.legistar.com\"\n      },\n      \"matter_id\": 17797,\n      \"name\": null,\n      \"notes\": null,\n      \"passed_date\": \"2026-12-15\",\n      \"requester\": null,\n      \"source_url\": \"https://seattle.legistar.com/LegislationDetail.aspx?ID=17797&GUID=B8920F05-CD0F-4D5E-A7DB-DE14AD080143\",\n      \"status\": \"Adopted\",\n      \"status_id\": 95,\n      \"title\": \"December 8, 2026\",\n      \"type\": \"Minutes (Min)\",\n      \"type_id\": 66,\n      \"version\": \"1\"\n    }\n  ],\n  \"schema_version\": \"1.1.0\",\n  \"source_url\": \"https://webapi.legistar.com/v1/seattle/matters?%24orderby=MatterIntroDate+desc%2CMatterId+desc&%24top=21&%24skip=0\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `has_more` | Boolean flag indicating whether more pages of results exist. |\n| `records[].matter_id` | Unique integer identifier for the legislative item, used as input for detailed matter queries. |\n| `records[].file_number` | Official public legislative file number or tracking code assigned to the matter. |\n| `records[].title` | Title or descriptive summary of the legislative matter. |\n| `records[].type` | Classification of the matter, such as Ordinance, Resolution, or Minutes. |\n| `records[].status` | Current legislative status of the item, such as Adopted or Heard in Committee. |\n| `records[].body_name` | Name of the government body or committee currently associated with the matter. |\n| `records[].intro_date` | Date the matter was introduced, formatted as YYYY-MM-DD, or null if not recorded. |\n| `records[].last_modified_utc` | ISO 8601 UTC timestamp indicating when the matter was last created or modified. |\n| `records[].source_url` | Direct URL to the public LegislationDetail web page on the municipality's Legistar portal. |\n\n## Notes\n\n- The client parameter takes the Legistar portal subdomain (for example, 'seattle' for seattle.legistar.com).\n- Pagination is 1-based using page and page_size, which accepts between 1 and 100 records per request.\n- Date filter parameters require YYYY-MM-DD format, whereas modified_since accepts either YYYY-MM-DD or full RFC 3339 timestamps.\n- You can find valid body_id values using [legistar/bodies](/apis/legistar/bodies) and look up detailed history for a record's matter_id using [legistar/legislation-detail](/apis/legistar/legislation-detail).\n- Data comes from Legistar and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/legistar/legislation-search",
+  "created_at": "2026-12-28T05:21:29.238Z"
+}

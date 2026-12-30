@@ -1,0 +1,63 @@
+{
+  "name": "web-pcc-gov-tw/tender-detail",
+  "display_name": "Taiwan Government e-Procurement Tender Detail",
+  "type": "api",
+  "vendor": "Taiwan Government e-Procurement",
+  "vendor_slug": "web-pcc-gov-tw",
+  "description": "After search_tenders, to read one tender notice by its base64 pk (or a pasted searchTenderDetail / urlSelector tpam URL).",
+  "tags": [
+    "api",
+    "web-pcc-gov-tw",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "web-pcc-gov-tw",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/web-pcc-gov-tw/tender-detail"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "pk"
+    ],
+    "properties": {
+      "pk": {
+        "type": "string",
+        "example": "NzE0MjcxNTg=",
+        "description": "pkPmsMain as base64 (NzEzNDMxMjY=), the raw integer (71343126), a web.pcc.gov.tw URL carrying pkPmsMain= or pk=, or the pk of a search_tenders row unchanged (mirror rows read key|org_id|case_no)."
+      },
+      "org_id": {
+        "type": "string",
+        "example": "3.82.14.1",
+        "description": "Agency code (機關代碼) of the notice, e.g. 04129719, from the search result; needed with case_no when the mirror serves and pk is a bare key."
+      },
+      "case_no": {
+        "type": "string",
+        "example": "D116-0101",
+        "description": "Agency case number (標案案號) of the notice, e.g. CGH115032, from the search result; used with org_id for the mirror fallback."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Taiwan Government e-Procurement Tender Detail API\n\nThis API retrieves full tender notice (招標公告) details from Taiwan's government procurement system, parsing out key metadata alongside comprehensive raw sections. It accepts a tender identifier (`pk`) along with an optional agency code (`org_id`) and case number (`case_no`). It is designed to be called following a search query to obtain detailed bidding specifications and timelines.\n\n## Use cases\n\n- Retrieve opening locations, bid deadlines, and budget figures for a specific tender notice.\n- Inspect structured notice blocks such as agency, procurement, and tendering details as label-value pairs.\n- Verify award determination methods and procurement categories for compliance workflows.\n- Follow up on results obtained from the [web-pcc-gov-tw/search-tenders](/apis/web-pcc-gov-tw/search-tenders) endpoint using the returned notice primary keys.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/web-pcc-gov-tw/tender-detail\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"case_no\": \"D116-0101\", \"org_id\": \"3.82.14.1\", \"pk\": \"NzE0MjcxNTg=\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `case_no` | string | No | Agency case number (標案案號) of the notice, e.g. CGH115032, from the search result; used with org_id for the mirror fallback. |\n| `org_id` | string | No | Agency code (機關代碼) of the notice, e.g. 04129719, from the search result; needed with case_no when the mirror serves and pk is a bare key. |\n| `pk` | string | Yes | pkPmsMain as base64 (NzEzNDMxMjY=), the raw integer (71343126), a web.pcc.gov.tw URL carrying pkPmsMain= or pk=, or the pk of a search_tenders row unchanged (mirror rows read key/org_id/case_no). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"award_way\": \"最低標\",\n  \"bid_deadline\": \"2027-01-04T17:00:00+08:00\",\n  \"bid_deadline_roc\": \"116/01/04 17:00\",\n  \"budget_twd\": 19089000,\n  \"case_no\": \"D116-0101\",\n  \"category\": \"財物類352-醫藥產品\",\n  \"notice_date\": \"2026-12-28\",\n  \"notice_date_roc\": \"115/12/28\",\n  \"notice_document_url\": null,\n  \"observed_at_ms\": 1798442875781,\n  \"opening_location\": \"241新北市三重區新北大道一段3號6樓開標室\",\n  \"opening_time\": \"2027-01-05T10:00:00+08:00\",\n  \"opening_time_roc\": \"116/01/05 10:00\",\n  \"org_id\": \"3.82.14.1\",\n  \"org_name\": \"新北市立聯合醫院\",\n  \"performance_location\": \"新北市(非原住民地區)\",\n  \"performance_period\": \"通知履約日起3年\",\n  \"pk\": \"NzE0MjcxNTg=\",\n  \"pk_numeric\": 71427158,\n  \"sections\": [\n    {\n      \"fields\": [\n        {\n          \"label\": \"機關代碼\",\n          \"value\": \"3.82.14.1\"\n        }\n      ],\n      \"title\": \"機關資料\"\n    }\n  ],\n  \"source\": {\n    \"data_through\": \"2026-12-28\",\n    \"kind\": \"mirror\",\n    \"name\": \"pcc-api.openfun.app, g0v mirror of 政府電子採購網\",\n    \"terms\": \"Mirror of web.pcc.gov.tw; reuse follows the site's 著作權聲明 (cite 政府電子採購網 as the source)\",\n    \"url\": \"https://pcc-api.openfun.app/api/tender?unit_id=3.82.14.1&job_number=D116-0101\"\n  },\n  \"source_url\": \"https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjcxNTg%3D\",\n  \"tender_name\": \"藥品FETROJA for Injection 1g 開口契約\",\n  \"tender_status\": \"第二次及以後公開招標\",\n  \"tender_way\": \"公開招標\",\n  \"unit_name\": \"新北市立聯合醫院\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `case_no` | The official procurement case number (標案案號) assigned by the contracting agency. |\n| `budget_twd` | The total estimated procurement budget expressed as an integer in New Taiwan Dollars (TWD). |\n| `bid_deadline` | The submission deadline for bids formatted as an ISO 8601 timestamp with UTC offset. |\n| `bid_deadline_roc` | The bid submission deadline expressed in the Republic of China (ROC) calendar format (YYY/MM/DD HH:mm). |\n| `opening_time` | The scheduled date and time for bid opening formatted as an ISO 8601 timestamp with UTC offset. |\n| `award_way` | The criteria or method used to award the tender, such as lowest bid (最低標). |\n| `sections[]` | A categorized list of notice sections containing grouped raw form fields. |\n| `sections[].fields[]` | Individual label-value pairs representing specific procurement attributes within a section. |\n| `notice_document_url` | A direct URL link to download the public tender notice document, or null if unavailable or served via mirror fallback. |\n\n## Notes\n\n- The `pk` parameter supports multiple formats, including a base64-encoded string, raw integer, a full `web.pcc.gov.tw` URL containing query parameters, or a composite key formatted as `key|org_id|case_no` from [web-pcc-gov-tw/search-tenders](/apis/web-pcc-gov-tw/search-tenders).\n- When requests fall back to mirror data, `org_id` and `case_no` are required alongside `pk`, and `notice_document_url` will resolve to `null`.\n- Dates and times are provided in both international ISO 8601 format and local ROC calendar strings.\n- Data comes from Taiwan Government e-Procurement and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/web-pcc-gov-tw/tender-detail",
+  "created_at": "2026-12-28T05:30:33.135Z"
+}

@@ -1,0 +1,62 @@
+{
+  "name": "alaskaair/flight-statuses",
+  "display_name": "Alaska Airlines Flight Statuses",
+  "type": "api",
+  "vendor": "Alaska Airlines",
+  "vendor_slug": "alaskaair",
+  "description": "Poll many flights cheaply (a few hundred bytes per flight) or enrich `schedule` rows.",
+  "tags": [
+    "api",
+    "alaskaair",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "alaskaair",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/alaskaair/flight-statuses"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "flight_keys"
+    ],
+    "properties": {
+      "date": {
+        "type": "string",
+        "description": "Calendar date, YYYY-MM-DD. Defaults to today (UTC). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "flight_keys": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "AS 505"
+        ],
+        "description": "Carrier-prefixed flight numbers (`AS 505`, `AA 6279`)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Alaska Airlines Flight Statuses API\n\nThis API returns real-time status details—including delay, cancellation, and diversion flags alongside estimated times—for a batch of flights on a given date. Requests require an array of carrier-prefixed flight keys and accept an optional calendar date. It is designed for low-overhead status polling across multiple flights simultaneously.\n\n## Use cases\n\n- Polling multiple active flights to track estimated departure and arrival time changes.\n- Enriching flight listings retrieved from the schedule service with live operational statuses.\n- Flagging cancellations and diversions across a list of monitored trips.\n- Building multi-flight status boards for airport displays or travel tracking apps.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/alaskaair/flight-statuses\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"flight_keys\": [\"AS 505\"]}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `date` | string | No | Calendar date, YYYY-MM-DD. Defaults to today (UTC). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `flight_keys` | array<string> | Yes | Carrier-prefixed flight numbers (`AS 505`, `AA 6279`). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 1,\n  \"date\": \"2026-12-28\",\n  \"missing_keys\": [],\n  \"observed_at_ms\": 1798442763374,\n  \"source\": \"alaskaair.com\",\n  \"statuses\": [\n    {\n      \"actual_arrival\": null,\n      \"actual_departure\": null,\n      \"cancelled\": false,\n      \"delayed\": false,\n      \"diverted\": false,\n      \"diverted_destination\": null,\n      \"estimated_arrival\": \"2026-12-28T10:20:00-08:00\",\n      \"estimated_departure\": \"2026-12-28T07:07:00-05:00\",\n      \"flight_key\": \"AS 505\",\n      \"gate\": null,\n      \"status\": \"scheduled\",\n      \"terminal\": null\n    }\n  ],\n  \"url\": \"https://www.alaskaair.com/schedule/api/flightStatuses\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of matched flight status records returned in the response. |\n| `observed_at_ms` | Epoch timestamp in milliseconds indicating when the status data was retrieved. |\n| `statuses[].flight_key` | The carrier-prefixed flight identifier, such as \"AS 505\". |\n| `statuses[].status` | Text description of the flight's current operational state (e.g., \"scheduled\"). |\n| `statuses[].delayed` | Boolean flag indicating whether the flight is currently marked as delayed. |\n| `statuses[].cancelled` | Boolean flag indicating whether the flight has been cancelled. |\n| `statuses[].estimated_departure` | Estimated departure timestamp in ISO 8601 format with local timezone offset. |\n| `statuses[].estimated_arrival` | Estimated arrival timestamp in ISO 8601 format with local timezone offset. |\n\n## Notes\n\n- Accepts up to 50 flight keys per request using carrier-prefixed strings like \"AS 505\" or \"AA 6279\".\n- The `date` parameter must be in `YYYY-MM-DD` format and defaults to current UTC date if omitted.\n- If none of the provided flight keys are recognized, the request returns a `not_found` error instead of an empty list.\n- Use [alaskaair/schedule](/apis/alaskaair/schedule) to obtain scheduled flight keys, or [alaskaair/flight-status](/apis/alaskaair/flight-status) for individual flight lookups.\n- Data comes from Alaska Airlines and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/alaskaair/flight-statuses",
+  "created_at": "2026-12-28T04:11:31.887Z"
+}

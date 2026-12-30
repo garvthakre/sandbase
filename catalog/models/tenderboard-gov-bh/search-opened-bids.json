@@ -1,0 +1,64 @@
+{
+  "name": "tenderboard-gov-bh/search-opened-bids",
+  "display_name": "Bahrain Tender Board Search Opened Bids",
+  "type": "api",
+  "vendor": "Bahrain Tender Board",
+  "vendor_slug": "tenderboard-gov-bh",
+  "description": "To find who bid on a tender and at what price: search here, then call get_opened_bids with the row's tender_id (New-era rows).",
+  "tags": [
+    "api",
+    "tenderboard-gov-bh",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "tenderboard-gov-bh",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/tenderboard-gov-bh/search-opened-bids"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page index; 10 rows per page."
+      },
+      "query": {
+        "type": "string",
+        "description": "Keyword matched by the site against the tender number, PA reference and subject, e.g. 'pigging'."
+      },
+      "ministry": {
+        "type": "string",
+        "description": "Purchasing authority display name exactly as the site lists it (see list_purchasing_authorities). Omitted means all."
+      },
+      "tender_type": {
+        "type": "string",
+        "example": "External",
+        "description": "Tender type."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Bahrain Tender Board Search Opened Bids API\n\nThis API searches opened tender results from the Bahrain Tender Board, returning tenders where bids have been unsealed along with bid counts and identifiers. It accepts optional filters for keyword query, purchasing authority, tender type, and a 1-based page number. The resulting tender identifiers can be used to retrieve detailed bid pricing and vendor lists.\n\n## Use cases\n\n- Find tenders with recently opened bids by keyword or ministry.\n- Track the total number of competitive bids submitted for specific public projects.\n- Retrieve `tender_id` values to look up detailed bidder prices using the bid details endpoint.\n- Monitor public procurement activity across internal and external tender categories.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/tenderboard-gov-bh/search-opened-bids\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `ministry` | string | No | Purchasing authority display name exactly as the site lists it (see list_purchasing_authorities). Omitted means all. |\n| `page` | number | No | 1-based page index; 10 rows per page. |\n| `query` | string | No | Keyword matched by the site against the tender number, PA reference and subject, e.g. 'pigging'. |\n| `tender_type` | string | No | Tender type. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 10,\n  \"ministry\": null,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798441880273,\n  \"page\": 1,\n  \"page_count\": 927,\n  \"page_size\": 10,\n  \"query\": null,\n  \"record_count\": 9267,\n  \"results\": [\n    {\n      \"bid_type\": \"1\",\n      \"bids_count\": 6,\n      \"date_opened\": \"2026-12-28\",\n      \"date_opened_text\": \"28 Dec,2026\",\n      \"detail_url\": \"https://www.tenderboard.gov.bh/OpenedTenderDetails/?id=613%2f2026%2fBTB+(MOE%2f2026%2f67)&source=New&envelope=TQ/PB/PQ&type=1\",\n      \"envelope\": \"TQ/PB/PQ\",\n      \"pa_ref\": \"MOE/2026/67\",\n      \"purchasing_authority\": \"Ministry of Education\",\n      \"row_ref\": \"12140\",\n      \"source\": \"New\",\n      \"subject\": \"Provision of Clothing and Accessories for Participants in the Bahrain National Festivals\",\n      \"tender_id\": \"613/2026/BTB (MOE/2026/67)\",\n      \"tender_type\": \"External\"\n    }\n  ],\n  \"source_url\": \"https://www.tenderboard.gov.bh/Templates/TenderBoardWebService.aspx/GetOpenedTenderF\",\n  \"tender_type\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `record_count` | Total number of opened tender records matching the query criteria across all pages. |\n| `page` | Current 1-based page number returned in the response. |\n| `page_count` | Total number of available pages based on a fixed size of 10 records per page. |\n| `results[].tender_id` | Unique identifier of the tender used to fetch opened bid details. |\n| `results[].bids_count` | Number of submitted bids unsealed and recorded for the tender. |\n| `results[].date_opened` | Date the bids were opened, formatted as YYYY-MM-DD. |\n| `results[].purchasing_authority` | Display name of the government body or ministry that issued the tender. |\n| `results[].source` | System origin indicator, such as 'New' or 'Old'. |\n| `results[].tender_type` | Procurement classification of the tender, such as 'Internal' or 'External'. |\n\n## Notes\n\n- Results are paginated at 10 items per page using the 1-based `page` parameter.\n- Use exact authority display names obtained from [list-purchasing-authorities](/apis/tenderboard-gov-bh/list-purchasing-authorities) when filtering by the `ministry` parameter.\n- Pass `tender_id` to [get-opened-bids](/apis/tenderboard-gov-bh/get-opened-bids) to fetch individual bidder names and prices; legacy records marked with `source: \"Old\"` do not have detail pages.\n- Data comes from Bahrain Tender Board and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/tenderboard-gov-bh/search-opened-bids",
+  "created_at": "2026-12-28T05:27:17.316Z"
+}

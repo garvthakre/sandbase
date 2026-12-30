@@ -1,0 +1,92 @@
+{
+  "name": "brevets-patents-ic-gc-ca/search-patents",
+  "display_name": "Canadian Patents Database Search Patents",
+  "type": "api",
+  "vendor": "Canadian Patents Database",
+  "vendor_slug": "brevets-patents-ic-gc-ca",
+  "description": "Start here to find patent numbers by keyword, title, inventor, applicant or owner name, IPC class, PCT or international publication number, or a date range; then call get_patent with a returned patent_number.",
+  "tags": [
+    "api",
+    "brevets-patents-ic-gc-ca",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "brevets-patents-ic-gc-ca",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/brevets-patents-ic-gc-ca/search-patents"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "field": {
+        "type": "string",
+        "example": "title",
+        "description": "Restrict `query` to one bibliographic field (the CPD advanced-search field list). `intl-number` is the WO international publication number, `pct-number` the PCT filing number."
+      },
+      "query": {
+        "type": "string",
+        "example": "field:(words)",
+        "description": "Search words, or a raw CPD query expression (`field:(words)`, AND/OR/NOT, `date-field:[YYYY-MM-DD TO YYYY-MM-DD]`). Combined with `field`, only plain words belong here."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "`next_cursor` from the previous page (the zero-based offset of the next hit). Keep every other input identical. Pattern: ^[0-9]{1,5}$."
+      },
+      "to_date": {
+        "type": "string",
+        "example": "date_type",
+        "description": "Inclusive range end, YYYY-MM-DD. Requires `date_type` and `from_date`. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "language": {
+        "type": "string",
+        "example": "en",
+        "description": "Interface language of the results (English or French titles and summary URLs). The query syntax is the same in both."
+      },
+      "date_type": {
+        "type": "string",
+        "example": "issue-date",
+        "description": "Which date the `from_date`/`to_date` range applies to. Requires both dates."
+      },
+      "from_date": {
+        "type": "string",
+        "example": "date_type",
+        "description": "Inclusive range start, YYYY-MM-DD. Requires `date_type` and `to_date`. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 10,
+        "description": "Hits per page (the site serves 10, 25, 50 and 100; any value up to 100 is accepted)."
+      },
+      "search_type": {
+        "type": "string",
+        "example": "basic",
+        "description": "CPD search mode. Default: `basic` for plain words, `advanced` as soon as `field` or a date range is given. Pass `advanced` or `boolean` yourself when `query` is already a fielded expression."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Canadian Patents Database Search Patents API\n\nThis API searches the Canadian Patents Database using free-text keywords, targeted bibliographic fields, or boolean query expressions. It returns a paginated list of matching patents including patent numbers, titles, match rankings, and summary URLs. To perform a search, provide at least a `query` string, optionally combined with field or date constraints.\n\n## Use cases\n\n- Find Canadian patent numbers matching specific keywords or phrases to look up details with [brevets-patents-ic-gc-ca/get-patent](/apis/brevets-patents-ic-gc-ca/get-patent).\n- Search for patents assigned to a specific applicant or owned by a particular company.\n- Monitor patent filings within a designated date range using `date_type`, `from_date`, and `to_date`.\n- Identify patents classified under a specific International Patent Classification (IPC) code or PCT number.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/brevets-patents-ic-gc-ca/search-patents\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"field:(words)\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | `next_cursor` from the previous page (the zero-based offset of the next hit). Keep every other input identical. Pattern: ^[0-9]{1,5}$. |\n| `date_type` | string | No | Which date the `from_date`/`to_date` range applies to. Requires both dates. |\n| `field` | string | No | Restrict `query` to one bibliographic field (the CPD advanced-search field list). `intl-number` is the WO international publication number, `pct-number` the PCT filing number. |\n| `from_date` | string | No | Inclusive range start, YYYY-MM-DD. Requires `date_type` and `to_date`. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `language` | string | No | Interface language of the results (English or French titles and summary URLs). The query syntax is the same in both. |\n| `page_size` | number | No | Hits per page (the site serves 10, 25, 50 and 100; any value up to 100 is accepted). |\n| `query` | string | Yes | Search words, or a raw CPD query expression (`field:(words)`, AND/OR/NOT, `date-field:[YYYY-MM-DD TO YYYY-MM-DD]`). Combined with `field`, only plain words belong here. |\n| `search_type` | string | No | CPD search mode. Default: `basic` for plain words, `advanced` as soon as `field` or a date range is given. Pass `advanced` or `boolean` yourself when `query` is already a fielded expression. |\n| `to_date` | string | No | Inclusive range end, YYYY-MM-DD. Requires `date_type` and `from_date`. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"display_limit_exceeded\": true,\n  \"language\": \"en\",\n  \"next_cursor\": \"10\",\n  \"observed_at_ms\": 1798473409023,\n  \"offset\": 0,\n  \"page_size\": 10,\n  \"query\": \"field:(words)\",\n  \"records_displayable\": 5000,\n  \"records_total\": 274885,\n  \"results\": [\n    {\n      \"patent_number\": \"2959893\",\n      \"rank\": 1,\n      \"score_percent\": 100,\n      \"source_url\": \"https://brevets-patents.ic.gc.ca/opic-cipo/cpd/eng/patent/2959893/summary.html?query=field%3A%28words%29&type=basic_search\",\n      \"title\": \"WORD-FORMING AND WORD-GUESSING GAME\"\n    }\n  ],\n  \"results_url\": \"https://brevets-patents.ic.gc.ca/opic-cipo/cpd/eng/search/results.html?query=field%3A%28words%29&start=1&num=10&type=basic_search&newSearch=1\",\n  \"search_message\": \"274,885 documents out of 2,654,776 matched your query. Your results list exceeds the 5,000 hit display limit.\",\n  \"search_type\": \"basic_search\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `records_total` | Total number of patent records matching the query in the database. |\n| `records_displayable` | Maximum number of matching records that can be retrieved through pagination, capped at 5000. |\n| `display_limit_exceeded` | Boolean flag indicating whether the total matching records exceeded the 5,000-record display cap. |\n| `next_cursor` | String representing the zero-based offset to pass as `cursor` in the next request to fetch the following page. |\n| `results[].patent_number` | Unique Canadian patent identifier for the matched document. |\n| `results[].rank` | Position of the patent in the search results ordered by relevance score. |\n| `results[].score_percent` | Relevance score of the patent relative to the query, expressed as an integer percentage. |\n| `results[].title` | Invention title of the patent in the requested language. |\n| `results[].source_url` | Web URL to the patent summary page on the official Canadian Patents Database website. |\n\n## Notes\n\n- Paginate through results by setting `cursor` to the `next_cursor` string returned by the previous page while keeping all other query parameters unchanged.\n- The underlying database allows displaying at most 5,000 results per query (`records_displayable`); broad queries should be narrowed using `field` or date ranges (`from_date`, `to_date`, and `date_type`).\n- Date parameters must use the `YYYY-MM-DD` format and require `date_type`, `from_date`, and `to_date` to all be present.\n- Use the returned `results[].patent_number` values to fetch full patent details via [brevets-patents-ic-gc-ca/get-patent](/apis/brevets-patents-ic-gc-ca/get-patent).\n- Data comes from Canadian Patents Database and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/brevets-patents-ic-gc-ca/search-patents",
+  "created_at": "2026-12-28T14:10:50.593Z"
+}

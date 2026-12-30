@@ -1,0 +1,81 @@
+{
+  "name": "sse-com-cn/listed-stocks",
+  "display_name": "Shanghai Stock Exchange Listed Stocks",
+  "type": "api",
+  "vendor": "Shanghai Stock Exchange",
+  "vendor_slug": "sse-com-cn",
+  "description": "Enumerate or look up listed Shanghai stocks; the company_code feeds company_profile, company_announcements and quote.",
+  "tags": [
+    "api",
+    "sse-com-cn",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "sse-com-cn",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/sse-com-cn/listed-stocks"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "board"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Page."
+      },
+      "board": {
+        "type": "string",
+        "example": "main_board_a",
+        "description": "STOCK_TYPE 1 (A), 2 (B) or 8 (STAR)."
+      },
+      "status": {
+        "type": "string",
+        "example": "listed",
+        "description": "listed = the site's default status family (COMPANY_STATUS 2,4,5,7,8); suspended = 5 only."
+      },
+      "industry": {
+        "type": "string",
+        "description": "One-letter CSRC industry class, e.g. J finance."
+      },
+      "province": {
+        "type": "string",
+        "description": "6-digit administrative region code, e.g. 310000 Shanghai."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 25,
+        "description": "Page size."
+      },
+      "stock_code": {
+        "type": "string",
+        "example": "not_found",
+        "description": "Restrict to one 6-digit stock code; an unknown code is `not_found`."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Shanghai Stock Exchange Listed Stocks API\n\nThis API returns a paginated directory of companies listed on the Shanghai Stock Exchange for a specific trading board, including Main Board A shares, Main Board B shares, and the STAR Market. Requests require a board identifier and support optional filters such as stock code, CSRC industry class letter, geographic province code, and listing status.\n\n## Use cases\n\n- Enumerate active A-share, B-share, or STAR Market listings to initialize a regional market universe.\n- Filter listed equities by CSRC industry classification letter to build sector-specific company rosters.\n- Identify companies registered within a specific province using six-digit administrative region codes.\n- Resolve a single six-digit stock code to retrieve its primary company code and official bilingual names.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/sse-com-cn/listed-stocks\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"board\": \"main_board_a\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `board` | string | Yes | STOCK_TYPE 1 (A), 2 (B) or 8 (STAR). |\n| `industry` | string | No | One-letter CSRC industry class, e.g. J finance. |\n| `page` | number | No | Page. |\n| `page_size` | number | No | Page size. |\n| `province` | string | No | 6-digit administrative region code, e.g. 310000 Shanghai. |\n| `status` | string | No | listed = the site's default status family (COMPANY_STATUS 2,4,5,7,8); suspended = 5 only. |\n| `stock_code` | string | No | Restrict to one 6-digit stock code; an unknown code is `not_found`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"board\": \"main_board_a\",\n  \"count\": 25,\n  \"filters\": {\n    \"industry\": null,\n    \"province\": null,\n    \"stock_code\": null\n  },\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798474816430,\n  \"page\": 1,\n  \"page_count\": 68,\n  \"page_size\": 25,\n  \"page_url\": \"https://www.sse.com.cn/assortment/stock/list/share/\",\n  \"source_url\": \"https://query.sse.com.cn/commonQuery.do?sqlId=COMMON_SSE_CP_GPJCTPZ_GPLB_GP_L&STOCK_TYPE=1&REG_PROVINCE=&CSRC_CODE=&STOCK_CODE=&COMPANY_STATUS=2%2C4%2C5%2C7%...\",\n  \"status\": \"listed\",\n  \"stocks\": [\n    {\n      \"a_stock_code\": \"600000\",\n      \"b_stock_code\": null,\n      \"company_abbr\": \"浦发银行\",\n      \"company_abbr_en\": \"SPD BANK\",\n      \"company_code\": \"600000\",\n      \"company_name\": \"上海浦东发展银行股份有限公司\",\n      \"company_name_en\": \"Shanghai Pudong Development Bank Co.,Ltd.\",\n      \"company_state_code\": \"2\",\n      \"delist_date\": null,\n      \"industry\": \"金融业\",\n      \"industry_code\": \"J\",\n      \"list_board\": \"1\",\n      \"list_date\": \"1999-11-10\",\n      \"name\": \"浦发银行\",\n      \"name_full\": \"浦发银行\",\n      \"product_status\": \"D  F  N\",\n      \"region\": \"上海市\",\n      \"region_code\": \"310000\",\n      \"stock_state_code\": \"4\",\n      \"stock_type\": \"1\",\n      \"url\": \"https://www.sse.com.cn/assortment/stock/list/info/company/index.shtml?COMPANY_CODE=600000\"\n    }\n  ],\n  \"total\": 1700\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `board` | The listing board identifier queried, such as main_board_a. |\n| `total` | Total number of stock records matching the specified filters across all pages. |\n| `next_page` | The index of the subsequent page, or null if on the final page. |\n| `stocks[].company_code` | The six-digit unique identifier assigned to the listed company by the exchange. |\n| `stocks[].a_stock_code` | The six-digit ticker code for the company's A-shares, or null if not applicable. |\n| `stocks[].company_name` | Full registered legal name of the company in simplified Chinese. |\n| `stocks[].company_name_en` | Full registered legal name of the company in English. |\n| `stocks[].industry_code` | Single-letter CSRC industry classification code, such as J for financial intermediation. |\n| `stocks[].region_code` | Six-digit standard administrative division code for the company's registered province or municipality. |\n| `stocks[].list_date` | Date the stock was officially listed on the exchange, formatted as YYYY-MM-DD. |\n\n## Notes\n\n- Results are paginated up to 100 items per page; advance through pages using the `page` parameter alongside the returned `next_page` value.\n- Filtering by `stock_code` accepts a single 6-digit code, and queries for unknown codes return a `not_found` indicator.\n- The `company_code` returned for each entity can be used directly as an identifier in [sse-com-cn/company-profile](/apis/sse-com-cn/company-profile) and [sse-com-cn/quote](/apis/sse-com-cn/quote).\n- Data comes from Shanghai Stock Exchange and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/sse-com-cn/listed-stocks",
+  "created_at": "2026-12-28T15:29:08.535Z"
+}

@@ -1,0 +1,62 @@
+{
+  "name": "law-co-il/rulings-list-items",
+  "display_name": "law.co.il Rulings List Items",
+  "type": "api",
+  "vendor": "law.co.il",
+  "vendor_slug": "law-co-il",
+  "description": "List publication summaries and legal decisions from law.co.il by section. Fetch paginated entries ordered newest first with optional topic slug filters.",
+  "tags": [
+    "api",
+    "law-co-il",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "law-co-il",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/law-co-il/rulings-list-items"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "section"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page; pass next_page from the previous response."
+      },
+      "topic": {
+        "type": "string",
+        "description": "Optional topic slug filter (one of the site's topics, e.g. spam-email, ecommerce, privacy-security; also hot-topics). Unknown slugs are not_found. Pattern: ^[a-z0-9-]+$."
+      },
+      "section": {
+        "type": "string",
+        "example": "computer-law",
+        "description": "Section to list. computer-law is the court rulings archive."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# law.co.il Rulings List Items API\n\nThis API retrieves paginated lists of publications from law.co.il ordered newest first, returning 8 entries per page. It requires a target section such as court rulings, news, articles, or legislation, and supports optional filtering by topic slug. It is designed for walking category archives or monitoring recent additions without executing text searches.\n\n## Use cases\n\n- Enumerate recent Israeli computer law court rulings to index newly published legal decisions.\n- Track all publications filed under a specific category slug such as 'spam-email' or 'privacy-security'.\n- Build a local archive of legislation or legal news items by iterating sequentially across archive pages.\n- Fetch latest case summaries and metadata to trigger automated notifications when new rulings appear.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/law-co-il/rulings-list-items\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"section\": \"computer-law\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `page` | number | No | 1-based page; pass next_page from the previous response. |\n| `section` | string | Yes | Section to list. computer-law is the court rulings archive. |\n| `topic` | string | No | Optional topic slug filter (one of the site's topics, e.g. spam-email, ecommerce, privacy-security; also hot-topics). Unknown slugs are not_found. Pattern: ^[a-z0-9-]+$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"items\": [\n    {\n      \"case_number\": \"ת\\\"א 42323-04-22\",\n      \"path\": \"/computer-law/2026/12/28/biton-v-google-llc/\",\n      \"published_at\": \"2026-12-28T15:26:32+02:00\",\n      \"reading_time\": \"דקה אחת\",\n      \"section\": \"computer-law\",\n      \"slug\": \"biton-v-google-llc\",\n      \"summary\": \"התובע מבקש לרתום את ביהמ\\\"ש לאשרר תרגיל חקירה שיצר, כדי לאשש חשד על פרופילים פיקטיביים, חלף הבאת ראיות עצמאיות (החלטה, שלום בת-ים, השופטת אידית קליימן-בלק, 21...\",\n      \"title\": \"ת\\\"א 42323-04-22 ביטון נ' Google LLC\",\n      \"topic\": {\n        \"name\": \"אחריות ספקים\",\n        \"slug\": \"suppliers-liability\"\n      },\n      \"url\": \"https://www.law.co.il/computer-law/2026/12/28/biton-v-google-llc/\"\n    }\n  ],\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798473388907,\n  \"page\": 1,\n  \"section\": \"computer-law\",\n  \"source_url\": \"https://www.law.co.il/content/items/?page=1&type=computer-law\",\n  \"topic\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `items[]` | List of publication records returned for the requested page, containing up to 8 items. |\n| `items[].case_number` | The formal court case identifier string associated with the ruling. |\n| `items[].published_at` | The publication date and time formatted as an ISO 8601 timestamp with timezone offset. |\n| `items[].slug` | URL-safe unique identifier for the individual article or ruling. |\n| `items[].topic.name` | The display name of the assigned legal topic category in Hebrew. |\n| `items[].topic.slug` | The URL slug identifier for the assigned legal topic category. |\n| `next_page` | The 1-based index of the next page to fetch, or null if no further pages exist. |\n| `observed_at_ms` | Unix epoch timestamp in milliseconds indicating when the response was retrieved. |\n| `section` | The section identifier matching the requested category, such as 'computer-law'. |\n\n## Notes\n\n- Drive pagination strictly using the integer provided in `next_page`; requesting a page index past the end returns a 500 error.\n- The `topic` parameter requires a lowercase alphanumeric slug pattern (`^[a-z0-9-]+$`); submitting an unrecognised topic returns a 404 not found.\n- To retrieve full decision texts from item slugs or paths, use the [law-co-il/rulings-get-item](/apis/law-co-il/rulings-get-item) endpoint.\n- For keyword-based queries across legal texts rather than browsing by category, query [law-co-il/rulings-search](/apis/law-co-il/rulings-search).\n- Data comes from law.co.il and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/law-co-il/rulings-list-items",
+  "created_at": "2026-12-28T14:55:19.98Z"
+}

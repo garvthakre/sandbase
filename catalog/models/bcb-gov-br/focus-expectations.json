@@ -1,0 +1,82 @@
+{
+  "name": "bcb-gov-br/focus-expectations",
+  "display_name": "Banco Central do Brasil open data Focus Expectations",
+  "type": "api",
+  "vendor": "Banco Central do Brasil open data",
+  "vendor_slug": "bcb-gov-br",
+  "description": "Market consensus for inflation, policy rate, GDP or FX by reference month/year or Copom meeting.",
+  "tags": [
+    "api",
+    "bcb-gov-br",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "bcb-gov-br",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/bcb-gov-br/focus-expectations"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "top": {
+        "type": "number",
+        "example": 50,
+        "description": "Top."
+      },
+      "data": {
+        "type": "string",
+        "description": "Exact survey date (`Data`), YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "skip": {
+        "type": "number",
+        "example": 0,
+        "description": "Skip."
+      },
+      "reuniao": {
+        "type": "string",
+        "description": "Copom meeting on the Selic sets, e.g. R6/2028. Pattern: ^R[0-9]/[0-9]{4}$."
+      },
+      "indicador": {
+        "type": "string",
+        "description": "Exact `Indicador` value, e.g. IPCA, Selic, PIB Total, Câmbio."
+      },
+      "entity_set": {
+        "type": "string",
+        "example": "ExpectativaMercadoMensais",
+        "description": "Olinda Expectativas entity set."
+      },
+      "base_calculo": {
+        "type": "number",
+        "example": 0,
+        "description": "0: all respondents; 1: respondents of the last 30 days."
+      },
+      "data_referencia": {
+        "type": "string",
+        "description": "Exact `DataReferencia` value: MM/yyyy on monthly sets, yyyy on annual sets, Q/yyyy on quarterly sets."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Banco Central do Brasil open data Focus Expectations API\n\nReturns Banco Central do Brasil Focus survey market expectations for macroeconomic indicators including IPCA, Selic, GDP, and exchange rates. Queries are directed to specific OData entity sets representing monthly, annual, quarterly, or meeting-specific projections. You can filter by indicator, survey date, reference timeframe, Copom meeting code, and respondent cohort.\n\n## Use cases\n\n- Tracking median market consensus for IPCA inflation across upcoming months and years.\n- Evaluating interest rate trajectory expectations for specific Copom monetary policy meetings.\n- Measuring forecast dispersion by comparing the mean, median, standard deviation, and minimum/maximum bounds for GDP.\n- Comparing broad market projections against recent forecasts submitted within the last 30 days.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/bcb-gov-br/focus-expectations\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `base_calculo` | number | No | 0: all respondents; 1: respondents of the last 30 days. |\n| `data` | string | No | Exact survey date (`Data`), YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `data_referencia` | string | No | Exact `DataReferencia` value: MM/yyyy on monthly sets, yyyy on annual sets, Q/yyyy on quarterly sets. |\n| `entity_set` | string | No | Olinda Expectativas entity set. |\n| `indicador` | string | No | Exact `Indicador` value, e.g. IPCA, Selic, PIB Total, Câmbio. |\n| `reuniao` | string | No | Copom meeting on the Selic sets, e.g. R6/2028. Pattern: ^R[0-9]/[0-9]{4}$. |\n| `skip` | number | No | Skip. |\n| `top` | number | No | Top. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 50,\n  \"entity\": \"ExpectativaMercadoMensais\",\n  \"next_skip\": 50,\n  \"observed_at_ms\": 1798474797087,\n  \"rows\": [\n    {\n      \"Data\": \"2026-12-24\",\n      \"DataReferencia\": \"12/2028\",\n      \"DesvioPadrao\": 0.1682,\n      \"Indicador\": \"IPCA\",\n      \"Maximo\": 0.7537,\n      \"Media\": 0.4562,\n      \"Mediana\": 0.4796,\n      \"Minimo\": -0.5272,\n      \"baseCalculo\": 1,\n      \"numeroRespondentes\": 75\n    }\n  ],\n  \"servico\": \"Expectativas\",\n  \"skip\": 0,\n  \"top\": 50,\n  \"url\": \"https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativaMercadoMensais?$orderby=Data%20desc&$top=50&$skip=0&$format=json\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Number of forecast records returned in the current response page. |\n| `next_skip` | The pagination offset value to pass into the next request's skip parameter. |\n| `rows[].Data` | Date the Focus survey was published, formatted as YYYY-MM-DD. |\n| `rows[].DataReferencia` | Reference target period for the forecast, formatted as MM/yyyy for monthly sets or yyyy for annual sets. |\n| `rows[].Indicador` | Name of the surveyed economic indicator, such as IPCA or IPCA Livres. |\n| `rows[].Media` | Mean average value of submitted market expectations. |\n| `rows[].Mediana` | Median expectation value across participating market institutions. |\n| `rows[].DesvioPadrao` | Standard deviation among respondent estimates. |\n| `rows[].numeroRespondentes` | Total count of financial institutions and analysts who submitted forecasts. |\n| `rows[].baseCalculo` | Respondent calculation base, where 0 includes all participants and 1 restricts calculations to updates from the last 30 days. |\n\n## Notes\n\n- Results are ordered with the newest survey date (Data) first and paginated using top and skip parameters.\n- Format for data_referencia varies by entity_set: MM/yyyy for monthly expectations, yyyy for annual, and Q/yyyy for quarterly.\n- The reuniao parameter applies only to Selic meeting entity sets and must follow the format R[0-9]/[0-9]{4} (e.g., R6/2028).\n- To access realized historical macroeconomic time series rather than market expectations, use [bcb-gov-br/sgs-series](/apis/bcb-gov-br/sgs-series).\n- Data comes from Banco Central do Brasil open data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/bcb-gov-br/focus-expectations",
+  "created_at": "2026-12-28T14:08:29.687Z"
+}

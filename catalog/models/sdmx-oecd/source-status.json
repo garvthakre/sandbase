@@ -1,0 +1,77 @@
+{
+  "name": "sdmx-oecd/source-status",
+  "display_name": "OECD Data Explorer SDMX API Source Status",
+  "type": "api",
+  "vendor": "OECD Data Explorer SDMX API",
+  "vendor_slug": "sdmx-oecd",
+  "description": "Before or between records_list pulls: compare `version` and `obs_count` (or `content_hash`) with the last pull to know whether the segment changed.",
+  "tags": [
+    "api",
+    "sdmx-oecd",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "sdmx-oecd",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/sdmx-oecd/source-status"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "dataflow"
+    ],
+    "properties": {
+      "key": {
+        "type": "string",
+        "example": "+",
+        "description": "Raw SDMX series key in dimension order (see structure_get); empty position = wildcard, `+` joins codes. Prefer `filters`, which cannot get the positions wrong. Pattern: ^(all|[A-Za-z0-9_@+.-]*)$."
+      },
+      "filters": {
+        "type": "object",
+        "example": {
+          "REF_AREA": "USA"
+        },
+        "description": "Codes per dimension id, e.g. {\"REF_AREA\": \"USA\", \"FREQ\": \"Q\", \"TRADE_FLOW\": [\"X\", \"M\"]}. Countries go in REF_AREA as ISO3 codes; dimensions left out are wildcards. structure_get lists the dimension ids and the codes with data. Use instead of `key`."
+      },
+      "dataflow": {
+        "type": "string",
+        "description": "AGENCY:ID(VERSION) or AGENCY:ID (latest), e.g. OECD.CTP.TPS:DSD_REV_COMP_OECD@DF_RSOECD."
+      },
+      "end_period": {
+        "type": "string",
+        "description": "Pattern: ^[0-9]{4}(-(0[1-9]|1[0-2]|Q[1-4]|S[12]|W[0-5][0-9])(-(0[1-9]|[12][0-9]|3[01]))?)?$."
+      },
+      "include_hash": {
+        "type": "boolean",
+        "example": false,
+        "description": "Download the CSV segment and return its canonical SHA-256 and size. Costs one data download; the segment must be under 50,000 observations."
+      },
+      "start_period": {
+        "type": "string",
+        "description": "SDMX period: 2020, 2026-01, 2024-Q1. Pattern: ^[0-9]{4}(-(0[1-9]|1[0-2]|Q[1-4]|S[12]|W[0-5][0-9])(-(0[1-9]|[12][0-9]|3[01]))?)?$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# OECD Data Explorer SDMX API Source Status API\n\nThis endpoint returns status and constraint metadata for a filtered segment of an OECD dataflow, including the observation count, time range, and present dimension codes. It requires a target `dataflow` identifier along with dimension selection criteria passed either as a `filters` object or a raw SDMX `key`. It can optionally compute a canonical SHA-256 hash of the matching CSV segment.\n\n## Use cases\n\n- Check whether a dataset has updated by comparing `obs_count`, `version`, or `content_hash` against a previous pull.\n- Verify which dimension codes and date ranges contain observations for a country before extracting records.\n- Retrieve the direct SDMX-CSV file URL for a specific dataflow selection.\n- Assess observation volume before initiating large batch ingestions.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/sdmx-oecd/source-status\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"dataflow\": \"OECD.CTP.TPS:DSD_REV_COMP_OECD@DF_RSOECD(2.0)\", \"filters\": {\"REF_AREA\": \"USA\"}}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `dataflow` | string | Yes | AGENCY:ID(VERSION) or AGENCY:ID (latest), e.g. OECD.CTP.TPS:DSD_REV_COMP_OECD@DF_RSOECD. |\n| `end_period` | string | No | Pattern: ^[0-9]{4}(-(0[1-9]/1[0-2]/Q[1-4]/S[12]/W[0-5][0-9])(-(0[1-9]/[12][0-9]/3[01]))?)?$. |\n| `filters` | object | No | Codes per dimension id, e.g. {\"REF_AREA\": \"USA\", \"FREQ\": \"Q\", \"TRADE_FLOW\": [\"X\", \"M\"]}. Countries go in REF_AREA as ISO3 codes; dimensions left out are wildcards. structure_get lists the dimension ids and the codes with data. Use instead of `key`. |\n| `include_hash` | boolean | No | Download the CSV segment and return its canonical SHA-256 and size. Costs one data download; the segment must be under 50,000 observations. |\n| `key` | string | No | Raw SDMX series key in dimension order (see structure_get); empty position = wildcard, `+` joins codes. Prefer `filters`, which cannot get the positions wrong. Pattern: ^(all/[A-Za-z0-9_@+.-]*)$. |\n| `start_period` | string | No | SDMX period: 2020, 2026-01, 2024-Q1. Pattern: ^[0-9]{4}(-(0[1-9]/1[0-2]/Q[1-4]/S[12]/W[0-5][0-9])(-(0[1-9]/[12][0-9]/3[01]))?)?$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"attribution\": \"Source: OECD Data Explorer, https://data-explorer.oecd.org/ (SDMX API https://sdmx.oecd.org/public/rest/). OECD terms: https://www.oecd.org/en/about/terms-co...\",\n  \"availability_url\": \"https://sdmx.oecd.org/public/rest/availableconstraint/OECD.CTP.TPS,DSD_REV_COMP_OECD@DF_RSOECD,2.0/USA......?mode=exact&references=none\",\n  \"content_hash\": null,\n  \"dataflow_ref\": \"OECD.CTP.TPS:DSD_REV_COMP_OECD@DF_RSOECD(2.0)\",\n  \"dimensions\": [\n    {\n      \"id\": \"REF_AREA\",\n      \"values\": [\n        \"USA\"\n      ]\n    }\n  ],\n  \"end_period\": null,\n  \"file_url\": \"https://sdmx.oecd.org/public/rest/data/OECD.CTP.TPS,DSD_REV_COMP_OECD@DF_RSOECD,2.0/USA......\",\n  \"hash_algorithm\": null,\n  \"key\": \"USA......\",\n  \"last_modified\": \"2025-12-09\",\n  \"obs_count\": 39867,\n  \"observed_at_ms\": 1798476816525,\n  \"publication_id\": \"OECD.CTP.TPS:DSD_REV_COMP_OECD@DF_RSOECD(2.0)\",\n  \"retrieved_at\": \"2026-12-28T16:53:36Z\",\n  \"size_bytes\": null,\n  \"start_period\": null,\n  \"time_range\": {\n    \"end\": \"2025-12-31\",\n    \"start\": \"1955-01-01\"\n  },\n  \"version\": \"2.0\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `obs_count` | Total number of observations available for the selected dataflow segment. |\n| `version` | Resolved version number of the target dataflow. |\n| `dimensions[].id` | Dimension identifier in the dataflow structure, such as REF_AREA or MEASURE. |\n| `dimensions[].values[]` | Code values present with data for the given dimension under the active filter. |\n| `time_range.start` | Earliest date with observations in the selected segment, formatted as YYYY-MM-DD. |\n| `time_range.end` | Latest date with observations in the selected segment, formatted as YYYY-MM-DD. |\n| `file_url` | Direct URL to download the raw SDMX data file corresponding to the selection. |\n| `last_modified` | Upstream modification date of the data segment, formatted as YYYY-MM-DD. |\n| `content_hash` | Canonical SHA-256 hash of the segment CSV when include_hash is set to true, or null. |\n\n## Notes\n\n- Prefer using `filters` rather than `key` to avoid dimension position misalignment.\n- The `include_hash` option downloads the data segment to compute a hash and is limited to selections with fewer than 50,000 observations.\n- Compare returned values against previous requests before pulling observations with [sdmx-oecd/records-list](/apis/sdmx-oecd/records-list).\n- Data comes from OECD Data Explorer SDMX API and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/sdmx-oecd/source-status",
+  "created_at": "2026-12-28T15:23:59.969Z"
+}

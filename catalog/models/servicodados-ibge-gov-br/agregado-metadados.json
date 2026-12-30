@@ -1,0 +1,62 @@
+{
+  "name": "servicodados-ibge-gov-br/agregado-metadados",
+  "display_name": "IBGE service data API Agregado Metadados",
+  "type": "api",
+  "vendor": "IBGE service data API",
+  "vendor_slug": "servicodados-ibge-gov-br",
+  "description": "Pick the variavel ids, classificacao/categoria ids, nivel and periods to pass to agregado_dados.",
+  "tags": [
+    "api",
+    "servicodados-ibge-gov-br",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "servicodados-ibge-gov-br",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/servicodados-ibge-gov-br/agregado-metadados"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "agregado"
+    ],
+    "properties": {
+      "agregado": {
+        "type": "number",
+        "example": 10,
+        "description": "SIDRA table id, e.g. 1737 (IPCA), 4709 (Census 2022 population), 4712 (Census 2022 occupied households), 6579 (population estimates), 4099 (PNAD unemployment), 5938 (municipal GDP)."
+      },
+      "include_periodos": {
+        "type": "boolean",
+        "example": false,
+        "description": "Also fetch /periodos and return every period id (monthly tables have hundreds)."
+      },
+      "localidades_nivel": {
+        "type": "string",
+        "description": "Also fetch /localidades/{nivel} and return the localities the table offers at that level (N3 = 27 states; N6 = up to 5,570 municipalities). Pattern: ^N[0-9]{1,3}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# IBGE service data API Agregado Metadados API\n\nThis API retrieves metadata for a specified IBGE SIDRA aggregate table, including its survey name, subject, date ranges, available geographic levels, variables, and classification categories. It requires the numeric SIDRA table identifier as an input parameter, with optional flags to include the full list of periods and supported localities.\n\n## Use cases\n\n- Look up valid variable IDs and measurement units before querying data from a specific SIDRA aggregate.\n- Check the start and end dates of a survey table to determine the available historical time range.\n- Identify supported geographic aggregation levels such as municipalities (N6) or states (N3) for a given survey.\n- Retrieve classification category IDs needed to construct targeted data queries in the aggregate data API.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/servicodados-ibge-gov-br/agregado-metadados\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"agregado\": 10}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `agregado` | number | Yes | SIDRA table id, e.g. 1737 (IPCA), 4709 (Census 2022 population), 4712 (Census 2022 occupied households), 6579 (population estimates), 4099 (PNAD unemployment), 5938 (municipal GDP). |\n| `include_periodos` | boolean | No | Also fetch /periodos and return every period id (monthly tables have hundreds). |\n| `localidades_nivel` | string | No | Also fetch /localidades/{nivel} and return the localities the table offers at that level (N3 = 27 states; N6 = up to 5,570 municipalities). Pattern: ^N[0-9]{1,3}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"assunto\": \"Emprego\",\n  \"classificacoes\": [],\n  \"id\": 10,\n  \"localidades\": null,\n  \"nivel_territorial\": {\n    \"administrativo\": [\n      \"N7\"\n    ],\n    \"especial\": [],\n    \"ibge\": [\n      \"N110\"\n    ]\n  },\n  \"nome\": \"População ocupada de 15 anos e mais (série encerrada)\",\n  \"observed_at_ms\": 1798474961311,\n  \"periodicidade\": {\n    \"fim\": 200212,\n    \"frequencia\": \"mensal\",\n    \"inicio\": 199101\n  },\n  \"periodos\": null,\n  \"pesquisa\": \"Pesquisa Mensal de Emprego\",\n  \"source_url\": \"https://servicodados.ibge.gov.br/api/v3/agregados/10/metadados\",\n  \"url\": \"https://sidra.ibge.gov.br/tabela/10\",\n  \"variaveis\": [\n    {\n      \"id\": 5,\n      \"nome\": \"População ocupada de 15 anos e mais de idade\",\n      \"sumarizacao\": [],\n      \"unidade\": \"Habitantes\"\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `id` | The numeric identifier of the SIDRA aggregate table. |\n| `nome` | The descriptive title of the aggregate table. |\n| `pesquisa` | The name of the underlying IBGE survey responsible for the data. |\n| `assunto` | The primary subject or topic classification of the dataset. |\n| `periodicidade.frequencia` | The publication frequency of the survey, such as 'mensal' or 'anual'. |\n| `periodicidade.inicio` | The earliest available period in the dataset formatted as an integer (e.g., YYYYMM for monthly tables). |\n| `periodicidade.fim` | The latest available period in the dataset formatted as an integer. |\n| `nivel_territorial.administrativo[]` | List of administrative territorial level codes supported by the table, such as 'N7'. |\n| `variaveis[].id` | The unique numeric identifier for a variable within this table. |\n| `variaveis[].unidade` | The unit of measurement used for the variable values, such as 'Habitantes'. |\n\n## Notes\n\n- Construct query parameters from the returned `variaveis`, `classificacoes`, and `nivel_territorial` to query values using [servicodados-ibge-gov-br/agregado-dados](/apis/servicodados-ibge-gov-br/agregado-dados).\n- The `localidades_nivel` parameter requires a level string matching the pattern `^N[0-9]{1,3}$` (for example, `N3` for states or `N6` for municipalities).\n- The `periodos` and `localidades` keys return `null` unless explicitly requested via `include_periodos` and `localidades_nivel` respectively.\n- If an invalid or non-existent table ID is supplied in `agregado`, the endpoint returns a not found response.\n- Data comes from IBGE service data API and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/servicodados-ibge-gov-br/agregado-metadados",
+  "created_at": "2026-12-28T15:25:08.545Z"
+}

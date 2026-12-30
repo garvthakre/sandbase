@@ -1,0 +1,58 @@
+{
+  "name": "sleeper/transactions",
+  "display_name": "Sleeper Transactions",
+  "type": "api",
+  "vendor": "Sleeper",
+  "vendor_slug": "sleeper",
+  "description": "See who was picked up or dropped, or which waiver claims failed.",
+  "tags": [
+    "api",
+    "sleeper",
+    "sports"
+  ],
+  "capabilities": [
+    "api",
+    "sleeper",
+    "sports"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/sleeper/transactions"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "league_id",
+      "week"
+    ],
+    "properties": {
+      "week": {
+        "type": "number",
+        "example": 6,
+        "description": "League week (leg)."
+      },
+      "league_id": {
+        "type": "string",
+        "description": "Sleeper league id (digits), from a sleeper.com/leagues/<id> URL or the Sleeper app. Pattern: ^[0-9]{6,20}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Sleeper Transactions API\n\nThis API returns player adds, drops, waiver claims, and trades for a specific week in a Sleeper fantasy league. It requires a valid numeric Sleeper league ID and a target week number. Results include transaction details such as completion status, associated rosters, and FAAB waiver bids.\n\n## Use cases\n\n- Track which players were picked up or dropped by rosters during a given matchup week.\n- Audit FAAB spending and bid amounts across completed or failed waiver claims.\n- Review trade activity and player exchanges between rosters in the league.\n- Identify failed waiver claims to see contested player demand.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/sleeper/transactions\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"league_id\": \"1383225688680583168\", \"week\": 6}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `league_id` | string | Yes | Sleeper league id (digits), from a sleeper.com/leagues/<id> URL or the Sleeper app. Pattern: ^[0-9]{6,20}$. |\n| `week` | number | Yes | League week (leg). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"league_id\": \"1383225688680583168\",\n  \"observed_at_ms\": 1798478320065,\n  \"transactions\": [\n    {\n      \"adds\": [\n        {\n          \"player_id\": \"9501\",\n          \"roster_id\": 1\n        }\n      ],\n      \"created_ms\": 1792542493190,\n      \"draft_pick_count\": 0,\n      \"drops\": [\n        {\n          \"player_id\": \"11630\",\n          \"roster_id\": 1\n        }\n      ],\n      \"roster_ids\": [\n        1\n      ],\n      \"status\": \"complete\",\n      \"status_updated_ms\": 1792595124450,\n      \"transaction_id\": \"1418429659145609216\",\n      \"type\": \"waiver\",\n      \"waiver_bid\": 2\n    }\n  ],\n  \"week\": 6\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `league_id` | The unique numeric identifier of the Sleeper league as a string. |\n| `week` | The league week number associated with the transaction records. |\n| `observed_at_ms` | Unix timestamp in milliseconds indicating when the data was retrieved. |\n| `transactions[].transaction_id` | The unique identifier string for the specific transaction event. |\n| `transactions[].type` | The method of transaction, such as 'waiver' or 'free_agent'. |\n| `transactions[].status` | The execution outcome of the transaction, such as 'complete' or 'failed'. |\n| `transactions[].adds[].player_id` | The string identifier of the player added to a roster. |\n| `transactions[].drops[].player_id` | The string identifier of the player dropped from a roster. |\n| `transactions[].roster_ids[]` | Integer IDs of the league rosters involved in the transaction. |\n| `transactions[].waiver_bid` | The FAAB dollar amount bid for a waiver claim, or null for non-waiver transactions. |\n\n## Notes\n\n- Weeks with no transaction activity return an empty array for the 'transactions' field.\n- An invalid or unrecognized league ID returns a 'not_found' error.\n- Roster IDs can be mapped to league managers and team owners using the [sleeper/league-rosters](/apis/sleeper/league-rosters) API.\n- Data comes from Sleeper and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/sleeper/transactions",
+  "created_at": "2026-12-28T15:26:51.85Z"
+}

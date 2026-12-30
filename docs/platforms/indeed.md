@@ -1,10 +1,12 @@
-# Indeed API: 2 endpoints with pricing and code examples
+# Indeed API: 4 endpoints with pricing and code examples
 
-Call 2 Indeed endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
+Call 4 Indeed endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
 
 | Endpoint | What it does | Price |
 |---|---|---|
-| [`indeed/company-profile`](../models/indeed/company-profile.md) | Get a comprehensive company profile including overview, employee reviews, ratings by category, salary data by role, interview information,… | $0.01 per call |
+| [`indeed/company-profile`](../models/indeed/company-profile.md) | Get an Indeed company profile: overview, employee reviews, ratings by category, salaries by role and interview insights, for employer… | $0.01 per call |
+| [`indeed/company-reviews`](../models/indeed/company-reviews.md) | List employee reviews for an employer on Indeed using a company name or URL. Returns review ratings, text, reviewer roles, locations, and… | variable (reference: $0.00085) |
+| [`indeed/job`](../models/indeed/job.md) | Look up full details for a single Indeed job listing using its URL or 16-character job key. | variable (reference: $0.00085) |
 | [`indeed/jobs`](../models/indeed/jobs.md) | Search Indeed job listings by keyword and location, with title, company, location, salary, job type and posting date. | $0.01 per call |
 
 ## Quick start

@@ -1,6 +1,6 @@
-# Google Maps API: 11 endpoints with pricing and code examples
+# Google Maps API: 14 endpoints with pricing and code examples
 
-Call 11 Google Maps endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
+Call 14 Google Maps endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
 
 | Endpoint | What it does | Price |
 |---|---|---|
@@ -10,10 +10,13 @@ Call 11 Google Maps endpoints through SandBase with one API key: no separate acc
 | [`google-maps/order-providers`](../models/google-maps/order-providers.md) | Get online delivery and pickup ordering options for Google Maps locations using a Knowledge Graph ID. | $0.01 per call |
 | [`google-maps/photo-metadata`](../models/google-maps/photo-metadata.md) | Contributor, place, coordinates, type and date of one Google Maps photo by its data ID. | $0.00015 per call |
 | [`google-maps/photos`](../models/google-maps/photos.md) | Get photos of a Google Maps place by data ID, with image URLs, categories and paging. | $0.01 per call |
+| [`google-maps/place-menu`](../models/google-maps/place-menu.md) | Retrieve full restaurant menus, categories, dish descriptions, prices, and photo highlights using a Google place menu token. | $0.01 per call |
 | [`google-maps/posts`](../models/google-maps/posts.md) | Get the owner posts and updates published on a Google Maps place by data ID, with text, images, date and links. | $0.01 per call |
 | [`google-maps/reviews`](../models/google-maps/reviews.md) | Get Google Maps reviews for one place with sorting, filtering, and paging. | $0.00015 per call |
 | [`google-maps/reviews-profile`](../models/google-maps/reviews-profile.md) | Retrieve comprehensive business details, ratings, review summaries, and preview reviews from a Google Maps place URL. | $0.002084 per run in this example (actual price may vary) |
 | [`google-maps/search`](../models/google-maps/search.md) | Search places on Google Maps by keyword around a location, with name, rating, reviews, address, hours, phone, website, GPS coordinates and… | $0.01 per call |
+| [`google-maps/search-nearby`](../models/google-maps/search-nearby.md) | Search for places around an exact latitude and longitude on Google Maps. Returns up to 20 matching locations with contact details,… | variable (reference: $0.0013) |
+| [`google-maps/table-reservation`](../models/google-maps/table-reservation.md) | Retrieve dining reservation time slots, party size options, and booking links for venues on Google Maps using a reservation token. | $0.01 per call |
 | [`google-maps/traffic`](../models/google-maps/traffic.md) | List real-time road incidents such as crashes, road closures, and construction zones within a specified geographic bounding box on Google… | $0.01 per call |
 
 ## Quick start

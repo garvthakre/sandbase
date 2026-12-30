@@ -1,0 +1,70 @@
+{
+  "name": "decisions-fct-cf-gc-ca/get-decision",
+  "display_name": "Federal Court of Canada Decisions Get Decision",
+  "type": "api",
+  "vendor": "Federal Court of Canada Decisions",
+  "vendor_slug": "decisions-fct-cf-gc-ca",
+  "description": "Read what the Court held and why, quote a paragraph, or get a decision's citation, file numbers and judge.",
+  "tags": [
+    "api",
+    "decisions-fct-cf-gc-ca",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "decisions-fct-cf-gc-ca",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/decisions-fct-cf-gc-ca/get-decision"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A decision URL instead of item_id, e.g. https://decisions.fct-cf.gc.ca/fc-cf/decisions/en/item/531684/index.do (decisions.fct-cf.ca links work too). Its language is used unless language is set."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Character offset into the decision text (default 0); use the continuation cursor."
+      },
+      "item_id": {
+        "type": "number",
+        "example": 531684,
+        "description": "Decisia item id, from the other functions or a decision URL (/item/531684/)."
+      },
+      "language": {
+        "type": "string",
+        "example": "en",
+        "description": "Page language: 'en' (default) or 'fr'. When the French version does not exist yet the English one is returned with a warning."
+      },
+      "max_chars": {
+        "type": "number",
+        "example": 500,
+        "description": "Most characters of text to return (default 30000)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Federal Court of Canada Decisions Get Decision API\n\nThis API retrieves the metadata, official citations, downloadable PDF links, and full text for a single Federal Court of Canada decision. Requests require either an item ID or a court decision URL, along with optional parameters to handle language and text chunk pagination.\n\n## Use cases\n\n- Retrieve full-text reasons and judgments for legal research and case analysis.\n- Extract official neutral citations and court docket numbers to index case law records.\n- Access direct links to official PDF copies of court judgments for document archiving.\n- Page through long decision texts in character-bounded chunks to extract specific paragraphs.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/decisions-fct-cf-gc-ca/get-decision\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"item_id\": 531684}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `item_id` | number | No | Decisia item id, from the other functions or a decision URL (/item/531684/). |\n| `language` | string | No | Page language: 'en' (default) or 'fr'. When the French version does not exist yet the English one is returned with a warning. |\n| `max_chars` | number | No | Most characters of text to return (default 30000). |\n| `offset` | number | No | Character offset into the decision text (default 0); use the continuation cursor. |\n| `url` | string | No | A decision URL instead of item_id, e.g. https://decisions.fct-cf.gc.ca/fc-cf/decisions/en/item/531684/index.do (decisions.fct-cf.ca links work too). Its language is used unless language is set. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"collection\": \"Federal Court Decisions\",\n  \"decision_date\": \"2026-10-23\",\n  \"file_numbers\": [\n    \"IMM-10290-25\"\n  ],\n  \"item_id\": 531684,\n  \"language\": \"en\",\n  \"neutral_citation\": \"2026 FC 1296\",\n  \"notes\": null,\n  \"observed_at_ms\": 1798442842813,\n  \"pdf_url\": \"https://decisions.fct-cf.gc.ca/fc-cf/decisions/en/531684/1/document.do\",\n  \"report_citation\": null,\n  \"reported_version_url\": null,\n  \"source_url\": \"https://decisions.fct-cf.gc.ca/fc-cf/decisions/en/item/531684/index.do\",\n  \"text\": \"Date: 20261023\\nDocket: IMM-10290-25\\nCitation: 2026 FC 1296\\nToronto, Ontario, October 23, 2026\\nPRESENT: The Honourable Justice Thorne\\nBETWEEN:\\nDANIEL MIHRETEA...\",\n  \"text_offset\": 0,\n  \"text_total_chars\": 6803,\n  \"title\": \"Kidane v. Canada (Citizenship and Immigration)\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `decision_date` | The date the decision was rendered, formatted as YYYY-MM-DD. |\n| `file_numbers[]` | Court docket or file number assigned to the proceeding. |\n| `item_id` | The unique numerical identifier for the decision record in the court database. |\n| `neutral_citation` | The official neutral citation assigned to the decision by the court. |\n| `pdf_url` | Direct URL to the official downloadable PDF version of the decision. |\n| `title` | The style of cause or case title identifying the parties involved. |\n| `text` | The plain text content of the decision starting at the requested character offset. |\n| `text_offset` | The starting character index of the returned text chunk relative to the full document. |\n| `text_total_chars` | The total length of the decision's full text in characters. |\n\n## Notes\n\n- You can identify decisions using an `item_id` obtained from [decisions-fct-cf-gc-ca/search-decisions](/apis/decisions-fct-cf-gc-ca/search-decisions) or [decisions-fct-cf-gc-ca/resolve-citation](/apis/decisions-fct-cf-gc-ca/resolve-citation), or by providing a full `url` string.\n- Decisions longer than `max_chars` (default 30,000) require pagination by passing the subsequent character index into `offset` until reaching `text_total_chars`.\n- The `language` parameter defaults to `en`; if `fr` is requested but no French translation has been published yet, the English version is returned.\n- Data comes from Federal Court of Canada Decisions and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/decisions-fct-cf-gc-ca/get-decision",
+  "created_at": "2026-12-28T05:06:26.898Z"
+}

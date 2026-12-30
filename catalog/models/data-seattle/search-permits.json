@@ -1,0 +1,122 @@
+{
+  "name": "data-seattle/search-permits",
+  "display_name": "City of Seattle Open Data Search Permits",
+  "type": "api",
+  "vendor": "City of Seattle Open Data",
+  "vendor_slug": "data-seattle",
+  "description": "Permit history at an address, a contractor's jobs, new permits or land use decisions since a date, large projects above a value.",
+  "tags": [
+    "api",
+    "data-seattle",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "data-seattle",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-seattle/search-permits"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "zip": {
+        "type": "string",
+        "description": "Five-digit site ZIP code, for example 98103. Pattern: ^[0-9]{5}$."
+      },
+      "kind": {
+        "type": "string",
+        "example": "building",
+        "description": "Which SDCI dataset: building (Building Permits 76t5-zqzr: construction, additions, demolition, grading, roofing, shoreline and critical-area exemptions), trade (Trade Permits c87v-5hwh: mechanical, furnace, refrigeration, elevator, boiler, sign and fire sprinkler), electrical (Electrical Permits c4tj-daue) or land_use (Land Use Permits ht3q-kdvx: master use permits, design review and early design guidance, the land use decisions that precede building permits)."
+      },
+      "sort": {
+        "type": "string",
+        "example": "issued_desc",
+        "description": "Order, newest or largest first, missing values last. Defaults to issued_desc, or applied_desc when only application dates are filtered, or decided_desc (land_use only) when decision dates are filtered."
+      },
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Records per page."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "The next_cursor of the previous page. Pattern: ^[0-9]{1,7}$."
+      },
+      "status": {
+        "type": "string",
+        "description": "Words matched against the current status, for example Issued, Completed, Reviews In Process, Published."
+      },
+      "contractor": {
+        "type": "string",
+        "description": "Contractor company words, case-insensitive substring, for example Greenwood Heating."
+      },
+      "description": {
+        "type": "string",
+        "description": "Words matched in order against the work description, for example ADU, solar, heat pump, demolish."
+      },
+      "permit_type": {
+        "type": "string",
+        "description": "Words matched against the permit type, class and work type, for example New, Demolition, Multifamily, Fire Sprinkler, Design Review."
+      },
+      "issued_since": {
+        "type": "string",
+        "description": "First issue date, inclusive (YYYY-MM-DD). Poll for newly issued permits with this and sort issued_desc. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "issued_until": {
+        "type": "string",
+        "description": "Last issue date, inclusive (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "address_param": {
+        "type": "string",
+        "description": "Site address words, case-insensitive, matched in order as a substring: 400 Broad St, 1959 NE Pacific. Use Seattle's abbreviations (ST, AVE, NE)."
+      },
+      "applied_since": {
+        "type": "string",
+        "description": "First application date, inclusive (YYYY-MM-DD). Poll for new applications with this; without issue-date filters the default sort becomes applied_desc. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "applied_until": {
+        "type": "string",
+        "description": "Last application date, inclusive (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "decided_since": {
+        "type": "string",
+        "description": "First land use decision date, inclusive (YYYY-MM-DD). Kind land_use only; the default sort becomes decided_desc. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "decided_until": {
+        "type": "string",
+        "description": "Last land use decision date, inclusive (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "min_valuation": {
+        "type": "number",
+        "example": 10,
+        "description": "Only permits whose estimated project cost is at least this many US dollars."
+      },
+      "related_land_use_permit": {
+        "type": "string",
+        "description": "Building permits that implement this land use permit (the relatedmup column), for example 3018806-LU. Kind building only. Pattern: ^[0-9]{7}-[A-Za-z]{2}(-[0-9]{3})?$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# City of Seattle Open Data Search Permits API\n\nThis API searches permit records from the City of Seattle Department of Construction and Inspections across building, trade, electrical, and land use datasets. It accepts optional filters including site address, ZIP code, contractor, permit status, work description, valuation thresholds, and application, issuance, or decision date windows. Responses return standardized permit records sorted newest first by default.\n\n## Use cases\n\n- Review historical building, trade, and electrical permits filed for a specific street address.\n- Poll for newly applied or issued permits across Seattle using date filter thresholds.\n- Identify major commercial construction developments by filtering for permits above a minimum valuation.\n- Find all building permits that implement a specific master land use decision number.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-seattle/search-permits\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `address_param` | string | No | Site address words, case-insensitive, matched in order as a substring: 400 Broad St, 1959 NE Pacific. Use Seattle's abbreviations (ST, AVE, NE). |\n| `applied_since` | string | No | First application date, inclusive (YYYY-MM-DD). Poll for new applications with this; without issue-date filters the default sort becomes applied_desc. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `applied_until` | string | No | Last application date, inclusive (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `contractor` | string | No | Contractor company words, case-insensitive substring, for example Greenwood Heating. |\n| `cursor` | string | No | The next_cursor of the previous page. Pattern: ^[0-9]{1,7}$. |\n| `decided_since` | string | No | First land use decision date, inclusive (YYYY-MM-DD). Kind land_use only; the default sort becomes decided_desc. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `decided_until` | string | No | Last land use decision date, inclusive (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `description` | string | No | Words matched in order against the work description, for example ADU, solar, heat pump, demolish. |\n| `issued_since` | string | No | First issue date, inclusive (YYYY-MM-DD). Poll for newly issued permits with this and sort issued_desc. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `issued_until` | string | No | Last issue date, inclusive (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `kind` | string | No | Which SDCI dataset: building (Building Permits 76t5-zqzr: construction, additions, demolition, grading, roofing, shoreline and critical-area exemptions), trade (Trade Permits c87v-5hwh: mechanical, furnace, refrigeration, elevator, boiler, sign and fire sprinkler), electrical (Electrical Permits c4tj-daue) or land_use (Land Use Permits ht3q-kdvx: master use permits, design review and early design guidance, the land use decisions that precede building permits). |\n| `limit` | number | No | Records per page. |\n| `min_valuation` | number | No | Only permits whose estimated project cost is at least this many US dollars. |\n| `permit_type` | string | No | Words matched against the permit type, class and work type, for example New, Demolition, Multifamily, Fire Sprinkler, Design Review. |\n| `related_land_use_permit` | string | No | Building permits that implement this land use permit (the relatedmup column), for example 3018806-LU. Kind building only. Pattern: ^[0-9]{7}-[A-Za-z]{2}(-[0-9]{3})?$. |\n| `sort` | string | No | Order, newest or largest first, missing values last. Defaults to issued_desc, or applied_desc when only application dates are filtered, or decided_desc (land_use only) when decision dates are filtered. |\n| `status` | string | No | Words matched against the current status, for example Issued, Completed, Reviews In Process, Published. |\n| `zip` | string | No | Five-digit site ZIP code, for example 98103. Pattern: ^[0-9]{5}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 25,\n  \"dataset\": {\n    \"id\": \"76t5-zqzr\",\n    \"name\": \"Building Permits\",\n    \"portal\": \"data.seattle.gov\",\n    \"updated_at\": \"2026-12-28T02:07:09Z\",\n    \"url\": \"https://data.seattle.gov/d/76t5-zqzr\"\n  },\n  \"jurisdiction\": {\n    \"county\": \"King County\",\n    \"name\": \"City of Seattle\",\n    \"state\": \"WA\"\n  },\n  \"license\": {\n    \"attribution\": \"City of Seattle, Seattle Department of Construction and Inspections: Building Permits (https://data.seattle.gov/d/76t5-zqzr)\",\n    \"name\": \"Public Domain\",\n    \"url\": \"https://data.seattle.gov/stories/s/Terms-of-Use/6ukr-wvup\"\n  },\n  \"next_cursor\": \"25\",\n  \"observed_at_ms\": 1798473521269,\n  \"records\": [\n    {\n      \"address\": \"2415 55TH AVE SW\",\n      \"applied_date\": \"2026-11-12\",\n      \"city\": \"SEATTLE\",\n      \"completed_date\": null,\n      \"contractors\": [],\n      \"description\": \"Construct foundation repair to existing two family dwelling per plan.\",\n      \"expires_date\": \"2028-06-26\",\n      \"housing_units\": 0,\n      \"issued_date\": \"2026-12-26\",\n      \"land_use\": null,\n      \"latitude\": 47.58170511,\n      \"license\": {\n        \"attribution\": \"City of Seattle, Seattle Department of Construction and Inspections: Building Permits (https://data.seattle.gov/d/76t5-zqzr)\",\n        \"name\": \"Public Domain\",\n        \"url\": \"https://data.seattle.gov/stories/s/Terms-of-Use/6ukr-wvup\"\n      },\n      \"longitude\": -122.40290135,\n      \"parcel_id\": null,\n      \"permit_class\": \"Single Family/Duplex\",\n      \"permit_number\": \"7164887-CN\",\n      \"permit_type\": \"Building\",\n      \"source_url\": \"https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=7164887-CN\",\n      \"square_feet\": null,\n      \"state\": \"WA\",\n      \"status\": \"Issued\",\n      \"valuation_usd\": 40000,\n      \"work_class\": \"Addition/Alteration\",\n      \"zip\": \"98116\"\n    }\n  ],\n  \"source_url\": \"https://data.seattle.gov/resource/76t5-zqzr.json?%24order=issueddate+DESC+NULL+LAST%2C+%3Aid&%24limit=25\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of permit records returned on the current page. |\n| `next_cursor` | Pagination cursor string to provide in the cursor parameter for the next page of results. |\n| `dataset.updated_at` | ISO 8601 timestamp indicating when the city dataset was last refreshed. |\n| `records[].permit_number` | Official Seattle permit identifier, such as 7164887-CN. |\n| `records[].status` | Current processing or approval status of the permit, such as Issued or Completed. |\n| `records[].valuation_usd` | Estimated project cost in US dollars. |\n| `records[].description` | Text description detailing the proposed scope of work. |\n| `records[].applied_date` | Date the permit application was submitted, formatted as YYYY-MM-DD. |\n| `records[].issued_date` | Date the permit was granted, formatted as YYYY-MM-DD. |\n| `records[].source_url` | Web URL linking to the permit's detail page on the Seattle Services Portal. |\n\n## Notes\n\n- Date parameters must use YYYY-MM-DD format, and address searches require standard street abbreviations like ST, AVE, and NE.\n- Pagination uses the cursor parameter populated with next_cursor; queries with no matching records return a count of 0.\n- To look up full record details for a known permit ID, use [data-seattle/get-permit](/apis/data-seattle/get-permit), or view aggregate rankings using [data-seattle/contractor-activity](/apis/data-seattle/contractor-activity).\n- Data comes from City of Seattle Open Data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-seattle/search-permits",
+  "created_at": "2026-12-28T14:27:49.956Z"
+}

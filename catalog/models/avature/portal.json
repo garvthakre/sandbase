@@ -1,0 +1,60 @@
+{
+  "name": "avature/portal",
+  "display_name": "Avature career portals Portal",
+  "type": "api",
+  "vendor": "Avature career portals",
+  "vendor_slug": "avature",
+  "description": "Start here to confirm a tenant subdomain and portal path exist on Avature, inspect total open roles and available search facets, and preview top listings before paginating with jobs.",
+  "tags": [
+    "api",
+    "avature",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "avature",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/avature/portal"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A pasted Avature portal URL such as https://uclahealth.avature.net/careers/SearchJobs. Exactly one of tenant or url. Pattern: ^https?://."
+      },
+      "tenant": {
+        "type": "string",
+        "example": "uclahealth",
+        "description": "The employer's Avature subdomain label (the <tenant> in https://<tenant>.avature.net/careers/SearchJobs, e.g. uclahealth, bloomberg, maximus). Pattern: ^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$."
+      },
+      "portal_path": {
+        "type": "string",
+        "example": "careers",
+        "description": "Portal URL path segment under the tenant host (defaults to careers). Omit when passing url. Pattern: ^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Avature career portals Portal API\n\nThis API retrieves metadata, search facets, and top listing previews for an employer's Avature career portal. It accepts either an explicit portal URL or an Avature tenant subdomain combined with an optional portal path.\n\n## Use cases\n\n- Verify that an employer's Avature tenant subdomain and portal path are active before querying listings.\n- Inspect the total number of open roles across a company's career site.\n- Discover available filter categories, field IDs, and options to construct structured search requests.\n- Preview the latest top job postings and grab direct links to individual role detail pages.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/avature/portal\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"tenant\": \"uclahealth\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `portal_path` | string | No | Portal URL path segment under the tenant host (defaults to careers). Omit when passing url. Pattern: ^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$. |\n| `tenant` | string | No | The employer's Avature subdomain label (the <tenant> in https://<tenant>.avature.net/careers/SearchJobs, e.g. uclahealth, bloomberg, maximus). Pattern: ^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$. |\n| `url` | string | No | A pasted Avature portal URL such as https://uclahealth.avature.net/careers/SearchJobs. Exactly one of tenant or url. Pattern: ^https?://. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"description\": \"Find Jobs External Careers\",\n  \"facets\": [\n    {\n      \"field_name\": \"1178\",\n      \"name\": \"City\",\n      \"options\": [\n        \"Agoura Hills\"\n      ]\n    }\n  ],\n  \"language\": \"en_US\",\n  \"observed_at_ms\": 1798476596245,\n  \"portal_id\": \"26\",\n  \"portal_name\": \"External Careers\",\n  \"portal_path\": \"careers\",\n  \"portal_url\": \"https://uclahealth.avature.net/careers/SearchJobs\",\n  \"sample_jobs\": [\n    {\n      \"category\": \"Clerical/Administrative\",\n      \"id\": \"34681\",\n      \"location\": \"Torrance, CA, USA\",\n      \"posted_date\": \"12/23/2026\",\n      \"reference\": \"Ref #34595\",\n      \"snippet\": null,\n      \"title\": \"Front Office Admin Support- Torrance Skypark Primary & Specialty\",\n      \"url\": \"https://uclahealth.avature.net/careers/JobDetail/Front-Office-Admin-Support-Torrance-Skypark-Primary-Specialty/34681\"\n    }\n  ],\n  \"source\": \"avature.net\",\n  \"source_url\": \"https://uclahealth.avature.net/careers/SearchJobs?jobOffset=0&jobRecordsPerPage=12\",\n  \"tenant\": \"uclahealth\",\n  \"title\": \"Job Search | UCLA Health\",\n  \"total_jobs\": 697\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `tenant` | The employer's Avature subdomain identifier. |\n| `portal_id` | The internal numeric identifier assigned to the specific career portal instance as a string. |\n| `total_jobs` | The total integer count of open job listings currently indexed on the portal. |\n| `facets[].name` | The human-readable label for a search filter category, such as City or Employment Type. |\n| `facets[].field_name` | The internal field identifier used to apply this facet in search queries. |\n| `facets[].options[]` | Available filter option values for a specific facet category. |\n| `sample_jobs[].id` | The unique numeric ID string identifying the individual job listing. |\n| `sample_jobs[].posted_date` | The date the role was published, formatted as MM/DD/YYYY. |\n| `sample_jobs[].url` | The direct web address to the job's detail page on the employer's portal. |\n| `observed_at_ms` | Unix timestamp in milliseconds indicating when the portal data was fetched. |\n\n## Notes\n\n- You must supply either `url` or `tenant`, but not both.\n- The `portal_path` defaults to `careers` when omitting `url` and providing only `tenant`.\n- Use discovered filter fields and portal paths to paginate through full vacancy lists using [avature/jobs](/apis/avature/jobs).\n- Direct links from `sample_jobs[].url` or specific role IDs can be used to pull individual listing details via [avature/job](/apis/avature/job).\n- Data comes from Avature career portals and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/avature/portal",
+  "created_at": "2026-12-28T14:02:25.55Z"
+}

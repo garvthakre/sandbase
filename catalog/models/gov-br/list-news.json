@@ -1,0 +1,60 @@
+{
+  "name": "gov-br/list-news",
+  "display_name": "gov.br List News",
+  "type": "api",
+  "vendor": "gov.br",
+  "vendor_slug": "gov-br",
+  "description": "To see what a Brazilian federal agency or ministry has published recently (Receita Federal tax and customs news, Anvisa health-regulation notices, ANPD data-protection news, Ministério da Saúde announcements), or to…",
+  "tags": [
+    "api",
+    "gov-br",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "gov-br",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/gov-br/list-news"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Alternatively a www.gov.br news listing URL, e.g. https://www.gov.br/anvisa/pt-br/assuntos/noticias-anvisa. Takes precedence over agency. Pattern: ^https?://(www\\.)?gov\\.br/."
+      },
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "Page number, default 1."
+      },
+      "agency": {
+        "type": "string",
+        "example": "receitafederal",
+        "description": "Portal slug: the first path segment of www.gov.br/{slug}/, e.g. receitafederal, anvisa, anpd, saude, ibama. list_agencies lists them. Pattern: ^[A-Za-z0-9_-]+$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# gov.br List News API\n\nThis API retrieves news articles published by Brazilian federal agencies and ministries hosted on www.gov.br, sorted with the newest articles first. It accepts either an agency slug or a direct agency news listing URL, along with an optional page number. The returned payload includes article titles, URLs, publication dates, summaries, section tags, and pagination metadata.\n\n## Use cases\n\n- Monitor official tax and customs announcements from the Receita Federal.\n- Track healthcare alerts, recalls, and regulatory notices issued by Anvisa.\n- Follow data protection policy changes and administrative updates from the ANPD.\n- Collect recent news article URLs across federal agencies to pass to content extraction pipelines.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/gov-br/list-news\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"agency\": \"receitafederal\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `agency` | string | No | Portal slug: the first path segment of www.gov.br/{slug}/, e.g. receitafederal, anvisa, anpd, saude, ibama. list_agencies lists them. Pattern: ^[A-Za-z0-9_-]+$. |\n| `page` | number | No | Page number, default 1. |\n| `url` | string | No | Alternatively a www.gov.br news listing URL, e.g. https://www.gov.br/anvisa/pt-br/assuntos/noticias-anvisa. Takes precedence over agency. Pattern: ^https?://(www\\.)?gov\\.br/. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"agency\": \"receitafederal\",\n  \"count\": 30,\n  \"items\": [\n    {\n      \"date\": \"2026-12-24\",\n      \"description\": \"Iniciativa busca ampliar diálogo e segurança jurídica na implementação da Reforma Tributária.\",\n      \"image_url\": \"https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/receita-federal-abre-canal-para-receber-manifestacoes-tecnicas-de-conformidade-no-amb...\",\n      \"published_at\": null,\n      \"section\": \"Serviços\",\n      \"title\": \"Receita Federal abre canal para receber manifestações técnicas de conformidade no âmbito do PNCT 2027\",\n      \"url\": \"https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/receita-federal-abre-canal-para-receber-manifestacoes-tecnicas-de-conformidade-no-amb...\"\n    }\n  ],\n  \"listing_url\": \"https://www.gov.br/receitafederal/pt-br/assuntos/noticias\",\n  \"next_page\": \"2\",\n  \"observed_at_ms\": 1798442596116,\n  \"page\": 1,\n  \"page_size\": 30,\n  \"platform\": \"classic\",\n  \"total_items\": null,\n  \"total_pages\": 119\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `agency` | The slug identifier of the government portal, such as 'receitafederal'. |\n| `count` | The number of news items returned in the current response page. |\n| `items[].title` | The headline of the published news article. |\n| `items[].url` | The absolute URL pointing to the full news article on gov.br. |\n| `items[].date` | The publication date formatted as an ISO 8601 calendar date (YYYY-MM-DD). |\n| `items[].description` | A brief summary or excerpt of the article content, or null if none is available. |\n| `items[].section` | The thematic category or editorial hat assigned to the article. |\n| `listing_url` | The canonical URL of the news section that was queried. |\n| `next_page` | The page identifier or number for the subsequent page of results, or null if on the last page. |\n| `total_pages` | The total number of available news listing pages, or null when not calculated by the portal. |\n\n## Notes\n\n- You must specify either an `agency` slug (discoverable via [gov-br/list-agencies](/apis/gov-br/list-agencies)) or a full listing `url`; providing `url` takes precedence.\n- Direct article URLs are rejected; to fetch the content of an individual article link, use [gov-br/read-page](/apis/gov-br/read-page).\n- Advancing past the last available page yields an empty `items` array and triggers a `page_out_of_range` warning.\n- Data comes from gov.br and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/gov-br/list-news",
+  "created_at": "2026-12-28T05:12:58.852Z"
+}

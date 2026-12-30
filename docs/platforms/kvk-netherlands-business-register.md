@@ -1,0 +1,22 @@
+# KVK (Netherlands Business Register) API: 2 endpoints with pricing and code examples
+
+Call 2 KVK (Netherlands Business Register) endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
+
+| Endpoint | What it does | Price |
+|---|---|---|
+| [`kvk-nl/get-company`](../models/kvk-nl/get-company.md) | Use when you already have an 8-digit Dutch KVK registration number and want its structured official registration record, legal form,… | variable (reference: $0.002) |
+| [`kvk-nl/search-companies`](../models/kvk-nl/search-companies.md) | Use when finding Dutch businesses, verifying KVK registration numbers, legal forms (BV/NV/EMZ), addresses, trade names, or… | variable (reference: $0.002) |
+
+## Quick start
+
+[Preview `kvk-nl/get-company` and its catalog price](https://sandbaseai.github.io/cli/catalog/#filters=q=kvk-nl%2Fget-company) without an API key or a model call.
+
+The curl command below sends a live request and may incur charges.
+
+```bash
+curl https://api.sandbase.ai/v1/run \
+  -H "Authorization: Bearer $SANDBASE_API_KEY" -H 'Content-Type: application/json' \
+  -d '{"model": "kvk-nl/get-company", "kvk_number": "17085815"}'
+```
+
+Get a key at [sandbase.ai](https://www.sandbase.ai/console). Back to [all platforms](README.md).

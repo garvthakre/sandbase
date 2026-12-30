@@ -6,7 +6,7 @@
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 
-Find the `product_id` (e.g.
+List trading pairs, order book rules, and trading statuses on Coinbase Exchange. Filter products by base currency, quote currency, query, and status.
 
 ## Pricing
 

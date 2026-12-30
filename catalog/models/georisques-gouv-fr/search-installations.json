@@ -1,0 +1,63 @@
+{
+  "name": "georisques-gouv-fr/search-installations",
+  "display_name": "Géorisques Search Installations",
+  "type": "api",
+  "vendor": "Géorisques",
+  "vendor_slug": "georisques-gouv-fr",
+  "description": "Finding Seveso or ICPE-regulated industrial facilities, SIRET numbers, and inspection regimes in a French commune.",
+  "tags": [
+    "api",
+    "georisques-gouv-fr",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "georisques-gouv-fr",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/georisques-gouv-fr/search-installations"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "code_insee"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "1-based page number (default 1)."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 10,
+        "description": "Number of installations per page (default 20)."
+      },
+      "code_insee": {
+        "type": "string",
+        "example": "75056",
+        "description": "5-character French INSEE commune code (e.g. '75056')."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Géorisques Search Installations API\n\nThis API retrieves classified industrial installations (ICPE) located within a specified French commune. It requires a 5-character French INSEE commune code and supports optional pagination parameters. The returned data includes establishment names, geographic coordinates, inspection regimes, Seveso statuses, and administrative identifiers.\n\n## Use cases\n\n- Identify high-risk Seveso industrial sites within a municipality for environmental zoning and land-use planning.\n- Verify the ICPE regulatory regime and operational status of a commercial facility during corporate due diligence.\n- Collect SIRET numbers and AIOT codes of local industrial facilities for environmental regulatory audits.\n- Map the geographical coordinates of industrial establishments across a commune for risk proximity assessments.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/georisques-gouv-fr/search-installations\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"code_insee\": \"75056\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `code_insee` | string | Yes | 5-character French INSEE commune code (e.g. '75056'). |\n| `page` | number | No | 1-based page number (default 1). |\n| `page_size` | number | No | Number of installations per page (default 20). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"code_insee\": \"75056\",\n  \"continuation\": {\n    \"has_more\": true,\n    \"next_page\": 2\n  },\n  \"page\": 1,\n  \"results\": [\n    {\n      \"adresse\": \"Ferme étang du Roi\",\n      \"code_aiot\": \"0005403133\",\n      \"code_postal\": \"21290\",\n      \"commune\": \"Voulaines-les-Templiers\",\n      \"etat_activite\": null,\n      \"latitude\": 48.865289,\n      \"longitude\": 2.349556,\n      \"raison_sociale\": \"BONNARD\",\n      \"regime\": \"Non ICPE\",\n      \"siret\": \"83581043300028\",\n      \"statut_seveso\": null\n    }\n  ],\n  \"total_pages\": 73,\n  \"total_results\": 1457\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `code_insee` | The 5-character INSEE code of the queried French commune. |\n| `continuation.has_more` | Boolean indicating whether additional pages of results are available. |\n| `continuation.next_page` | The 1-based page index to retrieve in the subsequent request, or null if no further pages exist. |\n| `total_results` | The total number of installations matching the query across all pages. |\n| `results[].code_aiot` | Unique administrative identifier assigned to the installation within the French inspection database. |\n| `results[].siret` | The 14-digit French business establishment identifier (SIRET) associated with the installation. |\n| `results[].raison_sociale` | Legal entity or trade name operating the industrial facility. |\n| `results[].regime` | Regulatory classification under French environmental law (e.g., 'Enregistrement' or 'Non ICPE'). |\n| `results[].statut_seveso` | European Seveso directive risk tier of the installation, such as 'Non Seveso' or null. |\n| `results[].latitude` | WGS 84 latitude coordinate of the site in decimal degrees. |\n\n## Notes\n\n- Requests require a valid 5-character INSEE commune code (such as '75056' for Paris) rather than a postal code.\n- Pagination is handled via 'page' (default 1) and 'page_size' (default 20), with progression indicated by 'continuation.has_more' and 'continuation.next_page'.\n- Fields such as 'etat_activite' and 'statut_seveso' can return null if the facility lacks a specific Seveso classification or recorded operational state.\n- To evaluate overall natural and technological hazard profiles for the same commune, query [georisques-gouv-fr/get-commune-risks](/apis/georisques-gouv-fr/get-commune-risks).\n- Data comes from Géorisques and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/georisques-gouv-fr/search-installations",
+  "created_at": "2026-12-28T14:41:51.686Z"
+}

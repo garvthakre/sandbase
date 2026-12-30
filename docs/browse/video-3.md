@@ -1,8 +1,8 @@
-# SandBase video models · `vidu/q3/reference-to-video/mix` to `x-ai/grok-imagine-video/video-extend`
+# SandBase video models · `vidu/q2/reference-to-video/pro` to `x-ai/grok-imagine-video/video-extend`
 
 Page 3 of 3 · [All video ranges](../INDEX.md#video) · [Previous page](video-2.md)
 
-[Search all video models](https://sandbaseai.github.io/cli/catalog/#filters=type=video) · [Compare USD per call (3 of 318)](https://sandbaseai.github.io/cli/catalog/#filters=type=video&sort=call)
+[Search all video models](https://sandbaseai.github.io/cli/catalog/#filters=type=video) · [Compare USD per call (3 of 323)](https://sandbaseai.github.io/cli/catalog/#filters=type=video&sort=call)
 
 [Choose an image or video model](../guides/media-selection.md) · [选择图片或视频模型](../guides/media-selection.zh-CN.md)
 
@@ -12,6 +12,11 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
+| [`vidu/q2/reference-to-video/pro`](../models/vidu/q2/reference-to-video/pro.md) | examples: 0.2–1 | async | Vidu Q2 Pro reference-to-video generates a 1 to 8 second clip from reference images and reference videos at 540p to… |
+| [`vidu/q2/text-to-video`](../models/vidu/q2/text-to-video.md) | examples: 0.1–0.9 | async | Vidu Q2 text-to-video generates a 2 to 8 second clip from a text prompt at 360p to 1080p, with optional background… |
+| [`vidu/q2/video-extension/pro`](../models/vidu/q2/video-extension/pro.md) | examples: 0.15–0.805 | async | Vidu Q2 Pro video extension continues an existing video for 2 to 7 seconds at 720p or 1080p, optionally guided by a… |
+| [`vidu/q3/image-to-video`](../models/vidu/q3/image-to-video.md) | examples: 0.07–2.56 | async | Vidu Q3 by Shengshu - animate still images into dynamic videos with AI. Transform photos into cinematic clips with… |
+| [`vidu/q3/image-to-video/turbo`](../models/vidu/q3/image-to-video/turbo.md) | examples: 0.04–1.28 | async | Vidu Q3 Turbo by Shengshu - animate still images into dynamic videos with AI. Transform photos into cinematic clips… |
 | [`vidu/q3/reference-to-video/mix`](../models/vidu/q3/reference-to-video/mix.md) | examples: 0.07–2.464 | async | Vidu Q3 Mix by Shengshu - animate still images into dynamic videos with AI. Transform photos into cinematic clips with… |
 | [`vidu/q3/text-to-video`](../models/vidu/q3/text-to-video.md) | examples: 0.07–2.56 | async | Vidu Q3 Text to Video, the standard Vidu Q3 tier, generates a 1 to 16 second clip from a text prompt at 360p, 540p,… |
 | [`vidu/q3/text-to-video/turbo`](../models/vidu/q3/text-to-video/turbo.md) | examples: 0.04–1.28 | async | Vidu Q3 Text to Video Turbo, the faster Vidu Q3 tier, generates a 1 to 16 second clip from a text prompt at 360p,… |

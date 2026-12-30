@@ -1,0 +1,55 @@
+{
+  "name": "streeteasy/rental-listing",
+  "display_name": "StreetEasy Rental Listing",
+  "type": "api",
+  "vendor": "StreetEasy",
+  "vendor_slug": "streeteasy",
+  "description": "Details for a known rental: a streeteasy.com/building/<building>/<unit> or /rental/<id> URL, or a listing_id from rental_search.",
+  "tags": [
+    "api",
+    "streeteasy",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "streeteasy",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/streeteasy/rental-listing"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A unit URL such as https://streeteasy.com/building/the-eugene/0ph2r, or https://streeteasy.com/rental/<id>. Pattern: ^https?://(www\\.)?streeteasy\\.com/(building|rental)/."
+      },
+      "listing_id": {
+        "type": "string",
+        "example": "5227361",
+        "description": "StreetEasy's numeric rental listing id. Pattern: ^\\d{1,12}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# StreetEasy Rental Listing API\n\nReturns detailed data for a single StreetEasy rental listing, including price, unit specifications, fees, broker contacts, price history, and photos. Requests require either a numeric StreetEasy listing ID or a valid rental or unit URL.\n\n## Use cases\n\n- Fetching full listing descriptions, photos, and itemized fees for IDs discovered via streeteasy/rental-search.\n- Tracking price drops, days on market, and concessions for specific apartment units over time.\n- Verifying move-in costs, application fees, and refundability rules for prospective tenants.\n- Extracting listing brokerages, agent license types, and agent names for market research.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/streeteasy/rental-listing\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"listing_id\": \"5227361\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `listing_id` | string | No | StreetEasy's numeric rental listing id. Pattern: ^\\d{1,12}$. |\n| `url` | string | No | A unit URL such as https://streeteasy.com/building/the-eugene/0ph2r, or https://streeteasy.com/rental/<id>. Pattern: ^https?://(www\\.)?streeteasy\\.com/(building/rental)/. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"agents\": [\n    {\n      \"brokerage\": \"DV Allen Real Estate Services\",\n      \"license_type\": \"Licensed Real Estate Salesperson\",\n      \"name\": \"Stephine Richards\"\n    }\n  ],\n  \"amenities\": [\n    \"FIOS_AVAILABLE\"\n  ],\n  \"available_at\": \"2026-12-28\",\n  \"beds\": 2,\n  \"broker_license\": {\n    \"business_name\": \"Dv Allen Real Estate Services Llc\",\n    \"license_type\": \"Limited Liability Broker\"\n  },\n  \"building\": {\n    \"id\": \"45687\",\n    \"name\": null,\n    \"slug\": \"453-east-45-street-brooklyn\",\n    \"url\": \"https://streeteasy.com/building/453-east-45-street-brooklyn\"\n  },\n  \"city\": \"BROOKLYN\",\n  \"currency\": \"USD\",\n  \"days_on_market\": 0,\n  \"description\": \"-Very Large Rooms -Open Concept living/ Dinning -Modern Kitchen and Bath -Stainless Steel Appliances -High Ceilings -Lots of Closet Space Transportation: B35...\",\n  \"doorman_types\": [],\n  \"due_up_front\": null,\n  \"features\": [],\n  \"fees\": [\n    {\n      \"amount\": 20,\n      \"calculation\": \"FLAT_FEE\",\n      \"category\": \"move_in\",\n      \"label\": \"Application fee\",\n      \"max_amount\": null,\n      \"occurrence\": \"ONE_TIME\",\n      \"refundable\": false,\n      \"requirement\": \"REQUIRED\",\n      \"timing\": \"APPLICATION_SUBMISSION\"\n    }\n  ],\n  \"fireplace_types\": [],\n  \"floor_plans\": [],\n  \"full_baths\": 1,\n  \"furnished_rent\": null,\n  \"half_baths\": 0,\n  \"lease_term_months\": null,\n  \"listed_at\": \"2026-12-28T00:20:10.000-05:00\",\n  \"listed_by\": \"DV Allen Real Estate Services\",\n  \"listing_id\": \"5227361\",\n  \"listing_source\": \"PARTNER\",\n  \"months_free\": null,\n  \"net_effective_rent\": null,\n  \"no_fee\": false,\n  \"observed_at_ms\": 1798442106413,\n  \"off_market_at\": null,\n  \"on_market_at\": \"2026-12-28\",\n  \"open_houses\": [],\n  \"parking_types\": [],\n  \"photos\": [\n    \"https://photos.zillowstatic.com/fp/549b12b31b19a89994b29ee56bc7c32d-se_large_800_400.webp\"\n  ],\n  \"price\": 2800,\n  \"price_changes\": [\n    {\n      \"changed_at\": \"2026-12-28T00:43:24.000-05:00\",\n      \"price\": 2800\n    }\n  ],\n  \"private_outdoor_space_types\": [],\n  \"rented_price\": null,\n  \"rooms\": 5,\n  \"security_deposit\": null,\n  \"shared_outdoor_space_types\": []\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `price` | Current monthly asking rent expressed as an integer in USD. |\n| `no_fee` | Boolean flag indicating whether the listing has no broker fee for the tenant. |\n| `days_on_market` | Number of consecutive days the unit has been active on the market. |\n| `fees[].amount` | Cost in USD for an itemized fee such as an application fee or security deposit. |\n| `fees[].timing` | Listing stage when the fee is due, such as APPLICATION_SUBMISSION or MOVE_IN. |\n| `agents[].name` | Full name of the real estate agent representing the rental listing. |\n| `price_changes[].changed_at` | ISO 8601 timestamp with timezone offset showing when a listing price modification was recorded. |\n| `building.slug` | URL-friendly building identifier used in StreetEasy building addresses. |\n\n## Notes\n\n- Accepts either a numeric `listing_id` up to 12 digits or a full StreetEasy URL matching `/building/<slug>/<unit>` or `/rental/<id>`.\n- When a unit URL is submitted, the API resolves to the unit's active rental listing or falls back to its most recent listing.\n- To obtain listing IDs across a neighborhood or criteria, use [streeteasy/rental-search](/apis/streeteasy/rental-search), or inspect whole-property attributes with [streeteasy/building](/apis/streeteasy/building).\n- Data comes from StreetEasy and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/streeteasy/rental-listing",
+  "created_at": "2026-12-28T05:26:33.455Z"
+}

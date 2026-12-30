@@ -1,0 +1,58 @@
+{
+  "name": "golfnow/search-courses",
+  "display_name": "GolfNow US Search Courses",
+  "type": "api",
+  "vendor": "GolfNow US",
+  "vendor_slug": "golfnow",
+  "description": "Find a `facility_id` from a course name; every id-keyed function needs one.",
+  "tags": [
+    "api",
+    "golfnow",
+    "places"
+  ],
+  "capabilities": [
+    "api",
+    "golfnow",
+    "places"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/golfnow/search-courses"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum courses, 1-25 (default 10)."
+      },
+      "query": {
+        "type": "string",
+        "example": "Dubsdread Golf Course",
+        "description": "Course name or part of it, 1-100 characters."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# GolfNow US Search Courses API\n\nThis API searches the GolfNow course directory by name to return matching golf facilities in the United States. It requires a text query containing a full or partial course name and accepts an optional limit parameter to control result count. Responses include facility identifiers, physical addresses, contact information, tee-time booking policies, and available rate sets.\n\n## Use cases\n\n- Resolve a golf course name into a facility_id required by downstream tee-time endpoints.\n- Look up street addresses, phone numbers, and official websites for specific golf courses.\n- Inspect booking policies and restriction notices before presenting reservations to users.\n- Retrieve active rate sets and applicable local tax rates for a golf facility.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/golfnow/search-courses\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"limit\": 10, \"query\": \"Dubsdread Golf Course\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Maximum courses, 1-25 (default 10). |\n| `query` | string | Yes | Course name or part of it, 1-100 characters. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 1,\n  \"country\": \"US\",\n  \"courses\": [\n    {\n      \"address\": {\n        \"city\": \"Orlando\",\n        \"country_code\": \"US\",\n        \"line1\": \"549 West Par Street\",\n        \"postal_code\": \"32804\",\n        \"state\": null,\n        \"state_code\": \"FL\"\n      },\n      \"aliases\": [\n        {\n          \"id\": 18736,\n          \"name\": \"Dubstread\"\n        }\n      ],\n      \"company_name\": \"Dubsdread Golf Course\",\n      \"currency\": \"USD\",\n      \"detail_url\": \"https://www.golfnow.com/courses/1028365-dubsdread-golf-course-details\",\n      \"display_name\": \"Dubsdread Golf Course, Orlando, FL, US\",\n      \"facility_id\": 877,\n      \"information\": \"**ATTENTION GOLFERS**\\nThe driving range is closed until further notice.\\n\\nGREAT SPECIAL AVAILABLE TO NON-RESIDENTS AS WELL AS RESIDENTS OF FL!\\n\\nTAX NOT INCLUD...\",\n      \"is_active\": true,\n      \"is_trade_course\": false,\n      \"name\": \"Dubsdread Golf Course\",\n      \"phone\": \"407-246-2551\",\n      \"product_review_id\": 1028365,\n      \"rate_sets\": [\n        {\n          \"holes\": 18,\n          \"is_active\": false,\n          \"is_restricted\": false,\n          \"name\": \"Dubsdread**\",\n          \"rate_set_id\": 1646,\n          \"restriction_message\": null,\n          \"tax_percentage\": 6.5,\n          \"type\": \"Course\"\n        }\n      ],\n      \"seo_name\": \"1028365-dubsdread-golf-course\",\n      \"tags\": [],\n      \"tax_percentage\": null,\n      \"tee_time_policy\": \"All golfers must sign a Hold Harmless agreement during the check-in process in order to be permitted to play.\\nIf you wish to cancel your reservation, Dubsdre...\",\n      \"timezone_offset_hours\": -5,\n      \"url\": \"https://www.golfnow.com/tee-times/facility/877/search\",\n      \"website\": \"http://www.golfdubsdread.com\"\n    }\n  ],\n  \"observed_at_ms\": 1798478246247,\n  \"query\": \"Dubsdread Golf Course\",\n  \"source\": \"golfnow.com\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of matching courses returned in the response array. |\n| `courses[].facility_id` | The unique integer identifier for the facility, used as an input parameter across other facility-level endpoints. |\n| `courses[].address.line1` | The primary street address of the golf course. |\n| `courses[].timezone_offset_hours` | The course location's standard time zone offset from UTC in hours. |\n| `courses[].tee_time_policy` | Plain text cancellation terms, check-in requirements, and player policies enforced by the facility. |\n| `courses[].rate_sets[].rate_set_id` | Unique integer identifier for a specific pricing package or booking tier. |\n| `courses[].rate_sets[].tax_percentage` | The tax rate applied to tee times under this rate set, expressed as a percentage. |\n| `courses[].rate_sets[].restriction_message` | Text explaining eligibility requirements for the rate set, such as resident status, or null if unrestricted. |\n\n## Notes\n\n- The query parameter accepts a course name string between 1 and 100 characters.\n- The limit parameter controls the maximum number of returned facilities from 1 to 25, defaulting to 10.\n- Use the returned facility_id to fetch scheduling and booking options via [golfnow/facility-tee-times](/apis/golfnow/facility-tee-times) or [golfnow/facility-day-summaries](/apis/golfnow/facility-day-summaries).\n- Data comes from GolfNow US and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/golfnow/search-courses",
+  "created_at": "2026-12-28T14:43:17.563Z"
+}

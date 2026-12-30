@@ -1,0 +1,53 @@
+{
+  "name": "aistockmap/get-topic",
+  "display_name": "Aistockmap Get Topic",
+  "type": "api",
+  "vendor": "Aistockmap",
+  "vendor_slug": "aistockmap",
+  "description": "Use with a topic id from list_topics or a company's topics.",
+  "tags": [
+    "api",
+    "aistockmap",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "aistockmap",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/aistockmap/get-topic"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "topic_id"
+    ],
+    "properties": {
+      "topic_id": {
+        "type": "string",
+        "example": "cowos-advanced-packaging",
+        "description": "Topic slug from list_topics / search_companies, e.g. cowos-advanced-packaging. us-/jp-/kr- prefixes mark non-Taiwan markets. Pattern: ^[a-z0-9][a-z0-9_\\-]{0,80}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Aistockmap Get Topic API\n\nReturns the static research profile and hierarchical supply-chain structure for a single market topic. It requires a topic identifier slug, such as those retrieved from topic listing or company search endpoints. The response includes core descriptions, growth drivers, key trends, and defined industry nodes.\n\n## Use cases\n\n- Render an industry supply-chain diagram mapping upstream materials to downstream systems.\n- Display market drivers and technical trends on a thematic stock sector page.\n- Cross-reference supply chain node IDs against company role assignments.\n- Retrieve high-level metrics and key technology summaries for specific semiconductor or tech themes.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/aistockmap/get-topic\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"topic_id\": \"cowos-advanced-packaging\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `topic_id` | string | Yes | Topic slug from list_topics / search_companies, e.g. cowos-advanced-packaging. us-/jp-/kr- prefixes mark non-Taiwan markets. Pattern: ^[a-z0-9][a-z0-9_\\-]{0,80}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"description\": \"以台積電 CoWoS 為核心的 AI 先進封裝供應鏈，涵蓋晶圓級先進封裝代工、OSAT 夥伴、高階 ABF 載板與製程關鍵耗材。是 AI 算力基礎設施最直接的受益鏈，訂單能見度與台積電 CoWoS 產能擴張高度連動。\",\n  \"drivers\": [\n    \"輝達仍是 CoWoS 最大買家，但 Google 自研 TPU 放量後，DIGITIMES 估 2027 年博通與聯發科合計 CoWoS 需求達 39.3 萬片，逼近輝達同期新增的 40 萬片；台積電 2027 年客戶需求合計估 216.5 萬片\"\n  ],\n  \"id\": \"cowos-advanced-packaging\",\n  \"key_metrics\": [\n    {\n      \"label\": \"技術核心\",\n      \"value\": \"CoWoS 2.5D ＋ SoIC 3D 堆疊\"\n    }\n  ],\n  \"key_trends\": [\n    \"台積電已營運 10 座先進封裝廠，5.5 倍光罩 CoWoS 已量產並朝 9 倍、14 倍推進，SoIC 接合間距由 6 微米微縮至約 4.5 微米\"\n  ],\n  \"market\": \"tw\",\n  \"name\": \"先進封測｜AI 先進封裝\",\n  \"observed_at_ms\": 1798474693774,\n  \"supply_chain\": [\n    {\n      \"children\": [\n        {\n          \"id\": \"MATERIALS_CARRIER\",\n          \"name\": \"製程關鍵耗材（封裝膠材 / 傳載載具）\",\n          \"subtitle\": \"先進封裝製程使用的封裝膠材（MUF、液態封裝材料），以及晶圓與面板級封裝的潔淨傳載載具\"\n        }\n      ],\n      \"id\": \"UPSTREAM\",\n      \"name\": \"上游：關鍵材料與載板\",\n      \"subtitle\": \"先進封裝的關鍵材料、傳載載具與高階載板\"\n    }\n  ],\n  \"tags\": [\n    \"#CoWoS\"\n  ],\n  \"url\": \"https://aistockmap.com/live/topics/cowos-advanced-packaging.json\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `id` | Unique slug identifier for the topic matching the request parameter. |\n| `name` | Human-readable display name of the topic, often categorized with sub-themes. |\n| `market` | Two-letter regional market code, such as 'tw' for Taiwan. |\n| `description` | Text summary outlining the industry scope, core beneficiaries, and operational bottlenecks. |\n| `drivers[]` | String list of specific commercial and demand-side catalysts supporting the sector. |\n| `key_metrics[].label` | Name of a key thematic indicator or strategic focus area. |\n| `key_metrics[].value` | Assessment or value corresponding to the key metric label. |\n| `supply_chain[].id` | Segment identifier within the value chain hierarchy, such as 'UPSTREAM' or 'MIDSTREAM'. |\n| `supply_chain[].children[].id` | Specific supply chain node identifier referenced by individual company classifications. |\n| `observed_at_ms` | Unix timestamp in milliseconds marking when this profile version was recorded. |\n\n## Notes\n\n- Input `topic_id` must follow the regex pattern `^[a-z0-9][a-z0-9_\\-]{0,80}$`, where prefixes like `us-`, `jp-`, or `kr-` signify non-Taiwanese markets.\n- Valid topic IDs can be discovered using [aistockmap/list-topics](/apis/aistockmap/list-topics) or [aistockmap/search-companies](/apis/aistockmap/search-companies).\n- To retrieve individual companies categorized under these supply chain nodes, use [aistockmap/list-topic-companies](/apis/aistockmap/list-topic-companies).\n- Data comes from Aistockmap and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/aistockmap/get-topic",
+  "created_at": "2026-12-28T13:54:11.058Z"
+}

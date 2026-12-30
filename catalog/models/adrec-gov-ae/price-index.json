@@ -1,0 +1,91 @@
+{
+  "name": "adrec-gov-ae/price-index",
+  "display_name": "ADREC Abu Dhabi real estate market data Price Index",
+  "type": "api",
+  "vendor": "ADREC Abu Dhabi real estate market data",
+  "vendor_slug": "adrec-gov-ae",
+  "description": "Price-level trends for an area rather than individual transactions.",
+  "tags": [
+    "api",
+    "adrec-gov-ae",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "adrec-gov-ae",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/adrec-gov-ae/price-index"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "index"
+    ],
+    "properties": {
+      "index": {
+        "type": "string",
+        "example": "sale",
+        "description": "sale: resi-sale-price-index-by-area; rent: resi-rent-price-index-by-area; office_rent/retail_rent/industrial_rent: *-rent-prices-by-period."
+      },
+      "limit": {
+        "type": "number",
+        "example": 200,
+        "description": "Rows per result."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Skip this many rows (client-side slicing of the API's full series)."
+      },
+      "district": {
+        "type": "string",
+        "example": "all",
+        "description": "'all' or an exact `district` value of the index series. For sale/rent the API's district dimension is zonal ('(all zones)', 'investment zones', 'non-investment zones'); a real district name returns zero rows plus a warning; unknown names are not_found."
+      },
+      "language": {
+        "type": "string",
+        "example": "en",
+        "description": "Language of every string value the API returns (district, property type, ...); numbers are unchanged."
+      },
+      "to_period": {
+        "type": "string",
+        "description": "Keep rows whose end_of_period is on or before this date (client-side). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "from_period": {
+        "type": "string",
+        "description": "Keep rows whose end_of_period is on or after this date (client-side). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "municipality": {
+        "type": "string",
+        "example": "all",
+        "description": "'all' or one municipality (see list_lookup)."
+      },
+      "property_type": {
+        "type": "string",
+        "example": "all",
+        "description": "'all' or one property type (industrial_rent only) (see list_lookup)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# ADREC Abu Dhabi real estate market data Price Index API\n\nThis API returns monthly price index series for Abu Dhabi real estate, covering residential sales and residential, office, retail, and industrial rentals relative to a January 2020 baseline of 100. Requests require selecting an index type such as 'sale' or 'rent', with optional filters for municipality, zone, property type, and date range.\n\n## Use cases\n\n- Tracking multi-year residential sale price growth across Abu Dhabi municipalities.\n- Benchmarking commercial rent changes for retail, office, and industrial properties against historical baselines.\n- Measuring year-over-year market momentum across designated investment zones versus non-investment zones.\n- Incorporating regional macro property index trends into automated valuation and underwriting workflows.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/adrec-gov-ae/price-index\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"index\": \"sale\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `district` | string | No | 'all' or an exact `district` value of the index series. For sale/rent the API's district dimension is zonal ('(all zones)', 'investment zones', 'non-investment zones'); a real district name returns zero rows plus a warning; unknown names are not_found. |\n| `from_period` | string | No | Keep rows whose end_of_period is on or after this date (client-side). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `index` | string | Yes | sale: resi-sale-price-index-by-area; rent: resi-rent-price-index-by-area; office_rent/retail_rent/industrial_rent: *-rent-prices-by-period. |\n| `language` | string | No | Language of every string value the API returns (district, property type, ...); numbers are unchanged. |\n| `limit` | number | No | Rows per result. |\n| `municipality` | string | No | 'all' or one municipality (see list_lookup). |\n| `offset` | number | No | Skip this many rows (client-side slicing of the API's full series). |\n| `property_type` | string | No | 'all' or one property type (industrial_rent only) (see list_lookup). |\n| `to_period` | string | No | Keep rows whose end_of_period is on or before this date (client-side). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"base\": \"100 = 2020-01\",\n  \"count\": 200,\n  \"dashboard_url\": \"https://adrec.gov.ae/en/property_and_index/adrec-dashboard\",\n  \"filters\": {\n    \"district\": \"all\",\n    \"from_period\": null,\n    \"municipality\": \"all\",\n    \"property_type\": \"all\",\n    \"to_period\": null\n  },\n  \"index\": \"sale\",\n  \"language\": \"en\",\n  \"next_offset\": 200,\n  \"observed_at_ms\": 1798441892858,\n  \"offset\": 0,\n  \"rows\": [\n    {\n      \"app_type\": \"(all sales)\",\n      \"district\": \"(all zones)\",\n      \"end_of_period\": \"2020-01-31\",\n      \"index_value\": 100,\n      \"index_yoy_change\": null,\n      \"municipality\": \"Abu Dhabi City\",\n      \"property_type\": \"(all property types)\"\n    }\n  ],\n  \"source_url\": \"https://marketintel-api.quanta.ae/adrec/resi-sale-price-index-by-area?municipality=all&district=all&language=en\",\n  \"total_rows\": 581\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `base` | Baseline period and starting index level for the series, fixed at 100 in January 2020. |\n| `total_rows` | Total count of records matching the requested filters across all pages. |\n| `next_offset` | Row index to pass as the offset parameter in the subsequent request to retrieve the next page of results. |\n| `rows[].end_of_period` | Closing date of the index observation period formatted as YYYY-MM-DD. |\n| `rows[].index_value` | Numeric index level for the period, calculated relative to the base value of 100. |\n| `rows[].index_yoy_change` | Percentage change in the index relative to the same period in the previous year, or null if historical comparison data is unavailable. |\n| `rows[].municipality` | Municipality name for the series, such as 'Abu Dhabi City' or 'all'. |\n| `rows[].district` | Zone classification for the index, such as '(all zones)', 'investment zones', or 'non-investment zones'. |\n| `rows[].property_type` | Property classification included in the metric, or '(all property types)'. |\n\n## Notes\n\n- For residential sale and rent indices, the district parameter accepts zonal designations such as '(all zones)', 'investment zones', and 'non-investment zones' rather than specific neighborhood names.\n- Results are paged using offset and limit; when more rows are available, next_offset contains the starting offset for the following page.\n- Date filters from_period and to_period accept calendar dates formatted as YYYY-MM-DD to filter against rows[].end_of_period.\n- Valid filter values for municipality, district, and property_type can be retrieved using [adrec-gov-ae/list-lookup](/apis/adrec-gov-ae/list-lookup).\n- Data comes from ADREC Abu Dhabi real estate market data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/adrec-gov-ae/price-index",
+  "created_at": "2026-12-28T04:09:38.79Z"
+}

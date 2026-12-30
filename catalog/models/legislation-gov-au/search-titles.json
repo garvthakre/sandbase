@@ -1,0 +1,84 @@
+{
+  "name": "legislation-gov-au/search-titles",
+  "display_name": "Federal Register of Legislation Search Titles",
+  "type": "api",
+  "vendor": "Federal Register of Legislation",
+  "vendor_slug": "legislation-gov-au",
+  "description": "Finding Australian Acts, legislative instruments, notifiable instruments, or gazettes by title or status.",
+  "tags": [
+    "api",
+    "legislation-gov-au",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "legislation-gov-au",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/legislation-gov-au/search-titles"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "year": {
+        "type": "number",
+        "example": 1901,
+        "description": "Optional enactment/making year filter."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum items per page ($top, default 20, max 100)."
+      },
+      "query": {
+        "type": "string",
+        "description": "Optional case-insensitive title substring filter (e.g. privacy act 1988)."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Zero-based item offset ($skip, default 0)."
+      },
+      "status": {
+        "type": "string",
+        "example": "InForce",
+        "description": "Optional legal status filter."
+      },
+      "in_force": {
+        "type": "boolean",
+        "example": false,
+        "description": "Optional boolean filter on isInForce."
+      },
+      "collection": {
+        "type": "string",
+        "example": "Act",
+        "description": "Optional legislation collection filter."
+      },
+      "continuation": {
+        "type": "string",
+        "description": "Opaque offset cursor from a previous page."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Federal Register of Legislation Search Titles API\n\nThis API searches Australian Commonwealth legislation records hosted on the Federal Register of Legislation. It returns metadata for matching titles including registration dates, in-force statuses, unique identifiers, and canonical legislation URLs. All search parameters—such as text query, collection type, year, and in-force status—are optional.\n\n## Use cases\n\n- Find Australian Acts or legislative instruments matching a specific title substring.\n- Retrieve all Commonwealth legislation enacted or made in a given calendar year.\n- Filter legislation by active legal status, such as identifying all currently in-force Acts.\n- Locate official register identifiers to query detailed records via other endpoints.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/legislation-gov-au/search-titles\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `collection` | string | No | Optional legislation collection filter. |\n| `continuation` | string | No | Opaque offset cursor from a previous page. |\n| `in_force` | boolean | No | Optional boolean filter on isInForce. |\n| `limit` | number | No | Maximum items per page ($top, default 20, max 100). |\n| `offset` | number | No | Zero-based item offset ($skip, default 0). |\n| `query` | string | No | Optional case-insensitive title substring filter (e.g. privacy act 1988). |\n| `status` | string | No | Optional legal status filter. |\n| `year` | number | No | Optional enactment/making year filter. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"continuation\": \"20\",\n  \"items\": [\n    {\n      \"as_made_registered_at\": \"2013-01-22T23:32:48.7600000\",\n      \"collection\": \"Act\",\n      \"id\": \"C1901A00001\",\n      \"is_in_force\": false,\n      \"is_principal\": true,\n      \"legislation_url\": \"https://www.legislation.gov.au/C1901A00001\",\n      \"making_date\": \"1901-06-25T00:00:00\",\n      \"name\": \"Consolidated Revenue\",\n      \"number\": 1,\n      \"series_type\": \"Act\",\n      \"status\": \"Repealed\",\n      \"sub_collection\": null,\n      \"year\": 1901\n    }\n  ],\n  \"limit\": 20,\n  \"offset\": 0,\n  \"source_url\": \"https://api.prod.legislation.gov.au/v1/titles?%24orderby=id+asc&%24top=20&%24skip=0&%24count=true\",\n  \"total_count\": 133310\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `continuation` | An opaque string token used as a cursor to request the next page of results. |\n| `items[].id` | The unique Commonwealth legislation identifier, such as C1901A00001. |\n| `items[].name` | The official title or name of the legislation. |\n| `items[].collection` | The category of the legal document, such as Act. |\n| `items[].is_in_force` | A boolean indicating whether the legislation is currently in effect. |\n| `items[].status` | The current legal status of the document, such as InForce or Repealed. |\n| `items[].making_date` | The ISO 8601 date and time when the legislation was made or received royal assent. |\n| `items[].legislation_url` | The public web address of the legislation on legislation.gov.au. |\n| `total_count` | The total number of titles matching the query criteria across all pages. |\n\n## Notes\n\n- Pagination is controlled using the `offset` and `limit` parameters, or by passing the returned `continuation` token into subsequent requests.\n- The `limit` parameter defaults to 20 and supports a maximum value of 100.\n- Pass the retrieved `items[].id` into [legislation-gov-au/get-title](/apis/legislation-gov-au/get-title) to fetch detailed metadata for a specific title, or [legislation-gov-au/list-versions](/apis/legislation-gov-au/list-versions) to view its revision history.\n- Data comes from Federal Register of Legislation and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/legislation-gov-au/search-titles",
+  "created_at": "2026-12-28T14:55:19.169Z"
+}

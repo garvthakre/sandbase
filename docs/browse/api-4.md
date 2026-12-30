@@ -1,8 +1,8 @@
-# SandBase data APIs · `bluesky/post` to `coingecko/exchanges-list`
+# SandBase data APIs · `archlinux/get-package` to `banque-france-fr/get-series`
 
-Page 4 of 30 · [All api ranges](../INDEX.md#api) · [Previous page](api-3.md) · [Next page](api-5.md)
+Page 4 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-3.md) · [Next page](api-5.md)
 
-[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1845 of 4384)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
+[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1882 of 7680)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
 
 Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https://sandbaseai.github.io/cli/#inspect) before running a request.
 
@@ -10,155 +10,155 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
-| [`bluesky/post`](../models/bluesky/post.md) | ~0.0011 | sync | Get a single Bluesky post by URL - text, author handle, like, reply, and repost counts as clean JSON. |
-| [`bluesky/post-likes`](../models/bluesky/post-likes.md) | ~0.00085 | sync | List user accounts that liked a specific Bluesky post using its post URL or AT URI. |
-| [`bluesky/post-quotes`](../models/bluesky/post-quotes.md) | ~0.00085 | sync | List posts that quote a specific Bluesky post using its web URL or AT Protocol URI. |
-| [`bluesky/post-replies`](../models/bluesky/post-replies.md) | ~0.00085 | sync | List direct replies to a Bluesky post using its URL or AT URI. Returns reply text, author details, and engagement… |
-| [`bluesky/post-reposts`](../models/bluesky/post-reposts.md) | ~0.00085 | sync | List accounts that reposted a specific Bluesky post using the post URL or URI. Returns profile details including… |
-| [`bluesky/post-thread`](../models/bluesky/post-thread.md) | example: 0.00225 | sync | Retrieve a Bluesky post along with its full public reply tree using a post link or AT URI. Supports limiting the total… |
-| [`bluesky/profile`](../models/bluesky/profile.md) | ~0.0011 | sync | Get a Bluesky user's public profile by handle - display name, bio, follower and post counts as clean JSON. |
-| [`bluesky/search`](../models/bluesky/search.md) | ~0.00282 | sync | Search public Bluesky posts by keyword, sorted by recency or engagement rank. Returns post content, author details,… |
-| [`bluesky/search-people`](../models/bluesky/search-people.md) | examples: 0.002084–0.02084 | sync | Search for Bluesky user accounts matching a query term. Returns profile records with usernames, display names, bios,… |
-| [`bluesky/search-users`](../models/bluesky/search-users.md) | ~0.00197 | sync | Search Bluesky user accounts by matching query terms against display names, handles, and profile bios. |
-| [`bluesky/user-posts`](../models/bluesky/user-posts.md) | ~0.0011 | sync | List a Bluesky account's recent posts (text, author handle, like, reply, and repost counts) by handle as clean JSON. |
-| [`bol/product`](../models/bol/product.md) | ~0.01 | sync | Get public bol.com product details by product id or URL: title, brand, EAN, buy-box EUR price and reference price,… |
-| [`bol/search`](../models/bol/search.md) | ~0.01 | sync | Search bol.com (Dutch storefront) by keyword and return one result page (about 24 products): product id, title, brand,… |
-| [`booking/prices`](../models/booking/prices.md) | example: 0.002084 | sync | Get room rates, availability, and stay conditions for a specific Booking property across a window of calendar dates. |
-| [`booking/profile`](../models/booking/profile.md) | example: 0.002084 | sync | Look up profile information, facilities, guest ratings, and location data for a single accommodation using its… |
-| [`booking/reviews`](../models/booking/reviews.md) | examples: 0.002084–0.01042 | sync | List guest reviews, scores, and stay details for a specific Booking.com property using its hotel page URL. |
-| [`booking/search`](../models/booking/search.md) | 0.01 / call | sync | Search Booking.com properties by destination and dates, with property name, price, rating, review score, address and… |
-| [`boss-zhipin/recommend-jobs`](../models/boss-zhipin/recommend-jobs.md) | 0.03 / call | sync | Retrieve recommended and trending job listings from the BOSS直聘 homepage. |
-| [`brave/ai-mode`](../models/brave/ai-mode.md) | 0.01 / call | sync | Get the AI-generated answer Brave Search shows for a query, with answer text, cited sources and location and language… |
-| [`brave/images`](../models/brave/images.md) | 0.005 / call | sync | Image Search from Brave. Returns the official Brave API response unchanged. |
-| [`brave/llm-context`](../models/brave/llm-context.md) | 0.005 / call | sync | LLM Context from Brave. Returns the official Brave API response unchanged. |
-| [`brave/local-descriptions`](../models/brave/local-descriptions.md) | 0.005 / call | sync | POI Descriptions from Brave. Returns the official Brave API response unchanged. |
-| [`brave/local-place-search`](../models/brave/local-place-search.md) | 0.005 / call | sync | Place Search from Brave. Returns the official Brave API response unchanged. |
-| [`brave/local-pois`](../models/brave/local-pois.md) | 0.005 / call | sync | Local POIs from Brave. Returns the official Brave API response unchanged. |
-| [`brave/news`](../models/brave/news.md) | 0.005 / call | sync | News Search from Brave. Returns the official Brave API response unchanged. |
-| [`brave/videos`](../models/brave/videos.md) | 0.005 / call | sync | Video Search from Brave. Returns the official Brave API response unchanged. |
-| [`brave/web`](../models/brave/web.md) | 0.005 / call | sync | Web Search from Brave. Returns the official Brave API response unchanged. |
-| [`brave/web-rich`](../models/brave/web-rich.md) | 0.005 / call | sync | Rich Search from Brave. Returns the official Brave API response unchanged. |
-| [`builtin/suggest-job-titles`](../models/builtin/suggest-job-titles.md) | 0.01 / call | async | Returns up to 10 autocomplete suggestions for job title searches, matching the query prefix against Built In's job… |
-| [`capterra/category-products`](../models/capterra/category-products.md) | 0.01 / call | async | Retrieve products listed within a specific software category. Returns product names, numeric IDs, URL slugs, and full… |
-| [`capterra/product-details`](../models/capterra/product-details.md) | 0.01 / call | async | Retrieve detailed information about a specific software product, including description, overall rating, review count,… |
-| [`capterra/product-reviews`](../models/capterra/product-reviews.md) | ~0.0077 | sync | Pull Capterra software reviews for any product: overall and sub-ratings, pros and cons, reviewer job title, company… |
-| [`capterra/search-software`](../models/capterra/search-software.md) | 0.01 / call | async | Search for software products by keyword. Returns matching products with name, numeric ID, URL slug, and full URL. |
-| [`cargurus/get-listing`](../models/cargurus/get-listing.md) | ~0.01 | sync | After search_listings, to read the full record of one vehicle. |
-| [`cargurus/list-makes`](../models/cargurus/list-makes.md) | ~0.01 | sync | To enumerate makes or find a make's id for list_models and search_listings. |
-| [`cargurus/list-models`](../models/cargurus/list-models.md) | ~0.01 | sync | After list_makes or suggest_vehicles, to pick the model entity_id for search_listings or model_owner_reviews. |
-| [`cargurus/model-owner-reviews`](../models/cargurus/model-owner-reviews.md) | ~0.01 | sync | Research on a model's owner satisfaction, keyed by the model_id of a search result or suggestion. |
-| [`cargurus/search-listings`](../models/cargurus/search-listings.md) | ~0.01 | sync | Finding used vehicles for sale near a US ZIP code, comparing prices against CarGurus' market value, or enumerating… |
-| [`cargurus/suggest-vehicles`](../models/cargurus/suggest-vehicles.md) | ~0.01 | sync | To turn a vehicle name typed by a user into the entity_id / make_model_trim_paths that search_listings and… |
-| [`census/cbp`](../models/census/cbp.md) | ~0.01 | sync | Count employers and jobs in an industry for an area: 'How many plastics manufacturers (NAICS 326) are in Ohio and what… |
-| [`census/datasets`](../models/census/datasets.md) | ~0.01 | sync | Search the Census Data API catalog. |
-| [`census/geographies`](../models/census/geographies.md) | ~0.01 | sync | Geography resolver. |
-| [`census/m3`](../models/census/m3.md) | ~0.01 | sync | Latest factory orders or durable goods numbers and their trend: 'latest durable goods new orders and the monthly… |
-| [`census/manufacturing`](../models/census/manufacturing.md) | ~0.01 | sync | Size a manufacturing industry by output: 'value of shipments and value added of plastics product manufacturing in… |
-| [`census/popest-get`](../models/census/popest-get.md) | ~0.01 | sync | Fetch one county (Gallatin County 30 031) or one place (Billings city, place 06550) with every estimate year. |
-| [`census/popest-list`](../models/census/popest-list.md) | ~0.01 | sync | Full collection of county or sub-county population estimates (annual population, births, deaths, migration) for a… |
-| [`census/popest-status`](../models/census/popest-status.md) | ~0.01 | sync | Before a collection run, to learn the current vintage and whether a PEP file changed since the last run. |
-| [`census/saipe-get`](../models/census/saipe-get.md) | ~0.01 | sync | Fetch one county's poverty and median household income estimates (Gallatin County: state 30, county 031). |
-| [`census/saipe-list`](../models/census/saipe-list.md) | ~0.01 | sync | Full collection of county poverty counts/rates and median household income for a year, optionally for one state. |
-| [`census/saipe-status`](../models/census/saipe-status.md) | ~0.01 | sync | Before a collection run, to learn the current SAIPE year and whether the files changed. |
-| [`census/variables`](../models/census/variables.md) | ~0.01 | sync | List variables of one dataset vintage. |
-| [`censusdata-xyz/explore-variables`](../models/censusdata-xyz/explore-variables.md) | example: 0 | async | Discover which US Census variables exist for a topic keyword. |
-| [`censusdata-xyz/query`](../models/censusdata-xyz/query.md) | 0.01 / call | async | Ask any US Census question in plain English for a state, county, city, metro area, or ZIP code. |
-| [`channel3/brands`](../models/channel3/brands.md) | example: 0 | async | List top brands, optionally only those selling given categories, with cursor paging. |
-| [`channel3/brands-search`](../models/channel3/brands-search.md) | example: 0 | async | Find brands by name or keyword, optionally within categories, to filter product searches. |
-| [`channel3/browse`](../models/channel3/browse.md) | 0.007 / call | async | Page through products for a set of brands, retailers or categories, with offers. |
-| [`channel3/categories`](../models/channel3/categories.md) | example: 0 | async | List product categories page by page, optionally only the top-level ones. |
-| [`channel3/categories-search`](../models/channel3/categories-search.md) | example: 0 | async | Find product categories by keyword or meaning, to filter product searches by slug. |
-| [`channel3/image-search`](../models/channel3/image-search.md) | 0.007 / call | async | Find products across retailers that match an image URL, with offers. |
-| [`channel3/lookup`](../models/channel3/lookup.md) | 0.007 / call | async | Resolve a retailer product-page URL to a canonical product with offers and variants. |
-| [`channel3/search`](../models/channel3/search.md) | 0.007 / call | async | Search products across retailers by text or image URL, with offers and pagination. |
-| [`channel3/similar`](../models/channel3/similar.md) | 0.007 / call | async | Find products similar to a given product, in the same category, with offers. |
-| [`channel3/websites`](../models/channel3/websites.md) | example: 0 | async | List top retailers, optionally only those selling given categories, with cursor paging. |
-| [`channel3/websites-search`](../models/channel3/websites-search.md) | example: 0 | async | Find retailers by name or domain, optionally within categories, to filter product search. |
-| [`chatgpt/search`](../models/chatgpt/search.md) | ~0.0018 | sync | Ask ChatGPT a web-grounded question and receive an answer with source citations. ChatGPT composes each answer per… |
-| [`china-gov-procurement/latest-tenders`](../models/china-gov-procurement/latest-tenders.md) | example: 0.048 | sync | List recent public procurement notices across multiple categories with optional keyword, region, and government scope… |
-| [`china-gov-procurement/tender-categories`](../models/china-gov-procurement/tender-categories.md) | example: 0.0045 | sync | List the procurement notice categories from China Government Procurement, including category codes and paging limits,… |
-| [`china-gov-procurement/tender-detail`](../models/china-gov-procurement/tender-detail.md) | example: 0.001188 | sync | Look up Chinese government procurement notice details, including buyer information, budget amounts, and full text,… |
-| [`china-gov-procurement/tenders`](../models/china-gov-procurement/tenders.md) | example: 0.024 | sync | List government procurement notices across China sorted by newest first, filtered by category, province, and keyword. |
-| [`chrome-web-store/search`](../models/chrome-web-store/search.md) | 0.01 / call | sync | Search extensions and themes on the Chrome Web Store using keywords and filter parameters. Returns item metadata… |
-| [`cisa-kev/aa-advisory`](../models/cisa-kev/aa-advisory.md) | ~0.01 | sync | You have an AA- alert code or a cisa.gov advisory or alert URL and need what CISA says: who is behind it, which CVEs… |
-| [`cisa-kev/aa-indicators`](../models/cisa-kev/aa-indicators.md) | ~0.01 | sync | You need the IOCs (IPs, hashes, domains) or the malware and techniques of a CISA advisory for detection or enrichment. |
-| [`cisa-kev/aa-latest`](../models/cisa-kev/aa-latest.md) | ~0.01 | sync | What did CISA post this week or this month: the latest joint advisories or alerts, with their CVEs. |
-| [`cisa-kev/aa-search`](../models/cisa-kev/aa-search.md) | ~0.01 | sync | You need the CISA advisories about an actor, malware, CVE, sector or period, or want to turn a filtered cisa.gov… |
-| [`cisa-kev/ics-advisory`](../models/cisa-kev/ics-advisory.md) | ~0.01 | sync | You have an ICSA-/ICSMA- id (ICSA-24-284-20) or a cisa.gov/news-events/ics-advisories or ics-medical-advisories URL… |
-| [`cisa-kev/ics-latest`](../models/cisa-kev/ics-latest.md) | ~0.01 | sync | What did CISA post or change for industrial control systems or medical devices this week? |
-| [`cisa-kev/ics-search`](../models/cisa-kev/ics-search.md) | ~0.01 | sync | Find CISA's advisories for an OT or medical vendor or product (Rockwell ControlLogix, Siemens SIMATIC, Baxter), for a… |
-| [`cisa-kev/kev-lookup`](../models/cisa-kev/kev-lookup.md) | ~0.01 | sync | You have CVE ids and need to know whether they are known exploited, whether ransomware uses them, and what CISA… |
-| [`cisa-kev/kev-recent`](../models/cisa-kev/kev-recent.md) | ~0.01 | sync | You need what CISA added to KEV today, this week or this month, or to answer a 'CISA adds N known exploited… |
-| [`cisa-kev/kev-search`](../models/cisa-kev/kev-search.md) | ~0.01 | sync | You want every known exploited vulnerability for a vendor or product, those used by ransomware, those added or due in… |
-| [`clarity-elections/get-contest-details`](../models/clarity-elections/get-contest-details.md) | 0.01 / call | sync | Where a candidate or ballot question is winning or losing inside a county or state, precinct-level margins, or which… |
-| [`clarity-elections/get-results`](../models/clarity-elections/get-results.md) | 0.01 / call | sync | Election-night or canvass results for a county or state on Clarity, including down-ballot and local races (city… |
-| [`clarity-elections/latest`](../models/clarity-elections/latest.md) | ~0.002 | sync | Polling official election-night results pages for updates: Iowa and Colorado statewide by default (open 2026 Senate… |
-| [`clarity-elections/list-elections`](../models/clarity-elections/list-elections.md) | ~0.01 | sync | Find the election id of a county's or state's election (e.g. |
-| [`claude-code-docs/changelog`](../models/claude-code-docs/changelog.md) | ~0.01 | sync | To check when a Claude Code feature, flag or fix shipped, or what changed since a given version. |
-| [`claude-code-docs/config-reference`](../models/claude-code-docs/config-reference.md) | ~0.01 | sync | To enumerate settings keys, hook events, environment variables or SKILL.md / subagent frontmatter fields, then read… |
-| [`claude-code-docs/get-page`](../models/claude-code-docs/get-page.md) | ~0.01 | sync | To read primary Claude Code documentation such as hooks, memory (CLAUDE.md), skills, settings, permissions, headless… |
-| [`claude-code-docs/list-pages`](../models/claude-code-docs/list-pages.md) | ~0.01 | sync | To discover every Claude Code docs page, or the pages of one area such as Agent SDK, Plugins or Configuration, before… |
-| [`claude-code-docs/search-docs`](../models/claude-code-docs/search-docs.md) | ~0.01 | sync | To find which Claude Code docs page and section covers a topic (hooks, permissions, settings, headless mode,… |
-| [`claude-com/get-page`](../models/claude-com/get-page.md) | ~0.01 | sync | To read a claude.com page an agent was given or found: a customer story, an announcement article, a product page such… |
-| [`claude-com/get-pricing`](../models/claude-com/get-pricing.md) | ~0.01 | sync | To answer what a Claude plan costs, what each plan includes, how Team seats are priced, or what a Claude model costs… |
-| [`claude-com/list-customers`](../models/claude-com/list-customers.md) | ~0.01 | sync | To find which companies use Claude for an industry, product or region (case studies), then read a story with get_page. |
-| [`claude-com/list-marketplace`](../models/claude-com/list-marketplace.md) | ~0.01 | sync | To find which connectors or plugins exist for a tool or task (for example a CRM, Google Drive or code review), who… |
-| [`claude-com/search-docs`](../models/claude-com/search-docs.md) | ~0.01 | sync | To find which claude.com help page covers a claude.ai feature or admin task, then read it with get_page using the… |
-| [`claude-com/search-resources`](../models/claude-com/search-resources.md) | ~0.01 | sync | To find Claude announcements, best-practice articles, guides, webinars or videos about a topic or product, with dates,… |
-| [`claude-help/get-article`](../models/claude-help/get-article.md) | ~0.01 | sync | To read a Claude Help Center article: plan and billing rules, usage and length limits, account and data controls, Team… |
-| [`claude-help/list-articles`](../models/claude-help/list-articles.md) | ~0.01 | sync | To browse one area of the Claude Help Center, for example all Team and Enterprise plan articles or all Claude Code… |
-| [`claude-help/list-collections`](../models/claude-help/list-collections.md) | ~0.01 | sync | To see how the Claude Help Center is organized (Claude, Pro and Max plans, Team and Enterprise, Claude Code, API and… |
-| [`claude-help/release-notes`](../models/claude-help/release-notes.md) | ~0.01 | sync | To answer what changed in Claude and when: new features, model launches and plan changes since a date, or the latest… |
-| [`claude-help/search-articles`](../models/claude-help/search-articles.md) | ~0.01 | sync | To find the Claude Help Center article that answers a question about Claude plans and what they include, billing,… |
-| [`clinicaltrials/field-values`](../models/clinicaltrials/field-values.md) | ~0.01 | sync | You need the valid values of a registry field or the distribution of a field across all studies. |
-| [`clinicaltrials/search`](../models/clinicaltrials/search.md) | ~0.01 | sync | Discover NCT numbers for a topic before calling study or study_dates; list trials by sponsor, status or location. |
-| [`clinicaltrials/study`](../models/clinicaltrials/study.md) | ~0.01 | sync | You have an NCT number (from search, a pasted clinicaltrials.gov/study URL or elsewhere) and need the full protocol,… |
-| [`clinicaltrials/study-dates`](../models/clinicaltrials/study-dates.md) | ~0.01 | sync | You already have NCT numbers and need to know whether their start and primary completion dates are actual or… |
-| [`clinicaltrials/suggest`](../models/clinicaltrials/suggest.md) | ~0.01 | sync | Normalize a drug, condition, sponsor or facility name to the spelling the registry uses before searching. |
-| [`cloudsway/search`](../models/cloudsway/search.md) | 0.005 / call | sync | Web search API for AI agents with topic focus (news, academic, company, finance and more), country, date range and… |
-| [`clutch/company-locations`](../models/clutch/company-locations.md) | 0.01 / call | async | Get office locations for a company including addresses, phone numbers, and employee counts per location. |
-| [`clutch/company-portfolio`](../models/clutch/company-portfolio.md) | 0.01 / call | async | Get portfolio items (case studies/projects) for a company. Returns project titles and associated service lines. |
-| [`clutch/company-profile`](../models/clutch/company-profile.md) | 0.02 / call | async | Get detailed profile of a company by its slug. Returns company name, rating, tagline, key details (project size,… |
-| [`clutch/company-reviews`](../models/clutch/company-reviews.md) | 0.01 / call | async | Get paginated reviews for a company. Returns review titles, ratings, dates, and project information (services, project… |
-| [`clutch/list-categories`](../models/clutch/list-categories.md) | 0.01 / call | async | List top service categories available on Clutch.co. Returns a curated set of popular category slugs that can be used… |
-| [`clutch/search-companies`](../models/clutch/search-companies.md) | 0.01 / call | async | Search for companies in a specific service category on Clutch.co. Returns a paginated list of company summaries. |
-| [`cme-group/contract-specs`](../models/cme-group/contract-specs.md) | ~0.01 | sync | Use to understand a product found with product_search before reading its quotes or settlements. |
-| [`cme-group/fedwatch-meetings`](../models/cme-group/fedwatch-meetings.md) | ~0.01 | sync | Start here for market-implied probabilities of the next FOMC rate decision and the list of meeting dates to pass to… |
-| [`cme-group/fedwatch-probability-history`](../models/cme-group/fedwatch-probability-history.md) | ~0.01 | sync | Use for the probabilities of a specific meeting (take latest) or for how they evolved over time. |
-| [`cme-group/futures-quotes`](../models/cme-group/futures-quotes.md) | ~0.01 | sync | Use for the current futures strip behind FedWatch (product 305, 30 Day Fed Funds) or any other CME futures product id… |
-| [`cme-group/futures-settlements`](../models/cme-group/futures-settlements.md) | ~0.01 | sync | Use for official daily settlement prices of the Fed Funds or SOFR futures strip, or any CME futures product. |
-| [`cme-group/futures-volume`](../models/cme-group/futures-volume.md) | ~0.01 | sync | Use for liquidity and positioning in the Fed Funds or SOFR futures contracts FedWatch is derived from. |
-| [`cme-group/product-search`](../models/cme-group/product-search.md) | ~0.01 | sync | Start here to find the product_id for futures_quotes, futures_settlements, futures_volume and contract_specs. |
-| [`cme-group/sofr-rates`](../models/cme-group/sofr-rates.md) | ~0.01 | sync | Use for the SOFR benchmark levels alongside FedWatch probabilities. |
-| [`cme-group/trading-hours-holidays`](../models/cme-group/trading-hours-holidays.md) | ~0.01 | sync | To learn which dates are CME trading holidays and the asset_class_id / sub_group_id / exchange values for… |
-| [`cme-group/trading-hours-search`](../models/cme-group/trading-hours-search.md) | ~0.01 | sync | To find CME products (including options, which product_search omits) and their trading hours for a date window in one… |
-| [`cn-social/search`](../models/cn-social/search.md) | 0.028571 / call | sync | Search recent posts and articles across Chinese news sites, Weibo, WeChat, Zhihu, Douyin, Xiaohongshu, Bilibili and… |
-| [`coinbase-exchange/get-candles`](../models/coinbase-exchange/get-candles.md) | ~0.01 | sync | Backtests and price history, e.g. |
-| [`coinbase-exchange/get-currency`](../models/coinbase-exchange/get-currency.md) | ~0.01 | sync | Networks and precision of an asset before interpreting sizes or addresses. |
-| [`coinbase-exchange/get-order-book`](../models/coinbase-exchange/get-order-book.md) | ~0.01 | sync | Liquidity and spread at a point in time; use `depth` to bound the payload. |
-| [`coinbase-exchange/get-product`](../models/coinbase-exchange/get-product.md) | ~0.01 | sync | Validate a product id or read its tick sizes before interpreting prices and sizes. |
-| [`coinbase-exchange/get-ticker`](../models/coinbase-exchange/get-ticker.md) | ~0.01 | sync | Current price and 24h range of a pair; poll it instead of the order book when you only need best bid/ask. |
-| [`coinbase-exchange/get-wrapped-asset`](../models/coinbase-exchange/get-wrapped-asset.md) | ~0.01 | sync | The cbETH:ETH conversion rate, APY and circulating supply. |
-| [`coinbase-exchange/list-currencies`](../models/coinbase-exchange/list-currencies.md) | ~0.01 | sync | Find a currency id, or list every online crypto or fiat currency. |
-| [`coinbase-exchange/list-products`](../models/coinbase-exchange/list-products.md) | ~0.01 | sync | Find the `product_id` (e.g. |
-| [`coinbase-exchange/list-trades`](../models/coinbase-exchange/list-trades.md) | ~0.01 | sync | Tick-level trade history; walk `next_after` backwards for a backfill, or poll with `before` set to the newest trade id… |
-| [`coinbase-exchange/list-volume-summary`](../models/coinbase-exchange/list-volume-summary.md) | ~0.01 | sync | Rank or screen markets by volume, or check whether a pair trades on the spot book, RFQ or conversions. |
-| [`coingecko/api-volume-chart`](../models/coingecko/api-volume-chart.md) | 0.008 / call | sync | Get the historical volume chart data with time in UNIX and trading volume data in BTC based on exchange's ID |
-| [`coingecko/coins`](../models/coingecko/coins.md) | 0.008 / call | sync | Get all the metadata (image, websites, socials, description, contract address, etc.) and market data (price, ATH,… |
-| [`coingecko/coins-categories`](../models/coingecko/coins-categories.md) | 0.008 / call | sync | Get all the coins categories with market data (market cap, volume, ...) on CoinGecko |
-| [`coingecko/coins-categories-list`](../models/coingecko/coins-categories-list.md) | 0.008 / call | sync | Coins Categories List (ID Map) from CoinGecko. Returns the official CoinGecko API response unchanged. |
-| [`coingecko/coins-contract`](../models/coingecko/coins-contract.md) | 0.008 / call | sync | Get all the metadata (image, websites, socials, description, contract address, etc.) and market data (price, ATH,… |
-| [`coingecko/coins-contract-market-chart`](../models/coingecko/coins-contract-market-chart.md) | 0.008 / call | sync | Get the historical chart data including time in UNIX, price, market cap and 24hr volume based on asset platform and… |
-| [`coingecko/coins-contract-market-chart-range`](../models/coingecko/coins-contract-market-chart-range.md) | 0.008 / call | sync | Get the historical chart data within certain time range in UNIX along with price, market cap and 24hr volume based on… |
-| [`coingecko/coins-history`](../models/coingecko/coins-history.md) | 0.008 / call | sync | Get the historical data (price, market cap, 24hrs volume, ...) at a given date for a coin based on a particular coin ID |
-| [`coingecko/coins-list`](../models/coingecko/coins-list.md) | 0.008 / call | sync | Get all the supported coins on CoinGecko with coins ID, name and symbol |
-| [`coingecko/coins-market-chart`](../models/coingecko/coins-market-chart.md) | 0.008 / call | sync | Get the historical chart data of a coin including time in UNIX, price, market cap and 24hr volume based on particular… |
-| [`coingecko/coins-market-chart-range`](../models/coingecko/coins-market-chart-range.md) | 0.008 / call | sync | Get the historical chart data of a coin within certain time range in UNIX along with price, market cap and 24hr volume… |
-| [`coingecko/coins-markets`](../models/coingecko/coins-markets.md) | 0.008 / call | sync | Get all the supported coins with price, market cap, volume and market related data |
-| [`coingecko/coins-ohlc`](../models/coingecko/coins-ohlc.md) | 0.008 / call | sync | Get the OHLC chart (Open, High, Low, Close) of a coin based on particular coin ID |
-| [`coingecko/coins-tickers`](../models/coingecko/coins-tickers.md) | 0.008 / call | sync | Get the coin tickers on both centralized exchange (CEX) and decentralized exchange (DEX) based on a particular coin ID |
-| [`coingecko/exchanges`](../models/coingecko/exchanges.md) | 0.008 / call | sync | Get all the supported exchanges with exchanges' data (ID, name, country, ...) that have active trading volumes on… |
-| [`coingecko/exchanges-by-id`](../models/coingecko/exchanges-by-id.md) | 0.008 / call | sync | Get exchange's data (name, year established, country, ...), exchange volume in BTC and top 100 tickers based on… |
-| [`coingecko/exchanges-list`](../models/coingecko/exchanges-list.md) | 0.008 / call | sync | Exchanges List (ID Map) from CoinGecko. Returns the official CoinGecko API response unchanged. |
+| [`archlinux/get-package`](../models/archlinux/get-package.md) | ~0.002 | sync | Inspecting detailed metadata and dependencies for a specific official Arch Linux package. |
+| [`archlinux/list-news`](../models/archlinux/list-news.md) | ~0.002 | sync | Checking latest Arch Linux announcements, breaking upgrade notices, and manual intervention steps. |
+| [`archlinux/search-packages`](../models/archlinux/search-packages.md) | ~0.002 | sync | Finding official Arch Linux packages by keyword, repository, architecture, or maintainer. |
+| [`are-na/block`](../models/are-na/block.md) | ~0.01 | sync | You have a block id from search or channel_contents and want the full record (all image sizes, text in… |
+| [`are-na/block-connections`](../models/are-na/block-connections.md) | ~0.01 | sync | Follow a reference sideways: from one good block to the other channels that collected it. |
+| [`are-na/channel`](../models/are-na/channel.md) | ~0.01 | sync | You have a channel id/slug from search, channel_contents, block_connections or user_channels and want its metadata;… |
+| [`are-na/channel-contents`](../models/are-na/channel-contents.md) | ~0.01 | sync | After channel or search: list what a channel contains. |
+| [`are-na/search`](../models/are-na/search.md) | ~0.01 | sync | Start here to find channels and blocks on a topic; chain the returned ids/slugs into channel, channel_contents, block,… |
+| [`are-na/user`](../models/are-na/user.md) | ~0.01 | sync | You have a user id/slug (channel owner, block author, search result) and want the profile; use user_channels for their… |
+| [`are-na/user-channels`](../models/are-na/user-channels.md) | ~0.01 | sync | After user or a search hit on a person: list their channels, then channel_contents for each. |
+| [`aritzia/product`](../models/aritzia/product.md) | ~0.01 | sync | Get Aritzia product specifications, fit details, media assets, colorways, and variant availability by submitting a… |
+| [`aritzia/search`](../models/aritzia/search.md) | ~0.01 | sync | Search Aritzia US products and facets by query, category, brand, size, or color. Get color-level records with in-stock… |
+| [`aritzia/stores`](../models/aritzia/stores.md) | ~0.01 | sync | Find boutiques and their hours near a US location. |
+| [`aritzia/suggest`](../models/aritzia/suggest.md) | ~0.01 | sync | Before search when the wording is uncertain, or to discover category ids for a term. |
+| [`artificial-analysis/cost-per-task`](../models/artificial-analysis/cost-per-task.md) | 0.05 / call | async | Get per-model cost-per-task data from the Artificial Analysis homepage. Returns Intelligence Index score, cost per… |
+| [`artificial-analysis/llm-providers-leaderboard`](../models/artificial-analysis/llm-providers-leaderboard.md) | 0.01 / call | async | Get the main LLM API Providers Leaderboard data, including all model endpoints and their performance metrics (speed,… |
+| [`artificial-analysis/models-list`](../models/artificial-analysis/models-list.md) | 0.02 / call | async | Get a list of all LLM models (one row per model variant, e.g. each effort level) with slug, display name, the release… |
+| [`artificial-analysis/search-models`](../models/artificial-analysis/search-models.md) | 0.01 / call | async | Search for models by name or slug. Performs client-side filtering against the full models list, matching the query… |
+| [`artificialanalysis/get-model`](../models/artificialanalysis/get-model.md) | ~0.01 | sync | When you have a model slug from search_models (or a pasted /models/{slug} URL) and need the full benchmark record. |
+| [`artificialanalysis/list-model-providers`](../models/artificialanalysis/list-model-providers.md) | ~0.01 | sync | To compare where to run a given model: prices and measured speed per provider. |
+| [`artificialanalysis/search-models`](../models/artificialanalysis/search-models.md) | ~0.01 | sync | Start here to find a model's `slug` and `id` for get_model (pass both to read a specific reasoning effort) or… |
+| [`artificialanalysis/search-provider-endpoints`](../models/artificialanalysis/search-provider-endpoints.md) | ~0.01 | sync | To find the fastest or cheapest endpoint for a model, or all models a provider hosts. |
+| [`arxiv/category-papers`](../models/arxiv/category-papers.md) | example: 0.027604 | sync | List newly submitted research papers from a specified arXiv subject category. Returns article titles, abstracts,… |
+| [`arxiv/category-taxonomy`](../models/arxiv/category-taxonomy.md) | 0.03 / call | sync | Browse the full arXiv category taxonomy organized by discipline groups. Each group contains categories with their ID,… |
+| [`arxiv/count-papers-by-comment`](../models/arxiv/count-papers-by-comment.md) | 0.09 / call | sync | Searches arXiv for papers matching a keyword query that were originally announced in a given calendar month and whose… |
+| [`arxiv/paper`](../models/arxiv/paper.md) | 0.03 / call | sync | Fetch detailed metadata for a specific paper by its arXiv ID. Returns title, authors, abstract, categories,… |
+| [`arxiv/search-papers`](../models/arxiv/search-papers.md) | 0.03 / call | sync | Full-text search over arXiv papers using keyword, author, title, and category filters combined with AND logic. |
+| [`ashby/board`](../models/ashby/board.md) | ~0.01 | sync | To confirm a board slug exists on Ashby and read the employer's name, teams and posting count before listing openings… |
+| [`ashby/job`](../models/ashby/job.md) | ~0.01 | sync | When you have a posting id from jobs (items[].id) or a pasted jobs.ashbyhq.com posting or /application URL and need… |
+| [`ashby/jobs`](../models/ashby/jobs.md) | ~0.01 | sync | Start here with a board slug to enumerate openings. |
+| [`asos/product`](../models/asos/product.md) | ~0.0009 | sync | Fetch an ASOS product by URL from any of its 11 country stores and get title, price, brand, colour, description,… |
+| [`asos/search`](../models/asos/search.md) | ~0.00085 | sync | Search ASOS by keyword in any of its 11 country stores with optional sort, price-range, and page filters and get… |
+| [`astro-build/get-theme`](../models/astro-build/get-theme.md) | ~0.002 | sync | Inspecting a specific Astro theme's title, description, repository URL, and live demo link. |
+| [`astro-build/list-blog-posts`](../models/astro-build/list-blog-posts.md) | ~0.001 | sync | Tracking Astro framework releases, changelogs, and official announcements. |
+| [`astro-build/search-integrations`](../models/astro-build/search-integrations.md) | ~0.002 | sync | Finding official and community Astro integrations, adapters, UI frameworks, and plugins with weekly download counts. |
+| [`astro-build/search-themes`](../models/astro-build/search-themes.md) | ~0.002 | sync | Discovering Astro starter templates and themes filtered by topic or pricing. |
+| [`ats-jobs/company-jobs`](../models/ats-jobs/company-jobs.md) | example: 0.016791 | sync | List open job postings from an employer's career site using their company name or board URL. Returns job listings with… |
+| [`ats-jobs/company-stats`](../models/ats-jobs/company-stats.md) | example: 0.009 | sync | Get hiring statistics and aggregate recruitment metrics for a specific employer using their career board identifier or… |
+| [`ats-jobs/compare-companies`](../models/ats-jobs/compare-companies.md) | example: 0.045 | sync | Compare hiring activity across up to eight employers by viewing open role counts, remote work ratios, salary… |
+| [`ats-jobs/compensation`](../models/ats-jobs/compensation.md) | example: 0.016791 | sync | List an employer's active job postings that include salary ranges, ordered by highest compensation first. Takes a… |
+| [`ats-jobs/departments`](../models/ats-jobs/departments.md) | example: 0.045 | sync | List an employer's open job positions grouped and ranked by department using their career site identifier or URL.… |
+| [`ats-jobs/detect-ats`](../models/ats-jobs/detect-ats.md) | example: 0.001667 | sync | Look up which applicant tracking system an employer's career board runs on using a board name or URL. Returns matching… |
+| [`ats-jobs/employers`](../models/ats-jobs/employers.md) | example: 0.0045 | sync | List well-known employers alongside their career board URLs, applicant tracking systems, industry categories, and… |
+| [`ats-jobs/greenhouse-departments`](../models/ats-jobs/greenhouse-departments.md) | example: 0.0045 | sync | List the department hierarchy and open job counts for an employer on Greenhouse using company identifiers or job board… |
+| [`ats-jobs/greenhouse-offices`](../models/ats-jobs/greenhouse-offices.md) | example: 0.0045 | sync | List office locations and active hiring departments for an employer using Greenhouse, ordered by open job count. |
+| [`ats-jobs/hiring-leaderboard`](../models/ats-jobs/hiring-leaderboard.md) | example: 0.045 | sync | List leading employers within an industry sector ranked by active listings, remote work percentages, or recent posting… |
+| [`ats-jobs/job-detail`](../models/ats-jobs/job-detail.md) | example: 0.001 | sync | Retrieve full details for a single job listing across Greenhouse, Lever, Ashby, or Workable using a job link or… |
+| [`ats-jobs/keyword-counts`](../models/ats-jobs/keyword-counts.md) | example: 0.045 | sync | Count open job listings across career boards matching specific keywords, sorted by highest frequency. Takes up to 15… |
+| [`ats-jobs/locations`](../models/ats-jobs/locations.md) | example: 0.045 | sync | List an employer's open job counts grouped by location in descending order using their career board identifier or link. |
+| [`ats-jobs/recent-jobs`](../models/ats-jobs/recent-jobs.md) | example: 0.016791 | sync | List recently added or modified job listings across public career boards for specified companies or industry… |
+| [`ats-jobs/remote-jobs`](../models/ats-jobs/remote-jobs.md) | example: 0.016791 | sync | List remote and hybrid job openings across employer career boards by industry category or specific company names. |
+| [`ats-jobs/salary-benchmarks`](../models/ats-jobs/salary-benchmarks.md) | example: 0.045 | sync | List annual compensation metrics grouped by department or company from active career site listings. Filter by industry… |
+| [`ats-jobs/search`](../models/ats-jobs/search.md) | example: 0.016791 | sync | Search open job listings across multiple company career sites by keyword, category, or specific employer boards.… |
+| [`ats-rippling/board-filters`](../models/ats-rippling/board-filters.md) | ~0.01 | sync | Before filtering list_jobs, or to see where and in which departments an employer is hiring at a glance. |
+| [`ats-rippling/list-jobs`](../models/ats-rippling/list-jobs.md) | ~0.01 | sync | Start here with an employer's board slug (the path segment of https://ats.rippling.com/<board_slug>/jobs) or a pasted… |
+| [`auction/get-auction-status`](../models/auction/get-auction-status.md) | ~0.01 | sync | Refreshing bid state for listings already known, or checking many listings cheaply. |
+| [`auction/get-listing`](../models/auction/get-listing.md) | ~0.01 | sync | Full detail for a listing found through search_listings or a pasted auction.com/details URL. |
+| [`auction/get-valuation`](../models/auction/get-valuation.md) | ~0.01 | sync | Pricing context for a listing (AVM, comps, last sale prices, assessed and tax values). |
+| [`auction/search-listings`](../models/auction/search-listings.md) | ~0.01 | sync | Finding auction properties in an area; listing sold (closed) auctions with winning bids; locating a listing_id for… |
+| [`auction/suggest-locations`](../models/auction/suggest-locations.md) | ~0.01 | sync | Resolving a user's place name to the state/city/county/ZIP values search_listings expects, or finding the listing… |
+| [`auto-data/get-brand-models`](../models/auto-data/get-brand-models.md) | ~0.001 | sync | Get all vehicle models for an automotive manufacturer using a brand slug or URL. Filter results by text query and… |
+| [`auto-data/get-car-specs`](../models/auto-data/get-car-specs.md) | ~0.001 | sync | Reading detailed technical data for a specific vehicle modification URL or car_slug. |
+| [`auto-data/get-model-generations`](../models/auto-data/get-model-generations.md) | ~0.001 | sync | Get vehicle model generations, production year spans, body styles, and engine modification lists using a model slug or… |
+| [`auto-data/list-brands`](../models/auto-data/list-brands.md) | ~0.002 | sync | Discovering brand slugs and numeric brand_id values for get_brand_models or search_cars. |
+| [`auto-data/search-cars`](../models/auto-data/search-cars.md) | ~0.002 | sync | Finding vehicle modifications across brands or within a brand matching technical specs such as minimum horsepower,… |
+| [`autozone/product`](../models/autozone/product.md) | 0.01 / call | sync | Get an AutoZone part by product ID with brand, part number, price, specifications, warranty, vehicle fitment and store… |
+| [`autozone/scrape/category`](../models/autozone/scrape/category.md) | 0.012 / call | async | Extract product listings from an AutoZone category page URL with pagination and preferred-store pricing. |
+| [`autozone/search`](../models/autozone/search.md) | 0.01 / call | sync | Search AutoZone auto parts by keyword, optionally for a specific vehicle and store, with part number, brand, price,… |
+| [`avature/job`](../models/avature/job.md) | ~0.01 | sync | Use this after jobs (or with a pasted Avature job URL) to read the complete job description, qualifications,… |
+| [`avature/jobs`](../models/avature/jobs.md) | ~0.01 | sync | Use this to enumerate or keyword-search open roles on an Avature portal. |
+| [`avature/portal`](../models/avature/portal.md) | ~0.01 | sync | Start here to confirm a tenant subdomain and portal path exist on Avature, inspect total open roles and available… |
+| [`aviationweather/get-metar`](../models/aviationweather/get-metar.md) | ~0.002 | sync | Checking current airport weather conditions (temperature, dewpoint, wind, visibility, altimeter, flight category,… |
+| [`aviationweather/get-station`](../models/aviationweather/get-station.md) | ~0.002 | sync | Resolving an airport or weather reporting station's ICAO/IATA/FAA/WMO codes, name, coordinates, elevation, state,… |
+| [`aviationweather/get-taf`](../models/aviationweather/get-taf.md) | ~0.002 | sync | Retrieving airport terminal weather forecasts (valid period, forecast segments, wind, visibility, clouds, and raw TAF… |
+| [`aviationweather/list-sigmets`](../models/aviationweather/list-sigmets.md) | ~0.002 | sync | Monitoring active en-route aviation weather hazards such as turbulence, icing, volcanic ash, or convective activity… |
+| [`azerty-nl/search`](../models/azerty-nl/search.md) | ~0.01 | sync | Find IT hardware and electronics on Azerty using a search query and page number. Get product listings with matching… |
+| [`azroc-my-site/get-classification-description`](../models/azroc-my-site/get-classification-description.md) | ~0.01 | sync | After search_contractors or get_license, to explain what work a license's classification permits. |
+| [`azroc-my-site/get-license`](../models/azroc-my-site/get-license.md) | ~0.01 | sync | After search_contractors, with a license's license_id, to verify status, bonding and complaint history. |
+| [`azroc-my-site/list-classifications`](../models/azroc-my-site/list-classifications.md) | ~0.01 | sync | To pick the exact classification spelling before a filtered search_contractors call. |
+| [`azroc-my-site/search-contractors`](../models/azroc-my-site/search-contractors.md) | ~0.01 | sync | Start here to find a contractor and the `license_id` of each of its licenses; then call get_license for the full… |
+| [`azure-microsoft/get-avd-pricing`](../models/azure-microsoft/get-avd-pricing.md) | ~0.01 | sync | Azure Virtual Desktop per-user licence and service-fee prices in a region. |
+| [`azure-microsoft/get-vm-sku`](../models/azure-microsoft/get-vm-sku.md) | ~0.01 | sync | Compare one VM size across regions, or get the full attribute and price set for an offer_id returned by list_vm_prices. |
+| [`azure-microsoft/list-regions`](../models/azure-microsoft/list-regions.md) | ~0.01 | sync | First call: find the `region` slug (for list_vm_prices, get_vm_sku, get_avd_pricing) or the `arm_region_name` (for… |
+| [`azure-microsoft/list-services`](../models/azure-microsoft/list-services.md) | ~0.01 | sync | Discover which Azure service a pricing question is about and its pricing page URL; the slug is the calculator's… |
+| [`azure-microsoft/list-vm-prices`](../models/azure-microsoft/list-vm-prices.md) | ~0.01 | sync | Get Azure virtual machine retail list prices joined with core counts and RAM by region, operating system, compute… |
+| [`azure-microsoft/search-retail-prices`](../models/azure-microsoft/search-retail-prices.md) | ~0.01 | sync | Official meter-level prices, meter ids, reservation and savings plan rates, or non-USD list prices (currency_code). |
+| [`b3-com-br/cash-dividends`](../models/b3-com-br/cash-dividends.md) | ~0.01 | sync | Get historical cash dividend and interest on capital (JCP) distribution records for B3-listed companies using a… |
+| [`b3-com-br/company`](../models/b3-com-br/company.md) | ~0.01 | sync | After `search_companies` returned a `code_cvm`, or when the CVM code is known. |
+| [`b3-com-br/company-filings`](../models/b3-com-br/company-filings.md) | ~0.01 | sync | For a company's regulatory disclosures; filter by `category` id (1 Assembleia, 2 Reunião da Administração, 3 Aviso aos… |
+| [`b3-com-br/corporate-actions`](../models/b3-com-br/corporate-actions.md) | ~0.01 | sync | Track B3 corporate actions, stock splits, dividends, subscriptions, and share counts for any issuer by passing a… |
+| [`b3-com-br/index-portfolio`](../models/b3-com-br/index-portfolio.md) | ~0.01 | sync | To get an index's composition; page through with `page` (default 120 rows covers IBOV in one call). |
+| [`b3-com-br/industry-classification`](../models/b3-com-br/industry-classification.md) | ~0.01 | sync | To interpret or filter the `segment` and classification labels returned by the company functions. |
+| [`b3-com-br/quote`](../models/b3-com-br/quote.md) | ~0.01 | sync | For a ticker such as PETR4, VALE3, BOVA11. |
+| [`b3-com-br/search-companies`](../models/b3-com-br/search-companies.md) | ~0.01 | sync | First step to find a company's CVM code (`code_cvm`), issuer code and trading name for the detail functions. |
+| [`b3-com-br/stock-indices`](../models/b3-com-br/stock-indices.md) | ~0.01 | sync | List B3 indices that Brazilian stocks belong to during the current window. Filter by ticker or company keyword with… |
+| [`baidu-hot-search/trending`](../models/baidu-hot-search/trending.md) | example: 0.015895 | sync | Get real-time search rankings, heat scores, brief summaries, and URLs from Baidu trending boards based on the selected… |
+| [`baidu-maps/place-detail`](../models/baidu-maps/place-detail.md) | example: 0.014125 | sync | Get detailed information about a single place on Baidu Maps using its 24-character identifier or URL. |
+| [`baidu-maps/search`](../models/baidu-maps/search.md) | example: 0.007209 | sync | Search Baidu Maps for businesses and locations by city and keyword. Returns names, addresses, phone numbers,… |
+| [`baidu/board-by-tab`](../models/baidu/board-by-tab.md) | 0.03 / call | sync | General-purpose endpoint to retrieve any board tab (realtime, novel, movie, teleplay) with optional tag filtering.… |
+| [`baidu/homepage-summary`](../models/baidu/homepage-summary.md) | 0.03 / call | sync | Fetch the main home/board overview page summary with cloud trending topics and top items for all categories (realtime,… |
+| [`baidu/keyword-search-index`](../models/baidu/keyword-search-index.md) | 0.042857 / call | sync | Look up the Baidu Search Index for a specific keyword on a single calendar day by region and device type. |
+| [`baidu/maps`](../models/baidu/maps.md) | 0.01 / call | sync | Search places on Baidu Maps by keyword in a city or around coordinates, with name, address, category, rating, phone… |
+| [`baidu/movie-rankings`](../models/baidu/movie-rankings.md) | 0.03 / call | sync | Fetch the hot movie rankings from the Baidu Top board. Returns ranked movies with scores and available filter tags for… |
+| [`baidu/news`](../models/baidu/news.md) | 0.015 / call | sync | Baidu News results for a keyword: headline, source, date, snippet and link. |
+| [`baidu/novel-rankings`](../models/baidu/novel-rankings.md) | 0.03 / call | sync | Fetch the hot novel rankings from the Baidu Top board. Returns all novels currently ranked with their scores, along… |
+| [`baidu/novel-rankings-by-genre`](../models/baidu/novel-rankings-by-genre.md) | 0.03 / call | sync | Fetch novel rankings filtered by genre type. Returns novels matching the specified genre along with available tags.… |
+| [`baidu/realtime-hot-search`](../models/baidu/realtime-hot-search.md) | 0.03 / call | sync | Fetch the real-time hot search rankings from the Baidu Top board. Returns the current top trending search terms with… |
+| [`baidu/search`](../models/baidu/search.md) | 0.01 / call | sync | Get Baidu web results for a query with organic results, answer boxes, related searches and pagination. |
+| [`baidu/search-results-for-keyword`](../models/baidu/search-results-for-keyword.md) | 0.03 / call | sync | Construct a Baidu search URL for a specific hot search keyword to view related news and discussions. Does not fetch… |
+| [`baidu/tv-drama-rankings`](../models/baidu/tv-drama-rankings.md) | 0.03 / call | sync | Fetch the hot TV drama rankings from the Baidu Top board. Returns ranked TV dramas with scores and available filter… |
+| [`ballotpedia/ballot-measure-details`](../models/ballotpedia/ballot-measure-details.md) | ~0.01 | sync | After ballot_for_date or districts_for_coordinate, with a ballot measure id. |
+| [`ballotpedia/districts-for-coordinate`](../models/ballotpedia/districts-for-coordinate.md) | ~0.01 | sync | Coordinate to district identifiers and date-specific boundaries. |
+| [`ballotpedia/geocode-address`](../models/ballotpedia/geocode-address.md) | ~0.01 | sync | Start here when you have an address; every other function takes a coordinate or an id. |
+| [`ballotpedia/latest`](../models/ballotpedia/latest.md) | ~0.002 | sync | Polling Ballotpedia for new election coverage around the 2026 midterms: results reports, battleground and race… |
+| [`ballotpedia/officeholders-for-coordinate`](../models/ballotpedia/officeholders-for-coordinate.md) | ~0.01 | sync | Who represents this location right now. |
+| [`ballotpedia/statewide-races`](../models/ballotpedia/statewide-races.md) | ~0.01 | sync | Questions like 'who is running for governor of New Hampshire', 'who is the Democratic nominee for NH governor', 'which… |
+| [`bamboohr/get-job`](../models/bamboohr/get-job.md) | ~0.002 | sync | Reading the full description, location, experience, and status of a specific job ID from list_jobs. |
+| [`bamboohr/list-jobs`](../models/bamboohr/list-jobs.md) | ~0.002 | sync | Listing or searching open jobs on a company's <company>.bamboohr.com/careers board. |
+| [`bambulab/list-products`](../models/bambulab/list-products.md) | ~0.004 | sync | Finding the handle that product needs, or listing what a store carries. |
+| [`bambulab/printer-specs`](../models/bambulab/printer-specs.md) | ~0.004 | sync | Checking or comparing printer specifications; call once per printer. |
+| [`bambulab/product`](../models/bambulab/product.md) | ~0.004 | sync | Checking the official price, stock, colours or bundle contents of a printer, filament or part. |
+| [`bambulab/search-wiki`](../models/bambulab/search-wiki.md) | ~0.004 | sync | Finding the official guide for a task, part, error code or printer. |
+| [`bambulab/wiki-page`](../models/bambulab/wiki-page.md) | ~0.004 | sync | Reading a guide found with search_wiki or pasted as a wiki.bambulab.com link. |
+| [`bancaditalia-it/exchange-rate-history`](../models/bancaditalia-it/exchange-rate-history.md) | ~0.002 | sync | To retrieve historical daily EUR or USD exchange rates for a specific currency over a date range. |
+| [`bancaditalia-it/latest-exchange-rates`](../models/bancaditalia-it/latest-exchange-rates.md) | ~0.002 | sync | To retrieve current official Euro/USD exchange rates published by the Bank of Italy for all 172 tracked currencies or… |
+| [`bancaditalia-it/list-currencies`](../models/bancaditalia-it/list-currencies.md) | ~0.002 | sync | To discover valid ISO currency codes supported by Banca d'Italia FX endpoints or check currency validity periods. |
+| [`bancaditalia-it/list-news`](../models/bancaditalia-it/list-news.md) | ~0.002 | sync | To monitor recent Banca d'Italia announcements, statistical releases, speeches, and regulatory publications, or find… |
+| [`bancaditalia-it/read-article`](../models/bancaditalia-it/read-article.md) | ~0.002 | sync | To read the full text and download links of a Banca d'Italia news article or publication page returned by list_news or… |
+| [`bangumi/calendar`](../models/bangumi/calendar.md) | example: 0.045 | sync | List the current season's anime broadcasting schedule across weekdays from Bangumi with an optional count limit. |
+| [`bangumi/search-subjects`](../models/bangumi/search-subjects.md) | example: 0.045 | sync | Search Bangumi subjects across anime, books, games, music, and live-action media using text keywords. Returns matched… |
+| [`bangumi/subject-detail`](../models/bangumi/subject-detail.md) | example: 0.025001 | sync | Look up comprehensive metadata for a Bangumi entry using a subject link or ID. Returns titles, categories, community… |
+| [`bankofcanada-ca/bond-yields`](../models/bankofcanada-ca/bond-yields.md) | ~0.01 | sync | Pull Canadian benchmark bond yields across maturities. Filter government yield curves by date, date ranges, recent… |
+| [`bankofcanada-ca/describe-series`](../models/bankofcanada-ca/describe-series.md) | ~0.01 | sync | Checking what a Valet series measures and its unit, or listing the series inside a group, before fetching observations. |
+| [`bankofcanada-ca/fx-rates`](../models/bankofcanada-ca/fx-rates.md) | ~0.01 | sync | Get daily average foreign exchange rates relative to the Canadian dollar. Query by currency codes, single date, date… |
+| [`bankofcanada-ca/news`](../models/bankofcanada-ca/news.md) | ~0.01 | sync | Recent Bank of Canada news or publications, a press release list, upcoming speeches and events, or paging back through… |
+| [`bankofcanada-ca/observations`](../models/bankofcanada-ca/observations.md) | ~0.01 | sync | Any Bank of Canada statistic not covered by policy_rate, fx_rates or bond_yields, or a Valet observations URL someone… |
+| [`bankofcanada-ca/policy-rate`](../models/bankofcanada-ca/policy-rate.md) | ~0.01 | sync | Pull Bank of Canada target overnight policy rates, rate adjustment history, and announced rate decisions by optional… |
+| [`bankofcanada-ca/rate-announcements`](../models/bankofcanada-ca/rate-announcements.md) | ~0.01 | sync | Pull Bank of Canada interest rate announcements, target overnight rates, basis point shifts, and press summaries with… |
+| [`bankofcanada-ca/search-series`](../models/bankofcanada-ca/search-series.md) | ~0.01 | sync | Search the Bank of Canada Valet catalogue by keyword. Retrieve series identifiers, descriptions, and observation… |
+| [`bankofengland-co-uk/get-bank-rate`](../models/bankofengland-co-uk/get-bank-rate.md) | ~0.002 | sync | Looking up the UK central bank base interest rate over a historical or recent date window. |
+| [`bankofengland-co-uk/get-series`](../models/bankofengland-co-uk/get-series.md) | ~0.002 | sync | Retrieving UK central bank policy rates, exchange rates, money market rates, or gilt yields by BoE series code. |
+| [`banks-data-fdic/deposits`](../models/banks-data-fdic/deposits.md) | ~0.01 | sync | Deposit market share: how much each bank holds in a city, county, state or MSA, or where one bank's deposits sit. |
+| [`banks-data-fdic/failures`](../models/banks-data-fdic/failures.md) | ~0.01 | sync | Which banks failed in a period or state, who acquired them, how large they were and what they cost the Deposit… |
+| [`banks-data-fdic/financials`](../models/banks-data-fdic/financials.md) | ~0.01 | sync | A bank's balance sheet, earnings, capital and asset quality over time, or every bank in one quarter. |
+| [`banks-data-fdic/history`](../models/banks-data-fdic/history.md) | ~0.01 | sync | What happened to a bank or its branches over time: when it opened, merged, changed its name or charter, or opened and… |
+| [`banks-data-fdic/institutions`](../models/banks-data-fdic/institutions.md) | ~0.01 | sync | Find a US bank or savings institution and its FDIC certificate number (CERT), which every other function filters on,… |
+| [`banks-data-fdic/locations`](../models/banks-data-fdic/locations.md) | ~0.01 | sync | Where a bank has branches, or which banks have offices in a city, ZIP or state. |
+| [`banks-data-fdic/summary`](../models/banks-data-fdic/summary.md) | ~0.01 | sync | State or national banking totals by year: how many banks a state had, total industry assets or deposits, net income,… |
+| [`banque-france-fr/get-publication`](../models/banque-france-fr/get-publication.md) | ~0.001 | sync | Reading the full text, tables and PDF downloads of a specific Banque de France publication or statistics page URL or… |
+| [`banque-france-fr/get-series`](../models/banque-france-fr/get-series.md) | ~0.001 | sync | Looking up a known Webstat series key returned by search_series, such as France 10-year Government Bond yields… |
 
-Page 4 of 30 · [All api ranges](../INDEX.md#api) · [Previous page](api-3.md) · [Next page](api-5.md)
+Page 4 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-3.md) · [Next page](api-5.md)

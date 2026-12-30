@@ -1,0 +1,68 @@
+{
+  "name": "cclerk-hctx/search-foreclosure-notices",
+  "display_name": "Harris County Clerk records search Foreclosure Notices",
+  "type": "api",
+  "vendor": "Harris County Clerk records search",
+  "vendor_slug": "cclerk-hctx",
+  "description": "You need the list of trustee sale notices for a Harris County sale month (first Tuesday sales) or the notices filed in a month.",
+  "tags": [
+    "api",
+    "cclerk-hctx",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "cclerk-hctx",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/cclerk-hctx/search-foreclosure-notices"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "year"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Site page (38 rows each)."
+      },
+      "year": {
+        "type": "number",
+        "example": 2026,
+        "description": "Sale or file year as offered by the site's year list (2013 to next year)."
+      },
+      "month": {
+        "type": "number",
+        "example": 10,
+        "description": "Month; omit for the whole year."
+      },
+      "date_type": {
+        "type": "string",
+        "example": "sale_date",
+        "description": "Which date the year/month applies to."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Harris County Clerk records search Foreclosure Notices API\n\nThis API retrieves foreclosure and trustee sale notices filed with the Harris County Clerk. It accepts a target year, an optional month, and a date filter type indicating whether the search targets the notice file date or the scheduled sale date. Results include metadata such as document identifiers, page counts, filing dates, and direct links to notice PDFs.\n\n## Use cases\n\n- Compile a schedule of upcoming first-Tuesday trustee auction sales for a given month in Harris County.\n- Track new foreclosure notices officially recorded by the county clerk during a specific calendar period.\n- Extract direct links to public trustee sale notice PDF documents for offline archiving or document review.\n- Monitor monthly foreclosure filing volume and trend patterns across the county.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/cclerk-hctx/search-foreclosure-notices\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"date_type\": \"sale_date\", \"month\": 10, \"year\": 2026}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `date_type` | string | No | Which date the year/month applies to. |\n| `month` | number | No | Month; omit for the whole year. |\n| `page` | number | No | Site page (38 rows each). |\n| `year` | number | Yes | Sale or file year as offered by the site's year list (2013 to next year). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 38,\n  \"date_type\": \"sale_date\",\n  \"month\": 10,\n  \"next_page\": 2,\n  \"notices\": [\n    {\n      \"document_id\": \"FRCL-2025-4592\",\n      \"file_date\": \"06/12/2025\",\n      \"file_date_iso\": \"2025-06-12\",\n      \"page_count\": 1,\n      \"pdf_url\": \"https://www.cclerk.hctx.net/Applications/WebSearch/ViewECdocs.aspx?ID=bWXqGXasMeuE7YZXR3B2NTMpaBXnukMxGqAWQp70aL+oDRj10jLLyE+Ky7sCl8+rromhDoMwLmTJx6brECXf8++...\",\n      \"sale_date\": \"10/06/2026\",\n      \"sale_date_iso\": \"2026-10-06\"\n    }\n  ],\n  \"observed_at_ms\": 1798476789264,\n  \"page\": 1,\n  \"page_size\": 38,\n  \"postings_through\": \"12/23/2026\",\n  \"source\": \"https://www.cclerk.hctx.net/Applications/WebSearch/FRCL_R.aspx\",\n  \"total_pages\": 25,\n  \"total_rows\": 927,\n  \"year\": 2026\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of notice records returned in the current response page. |\n| `date_type` | The date field used to filter the search, such as 'sale_date'. |\n| `next_page` | The page number for the next set of results, or null if on the last page. |\n| `notices[].document_id` | The Harris County Clerk identifier for the foreclosure notice in the format FRCL-YYYY-NNNN. |\n| `notices[].file_date_iso` | The date the notice was recorded with the clerk, in YYYY-MM-DD format. |\n| `notices[].page_count` | The total number of pages in the recorded notice document. |\n| `notices[].pdf_url` | A direct URL to view or download the recorded notice PDF document. |\n| `notices[].sale_date_iso` | The scheduled date for the trustee sale, in YYYY-MM-DD format. |\n| `total_pages` | The total number of paginated pages available for the specified query. |\n| `total_rows` | The total count of foreclosure notices matching the query criteria. |\n\n## Notes\n\n- Results return up to 38 items per page; advance through results by incrementing the `page` parameter according to `next_page`.\n- Omit the `month` parameter to retrieve all notices filed or scheduled across the entire selected `year`.\n- To look up details for a specific notice document ID, use [cclerk-hctx/get-foreclosure-notice](/apis/cclerk-hctx/get-foreclosure-notice).\n- Data comes from Harris County Clerk records search and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/cclerk-hctx/search-foreclosure-notices",
+  "created_at": "2026-12-28T14:18:24.935Z"
+}

@@ -1,6 +1,6 @@
-# Xiaohongshu API: 72 endpoints with pricing and code examples
+# Xiaohongshu API: 74 endpoints with pricing and code examples
 
-Call 72 Xiaohongshu endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
+Call 74 Xiaohongshu endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
 
 [Search Xiaohongshu in the CLI catalog](https://sandbaseai.github.io/cli/catalog/#filters=q=platform%3A%22Xiaohongshu%22) · Add keywords or filter by type and price. No API key required.
 
@@ -34,6 +34,7 @@ Call 72 Xiaohongshu endpoints through SandBase with one API key: no separate acc
 | [`xiaohongshu/note-comment`](../models/xiaohongshu/note-comment.md) | Get comments for a Xiaohongshu (RedNote) note with cursor pagination and normal, latest, or like-count sorting. Use it to support feedback… | $0.021429 per call |
 | [`xiaohongshu/note-detail`](../models/xiaohongshu/note-detail.md) | Get Xiaohongshu (RedNote) details for a note identified by a note ID or supported explore URL. Use it to perform direct note lookup and… | $0.021429 per call |
 | [`xiaohongshu/note-location`](../models/xiaohongshu/note-location.md) | Look up the geographical location details tagged on a specific Xiaohongshu note using its URL. | $0.008334 per run in this example (actual price may vary) |
+| [`xiaohongshu/note-read-count`](../models/xiaohongshu/note-read-count.md) | Get detailed metadata and available read count statistics for a specific Xiaohongshu post using its note ID. | $0.071429 per call |
 | [`xiaohongshu/pgy-v2/blogger-user-id`](../models/xiaohongshu/pgy-v2/blogger-user-id.md) | Get a Xiaohongshu Pugongying creator profile and cooperation quote information for a known user ID. Use it to review a creator before… | $0.021429 per call |
 | [`xiaohongshu/pgy-v2/blogger-v2`](../models/xiaohongshu/pgy-v2/blogger-v2.md) | Search Xiaohongshu Pugongying creators with campaign filters and sorting by followers, daily-note median reads or interactions, or quoted… | $0.071429 per call |
 | [`xiaohongshu/pgy-v2/content-square-search-note-v2`](../models/xiaohongshu/pgy-v2/content-square-search-note-v2.md) | Search Xiaohongshu Pugongying Content Square notes by keyword or browse all notes, with business-category, ranking, time-window, and page… | $0.021429 per call |
@@ -70,6 +71,7 @@ Call 72 Xiaohongshu endpoints through SandBase with one API key: no separate acc
 | [`xiaohongshu/search-note`](../models/xiaohongshu/search-note.md) | Search Xiaohongshu (RedNote) notes by keyword with page-based pagination, sorting and note-type filters. The V2 noteTime filter may return… | $0.021429 per call |
 | [`xiaohongshu/search-recommend`](../models/xiaohongshu/search-recommend.md) | Get Xiaohongshu (RedNote) search keyword suggestions for a submitted seed term. Use it to expand query sets, refine content-research… | $0.021429 per call |
 | [`xiaohongshu/search-user`](../models/xiaohongshu/search-user.md) | Search Xiaohongshu (RedNote) users by keyword with page-based pagination. Use it to support creator discovery, account research, and… | $0.021429 per call |
+| [`xiaohongshu/share-url-resolve`](../models/xiaohongshu/share-url-resolve.md) | Resolve a Xiaohongshu short share link to obtain its full public redirect URL. Supply a standard xhslink.com share URL to retrieve the… | $0.071429 per call |
 | [`xiaohongshu/transcript`](../models/xiaohongshu/transcript.md) | Get transcripts and structured text analysis from Xiaohongshu video notes using a note link or identifier. | $0.025001 per run in this example (actual price may vary) |
 | [`xiaohongshu/user`](../models/xiaohongshu/user.md) | Get a Xiaohongshu (RedNote) user profile from a user ID or supported profile URL. Use it to support creator discovery, account research,… | $0.021429 per call |
 | [`xiaohongshu/user-note-list`](../models/xiaohongshu/user-note-list.md) | Get a user's published public Xiaohongshu (RedNote) notes by user ID or supported profile URL, with lastCursor pagination. This endpoint… | $0.021429 per call |

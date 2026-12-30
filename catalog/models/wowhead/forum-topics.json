@@ -1,0 +1,58 @@
+{
+  "name": "wowhead/forum-topics",
+  "display_name": "Wowhead Forum Topics",
+  "type": "api",
+  "vendor": "Wowhead",
+  "vendor_slug": "wowhead",
+  "description": "Browse or collect community discussion on a board, then read threads with forum_topic.",
+  "tags": [
+    "api",
+    "wowhead",
+    "search"
+  ],
+  "capabilities": [
+    "api",
+    "wowhead",
+    "search"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/wowhead/forum-topics"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "board"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "1-based page. A page past `total_pages` is `not_found`."
+      },
+      "board": {
+        "type": "number",
+        "example": 10,
+        "description": "Public board id: 0 WoW General, 19 Lore & Roleplaying, 17 Guild Recruitment, 16 WoW Help, 12 UI & Macros, 1 Wowhead Feedback, 14 Dungeons & Raids, 15 PvP, 13 Professions, 30 Transmogrification, 31 Battle Pets, 2 Off-Topic, 25 Forum Games; classes: 18 Death Knight, 29 Demon Hunter, 3 Druid, 38 Evoker, 4 Hunter, 6 Mage, 28 Monk, 7 Paladin, 8 Priest, 5 Rogue, 9 Shaman, 10 Warlock, 11 Warrior; Classic: 34 Classic General, 35 Classic Guild Recruitment, 36 Burning Crusade Classic, 37 Wrath Classic, 39 Cataclysm Classic, 40 Mists Classic. An unknown or non-public board is `not_found`; board 33 is the news listing (use news_list)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Wowhead Forum Topics API\n\nThis API retrieves a paginated list of topics from a public Wowhead forum board. It returns board totals alongside individual thread titles, authors, reply counts, lock/sticky statuses, and timestamps for initial creation and the latest post. Requests require a numeric board ID and accept an optional 1-based page number.\n\n## Use cases\n\n- Monitor active community discussions within specific class, roleplaying, or general boards.\n- Collect thread identifiers to fetch full discussion contents using the forum topic endpoint.\n- Track pinned announcements and board rules located at the top of forum categories.\n- Audit historical forum activity and total topic volume across World of Warcraft expansions.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/wowhead/forum-topics\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"board\": 10}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `board` | number | Yes | Public board id: 0 WoW General, 19 Lore & Roleplaying, 17 Guild Recruitment, 16 WoW Help, 12 UI & Macros, 1 Wowhead Feedback, 14 Dungeons & Raids, 15 PvP, 13 Professions, 30 Transmogrification, 31 Battle Pets, 2 Off-Topic, 25 Forum Games; classes: 18 Death Knight, 29 Demon Hunter, 3 Druid, 38 Evoker, 4 Hunter, 6 Mage, 28 Monk, 7 Paladin, 8 Priest, 5 Rogue, 9 Shaman, 10 Warlock, 11 Warrior; Classic: 34 Classic General, 35 Classic Guild Recruitment, 36 Burning Crusade Classic, 37 Wrath Classic, 39 Cataclysm Classic, 40 Mists Classic. An unknown or non-public board is `not_found`; board 33 is the news listing (use news_list). |\n| `page` | number | No | 1-based page. A page past `total_pages` is `not_found`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"board_id\": 10,\n  \"board_name\": \"Warlock\",\n  \"count\": 50,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798437850154,\n  \"page\": 1,\n  \"topic_count\": 8431,\n  \"topics\": [\n    {\n      \"author\": \"Ashelia\",\n      \"created_at\": \"2007-09-23T22:30:39-05:00\",\n      \"id\": 2,\n      \"last_post\": {\n        \"author\": \"Ashelia\",\n        \"id\": 2,\n        \"page\": 1,\n        \"posted_at\": \"2007-09-23T22:30:39-05:00\",\n        \"url\": \"https://www.wowhead.com/forums/topic/2#p2\"\n      },\n      \"locked\": true,\n      \"reply_count\": 0,\n      \"sticky\": true,\n      \"subject\": \"Welcome to the Wowhead Forums! (Rules and Guidelines)\",\n      \"url\": \"https://www.wowhead.com/forums/topic/2\"\n    }\n  ],\n  \"total_pages\": 169,\n  \"url\": \"https://www.wowhead.com/forums/board/10\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `board_name` | The name of the forum board. |\n| `topic_count` | Total number of topics existing on this forum board. |\n| `total_pages` | Total number of 50-topic pages available for the board. |\n| `topics[].id` | Unique numeric identifier for the forum topic. |\n| `topics[].subject` | Title or subject line of the forum thread. |\n| `topics[].reply_count` | Total number of replies posted in the topic thread, excluding the opening post. |\n| `topics[].sticky` | Boolean indicating whether the thread is pinned to the top of the board. |\n| `topics[].locked` | Boolean indicating whether the topic is closed to new replies. |\n| `topics[].last_post.posted_at` | ISO 8601 timestamp with timezone offset indicating when the most recent post was made. |\n\n## Notes\n\n- Each page contains up to 50 topics, and page 1 displays pinned sticky threads first.\n- Requesting a page number greater than total_pages or an invalid board ID returns a not_found error.\n- Board 33 represents the news listing; query [wowhead/news-list](/apis/wowhead/news-list) instead for news content.\n- Pass topics[].id values into [wowhead/forum-topic](/apis/wowhead/forum-topic) to retrieve post text and full discussion threads.\n- Data comes from Wowhead and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/wowhead/forum-topics",
+  "created_at": "2026-12-28T05:34:35.013Z"
+}

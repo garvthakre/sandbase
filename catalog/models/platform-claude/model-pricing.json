@@ -1,0 +1,50 @@
+{
+  "name": "platform-claude/model-pricing",
+  "display_name": "Claude Developer Platform docs Model Pricing",
+  "type": "api",
+  "vendor": "Claude Developer Platform docs",
+  "vendor_slug": "platform-claude",
+  "description": "To answer what a Claude model costs per million tokens, including caching and batch discounts.",
+  "tags": [
+    "api",
+    "platform-claude",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "platform-claude",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/platform-claude/model-pricing"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "model_param": {
+        "type": "string",
+        "description": "Case-insensitive substring filter on the model name or ID, e.g. `haiku`."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Claude Developer Platform docs Model Pricing API\n\nReturns official token pricing across Claude models, covering base inputs, outputs, prompt caching writes and hits, Batch API processing, and fast mode rates. The endpoint accepts an optional model name filter to retrieve pricing for a specific model family or variant.\n\n## Use cases\n\n- Estimate API expenditure across standard, batch, and prompt-cached inference workloads.\n- Compare token rates between standard mode and fast mode for supported models.\n- Calculate cost reductions gained from 5-minute and 1-hour prompt cache hits.\n- Reference pricing multipliers and tier footnotes programmatically for internal cost modeling.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/platform-claude/model-pricing\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `model_param` | string | No | Case-insensitive substring filter on the model name or ID, e.g. `haiku`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 24,\n  \"fast_mode\": [\n    {\n      \"input\": {\n        \"raw\": \"$16 USD / MTok\",\n        \"usd_per_mtok\": 16\n      },\n      \"model\": \"Claude Fable 5.2\",\n      \"output\": {\n        \"raw\": \"$80 USD / MTok\",\n        \"usd_per_mtok\": 80\n      }\n    }\n  ],\n  \"footnotes\": [\n    {\n      \"marker\": \"1\",\n      \"text\": \"Cache hits and refreshes on Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, and Claude Mythos 5.1 are priced at 0.025x the base input price.\"\n    }\n  ],\n  \"markdown_url\": \"https://platform.claude.com/docs/en/about-claude/pricing.md\",\n  \"models\": [\n    {\n      \"base_input\": {\n        \"raw\": \"$8 / MTok\",\n        \"usd_per_mtok\": 8\n      },\n      \"batch_input\": {\n        \"raw\": \"$4 / MTok\",\n        \"usd_per_mtok\": 4\n      },\n      \"batch_output\": {\n        \"raw\": \"$20 / MTok\",\n        \"usd_per_mtok\": 20\n      },\n      \"cache_hit\": {\n        \"raw\": \"$0.20 / MTok\",\n        \"usd_per_mtok\": 0.2\n      },\n      \"cache_write_1h\": {\n        \"raw\": \"$16 / MTok\",\n        \"usd_per_mtok\": 16\n      },\n      \"cache_write_5m\": {\n        \"raw\": \"$10 / MTok\",\n        \"usd_per_mtok\": 10\n      },\n      \"footnotes\": [\n        \"1\"\n      ],\n      \"label\": \"Claude Fable 5.2\",\n      \"model\": \"Claude Fable 5.2\",\n      \"note\": null,\n      \"output\": {\n        \"raw\": \"$40 / MTok\",\n        \"usd_per_mtok\": 40\n      }\n    }\n  ],\n  \"observed_at_ms\": 1798475151546,\n  \"unit\": \"USD per million tokens\",\n  \"url\": \"https://platform.claude.com/docs/en/about-claude/pricing\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Total number of model pricing entries returned in the response. |\n| `models[].model` | Name of the model associated with the rate specifications. |\n| `models[].base_input.usd_per_mtok` | Base input cost as a numeric value in USD per million tokens. |\n| `models[].output.usd_per_mtok` | Standard output token cost as a numeric value in USD per million tokens. |\n| `models[].cache_write_5m.usd_per_mtok` | Cost to write to a 5-minute prompt cache in USD per million tokens. |\n| `models[].cache_hit.usd_per_mtok` | Cost applied to read tokens that match an active prompt cache in USD per million tokens. |\n| `models[].batch_input.usd_per_mtok` | Discounted input rate when using the asynchronous Batch API in USD per million tokens. |\n| `fast_mode[].output.usd_per_mtok` | Output rate for fast mode executions in USD per million tokens. |\n| `footnotes[].text` | Explanatory text explaining pricing conditions, exclusions, or multiplier rules. |\n| `observed_at_ms` | Unix epoch timestamp in milliseconds recording when the pricing data was captured. |\n\n## Notes\n\n- The optional `model_param` accepts a case-insensitive substring filter to match against model names or IDs.\n- Submitting an empty request body returns pricing data for all active and legacy models listed on the documentation page.\n- To verify technical identifiers and context windows alongside cost figures, cross-reference with [platform-claude/list-models](/apis/platform-claude/list-models) or [platform-claude/get-model](/apis/platform-claude/get-model).\n- Data comes from Claude Developer Platform docs and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/platform-claude/model-pricing",
+  "created_at": "2026-12-28T15:13:54.063Z"
+}

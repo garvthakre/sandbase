@@ -1,0 +1,57 @@
+{
+  "name": "entp-hud/get-condo-project",
+  "display_name": "HUD FHA Approved Condominiums search Get Condo Project",
+  "type": "api",
+  "vendor": "HUD FHA Approved Condominiums search",
+  "vendor_slug": "entp-hud",
+  "description": "You have a condo_id (and optionally a submission) from search_condos or a pasted f17condo-maint.cfm URL and need the project's record.",
+  "tags": [
+    "api",
+    "entp-hud",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "entp-hud",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/entp-hud/get-condo-project"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "condo_id"
+    ],
+    "properties": {
+      "condo_id": {
+        "type": "string",
+        "example": "A014977",
+        "description": "7-character FHA condo project id (a letter and six digits, e.g. A014977), or a pasted f17condo-maint.cfm / condoshare.cfm URL carrying key= or condo_id= (its phase/condo_phase is used when `submission` is omitted)."
+      },
+      "submission": {
+        "type": "string",
+        "description": "Submission (phase) number, 1 to 3 digits; zero-padded to 3 (default 001). Pattern: ^[0-9]{1,3}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# HUD FHA Approved Condominiums search Get Condo Project API\n\nThis API retrieves detailed property and approval records for a specific HUD FHA-approved condominium project. It requires a 7-character FHA condo project ID or a direct HUD maintenance URL, along with an optional submission phase number. Returned data includes the legal project name, jurisdictional Homeownership Center, physical address, and official approval status dates.\n\n## Use cases\n\n- Verifying if a specific condominium development currently qualifies for FHA loan financing during mortgage origination.\n- Retrieving standardized property address data, parcel identifiers, and county codes for title verification.\n- Checking the latest approval or expiration dates for a known condominium project phase.\n- Looking up full development details using project IDs discovered via [entp-hud/search-condos](/apis/entp-hud/search-condos).\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/entp-hud/get-condo-project\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"condo_id\": \"A014977\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `condo_id` | string | Yes | 7-character FHA condo project id (a letter and six digits, e.g. A014977), or a pasted f17condo-maint.cfm / condoshare.cfm URL carrying key= or condo_id= (its phase/condo_phase is used when `submission` is omitted). |\n| `submission` | string | No | Submission (phase) number, 1 to 3 digits; zero-padded to 3 (default 001). Pattern: ^[0-9]{1,3}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"block\": null,\n  \"city\": \"MIAMI\",\n  \"condo_id\": \"A014977\",\n  \"county_code\": \"086\",\n  \"county_name\": \"MIAMI-DADE\",\n  \"jurisdictional_hoc\": \"Atlanta\",\n  \"last_updated\": \"03/31/2025\",\n  \"last_updated_iso\": \"2025-03-31\",\n  \"legal_name\": \"500 BRICKELL WEST\",\n  \"lot\": null,\n  \"observed_at_ms\": 1798473187535,\n  \"plat\": null,\n  \"source_url\": \"https://entp.hud.gov/idapp/html/f17condo-maint.cfm?key=A014977&phase=001&mode=Q&came_from=oth\",\n  \"state_name\": \"Florida\",\n  \"status_date\": \"03/31/2025\",\n  \"status_date_iso\": \"2025-03-31\",\n  \"status_label\": \"Project was approved on\",\n  \"street\": \"55 SE 6TH ST\",\n  \"submission\": \"001\",\n  \"zip\": \"33131\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `condo_id` | The 7-character FHA condominium project identifier, consisting of one letter followed by six digits. |\n| `submission` | The three-digit zero-padded submission or phase number for the project. |\n| `legal_name` | The registered legal name of the condominium association or project. |\n| `jurisdictional_hoc` | The HUD regional Homeownership Center overseeing the condominium's jurisdiction. |\n| `status_label` | The status description displayed by HUD, such as indicating project approval or expiration. |\n| `status_date_iso` | The date associated with the current project status in ISO 8601 (YYYY-MM-DD) format. |\n| `last_updated_iso` | The date the project record was last modified in HUD's system in ISO 8601 (YYYY-MM-DD) format. |\n| `street` | Street address of the condominium complex. |\n| `county_code` | Three-digit FIPS county code where the project is located. |\n\n## Notes\n\n- The `condo_id` parameter accepts either a 7-character ID (like A014977) or a pasted HUD URL containing `key=` or `condo_id=` parameters.\n- The `submission` parameter accepts 1 to 3 digits and automatically zero-pads to 3 digits (defaulting to 001).\n- Fields marked as 'N/A' or 'Not Entered' on the source portal are converted to `null`.\n- Unknown or missing project IDs trigger a `not_found` error even though HUD's web interface outputs an HTTP 200 page.\n- Data comes from HUD FHA Approved Condominiums search and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/entp-hud/get-condo-project",
+  "created_at": "2026-12-28T14:33:32.851Z"
+}

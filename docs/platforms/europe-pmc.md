@@ -4,7 +4,7 @@ Call 4 Europe PMC endpoints through SandBase with one API key: no separate accou
 
 | Endpoint | What it does | Price |
 |---|---|---|
-| [`europepmc/annotations`](../models/europepmc/annotations.md) | After `search` or `get`, to list the genes, diseases, chemicals, organisms or accessions an article discusses with machine-readable IDs,… | variable (reference: $0.01) |
+| [`europepmc/annotations`](../models/europepmc/annotations.md) | Get text-mined biomedical annotations and relationships from Europe PMC research articles by article ID or URL, filtered by section and… | variable (reference: $0.01) |
 | [`europepmc/full-text`](../models/europepmc/full-text.md) | Read an article's methods, results or data-availability statement when `search` or `get` shows `full_text: available`. | variable (reference: $0.01) |
 | [`europepmc/get`](../models/europepmc/get.md) | Read one paper's abstract and metadata, check whether it was retracted or has a published version, or find which grants funded it. | variable (reference: $0.01) |
 | [`europepmc/search`](../models/europepmc/search.md) | Start here to find papers or preprints on a topic, method, gene, dataset or grant, then call `get` for the abstract and full record,… | variable (reference: $0.01) |

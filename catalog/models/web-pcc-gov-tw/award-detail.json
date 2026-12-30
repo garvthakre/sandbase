@@ -1,0 +1,66 @@
+{
+  "name": "web-pcc-gov-tw/award-detail",
+  "display_name": "Taiwan Government e-Procurement Award Detail",
+  "type": "api",
+  "vendor": "Taiwan Government e-Procurement",
+  "vendor_slug": "web-pcc-gov-tw",
+  "description": "After search_awards, to read one award or failed-to-award notice by its base64 pk and kind (or a pasted QueryAtmAwardDetail / urlSelector atm or nonAtm URL).",
+  "tags": [
+    "api",
+    "web-pcc-gov-tw",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "web-pcc-gov-tw",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/web-pcc-gov-tw/award-detail"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "pk"
+    ],
+    "properties": {
+      "pk": {
+        "type": "string",
+        "example": "NzEyOTE3MjM=",
+        "description": "pkAtmMain as base64 (NzEyOTE3MjM=), the raw integer, a web.pcc.gov.tw URL carrying pkAtmMain= or pk= (the URL path also fixes kind), or the pk of a search_awards row unchanged (mirror rows read key|org_id|case_no)."
+      },
+      "kind": {
+        "type": "string",
+        "example": "award",
+        "description": "award (QueryAtmAwardDetail, default) or non_award (QueryAtmNonAwardDetail), as reported by search_awards."
+      },
+      "org_id": {
+        "type": "string",
+        "description": "Agency code (機關代碼) of the notice, e.g. 04129719, from the search result; needed with case_no when the mirror serves and pk is a bare key."
+      },
+      "case_no": {
+        "type": "string",
+        "description": "Agency case number (標案案號) of the notice, e.g. CGH115032, from the search result; used with org_id for the mirror fallback."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Taiwan Government e-Procurement Award Detail API\n\nThis API retrieves detailed notice records for Taiwanese government procurement awards and non-award determinations. It accepts an award primary key (pk) along with optional agency and case identifiers, returning structured metadata, bidder details, item breakdowns, and original form sections. The evaluation committee section is excluded from the extracted response.\n\n## Use cases\n\n- Verify winning vendors, contract amounts, and unified business numbers for specific public tenders.\n- Monitor competitor bids and award history on procurement opportunities by agency or case number.\n- Extract itemized line items and total contract awards in New Taiwan Dollars (TWD).\n- Audit tender outcomes and unsuccessful bidding attempts across Taiwanese government organizations.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/web-pcc-gov-tw/award-detail\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"case_no\": \"115116001074\", \"org_id\": \"A.17.1\", \"pk\": \"NzEyOTE3MjM=\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `case_no` | string | No | Agency case number (標案案號) of the notice, e.g. CGH115032, from the search result; used with org_id for the mirror fallback. |\n| `kind` | string | No | award (QueryAtmAwardDetail, default) or non_award (QueryAtmNonAwardDetail), as reported by search_awards. |\n| `org_id` | string | No | Agency code (機關代碼) of the notice, e.g. 04129719, from the search result; needed with case_no when the mirror serves and pk is a bare key. |\n| `pk` | string | Yes | pkAtmMain as base64 (NzEyOTE3MjM=), the raw integer, a web.pcc.gov.tw URL carrying pkAtmMain= or pk= (the URL path also fixes kind), or the pk of a search_awards row unchanged (mirror rows read key/org_id/case_no). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"award_date\": \"2026-09-11\",\n  \"award_date_roc\": \"115/09/11\",\n  \"award_way\": \"準用最有利標\",\n  \"bidder_count\": 1,\n  \"bidders\": [\n    {\n      \"award_amount_twd\": 124092000,\n      \"awarded\": true,\n      \"country\": \"中華民國(Republic of China (Taiwan))\",\n      \"fields\": [\n        {\n          \"label\": \"廠商代碼\",\n          \"value\": \"55765649\"\n        }\n      ],\n      \"index\": 1,\n      \"vendor_id\": \"55765649\",\n      \"vendor_name\": \"中華資安國際股份有限公司 (CHT Security Co., Ltd.)\"\n    }\n  ],\n  \"case_no\": \"115116001074\",\n  \"items\": [\n    {\n      \"fields\": [\n        {\n          \"label\": \"品項名稱\",\n          \"value\": \"勞動部勞工保險局115年資訊安全防護作業委外服務案\"\n        }\n      ],\n      \"index\": 1,\n      \"name\": \"勞動部勞工保險局115年資訊安全防護作業委外服務案\"\n    }\n  ],\n  \"kind\": \"award\",\n  \"notice_date\": \"2026-09-29\",\n  \"notice_date_roc\": \"115/09/29\",\n  \"observed_at_ms\": 1798442850682,\n  \"org_id\": \"A.17.1\",\n  \"org_name\": \"勞動部勞工保險局\",\n  \"pk\": \"NzEyOTE3MjM=\",\n  \"pk_numeric\": 71291723,\n  \"sections\": [\n    {\n      \"fields\": [\n        {\n          \"label\": \"機關代碼\",\n          \"value\": \"A.17.1\"\n        }\n      ],\n      \"title\": \"機關資料\"\n    }\n  ],\n  \"source\": {\n    \"data_through\": \"2026-12-28\",\n    \"kind\": \"mirror\",\n    \"name\": \"pcc-api.openfun.app, g0v mirror of 政府電子採購網\",\n    \"terms\": \"Mirror of web.pcc.gov.tw; reuse follows the site's 著作權聲明 (cite 政府電子採購網 as the source)\",\n    \"url\": \"https://pcc-api.openfun.app/api/tender?unit_id=A.17.1&job_number=115116001074\"\n  },\n  \"source_url\": \"https://web.pcc.gov.tw/tps/atm/AtmAwardWithoutSso/QueryAtmAwardDetail?pkAtmMain=NzEyOTE3MjM%3D\",\n  \"tender_name\": \"勞動部勞工保險局115年資訊安全防護作業委外服務案\",\n  \"tender_way\": \"經公開評選或公開徵求之限制性招標\",\n  \"total_award_amount_twd\": 124092000\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `case_no` | The procuring agency's case number for the tender. |\n| `award_date` | The date the contract was awarded, formatted as YYYY-MM-DD. |\n| `total_award_amount_twd` | Total value of the contract award expressed as an integer in New Taiwan Dollars (TWD). |\n| `bidders[].vendor_id` | Tax identification number or business registration code of the bidder. |\n| `bidders[].awarded` | Boolean flag indicating whether this specific vendor won the contract. |\n| `bidders[].award_amount_twd` | Final awarded amount for this vendor in New Taiwan Dollars (TWD). |\n| `items[].name` | Name or title of the awarded procurement item or service. |\n| `sections[].fields[].label` | The original field label extracted from the government notice page. |\n| `sections[].fields[].value` | The corresponding text value for the specific label on the notice form. |\n\n## Notes\n\n- Use after searching tenders with [web-pcc-gov-tw/search-awards](/apis/web-pcc-gov-tw/search-awards) to inspect the complete notice details.\n- The `pk` parameter accepts a base64 string, an integer ID, or a full procurement portal URL containing the notice identifier.\n- When using mirror fallback data, both `org_id` and `case_no` must be supplied alongside `pk`.\n- Set `kind` to `award` for standard award notices or `non_award` for notices where no award was made.\n- Data comes from Taiwan Government e-Procurement and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/web-pcc-gov-tw/award-detail",
+  "created_at": "2026-12-28T05:30:25.753Z"
+}

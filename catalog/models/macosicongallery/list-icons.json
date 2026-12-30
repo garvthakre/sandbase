@@ -1,0 +1,73 @@
+{
+  "name": "macosicongallery/list-icons",
+  "display_name": "macOS Icon Gallery List Icons",
+  "type": "api",
+  "vendor": "macOS Icon Gallery",
+  "vendor_slug": "macosicongallery",
+  "description": "Find an app's icon or its history, list recent or year-filtered icons, or list a designer's or developer's icons.",
+  "tags": [
+    "api",
+    "macosicongallery",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "macosicongallery",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/macosicongallery/list-icons"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "year": {
+        "type": "number",
+        "example": 2000,
+        "description": "Only icons the gallery files under this year (2011 onward)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 20,
+        "description": "Icons per page."
+      },
+      "query": {
+        "type": "string",
+        "description": "Case-insensitive substring of the app, designer or developer name, at least two characters. Omit to list everything."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Matching icons to skip; use next_offset from the previous page."
+      },
+      "designer": {
+        "type": "string",
+        "description": "Designer slug, as returned in designer_id or by list_collections designers. Pattern: ^[a-z0-9][a-z0-9-]{0,79}$."
+      },
+      "developer": {
+        "type": "string",
+        "description": "Developer slug, as returned in developer_id or by list_collections developers. Pattern: ^[a-z0-9][a-z0-9-]{0,79}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# macOS Icon Gallery List Icons API\n\nThis API lists and searches the curated macOS Icon Gallery catalog of app icons sorted newest first. It returns icon metadata including app names, gallery dates, designer and developer credits, and image preview links. You can filter the catalog by text query, publication year, or specific designer and developer slugs, and navigate results using offset-based pagination.\n\n## Use cases\n\n- Search for specific macOS app icons by application name.\n- Browse all icon contributions credited to a specific designer or developer slug.\n- Retrieve all cataloged macOS application icons released in a given year.\n- Fetch recent additions to the gallery to display thumbnail previews in an interface.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/macosicongallery/list-icons\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `designer` | string | No | Designer slug, as returned in designer_id or by list_collections designers. Pattern: ^[a-z0-9][a-z0-9-]{0,79}$. |\n| `developer` | string | No | Developer slug, as returned in developer_id or by list_collections developers. Pattern: ^[a-z0-9][a-z0-9-]{0,79}$. |\n| `limit` | number | No | Icons per page. |\n| `offset` | number | No | Matching icons to skip; use next_offset from the previous page. |\n| `query` | string | No | Case-insensitive substring of the app, designer or developer name, at least two characters. Omit to list everything. |\n| `year` | number | No | Only icons the gallery files under this year (2011 onward). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"designer\": null,\n  \"developer\": null,\n  \"icons\": [\n    {\n      \"date\": \"2026-10-22\",\n      \"designer\": \"Hugo Santos\",\n      \"designer_id\": \"hugo-santos\",\n      \"developer\": \"Sascha Simon\",\n      \"developer_id\": \"sascha-simon\",\n      \"id\": \"disk-master-2026-10-22\",\n      \"image_url\": \"https://cdn.jim-nielsen.com/.netlify/images?url=/icongallery/macos/disk-master-2026-10-22/1024.png&w=128\",\n      \"name\": \"Disk Master\",\n      \"url\": \"https://www.macosicongallery.com/icons/disk-master-2026-10-22/\",\n      \"year\": 2026\n    }\n  ],\n  \"limit\": 20,\n  \"next_offset\": 20,\n  \"observed_at_ms\": 1798475492869,\n  \"offset\": 0,\n  \"query\": null,\n  \"source_url\": \"https://www.macosicongallery.com/search/data.json\",\n  \"total\": 1350,\n  \"year\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `icons[].id` | Unique slug identifier for the icon entry, combining app name and gallery date. |\n| `icons[].name` | Display name of the macOS application. |\n| `icons[].date` | Publication date in the gallery, formatted as YYYY-MM-DD. |\n| `icons[].year` | Four-digit calendar year associated with the icon entry. |\n| `icons[].designer` | Full name of the icon designer, or null if uncredited. |\n| `icons[].designer_id` | URL-friendly slug for the designer, used for filtering queries. |\n| `icons[].developer` | Full name of the app developer, or null if uncredited. |\n| `icons[].developer_id` | URL-friendly slug for the developer, used for filtering queries. |\n| `icons[].image_url` | Direct CDN URL pointing to the icon's image asset. |\n| `total` | Total count of icons matching the given filter criteria. |\n\n## Notes\n\n- Pagination is controlled using `limit` and `offset`; supply the returned `next_offset` value to fetch subsequent pages.\n- The `query` parameter requires at least two characters and checks substrings across app, designer, and developer names.\n- To obtain categories, dominant colors, and full-resolution image links for an individual icon, pass `icons[].id` to [macosicongallery/get-icon](/apis/macosicongallery/get-icon).\n- Data comes from macOS Icon Gallery and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/macosicongallery/list-icons",
+  "created_at": "2026-12-28T14:58:36.795Z"
+}

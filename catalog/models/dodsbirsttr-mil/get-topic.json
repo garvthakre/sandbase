@@ -1,0 +1,55 @@
+{
+  "name": "dodsbirsttr-mil/get-topic",
+  "display_name": "DoD SBIR/STTR topics Get Topic",
+  "type": "api",
+  "vendor": "DoD SBIR/STTR topics",
+  "vendor_slug": "dodsbirsttr-mil",
+  "description": "Read a topic's requirements after a search, or jump straight to a known topic number such as N241-032.",
+  "tags": [
+    "api",
+    "dodsbirsttr-mil",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "dodsbirsttr-mil",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/dodsbirsttr-mil/get-topic"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "topic_id": {
+        "type": "string",
+        "example": "001aee34630d47ebb0765400165e41fc_85359",
+        "description": "Site topicId from search_topics. Pattern: ^[0-9a-f]{32}_[0-9]{1,10}$."
+      },
+      "topic_code": {
+        "type": "string",
+        "description": "Human topic number, e.g. N241-032. Exactly one of topic_id or topic_code. Pattern: ^[A-Za-z0-9][A-Za-z0-9.-]{3,30}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# DoD SBIR/STTR topics Get Topic API\n\nThis endpoint returns the full details and requirements for a single DoD SBIR/STTR solicitation topic. Requests require exactly one identifier: either an internal `topic_id` or a standard human-readable `topic_code`. The response includes formatted HTML content for the topic's objectives and phase requirements, along with compliance flags and references.\n\n## Use cases\n\n- Load complete Phase I, II, and III research and development requirements for a proposal draft.\n- Verify ITAR restrictions and required CMMC cybersecurity levels for a target topic.\n- Retrieve literature citations and external technical references tied to a specific solicitation.\n- Directly inspect topic requirements using a known topic number like N241-032 without running a full search.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/dodsbirsttr-mil/get-topic\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"topic_id\": \"001aee34630d47ebb0765400165e41fc_85359\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `topic_code` | string | No | Human topic number, e.g. N241-032. Exactly one of topic_id or topic_code. Pattern: ^[A-Za-z0-9][A-Za-z0-9.-]{3,30}$. |\n| `topic_id` | string | No | Site topicId from search_topics. Pattern: ^[0-9a-f]{32}_[0-9]{1,10}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"cmmc_level\": null,\n  \"description_html\": \"<p>Landing Craft, Air Cushion (LCAC) and Ship-to-Shore Connector (SSC) are Air Cushion Vehicles (ACVs), or &ldquo;hovercraft&rdquo;, providing amphibious tra...\",\n  \"focus_areas\": [\n    \"Sustainment & Logistics\"\n  ],\n  \"itar\": false,\n  \"keywords\": [\n    \"Air Cushion Vehicle (ACV); Ship-to-Shore Connector (SSC); Landing Craft; Air Cushion (LCAC); Foreign Object Debris; High Velocity Airflow\"\n  ],\n  \"objective_html\": \"<p>Develop coatings suitable for metal and marine composites to improve durability, decrease maintenance time and costs, and improve craft operational availa...\",\n  \"observed_at_ms\": 1798476772472,\n  \"phase1_html\": \"<p>Develop a concept for erosion prevention for ACVs that meets the requirements as described above. Demonstrate the feasibility of the concept in meeting Na...\",\n  \"phase2_html\": \"<p>Based on the results of the Phase I effort and the Phase II Statement of Work (SOW), develop and deliver an erosion prevention application that meets the ...\",\n  \"phase3_html\": \"<p>Support the Navy in transitioning the erosion prevention application for use on the ACV program. The satisfactory ACV erosion prevention method will have ...\",\n  \"references\": [\n    {\n      \"title_html\": \"<p>Brunton, J.H. &ldquo;A Discussion on Deformation of Solids by the Impact of Liquids, and its Relation to Rain Damage in Aircraft and Missiles, to Blade Er...\",\n      \"type\": \"REFERENCE_TEXT\",\n      \"upload_id\": null,\n      \"url\": null\n    }\n  ],\n  \"source_url\": \"https://www.dodsbirsttr.mil/topics/api/public/topics/001aee34630d47ebb0765400165e41fc_85359/details\",\n  \"summary\": null,\n  \"technology_areas\": [\n    \"None\"\n  ],\n  \"topic_code\": null,\n  \"topic_id\": \"001aee34630d47ebb0765400165e41fc_85359\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `topic_id` | The unique internal identifier for the topic, formatted as a 32-character hex hash followed by an underscore and numeric ID. |\n| `topic_code` | The standard human-readable solicitation topic code, such as N241-032, or null if retrieved solely by internal ID. |\n| `itar` | Boolean flag indicating whether the topic is subject to International Traffic in Arms Regulations (ITAR). |\n| `cmmc_level` | The required Cybersecurity Maturity Model Certification level, or null if unspecified. |\n| `objective_html` | The core technical goal and scope of the topic, formatted as an HTML fragment. |\n| `phase1_html` | HTML-formatted statement of work and feasibility demonstration expectations for Phase I. |\n| `phase2_html` | HTML-formatted development, prototype, and delivery requirements for Phase II. |\n| `phase3_html` | HTML-formatted transition, commercialization, and military application goals for Phase III. |\n| `references[].title_html` | HTML string containing the bibliographic citation, paper title, or document description for the reference. |\n| `observed_at_ms` | The Unix timestamp in milliseconds indicating when this topic data was recorded. |\n\n## Notes\n\n- You must provide exactly one of `topic_id` or `topic_code`; supplying both or neither will result in a validation error.\n- Identifiers can be found by querying [dodsbirsttr-mil/search-topics](/apis/dodsbirsttr-mil/search-topics).\n- Requirements and descriptions (`objective_html`, `phase1_html`, `phase2_html`, `phase3_html`) are returned as raw HTML snippets containing markup and character entities.\n- Data comes from DoD SBIR/STTR topics and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/dodsbirsttr-mil/get-topic",
+  "created_at": "2026-12-28T14:31:11.534Z"
+}

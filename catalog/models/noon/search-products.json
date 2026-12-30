@@ -1,0 +1,92 @@
+{
+  "name": "noon/search-products",
+  "display_name": "noon Search Products",
+  "type": "api",
+  "vendor": "noon",
+  "vendor_slug": "noon",
+  "description": "Find noon products by keyword, compare prices across sellers' offers in a category, or discover facet codes for filtering.",
+  "tags": [
+    "api",
+    "noon",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "noon",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/noon/search-products"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based result page; the site serves 50 hits per page and at most 50 pages."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Return at most this many hits from the page (the site renders about 50 per page, occasionally a few more with promoted hits); omitted returns every rendered hit. Pagination is unaffected."
+      },
+      "query": {
+        "type": "string",
+        "example": "air fryer",
+        "description": "Search keywords, e.g. `air fryer`."
+      },
+      "locale": {
+        "type": "string",
+        "example": "uae-en",
+        "description": "Storefront and language ({country}-{lang}). uae-en and uae-ar are verified; the Saudi and Egypt storefronts answered 403/429 to the runner's US exits during development and are best-effort."
+      },
+      "filters": {
+        "type": "object",
+        "description": "Facet filters rendered as `f[<facet>][]=<value>`: facet code (from `facets[].code`) to one or more value codes (from `facets[].values[].code`), e.g. {\"brand\": [\"philips\"], \"material\": [\"stainless_steel\"]}."
+      },
+      "sort_by": {
+        "type": "string",
+        "example": "popularity",
+        "description": "Sort key as the site names it; omitted means the site default (popularity)."
+      },
+      "sort_dir": {
+        "type": "string",
+        "example": "asc",
+        "description": "Sort direction; the site default is desc."
+      },
+      "max_price": {
+        "type": "number",
+        "example": 10,
+        "description": "Upper price bound in the storefront currency (rendered as f[price][max])."
+      },
+      "min_price": {
+        "type": "number",
+        "example": 10,
+        "description": "Lower price bound in the storefront currency (rendered as f[price][min])."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# noon Search Products API\n\nThis API executes keyword searches on the noon storefront and returns matching product listings along with available search facets. Each result includes identifiers such as SKU and offer code, pricing, seller store names, ratings, specifications, and direct product URLs. Requests require a search query and can optionally specify a regional storefront locale, sorting rules, and facet-based filters.\n\n## Use cases\n\n- Monitor competitive pricing and discounts across multiple sellers for specific product keywords.\n- Retrieve SKU and offer codes to fetch comprehensive item data using the [noon/get-product](/apis/noon/get-product) endpoint.\n- Discover available filter codes and values to narrow down category-level product searches.\n- Track brand positioning and best-seller ranks within keyword search results.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/noon/search-products\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"air fryer\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `filters` | object | No | Facet filters rendered as `f[<facet>][]=<value>`: facet code (from `facets[].code`) to one or more value codes (from `facets[].values[].code`), e.g. {\"brand\": [\"philips\"], \"material\": [\"stainless_steel\"]}. |\n| `limit` | number | No | Return at most this many hits from the page (the site renders about 50 per page, occasionally a few more with promoted hits); omitted returns every rendered hit. Pagination is unaffected. |\n| `locale` | string | No | Storefront and language ({country}-{lang}). uae-en and uae-ar are verified; the Saudi and Egypt storefronts answered 403/429 to the runner's US exits during development and are best-effort. |\n| `max_price` | number | No | Upper price bound in the storefront currency (rendered as f[price][max]). |\n| `min_price` | number | No | Lower price bound in the storefront currency (rendered as f[price][min]). |\n| `page` | number | No | 1-based result page; the site serves 50 hits per page and at most 50 pages. |\n| `query` | string | Yes | Search keywords, e.g. `air fryer`. |\n| `sort_by` | string | No | Sort key as the site names it; omitted means the site default (popularity). |\n| `sort_dir` | string | No | Sort direction; the site default is desc. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"breadcrumbs\": [],\n  \"category_path\": null,\n  \"country_code\": \"AE\",\n  \"currency\": \"AED\",\n  \"facets\": [\n    {\n      \"code\": \"fulfillment\",\n      \"name\": \"Fulfilled by\",\n      \"type\": \"fulfillment\",\n      \"values\": [\n        {\n          \"code\": \"rocket\",\n          \"name\": \"Supermall\"\n        }\n      ]\n    }\n  ],\n  \"locale\": \"uae-en\",\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798473944120,\n  \"page\": 1,\n  \"page_size\": 50,\n  \"price_range\": {\n    \"max\": 4704,\n    \"min\": 14\n  },\n  \"products\": [\n    {\n      \"best_seller_rank\": \"#16\",\n      \"brand\": \"Olsenmark\",\n      \"brand_code\": \"olsenmark\",\n      \"currency\": \"AED\",\n      \"current_price\": 91.8,\n      \"discount_percent\": 12,\n      \"estimated_delivery\": \"Get it by 30 Dec\",\n      \"flags\": [\n        \"fbn\"\n      ],\n      \"image_url\": \"https://f.nooncdn.com/p/pzsku/Z2C6F91226AD27B2AB9F2Z/45/_/1779345556/73ccaf20-d553-42a3-a2fd-369ae98bd703.jpg\",\n      \"is_buyable\": true,\n      \"name\": \"Single Basket Air Fryer with Timer Control and Auto Shut-Off 2.5 L 1200 W OMAF2448R Black\",\n      \"offer_code\": \"b87a3dca2beabcdd\",\n      \"price\": 104,\n      \"rating\": {\n        \"count\": 197,\n        \"value\": 4.3\n      },\n      \"sale_price\": 91.8,\n      \"sku\": \"N49921031A\",\n      \"sku_config\": \"N49921031A\",\n      \"specifications\": {\n        \"Appliance Type\": \"Manual\",\n        \"Capacity\": \"2.5 L\",\n        \"Color\": \"Black\",\n        \"Wattage\": \"1200 W\"\n      },\n      \"store_name\": \"Olsenmark Middle East LLC\",\n      \"url\": \"https://www.noon.com/uae-en/single-basket-air-fryer-with-timer-control-and-auto-shut-off-2-5-l-1200-w-omaf2448r-black/N49921031A/p/?o=b87a3dca2beabcdd\"\n    }\n  ],\n  \"query\": \"air fryer\",\n  \"returned\": 79,\n  \"sort\": {\n    \"by\": \"popularity\",\n    \"dir\": \"desc\"\n  },\n  \"source_url\": \"https://www.noon.com/uae-en/search/?q=air+fryer\",\n  \"title\": \"air fryer\",\n  \"total_hits\": 3315,\n  \"total_pages\": 10\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `products[].sku` | Unique product SKU identifier assigned by noon. |\n| `products[].offer_code` | Unique identifier for the specific seller's offer associated with the listing. |\n| `products[].price` | Original list price of the product in the storefront currency. |\n| `products[].sale_price` | Discounted selling price when an active promotion applies, otherwise null. |\n| `products[].rating` | Average user rating value and the total review count. |\n| `products[].best_seller_rank` | Category rank string indicating popularity, such as \"#16\". |\n| `products[].specifications` | Key-value map of technical and physical attributes, such as capacity, color, and wattage. |\n| `facets[]` | Filter categories and their selectable values available for refining the current search query. |\n| `total_hits` | Total count of matching products found across all pages for the query. |\n\n## Notes\n\n- The storefront and language are controlled via `locale` using `{country}-{lang}` formatting (defaults to `uae-en`); there is no standalone country parameter.\n- Results are paginated up to a maximum of 50 pages using the 1-based `page` parameter, serving approximately 50 hits per page.\n- Filter selections are passed via `filters` as a mapping of facet codes (`facets[].code`) to arrays of value codes (`facets[].values[].code`).\n- To retrieve full details and complete seller options for an individual item, pass `products[].sku` to [noon/get-product](/apis/noon/get-product).\n- Data comes from noon and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/noon/search-products",
+  "created_at": "2026-12-28T15:06:25.962Z"
+}

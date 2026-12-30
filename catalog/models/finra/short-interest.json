@@ -1,0 +1,71 @@
+{
+  "name": "finra/short-interest",
+  "display_name": "FINRA bond, equity short Interest",
+  "type": "api",
+  "vendor": "FINRA bond, equity short",
+  "vendor_slug": "finra",
+  "description": "How many shares of a ticker are sold short and how that moved over time.",
+  "tags": [
+    "api",
+    "finra",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "finra",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/finra/short-interest"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "symbol"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 24,
+        "description": "Records per page (24 is about one year)."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Offset."
+      },
+      "symbol": {
+        "type": "string",
+        "example": "AAPL",
+        "description": "Equity ticker, e.g. AAPL. Class shares may be written BRK.B, BRK/B or BRK-B. Pattern: ^[A-Za-z0-9][A-Za-z0-9./ -]*$."
+      },
+      "end_date": {
+        "type": "string",
+        "description": "YYYY-MM-DD; latest settlement date to include. Default: today when start_date is given, otherwise no upper bound. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "YYYY-MM-DD; earliest settlement date to include. Default: no lower bound. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FINRA bond, equity short Interest API\n\nThis API returns bi-monthly FINRA consolidated short interest reports for a given exchange-listed or over-the-counter stock. It delivers historical short positions, share count changes, average daily volume, and days-to-cover metrics sorted newest first. Requests require a stock symbol, with optional parameters to filter by settlement date ranges and paginate results.\n\n## Use cases\n\n- Track historical changes in total shorted shares for an equity across bi-monthly settlement cycles.\n- Calculate short interest ratio trends by monitoring the days-to-cover metric over time.\n- Detect sudden percentage spikes or drops in short positions compared to prior reporting periods.\n- Correlate bi-monthly reported short interest levels with daily trading activity from [finra/short-volume-daily](/apis/finra/short-volume-daily).\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/finra/short-interest\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"symbol\": \"AAPL\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `end_date` | string | No | YYYY-MM-DD; latest settlement date to include. Default: today when start_date is given, otherwise no upper bound. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `limit` | number | No | Records per page (24 is about one year). |\n| `offset` | number | No | Offset. |\n| `start_date` | string | No | YYYY-MM-DD; earliest settlement date to include. Default: no lower bound. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `symbol` | string | Yes | Equity ticker, e.g. AAPL. Class shares may be written BRK.B, BRK/B or BRK-B. Pattern: ^[A-Za-z0-9][A-Za-z0-9./ -]*$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"end_date\": null,\n  \"issue_name\": \"Apple Inc. Common Stock\",\n  \"limit\": 24,\n  \"market_class\": \"NNM\",\n  \"next_offset\": 24,\n  \"observed_at_ms\": 1798474725024,\n  \"offset\": 0,\n  \"records\": [\n    {\n      \"average_daily_volume\": 36441469,\n      \"change\": -15306431,\n      \"change_percent\": -9.29,\n      \"days_to_cover\": 4.1,\n      \"market_class\": \"NNM\",\n      \"previous_short_interest\": 164838306,\n      \"revised\": null,\n      \"settlement_date\": \"2026-12-15\",\n      \"short_interest\": 149531875,\n      \"stock_split\": null\n    }\n  ],\n  \"source\": \"otcMarket/consolidatedShortInterest\",\n  \"start_date\": null,\n  \"symbol\": \"AAPL\",\n  \"total\": 216,\n  \"url\": \"https://www.finra.org/finra-data/browse-catalog/equity-short-interest/data\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `symbol` | The equity ticker symbol requested, such as AAPL. |\n| `issue_name` | Full company and share class description for the security. |\n| `total` | The total number of bi-monthly short interest reporting records available for the symbol. |\n| `next_offset` | Offset integer to supply in subsequent requests to retrieve the next page of records. |\n| `records[].settlement_date` | FINRA short interest settlement date formatted as YYYY-MM-DD. |\n| `records[].short_interest` | Total number of shares sold short as of the settlement date. |\n| `records[].previous_short_interest` | Total number of shares sold short as of the preceding settlement report. |\n| `records[].change` | Net change in shorted shares relative to the prior report. |\n| `records[].change_percent` | Percentage change in short interest compared to the previous settlement report. |\n| `records[].days_to_cover` | Estimated days required to close all short positions, computed as short interest divided by average daily volume. |\n\n## Notes\n\n- Date filters 'start_date' and 'end_date' must be formatted as YYYY-MM-DD; omitting them returns the complete available history starting from late 2017.\n- Pagination is handled using 'limit' and 'offset', where 'next_offset' indicates the starting offset for the next page.\n- Multi-class equity tickers can be entered using dot, slash, or hyphen separators, such as BRK.B, BRK/B, or BRK-B.\n- Data comes from FINRA bond, equity short and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/finra/short-interest",
+  "created_at": "2026-12-28T14:37:40.859Z"
+}

@@ -1,0 +1,60 @@
+{
+  "name": "yr-no/nowcast",
+  "display_name": "Yr Nowcast",
+  "type": "api",
+  "vendor": "Yr",
+  "vendor_slug": "yr-no",
+  "description": "Compare observed station precipitation with what the radar sees right now, or answer 'will it rain in the next hour'.",
+  "tags": [
+    "api",
+    "yr-no",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "yr-no",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/yr-no/nowcast"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A yr.no page URL containing the location id, e.g. https://www.yr.no/en/forecast/daily-table/1-73738/Norway/Oslo/Oslo/Blindern."
+      },
+      "language": {
+        "type": "string",
+        "example": "en",
+        "description": "Text language for names and descriptions: en (English), nb (Bokmål), nn (Nynorsk), sme (Northern Sami)."
+      },
+      "location_id": {
+        "type": "string",
+        "example": "1-73738",
+        "description": "Yr location id `<source>-<number>` (e.g. 1-73738 Blindern, 1-92416 Bergen, 2-2950159 Berlin). Station ids `5-<MET station number>` (e.g. 5-18700) pin observations to that station. Pattern: ^[0-9]+-[0-9]+$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Yr Nowcast API\n\nThe Yr Nowcast API returns short-term, radar-based precipitation forecasts for Nordic locations in five-minute intervals covering approximately the next 90 minutes. It provides expected rain intensity, precipitation phase, chart display thresholds, and localized text descriptions. Requests require a location identifier or a Yr page URL, with an optional language parameter.\n\n## Use cases\n\n- Check whether precipitation is expected at a specific coordinate or city in the next hour.\n- Render high-resolution precipitation charts using standardized intensity levels and 5-minute forecast intervals.\n- Verify whether weather radar equipment covering a specific region is currently operational.\n- Display localized text summaries of short-term weather conditions in English, Bokmål, Nynorsk, or Northern Sami.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/yr-no/nowcast\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"location_id\": \"1-73738\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `language` | string | No | Text language for names and descriptions: en (English), nb (Bokmål), nn (Nynorsk), sme (Northern Sami). |\n| `location_id` | string | No | Yr location id `<source>-<number>` (e.g. 1-73738 Blindern, 1-92416 Bergen, 2-2950159 Berlin). Station ids `5-<MET station number>` (e.g. 5-18700) pin observations to that station. Pattern: ^[0-9]+-[0-9]+$. |\n| `url` | string | No | A yr.no page URL containing the location id, e.g. https://www.yr.no/en/forecast/daily-table/1-73738/Norway/Oslo/Oslo/Blindern. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"chart_levels\": [\n    {\n      \"id\": \"light\",\n      \"max\": 0.9,\n      \"min\": 0\n    }\n  ],\n  \"created\": \"2026-12-28T18:17:56+01:00\",\n  \"description\": [\n    \"Next 90 minutes: No rain.\"\n  ],\n  \"language\": \"en\",\n  \"location_id\": \"1-73738\",\n  \"observed_at_ms\": 1798478647024,\n  \"points\": [\n    {\n      \"chart_value\": 0,\n      \"intensity\": 0,\n      \"phase\": \"None\",\n      \"time\": \"2026-12-28T18:20:00+01:00\"\n    }\n  ],\n  \"radar_is_down\": false,\n  \"source_url\": \"https://www.yr.no/api/v0/locations/1-73738/forecast/now?language=en\",\n  \"update\": \"2026-12-28T18:22:56+01:00\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `points[].time` | The forecast timestamp for the individual five-minute interval in ISO 8601 format with timezone offset. |\n| `points[].intensity` | The expected precipitation intensity value for the given five-minute time point. |\n| `points[].phase` | The precipitation phase type, such as 'None' or rain. |\n| `points[].chart_value` | A normalized numeric value mapped for plotting directly on precipitation charts. |\n| `chart_levels[].id` | Identifier for the precipitation category, such as 'light', 'moderate', or 'heavy'. |\n| `chart_levels[].min` | The lower intensity threshold for the category. |\n| `chart_levels[].max` | The upper intensity threshold for the category. |\n| `description[]` | A localized summary sentence describing anticipated precipitation over the upcoming 90-minute window. |\n| `radar_is_down` | Boolean flag indicating whether the weather radar servicing the location is currently offline. |\n| `observed_at_ms` | Unix millisecond timestamp when the underlying radar observation was captured. |\n\n## Notes\n\n- Radar coverage is restricted to Nordic territories; locations outside this zone or experiencing outages will have no radar data or show `radar_is_down` as true.\n- You must specify the location using `location_id` matching `^[0-9]+-[0-9]+$` (e.g., `1-73738`) or provide a full Yr page URL via `url`.\n- You can look up valid location IDs using [yr-no/search-locations](/apis/yr-no/search-locations) or pair this data with weather station readings from [yr-no/observations](/apis/yr-no/observations).\n- Data comes from Yr and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/yr-no/nowcast",
+  "created_at": "2026-12-28T15:42:01.433Z"
+}

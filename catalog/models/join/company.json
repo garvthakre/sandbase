@@ -1,0 +1,55 @@
+{
+  "name": "join/company",
+  "display_name": "JOIN job ads Company",
+  "type": "api",
+  "vendor": "JOIN job ads",
+  "vendor_slug": "join",
+  "description": "To resolve an employer slug (the segment after join.com/companies/) to its numeric company id and city ids before listing jobs, or to read the employer's benefits and offices.",
+  "tags": [
+    "api",
+    "join",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "join",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/join/company"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A pasted employer page URL https://join.com/companies/<slug>. Exactly one of company_slug or url. Pattern: ^https?://."
+      },
+      "company_slug": {
+        "type": "string",
+        "example": "accenture",
+        "description": "The employer's slug on join.com: the segment after https://join.com/companies/ (equals company.domain in JOIN payloads), e.g. accenture, join. Case-insensitive. Pattern: ^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# JOIN job ads Company API\n\nThe JOIN job ads Company API retrieves public profile details for an employer listed on join.com. It requires either a company slug or the employer's profile page URL. The returned payload includes company identifiers, HQ location, employee size range, benefits, core values, and office locations with active job counts.\n\n## Use cases\n\n- Resolve an employer slug into its numeric company_id and office city IDs before querying jobs.\n- Extract workplace benefits and corporate values to display on job aggregator profile pages.\n- Map an employer's physical office footprint and track the distribution of active job openings per location.\n- Enrich company database records with verified headquarters coordinates, industry metadata, and official social media links.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/join/company\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"company_slug\": \"accenture\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `company_slug` | string | No | The employer's slug on join.com: the segment after https://join.com/companies/ (equals company.domain in JOIN payloads), e.g. accenture, join. Case-insensitive. Pattern: ^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$. |\n| `url` | string | No | A pasted employer page URL https://join.com/companies/<slug>. Exactly one of company_slug or url. Pattern: ^https?://. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"benefits\": [\n    {\n      \"description\": \"Funded training, courses and certifications to grow your skills.\",\n      \"id\": 6,\n      \"name\": \"Career training\",\n      \"type\": \"DEVELOPMENT\"\n    }\n  ],\n  \"company_id\": 1067,\n  \"company_slug\": \"accenture\",\n  \"description\": \"Accenture is a business reinvention and technology company. Our ambition is to be the reinvention partner of choice for our clients and lead in the safe, wid...\",\n  \"id_param\": \"1067-accenture\",\n  \"industry\": {\n    \"id\": 402,\n    \"name\": \"Strategic Management Services\",\n    \"slug\": \"strategic_management_services\"\n  },\n  \"is_public\": true,\n  \"lat\": 47.37689971923828,\n  \"linkedin_url\": \"https://www.linkedin.com/company/accenture-dach\",\n  \"lng\": 8.5416898727417,\n  \"location\": \"Zürich, Switzerland\",\n  \"logo_id\": \"5b741e1ed6ed89002375215b\",\n  \"name\": \"Accenture\",\n  \"number_of_employees\": \"5001+\",\n  \"observed_at_ms\": 1798442043859,\n  \"offices\": [\n    {\n      \"city_id\": \"d2dbd866-b642-4378-ae00-33a6b3e48f4f\",\n      \"city_name\": \"Frankfurt am Main\",\n      \"country_id\": 86,\n      \"country_name\": \"Germany\",\n      \"id\": 111836,\n      \"is_default\": true,\n      \"name\": null,\n      \"online_jobs_count\": 5,\n      \"postal_code\": null,\n      \"street_name\": null,\n      \"street_number\": null\n    }\n  ],\n  \"social_media_links\": [\n    {\n      \"platform\": \"INSTAGRAM\",\n      \"url\": \"https://www.instagram.com/accenturedach/\"\n    }\n  ],\n  \"source\": \"join.com\",\n  \"source_url\": \"https://join.com/api/companies/by-domain/accenture?locale=en-us\",\n  \"spontaneous_application_enabled\": true,\n  \"url\": \"https://join.com/companies/accenture\",\n  \"values\": [\n    {\n      \"id\": 8,\n      \"name\": \"Community\"\n    }\n  ],\n  \"website\": \"https://www.accenture.com/de-en/careers\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `company_id` | The unique numeric identifier assigned to the employer by JOIN. |\n| `company_slug` | The company's URL handle used on join.com/companies/. |\n| `number_of_employees` | The company size category represented as a range string, such as '5001+'. |\n| `industry.name` | The standard name of the business sector the company operates in. |\n| `benefits[].name` | The short title of an employee perk or benefit offered by the company. |\n| `offices[].city_id` | The UUID of the city where this office is located, usable as a filter in job searches. |\n| `offices[].online_jobs_count` | The integer count of currently active job postings associated with this office location. |\n| `social_media_links[].url` | The web address for an official company profile on an external social network. |\n| `spontaneous_application_enabled` | Boolean flag indicating whether the employer accepts open-ended or unsolicited applications. |\n\n## Notes\n\n- Provide exactly one lookup parameter: either `company_slug` (e.g., 'accenture') or the full profile `url`.\n- Use the returned `company_id` and office `city_id` values to query targeted open positions via [join/jobs](/apis/join/jobs).\n- Office street names and postal codes may return null if the employer has not configured full address details.\n- Data comes from JOIN job ads and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/join/company",
+  "created_at": "2026-12-28T05:14:36.041Z"
+}

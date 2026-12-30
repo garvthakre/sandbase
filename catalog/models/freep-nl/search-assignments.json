@@ -1,0 +1,71 @@
+{
+  "name": "freep-nl/search-assignments",
+  "display_name": "Freep interim assignments Search Assignments",
+  "type": "api",
+  "vendor": "Freep interim assignments",
+  "vendor_slug": "freep-nl",
+  "description": "Search Dutch interim assignments using keyword queries. Filter by province and segment to retrieve matching contract postings and organization details.",
+  "tags": [
+    "api",
+    "freep-nl",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "freep-nl",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/freep-nl/search-assignments"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "query": {
+        "type": "string",
+        "example": "query=",
+        "description": "Free-text keywords. Every whitespace-separated word must occur (case-insensitive substring) in the title, hiring organisation, segment or province, which reproduces the site's own client-side search without the 10-result cap of the API's `query=` parameter."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque continuation from a previous page's `next_cursor` (an offset into the filtered, newest-first result set). Omit for the first page."
+      },
+      "segment": {
+        "type": "string",
+        "example": "ICT Informatievoorziening",
+        "description": "Exact segment (category) name as the site spells it, e.g. `ICT Informatievoorziening`, `Juridisch`, `Financieel Economisch` (24 values; the `available_segments` facet of list_assignments lists them with counts). Matched case-insensitively after trimming."
+      },
+      "province": {
+        "type": "string",
+        "description": "Dutch province name as the site spells it, e.g. `Utrecht`, `Zuid-Holland`, `Noord-Brabant` (the `available_provinces` facet lists the ones in use). Matched case-insensitively after trimming."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 50,
+        "description": "Items per page (default 50, max 200)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Freep interim assignments Search Assignments API\n\nThis endpoint performs a keyword search across all open interim assignments on Freep.nl. It matches every whitespace-separated word in your query against the assignment title, hiring organisation, segment, or province. You can optionally narrow results using province and segment filters, and navigate large result sets with cursor-based pagination.\n\n## Use cases\n\n- Search for open interim contracts mentioning specific technologies or programming languages.\n- Find available freelance opportunities within a targeted municipality or public organization.\n- Monitor role-specific postings such as project manager or legal advisor across the Netherlands.\n- Filter active assignments within a specialized segment down to a specific Dutch province.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/freep-nl/search-assignments\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"query=\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | Opaque continuation from a previous page's `next_cursor` (an offset into the filtered, newest-first result set). Omit for the first page. |\n| `page_size` | number | No | Items per page (default 50, max 200). |\n| `province` | string | No | Dutch province name as the site spells it, e.g. `Utrecht`, `Zuid-Holland`, `Noord-Brabant` (the `available_provinces` facet lists the ones in use). Matched case-insensitively after trimming. |\n| `query` | string | Yes | Free-text keywords. Every whitespace-separated word must occur (case-insensitive substring) in the title, hiring organisation, segment or province, which reproduces the site's own client-side search without the 10-result cap of the API's `query=` parameter. |\n| `segment` | string | No | Exact segment (category) name as the site spells it, e.g. `ICT Informatievoorziening`, `Juridisch`, `Financieel Economisch` (24 values; the `available_segments` facet of list_assignments lists them with counts). Matched case-insensitively after trimming. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"assignments\": [],\n  \"available_provinces\": [\n    {\n      \"count\": 121,\n      \"name\": \"Gelderland\"\n    }\n  ],\n  \"available_segments\": [\n    {\n      \"count\": 118,\n      \"name\": \"ICT Informatievoorziening\"\n    }\n  ],\n  \"count\": 0,\n  \"listing_url\": \"https://api.freep.nl/v1/assignments\",\n  \"next_cursor\": null,\n  \"observed_at_ms\": 1798473101741,\n  \"offset\": 0,\n  \"province\": null,\n  \"query\": \"query=\",\n  \"segment\": null,\n  \"site_total\": 611,\n  \"total_count\": 0\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `assignments` | List of assignment objects that match all search query terms and optional filter criteria. |\n| `available_provinces` | Array of province facet objects containing the province name and current total count of active assignments. |\n| `available_segments` | Array of category facet objects containing the segment name and current total count of active assignments. |\n| `count` | The number of matching assignment items returned in the current page. |\n| `listing_url` | The source URL used to retrieve the active assignment data. |\n| `next_cursor` | Opaque pagination token to retrieve the next page of results, or null when on the last page. |\n| `observed_at_ms` | Unix timestamp in milliseconds indicating when the source data was fetched. |\n| `site_total` | The total number of open assignments published across the entire site regardless of filters. |\n| `total_count` | The total number of assignments matching the given query and filter parameters. |\n\n## Notes\n\n- Queries are split by whitespace, and every word must match case-insensitively within the title, organization, segment, or province.\n- Pagination uses the `cursor` parameter; pass the string returned in `next_cursor` to fetch subsequent pages (page sizes range from 1 to 200, defaulting to 50).\n- If no assignments match the search terms, `assignments` is returned as an empty array and `total_count` is 0.\n- To browse all open postings without free-text matching, use [freep-nl/list-assignments](/apis/freep-nl/list-assignments).\n- Data comes from Freep interim assignments and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/freep-nl/search-assignments",
+  "created_at": "2026-12-28T14:41:02.704Z"
+}

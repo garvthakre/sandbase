@@ -1,0 +1,79 @@
+{
+  "name": "dell/manual-chapter",
+  "display_name": "Dell Manual Chapter",
+  "type": "api",
+  "vendor": "Dell",
+  "vendor_slug": "dell",
+  "description": "After support_documents gave you a book_id and a guid, read a chapter; use the returned toc to find the guid of 'Keyboard', 'External ports and slots', 'Power adapter' or any other specification chapter.",
+  "tags": [
+    "api",
+    "dell",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "dell",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/dell/manual-chapter"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "book_id",
+      "guid",
+      "product_code"
+    ],
+    "properties": {
+      "guid": {
+        "type": "string",
+        "example": "guid-f4d96b7c-8a4a-4f24-8b88-1f81d17905bb",
+        "description": "Chapter guid, e.g. guid-f4d96b7c-8a4a-4f24-8b88-1f81d17905bb. Pattern: ^guid-[0-9a-fA-F-]{8,60}$."
+      },
+      "topic": {
+        "type": "string",
+        "description": "Optional chapter slug for the URL path; Dell resolves the chapter by guid, so any slug works. Pattern: ^[A-Za-z0-9][A-Za-z0-9_-]{0,159}$."
+      },
+      "locale": {
+        "type": "string",
+        "example": "en-us",
+        "description": "Manual language/locale (Dell posts manuals in 30+ languages). Pattern: ^[a-z]{2}-[a-z]{2}$."
+      },
+      "book_id": {
+        "type": "string",
+        "example": "dellpro16plus_pb-16250_om",
+        "description": "Manual book id, e.g. dellpro16plus_pb-16250_om. Pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]{1,119}$."
+      },
+      "product_code": {
+        "type": "string",
+        "example": "dell-pro-pb16250-laptop",
+        "description": "Support product code, e.g. dell-pro-pb16250-laptop. Pattern: ^[A-Za-z0-9][A-Za-z0-9_-]{1,119}$."
+      },
+      "toc_max_depth": {
+        "type": "number",
+        "example": 1,
+        "description": "Deepest table-of-contents level to return: 0 = top-level chapters only, 1 (default) = chapters and their sections (the specification sections such as Keyboard or External ports and slots live at depth 1)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Dell Manual Chapter API\n\nThis API retrieves the full content of an individual chapter or topic from an HTML-based Dell product manual. It requires a manual book identifier, a product code, and a chapter GUID, which can be obtained via [dell/support-documents](/apis/dell/support-documents). Responses include text paragraphs, structured specification tables, advisory notes, and the manual's table of contents.\n\n## Use cases\n\n- Extract hardware specification tables for components such as keyboards, displays, or power adapters.\n- Retrieve official advisory notes and warnings associated with specific device maintenance topics.\n- Traverse a product manual's structure by using the returned table of contents and chapter GUIDs.\n- Fetch translated documentation content by requesting different regional language locales.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/dell/manual-chapter\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"book_id\": \"dellpro16plus_pb-16250_om\", \"guid\": \"guid-f4d96b7c-8a4a-4f24-8b88-1f81d17905bb\", \"product_code\": \"dell-pro-pb16250-laptop\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `book_id` | string | Yes | Manual book id, e.g. dellpro16plus_pb-16250_om. Pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]{1,119}$. |\n| `guid` | string | Yes | Chapter guid, e.g. guid-f4d96b7c-8a4a-4f24-8b88-1f81d17905bb. Pattern: ^guid-[0-9a-fA-F-]{8,60}$. |\n| `locale` | string | No | Manual language/locale (Dell posts manuals in 30+ languages). Pattern: ^[a-z]{2}-[a-z]{2}$. |\n| `product_code` | string | Yes | Support product code, e.g. dell-pro-pb16250-laptop. Pattern: ^[A-Za-z0-9][A-Za-z0-9_-]{1,119}$. |\n| `toc_max_depth` | number | No | Deepest table-of-contents level to return: 0 = top-level chapters only, 1 (default) = chapters and their sections (the specification sections such as Keyboard or External ports and slots live at depth 1). |\n| `topic` | string | No | Optional chapter slug for the URL path; Dell resolves the chapter by guid, so any slug works. Pattern: ^[A-Za-z0-9][A-Za-z0-9_-]{0,159}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"book_id\": \"dellpro16plus_pb-16250_om\",\n  \"book_title\": \"Dell Pro 16 Plus PB16250 (Intel Core Ultra 200V Series) Owner's Manual\",\n  \"guid\": \"guid-f4d96b7c-8a4a-4f24-8b88-1f81d17905bb\",\n  \"locale\": \"en-us\",\n  \"notes\": [\n    \"NOTE:You can define the primary behavior of the function keys (F1–F12) by changing Function Key Behavior in the BIOS Setup program.\"\n  ],\n  \"observed_at_ms\": 1798474360402,\n  \"paragraphs\": [\n    \"The following table lists the keyboard specifications of your Dell Pro 16 Plus.\"\n  ],\n  \"product_code\": \"dell-pro-pb16250-laptop\",\n  \"tables\": [\n    {\n      \"caption\": \"Table 1. Keyboard specifications\",\n      \"headers\": [\n        \"Description\"\n      ],\n      \"rows\": [\n        [\n          \"Keyboard type\"\n        ]\n      ]\n    }\n  ],\n  \"title\": \"Keyboard\",\n  \"toc\": [\n    {\n      \"depth\": 0,\n      \"guid\": \"guid-5b8de7b7-879f-45a4-88e0-732155904029\",\n      \"slug\": \"notes-cautions-and-warnings\",\n      \"title\": \"Notes, cautions, and warnings\"\n    }\n  ],\n  \"toc_count\": 97,\n  \"toc_max_depth\": 1,\n  \"toc_total\": 177,\n  \"url\": \"https://www.dell.com/support/manuals/en-us/dell-pro-pb16250-laptop/dellpro16plus_pb-16250_om/topic?guid=guid-f4d96b7c-8a4a-4f24-8b88-1f81d17905bb&lang=en-us\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `book_title` | The full title of the manual as published by Dell. |\n| `title` | The title of the requested chapter or topic. |\n| `paragraphs[]` | An array of text paragraphs contained within the chapter. |\n| `notes[]` | An array of highlighted notes, warnings, or operational tips from the chapter. |\n| `tables[].caption` | The descriptive title or caption identifying a specification table. |\n| `tables[].headers[]` | An array of column header names for a specification table. |\n| `toc[].guid` | The unique identifier for a table of contents entry, used to query that specific chapter. |\n| `toc[].depth` | The hierarchy level of the chapter in the table of contents, where 0 is top-level. |\n| `observed_at_ms` | The Unix timestamp in milliseconds when the chapter data was retrieved. |\n\n## Notes\n\n- Use [dell/support-documents](/apis/dell/support-documents) to discover valid `book_id` and chapter `guid` values for a given `product_code`.\n- The `guid` parameter must adhere to the `^guid-[0-9a-fA-F-]{8,60}$` format; invalid or missing chapter GUIDs will result in a not_found error.\n- The `toc_max_depth` parameter defaults to 1, returning top-level chapters (0) and secondary sections (1); set to 0 to only receive top-level chapters.\n- Data comes from Dell and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/dell/manual-chapter",
+  "created_at": "2026-12-28T14:29:17.882Z"
+}

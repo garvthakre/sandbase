@@ -1,0 +1,53 @@
+{
+  "name": "law-co-il/rulings-get-item",
+  "display_name": "law.co.il Rulings Get Item",
+  "type": "api",
+  "vendor": "law.co.il",
+  "vendor_slug": "law-co-il",
+  "description": "Pass a card's url (or its path) from search, list_items or latest_feed.",
+  "tags": [
+    "api",
+    "law-co-il",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "law-co-il",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/law-co-il/rulings-get-item"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "url"
+    ],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "https://www.law.co.il/computer-law/2026/12/28/biton-v-google-llc/",
+        "description": "Item URL (https://www.law.co.il/{section}/{yyyy}/{mm}/{dd}/{slug}/) or the same path starting with '/'."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# law.co.il Rulings Get Item API\n\nThis API retrieves full details for a single law.co.il article or ruling. It accepts an item URL or relative path and returns parsed case numbers, party names, editorial summaries, decision metadata, linked judgment PDFs, and related articles.\n\n## Use cases\n\n- Download original court ruling PDFs associated with a specific case summary.\n- Extract structured legal metadata such as court names, presiding judges, and decision dates.\n- Display the full editorial text and topic tags for an individual legal article.\n- Map plaintiff and defendant entities from Israeli technology law rulings.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/law-co-il/rulings-get-item\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"url\": \"https://www.law.co.il/computer-law/2026/12/28/biton-v-google-llc/\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `url` | string | Yes | Item URL (https://www.law.co.il/{section}/{yyyy}/{mm}/{dd}/{slug}/) or the same path starting with '/'. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"author\": {\n    \"name\": \"עו\\\"ד טל קפלן\",\n    \"url\": \"https://www.law.co.il/lawyers/tal-kaplan/\"\n  },\n  \"body_text\": \"התובע מבקש לרתום את ביהמ\\\"ש לאשרר תרגיל חקירה שיצר, כדי לאשש חשד על פרופילים פיקטיביים, חלף הבאת ראיות עצמאיות (החלטה, שלום בת-ים, השופטת אידית קליימן-בלק, 21...\",\n  \"case_number\": \"ת\\\"א 42323-04-22\",\n  \"decision\": {\n    \"court\": \"שלום בת-ים\",\n    \"decided_on\": \"2026-12-21\",\n    \"judges\": \"השופטת אידית קליימן-בלק\",\n    \"kind\": \"החלטה\"\n  },\n  \"documents\": [\n    {\n      \"label\": \"עיון במסמך\",\n      \"url\": \"https://www.law.co.il/media/computer-law/biton36.pdf\"\n    }\n  ],\n  \"headline\": \"התובע מבקש לרתום את ביהמ\\\"ש לאשרר תרגיל חקירה שיצר, כדי לאשש חשד על פרופילים פיקטיביים, חלף הבאת ראיות עצמאיות (החלטה, שלום בת-ים, השופטת אידית קליימן-בלק, 21...\",\n  \"observed_at_ms\": 1798476699209,\n  \"parties\": {\n    \"defendant\": \"Google LLC\",\n    \"plaintiff\": \"ביטון\"\n  },\n  \"path\": \"/computer-law/2026/12/28/biton-v-google-llc/\",\n  \"published_at\": \"2026-12-28T15:26:32+02:00\",\n  \"reading_time\": \"דקה אחת\",\n  \"related\": [\n    {\n      \"section\": \"computer-law\",\n      \"title\": \"ת\\\"א 54965-12-23 ברסלר נ' יוחאי\",\n      \"url\": \"https://www.law.co.il/computer-law/2026/10/21/bressler-v-yohai/\"\n    }\n  ],\n  \"section\": \"computer-law\",\n  \"slug\": \"biton-v-google-llc\",\n  \"source_url\": \"https://www.law.co.il/computer-law/2026/12/28/biton-v-google-llc/\",\n  \"title\": \"ת\\\"א 42323-04-22 ביטון נ' Google LLC\",\n  \"topics\": [\n    {\n      \"name\": \"אחריות ספקים\",\n      \"slug\": \"suppliers-liability\"\n    }\n  ],\n  \"url\": \"https://www.law.co.il/computer-law/2026/12/28/biton-v-google-llc/\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `case_number` | The court docket or case identification number in standard Israeli format. |\n| `parties.plaintiff` | The name of the plaintiff identified in the court proceedings. |\n| `parties.defendant` | The name of the defendant identified in the court proceedings. |\n| `decision.decided_on` | The date the decision or judgment was rendered, formatted as YYYY-MM-DD. |\n| `decision.court` | The specific court that issued the ruling. |\n| `documents[].url` | Direct URL to the original court judgment PDF file. |\n| `body_text` | The complete editorial summary and analysis of the ruling as plain text. |\n| `published_at` | The publication timestamp of the article in ISO 8601 format with timezone offset. |\n| `topics[].slug` | URL slug identifying the legal classification or topic category. |\n\n## Notes\n\n- Input URLs can be full URLs starting with 'https://www.law.co.il/' or absolute paths beginning with '/'.\n- Item URLs and paths can be obtained using [law-co-il/rulings-search](/apis/law-co-il/rulings-search) or [law-co-il/rulings-list-items](/apis/law-co-il/rulings-list-items).\n- Court judgment PDF filenames under '/media/computer-law/' do not match the article slug and must be retrieved directly from the 'documents' field.\n- Submitting a URL or path that does not exist results in a not_found error.\n- Data comes from law.co.il and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/law-co-il/rulings-get-item",
+  "created_at": "2026-12-28T14:55:16.071Z"
+}

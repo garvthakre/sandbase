@@ -1,0 +1,63 @@
+{
+  "name": "dell/support-documents",
+  "display_name": "Dell Support Documents",
+  "type": "api",
+  "vendor": "Dell",
+  "vendor_slug": "dell",
+  "description": "Given a support product code (from support_search) or a shop platform code (from search_products, lowercased), list the owner's manual, setup guide, statements and release notes.",
+  "tags": [
+    "api",
+    "dell",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "dell",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/dell/support-documents"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "product_code"
+    ],
+    "properties": {
+      "locale": {
+        "type": "string",
+        "example": "en-us",
+        "description": "Pattern: ^[a-z]{2}-[a-z]{2}$."
+      },
+      "source_type": {
+        "type": "string",
+        "example": "manuals",
+        "description": "Support tab to list; only manuals is verified."
+      },
+      "product_code": {
+        "type": "string",
+        "example": "dell-pro-pb16250-laptop",
+        "description": "Support product code (dell-pro-pb16250-laptop) or shop platform code (dellproplus16laptoppb16250). Pattern: ^[A-Za-z0-9][A-Za-z0-9_-]{1,119}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Dell Support Documents API\n\nThe Dell Support Documents API retrieves support documentation, user guides, and release notes associated with a specific Dell product. It requires a Dell support product code or shop platform code, along with optional locale and source type parameters. The response provides metadata, document URLs, and identifiers required to retrieve individual manual chapters.\n\n## Use cases\n\n- Find direct links to official owner's manuals and setup guides for a specific Dell device.\n- Retrieve the book ID and starting chapter GUID to fetch chapter contents using the manual chapter API.\n- Identify software release notes and statements published for a given platform.\n- Look up support taxonomy identifiers like tag ID, platform code, and line of business from a product code.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/dell/support-documents\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"product_code\": \"dell-pro-pb16250-laptop\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `locale` | string | No | Pattern: ^[a-z]{2}-[a-z]{2}$. |\n| `product_code` | string | Yes | Support product code (dell-pro-pb16250-laptop) or shop platform code (dellproplus16laptoppb16250). Pattern: ^[A-Za-z0-9][A-Za-z0-9_-]{1,119}$. |\n| `source_type` | string | No | Support tab to list; only manuals is verified. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 14,\n  \"documents\": [\n    {\n      \"book_id\": \"dellpro16plus_pb-16250_om_arl\",\n      \"description\": \"The Owner’s Manual is a guide for end users that includes features and specifications, hardware removal and replacement instructions, troubleshooting, and more.\",\n      \"guid\": \"guid-d3cb1479-5af9-4e2f-9a8b-416fc88c775d\",\n      \"kind\": \"html_manual\",\n      \"title\": \"Dell Pro 16 Plus PB16250 (Intel Core Ultra 200U Series/Intel Core 100U and 200U Series) Owner's Manual\",\n      \"updated\": \"August 31, 2026\",\n      \"url\": \"https://www.dell.com/support/manuals/en-us/dell-pro-pb16250-laptop/dellpro16plus_pb-16250_om_arl/Views-of-Dell-Pro-16-Plus?guid=guid-d3cb1479-5af9-4e2f-9a8b-...\"\n    }\n  ],\n  \"lob\": \"Dell Pro Laptops\",\n  \"locale\": \"en-us\",\n  \"observed_at_ms\": 1798474360498,\n  \"platform_code\": \"dellproplus16laptoppb16250\",\n  \"product_code\": \"dell-pro-pb16250-laptop\",\n  \"product_name\": \"Dell Pro 16 Plus PB16250\",\n  \"source_type\": \"manuals\",\n  \"support_product_code\": \"dell-pro-pb16250-laptop\",\n  \"support_url\": \"https://www.dell.com/support/product-details/en-us/product/dell-pro-pb16250-laptop/resources/manuals\",\n  \"tag_id\": \"1061691\",\n  \"total\": 14\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of document items returned in the current response. |\n| `documents[].book_id` | The unique identifier for an HTML manual, used to query chapter contents. |\n| `documents[].guid` | The unique identifier for the document or initial chapter section. |\n| `documents[].kind` | The document type classification, such as html_manual. |\n| `documents[].title` | The display title of the document or manual. |\n| `documents[].updated` | The human-readable publication or revision date of the document. |\n| `documents[].url` | The canonical web URL to view the document on Dell Support. |\n| `platform_code` | The Dell shop platform identifier associated with the product. |\n| `support_product_code` | The Dell support product slug corresponding to the requested hardware. |\n| `tag_id` | The internal Dell support tag identifier string for the product. |\n\n## Notes\n\n- The product_code parameter accepts either a support product code obtained from [dell/support-search](/apis/dell/support-search) or a lowercased shop platform code from [dell/search-products](/apis/dell/search-products).\n- Passing an invalid or unrecognized product_code returns a not_found error response.\n- For documents with a kind of html_manual, pass the returned book_id and guid into [dell/manual-chapter](/apis/dell/manual-chapter) to access the document content.\n- The locale parameter expects an ISO language and country code combination matching the pattern ^[a-z]{2}-[a-z]{2}$ (for example, en-us).\n- Data comes from Dell and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/dell/support-documents",
+  "created_at": "2026-12-28T14:29:26.418Z"
+}

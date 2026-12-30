@@ -6,7 +6,7 @@
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 
-Which national tariff lines under an HS6 code a reporter traded with a partner in a period, with value, quantity and weight, e.g.
+Pull national tariff-line trade records and shipment volumes by reporting country code and period, with optional filters for commodity and partner.
 
 ## Pricing
 

@@ -1,0 +1,62 @@
+{
+  "name": "geoportail-urbanisme-gouv-fr/search-documents",
+  "display_name": "Géoportail de l'Urbanisme Search Documents",
+  "type": "api",
+  "vendor": "Géoportail de l'Urbanisme",
+  "vendor_slug": "geoportail-urbanisme-gouv-fr",
+  "description": "Finding active zoning plans and public-utility servitudes for a French municipality or department.",
+  "tags": [
+    "api",
+    "geoportail-urbanisme-gouv-fr",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "geoportail-urbanisme-gouv-fr",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/geoportail-urbanisme-gouv-fr/search-documents"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "grid"
+    ],
+    "properties": {
+      "grid": {
+        "type": "string",
+        "example": "33063",
+        "description": "French INSEE municipality code (e.g. '75056' for Paris, '33063' for Bordeaux) or department code (e.g. '50')."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum number of documents to return (default 20)."
+      },
+      "doc_type": {
+        "type": "string",
+        "description": "Optional document type filter (e.g. 'PLU', 'PSMV', 'SUP', 'SCOT', 'CC')."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Géoportail de l'Urbanisme Search Documents API\n\nThis API searches active French urban planning and public servitude documents, such as local development plans (PLU) and public-utility easements (SUP). It requires an INSEE municipality or department code and supports optional filtering by document type. Responses provide document metadata, legal statuses, servitude classifications, and document identifiers.\n\n## Use cases\n\n- Identifying active local urban zoning regulations (PLU) for a specific municipality prior to property development.\n- Checking public-utility servitudes (SUP), such as flood prevention infrastructure or road alignment constraints, on a parcel.\n- Retrieving unique document IDs to download full planning dossiers and associated GIS layers.\n- Auditing municipal planning documents by verifying their legal and operational statuses.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/geoportail-urbanisme-gouv-fr/search-documents\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"grid\": \"33063\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `doc_type` | string | No | Optional document type filter (e.g. 'PLU', 'PSMV', 'SUP', 'SCOT', 'CC'). |\n| `grid` | string | Yes | French INSEE municipality code (e.g. '75056' for Paris, '33063' for Bordeaux) or department code (e.g. '50'). |\n| `limit` | number | No | Maximum number of documents to return (default 20). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"grid\": \"33063\",\n  \"results\": [\n    {\n      \"bbox\": [\n        -0.5504649\n      ],\n      \"doc_type\": \"SUP\",\n      \"effective_status\": \"EN_VIGUEUR\",\n      \"grid_name\": \"33063\",\n      \"grid_title\": \"BORDEAUX\",\n      \"grid_type\": \"municipality\",\n      \"id\": \"9ec81275462c4226fdeba75d8b0b8b40\",\n      \"legal_status\": \"APPROVED\",\n      \"name\": \"243300316_SUP_33063_PM7\",\n      \"original_name\": \"243300316_PM7_33063_20250717\",\n      \"publication_date\": \"03/10/2025 09:17:07\",\n      \"status\": \"document.production\",\n      \"sup_category_code\": \"PM7\",\n      \"sup_category_label\": \"Servitudes relatives aux ouvrages ou infrastructures permettant de prévenir les inondations ou les submersions\",\n      \"update_date\": \"03/10/2025 09:17:07\",\n      \"url\": \"https://www.geoportail-urbanisme.gouv.fr/api/document/9ec81275462c4226fdeba75d8b0b8b40/details\"\n    }\n  ],\n  \"total_matched\": 2\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `grid` | The queried French INSEE municipality code or department code. |\n| `total_matched` | Total count of active planning documents matching the search criteria. |\n| `results[].id` | Unique alphanumeric identifier of the document record. |\n| `results[].doc_type` | Urban planning document type, such as SUP, PLU, PSMV, SCOT, or CC. |\n| `results[].effective_status` | Operational enforcement status of the document, such as EN_VIGUEUR. |\n| `results[].legal_status` | Administrative legal validation state, such as APPROVED. |\n| `results[].bbox` | Spatial bounding box coordinates defining the geographical extent of the document. |\n| `results[].sup_category_code` | Public-utility servitude classification code (e.g. PM7 for flood prevention, EL7 for road alignment) when doc_type is SUP. |\n| `results[].publication_date` | Timestamp of document publication in DD/MM/YYYY HH:mm:ss format. |\n| `results[].url` | Direct API endpoint URL to retrieve the full document details. |\n\n## Notes\n\n- The grid parameter requires a 5-digit INSEE municipality code (e.g., '33063') or a department code (e.g., '50'); find these using [geoportail-urbanisme-gouv-fr/lookup-grid](/apis/geoportail-urbanisme-gouv-fr/lookup-grid).\n- Results can be restricted to specific document categories by passing doc_type with values like 'PLU', 'PSMV', 'SUP', 'SCOT', or 'CC'.\n- Pass the returned results[].id to [geoportail-urbanisme-gouv-fr/get-document](/apis/geoportail-urbanisme-gouv-fr/get-document) to access the underlying files and complete metadata.\n- Result sets default to 20 items unless configured via the limit parameter.\n- Data comes from Géoportail de l'Urbanisme and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/geoportail-urbanisme-gouv-fr/search-documents",
+  "created_at": "2026-12-28T14:41:42.955Z"
+}

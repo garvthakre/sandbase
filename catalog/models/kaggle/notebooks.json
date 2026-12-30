@@ -1,0 +1,69 @@
+{
+  "name": "kaggle/notebooks",
+  "display_name": "Kaggle Notebooks",
+  "type": "api",
+  "vendor": "Kaggle",
+  "vendor_slug": "kaggle",
+  "description": "Finding notebooks for a competition or dataset, the best scoring or most voted.",
+  "tags": [
+    "api",
+    "kaggle",
+    "gen-ai"
+  ],
+  "capabilities": [
+    "api",
+    "kaggle",
+    "gen-ai"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/kaggle/notebooks"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "Page, from 1."
+      },
+      "sort": {
+        "type": "string",
+        "example": "hot",
+        "description": "hot (default), votes, comments, newest, recently_run, views, or by public score: score_high from the highest number, score_low from the lowest, whichever is better for the metric. Scores sort only with competition and without query. Kaggle's counts lag, so a few rows can be slightly out of order."
+      },
+      "query": {
+        "type": "string",
+        "description": "Words to look for. One of query, competition and dataset is needed."
+      },
+      "dataset": {
+        "type": "string",
+        "description": "Only notebooks using this dataset, as owner/name, e.g. uciml/iris."
+      },
+      "competition": {
+        "type": "string",
+        "example": "arc-prize-2025",
+        "description": "Only notebooks made for this competition, e.g. titanic."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Kaggle Notebooks API\n\nReturns a paginated list of public Kaggle notebooks matching a text search, competition, or dataset reference. Each item includes metadata such as author details, vote and view counts, execution environment, and attached input sources. At least one of query, competition, or dataset must be supplied in the request.\n\n## Use cases\n\n- Find top-voted starter notebooks for a specific machine learning competition.\n- Identify notebooks that consume a particular dataset identifier.\n- Monitor recently run solutions submitted to an active competition.\n- Discover public code solutions scored high or low on the competition leaderboard.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/kaggle/notebooks\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"competition\": \"arc-prize-2025\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `competition` | string | No | Only notebooks made for this competition, e.g. titanic. |\n| `dataset` | string | No | Only notebooks using this dataset, as owner/name, e.g. uciml/iris. |\n| `page` | number | No | Page, from 1. |\n| `query` | string | No | Words to look for. One of query, competition and dataset is needed. |\n| `sort` | string | No | hot (default), votes, comments, newest, recently_run, views, or by public score: score_high from the highest number, score_low from the lowest, whichever is better for the metric. Scores sort only with competition and without query. Kaggle's counts lag, so a few rows can be slightly out of order. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 20,\n  \"next_page\": 2,\n  \"notebooks\": [\n    {\n      \"author\": {\n        \"name\": \"christopher athans crow\",\n        \"tier\": \"contributor\",\n        \"username\": \"cchrisaa\"\n      },\n      \"best_public_score\": 0,\n      \"comments\": 0,\n      \"created_at\": \"2025-07-18T05:22:02.826046600Z\",\n      \"language\": \"Python\",\n      \"last_run_at\": \"2025-07-18T05:38:06.083Z\",\n      \"medal\": null,\n      \"notebook\": \"cchrisaa/notebook629303e287\",\n      \"sources\": [\n        {\n          \"kind\": \"competition\",\n          \"name\": \"ARC Prize 2025\",\n          \"url\": \"https://www.kaggle.com/competitions/arc-prize-2025\"\n        }\n      ],\n      \"title\": \"notebook629303e287\",\n      \"url\": \"https://www.kaggle.com/code/cchrisaa/notebook629303e287\",\n      \"uses_gpu\": false,\n      \"version_id\": 251129963,\n      \"views\": 311,\n      \"votes\": 3\n    }\n  ],\n  \"observed_at_ms\": 1798478171643,\n  \"page\": 1\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of notebook records returned in the current page. |\n| `next_page` | The index of the subsequent page, or null if there are no additional pages. |\n| `notebooks[].author.username` | Kaggle username of the notebook's creator. |\n| `notebooks[].best_public_score` | The highest public competition score achieved by this notebook, or null if unsubmitted. |\n| `notebooks[].notebook` | The canonical notebook slug formatted as owner/title. |\n| `notebooks[].sources[].kind` | The category of the attached resource, such as 'competition' or 'dataset'. |\n| `notebooks[].uses_gpu` | Boolean flag indicating whether GPU hardware acceleration was enabled for the run. |\n| `notebooks[].views` | Total count of public views received by the notebook. |\n| `notebooks[].votes` | Total number of upvotes awarded to the notebook. |\n\n## Notes\n\n- Requests require at least one filter: 'query', 'competition', or 'dataset' formatted as 'owner/name'.\n- Results return up to 20 notebooks per page and are paginated via the 'page' parameter starting at 1.\n- Sorting by 'score_high' or 'score_low' is only supported when 'competition' is specified and 'query' is omitted.\n- To retrieve cell source code, output files, or version history for an entry, query [kaggle/notebook](/apis/kaggle/notebook).\n- Data comes from Kaggle and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/kaggle/notebooks",
+  "created_at": "2026-12-28T14:53:51.918Z"
+}

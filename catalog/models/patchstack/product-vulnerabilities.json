@@ -1,0 +1,65 @@
+{
+  "name": "patchstack/product-vulnerabilities",
+  "display_name": "Patchstack WordPress vulnerability database Product Vulnerabilities",
+  "type": "api",
+  "vendor": "Patchstack WordPress vulnerability database",
+  "vendor_slug": "patchstack",
+  "description": "You know a WordPress plugin or theme slug, or have a patchstack.com product or advisory URL, and need its vulnerability history or whether a version is affected.",
+  "tags": [
+    "api",
+    "patchstack",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "patchstack",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/patchstack/product-vulnerabilities"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Pasted patchstack.com database URL. A product page, or one of its advisory pages (then advisory carries that advisory in full)."
+      },
+      "kind": {
+        "type": "string",
+        "example": "plugin",
+        "description": "plugin (default), theme, or core for WordPress itself."
+      },
+      "slug": {
+        "type": "string",
+        "example": "contact-form-7",
+        "description": "Lowercase slug as on WordPress.org, e.g. contact-form-7, elementor, astra."
+      },
+      "limit": {
+        "type": "number",
+        "example": 100,
+        "description": "Most advisories to return, newest first (WordPress core has over 300)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Patchstack WordPress vulnerability database Product Vulnerabilities API\n\nThis API retrieves Patchstack vulnerability advisories and product metadata for a specific WordPress plugin, theme, or WordPress core. It accepts a WordPress.org slug or a direct patchstack.com product or advisory URL and returns advisories sorted newest first. When queried with an advisory URL, it also returns the full details of that targeted advisory.\n\n## Use cases\n\n- Check if an installed WordPress plugin version is affected by known security vulnerabilities.\n- Monitor active exploit status and virtual patch availability across themes or plugins.\n- Retrieve historical CVE records and CVSS ratings for a specific WordPress extension.\n- Extract plugin metadata including active install count, latest release version, and patched status.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/patchstack/product-vulnerabilities\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"slug\": \"contact-form-7\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `kind` | string | No | plugin (default), theme, or core for WordPress itself. |\n| `limit` | number | No | Most advisories to return, newest first (WordPress core has over 300). |\n| `slug` | string | No | Lowercase slug as on WordPress.org, e.g. contact-form-7, elementor, astra. |\n| `url` | string | No | Pasted patchstack.com database URL. A product page, or one of its advisory pages (then advisory carries that advisory in full). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"advisories\": [\n    {\n      \"advisory_slug\": \"wordpress-contact-form-7-plugin-6-2-5-unauthenticated-non-public-post-title-url-and-author-email-disclosure-vulnerability\",\n      \"affected_versions\": \"< 6.2.5\",\n      \"cve_id\": \"CVE-2026-120406\",\n      \"cvss_score\": 3.7,\n      \"disclosed_at\": \"2026-11-18T06:00:07Z\",\n      \"fixed_in\": \"6.2.5\",\n      \"is_exploited\": false,\n      \"kind\": \"plugin\",\n      \"patch_priority\": 1,\n      \"product_name\": \"Contact Form 7\",\n      \"product_slug\": \"contact-form-7\",\n      \"reported_at\": null,\n      \"severity\": \"low\",\n      \"title\": \"Unauthenticated Non-Public Post Title, URL and Author Email Disclosure vulnerability\",\n      \"url\": \"https://patchstack.com/database/wordpress/plugin/contact-form-7/vulnerability/wordpress-contact-form-7-plugin-6-2-5-unauthenticated-non-public-post-title-url...\",\n      \"virtual_patch\": false,\n      \"vulnerability_type\": \"Sensitive Data Exposure\"\n    }\n  ],\n  \"advisory\": null,\n  \"count\": 10,\n  \"observed_at_ms\": 1798477926471,\n  \"product\": {\n    \"active_installs\": 10000000,\n    \"has_vdp\": false,\n    \"kind\": \"plugin\",\n    \"last_updated\": \"2026-12-27T07:39:00Z\",\n    \"latest_version\": \"6.2.7\",\n    \"name\": \"Contact Form 7\",\n    \"patched_count\": 10,\n    \"patchstack_url\": \"https://patchstack.com/database/wordpress/plugin/contact-form-7/vulnerabilities\",\n    \"product_url\": null,\n    \"slug\": \"contact-form-7\",\n    \"unpatched_count\": 0,\n    \"vendor\": null,\n    \"virtual_patch_count\": 5\n  },\n  \"truncated\": false\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `advisories[].title` | The title describing the specific vulnerability advisory. |\n| `advisories[].cve_id` | The assigned standard CVE identifier, such as CVE-2026-120406. |\n| `advisories[].cvss_score` | The numeric CVSS risk score evaluated on a standard 0.0 to 10.0 scale. |\n| `advisories[].affected_versions` | The version range of the software vulnerable to the flaw, such as '< 6.2.5'. |\n| `advisories[].fixed_in` | The version release string containing the fix, or null if unpatched. |\n| `advisories[].is_exploited` | Boolean flag indicating whether the vulnerability is actively exploited in the wild. |\n| `advisories[].virtual_patch` | Boolean flag showing whether a Patchstack virtual patch rule exists for the issue. |\n| `product.active_installs` | The estimated number of active WordPress installations running the product. |\n| `product.latest_version` | The most recent release version available for the product. |\n| `product.unpatched_count` | The total number of currently unpatched vulnerabilities recorded for the product. |\n\n## Notes\n\n- Identify targets either by setting 'slug' with 'kind' (set to 'plugin', 'theme', or 'core') or by passing a direct 'url'.\n- Use the 'limit' parameter to restrict the number of returned advisories up to the total count.\n- Passing an advisory-specific URL populates the top-level 'advisory' field; for broader searches by text or CVE, see [patchstack/search-advisories](/apis/patchstack/search-advisories) or [patchstack/cve-advisories](/apis/patchstack/cve-advisories).\n- Data comes from Patchstack WordPress vulnerability database and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/patchstack/product-vulnerabilities",
+  "created_at": "2026-12-28T15:12:59.915Z"
+}

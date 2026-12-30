@@ -1,0 +1,73 @@
+{
+  "name": "bls/bls-cpi",
+  "display_name": "BLS labor statistics Bls Cpi",
+  "type": "api",
+  "vendor": "BLS labor statistics",
+  "vendor_slug": "bls",
+  "description": "A direct inflation lookup by category; for other CPI items or percent changes use bls_series_search on survey cu and bls_series.",
+  "tags": [
+    "api",
+    "bls",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "bls",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/bls/bls-cpi"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "category"
+    ],
+    "properties": {
+      "category": {
+        "type": "string",
+        "example": "all_items",
+        "description": "CPI-U expenditure category."
+      },
+      "end_year": {
+        "type": "number",
+        "example": 1900,
+        "description": "End year."
+      },
+      "area_code": {
+        "type": "string",
+        "example": "0000",
+        "description": "BLS CPI area code: 0000 U.S. city average, 0100 Northeast, 0200 Midwest, 0300 South, 0400 West, S49A Los Angeles, S12A New York, S23A Chicago, S37B Houston, S49B San Francisco. Pattern: ^[A-Za-z0-9]{4}$."
+      },
+      "start_year": {
+        "type": "number",
+        "example": 1900,
+        "description": "Start year."
+      },
+      "seasonally_adjusted": {
+        "type": "boolean",
+        "example": false,
+        "description": "Seasonally adjusted (CUSR) instead of unadjusted (CUUR). Only available for area_code 0000."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# BLS labor statistics Bls Cpi API\n\nThis API retrieves Consumer Price Index for All Urban Consumers (CPI-U) data for a specified expenditure category and geographic area. It returns monthly index observations alongside the resolved BLS series identifier and metadata. Requests accept parameters to specify the category, area code, seasonal adjustment, and an optional year range spanning up to 10 years.\n\n## Use cases\n\n- Track nationwide monthly inflation trends across standard consumer baskets such as food, energy, and shelter.\n- Compare regional consumer price index levels between major metropolitan areas such as New York and Los Angeles.\n- Calculate historical cost-of-living adjustments over a specific multi-year window.\n- Retrieve baseline unadjusted or seasonally adjusted index values for economic reporting and financial models.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/bls/bls-cpi\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"category\": \"all_items\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `area_code` | string | No | BLS CPI area code: 0000 U.S. city average, 0100 Northeast, 0200 Midwest, 0300 South, 0400 West, S49A Los Angeles, S12A New York, S23A Chicago, S37B Houston, S49B San Francisco. Pattern: ^[A-Za-z0-9]{4}$. |\n| `category` | string | Yes | CPI-U expenditure category. |\n| `end_year` | number | No | End year. |\n| `seasonally_adjusted` | boolean | No | Seasonally adjusted (CUSR) instead of unadjusted (CUUR). Only available for area_code 0000. |\n| `start_year` | number | No | Start year. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"area_code\": \"0000\",\n  \"category\": \"all_items\",\n  \"count\": 35,\n  \"exists\": true,\n  \"first_date\": \"2024-01-01\",\n  \"item_code\": \"SA0\",\n  \"item_name\": \"All items\",\n  \"last_date\": \"2026-11-01\",\n  \"latest\": {\n    \"date\": \"2026-11-01\",\n    \"footnotes\": [],\n    \"latest\": true,\n    \"period\": \"M11\",\n    \"period_name\": \"November\",\n    \"raw_value\": \"336.040\",\n    \"value\": 336.04,\n    \"year\": 2026\n  },\n  \"messages\": [],\n  \"observations\": [\n    {\n      \"date\": \"2024-01-01\",\n      \"footnotes\": [],\n      \"latest\": false,\n      \"period\": \"M01\",\n      \"period_name\": \"January\",\n      \"raw_value\": \"308.417\",\n      \"value\": 308.417,\n      \"year\": 2024\n    }\n  ],\n  \"observed_at_ms\": 1798474740119,\n  \"seasonally_adjusted\": false,\n  \"series_id\": \"CUUR0000SA0\",\n  \"source_url\": \"https://data.bls.gov/timeseries/CUUR0000SA0\",\n  \"units\": \"index (1982-84=100 unless the item footnotes say otherwise)\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `series_id` | The resolved BLS series identifier combining the adjustment code, area code, and item code (for example, CUUR0000SA0). |\n| `category` | The requested CPI-U expenditure category string, such as all_items, food, or shelter. |\n| `area_code` | The four-character BLS geographic area code, default set to 0000 for the U.S. city average. |\n| `seasonally_adjusted` | Boolean indicating whether the series uses seasonal adjustment (CUSR) or unadjusted values (CUUR). |\n| `units` | The measurement unit definition for the index, typically based on 1982-84=100. |\n| `latest.value` | The most recent numeric index value available in the requested observation window. |\n| `observations[].date` | The reference date for the monthly index observation in YYYY-MM-DD format. |\n| `observations[].period` | The BLS reporting period code, such as M01 through M12 for monthly readings. |\n| `observations[].value` | The recorded numeric index value for the specified period. |\n\n## Notes\n\n- The optional query window supports a span of at most 10 years; if start_year and end_year are omitted, the API defaults to the latest 3 years.\n- The seasonally_adjusted flag can only be set to true when area_code is set to 0000 (U.S. city average).\n- To search for specific item codes or calculate percent changes across non-standard CPI series, use [bls/bls-series-search](/apis/bls/bls-series-search) and [bls/bls-series](/apis/bls/bls-series).\n- Data comes from BLS labor statistics and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/bls/bls-cpi",
+  "created_at": "2026-12-28T14:09:16.811Z"
+}

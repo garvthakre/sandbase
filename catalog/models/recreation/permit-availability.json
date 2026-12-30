@@ -1,0 +1,67 @@
+{
+  "name": "recreation/permit-availability",
+  "display_name": "Recreation.gov Permit Availability",
+  "type": "api",
+  "vendor": "Recreation.gov",
+  "vendor_slug": "recreation",
+  "description": "Remaining permit quota per entry point/zone and date for a permit_id from `search` (entity_type permit).",
+  "tags": [
+    "api",
+    "recreation",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "recreation",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/recreation/permit-availability"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "permit_id"
+    ],
+    "properties": {
+      "month": {
+        "type": "string",
+        "description": "Month YYYY-MM (the site only answers whole months). Default: the current month (UTC), or the next month when the current one has no remaining published dates (quotas are published about three days ahead). The `month` field of the output says which month was read. A month of a 50-division permit is about 200 KB of output; filter with `division_ids`. Pattern: ^[0-9]{4}-(0[1-9]|1[0-2])$."
+      },
+      "permit_id": {
+        "type": "string",
+        "example": "445859",
+        "description": "Recreation.gov permit id (digits), e.g. from `search`, or a pasted https://www.recreation.gov/permits/{id} URL."
+      },
+      "division_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"{permit_id}{nn}\"]"
+        ],
+        "description": "Return only these division ids (`{permit_id}{nn}`)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Recreation.gov Permit Availability API\n\nThis API returns daily permit quota availability across an entire calendar month for wilderness and land permits. It requires a Recreation.gov permit ID and optionally accepts a specific target month and a list of division IDs. For each day and division, the response includes total quota, remaining quota, walk-up restrictions, and release status.\n\n## Use cases\n\n- Monitor remaining permit quotas across entry trailheads for a target wilderness area.\n- Check whether specific permit dates are restricted to in-person walk-up reservations.\n- Track permit release dates to schedule automated availability alerts before bookings open.\n- Filter high-division permits down to specific entry zones or camps using division IDs.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/recreation/permit-availability\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"permit_id\": \"445859\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `division_ids` | array<string> | No | Return only these division ids (`{permit_id}{nn}`). |\n| `month` | string | No | Month YYYY-MM (the site only answers whole months). Default: the current month (UTC), or the next month when the current one has no remaining published dates (quotas are published about three days ahead). The `month` field of the output says which month was read. A month of a 50-division permit is about 200 KB of output; filter with `division_ids`. Pattern: ^[0-9]{4}-(0[1-9]/1[0-2])$. |\n| `permit_id` | string | Yes | Recreation.gov permit id (digits), e.g. from `search`, or a pasted https://www.recreation.gov/permits/{id} URL. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"days\": [\n    {\n      \"date\": \"2027-01-01\",\n      \"divisions\": [\n        {\n          \"division_id\": \"44585901\",\n          \"is_walkup\": false,\n          \"not_yet_released\": false,\n          \"quota_remaining\": 30,\n          \"quota_total\": 30,\n          \"release_date\": null\n        }\n      ]\n    }\n  ],\n  \"division_ids\": [\n    \"44585901\"\n  ],\n  \"end_date\": \"2027-01-31\",\n  \"month\": \"2027-01\",\n  \"observed_at_ms\": 1798473194768,\n  \"permit_id\": \"445859\",\n  \"source_url\": \"https://www.recreation.gov/permits/445859\",\n  \"start_date\": \"2027-01-01\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `days[].date` | The calendar date for the permit quota record in YYYY-MM-DD format. |\n| `days[].divisions[].division_id` | Identifier string for the permit division or entry zone. |\n| `days[].divisions[].quota_remaining` | Number of permits currently available to book for the given division and date. |\n| `days[].divisions[].quota_total` | Total maximum permit allocation for the given division and date. |\n| `days[].divisions[].is_walkup` | Whether permits for this division and date can only be issued in person as a walk-up. |\n| `days[].divisions[].not_yet_released` | Whether the quota for this date is held back and not yet open for reservation. |\n| `days[].divisions[].release_date` | Date when unreleased quota becomes available for reservation, or null if already released. |\n| `month` | Calendar month retrieved by the query in YYYY-MM format. |\n| `observed_at_ms` | Unix timestamp in milliseconds representing when the availability record was read. |\n| `source_url` | Web URL for the permit on Recreation.gov. |\n\n## Notes\n\n- Queries only return entire calendar months; the `month` parameter must match the pattern YYYY-MM.\n- To find a valid `permit_id`, search for permits using [recreation/search](/apis/recreation/search).\n- Division names are not included in this endpoint and must be referenced on the permit's web page.\n- Permits with dozens of divisions can produce responses over 200 KB; provide `division_ids` to limit output size.\n- Data comes from Recreation.gov and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/recreation/permit-availability",
+  "created_at": "2026-12-28T15:19:40.796Z"
+}

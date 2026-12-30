@@ -1,0 +1,66 @@
+{
+  "name": "portal-assessor-lacounty/search-parcels",
+  "display_name": "Los Angeles County Assessor Portal Search Parcels",
+  "type": "api",
+  "vendor": "Los Angeles County Assessor Portal",
+  "vendor_slug": "portal-assessor-lacounty",
+  "description": "Find the AIN(s) for a street address or a tract/lot legal description before calling the parcel detail and history functions.",
+  "tags": [
+    "api",
+    "portal-assessor-lacounty",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "portal-assessor-lacounty",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/portal-assessor-lacounty/search-parcels"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum rows to return (1-501). Default 50."
+      },
+      "address_param": {
+        "type": "string",
+        "example": "500 W Temple St",
+        "description": "Situs street address or fragment, e.g. `500 W Temple St` or `251 E Avenue K 6 Lancaster`. Exactly one of `address` or `legal_description` is required."
+      },
+      "include_unmatched": {
+        "type": "boolean",
+        "example": false,
+        "description": "When true, return the upstream relevance-ranked rows (up to `limit`) whether or not they match the query tokens; each row carries `matches_query`. Default false: only matching rows."
+      },
+      "legal_description": {
+        "type": "string",
+        "example": "TRACT # 6809 LOT 12",
+        "description": "Legal description text, e.g. `TRACT # 6809 LOT 12`. Exactly one of `address` or `legal_description` is required."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Los Angeles County Assessor Portal Search Parcels API\n\nThis API searches Los Angeles County parcels by situs address or legal description and returns matching parcel records with their Assessor Identification Numbers (AIN) and Assessor Parcel Numbers (APN). It requires either an address or a legal description query parameter. By default, results are filtered to ensure all alphanumeric tokens from the query appear in the parcel details.\n\n## Use cases\n\n- Look up the AIN for a specific street address before querying detailed property records.\n- Identify parcel identifiers using subdivision tract and lot legal description text.\n- Inspect multiple parcels or commercial lease interests located at a single complex or street address.\n- Retrieve unfiltered relevance-ranked assessor search results by toggling the unmatched row flag.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/portal-assessor-lacounty/search-parcels\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"address_param\": \"500 W Temple St\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `address_param` | string | No | Situs street address or fragment, e.g. `500 W Temple St` or `251 E Avenue K 6 Lancaster`. Exactly one of `address` or `legal_description` is required. |\n| `include_unmatched` | boolean | No | When true, return the upstream relevance-ranked rows (up to `limit`) whether or not they match the query tokens; each row carries `matches_query`. Default false: only matching rows. |\n| `legal_description` | string | No | Legal description text, e.g. `TRACT # 6809 LOT 12`. Exactly one of `address` or `legal_description` is required. |\n| `limit` | number | No | Maximum rows to return (1-501). Default 50. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 8,\n  \"matched_count\": 8,\n  \"observed_at_ms\": 1798476779357,\n  \"parcels\": [\n    {\n      \"ain\": \"8940365501\",\n      \"apn\": \"8940-365-501\",\n      \"legal_description\": \"POSS INT DESC AS FOOD CONCESSION AT HALL OF ADMINISTRATION 500 W TEMPLE ST LEASED FROM LOS ANGELES COUNTY 5161 004 909\",\n      \"matches_query\": true,\n      \"portal_url\": \"https://portal.assessor.lacounty.gov/parceldetail/8940365501\",\n      \"situs_city\": \"LOS ANGELES CA\",\n      \"situs_street\": \"500 W TEMPLE ST\",\n      \"situs_zip\": \"90012-0000\"\n    }\n  ],\n  \"query\": {\n    \"mode\": \"address\",\n    \"text\": \"500 W Temple St\",\n    \"tokens\": [\n      \"500\"\n    ]\n  },\n  \"source_url\": \"https://portal.assessor.lacounty.gov/api/search?search=500+W+Temple+St\",\n  \"truncated\": false,\n  \"upstream_row_count\": 501,\n  \"upstream_total_count\": 501\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of parcel records returned in the response array. |\n| `matched_count` | The number of returned parcels that strictly match all alphanumeric tokens in the query. |\n| `parcels[].ain` | The 10-digit unhyphenated Assessor's Identification Number identifying the parcel. |\n| `parcels[].apn` | The hyphenated Assessor Parcel Number format. |\n| `parcels[].legal_description` | The official recorded legal description text for the parcel. |\n| `parcels[].matches_query` | A boolean indicating whether the parcel meets all token matching criteria for the search query. |\n| `parcels[].portal_url` | Direct URL to view the parcel details on the Los Angeles County Assessor portal. |\n| `parcels[].situs_street` | The street address where the parcel is physically situated. |\n| `query.tokens[]` | The normalized list of alphanumeric query tokens used to evaluate parcel matches. |\n| `upstream_row_count` | The raw number of candidate rows evaluated from the upstream search index before filtering. |\n\n## Notes\n\n- Exactly one of `address_param` or `legal_description` must be provided in the request.\n- A response with zero matching parcels is a standard result indicating no parcel met all query tokens, not an error.\n- Owner names are not included in search results as the county portal does not publish them.\n- Once you obtain an AIN, use [portal-assessor-lacounty/get-parcel](/apis/portal-assessor-lacounty/get-parcel) or [portal-assessor-lacounty/get-parcel-assessment-history](/apis/portal-assessor-lacounty/get-parcel-assessment-history) to inspect property values and characteristics.\n- Data comes from Los Angeles County Assessor Portal and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/portal-assessor-lacounty/search-parcels",
+  "created_at": "2026-12-28T15:14:47.757Z"
+}

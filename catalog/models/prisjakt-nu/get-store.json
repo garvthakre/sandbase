@@ -1,0 +1,60 @@
+{
+  "name": "prisjakt-nu/get-store",
+  "display_name": "Prisjakt Sweden Get Store",
+  "type": "api",
+  "vendor": "Prisjakt Sweden",
+  "vendor_slug": "prisjakt-nu",
+  "description": "Checking a retailer seen in get_product offers before buying.",
+  "tags": [
+    "api",
+    "prisjakt-nu",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "prisjakt-nu",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/prisjakt-nu/get-store"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A prisjakt.nu store URL such as https://www.prisjakt.nu/butiksinfo.php?f=113"
+      },
+      "store_id": {
+        "type": "number",
+        "example": 113,
+        "description": "Prisjakt store id (the `f` parameter of butiksinfo.php, `store.id` on offers)."
+      },
+      "reviews_page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page of 10 store reviews."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Prisjakt Sweden Get Store API\n\nThe Prisjakt Sweden Get Store API retrieves detailed profile information, ratings, and customer reviews for retailers listed on Prisjakt Sweden. It requires either a numeric Prisjakt store ID or a full store profile URL, along with an optional page number for paginated reviews. The response includes company metadata, supported payment methods, aggregate rating breakdowns, and the latest customer feedback.\n\n## Use cases\n\n- Verify retailer legitimacy and company registration details before purchasing from offers found via [prisjakt-nu/get-product](/apis/prisjakt-nu/get-product).\n- Monitor customer sentiment and recent feedback trends for competitor retailers operating in Sweden.\n- Evaluate available payment options, payment providers, and customer support channels for specific merchants.\n- Track historical store awards and overall star ratings across Swedish e-commerce stores.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/prisjakt-nu/get-store\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"store_id\": 113}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `reviews_page` | number | No | 1-based page of 10 store reviews. |\n| `store_id` | number | No | Prisjakt store id (the `f` parameter of butiksinfo.php, `store.id` on offers). |\n| `url` | string | No | A prisjakt.nu store URL such as https://www.prisjakt.nu/butiksinfo.php?f=113 |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"awards\": [\n    {\n      \"id\": \"24-2017\",\n      \"main_award\": false,\n      \"name\": \"Årets onlinevaruhus\",\n      \"year\": 2017\n    }\n  ],\n  \"company_info_url\": null,\n  \"company_name\": \"Webhallen Sverige AB\",\n  \"company_number\": \"5565588224\",\n  \"country\": \"SE\",\n  \"country_code\": \"se\",\n  \"country_name\": \"Sverige\",\n  \"currency\": \"SEK\",\n  \"featured\": true,\n  \"has_more_reviews\": true,\n  \"homepage_clickout_url\": \"https://www.prisjakt.nu/go-to-shop/113/home?client_id=1331\",\n  \"logo\": \"https://pricespy-75b8.kxcdn.com/g/ftg_logos/sizes/176/3/113.png\",\n  \"marketplace\": false,\n  \"name\": \"Webhallen\",\n  \"next_reviews_page\": 2,\n  \"observed_at_ms\": 1798477231963,\n  \"payment_options\": [\n    \"CARD\"\n  ],\n  \"payment_providers\": [\n    \"KLARNA\"\n  ],\n  \"rating\": {\n    \"count\": 32699,\n    \"count_total\": 104477,\n    \"distribution\": [\n      {\n        \"count\": 60,\n        \"percentage\": 23.44,\n        \"score\": 1\n      }\n    ],\n    \"score\": 4.55\n  },\n  \"reviews\": [\n    {\n      \"author_name\": \"max_melander\",\n      \"author_review_count\": 1,\n      \"created_at\": \"2026-12-28\",\n      \"id\": \"i2755584\",\n      \"like_score\": 0,\n      \"purchase_date\": null,\n      \"rating\": 10,\n      \"rating_out_of_5\": 5,\n      \"reply\": null,\n      \"reply_date\": null,\n      \"text\": \"Legendarisk härlig personal//Big up\",\n      \"updated_at\": null,\n      \"verified_purchase\": false\n    }\n  ],\n  \"reviews_count\": 10,\n  \"reviews_page\": 1,\n  \"reviews_page_size\": 10,\n  \"store_currency\": \"SEK\",\n  \"store_id\": 113,\n  \"support_onsite\": false,\n  \"support_telephone\": true,\n  \"unique_selling_points\": [\n    \"Fri frakt över 500 kr\"\n  ],\n  \"url\": \"https://www.prisjakt.nu/butiksinfo.php?f=113\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `company_name` | The legal registered business name of the retailer. |\n| `company_number` | The Swedish corporate organization number (organisationsnummer) for the merchant. |\n| `payment_providers[]` | Payment processing services accepted by the retailer, such as KLARNA or SWISH. |\n| `rating.score` | The aggregate user rating score for the store on a scale from 1 to 5. |\n| `rating.distribution[].percentage` | The percentage share of total reviews that correspond to a specific rating score. |\n| `reviews[].rating_out_of_5` | The individual reviewer's store rating normalized to a scale of 1 to 5. |\n| `reviews[].verified_purchase` | Boolean flag indicating whether Prisjakt confirmed the reviewer purchased from the store. |\n| `next_reviews_page` | The 1-based index for the next page of reviews, or null if no further reviews exist. |\n| `unique_selling_points[]` | Promotional highlights advertised by the store, such as return window length or free shipping thresholds. |\n\n## Notes\n\n- Stores can be queried either by passing the numeric `store_id` (matching `store.id` in [prisjakt-nu/get-product](/apis/prisjakt-nu/get-product)) or the full `url` parameter.\n- Reviews are returned in pages of 10 items sorted newest first; advance through pages using the `reviews_page` parameter when `has_more_reviews` is true.\n- Optional attributes like `company_info_url`, `purchase_date`, or `reply` will return as null when not reported by the store or reviewer.\n- Data comes from Prisjakt Sweden and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/prisjakt-nu/get-store",
+  "created_at": "2026-12-28T15:16:01.901Z"
+}

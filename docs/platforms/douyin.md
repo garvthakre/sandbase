@@ -1,6 +1,6 @@
-# Douyin API: 327 endpoints with pricing and code examples
+# Douyin API: 330 endpoints with pricing and code examples
 
-Call 327 Douyin endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
+Call 330 Douyin endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
 
 [Search Douyin in the CLI catalog](https://sandbaseai.github.io/cli/catalog/#filters=q=platform%3A%22Douyin%22) · Add keywords or filter by type and price. No API key required.
 
@@ -122,6 +122,7 @@ Call 327 Douyin endpoints through SandBase with one API key: no separate account
 | [`douyin/index/content-interact-trend`](../models/douyin/index/content-interact-trend.md) | Returns engagement rate trends over time for a specific Douyin content category between selected start and end dates. | $0.001 per call |
 | [`douyin/index/content-publish-trend`](../models/douyin/index/content-publish-trend.md) | Returns content posting volume trends over time for a specified category. Requires a category identifier alongside inclusive start and end… | $0.001 per call |
 | [`douyin/index/content-valid-date`](../models/douyin/index/content-valid-date.md) | Returns the valid date ranges supported by the Douyin content guide index. Helps clients determine allowable date intervals before… | $0.001 per call |
+| [`douyin/index/creation-guide`](../models/douyin/index/creation-guide.md) | Retrieve content rankings, production metrics, consumption reports, and reporting calendars from Douyin. Filter metrics by analysis… | $0.042857 per call |
 | [`douyin/index/current-hot-topic`](../models/douyin/index/current-hot-topic.md) | Returns Douyin real-time hot topics and the trending topics leaderboard. Use this endpoint to observe currently viral subjects and… | $0.001 per call |
 | [`douyin/index/daren-compare-users-stable`](../models/douyin/index/daren-compare-users-stable.md) | Returns comparative trend metrics, such as follower growth and engagement, for up to five Douyin creators over a selected 7-day or 30-day… | $0.001 per call |
 | [`douyin/index/daren-great-item-mile-info`](../models/douyin/index/daren-great-item-mile-info.md) | Returns core milestone and performance metrics for a specified Douyin creator. Queries metrics using the creator's unique numeric user ID. | $0.001 per call |
@@ -315,6 +316,8 @@ Call 327 Douyin endpoints through SandBase with one API key: no separate account
 | [`douyin/xingtu-v3/gauthor-author-business-card-info`](../models/douyin/xingtu-v3/gauthor-author-business-card-info.md) | Get the Douyin Creator Marketplace (Xingtu) business-card profile for a specified creator. Use it to review creator identity and business… | $0.021429 per call |
 | [`douyin/xingtu-v3/gauthor-author-content-hot-keywords`](../models/douyin/xingtu-v3/gauthor-author-content-hot-keywords.md) | Get Douyin Creator Marketplace (Xingtu) content keyword analysis for a specified creator. Use it to identify recurring content themes… | $0.021429 per call |
 | [`douyin/xingtu-v3/gsearch-search-for-author-square`](../models/douyin/xingtu-v3/gsearch-search-for-author-square.md) | Search Douyin Creator Marketplace (Xingtu) creators by keyword and structured filters for audience, pricing, content, performance, and… | $0.071429 per call |
+| [`douyin/xingtu/author-commerce-conversion-stats`](../models/douyin/xingtu/author-commerce-conversion-stats.md) | Get Douyin Xingtu author commerce conversion and live shopping metrics over the prior 30 days using an author ID. | $0.071429 per call |
+| [`douyin/xingtu/author-commerce-product-ranking`](../models/douyin/xingtu/author-commerce-product-ranking.md) | List Xingtu product rankings for a Douyin account over the prior 30 days using an author ID. Returns top-performing items evaluated by… | $0.071429 per call |
 | [`douyin/xingtu/author-content-hot-comment-keywords-v1`](../models/douyin/xingtu/author-content-hot-comment-keywords-v1.md) | Returns hot comment keywords from content produced by a Douyin Xingtu creator. Queries data using the creator's KOL identifier. | $0.02 per call |
 | [`douyin/xingtu/author-homepage-videos-v1`](../models/douyin/xingtu/author-homepage-videos-v1.md) | Get Author Homepage Videos V1 on Douyin. Returns the platform data as structured JSON. | $0.02 per call |
 | [`douyin/xingtu/author-hot-comment-tokens-v1`](../models/douyin/xingtu/author-hot-comment-tokens-v1.md) | Returns hot comment tokens for a Douyin Xingtu creator based on the specified creator ID. Analyze audience sentiment and recurring… | $0.02 per call |

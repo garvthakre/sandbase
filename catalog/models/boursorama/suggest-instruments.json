@@ -1,0 +1,53 @@
+{
+  "name": "boursorama/suggest-instruments",
+  "display_name": "Boursorama Suggest Instruments",
+  "type": "api",
+  "vendor": "Boursorama",
+  "vendor_slug": "boursorama",
+  "description": "Resolve an ISIN to a symbol and learn whether BoursoBank customers can trade it.",
+  "tags": [
+    "api",
+    "boursorama",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "boursorama",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/boursorama/suggest-instruments"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "query": {
+        "type": "string",
+        "example": "credit agricole",
+        "description": "ISIN, ticker or name."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Boursorama Suggest Instruments API\n\nThis API provides instrument lookup suggestions based on a search term, such as an ISIN, ticker, or company name. It returns matching financial instruments along with basic trading details, current price text, and BoursoBank execution availability. A single `query` string parameter is required.\n\n## Use cases\n\n- Resolving an ISIN or ticker to an internal Boursorama symbol for downstream market data calls.\n- Checking whether a specific security can be actively traded through BoursoBank.\n- Powering search autocomplete fields for European equities, funds, and bonds.\n- Quickly extracting display prices and daily variation text for top instrument matches.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/boursorama/suggest-instruments\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"credit agricole\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `query` | string | Yes | ISIN, ticker or name. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"non_tradable_count\": 6,\n  \"observed_at_ms\": 1798474676595,\n  \"query\": \"credit agricole\",\n  \"results\": [\n    {\n      \"boursobank_tradable\": true,\n      \"category\": \"Action\",\n      \"market\": \"Euronext Paris\",\n      \"name\": \"CREDIT AGRICOLE SA\",\n      \"price_text\": \"15,820 €\",\n      \"symbol\": \"1rPACA\",\n      \"ticker\": \"ACA\",\n      \"url\": \"https://www.boursorama.com/cours/1rPACA/\",\n      \"variation_text\": \"0,64 %\"\n    }\n  ],\n  \"source_url\": \"https://www.boursorama.com/recherche/ajax?query=credit+agricole\",\n  \"tradable_count\": 3\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `query` | The search term supplied in the request. |\n| `observed_at_ms` | The Unix epoch timestamp in milliseconds when the query was executed. |\n| `tradable_count` | The count of returned instruments that can be traded through BoursoBank. |\n| `non_tradable_count` | The count of returned instruments that cannot be traded through BoursoBank. |\n| `results[].symbol` | The unique Boursorama instrument symbol, commonly used as an identifier in quote and history endpoints. |\n| `results[].ticker` | The market ticker code or local security identifier. |\n| `results[].name` | The full name or title of the financial instrument. |\n| `results[].category` | The instrument asset class, such as Action for equities or BND for bonds. |\n| `results[].boursobank_tradable` | A boolean indicating whether BoursoBank account holders can trade the security. |\n| `results[].price_text` | The formatted current price string, including currency symbols or percentage indicators. |\n\n## Notes\n\n- Query strings match best against exact ISINs, official exchange tickers, or precise instrument names.\n- This endpoint does not offer pagination; use [boursorama/search-instruments](/apis/boursorama/search-instruments) for multi-page, filtered catalog searches.\n- Identifiers returned in `results[].symbol` can be passed to [boursorama/get-quote](/apis/boursorama/get-quote) for complete market quotes.\n- Data comes from Boursorama and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/boursorama/suggest-instruments",
+  "created_at": "2026-12-28T14:11:12.383Z"
+}

@@ -1,0 +1,91 @@
+{
+  "name": "golfnow/facility-tee-times",
+  "display_name": "GolfNow US Facility Tee Times",
+  "type": "api",
+  "vendor": "GolfNow US",
+  "vendor_slug": "golfnow",
+  "description": "Availability and displayed prices for a known `facility_id` on one day.",
+  "tags": [
+    "api",
+    "golfnow",
+    "places"
+  ],
+  "capabilities": [
+    "api",
+    "golfnow",
+    "places"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/golfnow/facility-tee-times"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "/tee-times/facility/{id}-{slug}/search",
+        "description": "A golfnow.com facility URL (`/tee-times/facility/{id}-{slug}/search` or `/tee-times/facility/{id}/tee-time/{teeTimeId}`) instead of `facility_id`."
+      },
+      "date": {
+        "type": "string",
+        "example": "YYYY-MM-DD",
+        "description": "Play date, `YYYY-MM-DD`. Defaults to tomorrow (UTC). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "holes": {
+        "type": "string",
+        "example": "Any",
+        "description": "`Any` (default), `9` or `18`."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Return at most this many tee times (earliest first). `total` still counts the whole day; default all."
+      },
+      "players": {
+        "type": "number",
+        "example": 4,
+        "description": "Number of players, 0 = any (default)."
+      },
+      "time_max": {
+        "type": "number",
+        "example": 10,
+        "description": "Latest tee time as a half-hour slot: 48 = midnight (default 48)."
+      },
+      "time_min": {
+        "type": "number",
+        "example": 10,
+        "description": "Earliest tee time as a half-hour slot: 0 = midnight, 14 = 7:00 AM (default 0)."
+      },
+      "facility_id": {
+        "type": "number",
+        "example": 877,
+        "description": "GolfNow facility id, from `search_courses`, `courses_near` or a `/tee-times/facility/{id}-...` URL. Give this or `url`."
+      },
+      "hot_deals_only": {
+        "type": "boolean",
+        "example": false,
+        "description": "Only tee times the site flags as Hot Deals (default false)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# GolfNow US Facility Tee Times API\n\nThis API returns all available tee times and displayed pricing for a single golf facility on a specific date. It requires either a GolfNow facility ID or a facility search URL, and supports optional filters for player counts, hole options, and time intervals. All returned rates are for discovery purposes and do not hold or reserve tee times.\n\n## Use cases\n\n- Listing open morning tee times and advertised green fees for a specific course on an upcoming weekend.\n- Filtering a facility's daily schedule to show only 18-hole tee times that accommodate a four-player group.\n- Tracking discounted rates by isolating tee times flagged as Hot Deals for a target facility.\n- Extracting per-player price breakdowns, including cart inclusions and mandatory transaction fees, for external display.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/golfnow/facility-tee-times\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"facility_id\": 877}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `date` | string | No | Play date, `YYYY-MM-DD`. Defaults to tomorrow (UTC). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `facility_id` | number | No | GolfNow facility id, from `search_courses`, `courses_near` or a `/tee-times/facility/{id}-...` URL. Give this or `url`. |\n| `holes` | string | No | `Any` (default), `9` or `18`. |\n| `hot_deals_only` | boolean | No | Only tee times the site flags as Hot Deals (default false). |\n| `limit` | number | No | Return at most this many tee times (earliest first). `total` still counts the whole day; default all. |\n| `players` | number | No | Number of players, 0 = any (default). |\n| `time_max` | number | No | Latest tee time as a half-hour slot: 48 = midnight (default 48). |\n| `time_min` | number | No | Earliest tee time as a half-hour slot: 0 = midnight, 14 = 7:00 AM (default 0). |\n| `url` | string | No | A golfnow.com facility URL (`/tee-times/facility/{id}-{slug}/search` or `/tee-times/facility/{id}/tee-time/{teeTimeId}`) instead of `facility_id`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 14,\n  \"country\": \"US\",\n  \"date\": \"2026-12-29\",\n  \"facility\": {\n    \"address\": {\n      \"city\": \"Orlando\",\n      \"country_code\": \"US\",\n      \"line1\": \"549 West Par Street\",\n      \"postal_code\": \"32804\",\n      \"state\": \"Florida\",\n      \"state_code\": \"FL\"\n    },\n    \"average_rating\": 4.534,\n    \"course_statistics\": null,\n    \"facility_id\": 877,\n    \"is_active\": true,\n    \"is_private\": false,\n    \"latitude\": 28.582455,\n    \"longitude\": -81.386986,\n    \"name\": \"Dubsdread Golf Course\",\n    \"phone\": \"407-246-2551\",\n    \"product_review_id\": 1028365,\n    \"review_count\": 1761,\n    \"seo_name\": \"877-dubsdread-golf-course\",\n    \"timezone_offset_hours\": -5,\n    \"url\": \"https://www.golfnow.com/tee-times/facility/877-dubsdread-golf-course/search\",\n    \"website\": \"http://www.golfdubsdread.com\"\n  },\n  \"facility_id\": 877,\n  \"limit_reached\": false,\n  \"max_daily_rate\": {\n    \"amount\": 75.99,\n    \"currency\": \"USD\"\n  },\n  \"min_daily_rate\": {\n    \"amount\": 38.04,\n    \"currency\": \"USD\"\n  },\n  \"no_results\": null,\n  \"observed_at_ms\": 1798478243840,\n  \"source\": \"golfnow.com\",\n  \"tee_times\": [\n    {\n      \"currency\": \"USD\",\n      \"detail_url\": \"https://www.golfnow.com/tee-times/facility/877/tee-time/-1057348589\",\n      \"display_rate\": {\n        \"amount\": 60,\n        \"currency\": \"USD\"\n      },\n      \"facility_id\": 877,\n      \"has_more_rates\": true,\n      \"hole_options\": \"18/9\",\n      \"is_reservation_restricted\": false,\n      \"local_time\": \"2026-12-29T07:40:00\",\n      \"max_rate\": {\n        \"amount\": 75.99,\n        \"currency\": \"USD\"\n      },\n      \"min_rate\": {\n        \"amount\": 45.99,\n        \"currency\": \"USD\"\n      },\n      \"player_rule\": \"One\",\n      \"rates\": [\n        {\n          \"cart_included\": true,\n          \"currency\": \"USD\",\n          \"detail_url\": \"https://www.golfnow.com/tee-times/facility/877/tee-time/-1057348589\",\n          \"due_at_course\": 0,\n          \"due_online\": 0,\n          \"greens_fee\": 60,\n          \"holes\": 18,\n          \"is_hot_deal\": false,\n          \"name\": \"Resident\",\n          \"percent_discount\": 12,\n          \"player_rule\": \"One\",\n          \"rate_id\": -1057348589,\n          \"rate_set_type\": \"Course\",\n          \"regular_price\": 68,\n          \"sales_tax\": 0,\n          \"tags\": [],\n          \"taxes_and_fees\": 0,\n          \"transaction_fees\": 2.99,\n          \"transportation\": \"Cart Included\"\n        }\n      ],\n      \"tee_time_id\": -1057348589\n    }\n  ],\n  \"total\": 14\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `facility.facility_id` | Unique numeric identifier for the golf facility. |\n| `min_daily_rate.amount` | Lowest base rate available across all tee times at the facility on the queried date. |\n| `tee_times[].local_time` | Tee time start time in local ISO 8601 format (YYYY-MM-DDTHH:MM:SS). |\n| `tee_times[].display_rate.amount` | Advertised rate for the tee time in the currency specified by the currency field. |\n| `tee_times[].player_rule` | Allowed booking group sizes for the tee time, such as One, OneTwo, or all player slots. |\n| `tee_times[].rates[].cart_included` | Boolean flag indicating whether golf cart usage is included in the rate. |\n| `tee_times[].rates[].greens_fee` | Base greens fee portion of the rate per golfer. |\n| `total` | Total number of tee times matching the criteria for the full day, regardless of the limit parameter. |\n\n## Notes\n\n- You must provide either `facility_id` or a GolfNow facility `url`; identifiers can be found using [golfnow/search-courses](/apis/golfnow/search-courses) or [golfnow/courses-near](/apis/golfnow/courses-near).\n- Dates must be provided in `YYYY-MM-DD` format and default to tomorrow in UTC if omitted.\n- The `time_min` and `time_max` parameters use half-hour index integers ranging from 0 (midnight) to 48 (following midnight), where 14 represents 7:00 AM.\n- Setting `limit` truncates the returned `tee_times` array to the earliest slots, while `total` remains the true count of all matching times for the day.\n- Data comes from GolfNow US and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/golfnow/facility-tee-times",
+  "created_at": "2026-12-28T14:43:14.947Z"
+}

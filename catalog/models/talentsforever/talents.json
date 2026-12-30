@@ -1,0 +1,58 @@
+{
+  "name": "talentsforever/talents",
+  "display_name": "Talents Forever Talents",
+  "type": "api",
+  "vendor": "Talents Forever",
+  "vendor_slug": "talentsforever",
+  "description": "Answer what a WoW Forever talent does, what a class's trees hold, or exactly which talents a shared build link takes.",
+  "tags": [
+    "api",
+    "talentsforever",
+    "gen-ai"
+  ],
+  "capabilities": [
+    "api",
+    "talentsforever",
+    "gen-ai"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/talentsforever/talents"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "class"
+    ],
+    "properties": {
+      "build": {
+        "type": "string",
+        "example": "https://talentsforever.com/warrior/60/30305213132515201-050501--10",
+        "description": "Optional Talents Forever calculator link or path (`https://talentsforever.com/warrior/60/30305213132515201-050501--10`) of the same class, in the link generation the site writes today (its last segment, `-12` on 2026-12-16; the site bumps it with every patch that moves a talent). A link of an older generation is `invalid_input` (`older_code`): open it on talentsforever.com and copy it again."
+      },
+      "class": {
+        "type": "string",
+        "example": "druid",
+        "description": "Class slug."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Talents Forever Talents API\n\nThis API returns the complete talent trees for a given World of Warcraft: Forever class, detailing grid locations, rank descriptions, prerequisites, and differences compared to WoW Classic. It requires a class slug and optionally accepts a Talents Forever calculator URL to decode point allocations. The returned data is licensed under CC BY 4.0 and requires attribution.\n\n## Use cases\n\n- Display interactive talent trees with grid coordinates and rank tooltips for a specific class.\n- Decode a shared calculator URL to inspect the points allocated to each talent and tree.\n- Audit how talents were modified or removed compared to their original WoW Classic counterparts.\n- Verify talent prerequisites and maximum ranks when validating character loadouts.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/talentsforever/talents\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"class\": \"druid\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `build` | string | No | Optional Talents Forever calculator link or path (`https://talentsforever.com/warrior/60/30305213132515201-050501--10`) of the same class, in the link generation the site writes today (its last segment, `-12` on 2026-12-16; the site bumps it with every patch that moves a talent). A link of an older generation is `invalid_input` (`older_code`): open it on talentsforever.com and copy it again. |\n| `class` | string | Yes | Class slug. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"attribution\": \"Talent data from Talents Forever (https://talentsforever.com/), licensed CC BY 4.0. Game names and tooltip text belong to Blizzard Entertainment.\",\n  \"build\": null,\n  \"class\": \"Druid\",\n  \"data_build\": \"1.60.1.70755\",\n  \"generated\": \"2026-12-25\",\n  \"license\": \"CC BY 4.0\",\n  \"license_url\": \"https://creativecommons.org/licenses/by/4.0/\",\n  \"observed_at_ms\": 1798475703018,\n  \"trees\": [\n    {\n      \"name\": \"Balance\",\n      \"points\": null,\n      \"removed_from_classic\": [\n        {\n          \"max_rank\": 1,\n          \"name\": \"Nature's Grasp\",\n          \"text\": \"While active, any time an enemy strikes the caster they have a 35% chance to become afflicted by Entangling Roots (Rank 1). Only useable outdoors. 1 charge. ...\"\n        }\n      ],\n      \"talents\": [\n        {\n          \"classic_status\": \"changed\",\n          \"classic_text\": \"Reduces the cast time of your Wrath spell by 0.1 sec.\",\n          \"col\": 2,\n          \"cost\": null,\n          \"max_rank\": 5,\n          \"name\": \"Starlight Wrath\",\n          \"passive\": true,\n          \"points\": null,\n          \"ranks\": [\n            \"Reduces the cast time of your Wrath and Starfire spells by 0.1 sec and the Mana cost of your Wrath spell by 10%.\"\n          ],\n          \"requires\": null,\n          \"row\": 1\n        }\n      ]\n    }\n  ],\n  \"url\": \"https://talentsforever.com/export/druid.json\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `attribution` | Attribution statement required when displaying data, referencing Talents Forever under CC BY 4.0. |\n| `class` | Capitalized name of the requested class. |\n| `data_build` | Game client version and build number associated with the talent data snapshot. |\n| `trees[].name` | Name of the talent specialization tree. |\n| `trees[].points` | Total points invested in the tree when a calculator build URL is provided, or null otherwise. |\n| `trees[].removed_from_classic[].name` | Name of a talent that existed in original WoW Classic but was removed in WoW: Forever. |\n| `trees[].talents[].classic_status` | Modification status relative to Classic, such as 'changed' or 'new'. |\n| `trees[].talents[].ranks[]` | Array of tooltip description strings corresponding to each progressive rank of the talent. |\n| `trees[].talents[].row` | One-based vertical row index of the talent in the tree grid. |\n| `trees[].talents[].col` | One-based horizontal column index of the talent in the tree grid. |\n\n## Notes\n\n- The optional `build` parameter requires a calculator URL matching the current generation suffix; outdated link generations return an `invalid_input` error with code `older_code`.\n- You can obtain valid calculator URLs to pass into `build` from the [talentsforever/builds](/apis/talentsforever/builds) or [talentsforever/leveling](/apis/talentsforever/leveling) endpoints.\n- When `build` is omitted or set to null, the `points` field across trees and talents will return `null`.\n- Data comes from Talents Forever and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/talentsforever/talents",
+  "created_at": "2026-12-28T15:32:00.576Z"
+}

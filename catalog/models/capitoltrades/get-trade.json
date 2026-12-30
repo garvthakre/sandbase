@@ -1,0 +1,55 @@
+{
+  "name": "capitoltrades/get-trade",
+  "display_name": "Capitol Trades Get Trade",
+  "type": "api",
+  "vendor": "Capitol Trades",
+  "vendor_slug": "capitoltrades",
+  "description": "You have a tx_id (from search_trades or a pasted trade URL) and need the filing details.",
+  "tags": [
+    "api",
+    "capitoltrades",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "capitoltrades",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/capitoltrades/get-trade"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "https://www.capitoltrades.com/trades/{tx_id}",
+        "description": "Alternatively, a pasted `https://www.capitoltrades.com/trades/{tx_id}` URL."
+      },
+      "tx_id": {
+        "type": "string",
+        "description": "Capitol Trades transaction id, e.g. `20003802829`. Pattern: ^[0-9]+$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Capitol Trades Get Trade API\n\nThe Capitol Trades Get Trade API returns detailed disclosure records for a single congressional trade, including transaction dates, traded asset metadata, reporting politician profiles, and official filing URLs. It requires either a numeric transaction ID or a full Capitol Trades trade URL to look up the record. Use this endpoint to inspect the full context of a trade found via search endpoints.\n\n## Use cases\n\n- Retrieve the original House or Senate PDF disclosure link for an individual reported transaction.\n- Verify the reported ownership type and transaction value range for a specific political trade.\n- Inspect the issuer and asset classification details linked to a trade identified via [capitoltrades/search-trades](/apis/capitoltrades/search-trades).\n- Calculate the reporting delay by comparing the transaction date against the official filing publication date.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/capitoltrades/get-trade\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"tx_id\": \"20003802829\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `tx_id` | string | No | Capitol Trades transaction id, e.g. `20003802829`. Pattern: ^[0-9]+$. |\n| `url` | string | No | Alternatively, a pasted `https://www.capitoltrades.com/trades/{tx_id}` URL. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"asset\": {\n    \"asset_ticker\": \"AAPL:US\",\n    \"asset_type\": \"stock\",\n    \"instrument\": null\n  },\n  \"asset_id\": \"100004942\",\n  \"chamber\": \"house\",\n  \"comment\": \"Subholding Of: IRA One\",\n  \"committees\": [\n    \"hsba\"\n  ],\n  \"filing_date\": \"2026-09-22\",\n  \"filing_id\": \"204853327\",\n  \"filing_url\": \"https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20035499.pdf\",\n  \"has_capital_gains\": false,\n  \"issuer\": {\n    \"c2iq\": \"B9LVU1B7\",\n    \"country\": \"us\",\n    \"issuer_id\": \"429789\",\n    \"name\": \"Apple Inc\",\n    \"sector\": \"information-technology\",\n    \"state\": \"ca\",\n    \"ticker\": \"AAPL:US\",\n    \"url\": \"https://www.capitoltrades.com/issuers/429789\"\n  },\n  \"issuer_id\": \"429789\",\n  \"labels\": [],\n  \"observed_at_ms\": 1798477739905,\n  \"owner\": \"spouse\",\n  \"politician\": {\n    \"chamber\": \"house\",\n    \"dob\": \"1955-03-22\",\n    \"first_name\": \"Peter\",\n    \"gender\": \"male\",\n    \"last_name\": \"Sessions\",\n    \"nickname\": \"Pete\",\n    \"party\": \"republican\",\n    \"politician_id\": \"S000250\",\n    \"state\": \"tx\",\n    \"url\": \"https://www.capitoltrades.com/politicians/S000250\"\n  },\n  \"politician_id\": \"S000250\",\n  \"price\": 339.75,\n  \"pub_date\": \"2026-09-23T13:05:07Z\",\n  \"reporting_gap_days\": 0,\n  \"size\": 516,\n  \"size_range_high\": 736,\n  \"size_range_low\": 295,\n  \"source\": \"bff.capitoltrades.com\",\n  \"tx_date\": \"2026-09-22\",\n  \"tx_id\": \"20003802829\",\n  \"tx_type\": \"sell\",\n  \"tx_type_extended\": null,\n  \"url\": \"https://www.capitoltrades.com/trades/20003802829\",\n  \"value\": 175000\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `tx_id` | The unique numerical identifier for the transaction record. |\n| `tx_date` | The date when the trade execution took place, formatted as YYYY-MM-DD. |\n| `tx_type` | The transaction action type, such as sell or buy. |\n| `value` | The estimated midpoint transaction value in US dollars. |\n| `filing_url` | The direct URL linking to the official House or Senate PDF disclosure document. |\n| `reporting_gap_days` | The number of days elapsed between the trade transaction date and its filing date. |\n| `politician.politician_id` | The unique alphanumeric identifier for the politician who reported the trade. |\n| `issuer.issuer_id` | The unique identifier of the entity or company issuing the traded security. |\n| `owner` | The declared owner of the traded asset, such as self, spouse, or child. |\n| `size_range_low` | The lower bound of the estimated number of shares or units involved in the transaction. |\n\n## Notes\n\n- Accepts either a string containing only digits for `tx_id` (matching `^[0-9]+$`) or a full URL in the `url` parameter.\n- Additional details about the reporting official can be looked up using [capitoltrades/get-politician](/apis/capitoltrades/get-politician) with the returned `politician_id`.\n- Additional information regarding the company can be retrieved via [capitoltrades/get-issuer](/apis/capitoltrades/get-issuer) using the `issuer_id` field.\n- Data comes from Capitol Trades and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/capitoltrades/get-trade",
+  "created_at": "2026-12-28T14:16:10.789Z"
+}

@@ -1,0 +1,59 @@
+{
+  "name": "apps-fcc/get-application-grant",
+  "display_name": "FCC Equipment Authorization Get Application Grant",
+  "type": "api",
+  "vendor": "FCC Equipment Authorization",
+  "vendor_slug": "apps-fcc",
+  "description": "After search_authorizations or lookup_fcc_id, with a row's application_id and fcc_id, for the authorized technical parameters and conditions of a grant.",
+  "tags": [
+    "api",
+    "apps-fcc",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "apps-fcc",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/apps-fcc/get-application-grant"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "application_id",
+      "fcc_id"
+    ],
+    "properties": {
+      "fcc_id": {
+        "type": "string",
+        "example": "IPH-10A154",
+        "description": "FCC ID: grantee code (3 characters, or 5 when it starts with 2) followed by the product code, hyphen included when the ID has one, e.g. IPH-10A154, BCG-E9187A, 2AAMI-XYZ1."
+      },
+      "application_id": {
+        "type": "string",
+        "example": "q1dhN6Wq1ePi3QQOGoeGRQ==",
+        "description": "Opaque base64 filing token as printed in search results (e.g. q1dhN6Wq1ePi3QQOGoeGRQ==); a percent-encoded copy from a URL is accepted."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FCC Equipment Authorization Get Application Grant API\n\nThis API retrieves the Form 731 Grant of Equipment Authorization for an individual FCC filing. It returns grantee details, authorization dates, operational conditions, and technical parameters such as frequency bands, output power, and rule parts. Requests require a valid FCC ID and the filing's base64 application identifier.\n\n## Use cases\n\n- Verifying the authorized radio frequency bands and maximum conducted output power for a certified device.\n- Auditing mandatory grant conditions, such as required RF exposure antenna separation distances.\n- Checking whether an approved transmitter is classified as a modular component or standalone equipment.\n- Extracting official authorization dates and grantee contact information for hardware compliance records.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/apps-fcc/get-application-grant\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"application_id\": \"q1dhN6Wq1ePi3QQOGoeGRQ==\", \"fcc_id\": \"IPH-10A154\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `application_id` | string | Yes | Opaque base64 filing token as printed in search results (e.g. q1dhN6Wq1ePi3QQOGoeGRQ==); a percent-encoded copy from a URL is accepted. |\n| `fcc_id` | string | Yes | FCC ID: grantee code (3 characters, or 5 when it starts with 2) followed by the product code, hyphen included when the ID has one, e.g. IPH-10A154, BCG-E9187A, 2AAMI-XYZ1. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"application_dated\": \"2026-03-27\",\n  \"application_id\": \"q1dhN6Wq1ePi3QQOGoeGRQ==\",\n  \"attention\": \"Ben Karsak , Manager, Compliance Engineering\",\n  \"conditions\": [\n    \"Output Power listed is the maximum conducted output power. The antenna(s) used for this transmitter must be installed and operated so as to provide a separat...\"\n  ],\n  \"date_of_grant\": \"2026-03-27\",\n  \"ea_number\": \"EA267740\",\n  \"equipment_class\": \"Digital Transmission System\",\n  \"fcc_id\": \"IPH-10A154\",\n  \"grantee_address_lines\": [\n    \"Garmin International Inc\"\n  ],\n  \"grantee_name\": \"Garmin International Inc\",\n  \"modular_type\": \"Does not apply\",\n  \"notes\": \"Digital Transceiver\",\n  \"observed_at_ms\": 1798437080201,\n  \"rule_parts\": [\n    {\n      \"emission_designator\": null,\n      \"frequency_tolerance\": null,\n      \"grant_notes\": null,\n      \"lower_frequency_mhz\": 2402,\n      \"output_watts\": 0.0004,\n      \"rule_part\": \"15C\",\n      \"upper_frequency_mhz\": 2480\n    }\n  ],\n  \"source_url\": \"https://apps.fcc.gov/oetcf/eas/reports/Eas731GrantForm.cfm?mode=COPY&RequestTimeout=500&application_id=q1dhN6Wq1ePi3QQOGoeGRQ%3D%3D&fcc_id=IPH-10A154\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `date_of_grant` | The date the equipment authorization grant was officially issued, formatted as YYYY-MM-DD. |\n| `equipment_class` | The FCC equipment classification name designating the hardware category. |\n| `modular_type` | The modular approval status of the device, indicating if it is a modular transmitter or if modular approval does not apply. |\n| `conditions[]` | Text statements detailing operational constraints, maximum power definitions, and RF exposure requirements. |\n| `rule_parts[].rule_part` | The specific FCC rule part under which the transmission parameters are authorized, such as 15C. |\n| `rule_parts[].lower_frequency_mhz` | The lower bound of the authorized frequency range in megahertz. |\n| `rule_parts[].upper_frequency_mhz` | The upper bound of the authorized frequency range in megahertz. |\n| `rule_parts[].output_watts` | The maximum authorized transmitter output power measured in watts. |\n\n## Notes\n\n- Obtain the required `application_id` and `fcc_id` parameters using [apps-fcc/lookup-fcc-id](/apis/apps-fcc/lookup-fcc-id) or [apps-fcc/search-authorizations](/apis/apps-fcc/search-authorizations).\n- The `application_id` parameter accepts both standard base64 strings and percent-encoded string representations.\n- If the upstream FCC database cannot resolve the provided `application_id`, the API returns an HTTP 503 error mapped to a not found status.\n- To download test reports, schematics, and user manuals associated with the filing, call [apps-fcc/get-application-exhibits](/apis/apps-fcc/get-application-exhibits).\n- Data comes from FCC Equipment Authorization and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/apps-fcc/get-application-grant",
+  "created_at": "2026-12-28T04:11:43.102Z"
+}

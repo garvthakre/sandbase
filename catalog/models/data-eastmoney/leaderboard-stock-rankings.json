@@ -1,0 +1,61 @@
+{
+  "name": "data-eastmoney/leaderboard-stock-rankings",
+  "display_name": "Eastmoney data center Leaderboard Stock Rankings",
+  "type": "api",
+  "vendor": "Eastmoney data center",
+  "vendor_slug": "data-eastmoney",
+  "description": "Which stocks are most frequently on the 龙虎榜 recently.",
+  "tags": [
+    "api",
+    "data-eastmoney",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "data-eastmoney",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-eastmoney/leaderboard-stock-rankings"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page number (datacenter pageNumber)."
+      },
+      "cycle": {
+        "type": "string",
+        "example": "1m",
+        "description": "Statistics window: 1m, 3m, 6m or 1y (datacenter STATISTICS_CYCLE 01/02/03/04)."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 50,
+        "description": "Rows per page (datacenter pageSize), 1-500."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Eastmoney data center Leaderboard Stock Rankings API\n\nThis API returns Chinese equity securities ranked by their frequency of appearance on the Dragon and Tiger leaderboard (龙虎榜) over a specified historical window. It provides aggregated trading statistics, including total turnover, net seat purchases, institutional participation, and recent price percentage changes. Requests accept an optional time cycle filter along with standard pagination controls.\n\n## Use cases\n\n- Identify stocks experiencing unusually high abnormal volatility or trading concentration over the past month.\n- Screen for securities with the highest aggregate institutional net buying volume on recent leaderboards.\n- Track the most frequently traded speculative names across 3-month, 6-month, and 1-year windows.\n- Compare overall trading seat turnover against institutional trading activity for high-frequency leaderboard stocks.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-eastmoney/leaderboard-stock-rankings\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cycle` | string | No | Statistics window: 1m, 3m, 6m or 1y (datacenter STATISTICS_CYCLE 01/02/03/04). |\n| `page` | number | No | 1-based page number (datacenter pageNumber). |\n| `page_size` | number | No | Rows per page (datacenter pageSize), 1-500. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"cycle\": \"1m\",\n  \"observed_at_ms\": 1798474676130,\n  \"page\": 1,\n  \"page_size\": 50,\n  \"pages\": 13,\n  \"rows\": [\n    {\n      \"appearances\": 25,\n      \"billboard_buy_amount\": 9066550719.78,\n      \"billboard_deal_amount\": 17978261828.45,\n      \"billboard_net_buy\": 154839611.11,\n      \"billboard_sell_amount\": 8911711108.67,\n      \"change_1m_pct\": 46.31336406,\n      \"change_1y_pct\": 165.69037657,\n      \"change_3m_pct\": 211.2745098,\n      \"change_6m_pct\": 289.57055215,\n      \"change_pct\": -10.0567,\n      \"close_price\": 6.35,\n      \"code\": \"002086\",\n      \"institution_appearances\": 59,\n      \"institution_buy_amount\": 1908674095.03,\n      \"institution_buy_times\": 28,\n      \"institution_net_buy\": 336957567.13,\n      \"institution_sell_amount\": 1571716527.9,\n      \"institution_sell_times\": 31,\n      \"latest_trade_date\": \"2026-12-28\",\n      \"name\": \"东方海洋\",\n      \"secucode\": \"002086.SZ\",\n      \"source_url\": \"https://data.eastmoney.com/stock/lhb/002086.html\"\n    }\n  ],\n  \"total\": 646\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `cycle` | The statistical time window evaluated for the ranking, such as '1m', '3m', '6m', or '1y'. |\n| `rows[].code` | The standard numeric exchange ticker symbol of the security. |\n| `rows[].appearances` | The total number of times the stock appeared on the leaderboard within the designated cycle window. |\n| `rows[].billboard_net_buy` | The total net purchase value across all reported trading seats on the leaderboard during the window, in CNY. |\n| `rows[].billboard_deal_amount` | The cumulative buy and sell transaction amount reported across leaderboard appearances, in CNY. |\n| `rows[].institution_appearances` | The count of times institutional-designated seats appeared on the leaderboard for this security. |\n| `rows[].institution_net_buy` | The aggregate net purchase value attributed specifically to institutional seats, in CNY. |\n| `rows[].change_1m_pct` | The 1-month price percentage change for the security. |\n| `rows[].latest_trade_date` | The most recent date the security traded on the leaderboard, formatted as YYYY-MM-DD. |\n| `total` | The total number of securities matching the criteria across all pages for the current cycle. |\n\n## Notes\n\n- The 'cycle' parameter accepts '1m', '3m', '6m', or '1y' and defaults to '1m' when omitted.\n- Pagination is configured via 1-based 'page' numbers and 'page_size' values between 1 and 500.\n- To view day-by-day seat breakdowns for a single ticker found in this list, query [data-eastmoney/leaderboard-stock](/apis/data-eastmoney/leaderboard-stock) or [data-eastmoney/leaderboard-stock-history](/apis/data-eastmoney/leaderboard-stock-history).\n- Data comes from Eastmoney data center and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-eastmoney/leaderboard-stock-rankings",
+  "created_at": "2026-12-28T14:25:51.547Z"
+}

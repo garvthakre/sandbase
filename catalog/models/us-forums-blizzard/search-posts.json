@@ -1,0 +1,95 @@
+{
+  "name": "us-forums-blizzard/search-posts",
+  "display_name": "Blizzard US Forums Search Posts",
+  "type": "api",
+  "vendor": "Blizzard US Forums",
+  "vendor_slug": "us-forums-blizzard",
+  "description": "Search Blizzard US forums by query keywords with filters for site, category, and date range. Get matching posts, author details, and topic metadata.",
+  "tags": [
+    "api",
+    "us-forums-blizzard",
+    "social-media"
+  ],
+  "capabilities": [
+    "api",
+    "us-forums-blizzard",
+    "social-media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/us-forums-blizzard/search-posts"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "1-based results page. Continue with next_page and next_offset as a pair."
+      },
+      "site": {
+        "type": "string",
+        "example": "wow",
+        "description": "Forum site prefix on us.forums.blizzard.com. Known prefixes (robots.txt, 2026-09-22): wow, blizzard, blizzcon, d2r, d3, d4, diablo-immortal, hearthstone, heroes, overwatch, sc2, starcraft, warcraft3, warcraftrumble (en); d3, hearthstone, heroes, overwatch, sc2, warcraftrumble, wow (es); blizzard, d3, hearthstone, heroes, overwatch, sc2, warcraftrumble, wow (pt). Each locale/site pair is a separate Discourse forum with its own category, topic, post and user ids. Default `wow`. Pattern: ^[a-z0-9-]{1,32}$."
+      },
+      "after": {
+        "type": "string",
+        "description": "Only posts on or after this YYYY-MM-DD date. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "order": {
+        "type": "string",
+        "example": "latest",
+        "description": "latest (newest post first), likes (most liked post first; the site answers this order as recent posts then older posts, each sorted by likes, and the page is re-sorted so like_count is descending within the page), views, or latest_topic; default is the site's relevance order."
+      },
+      "query": {
+        "type": "string",
+        "example": "#slug",
+        "description": "Free text; the site's own operators (`#slug`, `@user`, `in:title`, `after:`, `group:name`) are also accepted verbatim. `group:blizzard-tracker` keeps only posts by Blizzard staff (the public Blizzard Tracker group, present on every site of the host; the group directory itself is not anonymous, so this is the name to use)."
+      },
+      "before": {
+        "type": "string",
+        "description": "Only posts before this YYYY-MM-DD date. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "locale": {
+        "type": "string",
+        "example": "en",
+        "description": "Locale path prefix: en, es or pt. Default `en`. Locales are separate forums, not translations."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Offset within the upstream page, default 0. Pass the prior next_offset together with next_page."
+      },
+      "category": {
+        "type": "string",
+        "description": "Category slug to restrict to (`housing`, or `parent:child` for a subcategory)."
+      },
+      "max_results": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum rows returned from this page window. Continue with both next_page and next_offset."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Blizzard US Forums Search Posts API\n\nThis API performs full-text searches across Blizzard US forum sites and returns matching posts with topic metadata, author details, post snippets, and URLs. It accepts search queries alongside optional filters for forum site, locale, category slug, date ranges, and result ordering.\n\n## Use cases\n\n- Find player feedback on specific gameplay topics sorted by latest post.\n- Track official Blizzard staff statements on an issue using the `group:blizzard-tracker` search filter.\n- Monitor discussions within a specific category, such as `#housing`, published after a given date.\n- Retrieve matching post and topic IDs to fetch entire threads using [us-forums-blizzard/get-topic](/apis/us-forums-blizzard/get-topic).\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/us-forums-blizzard/search-posts\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"#slug\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `after` | string | No | Only posts on or after this YYYY-MM-DD date. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `before` | string | No | Only posts before this YYYY-MM-DD date. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `category` | string | No | Category slug to restrict to (`housing`, or `parent:child` for a subcategory). |\n| `locale` | string | No | Locale path prefix: en, es or pt. Default `en`. Locales are separate forums, not translations. |\n| `max_results` | number | No | Maximum rows returned from this page window. Continue with both next_page and next_offset. |\n| `offset` | number | No | Offset within the upstream page, default 0. Pass the prior next_offset together with next_page. |\n| `order` | string | No | latest (newest post first), likes (most liked post first; the site answers this order as recent posts then older posts, each sorted by likes, and the page is re-sorted so like_count is descending within the page), views, or latest_topic; default is the site's relevance order. |\n| `page` | number | No | 1-based results page. Continue with next_page and next_offset as a pair. |\n| `query` | string | Yes | Free text; the site's own operators (`#slug`, `@user`, `in:title`, `after:`, `group:name`) are also accepted verbatim. `group:blizzard-tracker` keeps only posts by Blizzard staff (the public Blizzard Tracker group, present on every site of the host; the group directory itself is not anonymous, so this is the name to use). |\n| `site` | string | No | Forum site prefix on us.forums.blizzard.com. Known prefixes (robots.txt, 2026-09-22): wow, blizzard, blizzcon, d2r, d3, d4, diablo-immortal, hearthstone, heroes, overwatch, sc2, starcraft, warcraft3, warcraftrumble (en); d3, hearthstone, heroes, overwatch, sc2, warcraftrumble, wow (es); blizzard, d3, hearthstone, heroes, overwatch, sc2, warcraftrumble, wow (pt). Each locale/site pair is a separate Discourse forum with its own category, topic, post and user ids. Default `wow`. Pattern: ^[a-z0-9-]{1,32}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 50,\n  \"locale\": \"en\",\n  \"next_offset\": 0,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798441766399,\n  \"page\": 1,\n  \"posts\": [\n    {\n      \"blurb\": \"Tharna: Make sure to throw in a damage nerf in your suggestion too since Arms is currently 6th of 20 specs in raid so your post doesn't come off as jus...\",\n      \"category_id\": 347,\n      \"character\": \"Arcturus-archimonde\",\n      \"created_at\": \"2026-12-27T04:42:34.243Z\",\n      \"display_name\": \"Xidane\",\n      \"like_count\": 1,\n      \"post_id\": 31464216,\n      \"post_number\": 4,\n      \"topic_id\": 2461779,\n      \"topic_slug\": \"rage-generation-problem-fix\",\n      \"topic_title\": \"Rage Generation Problem Fix\",\n      \"url\": \"https://us.forums.blizzard.com/en/wow/t/rage-generation-problem-fix/2461779/4\",\n      \"username\": \"Xidane-443514\"\n    }\n  ],\n  \"site\": \"wow\",\n  \"term\": \"#slug\",\n  \"truncated\": false\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Total number of post matches returned in the current response page. |\n| `next_page` | Page number to use in subsequent requests to fetch the next set of results. |\n| `next_offset` | Internal offset within the upstream results page to pass alongside `next_page` when paginating. |\n| `posts[].post_id` | Unique integer identifier for the forum post. |\n| `posts[].topic_id` | Unique integer identifier for the topic containing the post. |\n| `posts[].blurb` | Plain-text excerpt snippet of the post content matching the search query. |\n| `posts[].created_at` | ISO 8601 UTC timestamp indicating when the post was created. |\n| `posts[].like_count` | Integer count of likes received by the post. |\n| `posts[].url` | Full web URL directly linking to the specific post on the Blizzard forums. |\n| `term` | The search term and query operators used to generate the results. |\n\n## Notes\n\n- When paginating through result sets, supply both `next_page` and `next_offset` together to avoid skipping results.\n- Date filters for `after` and `before` must follow the `YYYY-MM-DD` format.\n- Search query syntax supports Discourse operators such as `#category`, `@user`, and `group:blizzard-tracker` for finding staff posts.\n- Use [us-forums-blizzard/get-topic](/apis/us-forums-blizzard/get-topic) or [us-forums-blizzard/get-post](/apis/us-forums-blizzard/get-post) with the returned `topic_id` or `post_id` to inspect full thread content and staff flags.\n- Data comes from Blizzard US Forums and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/us-forums-blizzard/search-posts",
+  "created_at": "2026-12-28T05:28:47.803Z"
+}

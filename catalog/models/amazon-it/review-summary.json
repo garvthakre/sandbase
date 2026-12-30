@@ -1,0 +1,55 @@
+{
+  "name": "amazon-it/review-summary",
+  "display_name": "Amazon Italy Review Summary",
+  "type": "api",
+  "vendor": "Amazon Italy",
+  "vendor_slug": "amazon-it",
+  "description": "Get the review summary the public Amazon.it product page shows: average rating, rating count, the 5-to-1 star histogram and the top reviews on the page (text, stars, date, verified buy).",
+  "tags": [
+    "api",
+    "amazon-it",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "amazon-it",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/amazon-it/review-summary"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "HTTPS amazon.it /dp/ASIN or /gp/product/ASIN URL. Supply this or asin. Pattern: ^https://(?:www\\.)?amazon\\.it/(?:[^?#]*/)?(?:dp|gp/product)/[A-Za-z0-9]{10}(?:[/?#]|$)."
+      },
+      "asin": {
+        "type": "string",
+        "example": "B089ZV1BLH",
+        "description": "Amazon.it ASIN, or ISBN-10 for books. Pattern: ^[A-Za-z0-9]{10}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Amazon Italy Review Summary API\n\nThe Amazon Italy Review Summary API extracts customer review metadata directly from public Amazon.it product pages. It returns the overall star rating, total review count, star rating breakdown, and featured top reviews for a given product. Requests require either a 10-character Amazon.it ASIN or a valid product page URL.\n\n## Use cases\n\n- Track customer satisfaction scores and rating counts for products listed on Amazon.it.\n- Monitor distribution changes across 1-star to 5-star ratings over time.\n- Extract customer sentiment and recurring issues from featured top reviews.\n- Audit verified purchase status on highlighted product reviews.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/amazon-it/review-summary\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"asin\": \"B089ZV1BLH\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `asin` | string | No | Amazon.it ASIN, or ISBN-10 for books. Pattern: ^[A-Za-z0-9]{10}$. |\n| `url` | string | No | HTTPS amazon.it /dp/ASIN or /gp/product/ASIN URL. Supply this or asin. Pattern: ^https://(?:www\\.)?amazon\\.it/(?:[^?#]*/)?(?:dp/gp/product)/[A-Za-z0-9]{10}(?:[/?#]/$). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"asin\": \"B089ZV1BLH\",\n  \"asin_redirected\": false,\n  \"count\": 2,\n  \"count_text\": \"(30)\",\n  \"country\": \"IT\",\n  \"coverage\": \"product_page_sample\",\n  \"histogram\": [\n    {\n      \"percent\": 67,\n      \"stars\": 5\n    }\n  ],\n  \"observed_at_ms\": 1798477161412,\n  \"rating\": 4.2,\n  \"rating_count\": 30,\n  \"rating_text\": \"4,2 su 5 stelle\",\n  \"requested_asin\": \"B089ZV1BLH\",\n  \"title\": \"OSOYOO Cavo piatto flessibile 15 pin 1 mm Pitch FFC FPC 6 pollici 12\\\" 19,6 pollici di lunghezza per OSOYOO Raspberry pi DSI\",\n  \"top_reviews\": [\n    {\n      \"author\": \"N.Schneck\",\n      \"country\": \"Stati Uniti\",\n      \"date\": \"2024-10-29\",\n      \"date_text\": \"Recensito negli Stati Uniti il 29 ottobre 2024\",\n      \"helpful_votes\": null,\n      \"id\": \"RGTWM7VNQT759\",\n      \"rating\": 1,\n      \"text\": \"Bought this cable set to extend my connection between my official Raspberry Pi 4b and my BigTreeTech Pi TFT70 v2.1 touch screen. These don't work at all. I t...\",\n      \"title\": \"Heats Up & Doesn't Work on RPi 4b\",\n      \"url\": \"https://www.amazon.it/gp/customer-reviews/RGTWM7VNQT759\",\n      \"variation\": [],\n      \"verified_purchase\": true\n    }\n  ],\n  \"url\": \"https://www.amazon.it/dp/B089ZV1BLH\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `asin` | The 10-character Amazon Standard Identification Number (ASIN) resolved for the product. |\n| `rating` | Average customer rating out of 5 as a floating-point number. |\n| `rating_count` | Total count of ratings submitted for this product. |\n| `histogram[].stars` | Star level for the histogram entry, ranging from 1 to 5. |\n| `histogram[].percent` | Integer percentage of total ratings corresponding to this star tier. |\n| `top_reviews[].id` | Unique alphanumeric identifier for the customer review. |\n| `top_reviews[].rating` | Star rating given by the reviewer as an integer from 1 to 5. |\n| `top_reviews[].date` | Publication date of the review formatted as YYYY-MM-DD. |\n| `top_reviews[].verified_purchase` | Boolean flag indicating if the review is confirmed as an Amazon verified purchase. |\n| `observed_at_ms` | Unix timestamp in milliseconds when the page data was retrieved. |\n\n## Notes\n\n- Provide either `asin` (10-character alphanumeric string or ISBN-10) or `url` (valid amazon.it `/dp/` or `/gp/product/` address).\n- Only reviews displayed on the main product page are returned; full paginated review histories (/product-reviews) are not collected.\n- To retrieve core product details such as descriptions, brand, or dimensions, use the [amazon-it/product](/apis/amazon-it/product) API.\n- Data comes from Amazon Italy and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/amazon-it/review-summary",
+  "created_at": "2026-12-28T13:57:51.435Z"
+}

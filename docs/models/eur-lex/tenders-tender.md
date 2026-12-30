@@ -6,7 +6,7 @@
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 
-One TED procurement notice by publication number (e.g.
+Get TED public procurement notice metadata by publication number, including buyer details, submission deadlines, contract values, and CPV codes.
 
 ## Pricing
 

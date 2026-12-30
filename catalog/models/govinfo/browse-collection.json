@@ -1,0 +1,58 @@
+{
+  "name": "govinfo/browse-collection",
+  "display_name": "GovInfo Browse Collection",
+  "type": "api",
+  "vendor": "GovInfo",
+  "vendor_slug": "govinfo",
+  "description": "Walk the U.S.",
+  "tags": [
+    "api",
+    "govinfo",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "govinfo",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/govinfo/browse-collection"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "collection"
+    ],
+    "properties": {
+      "path": {
+        "type": "string",
+        "example": "browse_path",
+        "description": "`browse_path` of a node returned by the previous level, e.g. `2024/title18/partI`. Pattern: ^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$."
+      },
+      "collection": {
+        "type": "string",
+        "example": "uscode",
+        "description": "Lowercase collection code, e.g. `uscode`, `cfr`, `plaw`. Pattern: ^[a-z0-9]{2,20}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# GovInfo Browse Collection API\n\nThis API returns a single level of the hierarchical browse tree for a specified GovInfo collection. It requires a collection code, such as uscode, and accepts an optional path parameter to inspect sub-levels like titles, parts, chapters, and sections. Calling the endpoint without a path returns the root nodes of the collection, such as edition years.\n\n## Use cases\n\n- Navigate the structural hierarchy of the U.S. Code by year, title, chapter, and section without running a text search.\n- Build an expandable folder-tree navigation interface for legal and regulatory documents.\n- Discover package and granule identifiers for legal sections at the leaf level.\n- Locate direct PDF and HTML publication URLs for specific statutory chapters or sections.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/govinfo/browse-collection\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"collection\": \"uscode\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `collection` | string | Yes | Lowercase collection code, e.g. `uscode`, `cfr`, `plaw`. Pattern: ^[a-z0-9]{2,20}$. |\n| `path` | string | No | `browse_path` of a node returned by the previous level, e.g. `2024/title18/partI`. Pattern: ^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"collection\": \"uscode\",\n  \"count\": 32,\n  \"nodes\": [\n    {\n      \"browse_path\": \"2025\",\n      \"granule_id\": null,\n      \"heading\": null,\n      \"html_url\": null,\n      \"leaf_from\": null,\n      \"leaf_to\": null,\n      \"leaf_type\": null,\n      \"level\": 0,\n      \"node_id\": null,\n      \"node_type\": \"node\",\n      \"package_id\": null,\n      \"pdf_size\": null,\n      \"pdf_url\": null,\n      \"publish_date\": null,\n      \"title\": \"2025\"\n    }\n  ],\n  \"observed_at_ms\": 1798441768547,\n  \"path\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `collection` | The lowercase code of the queried publication collection, such as uscode. |\n| `count` | The number of child nodes returned at the current hierarchy level. |\n| `path` | The browse path submitted in the request, or null when viewing root-level nodes. |\n| `observed_at_ms` | The Unix timestamp in milliseconds when the collection browse data was recorded. |\n| `nodes[].browse_path` | The path string to supply in subsequent requests to retrieve this node's children. |\n| `nodes[].node_type` | The node classification, indicating 'node' for navigable branches or 'leaf' for individual documents. |\n| `nodes[].level` | The zero-indexed depth integer of the node within the collection tree. |\n| `nodes[].title` | The label or identifier for the node, such as an edition year, title number, or heading. |\n| `nodes[].package_id` | The unique publication package identifier, populated when the entry is a leaf document. |\n| `nodes[].pdf_url` | The direct web link to download the document as a PDF, populated on leaf nodes. |\n\n## Notes\n\n- Omit the path parameter to retrieve root-level nodes (such as publication years), and pass browse_path values from returned nodes to traverse downward.\n- Document-level metadata such as granule_id, package_id, html_url, and pdf_url are null on container nodes and populated on leaf documents.\n- Submitting a path that does not correspond to an existing node in the tree returns a not_found response.\n- Available collection codes can be found using [govinfo/collections](/apis/govinfo/collections), and retrieved package identifiers can be queried for content via [govinfo/document-text](/apis/govinfo/document-text).\n- Data comes from GovInfo and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/govinfo/browse-collection",
+  "created_at": "2026-12-28T05:13:25.689Z"
+}

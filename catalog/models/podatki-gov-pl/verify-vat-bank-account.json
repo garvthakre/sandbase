@@ -1,0 +1,61 @@
+{
+  "name": "podatki-gov-pl/verify-vat-bank-account",
+  "display_name": "Poland Tax Portal Verify Vat Bank Account",
+  "type": "api",
+  "vendor": "Poland Tax Portal",
+  "vendor_slug": "podatki-gov-pl",
+  "description": "Compliance verification before paying a Polish VAT invoice (split-payment / White List check).",
+  "tags": [
+    "api",
+    "podatki-gov-pl",
+    "search"
+  ],
+  "capabilities": [
+    "api",
+    "podatki-gov-pl",
+    "search"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/podatki-gov-pl/verify-vat-bank-account"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "bank_account",
+      "nip"
+    ],
+    "properties": {
+      "nip": {
+        "type": "string",
+        "description": "10-digit Polish NIP."
+      },
+      "date": {
+        "type": "string",
+        "description": "Verification date in YYYY-MM-DD format (defaults to today, UTC; future dates are rejected)."
+      },
+      "bank_account": {
+        "type": "string",
+        "description": "26-digit Polish NRB bank account number (spaces/PL prefix stripped)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Poland Tax Portal Verify Vat Bank Account API\n\nThis API verifies whether a 26-digit Polish bank account number is registered to a given tax identification number (NIP) on the Ministry of Finance VAT Whitelist. It requires a 10-digit NIP and a 26-digit account number, with an optional verification date. The response returns a boolean confirmation, the raw registry status, and verification metadata for audit purposes.\n\n## Use cases\n\n- Verify vendor bank account numbers prior to executing B2B invoice payments under Polish VAT rules.\n- Automate split-payment compliance checks within accounts payable and ERP systems.\n- Validate supplier banking details during procurement onboarding workflows.\n- Store verification request IDs and timestamps to satisfy tax audit and due diligence requirements.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/podatki-gov-pl/verify-vat-bank-account\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"bank_account\": \"58103015080000000503131332\", \"nip\": \"5260250995\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `bank_account` | string | Yes | 26-digit Polish NRB bank account number (spaces/PL prefix stripped). |\n| `date` | string | No | Verification date in YYYY-MM-DD format (defaults to today, UTC; future dates are rejected). |\n| `nip` | string | Yes | 10-digit Polish NIP. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"account_assigned\": true,\n  \"bank_account\": \"58103015080000000503131332\",\n  \"nip\": \"5260250995\",\n  \"raw_status\": \"TAK\",\n  \"request_date_time\": \"28-12-2026 08:11:27\",\n  \"request_id\": \"fnSFB-99kfemf\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `account_assigned` | True if the bank account is registered to the specified NIP on the queried date, false otherwise. |\n| `bank_account` | The 26-digit Polish bank account number (NRB) submitted for verification. |\n| `nip` | The 10-digit Polish tax identification number submitted for verification. |\n| `raw_status` | The raw status code returned by the Ministry of Finance registry, such as 'TAK'. |\n| `request_date_time` | The timestamp when the verification was performed, formatted as DD-MM-YYYY HH:mm:ss. |\n| `request_id` | A unique identifier assigned to the verification check for audit logging. |\n\n## Notes\n\n- The `bank_account` parameter must be a 26-digit string with any spaces or the 'PL' prefix removed.\n- The `date` parameter must be provided in YYYY-MM-DD format; it defaults to the current UTC date and rejects future dates.\n- To retrieve full company profiles and complete lists of registered accounts, use [podatki-gov-pl/lookup-vat-taxpayer](/apis/podatki-gov-pl/lookup-vat-taxpayer).\n- Data comes from Poland Tax Portal and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/podatki-gov-pl/verify-vat-bank-account",
+  "created_at": "2026-12-28T05:22:27.058Z"
+}

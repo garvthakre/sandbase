@@ -1,0 +1,58 @@
+{
+  "name": "msc/track-shipment",
+  "display_name": "MSC shipment tracking and schedules Track Shipment",
+  "type": "api",
+  "vendor": "MSC shipment tracking and schedules",
+  "vendor_slug": "msc",
+  "description": "Any 'where is my container / B/L' question.",
+  "tags": [
+    "api",
+    "msc",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "msc",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/msc/track-shipment"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "tracking_number"
+    ],
+    "properties": {
+      "mode": {
+        "type": "string",
+        "example": "container_or_bl",
+        "description": "MSC's tracking mode: container_or_bl (trackingMode 0, default) or booking (trackingMode 1)."
+      },
+      "tracking_number": {
+        "type": "string",
+        "example": "MSCU5285725",
+        "description": "Container number (ISO 6346, e.g. MSCU5285725), bill of lading number (e.g. MEDUADB63037) or booking number. Case and whitespace are normalised. Pattern: ^[A-Za-z0-9 _-]+$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# MSC shipment tracking and schedules Track Shipment API\n\nThis API retrieves shipment tracking information for Mediterranean Shipping Company (MSC) shipments using a container number, bill of lading number, or booking number. It returns the route summary, ports of load and discharge, transshipment locations, estimated time of arrival, and chronological event milestones per container. Event milestones include terminal locations, UN/LOCODE codes, handling details, and associated vessel specifications.\n\n## Use cases\n\n- Track the live handling status, current location, and discharge progress of an MSC shipping container.\n- Retrieve the bill of lading number associated with a single container to discover all sibling containers traveling on the same shipment.\n- Monitor vessel assignments, IMO numbers, and voyage details for ocean legs across intermediate transshipment hubs.\n- Verify planned versus actual arrival dates at the destination port of discharge for logistics planning.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/msc/track-shipment\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"tracking_number\": \"MSCU5285725\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `mode` | string | No | MSC's tracking mode: container_or_bl (trackingMode 0, default) or booking (trackingMode 1). |\n| `tracking_number` | string | Yes | Container number (ISO 6346, e.g. MSCU5285725), bill of lading number (e.g. MEDUADB63037) or booking number. Case and whitespace are normalised. Pattern: ^[A-Za-z0-9 _-]+$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"bills_of_lading\": [\n    {\n      \"bill_of_lading_number\": \"MEDUADB63037\",\n      \"containers\": [\n        {\n          \"container_number\": \"MSCU5285725\",\n          \"container_type\": \"40' HIGH CUBE\",\n          \"delivered\": false,\n          \"events\": [\n            {\n              \"date\": \"2026-12-23\",\n              \"description\": \"Import Positioning In\",\n              \"detail\": [\n                \"LADEN\"\n              ],\n              \"facility\": {\n                \"code\": null,\n                \"code_type\": null,\n                \"name\": \"MEDLOG POTI\",\n                \"smdg\": null\n              },\n              \"intermediary_port_calls\": [],\n              \"location\": \"POTI, GE\",\n              \"order\": 9,\n              \"un_locode\": \"GEPTI\",\n              \"vessel\": null\n            }\n          ],\n          \"latest_move\": \"POTI, GE\",\n          \"pod_eta_date\": null\n        }\n      ],\n      \"delivered\": false,\n      \"final_pod_eta_date\": null,\n      \"number_of_containers\": 1,\n      \"port_of_discharge\": \"POTI, GE\",\n      \"port_of_load\": \"NEW ORLEANS, US\",\n      \"price_calculation_date\": \"2026-09-16\",\n      \"shipped_from\": \"NEW ORLEANS, US\",\n      \"shipped_to\": \"POTI, GE\",\n      \"transshipments\": [\n        \"GIOIA TAURO, IT\"\n      ]\n    }\n  ],\n  \"mode\": \"container_or_bl\",\n  \"observed_at_ms\": 1798441289465,\n  \"report_date\": \"2026-12-28\",\n  \"results_label\": \"Tracking results provided by MSC on 28.12.2026 at 08:01 Central Europe Standard Time\",\n  \"source_url\": \"https://www.msc.com/en/track-a-shipment\",\n  \"tracking_number\": \"MSCU5285725\",\n  \"tracking_type\": \"Container\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `bills_of_lading[].bill_of_lading_number` | The MSC bill of lading identifier associated with the tracked shipment. |\n| `bills_of_lading[].port_of_discharge` | The designated final port of discharge for the shipment, formatted as city and ISO country code. |\n| `bills_of_lading[].transshipments[]` | Intermediate ports where cargo transfers between vessels, formatted as city and ISO country code. |\n| `bills_of_lading[].containers[].container_number` | The ISO 6346 container identification number. |\n| `bills_of_lading[].containers[].events[].date` | The local port date when the milestone event occurred, formatted as an ISO YYYY-MM-DD string. |\n| `bills_of_lading[].containers[].events[].un_locode` | The 5-letter UN/LOCODE identifying the port or location where the milestone occurred. |\n| `bills_of_lading[].containers[].events[].facility.smdg` | The terminal facility's SMDG terminal code, or null if unassigned. |\n| `bills_of_lading[].containers[].events[].vessel.imo` | The International Maritime Organization (IMO) identification number of the carrying vessel. |\n| `observed_at_ms` | Unix timestamp in milliseconds marking when the tracking data was retrieved. |\n\n## Notes\n\n- The `mode` parameter defaults to `container_or_bl` for container or B/L lookups, but must be explicitly set to `booking` when querying by an MSC booking reference.\n- Input tracking numbers are normalized for case and whitespace, and accept alphanumeric characters, spaces, underscores, and hyphens (`^[A-Za-z0-9 _-]+$`).\n- Dates in container event objects represent local port dates, whereas `results_label` provides MSC's tracking timestamp formatted in Central European Time.\n- To look up prospective voyage timelines and port calls instead of live cargo, use [msc/search-sailing-schedule](/apis/msc/search-sailing-schedule) or [msc/vessel-schedule](/apis/msc/vessel-schedule).\n- Data comes from MSC shipment tracking and schedules and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/msc/track-shipment",
+  "created_at": "2026-12-28T05:22:49.96Z"
+}

@@ -1,0 +1,94 @@
+{
+  "name": "data-imf/weo",
+  "display_name": "IMF Data Weo",
+  "type": "api",
+  "vendor": "IMF Data",
+  "vendor_slug": "data-imf",
+  "description": "World Economic Outlook observations for one edition (`latest` is the current unversioned WEO; a month such as 2026-10, 2026-04, 2025-10, `April 2025` or `October 2026` selects that vintage), given WEO subject codes…",
+  "tags": [
+    "api",
+    "data-imf",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "data-imf",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-imf/weo"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "country_codes",
+      "edition",
+      "subject_codes"
+    ],
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Cursor."
+      },
+      "edition": {
+        "type": "string",
+        "example": "latest",
+        "description": "Edition. `latest` or `current` is the unversioned WEO. A published month is YYYY-MM (MM 01, 04, 07 or 10), YYYY/MM, or a name such as April 2025 or October 2026. 2026-04 is WEO_2026_APR_VINTAGE, 2025-10 is WEO_2025_OCT_VINTAGE, 2025-04 is IMF.RES:WEO 6.0.0. A month the IMF has not published is not_found. Pattern: ^[A-Za-z0-9][A-Za-z0-9 .:/'_-]{0,40}$."
+      },
+      "year_to": {
+        "type": "number",
+        "example": 1980,
+        "description": "Year to."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 100,
+        "description": "Page size."
+      },
+      "year_from": {
+        "type": "number",
+        "example": 1980,
+        "description": "Year from."
+      },
+      "country_codes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "USA"
+        ],
+        "description": "ISO3 codes (USA, DEU) or WEO group codes (G001 World, G110 Advanced economies, G163 Euro area, G200 Emerging market and developing economies)."
+      },
+      "subject_codes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "NGDP_RPCH"
+        ],
+        "description": "Subject codes."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# IMF Data Weo API\n\nThis API returns macroeconomic time series observations from the International Monetary Fund's World Economic Outlook (WEO) for a designated publication edition. Requests require an edition identifier—such as 'latest' or a vintage month like '2026-10'—along with WEO subject codes and ISO3 country or group codes. Responses provide annual data values labeled with units, publication dates, and flags indicating whether each period is an actual record or an IMF estimate.\n\n## Use cases\n\n- Retrieve historical and projected real GDP growth rates for specific countries.\n- Compare macroeconomic projections across different WEO publication vintages to track revisions.\n- Extract inflation, debt, and balance of payments indicators for regional aggregates such as the Euro area or Advanced economies.\n- Distinguish between verified historical figures and projected estimates in macroeconomic modeling pipelines.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-imf/weo\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"country_codes\": [\"USA\"], \"edition\": \"latest\", \"subject_codes\": [\"NGDP_RPCH\"]}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `country_codes` | array<string> | Yes | ISO3 codes (USA, DEU) or WEO group codes (G001 World, G110 Advanced economies, G163 Euro area, G200 Emerging market and developing economies). |\n| `cursor` | string | No | Cursor. |\n| `edition` | string | Yes | Edition. `latest` or `current` is the unversioned WEO. A published month is YYYY-MM (MM 01, 04, 07 or 10), YYYY/MM, or a name such as April 2025 or October 2026. 2026-04 is WEO_2026_APR_VINTAGE, 2025-10 is WEO_2025_OCT_VINTAGE, 2025-04 is IMF.RES:WEO 6.0.0. A month the IMF has not published is not_found. Pattern: ^[A-Za-z0-9][A-Za-z0-9 .:/'_-]{0,40}$. |\n| `page_size` | number | No | Page size. |\n| `subject_codes` | array<string> | Yes | Subject codes. |\n| `year_from` | number | No | Year from. |\n| `year_to` | number | No | Year to. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"attribution\": \"Source: International Monetary Fund (IMF) Data, https://data.imf.org. IMF terms of use: https://www.imf.org/external/terms.htm\",\n  \"complete\": true,\n  \"dataflow_id\": \"IMF.RES:WEO\",\n  \"dataflow_ref\": \"IMF.RES,WEO\",\n  \"dimensions\": [\n    \"COUNTRY\"\n  ],\n  \"edition_requested\": \"latest\",\n  \"next_cursor\": null,\n  \"observed_at_ms\": 1798477743855,\n  \"operation\": \"weo\",\n  \"publication_date\": \"2026-10-13T02:00:00Z\",\n  \"record_count\": 52,\n  \"records\": [\n    {\n      \"attributes\": {\n        \"BASE_YEAR\": {\n          \"code\": \"2017\",\n          \"name\": \"2017\"\n        },\n        \"CHAIN_WEIGHTED\": {\n          \"code\": \"Yes, from 1980\",\n          \"name\": \"Yes, from 1980\"\n        },\n        \"COUNTRY_UPDATE_DATE\": {\n          \"code\": \"9/30/2026\",\n          \"name\": \"9/30/2026\"\n        },\n        \"DECIMALS_DISPLAYED\": {\n          \"code\": \"3\",\n          \"name\": \"Three\"\n        },\n        \"HISTORICAL_DATA_SOURCE\": {\n          \"code\": \"National Statistics Office\",\n          \"name\": \"National Statistics Office\"\n        },\n        \"KEYWORDS\": {\n          \"code\": \"Real GDP\",\n          \"name\": \"Real GDP\"\n        },\n        \"KEY_INDICATOR\": {\n          \"code\": \"true\",\n          \"name\": \"true\"\n        },\n        \"LATEST_ACTUAL_ANNUAL_DATA\": {\n          \"code\": \"2025\",\n          \"name\": \"2025\"\n        },\n        \"METHODOLOGY\": {\n          \"code\": \"System of National Accounts (SNA) 2008\",\n          \"name\": \"System of National Accounts (SNA) 2008\"\n        },\n        \"METHODOLOGY_NOTES\": {\n          \"code\": \"Real Gross Domestic Product determined by chained Fisher quantity growth rates.\",\n          \"name\": \"Real Gross Domestic Product determined by chained Fisher quantity growth rates.\"\n        },\n        \"NA_STO\": {\n          \"code\": \"B1GQ\",\n          \"name\": \"Gross domestic product (GDP)\"\n        },\n        \"OVERLAP\": {\n          \"code\": \"OL\",\n          \"name\": \"Overlapping Indicator\"\n        },\n        \"PRICES\": {\n          \"code\": \"Q\",\n          \"name\": \"Constant prices\"\n        },\n        \"PRIMARY_DOMESTIC_CURRENCY\": {\n          \"code\": \"US dollar\",\n          \"name\": \"US dollar\"\n        },\n        \"SCALE\": {\n          \"code\": \"0\",\n          \"name\": \"Units\"\n        },\n        \"SERIES_NAME\": {\n          \"code\": \"Gross domestic product (GDP), Constant prices, Percent change\",\n          \"name\": \"Gross domestic product (GDP), Constant prices, Percent change\"\n        },\n        \"START_END_MONTHS_OF_REPORTING_YEAR\": {\n          \"code\": \"January/December\",\n          \"name\": \"January/December\"\n        },\n        \"TOPIC\": {\n          \"code\": \"E10_GDP\",\n          \"name\": \"Gross domestic product (GDP)\"\n        },\n        \"UNIT\": {\n          \"code\": \"PT\",\n          \"name\": \"Percent\"\n        }\n      },\n      \"counterpart_area\": null,\n      \"dataflow_id\": \"IMF.RES:WEO\",\n      \"dataflow_ref\": \"IMF.RES,WEO\",\n      \"edition\": \"2026-10\",\n      \"frequency\": \"A\",\n      \"id\": \"IMF.RES,WEO|USA.NGDP_RPCH.A|1980\",\n      \"indicator\": {\n        \"code\": \"NGDP_RPCH\",\n        \"name\": \"Gross domestic product (GDP), Constant prices, Percent change\"\n      },\n      \"is_estimate\": false,\n      \"last_updated\": \"2026-10-13T02:00:00Z\",\n      \"latest_actual_period\": \"2025\",\n      \"license\": \"© International Monetary Fund Copyright. All Rights Reserved. https://www.imf.org/external/terms.htm\",\n      \"obs_status\": null,\n      \"observation_attributes\": {},\n      \"period_end\": \"1980-12-31T23:59:59Z\",\n      \"period_start\": \"1980-01-01T00:00:00Z\",\n      \"publication_date\": \"2026-10-13T02:00:00Z\",\n      \"ref_area\": {\n        \"code\": \"USA\",\n        \"iso3\": \"USA\",\n        \"name\": \"United States\"\n      },\n      \"scale\": \"Units\",\n      \"scale_code\": \"0\",\n      \"sdmx_key\": \"USA.NGDP_RPCH.A\",\n      \"series_key\": {\n        \"COUNTRY\": \"USA\",\n        \"FREQUENCY\": \"A\",\n        \"INDICATOR\": \"NGDP_RPCH\"\n      },\n      \"series_last_updated\": \"9/30/2026\",\n      \"source_url\": \"https://api.imf.org/external/sdmx/2.1/data/IMF.RES,WEO/USA.NGDP_RPCH.A\",\n      \"suggested_citation\": \"International Monetary Fund. World Economic Outlook (WEO), https://data.imf.org/en/datasets/IMF.RES:WEO. Accessed on [current date].\",\n      \"time_period\": \"1980\",\n      \"unit\": {\n        \"code\": \"PT\",\n        \"name\": \"Percent\"\n      },\n      \"value\": \"-0.256666\"\n    }\n  ],\n  \"resolved_key\": {\n    \"COUNTRY\": [\n      \"USA\"\n    ],\n    \"FREQUENCY\": [\n      \"A\"\n    ],\n    \"INDICATOR\": [\n      \"NGDP_RPCH\"\n    ]\n  },\n  \"retrieved_at\": \"2026-12-28T17:09:03Z\",\n  \"schema_version\": \"1.0.0\",\n  \"sdmx_key\": \"USA.NGDP_RPCH.A\",\n  \"source_updated_at\": \"2026-10-13T02:00:00Z\",\n  \"source_url\": \"https://api.imf.org/external/sdmx/2.1/data/IMF.RES,WEO/USA.NGDP_RPCH.A\",\n  \"total_records\": 52,\n  \"warnings\": []\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `edition_requested` | The edition identifier provided in the query, such as 'latest' or a specific vintage code. |\n| `record_count` | The total number of observation records returned in the response payload. |\n| `records[].indicator.code` | The WEO subject code for the indicator, such as 'NGDP_RPCH' for real GDP growth. |\n| `records[].ref_area.code` | The ISO3 country code (e.g., 'USA') or WEO group code representing the reporting entity. |\n| `records[].time_period` | The reporting year for the observation as a four-digit string. |\n| `records[].value` | The observed or estimated numeric value for the period, expressed as a string. |\n| `records[].unit.name` | The measurement unit of the indicator, such as 'Percent' or 'Units'. |\n| `records[].is_estimate` | Boolean flag indicating whether the value is an IMF projection (true) or historical data (false). |\n| `records[].latest_actual_period` | The last annual period containing reported historical data before IMF estimation begins. |\n\n## Notes\n\n- The 'edition' parameter accepts 'latest', 'current', ISO year-month formats (such as '2026-10'), or text descriptors like 'April 2025'.\n- Economy filters in 'country_codes' support individual ISO3 codes as well as IMF group codes like 'G001' (World), 'G110' (Advanced economies), and 'G163' (Euro area).\n- Pagination is handled via 'cursor' and 'page_size' parameters; when more records remain, a pagination token is returned in 'next_cursor'.\n- To access broader IMF dataflows outside of the WEO series, use [data-imf/data](/apis/data-imf/data) or browse data structures with [data-imf/dataflows](/apis/data-imf/dataflows).\n- Data comes from IMF Data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-imf/weo",
+  "created_at": "2026-12-28T14:26:36.956Z"
+}

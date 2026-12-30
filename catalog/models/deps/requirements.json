@@ -1,0 +1,64 @@
+{
+  "name": "deps/requirements",
+  "display_name": "deps.dev Requirements",
+  "type": "api",
+  "vendor": "deps.dev",
+  "vendor_slug": "deps",
+  "description": "Read what a version declares it needs (version ranges, dev/peer/optional groups, extras and environment markers) rather than what was resolved; works for versions whose graph is not resolved yet.",
+  "tags": [
+    "api",
+    "deps",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "deps",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/deps/requirements"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "name",
+      "system",
+      "version"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "example": "requests",
+        "description": "Package name exactly as the registry spells it: npm scopes (`@crawlee/puppeteer`), Go module paths (`github.com/gorilla/mux`), Maven `group:artifact` coordinates (`com.google.guava:guava`)."
+      },
+      "system": {
+        "type": "string",
+        "example": "PYPI",
+        "description": "Ecosystem: npm, pypi, go, maven, cargo, nuget or rubygems (either case)."
+      },
+      "version": {
+        "type": "string",
+        "description": "Version string exactly as published (Go keeps its `v` prefix, Maven its qualifier such as `33.7.1-jre`)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# deps.dev Requirements API\n\nThis API returns the declared, unresolved dependency requirements and manifest data for a specific package version. It accepts a package name, ecosystem system identifier, and exact version string. The response includes a normalized dependencies list alongside the ecosystem's raw manifest object.\n\n## Use cases\n\n- Inspect declared version ranges and environment markers before resolving a full dependency tree.\n- Extract package-defined feature flags and language runtime constraints like required Python versions.\n- Categorize dependencies by group type, such as regular, development, or optional dependencies.\n- Read dependency constraints for newly published package versions that have not yet had their dependency graph resolved.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/deps/requirements\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\": \"requests\", \"system\": \"PYPI\", \"version\": \"2.32.5\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `name` | string | Yes | Package name exactly as the registry spells it: npm scopes (`@crawlee/puppeteer`), Go module paths (`github.com/gorilla/mux`), Maven `group:artifact` coordinates (`com.google.guava:guava`). |\n| `system` | string | Yes | Ecosystem: npm, pypi, go, maven, cargo, nuget or rubygems (either case). |\n| `version` | string | Yes | Version string exactly as published (Go keeps its `v` prefix, Maven its qualifier such as `33.7.1-jre`). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"dependencies\": [\n    {\n      \"environment_marker\": null,\n      \"extras\": null,\n      \"kind\": \"regular\",\n      \"name\": \"charset-normalizer\",\n      \"requirement\": \"<4,>=2\"\n    }\n  ],\n  \"ecosystem\": \"pypi\",\n  \"name\": \"requests\",\n  \"observed_at_ms\": 1798477989696,\n  \"requirements\": {\n    \"dependencies\": [\n      {\n        \"environmentMarker\": \"\",\n        \"extras\": \"\",\n        \"projectName\": \"charset-normalizer\",\n        \"versionSpecifier\": \"<4,>=2\"\n      }\n    ],\n    \"externalDependencies\": [],\n    \"providedExtras\": [\n      {\n        \"name\": \"security\"\n      }\n    ],\n    \"requiredPythonVersion\": \">=3.9\"\n  },\n  \"source_url\": \"https://api.deps.dev/v3/systems/pypi/packages/requests/versions/2.32.5:requirements\",\n  \"system\": \"PYPI\",\n  \"url\": \"https://deps.dev/pypi/requests/2.32.5/requirements\",\n  \"version\": \"2.32.5\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `dependencies[].name` | The name of the declared dependency package. |\n| `dependencies[].requirement` | The declared version constraint or range expression required by the package. |\n| `dependencies[].kind` | The dependency type or group classification, such as regular or dev. |\n| `dependencies[].environment_marker` | The environment or platform constraint expression attached to the dependency, or null if not applicable. |\n| `dependencies[].extras` | The feature tags or optional variant flags requested for the dependency, or null if not specified. |\n| `requirements` | The raw, ecosystem-specific manifest object preserving registry-native fields, extras, and constraints. |\n| `observed_at_ms` | Unix timestamp in milliseconds indicating when the requirements data was recorded. |\n| `version` | The package version string matching the request. |\n\n## Notes\n\n- Input package names and versions must match registry conventions exactly, including npm scopes, Go module URLs, or Maven group and artifact pairings.\n- Normalized entries in dependencies[] are provided for npm and PyPI; other ecosystems provide their manifest details exclusively inside the requirements object.\n- To view fully resolved dependency graphs instead of declared version constraints, query [deps/dependencies](/apis/deps/dependencies).\n- Data comes from deps.dev and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/deps/requirements",
+  "created_at": "2026-12-28T14:29:54.052Z"
+}

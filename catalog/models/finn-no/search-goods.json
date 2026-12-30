@@ -1,0 +1,139 @@
+{
+  "name": "finn-no/search-goods",
+  "display_name": "FINN.no Search Goods",
+  "type": "api",
+  "vendor": "FINN.no",
+  "vendor_slug": "finn-no",
+  "description": "Finding or pricing used goods in Norway: electronics, furniture, sports gear, clothes, collectibles, parts.",
+  "tags": [
+    "api",
+    "finn-no",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "finn-no",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/finn-no/search-goods"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "1-based. FINN serves at most 50 pages per search; narrow the filters to go further."
+      },
+      "sort": {
+        "type": "string",
+        "example": "relevance",
+        "description": "Default relevance. closest needs a radius."
+      },
+      "query": {
+        "type": "string",
+        "description": "Keywords as typed into FINN's search box, normally in Norwegian, e.g. tastatur. Put place, price and category in their own fields."
+      },
+      "brands": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "FINN brand ids from filter_values, e.g. 630 for Acer. Many sellers leave the brand blank, so a brand name in query finds more."
+      },
+      "category": {
+        "type": "string",
+        "description": "One FINN category code: 0.76 Antiques and art, 0.77 Animals and equipment, 0.93 Electronics and appliances, 0.68 Parents and children, 0.86 Leisure, hobby and entertainment, 0.67 Garden, renovation and house, 0.71 Clothes, cosmetics and accessories, 0.78 Furniture and interior, 0.91 Business equipment, 0.69 Sports and outdoors, 0.90 Car, boat and motorcycle parts. Narrower codes such as 1.93.3215 (Data, computers) come from filter_values."
+      },
+      "latitude": {
+        "type": "number",
+        "example": 10,
+        "description": "Centre of a radius search; needs longitude and radius_km."
+      },
+      "shipping": {
+        "type": "boolean",
+        "example": false,
+        "description": "true keeps only items that can be sent with Fiks ferdig."
+      },
+      "locations": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "FINN place codes, up to 10; results match any of them. Counties: 0.22042 Agder, 0.20003 Akershus, 0.20007 Buskerud, 0.20020 Finnmark, 0.22034 Innlandet, 0.20015 Møre og Romsdal, 0.20018 Nordland, 0.20061 Oslo, 0.20012 Rogaland, 0.20506 Svalbard, 0.20009 Telemark, 0.20019 Troms, 0.20016 Trøndelag, 0.20008 Vestfold, 0.22046 Vestland, 0.20002 Østfold. Municipalities and districts (e.g. 1.20061.20507 for Bygdøy - Frogner) come from filter_values. Not combinable with a radius."
+      },
+      "longitude": {
+        "type": "number",
+        "example": 10,
+        "description": "Centre of a radius search, e.g. 10.75."
+      },
+      "max_price": {
+        "type": "number",
+        "example": 10,
+        "description": "NOK, inclusive."
+      },
+      "min_price": {
+        "type": "number",
+        "example": 10,
+        "description": "NOK, inclusive."
+      },
+      "radius_km": {
+        "type": "number",
+        "example": 10,
+        "description": "Radius around latitude and longitude, in kilometres."
+      },
+      "conditions": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"new\"]"
+        ],
+        "description": "FINN's five grades: new unopened, like new, good, visibly used, needs repair."
+      },
+      "trade_type": {
+        "type": "string",
+        "example": "for_sale",
+        "description": "Default: all three."
+      },
+      "seller_type": {
+        "type": "string",
+        "example": "private",
+        "description": "Seller type."
+      },
+      "published_today": {
+        "type": "boolean",
+        "example": false,
+        "description": "true keeps only listings published today."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.004)",
+    "formula_variables": [],
+    "reference_price": 0.004
+  },
+  "readme": "# FINN.no Search Goods API\n\nThis API searches second-hand items and merchandise on FINN Torget in Norway. It accepts filters for keywords, categories, locations or coordinates, price ranges in NOK, condition, and seller type. Each request returns paginated listings with prices, locations, image links, and seller details.\n\n## Use cases\n\n- Track second-hand market prices for consumer electronics like phones and laptops in Norway.\n- Monitor newly posted furniture or home decor listings within specific Norwegian counties.\n- Alert buyers to newly listed sports equipment that supports Fiks ferdig shipping.\n- Find replacement parts for boats, cars, or motorcycles offered by private sellers.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/finn-no/search-goods\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `brands` | array<string> | No | FINN brand ids from filter_values, e.g. 630 for Acer. Many sellers leave the brand blank, so a brand name in query finds more. |\n| `category` | string | No | One FINN category code: 0.76 Antiques and art, 0.77 Animals and equipment, 0.93 Electronics and appliances, 0.68 Parents and children, 0.86 Leisure, hobby and entertainment, 0.67 Garden, renovation and house, 0.71 Clothes, cosmetics and accessories, 0.78 Furniture and interior, 0.91 Business equipment, 0.69 Sports and outdoors, 0.90 Car, boat and motorcycle parts. Narrower codes such as 1.93.3215 (Data, computers) come from filter_values. |\n| `conditions` | array<string> | No | FINN's five grades: new unopened, like new, good, visibly used, needs repair. |\n| `latitude` | number | No | Centre of a radius search; needs longitude and radius_km. |\n| `locations` | array<string> | No | FINN place codes, up to 10; results match any of them. Counties: 0.22042 Agder, 0.20003 Akershus, 0.20007 Buskerud, 0.20020 Finnmark, 0.22034 Innlandet, 0.20015 Møre og Romsdal, 0.20018 Nordland, 0.20061 Oslo, 0.20012 Rogaland, 0.20506 Svalbard, 0.20009 Telemark, 0.20019 Troms, 0.20016 Trøndelag, 0.20008 Vestfold, 0.22046 Vestland, 0.20002 Østfold. Municipalities and districts (e.g. 1.20061.20507 for Bygdøy - Frogner) come from filter_values. Not combinable with a radius. |\n| `longitude` | number | No | Centre of a radius search, e.g. 10.75. |\n| `max_price` | number | No | NOK, inclusive. |\n| `min_price` | number | No | NOK, inclusive. |\n| `page` | number | No | 1-based. FINN serves at most 50 pages per search; narrow the filters to go further. |\n| `published_today` | boolean | No | true keeps only listings published today. |\n| `query` | string | No | Keywords as typed into FINN's search box, normally in Norwegian, e.g. tastatur. Put place, price and category in their own fields. |\n| `radius_km` | number | No | Radius around latitude and longitude, in kilometres. |\n| `seller_type` | string | No | Seller type. |\n| `shipping` | boolean | No | true keeps only items that can be sent with Fiks ferdig. |\n| `sort` | string | No | Default relevance. closest needs a radius. |\n| `trade_type` | string | No | Default: all three. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 53,\n  \"currency\": \"NOK\",\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798436929737,\n  \"page\": 1,\n  \"page_count\": 50,\n  \"results\": [\n    {\n      \"brand\": \"Apple\",\n      \"buy_now\": false,\n      \"labels\": [\n        \"Privat\"\n      ],\n      \"listed_at_ms\": 1798436718000,\n      \"listing_id\": 483429332,\n      \"location\": \"Oslo\",\n      \"photos\": [\n        \"https://images.finncdn.no/dynamic/default/item/483429332/188bb22b-2987-4345-901e-851734080848\"\n      ],\n      \"price_nok\": 2000,\n      \"seller_name\": null,\n      \"seller_type\": \"private\",\n      \"shipping\": false,\n      \"title\": \"iPhone 12 PRO MAX\",\n      \"trade_type\": \"Til salgs\",\n      \"url\": \"https://www.finn.no/recommerce/forsale/item/483429332\"\n    }\n  ],\n  \"total_count\": 6201111\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of listing items returned in the current response page. |\n| `total_count` | The total number of listings matching the search criteria across all pages. |\n| `page` | The current 1-based page number. |\n| `next_page` | The page number for the next set of results, or null if on the last page. |\n| `results[].listing_id` | The unique numerical identifier for the listing on FINN. |\n| `results[].price_nok` | The asking price of the item in Norwegian Krone (NOK). |\n| `results[].listed_at_ms` | The Unix timestamp in milliseconds when the listing was published. |\n| `results[].shipping` | A boolean indicating whether the item supports shipping via Fiks ferdig. |\n| `results[].photos[]` | Direct URLs to image photos of the listed item hosted on FINN's CDN. |\n| `results[].url` | The canonical web URL to view the full listing page on FINN.no. |\n\n## Notes\n\n- FINN serves a maximum of 50 pages per search query; apply narrower filters such as price or category to access deeper inventory.\n- Invalid category, location, or brand codes return an error instead of an empty result set; valid identifiers can be discovered using [FINN.no Filter Values](/apis/finn-no/filter-values).\n- Geographic location filters cannot be combined with radius searches, which require latitude, longitude, and radius_km.\n- Listing descriptions are not included in search results and must be retrieved individually via [FINN.no Listing](/apis/finn-no/listing).\n- Data comes from FINN.no and is returned as the source publishes it.\n\n## Pricing\n\n$0.004 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/finn-no/search-goods",
+  "created_at": "2026-12-28T05:11:05.138Z"
+}

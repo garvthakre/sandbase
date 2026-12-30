@@ -1,0 +1,53 @@
+{
+  "name": "zumper/metro-report",
+  "display_name": "Zumper rent research Metro Report",
+  "type": "api",
+  "vendor": "Zumper rent research",
+  "vendor_slug": "zumper",
+  "description": "Metro-level rankings of cities by one-bedroom rent; `market` for a single city's statistics.",
+  "tags": [
+    "api",
+    "zumper",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "zumper",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/zumper/metro-report"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "metro_slug"
+    ],
+    "properties": {
+      "metro_slug": {
+        "type": "string",
+        "example": "san-francisco-ca",
+        "description": "Metro slug such as 'san-francisco-ca', 'new-york-ny', 'los-angeles-ca'; one of the 32 in `national_report.metro_report_slugs`."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Zumper rent research Metro Report API\n\nThis API returns Zumper's monthly metro rent report for one of 32 supported US metropolitan areas. It provides rankings of the three most and least expensive cities by one-bedroom rent, the fastest growing cities month-over-month and year-over-year, narrative summaries, and chart image URLs. Requests require a single `metro_slug` string parameter.\n\n## Use cases\n\n- Comparing the most and least expensive rental cities within a specific metropolitan area.\n- Identifying neighboring cities with the highest month-over-month or year-over-year rent growth.\n- Displaying pre-generated chart graphics and summary text in regional real estate market reports.\n- Tracking whether overall rent levels in a metropolitan area are increasing or declining.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/zumper/metro-report\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"metro_slug\": \"san-francisco-ca\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `metro_slug` | string | Yes | Metro slug such as 'san-francisco-ca', 'new-york-ny', 'los-angeles-ca'; one of the 32 in `national_report.metro_report_slugs`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"country\": \"US\",\n  \"created_on\": 1740100204,\n  \"currency\": \"USD\",\n  \"fastest_growing_mom\": [\n    {\n      \"city\": {\n        \"name\": \"Hayward\",\n        \"slug\": \"hayward-ca\",\n        \"state\": null\n      },\n      \"rank\": 1,\n      \"sentence\": \"had the largest monthly growth rate, up 6.1%.\",\n      \"tied\": []\n    }\n  ],\n  \"fastest_growing_yoy\": [\n    {\n      \"city\": {\n        \"name\": \"San Francisco\",\n        \"slug\": \"san-francisco-ca\",\n        \"state\": null\n      },\n      \"rank\": 1,\n      \"sentence\": \"continued to have the fastest growing rent, up 26% since this time last year.\",\n      \"tied\": []\n    }\n  ],\n  \"has_metro_declined\": false,\n  \"images\": [\n    \"https://img.zumpercdn.com/s3_images/Cities_Ranked_by_1_Bedroom_Rent_-_2026-12-02T092412.093.png\"\n  ],\n  \"intro\": \"The Zumper San Francisco Bay Area Metro Report analyzed active listings last month across metro cities to show the most and least expensive cities and cities...\",\n  \"last_updated\": \"2026-12-07\",\n  \"least_expensive\": [\n    {\n      \"city\": {\n        \"name\": \"Vallejo\",\n        \"slug\": \"vallejo-ca\",\n        \"state\": null\n      },\n      \"rank\": 1,\n      \"sentence\": \"was the most affordable city with one-bedrooms priced at $1,570.\",\n      \"tied\": []\n    }\n  ],\n  \"metro_name\": \"San Francisco Bay Area\",\n  \"metro_slug\": \"san-francisco-ca\",\n  \"modified_on\": 1796653950,\n  \"most_expensive\": [\n    {\n      \"city\": {\n        \"name\": \"San Francisco\",\n        \"slug\": \"san-francisco-ca\",\n        \"state\": null\n      },\n      \"rank\": 1,\n      \"sentence\": \"ranked as the most expensive city with one-bedrooms priced at $4,410.\",\n      \"tied\": []\n    }\n  ],\n  \"observed_at_ms\": 1798476844377,\n  \"report_id\": 256,\n  \"source_url\": \"https://www.zumper.com/rent-research/san-francisco-ca#rent-report\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `metro_name` | Name of the metropolitan area covered by the report. |\n| `last_updated` | Date when the report was published or revised, formatted as YYYY-MM-DD. |\n| `has_metro_declined` | Boolean indicating whether median rents across the metro area decreased overall. |\n| `images[]` | HTTPS URLs pointing to PNG charts representing city rankings, price tables, and rent evolution. |\n| `most_expensive[].city.name` | Name of a top-ranked city with the highest one-bedroom median rent. |\n| `most_expensive[].rank` | Numeric rank of the city, starting at 1 for the most expensive. |\n| `least_expensive[].sentence` | Summary statement stating the city's rank and median one-bedroom rent amount. |\n| `least_expensive[].tied[].name` | Name of any additional city sharing the same rank and median rent. |\n| `fastest_growing_mom[].sentence` | Summary statement describing the city's month-over-month rent percentage change. |\n| `fastest_growing_yoy[].sentence` | Summary statement describing the city's year-over-year rent percentage change. |\n\n## Notes\n\n- The `metro_slug` must match one of the 32 supported metro slugs, which can be looked up using [zumper/national-report](/apis/zumper/national-report).\n- Each ranking category (`most_expensive`, `least_expensive`, `fastest_growing_mom`, `fastest_growing_yoy`) contains up to three ranked entries based on one-bedroom listings.\n- To fetch comprehensive rental statistics for a standalone city rather than comparative metro rankings, use [zumper/market](/apis/zumper/market).\n- Data comes from Zumper rent research and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/zumper/metro-report",
+  "created_at": "2026-12-28T15:42:59.404Z"
+}

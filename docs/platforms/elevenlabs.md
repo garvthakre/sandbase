@@ -1,9 +1,12 @@
-# ElevenLabs models on SandBase · Pricing and examples
+# ElevenLabs models and data APIs on SandBase · Pricing and examples
+
+17 models · 12 data APIs
 
 Choose a category, then open an ID for pricing, inputs and code examples.
 
 - [Audio models (16)](#audio-models)
 - [Video models (1)](#video-models)
+- [Data APIs (12)](#data-apis)
 - [Quick start](#quick-start)
 
 [Search ElevenLabs in the CLI catalog](https://sandbaseai.github.io/cli/catalog/#filters=q=platform%3A%22ElevenLabs%22) · Add keywords or filter by type and price. No API key required.
@@ -34,6 +37,23 @@ Choose a category, then open an ID for pricing, inputs and code examples.
 | Endpoint | What it does | Price |
 |---|---|---|
 | [`elevenlabs/dubbing`](../models/elevenlabs/dubbing.md) | ElevenLabs Dubbing translates the speech in a video into another language while preserving each speaker's voice, timing, and background… | variable (reference: $0.6) |
+
+## Data APIs
+
+| Endpoint | What it does | Price |
+|---|---|---|
+| [`elevenlabs/get-api-endpoint`](../models/elevenlabs/get-api-endpoint.md) | Get parameter schemas, request body examples, responses, and server URLs for ElevenLabs endpoints using an endpoint documentation path or… | variable (reference: $0.01) |
+| [`elevenlabs/get-blog-post`](../models/elevenlabs/get-blog-post.md) | Get ElevenLabs blog post content and structured metadata in Markdown by submitting an article slug or full URL, with optional character… | variable (reference: $0.01) |
+| [`elevenlabs/get-help-article`](../models/elevenlabs/get-help-article.md) | Get Markdown content, category details, and character counts for ElevenLabs Help Center articles by article ID or URL, with an optional… | variable (reference: $0.01) |
+| [`elevenlabs/get-model`](../models/elevenlabs/get-model.md) | Look up supported languages, character limits, operational status, and documentation for an ElevenLabs model using its model ID and… | variable (reference: $0.01) |
+| [`elevenlabs/get-page`](../models/elevenlabs/get-page.md) | To read official guidance such as the models overview, latency tips, streaming or agent setup, ideally one section at a time. | variable (reference: $0.01) |
+| [`elevenlabs/get-pricing`](../models/elevenlabs/get-pricing.md) | To answer what an ElevenLabs plan costs, how many credits or agent minutes it includes, annual pricing, or the per-character and… | variable (reference: $0.01) |
+| [`elevenlabs/list-blog-posts`](../models/elevenlabs/list-blog-posts.md) | To see recent ElevenLabs announcements, launches and guides, then read one with get_blog_post. | variable (reference: $0.01) |
+| [`elevenlabs/list-changelog`](../models/elevenlabs/list-changelog.md) | List ElevenLabs changelog entries with publication dates and Markdown text. Filter changes by text query and release date using q, since,… | variable (reference: $0.01) |
+| [`elevenlabs/list-models`](../models/elevenlabs/list-models.md) | List ElevenLabs models with IDs, language support, character limits, and latency metrics. Filter the catalog by keyword query or… | variable (reference: $0.01) |
+| [`elevenlabs/list-pages`](../models/elevenlabs/list-pages.md) | List ElevenLabs developer documentation pages and API reference links. Filter entries by keyword query and section with limit and offset… | variable (reference: $0.01) |
+| [`elevenlabs/search-docs`](../models/elevenlabs/search-docs.md) | Search ElevenLabs developer documentation, guides, and API endpoints by keyword query. Filter by section to retrieve relevant page titles,… | variable (reference: $0.01) |
+| [`elevenlabs/search-help-articles`](../models/elevenlabs/search-help-articles.md) | To find ElevenLabs support answers about billing, credits, plans, accounts, languages, voices, Studio and product behavior; read one in… | variable (reference: $0.01) |
 
 ## Quick start
 

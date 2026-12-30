@@ -1,0 +1,51 @@
+{
+  "name": "echo-epa/water-systems-source-status",
+  "display_name": "US EPA ECHO Water Systems Source Status",
+  "type": "api",
+  "vendor": "US EPA ECHO",
+  "vendor_slug": "echo-epa",
+  "description": "Before a listing run, to see whether the publication changed; or to get the URL and size of a national file this program does not read.",
+  "tags": [
+    "api",
+    "echo-epa",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "echo-epa",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/echo-epa/water-systems-source-status"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "dataset": {
+        "type": "string",
+        "example": "sdwa",
+        "description": "`sdwa` (SDWA_latest_downloads.zip), `system_search` (SDWA_system_search_download.zip), `sdwa_all_fields`, `echo_exporter`, `npdes`, `rcra`, `icis_air`, `frs`, `case_downloads`, or any `.zip` file name listed at https://echo.epa.gov/files/echodownloads/."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# US EPA ECHO Water Systems Source Status API\n\nThis API returns publication metadata, file sizes, HTTP ETags, and internal archive contents for EPA ECHO bulk download files. It requires a `dataset` identifier or specific zip file name. For Safe Drinking Water Act (SDWA) archives, it also returns individual zip member offsets, CRC-32 checksums, and the upstream SDWIS extraction schedule.\n\n## Use cases\n\n- Checking whether an ECHO data file has changed before initiating an ingestion or sync pipeline.\n- Obtaining byte offsets and file sizes of internal CSV members to perform targeted HTTP range requests.\n- Determining the scheduled date for the next upstream EPA SDWIS database extraction.\n- Retrieving the direct download URL, ETag, and byte size for unparsed ECHO files like NPDES or RCRA zips.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/echo-epa/water-systems-source-status\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `dataset` | string | No | `sdwa` (SDWA_latest_downloads.zip), `system_search` (SDWA_system_search_download.zip), `sdwa_all_fields`, `echo_exporter`, `npdes`, `rcra`, `icis_air`, `frs`, `case_downloads`, or any `.zip` file name listed at https://echo.epa.gov/files/echodownloads/. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"content_hash\": null,\n  \"content_hash_note\": \"echo.epa.gov posts no checksums; the version pin is the Apache ETag (inode-size-mtime) plus Content-Length. Per-member CRC-32 values from the zip directory a...\",\n  \"dataset\": \"sdwa\",\n  \"etag\": \"2142908f-65dc2aace8981\",\n  \"file\": \"SDWA_latest_downloads.zip\",\n  \"file_url\": \"https://echo.epa.gov/files/echodownloads/SDWA_latest_downloads.zip\",\n  \"handoff\": false,\n  \"handoff_note\": \"records_list serves pws, geographic_areas, service_areas straight from this zip by HTTP Range; other members are listed in `members` for a downstream download.\",\n  \"last_modified\": \"Wed, 14 Oct 2026 01:15:30 GMT\",\n  \"license_note\": \"US Government work; echo.epa.gov states no licence for the download files. Treat as public domain in the US and confirm with EPA before redistribution elsewh...\",\n  \"members\": [\n    {\n      \"compressed_size\": 12890804,\n      \"crc32\": \"c917b1d0\",\n      \"fits_single_range\": true,\n      \"local_header_offset\": 0,\n      \"modified\": \"2026-10-13T20:38:24\",\n      \"name\": \"SDWA_EVENTS_MILESTONES.csv\",\n      \"table\": null,\n      \"uncompressed_size\": 78246888\n    }\n  ],\n  \"observed_at_ms\": 1798437178482,\n  \"publication_id\": \"SDWA_latest_downloads.zip:2142908f-65dc2aace8981\",\n  \"published_at\": \"2026-10-14T01:15:30Z\",\n  \"record_count\": null,\n  \"retrieved_at\": \"2026-12-28T05:52:58Z\",\n  \"sdwis\": {\n    \"database\": \"SDWIS\",\n    \"extracted_on\": \"2026-10-07\",\n    \"extracted_raw\": \"10/7/2026\",\n    \"next_extract_on\": \"2027-01-13\",\n    \"next_extract_raw\": \"1/13/2027\",\n    \"source_url\": \"https://echo.epa.gov/resources/echo-data/about-the-data\"\n  },\n  \"size_bytes\": 558010511,\n  \"tables\": [\n    \"pws\"\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `publication_id` | Composite version identifier composed of the archive file name and the HTTP ETag. |\n| `etag` | Upstream Apache HTTP ETag header value used to track file version changes. |\n| `size_bytes` | Total size of the bulk archive file in bytes. |\n| `file_url` | Direct HTTP download URL for the source zip archive on echo.epa.gov. |\n| `handoff` | Boolean flag indicating whether the dataset must be downloaded directly downstream rather than read through record endpoints. |\n| `members[].name` | The file name of an individual table file contained inside the zip archive. |\n| `members[].crc32` | Hexadecimal CRC-32 checksum for the compressed member within the zip file. |\n| `members[].uncompressed_size` | Uncompressed size of the member file in bytes. |\n| `sdwis.next_extract_on` | Projected date of the next upstream SDWIS database extraction in YYYY-MM-DD format. |\n\n## Notes\n\n- The `dataset` parameter accepts aliases such as `sdwa`, `system_search`, `echo_exporter`, `npdes`, `rcra`, or any valid `.zip` file name from the ECHO download directory.\n- ECHO does not publish cryptographic hashes; cache validation relies entirely on `etag`, `last_modified`, and `size_bytes`.\n- To query individual rows from supported datasets like `sdwa`, use [echo-epa/water-systems-records-list](/apis/echo-epa/water-systems-records-list).\n- Data comes from US EPA ECHO and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/echo-epa/water-systems-source-status",
+  "created_at": "2026-12-28T05:09:23.432Z"
+}

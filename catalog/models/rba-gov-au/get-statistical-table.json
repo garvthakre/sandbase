@@ -1,0 +1,68 @@
+{
+  "name": "rba-gov-au/get-statistical-table",
+  "display_name": "Reserve Bank of Australia Get Statistical Table",
+  "type": "api",
+  "vendor": "Reserve Bank of Australia",
+  "vendor_slug": "rba-gov-au",
+  "description": "Reading structured RBA macroeconomic time-series data such as the Australian cash rate target, money market yields, or AUD exchange rates.",
+  "tags": [
+    "api",
+    "rba-gov-au",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "rba-gov-au",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/rba-gov-au/get-statistical-table"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "table"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Number of most recent observations to return, newest first (default 12)."
+      },
+      "table": {
+        "type": "string",
+        "example": "f1.1",
+        "description": "RBA statistical table code (e.g. 'f1.1', 'f11', 'a2', 'g1', 'h1'). Pattern: ^[a-zA-Z0-9.-]{1,20}$."
+      },
+      "series_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Optional list of RBA Series IDs to include (e.g. ['FIRMMCRT', 'FIRMMCRI'])."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Reserve Bank of Australia Get Statistical Table API\n\nThis API retrieves and parses macroeconomic statistical tables published by the Reserve Bank of Australia (RBA). It requires an RBA table code, such as 'f1.1' or 'g1', and accepts optional filters for specific series IDs and observation record limits. The response includes table-level metadata, series definitions, and the most recent time-series data points ordered newest first.\n\n## Use cases\n\n- Tracking changes in the Australian cash rate target and money market interbank yields.\n- Pulling historical and current Australian dollar foreign exchange rates for financial modeling.\n- Monitoring national economic indicators like inflation and GDP growth rates directly from central bank publications.\n- Ingesting standardized Australian monetary data into internal dashboards and quantitative trading pipelines.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/rba-gov-au/get-statistical-table\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"table\": \"f1.1\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Number of most recent observations to return, newest first (default 12). |\n| `series_ids` | array<string> | No | Optional list of RBA Series IDs to include (e.g. ['FIRMMCRT', 'FIRMMCRI']). |\n| `table` | string | Yes | RBA statistical table code (e.g. 'f1.1', 'f11', 'a2', 'g1', 'h1'). Pattern: ^[a-zA-Z0-9.-]{1,20}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"csv_url\": \"https://www.rba.gov.au/statistics/tables/csv/f1.1-data.csv\",\n  \"observations\": [\n    {\n      \"date\": \"30/11/2026\",\n      \"values\": {\n        \"FIRMMBAB180\": \"5.25\",\n        \"FIRMMBAB30\": \"4.80\",\n        \"FIRMMBAB90\": \"4.93\",\n        \"FIRMMCRI\": \"4.83\",\n        \"FIRMMCRIHM\": \"4.83\",\n        \"FIRMMCRILM\": \"4.83\",\n        \"FIRMMCRINM\": \"230\",\n        \"FIRMMCRIVM\": \"28890\",\n        \"FIRMMCRT\": \"4.83\",\n        \"FIRMMOIS1\": null,\n        \"FIRMMOIS3\": null,\n        \"FIRMMOIS6\": null,\n        \"FIRMMTN1\": null,\n        \"FIRMMTN3\": null,\n        \"FIRMMTN6\": null\n      }\n    }\n  ],\n  \"series\": [\n    {\n      \"frequency\": \"Monthly\",\n      \"publication_date\": \"01-Dec-2026\",\n      \"series_id\": \"FIRMMCRT\",\n      \"title\": \"Cash Rate Target\",\n      \"units\": \"Per cent\"\n    }\n  ],\n  \"table_id\": \"f1.1\",\n  \"table_title\": \"F1.1 INTEREST RATES AND YIELDS – MONEY MARKET\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `table_id` | The unique RBA statistical table code requested, such as 'f1.1'. |\n| `table_title` | The full official title and category description of the RBA statistical table. |\n| `csv_url` | The direct public URL to the official RBA CSV data file corresponding to the table. |\n| `series[].series_id` | The unique identifier code for a specific data series within the table (e.g., 'FIRMMCRT'). |\n| `series[].title` | The descriptive name of the individual data series. |\n| `series[].frequency` | The reporting interval of the series, such as 'Monthly' or 'Daily'. |\n| `series[].units` | The unit of measurement for the series values, such as 'Per cent'. |\n| `observations[].date` | The observation date represented as a string formatted as DD/MM/YYYY. |\n| `observations[].values` | A key-value map associating series IDs to their recorded values as strings or null if unrecorded. |\n\n## Notes\n\n- The `table` parameter must match the alphanumeric code pattern `^[a-zA-Z0-9.-]{1,20}$` (e.g., 'f1.1', 'f11', 'g1').\n- The `limit` parameter controls how many observation dates are returned (defaults to 12, ordered newest first).\n- Series values are returned as string-formatted numbers or `null` when data is missing for a given period.\n- To discover or monitor updates to RBA releases and documents, consider using [rba-gov-au/list-feed](/apis/rba-gov-au/list-feed).\n- Data comes from Reserve Bank of Australia and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/rba-gov-au/get-statistical-table",
+  "created_at": "2026-12-28T15:18:42.453Z"
+}

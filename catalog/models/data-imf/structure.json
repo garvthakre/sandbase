@@ -1,0 +1,53 @@
+{
+  "name": "data-imf/structure",
+  "display_name": "IMF Data Structure",
+  "type": "api",
+  "vendor": "IMF Data",
+  "vendor_slug": "data-imf",
+  "description": "Describe one dataflow: its dimensions in SDMX key order, the concept/codelist each one uses, the codes that currently carry data, attribute ids, series count and time coverage.",
+  "tags": [
+    "api",
+    "data-imf",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "data-imf",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-imf/structure"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "dataflow_id"
+    ],
+    "properties": {
+      "dataflow_id": {
+        "type": "string",
+        "example": "IMF.STA:ER",
+        "description": "AGENCY:ID (IMF.RES:WEO), AGENCY:ID(VERSION) (IMF.RES:WEO(6.0.0)) or a bare id (BOP, ER, IMTS, CPI, GFS_SOO, FM, WEO_2025_OCT_VINTAGE)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# IMF Data Structure API\n\nThis API retrieves the structural definition of a specific International Monetary Fund (IMF) dataflow, including its dimensions, allowed codes, series counts, and time coverage. It requires a dataflow identifier, which can be formatted as an agency and ID pair, a versioned identifier, or a bare dataset code. Use this endpoint to inspect how a dataset is indexed before querying actual observations.\n\n## Use cases\n\n- Discover the exact order and position of dimensions required to construct query keys for an IMF dataset.\n- Retrieve the list of active country, indicator, and transformation codes that currently contain data.\n- Determine the full historical date range and series count available for a dataflow before running bulk extractions.\n- Identify data-level attributes such as scale and precision associated with a dataflow definition.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-imf/structure\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"dataflow_id\": \"IMF.STA:ER\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `dataflow_id` | string | Yes | AGENCY:ID (IMF.RES:WEO), AGENCY:ID(VERSION) (IMF.RES:WEO(6.0.0)) or a bare id (BOP, ER, IMTS, CPI, GFS_SOO, FM, WEO_2025_OCT_VINTAGE). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"attribution\": \"Source: International Monetary Fund (IMF) Data, https://data.imf.org. IMF terms of use: https://www.imf.org/external/terms.htm\",\n  \"complete\": true,\n  \"next_cursor\": null,\n  \"observed_at_ms\": 1798474765743,\n  \"operation\": \"structure\",\n  \"record_count\": 1,\n  \"records\": [\n    {\n      \"agency\": \"IMF.STA\",\n      \"attributes\": [\n        \"SCALE\"\n      ],\n      \"data_structure\": {\n        \"id\": \"DSD_ER_PUB\",\n        \"name\": \"Exchange Rates (ER)\"\n      },\n      \"dataflow_id\": \"IMF.STA:ER\",\n      \"description\": \"This dataset contains historical exchange rate data between the US Dollar, Special Drawing Rights (SDR), Euro, and various national currencies. It includes b...\",\n      \"dimensions\": [\n        {\n          \"code_count\": 227,\n          \"codelist\": \"urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=IMF.STA:CS_ER_PUB(5.0.0).COUNTRY\",\n          \"codes\": [\n            \"ABW\"\n          ],\n          \"concept\": \"urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=IMF.STA:CS_ER_PUB(5.0.0).COUNTRY\",\n          \"id\": \"COUNTRY\",\n          \"name\": \"COUNTRY\",\n          \"position\": 0\n        }\n      ],\n      \"id\": \"ER\",\n      \"is_final\": true,\n      \"last_updated\": null,\n      \"name\": \"Exchange Rates (ER)\",\n      \"series_count\": 10730,\n      \"source_url\": \"https://data.imf.org/en/datasets/IMF.STA:ER\",\n      \"time_dimension\": \"TIME_PERIOD\",\n      \"time_period_end\": \"2027-04-01\",\n      \"time_period_start\": \"1924-01-01\",\n      \"version\": \"4.0.1\"\n    }\n  ],\n  \"retrieved_at\": \"2026-12-28T16:19:25Z\",\n  \"schema_version\": \"1.0.0\",\n  \"source_updated_at\": null,\n  \"source_url\": \"https://api.imf.org/external/sdmx/2.1/dataflow/IMF.STA/ER/latest?references=children&detail=full\",\n  \"total_records\": 1,\n  \"warnings\": []\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `records[].dataflow_id` | Identifier of the dataflow, typically formatted as agency and ID such as 'IMF.STA:ER'. |\n| `records[].name` | Full descriptive name of the data structure definition. |\n| `records[].time_period_start` | Earliest observation date available in the dataset, formatted as YYYY-MM-DD. |\n| `records[].time_period_end` | Latest observation or projection date available in the dataset, formatted as YYYY-MM-DD. |\n| `records[].series_count` | Total count of individual data series contained in this dataflow. |\n| `records[].dimensions[].position` | Zero-indexed numerical position defining the dimension order within the SDMX key. |\n| `records[].dimensions[].id` | Identifier and name of the dimension, such as 'COUNTRY' or 'INDICATOR'. |\n| `records[].dimensions[].codes[]` | List of valid codes that currently carry observations for this dimension. |\n| `records[].attributes[]` | Array of observation-level or series-level attribute identifiers used by the dataset, such as 'SCALE'. |\n\n## Notes\n\n- The 'dataflow_id' parameter accepts 'AGENCY:ID' (e.g., 'IMF.STA:ER'), 'AGENCY:ID(VERSION)', or a bare identifier like 'ER' or 'BOP'.\n- Use the dimensions and allowed codes discovered here to construct valid filter keys when requesting time series data through [data-imf/data](/apis/data-imf/data).\n- To find valid dataflow identifiers across all available datasets, query the [data-imf/dataflows](/apis/data-imf/dataflows) endpoint first.\n- Data comes from IMF Data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-imf/structure",
+  "created_at": "2026-12-28T14:26:32.365Z"
+}

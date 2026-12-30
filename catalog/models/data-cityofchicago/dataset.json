@@ -1,0 +1,53 @@
+{
+  "name": "data-cityofchicago/dataset",
+  "display_name": "Chicago Data Portal Dataset",
+  "type": "api",
+  "vendor": "Chicago Data Portal",
+  "vendor_slug": "data-cityofchicago",
+  "description": "Before `rows`: column field names and datatypes must come from here, not be guessed.",
+  "tags": [
+    "api",
+    "data-cityofchicago",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "data-cityofchicago",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-cityofchicago/dataset"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "dataset_id"
+    ],
+    "properties": {
+      "dataset_id": {
+        "type": "string",
+        "example": "v6vf-nfxy",
+        "description": "4x4 id (for example `v6vf-nfxy`) or a portal URL containing it: https://data.cityofchicago.org/d/<id>, .../<Category>/<Name>/<id>, .../resource/<id>.json."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Chicago Data Portal Dataset API\n\nReturns comprehensive metadata and schema details for a specific Chicago Data Portal dataset, including column definitions, data types, and cached value statistics. It requires a dataset identifier provided either as a 4x4 alphanumeric ID or as a direct portal URL. Use this endpoint before querying dataset contents to discover exact field names, data types, and the unique row identifier.\n\n## Use cases\n\n- Discover valid SoQL field names and data types before constructing queries in data-cityofchicago/rows.\n- Inspect the primary key via row_identifier to properly track and update records over time.\n- Review column-level value distributions and top frequencies using cached column statistics.\n- Verify dataset update frequencies and row modification timestamps to determine refresh schedules.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-cityofchicago/dataset\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"dataset_id\": \"v6vf-nfxy\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `dataset_id` | string | Yes | 4x4 id (for example `v6vf-nfxy`) or a portal URL containing it: https://data.cityofchicago.org/d/<id>, .../<Category>/<Name>/<id>, .../resource/<id>.json. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"api_url\": \"https://data.cityofchicago.org/resource/v6vf-nfxy.json\",\n  \"asset_type\": \"dataset\",\n  \"attribution\": \"City of Chicago\",\n  \"attribution_link\": \"https://chicago.gov\",\n  \"category\": \"Service Requests\",\n  \"column_count\": 45,\n  \"columns\": [\n    {\n      \"cached\": {\n        \"cardinality\": 15177509,\n        \"count\": 15177509,\n        \"non_null_count\": 15177509,\n        \"null_count\": 0,\n        \"top\": [\n          {\n            \"count\": 1,\n            \"value\": \"SR18-00011712\"\n          }\n        ]\n      },\n      \"datatype\": \"text\",\n      \"description\": \"\",\n      \"field_name\": \"sr_number\",\n      \"name\": \"SR_NUMBER\",\n      \"position\": 1,\n      \"render_type\": \"text\"\n    }\n  ],\n  \"created_at\": \"2018-12-13T19:44:32Z\",\n  \"custom_fields\": {\n    \"Metadata\": {\n      \"Changes and Other Historical Information Useful to Understanding This Dataset\": \"https://www.google.com/search?q=site:data.cityofchicago.org/stories+\\\"Related+dataset+ID+s\\\"+\\\"v6vf-nfxy\\\"\",\n      \"Data Owner\": \"City of Chicago\",\n      \"Frequency\": \"Data are updated multiple times per day\",\n      \"Time Period\": \"12/18/2018 to present, plus some records \"\n    }\n  },\n  \"data_owner\": \"City of Chicago\",\n  \"description\": \"311 Service Requests received by the City of Chicago. This dataset includes requests created after the launch of the new 311 system on 12/18/2018 and some re...\",\n  \"display_type\": \"table\",\n  \"download_count\": 28847,\n  \"id\": \"v6vf-nfxy\",\n  \"license\": {\n    \"id\": \"SEE_TERMS_OF_USE\",\n    \"name\": \"See Terms of Use\",\n    \"terms_link\": null\n  },\n  \"metadata_url\": \"https://data.cityofchicago.org/api/views/v6vf-nfxy.json\",\n  \"name\": \"311 Service Requests\",\n  \"observed_at_ms\": 1798473435061,\n  \"provenance\": \"official\",\n  \"publication_date\": \"2023-08-17T22:59:06Z\",\n  \"row_identifier\": \"sr_number\",\n  \"rows_updated_at\": \"2026-12-28T15:22:22Z\",\n  \"source_url\": \"https://data.cityofchicago.org/d/v6vf-nfxy\",\n  \"tags\": [\n    \"service requests\"\n  ],\n  \"time_period\": \"12/18/2018 to present, plus some records\",\n  \"update_frequency\": \"Data are updated multiple times per day\",\n  \"view_count\": 138937,\n  \"view_last_modified\": \"2026-06-15T21:48:24Z\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `id` | The unique 4x4 alphanumeric identifier for the dataset on the portal. |\n| `row_identifier` | The field name acting as the unique primary key for rows in this dataset. |\n| `rows_updated_at` | ISO 8601 timestamp indicating when the dataset's rows were last updated or modified. |\n| `columns[].field_name` | The lowercase snake_case SoQL field name used to query and filter values in data endpoints. |\n| `columns[].datatype` | The data portal system type for the column, such as text, number, calendar_date, or point. |\n| `columns[].cached.cardinality` | The estimated number of distinct non-null values present in the column across the dataset. |\n| `columns[].cached.top[].value` | A sample high-frequency value recorded in the cached column statistics. |\n| `api_url` | The direct SODA API endpoint URL for querying the dataset's records in JSON format. |\n\n## Notes\n\n- Accepts either a standard 4x4 identifier (such as `v6vf-nfxy`) or any full data.cityofchicago.org dataset URL; invalid or unrecognized IDs return a not found response.\n- Always retrieve column names from `columns[].field_name` rather than `columns[].name`, as SoQL queries in [data-cityofchicago/rows](/apis/data-cityofchicago/rows) require the lower snake_case identifiers.\n- Dataset metrics such as `download_count`, `view_count`, and column value distributions are cached and may lag real-time query counts.\n- Data comes from Chicago Data Portal and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-cityofchicago/dataset",
+  "created_at": "2026-12-28T14:25:19.815Z"
+}

@@ -1,0 +1,73 @@
+{
+  "name": "mof-go-jp/jgb-yields",
+  "display_name": "Japan MOF sanctions list and JGB yields Jgb Yields",
+  "type": "api",
+  "vendor": "Japan MOF sanctions list and JGB yields",
+  "vendor_slug": "mof-go-jp",
+  "description": "For the JGB yield curve on a date or a daily yield series over a date range.",
+  "tags": [
+    "api",
+    "mof-go-jp",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "mof-go-jp",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/mof-go-jp/jgb-yields"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor of the previous page. Carries the range, tenors and page size; the other inputs are ignored when it is given."
+      },
+      "tenors": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"1y\"]"
+        ],
+        "description": "Tenors to return, e.g. [\"2y\", \"10y\", \"30y\"]. Omit for all 15."
+      },
+      "end_date": {
+        "type": "string",
+        "description": "Latest date to include (inclusive), YYYY-MM-DD. Omit for the latest published day. A range with no business days (a weekend or holiday) returns no rows. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 250,
+        "description": "Rows per page; next_cursor continues to older rows."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Earliest date to include (inclusive), YYYY-MM-DD. Omit for no lower bound (data starts 1974-09-24). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Japan MOF sanctions list and JGB yields Jgb Yields API\n\nThis API returns daily Japanese Government Bond (JGB) benchmark yields by tenor as published by Japan's Ministry of Finance, dating back to September 1974. Results are ordered newest first and report yields in percent. All request parameters are optional, allowing users to filter by date ranges, specific tenors, or paginate through historical records.\n\n## Use cases\n\n- Fetch the most recent JGB yield curve across all standard benchmark tenors.\n- Track historical 10-year and 30-year JGB yield movements over a specific multi-year date range.\n- Retrieve daily sovereign bond rate inputs for financial asset pricing and risk models.\n- Monitor short-end versus long-end yield spreads by requesting specific tenors like 2y and 10y.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/mof-go-jp/jgb-yields\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | next_cursor of the previous page. Carries the range, tenors and page size; the other inputs are ignored when it is given. |\n| `end_date` | string | No | Latest date to include (inclusive), YYYY-MM-DD. Omit for the latest published day. A range with no business days (a weekend or holiday) returns no rows. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `page_size` | number | No | Rows per page; next_cursor continues to older rows. |\n| `start_date` | string | No | Earliest date to include (inclusive), YYYY-MM-DD. Omit for no lower bound (data starts 1974-09-24). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `tenors` | array<string> | No | Tenors to return, e.g. [\"2y\", \"10y\", \"30y\"]. Omit for all 15. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"end_date\": null,\n  \"next_cursor\": \"eyJ2IjoxLCJzIjpudWxsLCJlIjpudWxsLCJiIjoiMjAyNS0xMi0xNiIsInQiOltdLCJuIjoyNTB9\",\n  \"observed_at_ms\": 1798473763479,\n  \"retrieved_at\": \"2026-12-28T16:02:43Z\",\n  \"rows\": [\n    {\n      \"date\": \"2026-12-25\",\n      \"yields\": {\n        \"10y\": 2.765,\n        \"15y\": 3.347,\n        \"1y\": 1.779,\n        \"20y\": 3.695,\n        \"25y\": 4.002,\n        \"2y\": 1.892,\n        \"30y\": 4.032,\n        \"3y\": 1.947,\n        \"40y\": 4.079,\n        \"4y\": 2.072,\n        \"5y\": 2.164,\n        \"6y\": 2.24,\n        \"7y\": 2.349,\n        \"8y\": 2.483,\n        \"9y\": 2.622\n      }\n    }\n  ],\n  \"source_urls\": [\n    \"https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme.csv\"\n  ],\n  \"start_date\": null,\n  \"tenors\": [\n    \"1y\"\n  ],\n  \"total\": 13368,\n  \"unit\": \"percent\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `rows[].date` | The publication date for the observed bond yields in YYYY-MM-DD format. |\n| `rows[].yields` | A mapping of bond tenor keys (such as 1y, 10y, or 40y) to their benchmark yields expressed as percentage numbers. |\n| `unit` | The measurement unit for the yield values, which is percent. |\n| `total` | The total number of historical daily yield records available matching the criteria. |\n| `next_cursor` | An opaque string token used to fetch the next page of older historical records. |\n| `retrieved_at` | An ISO 8601 UTC timestamp indicating when the dataset was retrieved. |\n| `source_urls[]` | The direct Ministry of Finance CSV source URLs used to generate the response. |\n| `tenors[]` | The list of tenor identifiers included in the yield records. |\n\n## Notes\n\n- Dates for start_date and end_date must be formatted as YYYY-MM-DD; omitting both returns the most recent data starting from the latest business day.\n- If the selected date range falls entirely on weekends or Japanese public holidays, the rows array will return empty.\n- Pagination is handled via next_cursor, which preserves previous query settings such as date boundaries and tenor selections while ignoring other query arguments when passed.\n- You can verify upstream data availability and fetch times using [mof-go-jp/source-status](/apis/mof-go-jp/source-status).\n- Data comes from Japan MOF sanctions list and JGB yields and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/mof-go-jp/jgb-yields",
+  "created_at": "2026-12-28T15:00:43.21Z"
+}

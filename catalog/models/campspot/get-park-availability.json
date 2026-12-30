@@ -1,0 +1,76 @@
+{
+  "name": "campspot/get-park-availability",
+  "display_name": "Campspot Get Park Availability",
+  "type": "api",
+  "vendor": "Campspot",
+  "vendor_slug": "campspot",
+  "description": "After search_parks or get_park, to see which site types and campsites a park has free for given dates and what they cost.",
+  "tags": [
+    "api",
+    "campspot",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "campspot",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/campspot/get-park-availability"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "park_id"
+    ],
+    "properties": {
+      "pets": {
+        "type": "number",
+        "example": 0,
+        "description": "Pets."
+      },
+      "adults": {
+        "type": "number",
+        "example": 2,
+        "description": "Adults."
+      },
+      "checkin": {
+        "type": "string",
+        "description": "Check-in date (park-local). Requires checkout. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "park_id": {
+        "type": "number",
+        "example": 384,
+        "description": "Numeric park id from search_parks, suggest_locations or get_park."
+      },
+      "checkout": {
+        "type": "string",
+        "description": "Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "children": {
+        "type": "number",
+        "example": 0,
+        "description": "Children."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Campspot Get Park Availability API\n\nThis endpoint returns available campsite types and individual campsites for a specified park, including pricing, amenities, and RV constraints. It requires a numeric park ID and can optionally take check-in and check-out dates along with party size details. When queried without dates, it lists site types with baseline rates evaluated against the current date.\n\n## Use cases\n\n- Check real-time campsite availability and total trip prices for a specific set of stay dates.\n- Retrieve RV dimension and hookup specifications, such as maximum length and slideout limits, for individual spots.\n- Determine why specific site types are unavailable by inspecting their reported failure reasons.\n- Browse all site types, photos, and baseline nightly rates for a park before selecting travel dates.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/campspot/get-park-availability\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"park_id\": 384}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `adults` | number | No | Adults. |\n| `checkin` | string | No | Check-in date (park-local). Requires checkout. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `checkout` | string | No | Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `children` | number | No | Children. |\n| `park_id` | number | Yes | Numeric park id from search_parks, suggest_locations or get_park. |\n| `pets` | number | No | Pets. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"adults\": 2,\n  \"available_count\": 5,\n  \"checkin\": null,\n  \"checkout\": null,\n  \"children\": 0,\n  \"count\": 5,\n  \"nights\": null,\n  \"observed_at_ms\": 1798476588669,\n  \"park_id\": 384,\n  \"pets\": 0,\n  \"site_types\": [\n    {\n      \"accessible\": false,\n      \"amenities\": [\n        \"Air Conditioning\"\n      ],\n      \"availability\": \"AVAILABLE\",\n      \"average_price_per_night\": null,\n      \"average_price_per_night_without_discounts\": null,\n      \"campsite_count\": 3,\n      \"campsites\": [\n        {\n          \"amenities\": [\n            \"Air Conditioning\"\n          ],\n          \"availability\": \"AVAILABLE\",\n          \"failure_reasons\": [],\n          \"id\": 104272,\n          \"map_id\": \"campsiteID_126_\",\n          \"name\": \"110\",\n          \"preferred_site_type\": \"AVAILABLE\",\n          \"rv\": null\n        }\n      ],\n      \"category_code\": \"lodging\",\n      \"description\": \"These cozy studio park model rentals include a queen bed to accommodate 2 guests. Our studio rentals also feature a dining table, cable TV, air conditioning,...\",\n      \"failure_reasons\": [],\n      \"id\": 6386,\n      \"image_url\": \"https://images.campspot.com/eyJidWNrZXQiOiJjYW1wc3BvdC1wcm9kdWN0aW9uIiwia2V5IjoiMmYzMmQ4MDEtNzQ3Ny00MWRiLWIzMmMtNGIzOTJlNGI0ZDE0X3J2LWF1c3Rpbi1sb25lLXN0YXItM...\",\n      \"lowest_baseline_price\": 132,\n      \"name\": \"Studio Park Model Rental\",\n      \"pet_friendly\": false,\n      \"total_trip_price\": null\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `park_id` | The unique numeric identifier for the park. |\n| `available_count` | The number of site types currently available for booking. |\n| `observed_at_ms` | The Unix epoch timestamp in milliseconds when the availability snapshot was recorded. |\n| `site_types[].id` | The unique numeric identifier for the site type. |\n| `site_types[].lowest_baseline_price` | The lowest starting price per night in the park's local currency unit. |\n| `site_types[].total_trip_price` | The total calculated quote for the entire stay duration, or null when dates are not provided. |\n| `site_types[].campsites[].id` | The unique numeric identifier for the specific physical campsite. |\n| `site_types[].campsites[].name` | The site number or name assigned to the campsite within the park. |\n| `site_types[].campsites[].rv.length_max` | The maximum supported RV length in feet for the campsite, or null if not applicable. |\n| `site_types[].failure_reasons` | A list of strings explaining why the site type cannot be booked for the specified dates or party. |\n\n## Notes\n\n- Retrieve the required `park_id` using [campspot/search-parks](/apis/campspot/search-parks) or [campspot/get-park](/apis/campspot/get-park).\n- Dates must use the `YYYY-MM-DD` format according to the park's local timezone; providing `checkin` requires providing `checkout` as well.\n- When dates are omitted, `checkin`, `checkout`, `nights`, and `total_trip_price` return `null`, displaying only baseline prices.\n- Data comes from Campspot and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/campspot/get-park-availability",
+  "created_at": "2026-12-28T14:12:12.443Z"
+}

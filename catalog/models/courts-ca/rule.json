@@ -1,0 +1,53 @@
+{
+  "name": "courts-ca/rule",
+  "display_name": "California Courts Rule",
+  "type": "api",
+  "vendor": "California Courts",
+  "vendor_slug": "courts-ca",
+  "description": "When you know the rule number and need the current text of a California Rule of Court (not a statute: the Code of Civil Procedure lives on leginfo.legislature.ca.gov, which this program does not cover).",
+  "tags": [
+    "api",
+    "courts-ca",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "courts-ca",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/courts-ca/rule"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "rule_number"
+    ],
+    "properties": {
+      "rule_number": {
+        "type": "string",
+        "example": "3.1345",
+        "description": "Rule number such as `3.1345` or `8.204`. Also accepts `Rule 3.1345`, the page slug `rule3_1345` and a pasted rule URL (https://courts.ca.gov/cms/rules/index/three/rule3_1345 or the legacy www.courts.ca.gov/cms/rules/index.cfm?title=three&linkid=rule3_1345)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# California Courts Rule API\n\nThis API retrieves the full text and metadata of a single California Rule of Court using its rule number. It returns the rule's title, complete text, structured subdivisions, ordered content blocks, amendment history, and links to adjacent rules. Requests require a rule identifier, which can be provided as a rule number, slug, or full canonical URL.\n\n## Use cases\n\n- Displaying up-to-date California procedural court rules within legal research or case management software.\n- Verifying motion formatting and discovery requirements directly against the governing Rule of Court.\n- Parsing rule subdivisions and numbered paragraphs individually for structured document generation.\n- Navigating sequentially through a court title using previous and next rule metadata.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/courts-ca/rule\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"rule_number\": \"3.1345\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `rule_number` | string | Yes | Rule number such as `3.1345` or `8.204`. Also accepts `Rule 3.1345`, the page slug `rule3_1345` and a pasted rule URL (https://courts.ca.gov/cms/rules/index/three/rule3_1345 or the legacy www.courts.ca.gov/cms/rules/index.cfm?title=three&linkid=rule3_1345). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"blocks\": [\n    {\n      \"kind\": \"subdivheading\",\n      \"text\": \"(a) Separate statement required\"\n    }\n  ],\n  \"edition\": \"2026\",\n  \"heading\": \"Rule 3.1345. Format of discovery motions\",\n  \"history\": \"Rule 3.1345 amended effective January 1, 2020; adopted as rule 335 effective January 1, 1984; previously amended effective July 1, 1987, January 1, 1992, Jan...\",\n  \"next_rule\": {\n    \"heading\": \"Rule 3.1346. Service of motion papers on nonparty deponent\",\n    \"rule_number\": \"3.1346\",\n    \"url\": \"https://courts.ca.gov/cms/rules/index/three/rule3_1346\"\n  },\n  \"observed_at_ms\": 1798473694101,\n  \"previous_rule\": {\n    \"heading\": \"Rule 3.1342. Motion to dismiss for delay in prosecution\",\n    \"rule_number\": \"3.1342\",\n    \"url\": \"https://courts.ca.gov/cms/rules/index/three/rule3_1342\"\n  },\n  \"rule_number\": \"3.1345\",\n  \"subdivisions\": [\n    {\n      \"heading\": \"Separate statement required\",\n      \"history\": \"(Subd (a) amended effective January 1, 2007; previously amended effective July 1, 1987, January 1, 1992, January 1, 1997, and July 1, 2001.)\",\n      \"label\": \"(a)\",\n      \"text\": \"Any motion involving the content of a discovery request or the responses to such a request must be accompanied by a separate statement. The motions that requ...\"\n    }\n  ],\n  \"text\": \"(a) Separate statement required\\nAny motion involving the content of a discovery request or the responses to such a request must be accompanied by a separate ...\",\n  \"title\": \"three\",\n  \"title_heading\": \"Title Three. Civil Rules\",\n  \"url\": \"https://courts.ca.gov/cms/rules/index/three/rule3_1345\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `rule_number` | The normalized identifier for the rule, such as 3.1345. |\n| `heading` | The full heading of the rule, including its number and subject matter. |\n| `text` | The complete text of the rule formatted as a single string. |\n| `history` | The record of adoption dates, amendments, and prior rule number mappings. |\n| `blocks[].kind` | The block type identifier, such as subdivheading, subdivtext, or paragraphlist. |\n| `blocks[].text` | The textual content contained within the specific block. |\n| `subdivisions[].label` | The subdivision identifier label, such as (a) or (b). |\n| `subdivisions[].heading` | The title or section heading for the individual subdivision. |\n| `next_rule.rule_number` | The rule number of the immediate next rule in the title sequence. |\n| `observed_at_ms` | Unix timestamp in milliseconds recording when the rule record was checked. |\n\n## Notes\n\n- The rule_number parameter accepts decimal numbers like 3.1345, prefixed strings like Rule 3.1345, slugs like rule3_1345, and complete court rule URLs.\n- Coverage spans Titles One through Ten (rules 1.x to 10.x); statutory laws like the California Code of Civil Procedure are not covered.\n- Unmatched or non-existent rule numbers return a not_found error.\n- To look up rule numbers within a specific title prior to retrieval, query [courts-ca/rules-index](/apis/courts-ca/rules-index).\n- Data comes from California Courts and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/courts-ca/rule",
+  "created_at": "2026-12-28T14:23:53.951Z"
+}

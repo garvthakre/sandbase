@@ -1,0 +1,104 @@
+{
+  "name": "gpai/search-asset-lots",
+  "display_name": "公拍网 auctions Search Asset Lots",
+  "type": "api",
+  "vendor": "公拍网 auctions",
+  "vendor_slug": "gpai",
+  "description": "Finding lots to bid on or to monitor; the item_id it returns feeds get_asset_lot.",
+  "tags": [
+    "api",
+    "gpai",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "gpai",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/gpai/search-asset-lots"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page; use the previous call's next_page."
+      },
+      "sort": {
+        "type": "number",
+        "example": 1,
+        "description": "1 price descending, 2 price ascending, 3 bid count descending; omit for the site default."
+      },
+      "query": {
+        "type": "string",
+        "description": "Keyword matched against lot names, e.g. 汽车 or 房产. Chinese text as on the site."
+      },
+      "status": {
+        "type": "number",
+        "example": 4,
+        "description": "`itemStatus`: 4 即将开始, 5 进行中, 7 已成交, 8 流标, 9 撤回, 10 中止."
+      },
+      "channel": {
+        "type": "string",
+        "example": "assets",
+        "description": "assets = 资产 channel (zc, channelId 43); collectibles = 珍品 channel (zp, channelId 5)."
+      },
+      "area_code": {
+        "type": "string",
+        "description": "Province code such as 320000 (江苏) or 310000 (上海). Pattern: ^[0-9]{6}$."
+      },
+      "item_type": {
+        "type": "number",
+        "example": 10,
+        "description": "Lot type code from the site's filter list (1 房产, 2 土地, 3 机械设备, 8 机动车, ...)."
+      },
+      "max_price": {
+        "type": "number",
+        "example": 10,
+        "description": "Upper start-price bound in CNY."
+      },
+      "min_price": {
+        "type": "number",
+        "example": 10,
+        "description": "Lower start-price bound in CNY."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 20,
+        "description": "Page size."
+      },
+      "asset_class": {
+        "type": "number",
+        "example": 10,
+        "description": "Asset class code (1 国有企业, 2 个人委托, 3 金融机构, ...)."
+      },
+      "auction_mode": {
+        "type": "number",
+        "example": 10,
+        "description": "1 在线拍, 2 同步拍, 4 直播拍, 5 一口价, 6 变卖, 7 降价拍, 8 V字拍, 9 熔断拍."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# 公拍网 auctions Search Asset Lots API\n\nThis API searches and browses asset and collectible auction lots from zc.gpai.net across various categories and provinces. It accepts filtering parameters such as keyword query, status, channel, asset class, price range, and sort order. It returns a paginated list of lot cards containing pricing, schedule times, bidding activity, and item identifiers.\n\n## Use cases\n\n- Search for specific machinery or real estate lots using Chinese keywords.\n- Monitor active and upcoming auctions within a specific province code.\n- Track lots within a defined starting price band to identify investment opportunities.\n- Retrieve lot identifiers to fetch detailed item data using [gpai/get-asset-lot](/apis/gpai/get-asset-lot).\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/gpai/search-asset-lots\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `area_code` | string | No | Province code such as 320000 (江苏) or 310000 (上海). Pattern: ^[0-9]{6}$. |\n| `asset_class` | number | No | Asset class code (1 国有企业, 2 个人委托, 3 金融机构, ...). |\n| `auction_mode` | number | No | 1 在线拍, 2 同步拍, 4 直播拍, 5 一口价, 6 变卖, 7 降价拍, 8 V字拍, 9 熔断拍. |\n| `channel` | string | No | assets = 资产 channel (zc, channelId 43); collectibles = 珍品 channel (zp, channelId 5). |\n| `item_type` | number | No | Lot type code from the site's filter list (1 房产, 2 土地, 3 机械设备, 8 机动车, ...). |\n| `max_price` | number | No | Upper start-price bound in CNY. |\n| `min_price` | number | No | Lower start-price bound in CNY. |\n| `page` | number | No | 1-based page; use the previous call's next_page. |\n| `page_size` | number | No | Page size. |\n| `query` | string | No | Keyword matched against lot names, e.g. 汽车 or 房产. Chinese text as on the site. |\n| `sort` | number | No | 1 price descending, 2 price ascending, 3 bid count descending; omit for the site default. |\n| `status` | number | No | `itemStatus`: 4 即将开始, 5 进行中, 7 已成交, 8 流标, 9 撤回, 10 中止. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"channel\": \"assets\",\n  \"channel_id\": 43,\n  \"count\": 20,\n  \"country\": \"CN\",\n  \"currency\": \"CNY\",\n  \"language\": \"zh-CN\",\n  \"lots\": [\n    {\n      \"area_code\": \"500000,500100,500111\",\n      \"area_name\": \"重庆\",\n      \"asset_class\": null,\n      \"auction_id\": 332778,\n      \"auction_mode\": 1,\n      \"auction_type\": 1,\n      \"begin_time\": \"2026-12-28 10:00:00\",\n      \"bid_count\": 2,\n      \"channel_id\": 43,\n      \"company_id\": null,\n      \"company_name\": null,\n      \"current_price\": 4200,\n      \"deposit\": 400,\n      \"deposit_type\": 2,\n      \"end_time\": \"2026-12-29 10:00:00\",\n      \"final_price\": null,\n      \"image_url\": \"https://cdnimg.gpai.net/GPAI5_Compress/2026-12/60hwStn2CD9LyW1EMErg.jpg?x-oss-process=image/resize,m_lfit,h_252,w_336\",\n      \"is_live\": 0,\n      \"item_id\": 8999681,\n      \"item_type\": null,\n      \"name\": \"万能卧式铣床\",\n      \"notice_id\": 365161,\n      \"online_start_time\": \"2026-12-28 10:00:00\",\n      \"onlookers\": 1857,\n      \"start_price\": 4000,\n      \"status\": \"进行中\",\n      \"status_code\": 5,\n      \"url\": \"https://zc.gpai.net/zc/detail?id=8999681\"\n    }\n  ],\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798474599908,\n  \"page\": 1,\n  \"page_count\": 250243,\n  \"page_size\": 20\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `channel` | The active channel name, such as 'assets' or 'collectibles'. |\n| `count` | The number of auction lots returned in the current page. |\n| `lots[].item_id` | The unique numeric identifier for the auction lot, used to query lot details. |\n| `lots[].name` | The title or description of the auction lot in Chinese. |\n| `lots[].start_price` | The initial starting price for the auction in CNY. |\n| `lots[].current_price` | The current leading bid price in CNY. |\n| `lots[].bid_count` | The total number of bids submitted for the lot so far. |\n| `lots[].status` | The textual auction status, such as '进行中' (in progress). |\n| `lots[].begin_time` | The auction start time formatted as YYYY-MM-DD HH:mm:ss. |\n| `next_page` | The page number to request in subsequent calls, or null if on the last page. |\n\n## Notes\n\n- Pagination is 1-based; pass the value from `next_page` into the `page` parameter for subsequent requests.\n- The `area_code` parameter expects a 6-digit numeric province code string, such as '310000' for Shanghai.\n- Keyword searches via the `query` parameter must be provided in Chinese text matching the website's listings.\n- Use the returned `lots[].item_id` to retrieve comprehensive lot details via [gpai/get-asset-lot](/apis/gpai/get-asset-lot).\n- Data comes from 公拍网 auctions and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/gpai/search-asset-lots",
+  "created_at": "2026-12-28T14:45:28.105Z"
+}

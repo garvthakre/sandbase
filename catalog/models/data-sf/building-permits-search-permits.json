@@ -1,0 +1,113 @@
+{
+  "name": "data-sf/building-permits-search-permits",
+  "display_name": "DataSF open data portal Building Permits Search Permits",
+  "type": "api",
+  "vendor": "DataSF open data portal",
+  "vendor_slug": "data-sf",
+  "description": "Use for the permit history of a San Francisco address or parcel, a contractor's SF permits, new construction or demolitions in a period, or to poll for new and changed permits: pass updated_since (the time of your last…",
+  "tags": [
+    "api",
+    "data-sf",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "data-sf",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-sf/building-permits-search-permits"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "zip": {
+        "type": "string",
+        "description": "ZIP code of the address (94110). Pattern: ^[0-9]{5}$."
+      },
+      "sort": {
+        "type": "string",
+        "example": "issued_desc",
+        "description": "issued_desc: newest issued first (unissued last); applied_desc: newest filed first; updated_desc: most recently added or changed first; valuation_desc: largest cost estimate first."
+      },
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Records per page."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page; repeat the same filters with it. Pattern: ^[0-9]{1,7}$."
+      },
+      "status": {
+        "type": "string",
+        "description": "Case-insensitive substring of the status: issued, complete, filed, expired, cancelled."
+      },
+      "parcel_id": {
+        "type": "string",
+        "description": "Assessor block and lot, exact: 3600/103, 3600-103 or the blklot 3600103 (block 4 digits plus optional letter, lot 3 digits plus optional letter)."
+      },
+      "contractor": {
+        "type": "string",
+        "description": "Case-insensitive substring of the firm or person name of any contact on the permit (contractor, architect, engineer, agent ...): Skyline, Stricklin."
+      },
+      "permit_type": {
+        "type": "string",
+        "description": "Case-insensitive substring of the permit type or the building's proposed (else existing) use: new construction, demolition, otc alterations, sign, apartments, office."
+      },
+      "issued_since": {
+        "type": "string",
+        "description": "Only permits issued on or after this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "issued_until": {
+        "type": "string",
+        "description": "Only permits issued on or before this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "address_param": {
+        "type": "string",
+        "description": "Case-insensitive substring of the site address, street number and name (1940 Broadway, 3865 19th St). Anything after a comma and units (#2, Unit 2) are ignored; Street, Avenue, Boulevard and similar become DBI's St, Av, Bl, and 3rd becomes 03rd. Searches every address of a permit."
+      },
+      "applied_since": {
+        "type": "string",
+        "description": "Only permits filed on or after this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "applied_until": {
+        "type": "string",
+        "description": "Only permits filed on or before this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "min_valuation": {
+        "type": "number",
+        "example": 10,
+        "description": "Only permits whose DBI cost estimate is at least this many USD."
+      },
+      "updated_since": {
+        "type": "string",
+        "description": "YYYY-MM-DD (midnight UTC) or RFC 3339 timestamp: only permits DataSF added or changed at or after it (Socrata :updated_at). Poll with the time of your last check and sort updated_desc. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}([Tt ][0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?([Zz]|[+-][0-9]{2}:[0-9]{2}))?$."
+      },
+      "contractor_license": {
+        "type": "string",
+        "description": "Exact licence number of a contact, as in contractors[].license_number or contractor_activity (a CSLB number such as 727637). Pattern: ^[A-Za-z0-9]+$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# DataSF open data portal Building Permits Search Permits API\n\nThis API searches San Francisco Department of Building Inspection (DBI) building permit records from DataSF dataset i98e-djp9. It accepts filters such as street address, parcel identifier, contractor name or license, permit status, dates, and minimum estimated valuation. Each record returns permit details, estimated costs, property coordinates, and associated contacts including contractors, architects, and engineers.\n\n## Use cases\n\n- Retrieve the historical building and alteration permits for a specific San Francisco street address or parcel.\n- List all permits associated with a specific contractor's name or California state license number.\n- Monitor newly issued or filed construction permits within a specified date window.\n- Poll for daily record changes and status updates using the updated_since timestamp filter.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-sf/building-permits-search-permits\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `address_param` | string | No | Case-insensitive substring of the site address, street number and name (1940 Broadway, 3865 19th St). Anything after a comma and units (#2, Unit 2) are ignored; Street, Avenue, Boulevard and similar become DBI's St, Av, Bl, and 3rd becomes 03rd. Searches every address of a permit. |\n| `applied_since` | string | No | Only permits filed on or after this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `applied_until` | string | No | Only permits filed on or before this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `contractor` | string | No | Case-insensitive substring of the firm or person name of any contact on the permit (contractor, architect, engineer, agent ...): Skyline, Stricklin. |\n| `contractor_license` | string | No | Exact licence number of a contact, as in contractors[].license_number or contractor_activity (a CSLB number such as 727637). Pattern: ^[A-Za-z0-9]+$. |\n| `cursor` | string | No | next_cursor from the previous page; repeat the same filters with it. Pattern: ^[0-9]{1,7}$. |\n| `issued_since` | string | No | Only permits issued on or after this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `issued_until` | string | No | Only permits issued on or before this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `limit` | number | No | Records per page. |\n| `min_valuation` | number | No | Only permits whose DBI cost estimate is at least this many USD. |\n| `parcel_id` | string | No | Assessor block and lot, exact: 3600/103, 3600-103 or the blklot 3600103 (block 4 digits plus optional letter, lot 3 digits plus optional letter). |\n| `permit_type` | string | No | Case-insensitive substring of the permit type or the building's proposed (else existing) use: new construction, demolition, otc alterations, sign, apartments, office. |\n| `sort` | string | No | issued_desc: newest issued first (unissued last); applied_desc: newest filed first; updated_desc: most recently added or changed first; valuation_desc: largest cost estimate first. |\n| `status` | string | No | Case-insensitive substring of the status: issued, complete, filed, expired, cancelled. |\n| `updated_since` | string | No | YYYY-MM-DD (midnight UTC) or RFC 3339 timestamp: only permits DataSF added or changed at or after it (Socrata :updated_at). Poll with the time of your last check and sort updated_desc. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}([Tt ][0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?([Zz]/[+-][0-9]{2}:[0-9]{2}))?$. |\n| `zip` | string | No | ZIP code of the address (94110). Pattern: ^[0-9]{5}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 25,\n  \"dataset\": {\n    \"id\": \"i98e-djp9\",\n    \"name\": \"Building Permits\",\n    \"portal\": \"data.sf.gov\",\n    \"updated_at\": \"2026-12-28T13:58:24Z\",\n    \"url\": \"https://data.sf.gov/d/i98e-djp9\"\n  },\n  \"jurisdiction\": {\n    \"county\": \"San Francisco County\",\n    \"name\": \"City and County of San Francisco\",\n    \"state\": \"CA\"\n  },\n  \"license\": {\n    \"attribution\": \"City and County of San Francisco, Department of Building Inspection: Building Permits (https://data.sf.gov/d/i98e-djp9) and Building Permits Contacts (https:...\",\n    \"name\": \"Open Data Commons Public Domain Dedication and License\",\n    \"url\": \"http://opendatacommons.org/licenses/pddl/1.0/\"\n  },\n  \"next_cursor\": \"25\",\n  \"observed_at_ms\": 1798473388799,\n  \"records\": [\n    {\n      \"address\": \"597 Lincoln Wy\",\n      \"applied_date\": \"2026-11-06\",\n      \"city\": \"San Francisco\",\n      \"completed_date\": null,\n      \"contractors\": [\n        {\n          \"company\": \"Owner Builder\",\n          \"license_number\": \"OWN\",\n          \"name\": \"Owner Owner\",\n          \"phone\": null,\n          \"role\": \"contractor\"\n        }\n      ],\n      \"description\": \"unit 2 lv 4: remove chimney chase above deck and combine front balconies. no change to building height foot print or unit count. (e)guardrail remains\",\n      \"expires_date\": null,\n      \"housing_units\": 0,\n      \"issued_date\": \"2026-12-24\",\n      \"latitude\": 37.765880978,\n      \"license\": {\n        \"attribution\": \"City and County of San Francisco, Department of Building Inspection: Building Permits (https://data.sf.gov/d/i98e-djp9) and Building Permits Contacts (https:...\",\n        \"name\": \"Open Data Commons Public Domain Dedication and License\",\n        \"url\": \"http://opendatacommons.org/licenses/pddl/1.0/\"\n      },\n      \"longitude\": -122.464127007,\n      \"parcel_id\": \"1744/028\",\n      \"permit_class\": \"2 family dwelling\",\n      \"permit_number\": \"202611060516\",\n      \"permit_type\": \"otc alterations permit\",\n      \"source_url\": \"https://data.sf.gov/resource/i98e-djp9.json?permit_number=202611060516\",\n      \"square_feet\": null,\n      \"state\": \"CA\",\n      \"status\": \"issued\",\n      \"valuation_usd\": 5000,\n      \"work_class\": null,\n      \"zip\": \"94122\"\n    }\n  ],\n  \"source_url\": \"https://data.sf.gov/resource/i98e-djp9.json?%24query=SELECT+*+WHERE+primary_address_flag+%3D+%27Y%27+ORDER+BY+issued_date+DESC+NULL+LAST%2C+%3Aid+LIMIT+25\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `records[].permit_number` | The unique identifier assigned to the permit application by the Department of Building Inspection. |\n| `records[].parcel_id` | The Assessor block and lot identifier for the property, such as 1744/028. |\n| `records[].valuation_usd` | The estimated project cost calculated by the Department of Building Inspection, expressed in US dollars. |\n| `records[].status` | The current processing stage of the permit, such as issued, filed, complete, or cancelled. |\n| `records[].housing_units` | The net change in housing units resulting from the permitted work, or null if not applicable. |\n| `records[].contractors[].role` | The project role of the associated contact, such as contractor, engineer, designer, or project contact. |\n| `records[].contractors[].license_number` | The professional license identifier for the contact, such as a CSLB license number or state engineering board registration. |\n| `records[].issued_date` | The date the permit was officially granted, formatted as YYYY-MM-DD. |\n| `next_cursor` | Pagination token used to retrieve the subsequent page of records when passed into the cursor parameter. |\n\n## Notes\n\n- Filter dates using the YYYY-MM-DD format for applied and issued ranges, or RFC 3339 timestamps for the updated_since field.\n- Pagination is controlled using limit and next_cursor, which should be passed back along with identical search parameters on subsequent requests.\n- An empty records array is returned when no permits match the supplied search criteria.\n- For direct lookups of single permits by their record identifier, use [data-sf/building-permits-get-permit](/apis/data-sf/building-permits-get-permit).\n- Data comes from DataSF open data portal and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-sf/building-permits-search-permits",
+  "created_at": "2026-12-28T14:27:55.074Z"
+}

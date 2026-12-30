@@ -1,8 +1,8 @@
-# SandBase data APIs · `financial-datasets/institutional-holdings` to `georgia-sos/get-business`
+# SandBase data APIs · `crypto-market/whale-transfers` to `dataforseo/v3/ai_optimization/chat_gpt/llm_responses/live`
 
-Page 11 of 30 · [All api ranges](../INDEX.md#api) · [Previous page](api-10.md) · [Next page](api-12.md)
+Page 11 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-10.md) · [Next page](api-12.md)
 
-[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1845 of 4384)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
+[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1882 of 7680)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
 
 Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https://sandbaseai.github.io/cli/#inspect) before running a request.
 
@@ -10,155 +10,155 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
-| [`financial-datasets/institutional-holdings`](../models/financial-datasets/institutional-holdings.md) | 0.02 / call | sync | 13F institutional holdings of a US stock by ticker: holder, shares, value and report period. |
-| [`financial-datasets/ipos`](../models/financial-datasets/ipos.md) | 0.16 / call | sync | Recent US IPO and registration filings (S-1, F-1 and amendments) with company, form type and filing links. |
-| [`financial-datasets/kpi-guidance`](../models/financial-datasets/kpi-guidance.md) | 0.02 / call | sync | Get structured forward guidance from earnings releases. Returns ranges, point estimates, and directional signals. |
-| [`financial-datasets/kpi-metrics`](../models/financial-datasets/kpi-metrics.md) | 0.02 / call | sync | Get sector-specific operational KPIs for a ticker. Includes metrics like load factor, CET1 ratio, same-store sales,… |
-| [`financial-datasets/kpi-non-gaap`](../models/financial-datasets/kpi-non-gaap.md) | 0.02 / call | sync | Get non-GAAP financial metrics with GAAP equivalents and key adjustments. |
-| [`financial-datasets/macro-interest-rates`](../models/financial-datasets/macro-interest-rates.md) | 0.02 / call | sync | The daily policy rate of one central bank: one row per calendar day, newest first, 10 rows per page. A rate change… |
-| [`financial-datasets/macro-interest-rates-snapshot`](../models/financial-datasets/macro-interest-rates-snapshot.md) | 0.02 / call | sync | The newest published policy rate of every central bank we cover, one row per bank with the date it is in effect. Pass… |
-| [`financial-datasets/news`](../models/financial-datasets/news.md) | 0.02 / call | sync | Get recent news articles for a specific company or the broad market. Pass a ticker for company-specific news, or omit… |
-| [`financial-datasets/prices`](../models/financial-datasets/prices.md) | 0.02 / call | sync | Get Historical Stock Prices from Financial Datasets. Returns the official Financial Datasets API response unchanged. |
-| [`financial-datasets/prices-snapshot`](../models/financial-datasets/prices-snapshot.md) | 0.02 / call | sync | Get the real-time price snapshot for a stock, including the current price, day change, and day change percent. |
-| [`finviz/insider-trading`](../models/finviz/insider-trading.md) | 0.01 / call | async | List recent insider transactions in US stocks from Finviz with insider, relationship, transaction type, shares, price… |
-| [`finviz/market-movers`](../models/finviz/market-movers.md) | 0.01 / call | async | List today's US stock market movers on Finviz such as top gainers, top losers, new highs and unusual volume, with… |
-| [`finviz/news-sentiment`](../models/finviz/news-sentiment.md) | 0.01 / call | async | Get recent news headlines for a US ticker from Finviz with source, time and a sentiment score for each headline. |
-| [`finviz/screener`](../models/finviz/screener.md) | 0.01 / call | async | Screen US stocks on Finviz with filter codes for valuation, performance, technicals and fundamentals, returning… |
-| [`finviz/ticker-sectors`](../models/finviz/ticker-sectors.md) | 0.01 / call | async | Get the sector, industry and multi-period performance of a list of US tickers from Finviz. |
-| [`firecrawl/batch/scrape`](../models/firecrawl/batch/scrape.md) | example: 0.0075 | async | Scrape multiple URLs in a single batch job. Submit a list of URLs and poll for results as each page completes. |
-| [`firecrawl/crawl`](../models/firecrawl/crawl.md) | example: 0.0075 | async | Crawl an entire website starting from a URL. Discovers and scrapes all reachable pages, returning clean markdown for… |
-| [`firecrawl/government-search`](../models/firecrawl/government-search.md) | ~0.001 | sync | Use first for any US government, legal, tax, court, permit, statute, regulation, grant or procurement question, before… |
-| [`firecrawl/map`](../models/firecrawl/map.md) | 0.0075 / call | sync | Discovers and returns URLs found across a target website. Provide an HTTPS target address and define the maximum link… |
-| [`firecrawl/maps-directions`](../models/firecrawl/maps-directions.md) | ~0.01 | sync | Routes between two addresses, place names, or coordinate pairs. |
-| [`firecrawl/maps-rating-trend`](../models/firecrawl/maps-rating-trend.md) | ~0.01 | sync | Monthly rating trend for one business from its newest 60 reviews (one request): per calendar month the review count,… |
-| [`firecrawl/maps-reviews`](../models/firecrawl/maps-reviews.md) | ~0.02 | sync | Public reviews (e.g. |
-| [`firecrawl/maps-search`](../models/firecrawl/maps-search.md) | ~0.02 | sync | Find businesses such as restaurants, cafes, hotels and shops on Maps by free-text query (name and/or 'category in… |
-| [`firecrawl/research-inspect`](../models/firecrawl/research-inspect.md) | ~0.001 | sync | Read a paper's metadata and abstract without retrieving full text. |
-| [`firecrawl/research-read`](../models/firecrawl/research-read.md) | ~0.001 | sync | Retrieve paper passages relevant to a question. |
-| [`firecrawl/research-related`](../models/firecrawl/research-related.md) | ~0.001 | sync | Find similar work, papers citing a seed or its references, ranked for your research question. |
-| [`firecrawl/research-search`](../models/firecrawl/research-search.md) | ~0.001 | sync | Find research papers, studies and preprints about a topic or research question, for a literature review or to cite the… |
-| [`firecrawl/scrape`](../models/firecrawl/scrape.md) | 0.0075 / call | sync | Scrapes content from target web pages with automatic handling of JavaScript rendering. Returns extracted page data… |
-| [`firecrawl/search`](../models/firecrawl/search.md) | 0.015 / call | sync | Searches the web using a text query and returns relevant pages with their titles, descriptions, and source URLs.… |
-| [`firecrawl/trends-interest-by-region`](../models/firecrawl/trends-interest-by-region.md) | ~0.01 | sync | Where a term is most popular: top states, countries, metros or cities. |
-| [`firecrawl/trends-interest-over-time`](../models/firecrawl/trends-interest-over-time.md) | ~0.01 | sync | Trend lines, seasonality, or comparing popularity of terms over a period. |
-| [`firecrawl/trends-related-queries`](../models/firecrawl/trends-related-queries.md) | ~0.01 | sync | Keyword research: what else people search alongside a term, and what is newly rising. |
-| [`firecrawl/trends-suggestions`](../models/firecrawl/trends-suggestions.md) | ~0.001 | sync | Disambiguate a term (Apple the company vs the fruit) before comparing interest. |
-| [`firecrawl/trends-trending-now`](../models/firecrawl/trends-trending-now.md) | ~0.01 | sync | What people are searching for right now in a country; news and breakout topics. |
-| [`fireround/companies-profile`](../models/fireround/companies-profile.md) | ~0.01 | sync | One recently funded startup's profile and venture funding, when Fireround holds it: its headquarters (location), its… |
-| [`fireround/companies-rounds`](../models/fireround/companies-rounds.md) | ~0.01 | sync | Every funding round Fireround holds for one recently funded startup, as full round records, newest first: each with… |
-| [`fireround/companies-search`](../models/fireround/companies-search.md) | ~0.01 | sync | Find startups and other venture-backed private companies by sector, stage, location (headquarters city or country),… |
-| [`fireround/investors-profile`](../models/fireround/investors-profile.md) | ~0.01 | sync | One investor's track record on Fireround, which covers rounds from 2026 onward: the rounds it led and joined, the… |
-| [`fireround/investors-search`](../models/fireround/investors-search.md) | ~0.01 | sync | Find a venture investor or fund by name, or list the investors with the most rounds on record: how many rounds a firm… |
-| [`fireround/investors-top`](../models/fireround/investors-top.md) | ~0.01 | sync | Rank the investors that led the most startup funding rounds this week, this month or this quarter, overall or in one… |
-| [`fireround/news-latest`](../models/fireround/news-latest.md) | ~0.01 | sync | The latest startup funding news: articles from press and newswires about the rounds Fireround tracks, newest first,… |
-| [`fireround/rounds-search`](../models/fireround/rounds-search.md) | ~0.01 | sync | Search startup funding rounds: the latest rounds, the biggest rounds, and rounds by stage, sector, investor, date or… |
-| [`fireround/rounds-trending`](../models/fireround/rounds-trending.md) | ~0.01 | sync | The funding rounds first seen in the last three days that are being discussed most, ranked by distinct people posting… |
-| [`fiscal-ai/company-list`](../models/fiscal-ai/company-list.md) | ~0.001 | sync | Call to discover what is covered, or to resolve names to identifiers when you do not already have a ticker. |
-| [`fiscal-ai/company-profile`](../models/fiscal-ai/company-profile.md) | ~0.06 | sync | Call first when starting from a company name or ticker: it returns every other identifier, so one call here makes the… |
-| [`fiscal-ai/company-segments-and-kpis`](../models/fiscal-ai/company-segments-and-kpis.md) | ~0.06 | sync | Call for the numbers a business is actually run on - segment revenue, units, subscribers - which never reach the three… |
-| [`fiscal-ai/company-shares-outstanding`](../models/fiscal-ai/company-shares-outstanding.md) | ~0.06 | sync | Call when a per-share figure has to be computed, or when a dual-class structure means the headline share count is… |
-| [`fiscal-ai/events-calendar`](../models/fiscal-ai/events-calendar.md) | ~0.03 | sync | Call to answer who reports when. |
-| [`fiscal-ai/events-ir-events`](../models/fiscal-ai/events-ir-events.md) | ~0.06 | sync | Call to find what exists for a quarter before asking for any of it - the deck, the release, the report, the transcript. |
-| [`fiscal-ai/events-transcript`](../models/fiscal-ai/events-transcript.md) | ~0.06 | sync | Call for what was said on the call, attributed and timed. |
-| [`fiscal-ai/filings-list`](../models/fiscal-ai/filings-list.md) | ~0.03 | sync | Call to find out what exists and when it was filed, and to get the document links. |
-| [`fiscal-ai/financials-adjusted-metrics`](../models/fiscal-ai/financials-adjusted-metrics.md) | ~0.06 | sync | Call when comparing against analyst estimates or consensus, which are quoted on an adjusted basis rather than a GAAP… |
-| [`fiscal-ai/financials-balance-sheet`](../models/fiscal-ai/financials-balance-sheet.md) | ~0.002 | sync | Call when comparing companies, screening, or computing anything that has to mean the same thing across two filers. |
-| [`fiscal-ai/financials-balance-sheet-as-reported`](../models/fiscal-ai/financials-balance-sheet-as-reported.md) | ~0.06 | sync | Call when fidelity to the filing matters more than comparability: the labels and groupings are the company's own, so… |
-| [`fiscal-ai/financials-cash-flow-statement`](../models/fiscal-ai/financials-cash-flow-statement.md) | ~0.002 | sync | Call when comparing companies, screening, or computing anything that has to mean the same thing across two filers. |
-| [`fiscal-ai/financials-cash-flow-statement-as-reported`](../models/fiscal-ai/financials-cash-flow-statement-as-reported.md) | ~0.06 | sync | Call when fidelity to the filing matters more than comparability: the labels and groupings are the company's own, so… |
-| [`fiscal-ai/financials-income-statement`](../models/fiscal-ai/financials-income-statement.md) | ~0.002 | sync | Call when comparing companies, screening, or computing anything that has to mean the same thing across two filers. |
-| [`fiscal-ai/financials-income-statement-as-reported`](../models/fiscal-ai/financials-income-statement-as-reported.md) | ~0.06 | sync | Call when fidelity to the filing matters more than comparability: the labels and groupings are the company's own, so… |
-| [`fiscal-ai/fund-letters-companies`](../models/fiscal-ai/fund-letters-companies.md) | ~0.03 | sync | Call to find which companies professional investors are actually writing about, and how heavily, before asking what… |
-| [`fiscal-ai/fund-letters-company`](../models/fiscal-ai/fund-letters-company.md) | ~0.03 | sync | Call for the qualitative case on a company as professional investors put it, with the stance and conviction attached. |
-| [`fiscal-ai/fund-letters-investors`](../models/fiscal-ai/fund-letters-investors.md) | ~0.03 | sync | Call to find the investorId for a firm, or to pick firms by style or sector focus before reading any letters. |
-| [`fiscal-ai/fund-letters-list`](../models/fiscal-ai/fund-letters-list.md) | ~0.03 | sync | Call to see what was published in a quarter. |
-| [`fiscal-ai/metrics-ratios-list`](../models/fiscal-ai/metrics-ratios-list.md) | ~0.001 | sync | Call to find a ratio id before requesting a series, and to check `hasDailyData` before asking for a daily one - not… |
-| [`fiscal-ai/metrics-standardized`](../models/fiscal-ai/metrics-standardized.md) | ~0.001 | sync | Call to find the standardized metric id for a concept before requesting statements, rather than guessing at a name. |
-| [`fiscal-ai/metrics-standardized-by-template`](../models/fiscal-ai/metrics-standardized-by-template.md) | ~0.001 | sync | Call rather than the full list when the template is already known - it is the only place the prose definition and the… |
-| [`fiscal-ai/ownership-holders-list`](../models/fiscal-ai/ownership-holders-list.md) | ~0.001 | sync | Call to resolve an institution's name to the holder id that ownership/holder-holdings needs. |
-| [`fiscal-ai/ownership-insider-holders`](../models/fiscal-ai/ownership-insider-holders.md) | ~0.03 | sync | Call for the current standing position of officers and directors, including holdings held through trusts and other… |
-| [`fiscal-ai/ownership-insider-transactions`](../models/fiscal-ai/ownership-insider-transactions.md) | ~0.03 | sync | Call to see insider activity over time. |
-| [`fiscal-ai/ownership-institutional-holders`](../models/fiscal-ai/ownership-institutional-holders.md) | ~0.03 | sync | Call to see who institutionally owns a company and who moved last quarter. |
-| [`fiscal-ai/prices-daily`](../models/fiscal-ai/prices-daily.md) | ~0.002 | sync | Call for a daily close series. |
-| [`fiscal-ai/prices-intraday`](../models/fiscal-ai/prices-intraday.md) | ~0.03 | sync | Call when the question is about movement within a session - a reaction to an announcement, say. |
-| [`fiscal-ai/prices-splits`](../models/fiscal-ai/prices-splits.md) | ~0.03 | sync | Call to explain a discontinuity, or to reconcile against a price series from elsewhere that is not split-adjusted. |
-| [`fiscal-ai/ratios-series`](../models/fiscal-ai/ratios-series.md) | ~0.03 | sync | Call for valuation, margin and leverage ratios already computed against the reported statements, rather than… |
-| [`fiverr/search`](../models/fiverr/search.md) | ~0.036 | sync | Retrieve Fiverr gig listings from search or category URLs. Returns gig details including titles, pricing, delivery… |
-| [`flickr/contact-photos`](../models/flickr/contact-photos.md) | example: 0.013416 | sync | Get recent photos uploaded by accounts that a target Flickr user follows using their NSID. Results return image URLs,… |
-| [`flickr/group-discussions`](../models/flickr/group-discussions.md) | example: 0.024 | sync | List recent discussion posts from a specified Flickr group using its group NSID. |
-| [`flickr/group-photos`](../models/flickr/group-photos.md) | example: 0.014395 | sync | Get the newest photos added to a Flickr group pool using the group's NSID. |
-| [`flickr/multi-user-posts`](../models/flickr/multi-user-posts.md) | example: 0.013416 | sync | List recent photos from up to ten Flickr photographers in a single query. Filter results across the specified user IDs… |
-| [`flickr/photo-detail`](../models/flickr/photo-detail.md) | example: 0.001 | sync | Get metadata, dimensions, direct image links, and license information for a single Flickr photo using its web URL or… |
-| [`flickr/related-tags`](../models/flickr/related-tags.md) | example: 0.013416 | sync | List the most frequent co-occurring tags for a given Flickr tag based on the newest public photo uploads. Returns… |
-| [`flickr/search`](../models/flickr/search.md) | examples: 0.036–0.18 | sync | Search Flickr photos and videos matching a query keyword. Returns media URLs, titles, author details, and timestamp… |
-| [`flickr/tag`](../models/flickr/tag.md) | example: 0.014395 | sync | Retrieve the latest public photos matching one or more tags on Flickr. Accepts up to ten comma-separated tags and an… |
-| [`flickr/user-favorites`](../models/flickr/user-favorites.md) | example: 0.014395 | sync | List up to 20 of the most recently favorited photos for a specified Flickr user account. |
-| [`flickr/user-posts`](../models/flickr/user-posts.md) | examples: 0.036–0.18 | sync | List uploaded photos and videos for a target Flickr account using its internal NSID. |
-| [`flightradar24/flights`](../models/flightradar24/flights.md) | 0.01 / call | sync | Get live flights from Flightradar24 by airport, flight number, airline, aircraft type or map bounds, with position,… |
-| [`flipkart/product`](../models/flipkart/product.md) | 0.01 / call | sync | Get detailed product specifications, pricing, stock status, seller ratings, and bank offers from Flipkart using a… |
-| [`flipkart/search`](../models/flipkart/search.md) | 0.01 / call | sync | Search Flipkart product listings and retrieve prices, ratings, discounts, and item details. Accepts search keywords or… |
-| [`flipp/get-flyer`](../models/flipp/get-flyer.md) | ~0.01 | sync | Reading a retailer's weekly ad item by item. |
-| [`flipp/list-flyers`](../models/flipp/list-flyers.md) | ~0.01 | sync | Finding which retailers post a weekly ad near a location, or a flyer id for get_flyer. |
-| [`flipp/search-deals`](../models/flipp/search-deals.md) | ~0.01 | sync | Comparing who has an item on sale this week near a location, or finding coupons for a brand. |
-| [`foreplay/ad-search`](../models/foreplay/ad-search.md) | ~0.0525 | sync | Search the Foreplay library of live and past social ads from Facebook, Instagram, TikTok, YouTube and more by keyword,… |
-| [`foreplay/brand-ads`](../models/foreplay/brand-ads.md) | ~0.0525 | sync | List the social ads a brand has run by Foreplay brand ID, with creative, copy, platforms, run dates and landing page,… |
-| [`foreplay/brand-analytics`](../models/foreplay/brand-analytics.md) | ~0.1225 | sync | Get ad analytics for a brand by Foreplay brand ID: active and total ads, formats, platforms, launch cadence and… |
-| [`foreplay/brands-by-domain`](../models/foreplay/brands-by-domain.md) | ~0.0175 | sync | Find the advertiser brands Foreplay tracks for a website domain, with brand ID, name, logo and ad counts, to use in… |
-| [`forexfactory/event-detail`](../models/forexfactory/event-detail.md) | ~0.01 | sync | After list_events gave an event_id; for the full history use event_history (paged) or event_graph (numeric series). |
-| [`forexfactory/event-graph`](../models/forexfactory/event-graph.md) | ~0.01 | sync | For charting or computing over an indicator's history; event_history gives the same releases as paged strings with… |
-| [`forexfactory/event-history`](../models/forexfactory/event-history.md) | ~0.01 | sync | To read an indicator's release history further back than the five rows event_detail returns; event_graph gives the… |
-| [`forexfactory/list-events`](../models/forexfactory/list-events.md) | ~0.01 | sync | To see what is scheduled or was released in a date window, or to find an event_id to pass to event_detail,… |
-| [`forexfactory/search-events`](../models/forexfactory/search-events.md) | ~0.01 | sync | To find an indicator series (e.g. |
-| [`fred/category`](../models/fred/category.md) | 1e-05 / call | sync | category from FRED. Returns the official FRED API response unchanged. |
-| [`fred/category-children`](../models/fred/category-children.md) | 1e-05 / call | sync | Get Category Children from FRED. Returns the official FRED API response unchanged. |
-| [`fred/category-related`](../models/fred/category-related.md) | 1e-05 / call | sync | Get Category Related from FRED. Returns the official FRED API response unchanged. |
-| [`fred/category-related-tags`](../models/fred/category-related-tags.md) | 1e-05 / call | sync | Get Category Related Tags from FRED. Returns the official FRED API response unchanged. |
-| [`fred/category-series`](../models/fred/category-series.md) | 1e-05 / call | sync | Get Category Series from FRED. Returns the official FRED API response unchanged. |
-| [`fred/category-tags`](../models/fred/category-tags.md) | 1e-05 / call | sync | Get Category Tags from FRED. Returns the official FRED API response unchanged. |
-| [`fred/geo-regional-data`](../models/fred/geo-regional-data.md) | 1e-05 / call | sync | GeoFRED Regional Data from FRED. Returns the official FRED API response unchanged. |
-| [`fred/geo-series-data`](../models/fred/geo-series-data.md) | 1e-05 / call | sync | GeoFRED Series Data from FRED. Returns the official FRED API response unchanged. |
-| [`fred/geo-series-group`](../models/fred/geo-series-group.md) | 1e-05 / call | sync | GeoFRED Series Group from FRED. Returns the official FRED API response unchanged. |
-| [`fred/geo-shapes-file`](../models/fred/geo-shapes-file.md) | 1e-05 / call | sync | GeoFRED Shape Files from FRED. Returns the official FRED API response unchanged. |
-| [`fred/related-tags`](../models/fred/related-tags.md) | 1e-05 / call | sync | Get Related Tags from FRED. Returns the official FRED API response unchanged. |
-| [`fred/release`](../models/fred/release.md) | 1e-05 / call | sync | Get Release from FRED. Returns the official FRED API response unchanged. |
-| [`fred/release-dates`](../models/fred/release-dates.md) | 1e-05 / call | sync | Get Release Dates from FRED. Returns the official FRED API response unchanged. |
-| [`fred/release-related-tags`](../models/fred/release-related-tags.md) | 1e-05 / call | sync | Get Release Related Tags from FRED. Returns the official FRED API response unchanged. |
-| [`fred/release-series`](../models/fred/release-series.md) | 1e-05 / call | sync | Get Release Series from FRED. Returns the official FRED API response unchanged. |
-| [`fred/release-sources`](../models/fred/release-sources.md) | 1e-05 / call | sync | Get Release Sources from FRED. Returns the official FRED API response unchanged. |
-| [`fred/release-tables`](../models/fred/release-tables.md) | 1e-05 / call | sync | Get Release Tables from FRED. Returns the official FRED API response unchanged. |
-| [`fred/release-tags`](../models/fred/release-tags.md) | 1e-05 / call | sync | Get Release Tags from FRED. Returns the official FRED API response unchanged. |
-| [`fred/releases`](../models/fred/releases.md) | 1e-05 / call | sync | Get Releases from FRED. Returns the official FRED API response unchanged. |
-| [`fred/releases-dates`](../models/fred/releases-dates.md) | 1e-05 / call | sync | Get Releases Dates from FRED. Returns the official FRED API response unchanged. |
-| [`fred/series`](../models/fred/series.md) | 1e-05 / call (free quota) | sync | Get Series from FRED. Returns the official FRED API response unchanged. |
-| [`fred/series-categories`](../models/fred/series-categories.md) | 1e-05 / call | sync | Get Series Categories from FRED. Returns the official FRED API response unchanged. |
-| [`fred/series-observations`](../models/fred/series-observations.md) | 1e-05 / call (free quota) | sync | Get Series Observations from FRED. Returns the official FRED API response unchanged. |
-| [`fred/series-release`](../models/fred/series-release.md) | 1e-05 / call | sync | Get Series Release from FRED. Returns the official FRED API response unchanged. |
-| [`fred/series-search`](../models/fred/series-search.md) | 1e-05 / call (free quota) | sync | Search Series from FRED. Returns the official FRED API response unchanged. |
-| [`fred/series-search-related-tags`](../models/fred/series-search-related-tags.md) | 1e-05 / call | sync | Search Series Related Tags from FRED. Returns the official FRED API response unchanged. |
-| [`fred/series-search-tags`](../models/fred/series-search-tags.md) | 1e-05 / call | sync | Search Series Tags from FRED. Returns the official FRED API response unchanged. |
-| [`fred/series-tags`](../models/fred/series-tags.md) | 1e-05 / call | sync | Get Series Tags from FRED. Returns the official FRED API response unchanged. |
-| [`fred/series-updates`](../models/fred/series-updates.md) | 1e-05 / call | sync | Get Series Updates from FRED. Returns the official FRED API response unchanged. |
-| [`fred/series-vintagedates`](../models/fred/series-vintagedates.md) | 1e-05 / call | sync | Get Series Vintage Dates from FRED. Returns the official FRED API response unchanged. |
-| [`fred/source`](../models/fred/source.md) | 1e-05 / call | sync | Get Source from FRED. Returns the official FRED API response unchanged. |
-| [`fred/source-releases`](../models/fred/source-releases.md) | 1e-05 / call | sync | Get Source Releases from FRED. Returns the official FRED API response unchanged. |
-| [`fred/sources`](../models/fred/sources.md) | 1e-05 / call | sync | Get Sources from FRED. Returns the official FRED API response unchanged. |
-| [`fred/tags`](../models/fred/tags.md) | 1e-05 / call | sync | Get Tags from FRED. Returns the official FRED API response unchanged. |
-| [`fred/tags-series`](../models/fred/tags-series.md) | 1e-05 / call | sync | Get Tags Series from FRED. Returns the official FRED API response unchanged. |
-| [`fundable/deals`](../models/fundable/deals.md) | ~0.06 | async | Search and filter funding rounds by company, investor, and round details |
-| [`fundable/industry-search`](../models/fundable/industry-search.md) | example: 0 | async | Search industries and super categories by name |
-| [`fundable/location-search`](../models/fundable/location-search.md) | example: 0 | async | Search locations by name and optionally filter by type |
-| [`g2/alternatives`](../models/g2/alternatives.md) | ~0.00085 | sync | List alternative software products ranked by G2 for a specified product slug or URL. |
-| [`g2/categories`](../models/g2/categories.md) | 0.05 / call | async | Retrieve the full list of software categories and subcategories available on G2. Returns all categories with name,… |
-| [`g2/category-products`](../models/g2/category-products.md) | 0.05 / call | async | List software products within a given G2 category. Returns products with name, slug, rating, and review count. |
-| [`g2/compare`](../models/g2/compare.md) | ~0.00085 | sync | Get side-by-side comparison metrics for two software products on G2 using their slugs or page URLs. |
-| [`g2/product-overview`](../models/g2/product-overview.md) | 0.01 / call | async | Retrieve product overview information for a given product slug, including name, description, rating, review count, and… |
-| [`g2/product-reviews`](../models/g2/product-reviews.md) | ~0.0025 | sync | Pull G2 software reviews for any product: star rating, what reviewers like and dislike, problems solved, market… |
-| [`g2/search-software`](../models/g2/search-software.md) | 0.02 / call | async | Full-text search over G2's software product catalog. Returns matching products with name, slug, rating, review count,… |
-| [`g2/vendor`](../models/g2/vendor.md) | ~0.00213 | sync | Look up G2 seller profile information, overall ratings, and listed products using a vendor slug or URL. |
-| [`gab/post`](../models/gab/post.md) | example: 0.002084 | sync | Get content, author information, media links, and engagement counts for an individual Gab post using its URL. |
-| [`gab/profile`](../models/gab/profile.md) | example: 0.002084 | sync | Get public profile information and account statistics for a Gab user using their handle or profile URL. |
-| [`gab/replies`](../models/gab/replies.md) | examples: 0.002084–0.01042 | sync | List replies to a specific Gab post using its URL. |
-| [`gab/user-posts`](../models/gab/user-posts.md) | examples: 0.002084–0.01042 | sync | List timeline posts from a specific Gab user profile by username. Returns post text, timestamps, engagement metrics,… |
-| [`georgia-sos/get-business`](../models/georgia-sos/get-business.md) | ~0.01 | sync | After search_businesses, with the business_id of a row, for the full registry record of one entity. |
+| [`crypto-market/whale-transfers`](../models/crypto-market/whale-transfers.md) | example: 0.045 | sync | List recent high-value cryptocurrency transactions across blockchains without requiring request parameters. |
+| [`crypto-news/feed`](../models/crypto-news/feed.md) | examples: 0.007209–0.021627 | sync | List cryptocurrency news articles filtered by specific crypto projects or media outlets. |
+| [`crypto-news/search`](../models/crypto-news/search.md) | examples: 0.007209–0.036045 | sync | Search cryptocurrency news articles by keyword, ordered from newest to oldest. Returns headlines, summaries, URLs,… |
+| [`cslb-ca/find-contractors-by-location`](../models/cslb-ca/find-contractors-by-location.md) | ~0.01 | sync | You need licensed contractors of a given classification (B, C-10, C-53 ...) near a California ZIP code or in a city. |
+| [`cslb-ca/get-license`](../models/cslb-ca/get-license.md) | ~0.01 | sync | You have a CSLB license number (from search_contractors_by_name, find_contractors_by_location, list_license_personnel… |
+| [`cslb-ca/search-contractors-by-name`](../models/cslb-ca/search-contractors-by-name.md) | ~0.01 | sync | You know (the start of) a California contractor's business name and need the license number(s) to look up. |
+| [`curated-design/get-site`](../models/curated-design/get-site.md) | ~0.01 | sync | After list_sites, list_shelf_sites or search_sites returned an id, or when the user pastes a curated.design/sites/s/… |
+| [`curated-design/list-filters`](../models/curated-design/list-filters.md) | ~0.01 | sync | To pick a `category` for list_sites or a `slug` for list_shelf_sites, or to show what the gallery can be filtered by. |
+| [`curated-design/list-shelf-sites`](../models/curated-design/list-shelf-sites.md) | ~0.01 | sync | The public route for the issue's 'filter by style' (dark, minimal, ...) or by tag (saas, ecommerce, ...). |
+| [`curated-design/list-sites`](../models/curated-design/list-sites.md) | ~0.01 | sync | The default listing. |
+| [`curated-design/search-sites`](../models/curated-design/search-sites.md) | ~0.01 | sync | Finding a specific featured site by name or topic. |
+| [`cv-library-co-uk/browse-category`](../models/cv-library-co-uk/browse-category.md) | ~0.004 | sync | Listing UK jobs from a canonical CV-Library role or sector landing page. |
+| [`cv-library-co-uk/get-job`](../models/cv-library-co-uk/get-job.md) | ~0.001 | sync | Reading the full description, employer, location, and salary of a specific CV-Library job posting. |
+| [`cve/cna-lookup`](../models/cve/cna-lookup.md) | ~0.01 | sync | You need who issues CVEs for a vendor or project, where to report a vulnerability, or what a record's… |
+| [`cve/cve-record`](../models/cve/cve-record.md) | ~0.01 | sync | You have a CVE id or a www.cve.org/CVERecord?id= URL and need the authoritative CNA record, affected versions, or… |
+| [`cve/recent-changes`](../models/cve/recent-changes.md) | ~0.01 | sync | You need the CVEs published or changed recently (today, the last 24 hours, October 19 to 23), not one known id. |
+| [`dafont/browse-fonts`](../models/dafont/browse-fonts.md) | ~0.002 | sync | Listing the most popular fonts, recently added fonts, or fonts in a specific DaFont theme category. |
+| [`dafont/get-font`](../models/dafont/get-font.md) | ~0.002 | sync | Pull font metadata, licensing terms, download URLs, archive contents, and download statistics from DaFont by passing a… |
+| [`dafont/list-categories`](../models/dafont/list-categories.md) | ~0.002 | sync | Discovering valid category_id values for browse_fonts. |
+| [`dafont/search-fonts`](../models/dafont/search-fonts.md) | ~0.002 | sync | Finding downloadable fonts, authors, licenses, download counts, and categories matching a query. |
+| [`dailymotion/channel`](../models/dailymotion/channel.md) | example: 0.002084 | sync | Get profile information, audience metrics, and recent video uploads for any Dailymotion channel using its page URL. |
+| [`dailymotion/channel-videos`](../models/dailymotion/channel-videos.md) | examples: 0.002084–0.01042 | sync | List video uploads and metadata from a specified Dailymotion channel URL. |
+| [`dailymotion/comments`](../models/dailymotion/comments.md) | examples: 0.002084–0.01042 | sync | List user comments from a Dailymotion video using its public URL. Returns comment text records alongside pagination… |
+| [`dailymotion/playlist`](../models/dailymotion/playlist.md) | example: 0.002084 | sync | Retrieve metadata and video entries from a public Dailymotion playlist using its page URL. |
+| [`dailymotion/related-videos`](../models/dailymotion/related-videos.md) | example: 0.004896 | sync | Get suggested videos associated with a specific Dailymotion video link or video ID. |
+| [`dailymotion/search`](../models/dailymotion/search.md) | examples: 0.002084–0.02084 | sync | Search Dailymotion videos by keyword with optional filters for upload window and sorting criteria. |
+| [`dailymotion/trending`](../models/dailymotion/trending.md) | example: 0.00575 | sync | List trending videos on Dailymotion filtered by country, language, or content category. |
+| [`dailymotion/user-playlists`](../models/dailymotion/user-playlists.md) | example: 0.00575 | sync | List public playlists for a designated Dailymotion user using their profile URL, username, or channel ID. |
+| [`dailymotion/video`](../models/dailymotion/video.md) | example: 0.002084 | sync | Get metadata, engagement metrics, and channel information for a Dailymotion video using its page URL. |
+| [`data-bis/dataflows-list`](../models/data-bis/dataflows-list.md) | ~0.01 | sync | Start here to discover dataflow ids and bulk file URLs; every other function takes a dataflow id from this list. |
+| [`data-bis/records-get`](../models/data-bis/records-get.md) | ~0.01 | sync | Look up one series such as Q.US.R.628 in WS_SPP, or one observation by its record id bis:<dataflow>:<series… |
+| [`data-bis/records-list`](../models/data-bis/records-list.md) | ~0.01 | sync | Full collection of a dataflow (WS_SPP, WS_DPP, WS_CPP, ...). |
+| [`data-bis/search`](../models/data-bis/search.md) | ~0.01 | sync | Find series keys by words ('commercial property prices Switzerland') or browse a topic's series (query '*' with topic… |
+| [`data-bis/source-status`](../models/data-bis/source-status.md) | ~0.01 | sync | Before a records_list crawl, or to answer 'has WS_CPP changed since my last pull?': compare content_sha256 with the… |
+| [`data-boston/building-permits-contractor-activity`](../models/data-boston/building-permits-contractor-activity.md) | ~0.01 | sync | Use to find the most active contractors in Boston, a ZIP or a trade (solar, roof, erect) for a period, or to size one… |
+| [`data-boston/building-permits-get-permit`](../models/data-boston/building-permits-get-permit.md) | ~0.01 | sync | After search_permits, or when you have a Boston permit number (also the parent permit number of a zoning appeal), to… |
+| [`data-boston/building-permits-search-permits`](../models/data-boston/building-permits-search-permits.md) | ~0.01 | sync | Use for permits at a Boston address or parcel, a contractor's permits, or new permits since a date: pass issued_since… |
+| [`data-boston/code-violations-search-violations`](../models/data-boston/code-violations-search-violations.md) | ~0.01 | sync | Use to check a Boston property's code-enforcement history (address, or property_id from a permit) or to watch new open… |
+| [`data-boston/zoning-appeals-search-zoning-appeals`](../models/data-boston/zoning-appeals-search-zoning-appeals.md) | ~0.01 | sync | Use for land-use decisions in Boston: upcoming hearings (hearing_since today, sort hearing_asc), decisions since a day… |
+| [`data-brla/building-permits-contractor-activity`](../models/data-brla/building-permits-contractor-activity.md) | ~0.01 | sync | Who builds the most in Baton Rouge (overall, in a ZIP or for a permit type such as new building or re-roof), how… |
+| [`data-brla/building-permits-get-permit`](../models/data-brla/building-permits-get-permit.md) | ~0.01 | sync | After search_permits, or when you have an East Baton Rouge permit number, to see every site and published column of… |
+| [`data-brla/building-permits-search-permits`](../models/data-brla/building-permits-search-permits.md) | ~0.01 | sync | Use for permits at an address or in a ZIP, subdivision or community, work by a contractor, or new activity: to poll… |
+| [`data-brla/code-enforcement-search-code-cases`](../models/data-brla/code-enforcement-search-code-cases.md) | ~0.01 | sync | Blight and condemnation history of a Baton Rouge address or ZIP, open condemnations awaiting demolition, demolition… |
+| [`data-cincinnati-oh/contractor-activity`](../models/data-cincinnati-oh/contractor-activity.md) | ~0.01 | sync | Who is most active in Cincinnati for a permit type, ZIP or period; contractor market share; finding a contractor's… |
+| [`data-cincinnati-oh/get-permit`](../models/data-cincinnati-oh/get-permit.md) | ~0.01 | sync | A permit number from search_permits, a CAGIS ezTrak link or a document, when every work item, status and contractor is… |
+| [`data-cincinnati-oh/search-code-cases`](../models/data-cincinnati-oh/search-code-cases.md) | ~0.01 | sync | Violations, vacant building orders or open complaints at a Cincinnati address before or after a permit search; new or… |
+| [`data-cincinnati-oh/search-permits`](../models/data-cincinnati-oh/search-permits.md) | ~0.01 | sync | Permit history at a Cincinnati address or parcel, a contractor's jobs, new applications or issued permits since a… |
+| [`data-cityofchicago/dataset`](../models/data-cityofchicago/dataset.md) | ~0.01 | sync | Before `rows`: column field names and datatypes must come from here, not be guessed. |
+| [`data-cityofchicago/datasets`](../models/data-cityofchicago/datasets.md) | ~0.01 | sync | Start here when the 4x4 dataset id is unknown: find the dataset, then call `dataset` for its columns and `rows` for… |
+| [`data-cityofchicago/facets`](../models/data-cityofchicago/facets.md) | ~0.01 | sync | Discover how the portal organises its assets before searching by category or tag. |
+| [`data-cityofchicago/row-count`](../models/data-cityofchicago/row-count.md) | ~0.01 | sync | Size a `rows` query before paging, or answer a pure how-many question. |
+| [`data-cityofchicago/rows`](../models/data-cityofchicago/rows.md) | ~0.01 | sync | Any question that needs actual records from a Chicago Data Portal dataset. |
+| [`data-cityofchicago/service-requests`](../models/data-cityofchicago/service-requests.md) | ~0.01 | sync | Questions about Chicago 311 requests (potholes, graffiti, street lights, rodents, ...) by type, status, ward, area or… |
+| [`data-cityofnewyork-us/building-permits-contractor-activity`](../models/data-cityofnewyork-us/building-permits-contractor-activity.md) | ~0.01 | sync | Which contractors pull the most permits (or the largest jobs) in a borough, ZIP or trade over a period; or one… |
+| [`data-cityofnewyork-us/building-permits-get-permit`](../models/data-cityofnewyork-us/building-permits-get-permit.md) | ~0.01 | sync | After search_permits, or with a permit number from a DOB notice, to see the permit's renewals, expiry and every… |
+| [`data-cityofnewyork-us/building-permits-search-permits`](../models/data-cityofnewyork-us/building-permits-search-permits.md) | ~0.01 | sync | Permits at an NYC address, building (bin) or lot (parcel_id); permits pulled by a contractor; new permits in a ZIP or… |
+| [`data-cityofnewyork-us/housing-court-evictions`](../models/data-cityofnewyork-us/housing-court-evictions.md) | ~0.01 | sync | Was anyone evicted at an NYC address, building (bin), lot (bbl) or unit; what happened under a housing court index… |
+| [`data-cityofnewyork-us/housing-court-housing-litigations`](../models/data-cityofnewyork-us/housing-court-housing-litigations.md) | ~0.01 | sync | Has an NYC landlord or building been taken to housing court by HPD or its tenants (repairs, heat, harassment); every… |
+| [`data-cityofnewyork-us/property-records-acris-document`](../models/data-cityofnewyork-us/property-records-acris-document.md) | ~0.01 | sync | Who sold to whom, for how much, on which lots, for a document id returned by `acris_documents`. |
+| [`data-cityofnewyork-us/property-records-acris-documents`](../models/data-cityofnewyork-us/property-records-acris-documents.md) | ~0.01 | sync | Sales and deed history, mortgages and other recorded instruments for a parcel by BBL. |
+| [`data-cityofnewyork-us/property-records-dob-permits`](../models/data-cityofnewyork-us/property-records-dob-permits.md) | ~0.01 | sync | Construction, alteration, plumbing or demolition permit history for a building once you have its BIN (from… |
+| [`data-cityofnewyork-us/property-records-dob-violations`](../models/data-cityofnewyork-us/property-records-dob-violations.md) | ~0.01 | sync | Open or resolved DOB violations, ECB/OATH summonses and outstanding penalties for a building by BIN. |
+| [`data-cityofnewyork-us/property-records-property`](../models/data-cityofnewyork-us/property-records-property.md) | ~0.01 | sync | Owner of record, lot and building facts, assessed value or zoning for a parcel once you have its BBL (from… |
+| [`data-cityofnewyork-us/property-records-resolve-address`](../models/data-cityofnewyork-us/property-records-resolve-address.md) | ~0.01 | sync | First step for any 'who owns / what was filed at <address>' question: turn the address into a BBL (for `property`,… |
+| [`data-cms/clinician-procedure-volume-dialysis-facilities`](../models/data-cms/clinician-procedure-volume-dialysis-facilities.md) | ~0.01 | sync | Find Medicare-certified dialysis facilities and their CMS star ratings and modalities. |
+| [`data-cms/clinician-procedure-volume-dialysis-facility`](../models/data-cms/clinician-procedure-volume-dialysis-facility.md) | ~0.01 | sync | Look up a dialysis facility's CMS star rating and patient outcomes versus expected. |
+| [`data-cms/clinician-procedure-volume-home-health-agencies`](../models/data-cms/clinician-procedure-volume-home-health-agencies.md) | ~0.01 | sync | Find Medicare-certified home health agencies and their CMS quality star ratings. |
+| [`data-cms/clinician-procedure-volume-home-health-agency`](../models/data-cms/clinician-procedure-volume-home-health-agency.md) | ~0.01 | sync | Look up a home health agency's CMS star rating, services and quality measures. |
+| [`data-cms/clinician-procedure-volume-hospital`](../models/data-cms/clinician-procedure-volume-hospital.md) | ~0.01 | sync | Look up a hospital's CMS star rating and how many of its measures are better, no different or worse than national rates. |
+| [`data-cms/clinician-procedure-volume-hospitals`](../models/data-cms/clinician-procedure-volume-hospitals.md) | ~0.01 | sync | Find Medicare-certified hospitals and their CMS overall star ratings. |
+| [`data-cms/clinician-procedure-volume-nursing-home`](../models/data-cms/clinician-procedure-volume-nursing-home.md) | ~0.01 | sync | Look up a nursing home's CMS ratings, staffing, inspections and penalties. |
+| [`data-cms/clinician-procedure-volume-nursing-homes`](../models/data-cms/clinician-procedure-volume-nursing-homes.md) | ~0.01 | sync | Find Medicare/Medicaid nursing homes and compare their CMS five-star ratings. |
+| [`data-cms/clinician-procedure-volume-utilization`](../models/data-cms/clinician-procedure-volume-utilization.md) | ~0.01 | sync | Look up a clinician's reported Medicare procedure occurrences, not unique patients, quality or outcomes. |
+| [`data-cms/drug-spending-drug-spending-datasets`](../models/data-cms/drug-spending-drug-spending-datasets.md) | ~0.01 | sync | Discover which drug spending datasets exist, their ids, current version and coverage before calling source_status,… |
+| [`data-cms/drug-spending-records-get`](../models/data-cms/drug-spending-records-get.md) | ~0.01 | sync | Re-read one record returned by records_list, or look up a known drug/manufacturer/year such as… |
+| [`data-cms/drug-spending-records-list`](../models/data-cms/drug-spending-records-list.md) | ~0.01 | sync | Collect every row of a dataset. |
+| [`data-cms/drug-spending-search`](../models/data-cms/drug-spending-search.md) | ~0.01 | sync | Questions about one drug or a few: "how much did Medicare spend on Eliquis in 2024", "how has Ozempic's cost per dose… |
+| [`data-cms/drug-spending-source-status`](../models/data-cms/drug-spending-source-status.md) | ~0.01 | sync | Decide whether a dataset has a new release since the last collection, or hand off the CSV URL, size and hash. |
+| [`data-cms/drug-spending-top`](../models/data-cms/drug-spending-top.md) | ~0.01 | sync | Questions about the top spenders or movers: "which drugs cost Medicare Part D the most in 2024", "which Part B drugs… |
+| [`data-eastmoney/announcements`](../models/data-eastmoney/announcements.md) | ~0.01 | sync | Get corporate announcements and regulatory filings for an A-share stock by security code, including notice titles,… |
+| [`data-eastmoney/broker-branch-rankings`](../models/data-eastmoney/broker-branch-rankings.md) | ~0.01 | sync | Most active broker seats; chain `dept_code` into broker_branch_trades. |
+| [`data-eastmoney/broker-branch-trades`](../models/data-eastmoney/broker-branch-trades.md) | ~0.01 | sync | Follow a broker seat from leaderboard_stock (`dept_code`) across time. |
+| [`data-eastmoney/leaderboard-daily`](../models/data-eastmoney/leaderboard-daily.md) | ~0.01 | sync | Which stocks made the 龙虎榜 on a given day. |
+| [`data-eastmoney/leaderboard-stock`](../models/data-eastmoney/leaderboard-stock.md) | ~0.01 | sync | After leaderboard_daily, to see which broker branches bought and sold. |
+| [`data-eastmoney/leaderboard-stock-history`](../models/data-eastmoney/leaderboard-stock-history.md) | ~0.01 | sync | How often and when a stock has been on the leaderboard; chain each `trade_date` into leaderboard_stock. |
+| [`data-eastmoney/leaderboard-stock-rankings`](../models/data-eastmoney/leaderboard-stock-rankings.md) | ~0.01 | sync | Which stocks are most frequently on the 龙虎榜 recently. |
+| [`data-eastmoney/quote`](../models/data-eastmoney/quote.md) | ~0.01 | sync | Price and trading data for known codes. |
+| [`data-eastmoney/search-securities`](../models/data-eastmoney/search-securities.md) | ~0.01 | sync | Start here when you only know a company name or a partial code; then call quote, leaderboard_stock_history or… |
+| [`data-edmonton-ca/building-permits`](../models/data-edmonton-ca/building-permits.md) | ~0.01 | sync | Permit activity at an address or in a neighbourhood, large commercial permits above a value, or permits issued in a… |
+| [`data-edmonton-ca/business-licences`](../models/data-edmonton-ca/business-licences.md) | ~0.01 | sync | Is a business licensed in Edmonton, where, since when and until when; new licences in a category or neighbourhood. |
+| [`data-edmonton-ca/dataset`](../models/data-edmonton-ca/dataset.md) | ~0.01 | sync | Before `rows`: column field names and datatypes must come from here, not be guessed. |
+| [`data-edmonton-ca/datasets`](../models/data-edmonton-ca/datasets.md) | ~0.01 | sync | Start here when the 4x4 dataset id is unknown: find the dataset, then call `dataset` for its columns and `rows` for… |
+| [`data-edmonton-ca/facets`](../models/data-edmonton-ca/facets.md) | ~0.01 | sync | Discover how the portal organises its assets before searching by category or tag. |
+| [`data-edmonton-ca/property`](../models/data-edmonton-ca/property.md) | ~0.01 | sync | Assessed value, zoning, lot size or year built of an Edmonton property by address or tax roll account; listing… |
+| [`data-edmonton-ca/row-count`](../models/data-edmonton-ca/row-count.md) | ~0.01 | sync | Size a `rows` query before paging, or answer a pure how-many question. |
+| [`data-edmonton-ca/rows`](../models/data-edmonton-ca/rows.md) | ~0.01 | sync | Any question that needs actual records from a Edmonton Open Data dataset. |
+| [`data-epa/facility-registry-frs-facility`](../models/data-epa/facility-registry-frs-facility.md) | ~0.01 | sync | To cross-walk one plant between EPA programs: from a TRI facility id to its GHGRP facility id or back, from a registry… |
+| [`data-epa/greenhouse-gas-emissions-ghg-emissions`](../models/data-epa/greenhouse-gas-emissions-ghg-emissions.md) | ~0.01 | sync | For a facility's greenhouse gas emissions over time: "Kraton Belpre's CO2e emissions from 2015 to 2023", "how much… |
+| [`data-epa/greenhouse-gas-emissions-search-ghg-facilities`](../models/data-epa/greenhouse-gas-emissions-search-ghg-facilities.md) | ~0.01 | sync | To find a company's or an area's large greenhouse gas emitters and suppliers with their GHGRP ids: "Cleveland-Cliffs… |
+| [`data-epa/toxic-releases-search-tri-facilities`](../models/data-epa/toxic-releases-search-tri-facilities.md) | ~0.01 | sync | To find a manufacturer's or an area's TRI-reporting plants with their TRI facility ids and FRS registry ids: "Honda's… |
+| [`data-epa/toxic-releases-tri-releases`](../models/data-epa/toxic-releases-tri-releases.md) | ~0.01 | sync | For what a known TRI facility released, chemical by chemical and year by year: "toluene emissions at Honda's… |
+| [`data-go-kr/get-dataset`](../models/data-go-kr/get-dataset.md) | ~0.002 | sync | Fetching complete metadata for a Korean open dataset including description, provider, contact department/phone,… |
+| [`data-go-kr/search-datasets`](../models/data-go-kr/search-datasets.md) | ~0.002 | sync | Discovering Korean government open datasets, CSV/JSON files, and Open APIs by Korean or English keyword. |
+| [`data-gov-au/get-dataset`](../models/data-gov-au/get-dataset.md) | ~0.01 | sync | After search_datasets, to read a dataset fully and pick a resource id for get_resource or query_datastore. |
+| [`data-gov-au/list-organizations`](../models/data-gov-au/list-organizations.md) | ~0.01 | sync | Search Australian government organizations by query term. Retrieve organization slugs and metadata using limit, q, and… |
+| [`data-gov-au/search-datasets`](../models/data-gov-au/search-datasets.md) | ~0.01 | sync | Start here to find datasets and their resource ids. |
+| [`data-imf/data`](../models/data-imf/data.md) | ~0.01 | sync | Retrieve observations from any IMF dataflow (BOP current account, ER exchange rates, IL reserves, IMTS bilateral… |
+| [`data-imf/dataflows`](../models/data-imf/dataflows.md) | ~0.01 | sync | List IMF Data portal dataflows (WEO, BOP, ER, IMTS, CPI, GFS_*, FM and 200+ more, including frozen vintages) filtered… |
+| [`data-imf/structure`](../models/data-imf/structure.md) | ~0.01 | sync | Describe one dataflow: its dimensions in SDMX key order, the concept/codelist each one uses, the codes that currently… |
+| [`data-imf/weo`](../models/data-imf/weo.md) | ~0.01 | sync | World Economic Outlook observations for one edition (`latest` is the current unversioned WEO; a month such as 2026-10,… |
+| [`data-lacity/contractor-activity`](../models/data-lacity/contractor-activity.md) | ~0.01 | sync | Who builds the most in Los Angeles for a permit type, ZIP or period; contractor market share for new construction,… |
+| [`data-lacity/get-certificate`](../models/data-lacity/get-certificate.md) | ~0.01 | sync | After search_certificates, to see every published column of one certificate, or when you have an LADBS permit number… |
+| [`data-lacity/search-certificates`](../models/data-lacity/search-certificates.md) | ~0.01 | sync | Certificate history at a Los Angeles address or parcel, a contractor's completed jobs, newly completed buildings (new… |
+| [`data-medicaid/drug-utilization-records-get`](../models/data-medicaid/drug-utilization-records-get.md) | ~0.01 | sync | Fetch or re-check a single row from a source_record_id produced by records_list. |
+| [`data-medicaid/drug-utilization-records-list`](../models/data-medicaid/drug-utilization-records-list.md) | ~0.01 | sync | Collect the full current SDUD {year} or NADAC {year} table, or one state/quarter or one weekly as_of_date of it, page… |
+| [`data-medicaid/drug-utilization-source-status`](../models/data-medicaid/drug-utilization-source-status.md) | ~0.01 | sync | Before or between collections, to see whether SDUD {year} or NADAC {year} moved since the last snapshot, and to hand… |
+| [`data-medicaid/prices-history`](../models/data-medicaid/prices-history.md) | ~0.01 | sync | Use with an NDC from `search` or from FDA's NDC directory for "how has the acquisition cost of Eliquis 5 mg changed… |
+| [`data-medicaid/prices-search`](../models/data-medicaid/prices-search.md) | ~0.01 | sync | Start here for a price question about a drug: "what does a pharmacy salary for Eliquis 5 mg" or "which atorvastatin… |
+| [`data-nj/get-permit`](../models/data-nj/get-permit.md) | ~0.01 | sync | After search_permits, to see every published column of one record, or when you have a NJ permit number and the town. |
+| [`data-nj/municipalities`](../models/data-nj/municipalities.md) | ~0.01 | sync | Use first when a town name is ambiguous (six municipalities contain Washington) or to get comu for search_permits;… |
+| [`data-nj/search-permits`](../models/data-nj/search-permits.md) | ~0.01 | sync | Use for permits in a New Jersey town or on a parcel, new construction or demolition activity, or to poll for what… |
+| [`data-nola/building-permits-contractor-activity`](../models/data-nola/building-permits-contractor-activity.md) | ~0.01 | sync | Who builds the most in New Orleans (overall, for new construction, demolition, solar or a land use), how active a… |
+| [`data-nola/building-permits-get-permit`](../models/data-nola/building-permits-get-permit.md) | ~0.01 | sync | You have a New Orleans permit number (from search_permits, a code case's last_permit_number, a city page or a… |
+| [`data-nola/building-permits-search-permits`](../models/data-nola/building-permits-search-permits.md) | ~0.01 | sync | Permit questions for New Orleans: what was permitted at an address or parcel, which permits a contractor pulled or an… |
+| [`data-nola/code-enforcement-get-code-case`](../models/data-nola/code-enforcement-get-code-case.md) | ~0.01 | sync | After search_code_cases, or with a case number from a notice: what the violations are, whether the owner was found… |
+| [`data-nola/code-enforcement-search-code-cases`](../models/data-nola/code-enforcement-search-code-cases.md) | ~0.01 | sync | Code enforcement or blight history of a New Orleans address, open cases awaiting hearing or judgment, new cases filed… |
+| [`data-oregon/get-license`](../models/data-oregon/get-license.md) | ~0.01 | sync | Check that an Oregon contractor is currently licensed and read its endorsements, bonds, insurance and expiration dates. |
+| [`data-oregon/search-contractors`](../models/data-oregon/search-contractors.md) | ~0.01 | sync | Find an Oregon contractor by business or person name, licence number, city, ZIP, county or licence type, or poll CCB… |
+| [`data-sanjoseca/building-permits-contractor-activity`](../models/data-sanjoseca/building-permits-contractor-activity.md) | ~0.01 | sync | Use to find the most active contractors in San José, a ZIP or a trade (Solar, ReRoof, New Construction) for a period,… |
+| [`data-sanjoseca/building-permits-get-permit`](../models/data-sanjoseca/building-permits-get-permit.md) | ~0.01 | sync | After search_permits, or when you have a San José building permit number, to read every published column and its… |
+| [`data-sanjoseca/building-permits-search-permits`](../models/data-sanjoseca/building-permits-search-permits.md) | ~0.01 | sync | Use for permits at a San José address or parcel, a contractor's permits, large or new-construction projects, or new… |
+| [`data-sanjoseca/planning-permits-search-planning-permits`](../models/data-sanjoseca/planning-permits-search-planning-permits.md) | ~0.01 | sync | Use for land-use decisions in San José: what the city approved recently (issued_since the last day you checked, period… |
+| [`data-seattle/contractor-activity`](../models/data-seattle/contractor-activity.md) | ~0.01 | sync | Who is most active in Seattle for a permit type, area or period; market share of contractors. |
+| [`data-seattle/get-permit`](../models/data-seattle/get-permit.md) | ~0.01 | sync | A permit number from search_permits, an SDCI link or a document, when every published detail is needed. |
+| [`data-seattle/search-permits`](../models/data-seattle/search-permits.md) | ~0.01 | sync | Permit history at an address, a contractor's jobs, new permits or land use decisions since a date, large projects… |
+| [`data-sf/building-permits-contractor-activity`](../models/data-sf/building-permits-contractor-activity.md) | ~0.01 | sync | Use to find the most active contractors in San Francisco, in one ZIP or for one kind of work; then pass a… |
+| [`data-sf/building-permits-get-permit`](../models/data-sf/building-permits-get-permit.md) | ~0.01 | sync | After search_permits, or when you have a San Francisco permit number, to read every published column of one permit and… |
+| [`data-sf/building-permits-search-permits`](../models/data-sf/building-permits-search-permits.md) | ~0.01 | sync | Use for the permit history of a San Francisco address or parcel, a contractor's SF permits, new construction or… |
+| [`data-sf/open-data-dataset`](../models/data-sf/open-data-dataset.md) | ~0.01 | sync | Before `rows`: column field names and datatypes must come from here, not be guessed. |
+| [`data-sf/open-data-datasets`](../models/data-sf/open-data-datasets.md) | ~0.01 | sync | Start here when the 4x4 dataset id is unknown: find the dataset, then call `dataset` for its columns and `rows` for… |
+| [`data-sf/open-data-facets`](../models/data-sf/open-data-facets.md) | ~0.01 | sync | Discover how the portal organises its assets before searching by category or tag. |
+| [`data-sf/open-data-row-count`](../models/data-sf/open-data-row-count.md) | ~0.01 | sync | Size a `rows` query before paging, or answer a pure how-many question. |
+| [`data-sf/open-data-rows`](../models/data-sf/open-data-rows.md) | ~0.01 | sync | Any question that needs actual records from a DataSF dataset. |
+| [`data-wa/get-license`](../models/data-wa/get-license.md) | ~0.01 | sync | Verify a contractor before hiring or before trusting a permit's contractor: status, expiry, insurance and who owns or… |
+| [`data-wa/search-contractors`](../models/data-wa/search-contractors.md) | ~0.01 | sync | Find or verify a Washington contractor, list contractors by trade and place, or poll for new registrations… |
+| [`datacite/get-client`](../models/datacite/get-client.md) | ~0.01 | sync | Inspect a DataCite repository client's name, symbol, type, active status, and domains. |
+| [`datacite/get-doi`](../models/datacite/get-doi.md) | ~0.01 | sync | Inspect a known DataCite DOI such as a Zenodo or Figshare dataset. |
+| [`datacite/search-dois`](../models/datacite/search-dois.md) | ~0.01 | sync | Find research datasets, software releases, or repositories registered with DataCite DOIs. |
+| [`dataforseo/v3/ai_optimization/ai_keyword_data/keywords_search_volume/live`](../models/dataforseo/v3/ai_optimization/ai_keyword_data/keywords_search_volume/live.md) | ~0.0102 | sync | Estimated search volume of keywords inside AI tools such as ChatGPT and AI Overviews. |
+| [`dataforseo/v3/ai_optimization/chat_gpt/llm_responses/live`](../models/dataforseo/v3/ai_optimization/chat_gpt/llm_responses/live.md) | ~0.000724 | sync | Ask ChatGPT a prompt and get its answer with token usage, for AI visibility checks. |
 
-Page 11 of 30 · [All api ranges](../INDEX.md#api) · [Previous page](api-10.md) · [Next page](api-12.md)
+Page 11 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-10.md) · [Next page](api-12.md)

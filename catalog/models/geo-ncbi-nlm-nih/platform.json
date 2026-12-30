@@ -1,0 +1,56 @@
+{
+  "name": "geo-ncbi-nlm-nih/platform",
+  "display_name": "NCBI GEO Platform",
+  "type": "api",
+  "vendor": "NCBI GEO",
+  "vendor_slug": "geo-ncbi-nlm-nih",
+  "description": "You have a GPL accession (from a series or sample) and need to know which array or sequencer it is and how widely it was used; search with `platform` to list its series.",
+  "tags": [
+    "api",
+    "geo-ncbi-nlm-nih",
+    "health"
+  ],
+  "capabilities": [
+    "api",
+    "geo-ncbi-nlm-nih",
+    "health"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/geo-ncbi-nlm-nih/platform"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL96",
+        "description": "GEO accession viewer URL, e.g. `https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL96`. Exactly one of `accession` and `url`."
+      },
+      "accession": {
+        "type": "string",
+        "example": "GPL25244",
+        "description": "GEO GPL accession, e.g. `GPL96` (case-insensitive). Exactly one of `accession` and `url`. Pattern: ^\\s*[Gg][Pp][Ll][0-9]{1,9}\\s*$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NCBI GEO Platform API\n\nThis API retrieves metadata for a single Gene Expression Omnibus (GEO) platform (GPL) record parsed from the GEO accession viewer's SOFT text. It provides hardware details, sequencing or microarray technology, target organisms, manufacturer protocols, and usage counts across GEO series and samples. Requests require either a GEO GPL accession code or a full GEO accession viewer URL.\n\n## Use cases\n\n- Identify the specific sequencing instrument or microarray model referenced by a dataset's GPL identifier.\n- Check how widely an experimental platform is adopted by viewing total associated series and sample counts.\n- Look up the target organism and NCBI taxonomy ID for an unknown platform accession.\n- Determine whether a platform represents physical hardware, commercial arrays, or a virtual curation.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/geo-ncbi-nlm-nih/platform\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"accession\": \"GPL25244\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `accession` | string | No | GEO GPL accession, e.g. `GPL96` (case-insensitive). Exactly one of `accession` and `url`. Pattern: ^\\s*[Gg][Pp][Ll][0-9]{1,9}\\s*$. |\n| `url` | string | No | GEO accession viewer URL, e.g. `https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL96`. Exactly one of `accession` and `url`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"accession\": \"GPL25244\",\n  \"contact\": {\n    \"country\": \"USA\",\n    \"institute\": null,\n    \"name\": \"GEO\"\n  },\n  \"data_row_count\": 0,\n  \"description\": null,\n  \"distribution\": \"virtual\",\n  \"last_update_date\": \"2018-06-26\",\n  \"manufacture_protocol\": null,\n  \"manufacturer\": null,\n  \"observed_at_ms\": 1798478799317,\n  \"organisms\": [\n    {\n      \"name\": \"Drosophila melanogaster\",\n      \"taxid\": \"7227\"\n    }\n  ],\n  \"public_date\": \"2018-06-26\",\n  \"relations\": [],\n  \"sample_count\": 34669,\n  \"series_count\": 1127,\n  \"status\": \"Public on Jun 26 2018\",\n  \"submission_date\": \"2018-06-26\",\n  \"technology\": \"high-throughput sequencing\",\n  \"terms_url\": \"https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html\",\n  \"title\": \"Illumina NovaSeq 6000 (Drosophila melanogaster)\",\n  \"url\": \"https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL25244\",\n  \"web_links\": []\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `accession` | The unique GEO platform identifier, matching the pattern GPL followed by numeric digits. |\n| `title` | The official name of the platform, typically detailing the instrument model or array name and organism. |\n| `technology` | The underlying experimental technology, such as 'high-throughput sequencing' or spotted DNA/microarray types. |\n| `distribution` | The distribution type of the platform, such as 'commercial', 'non-commercial', or 'virtual'. |\n| `organisms[].name` | The scientific name of an organism targeted or sequenced by this platform. |\n| `organisms[].taxid` | The NCBI Taxonomy database identifier corresponding to the target organism. |\n| `series_count` | Total count of GEO series (GSX/GSE) experiments utilizing this platform. |\n| `sample_count` | Total count of individual GEO samples (GSM) processed on this platform. |\n| `data_row_count` | Number of rows in the platform's annotation definition table. |\n| `observed_at_ms` | Unix epoch timestamp in milliseconds indicating when the platform data was extracted. |\n\n## Notes\n\n- Provide exactly one lookup parameter: either `accession` (case-insensitive GPL ID, e.g., 'GPL25244') or a complete GEO `url`.\n- If the requested platform accession does not exist in NCBI GEO, the response returns a `not_found` error status.\n- To discover series datasets that utilize a specific platform, query [geo-ncbi-nlm-nih/search](/apis/geo-ncbi-nlm-nih/search) filtering by platform accession.\n- To inspect sample-level records that run on this platform, use [geo-ncbi-nlm-nih/sample](/apis/geo-ncbi-nlm-nih/sample).\n- Data comes from NCBI GEO and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/geo-ncbi-nlm-nih/platform",
+  "created_at": "2026-12-28T14:41:13.15Z"
+}

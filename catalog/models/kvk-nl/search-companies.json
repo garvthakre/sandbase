@@ -1,0 +1,78 @@
+{
+  "name": "kvk-nl/search-companies",
+  "display_name": "KVK (Netherlands Business Register) Search Companies",
+  "type": "api",
+  "vendor": "KVK (Netherlands Business Register)",
+  "vendor_slug": "kvk-nl",
+  "description": "Use when finding Dutch businesses, verifying KVK registration numbers, legal forms (BV/NV/EMZ), addresses, trade names, or active/deregistered status in the Netherlands.",
+  "tags": [
+    "api",
+    "kvk-nl",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "kvk-nl",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/kvk-nl/search-companies"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum number of results per page (1-100)."
+      },
+      "query": {
+        "type": "string",
+        "example": "ASML Holding",
+        "description": "Company name, trade name, 8-digit KVK number, address, or keyword."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Zero-based result offset for pagination."
+      },
+      "status": {
+        "type": "string",
+        "example": "all",
+        "description": "Filter by registration status: all, active (ingeschreven), or deregistered (uitgeschreven)."
+      },
+      "branch_type": {
+        "type": "string",
+        "example": "all",
+        "description": "Filter by establishment type: all, main (hoofdvestiging), branch (nevenvestiging), or legal_entity (geenVestiging)."
+      },
+      "include_expired_names": {
+        "type": "boolean",
+        "example": false,
+        "description": "Include matches on expired trade names (vervallenHandelsnamen)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# KVK (Netherlands Business Register) Search Companies API\n\nThis API searches the Dutch trade register (KVK Handelsregister) and returns matching business records, including headquarters, branches, and legal entities. It requires a text query such as a company name, trade name, 8-digit KVK number, address, or keyword. It also accepts optional filters for registration status, establishment type, expired trade names, and pagination.\n\n## Use cases\n\n- Verify 8-digit KVK registration numbers and legal forms during Dutch customer or vendor onboarding.\n- Look up registered physical and postal addresses for businesses located in the Netherlands.\n- Identify all headquarters and branch establishments associated with a parent corporate entity.\n- Check whether a Dutch business is actively registered or has been deregistered.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/kvk-nl/search-companies\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"ASML Holding\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `branch_type` | string | No | Filter by establishment type: all, main (hoofdvestiging), branch (nevenvestiging), or legal_entity (geenVestiging). |\n| `include_expired_names` | boolean | No | Include matches on expired trade names (vervallenHandelsnamen). |\n| `limit` | number | No | Maximum number of results per page (1-100). |\n| `offset` | number | No | Zero-based result offset for pagination. |\n| `query` | string | Yes | Company name, trade name, 8-digit KVK number, address, or keyword. |\n| `status` | string | No | Filter by registration status: all, active (ingeschreven), or deregistered (uitgeschreven). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"companies\": [\n    {\n      \"active\": true,\n      \"activity_description\": \"Het oprichten van, deelnemen in en het beheren\\nen financieren van vennootschappen/\\nondernemingen werkzaam op het gebied van\\nontwikkeling, fabricage en verhan...\",\n      \"branch_number\": \"000014503441\",\n      \"former_names\": [\n        \"ASM Lithography Holding N.V.\"\n      ],\n      \"is_branch\": true,\n      \"kvk_number\": \"17085815\",\n      \"legal_form\": \"Naamloze Vennootschap\",\n      \"legal_form_code\": \"NV\",\n      \"name\": \"ASML Holding\",\n      \"postal_address\": null,\n      \"registration_date\": \"1994-10-03\",\n      \"registration_type\": \"Hoofdvestiging\",\n      \"source_status\": \"Actueel\",\n      \"statutory_name\": \"ASML Holding N.V.\",\n      \"trade_names\": [\n        \"ASML Holding\"\n      ],\n      \"visiting_address\": {\n        \"city\": \"Veldhoven\",\n        \"country\": null,\n        \"house_number\": \"6501\",\n        \"house_number_addition\": null,\n        \"postal_code\": \"5504DR\",\n        \"street\": \"De Run\"\n      }\n    }\n  ],\n  \"has_more\": false,\n  \"limit\": 10,\n  \"next_offset\": null,\n  \"offset\": 0,\n  \"query\": \"ASML Holding\",\n  \"source_url\": \"https://www.kvk.nl/zoeken/?source=handelsregister&q=ASML+Holding&start=0&site=handelsregister\",\n  \"total_hits\": 6\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `companies[].kvk_number` | The official 8-digit Chamber of Commerce registration number of the enterprise. |\n| `companies[].branch_number` | The 12-digit establishment identifier (vestigingsnummer), or null if the record represents a pure legal entity rather than a physical location. |\n| `companies[].active` | Boolean flag indicating whether the registration is currently active. |\n| `companies[].legal_form_code` | Standard abbreviation of the Dutch legal entity form, such as NV or BV. |\n| `companies[].registration_type` | Classification of the entry in the register, such as Hoofdvestiging (headquarters), Nevenvestiging (branch), or Rechtspersoon (legal entity). |\n| `companies[].visiting_address.postal_code` | Postal code of the physical location, formatted as four digits followed by two uppercase letters. |\n| `companies[].former_names[]` | Historical trade names previously registered to the company. |\n| `total_hits` | The total number of records matching the search query across the register. |\n\n## Notes\n\n- Paginate through results using the zero-based `offset` parameter combined with `limit` (accepts values from 1 to 100).\n- Filter results by establishment category with `branch_type` (`all`, `main`, `branch`, or `legal_entity`) and active state with `status` (`all`, `active`, or `deregistered`).\n- To retrieve full profile details for a specific entity after locating its identifier, use [kvk-nl/get-company](/apis/kvk-nl/get-company).\n- Data comes from KVK (Netherlands Business Register) and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/kvk-nl/search-companies",
+  "created_at": "2026-12-28T05:16:08.001Z"
+}

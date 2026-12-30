@@ -1,0 +1,55 @@
+{
+  "name": "ebay-de/listing",
+  "display_name": "eBay Germany listings Listing",
+  "type": "api",
+  "vendor": "eBay Germany listings",
+  "vendor_slug": "ebay-de",
+  "description": "You have an eBay item number or /itm/ URL and want the listing and who actually sells it.",
+  "tags": [
+    "api",
+    "ebay-de",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "ebay-de",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/ebay-de/listing"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "https://www.ebay.de/itm/204369157385",
+        "description": "An /itm/{id} listing URL on any ebay.* storefront; the numeric id is read on www.ebay.de"
+      },
+      "item_id": {
+        "type": "string",
+        "description": "eBay item number (9-15 digits), e.g. \"860164671132\" Pattern: ^[0-9]{9,15}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.02)",
+    "formula_variables": [],
+    "reference_price": 0.02
+  },
+  "readme": "# eBay Germany listings Listing API\n\nThis API retrieves detailed product listing data for a single item on eBay Germany (ebay.de). It takes either a direct numeric item ID or an eBay listing URL as input and extracts listing information including pricing, item specifics, seller profile links, shipping configurations, and return policies.\n\n## Use cases\n\n- Extract product specifications and conditions for competitive price tracking on eBay.de.\n- Identify the seller username and feedback profile associated with a specific item ID.\n- Verify shipping destinations, exclusions, and return terms for cross-border logistics planning.\n- Monitor listing lifecycle details such as active status, start dates, and planned end dates.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/ebay-de/listing\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"url\": \"https://www.ebay.de/itm/204369157385\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `item_id` | string | No | eBay item number (9-15 digits), e.g. \"860164671132\" Pattern: ^[0-9]{9,15}$. |\n| `url` | string | No | An /itm/{id} listing URL on any ebay.* storefront; the numeric id is read on www.ebay.de |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"available_quantity\": null,\n  \"best_offer\": false,\n  \"category\": null,\n  \"condition\": \"Neu: Neuer, unbenutzter und unbeschädigter Artikel in nicht geöffneter Originalverpackung (soweit eine Verpackung vorhanden ist). Die Verpackung sollte der i...\",\n  \"current_bid\": null,\n  \"end_date\": \"2027-01-16T10:53:53.000Z\",\n  \"image_url\": \"https://i.ebayimg.com/images/g/TE8AAeSwAPhq426z/s-l500.jpg\",\n  \"item_id\": \"204369157385\",\n  \"item_specifics\": [\n    {\n      \"label\": \"Ablaufdatum\",\n      \"value\": \"MHD bis 2030\"\n    }\n  ],\n  \"marketplace\": \"EBAY_DE\",\n  \"observed_at_ms\": 1798476473742,\n  \"out_of_stock\": null,\n  \"price\": {\n    \"currency\": \"EUR\",\n    \"text\": \"EUR 3,49\",\n    \"value\": 3.49\n  },\n  \"quantity_text\": null,\n  \"returns\": [\n    {\n      \"label\": \"Frist\",\n      \"values\": [\n        \"Akzeptiert innerhalb von 30 Tagen\"\n      ]\n    }\n  ],\n  \"seller\": {\n    \"feedback_url\": \"https://www.ebay.de/fdbk/feedback_profile/trendtech24\",\n    \"profile_url\": \"https://www.ebay.de/usr/trendtech24\",\n    \"username\": \"trendtech24\"\n  },\n  \"shipping\": {\n    \"cost\": {\n      \"currency\": \"EUR\",\n      \"text\": \"Gratis 3-Tage-Lieferung - Sendungsverfolgung\",\n      \"value\": null\n    },\n    \"delivery_estimate\": null,\n    \"excludes\": [\n      \"Afrika\"\n    ],\n    \"handling_time\": null,\n    \"options\": [\n      \"Gratis 3-Tage-Lieferung - Sendungsverfolgung\"\n    ],\n    \"ships_from\": \"Korbach, Deutschland\",\n    \"ships_to\": [\n      \"Deutschland\"\n    ],\n    \"summary\": []\n  },\n  \"start_date\": \"2023-06-16T09:53:53.000Z\",\n  \"status\": \"ACTIVE\",\n  \"title\": \"Varta Industrial Pro AAA AA Mignon Micro Batterie MHD 2036 1-500 Stück Alkaline\",\n  \"url\": \"https://www.ebay.de/itm/204369157385\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `item_id` | The unique numeric identifier for the eBay listing as a string. |\n| `status` | The current lifecycle state of the listing, such as 'ACTIVE'. |\n| `price.value` | The listing price expressed as a floating-point number in the currency defined by price.currency. |\n| `item_specifics[].label` | The name or attribute key for a listed product specification, such as 'Batteriegröße'. |\n| `seller.username` | The eBay username of the merchant offering the item. |\n| `shipping.ships_from` | The location description indicating where the merchant dispatches the item from. |\n| `shipping.excludes[]` | Geographic regions or countries where the seller will not ship this item. |\n| `returns[].values[]` | The detailed policy clauses and deadlines governing item returns. |\n\n## Notes\n\n- You can query listings by providing either a 9-to-15-digit 'item_id' or a full eBay listing 'url' matching the /itm/{id} structure.\n- Listing attributes with no applicable data or unavailable quantities return as 'null'.\n- To look up broader catalog data or track other products by a merchant, combine this endpoint with [ebay-de/search](/apis/ebay-de/search) or inspect the vendor via [ebay-de/seller-profile](/apis/ebay-de/seller-profile).\n- Data comes from eBay Germany listings and is returned as the source publishes it.\n\n## Pricing\n\n$0.02 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/ebay-de/listing",
+  "created_at": "2026-12-28T14:32:19.167Z"
+}

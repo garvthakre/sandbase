@@ -1,0 +1,72 @@
+{
+  "name": "cnbc/search-news",
+  "display_name": "CNBC Search News",
+  "type": "api",
+  "vendor": "CNBC",
+  "vendor_slug": "cnbc",
+  "description": "Search CNBC articles and videos by keyword query and format. Retrieve titles, summaries, post dates, authors, section metadata, and asset IDs.",
+  "tags": [
+    "api",
+    "cnbc",
+    "search"
+  ],
+  "capabilities": [
+    "api",
+    "cnbc",
+    "search"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/cnbc/search-news"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "sort": {
+        "type": "string",
+        "example": "date",
+        "description": "Sort."
+      },
+      "query": {
+        "type": "string",
+        "example": "trump stock purchases",
+        "description": "Search terms."
+      },
+      "format": {
+        "type": "string",
+        "description": "Queryly `formats` facet, e.g. Articles, Video, CNBC Pro, Special Reports, Press Release, Slideshow, Investing Club. Prefix with ! to exclude (e.g. '!Press Release'). Pattern: ^!?[A-Za-z0-9 ]{1,40}$."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Result offset; use next_offset from the previous page."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 10,
+        "description": "Page size."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# CNBC Search News API\n\nThis API performs full-text searches across CNBC articles, video content, and Pro stories using keyword queries. It returns matching records with titles, summaries, publish dates, authors, section metadata, and asset identifiers. You can filter results by content format and page through them using offset parameters.\n\n## Use cases\n\n- Find news stories and analyses covering specific companies, tickers, or executive actions.\n- Track published reporting by topic to extract content asset IDs for downstream full-text retrieval.\n- Filter search results strictly to video content or exclude press releases using format parameters.\n- Monitor historical coverage trends and publication counts across different content categories.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/cnbc/search-news\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"trump stock purchases\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `format` | string | No | Queryly `formats` facet, e.g. Articles, Video, CNBC Pro, Special Reports, Press Release, Slideshow, Investing Club. Prefix with ! to exclude (e.g. '!Press Release'). Pattern: ^!?[A-Za-z0-9 ]{1,40}$. |\n| `offset` | number | No | Result offset; use next_offset from the previous page. |\n| `page_size` | number | No | Page size. |\n| `query` | string | Yes | Search terms. |\n| `sort` | string | No | Sort. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"format\": null,\n  \"formats\": [\n    {\n      \"count\": 2654,\n      \"key\": \"Articles\"\n    }\n  ],\n  \"next_offset\": 10,\n  \"observed_at_ms\": 1798437226661,\n  \"offset\": 0,\n  \"page_size\": 10,\n  \"query\": \"trump stock purchases\",\n  \"results\": [\n    {\n      \"author\": \"Isabel O'Brien\",\n      \"date_modified\": \"2026-12-18T16:26:06+0000\",\n      \"date_published\": \"2026-12-18T12:30:01+0000\",\n      \"description\": \"An abandoned Nestlé factory in upstate New York, roughly 90 miles south of the Canadian border by car, shows no outward connection to the artificial intellig...\",\n      \"duration\": null,\n      \"id\": 108571383,\n      \"image_url\": \"https://image.cnbcfm.com/api/v1/image/108572692-1797463772130-Micron_ClayNY_Site2.jpg?v=1797463824\",\n      \"section\": \"Technology\",\n      \"subtype\": null,\n      \"summary\": \"After decades in decline, New York's Rust Belt finds itself at the center of the AI buildout. But can Micron spark a revival?\",\n      \"title\": \"Chocolate, beer and auto parts once fueled this corner of the Rust Belt. Now comes Micron’s $100 billion AI chip bet\",\n      \"type\": \"cnbcnewsstory\",\n      \"url\": \"https://www.cnbc.com/2026/12/18/microns-100-billion-ai-chip-bet-comes-for-new-yorks-rust-belt.html\"\n    }\n  ],\n  \"sort\": \"date\",\n  \"total_pages\": 279,\n  \"total_results\": 2786\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `formats[].key` | The name of the content format facet, such as Articles or Special Reports. |\n| `formats[].count` | The total number of search matches available within this specific format category. |\n| `next_offset` | The offset value to pass into the next page request to fetch the subsequent set of results. |\n| `results[].id` | The unique numeric identifier for the content item, usable to fetch full stories or media. |\n| `results[].title` | The headline of the article or media item. |\n| `results[].summary` | A short summary or lead paragraph describing the content. |\n| `results[].section` | The editorial section under which the story was published, such as Technology or Politics. |\n| `results[].date_published` | The initial publication timestamp formatted as an ISO 8601 string with time zone offset. |\n| `results[].url` | The canonical web URL pointing to the published story on CNBC. |\n| `total_results` | The aggregate number of matching items found across all formats for the given query. |\n\n## Notes\n\n- Pass the `id` from any result into [cnbc/article](/apis/cnbc/article) or [cnbc/video](/apis/cnbc/video) to retrieve the complete story text or video details.\n- Pagination uses `offset` and `page_size`; pass the returned `next_offset` directly into the next request to advance pages.\n- Filter by specific content types using the `format` parameter, or exclude a type by prefixing its name with an exclamation mark (for example, `!Press Release`).\n- Data comes from CNBC and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/cnbc/search-news",
+  "created_at": "2026-12-28T05:03:33.162Z"
+}

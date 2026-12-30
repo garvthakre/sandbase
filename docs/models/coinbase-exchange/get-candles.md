@@ -6,7 +6,7 @@
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 
-Backtests and price history, e.g.
+Get historical OHLCV candlestick data for a Coinbase Exchange trading pair by product ID, filtered by time range boundaries and granularity.
 
 ## Pricing
 

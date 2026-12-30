@@ -1,0 +1,64 @@
+{
+  "name": "letterboxd/list-entries",
+  "display_name": "Letterboxd List Entries",
+  "type": "api",
+  "vendor": "Letterboxd",
+  "vendor_slug": "letterboxd",
+  "description": "Pass a list `url` (as returned by lists[].url, /detail/ and /page/n/ suffixes tolerated) or `owner` + `slug`.",
+  "tags": [
+    "api",
+    "letterboxd",
+    "media"
+  ],
+  "capabilities": [
+    "api",
+    "letterboxd",
+    "media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/letterboxd/list-entries"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "https://letterboxd.com/dave/list/imdb-top-250/",
+        "description": "List page URL, https://letterboxd.com/<owner>/list/<slug>/."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Page."
+      },
+      "slug": {
+        "type": "string",
+        "description": "List slug as it appears in the list URL. Pattern: ^[a-z0-9-]+$."
+      },
+      "owner": {
+        "type": "string",
+        "description": "Owner's member handle as it appears in the list URL."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Letterboxd List Entries API\n\nThis API retrieves metadata and film entries from a public Letterboxd list at 100 items per page. It requires either the full list `url` or a combination of the list owner's `owner` handle and list `slug`. It returns list details such as likes, clones, and ranking status, alongside entry-level data including film identifiers, ranks, owner ratings, and notes.\n\n## Use cases\n\n- Export the ordered contents of a curated or ranked film list.\n- Track list popularity metrics including total like counts and clone counts over time.\n- Analyze an individual user's per-film ratings and personal notes across a custom list.\n- Collect film slugs and IDs from popular community lists for catalog matching.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/letterboxd/list-entries\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"url\": \"https://letterboxd.com/dave/list/imdb-top-250/\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `owner` | string | No | Owner's member handle as it appears in the list URL. |\n| `page` | number | No | Page. |\n| `slug` | string | No | List slug as it appears in the list URL. Pattern: ^[a-z0-9-]+$. |\n| `url` | string | No | List page URL, https://letterboxd.com/<owner>/list/<slug>/. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"clone_count\": 1572,\n  \"description\": \"IMDB's top 250 list: loved by some, hated by others. Of course you can argue about the order of movies and the presence or absence of certain titles. Fact re...\",\n  \"entries\": [\n    {\n      \"entry_id\": \"2856210121\",\n      \"film_id\": \"51778\",\n      \"lid\": \"2aHi\",\n      \"name\": \"The Shawshank Redemption\",\n      \"notes\": null,\n      \"notes_truncated\": false,\n      \"owner_rating\": 4.5,\n      \"rank\": 1,\n      \"slug\": \"the-shawshank-redemption\",\n      \"url\": \"https://letterboxd.com/film/the-shawshank-redemption/\",\n      \"year\": 1994\n    }\n  ],\n  \"lid\": \"7jLA\",\n  \"like_count\": 94506,\n  \"list_id\": \"174428\",\n  \"name\": \"IMDb Top 250\",\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798478120585,\n  \"owner\": {\n    \"display_name\": \"Dave Vis\",\n    \"handle\": \"dave\",\n    \"url\": \"https://letterboxd.com/dave/\"\n  },\n  \"owner_handle\": \"dave\",\n  \"page\": 1,\n  \"published_at\": \"2013-08-13T07:54:58.116Z\",\n  \"ranked\": true,\n  \"short_url\": \"https://boxd.it/7jLA\",\n  \"slug\": \"imdb-top-250\",\n  \"updated_at\": \"2026-12-21T13:07:46.506Z\",\n  \"url\": \"https://letterboxd.com/dave/list/imdb-top-250/\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `list_id` | The unique internal numerical identifier for the list. |\n| `ranked` | A boolean indicating whether the list items are ordered by rank. |\n| `like_count` | The total number of user likes the list has received. |\n| `clone_count` | The total number of times other users have cloned the list. |\n| `next_page` | The integer page number for the subsequent batch of entries, or null if on the final page. |\n| `entries[].rank` | The numeric position of the film in the list, which is null on unranked lists. |\n| `entries[].film_id` | The internal numerical identifier for the film. |\n| `entries[].owner_rating` | The list owner's rating for the film on a 0.5 to 5.0 scale, or null if unrated. |\n| `entries[].notes` | Text notes added by the list owner specifically for this entry, or null if omitted. |\n| `owner.handle` | The unique username handle of the list's creator. |\n\n## Notes\n\n- You can identify lists using either the `url` string (suffixes like `/detail/` and `/page/n/` are handled automatically) or both `owner` and `slug`.\n- Each page contains up to 100 entries; navigate multi-page lists by passing the integer from `next_page` into the `page` parameter.\n- List comment threads and total comment counts are not returned by this endpoint.\n- To discover public list URLs for a given profile or topic, query [letterboxd/lists](/apis/letterboxd/lists), or retrieve individual film details using [letterboxd/film](/apis/letterboxd/film).\n- Data comes from Letterboxd and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/letterboxd/list-entries",
+  "created_at": "2026-12-28T14:56:03.171Z"
+}

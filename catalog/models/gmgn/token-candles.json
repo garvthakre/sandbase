@@ -1,0 +1,73 @@
+{
+  "name": "gmgn/token-candles",
+  "display_name": "GMGN Token Candles",
+  "type": "api",
+  "vendor": "GMGN",
+  "vendor_slug": "gmgn",
+  "description": "Price or market-cap history of a token at 1s to 1d resolution.",
+  "tags": [
+    "api",
+    "gmgn",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "gmgn",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/gmgn/token-candles"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "address_param"
+    ],
+    "properties": {
+      "chain": {
+        "type": "string",
+        "example": "sol",
+        "description": "Chain slug as gmgn.ai uses it in its URLs (sol, eth, base, bsc, tron, monad). Default sol."
+      },
+      "limit": {
+        "type": "number",
+        "example": 100,
+        "description": "Number of candles."
+      },
+      "metric": {
+        "type": "string",
+        "example": "price",
+        "description": "price: USD price candles; market_cap: USD market-cap candles."
+      },
+      "resolution": {
+        "type": "string",
+        "example": "1m",
+        "description": "Resolution."
+      },
+      "address_param": {
+        "type": "string",
+        "example": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "description": "Token contract/mint address on `chain`: base58 for sol/tron, 0x-prefixed hex for EVM chains. Pattern: ^(0x[0-9a-fA-F]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# GMGN Token Candles API\n\nThis API returns historical OHLCV candlestick data for a specific token based on either USD price or USD market capitalization. It requires a token contract address and accepts optional parameters for the blockchain network, resolution interval, metric type, and candle limit.\n\n## Use cases\n\n- Rendering interactive price and volume charts on trading dashboards.\n- Backtesting automated trading strategies against historical multi-timeframe candle data.\n- Monitoring historical market capitalization growth trends for recently launched tokens.\n- Calculating volatility and momentum indicators across intervals ranging from one second to one day.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/gmgn/token-candles\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"address_param\": \"9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `address_param` | string | Yes | Token contract/mint address on `chain`: base58 for sol/tron, 0x-prefixed hex for EVM chains. Pattern: ^(0x[0-9a-fA-F]{40}/[1-9A-HJ-NP-Za-km-z]{32,44})$. |\n| `chain` | string | No | Chain slug as gmgn.ai uses it in its URLs (sol, eth, base, bsc, tron, monad). Default sol. |\n| `limit` | number | No | Number of candles. |\n| `metric` | string | No | price: USD price candles; market_cap: USD market-cap candles. |\n| `resolution` | string | No | Resolution. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"address\": \"9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump\",\n  \"candles\": [\n    {\n      \"amount\": 150.61320899,\n      \"close\": 0.064461153,\n      \"high\": 0.06463811,\n      \"low\": 0.064439446,\n      \"open\": 0.064439446,\n      \"time_ms\": 1798465260000,\n      \"volume\": 9.73388736\n    }\n  ],\n  \"chain\": \"sol\",\n  \"count\": 100,\n  \"metric\": \"price\",\n  \"observed_at_ms\": 1798474560428,\n  \"resolution\": \"1m\",\n  \"source_url\": \"https://gmgn.ai/sol/token/9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `address` | The token contract or mint address on the target blockchain. |\n| `candles[].time_ms` | The start timestamp of the candle in Unix epoch milliseconds. |\n| `candles[].open` | The opening USD price or market capitalization value for the interval. |\n| `candles[].high` | The peak USD price or market capitalization value reached during the interval. |\n| `candles[].low` | The lowest USD price or market capitalization value reached during the interval. |\n| `candles[].close` | The closing USD price or market capitalization value for the interval. |\n| `candles[].volume` | The total trade volume in USD transacted within the candle duration. |\n| `candles[].amount` | The total quantity of base tokens transacted within the candle duration. |\n| `metric` | The valuation metric applied to the candle values, indicating either price or market_cap. |\n| `resolution` | The time duration represented by each candle, such as 1m. |\n\n## Notes\n\n- The address_param requires a base58 format string for Solana and Tron, or a 0x-prefixed 40-character hex string for EVM networks like Ethereum, Base, and BSC.\n- Candles are returned in chronological order, with the oldest candle first and the newest candle last, up to the requested limit.\n- Pair this endpoint with [gmgn/token-detail](/apis/gmgn/token-detail) for liquidity and supply statistics, or [gmgn/token-trades](/apis/gmgn/token-trades) for individual swap transactions.\n- Data comes from GMGN and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/gmgn/token-candles",
+  "created_at": "2026-12-28T14:43:03.799Z"
+}

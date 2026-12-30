@@ -1,0 +1,82 @@
+{
+  "name": "data-brla/building-permits-contractor-activity",
+  "display_name": "East Baton Rouge Parish open data Building Permits Contractor Activity",
+  "type": "api",
+  "vendor": "East Baton Rouge Parish open data",
+  "vendor_slug": "data-brla",
+  "description": "Who builds the most in Baton Rouge (overall, in a ZIP or for a permit type such as new building or re-roof), how active a named contractor was in a period, or a shortlist of contractors to look up with search_permits.",
+  "tags": [
+    "api",
+    "data-brla",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "data-brla",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-brla/building-permits-contractor-activity"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "issued_since"
+    ],
+    "properties": {
+      "zip": {
+        "type": "string",
+        "description": "Five-digit ZIP of the site (70815). Pattern: ^[0-9]{5}$."
+      },
+      "sort": {
+        "type": "string",
+        "example": "permits_desc",
+        "description": "permits_desc: most permits first; valuation_desc: largest total projectvalue first."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Rows per page (1-100)."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page; repeat the same filters with it. Pattern: ^[0-9]+$."
+      },
+      "contractor": {
+        "type": "string",
+        "description": "Contractor company or person name words, as in search_permits."
+      },
+      "permit_type": {
+        "type": "string",
+        "description": "Words of permit type or designation, as in search_permits (new building, re-roof, solar)."
+      },
+      "issued_since": {
+        "type": "string",
+        "description": "Window start, YYYY-MM-DD (inclusive). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "issued_until": {
+        "type": "string",
+        "description": "Window end, YYYY-MM-DD (inclusive); open-ended when omitted. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# East Baton Rouge Parish open data Building Permits Contractor Activity API\n\nThis API ranks contracting companies active in East Baton Rouge Parish based on the number of building permits issued or total project valuation within a specified date window. Queries accept date range boundaries along with optional filters for contractor name, permit type, and five-digit postal code. Results aggregate permits per company while excluding generic placeholders like owner or self-filings.\n\n## Use cases\n\n- Identify the highest-volume residential or commercial builders across East Baton Rouge Parish over a specific fiscal quarter.\n- Evaluate total construction dollar volume handled by specific roofing or solar contractors in a target ZIP code.\n- Audit recent permit activity and project valuations for a named contractor before subcontracting or hiring.\n- Generate a ranked shortlist of local contractors to inspect in detail using the permit search endpoint.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-brla/building-permits-contractor-activity\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"issued_since\": \"2026-01-01\", \"issued_until\": \"2026-06-30\", \"limit\": 10}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `contractor` | string | No | Contractor company or person name words, as in search_permits. |\n| `cursor` | string | No | next_cursor from the previous page; repeat the same filters with it. Pattern: ^[0-9]+$. |\n| `issued_since` | string | Yes | Window start, YYYY-MM-DD (inclusive). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `issued_until` | string | No | Window end, YYYY-MM-DD (inclusive); open-ended when omitted. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `limit` | number | No | Rows per page (1-100). |\n| `permit_type` | string | No | Words of permit type or designation, as in search_permits (new building, re-roof, solar). |\n| `sort` | string | No | permits_desc: most permits first; valuation_desc: largest total projectvalue first. |\n| `zip` | string | No | Five-digit ZIP of the site (70815). Pattern: ^[0-9]{5}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"contractors\": [\n    {\n      \"company\": \"Premier South LLC\",\n      \"first_issued\": \"2026-01-02\",\n      \"last_issued\": \"2026-06-30\",\n      \"license\": {\n        \"attribution\": \"Permits and Inspections, City of Baton Rouge-Parish of East Baton Rouge\",\n        \"name\": \"Public Domain\",\n        \"url\": \"https://data.brla.gov/d/7fq7-8j7r\"\n      },\n      \"permits\": 159,\n      \"rank\": 1,\n      \"source_url\": \"https://data.brla.gov/resource/7fq7-8j7r.json?%24where=%28upper%28contractorname%29+%3D+%27PREMIER+SOUTH+LLC%27+OR+upper%28contractorname%29+like+%27PREMIER+...\",\n      \"total_valuation_usd\": 8836235.89,\n      \"valued_permits\": 148\n    }\n  ],\n  \"count\": 10,\n  \"dataset\": {\n    \"id\": \"7fq7-8j7r\",\n    \"name\": \"EBR Building Permits\",\n    \"portal\": \"data.brla.gov\",\n    \"updated_at\": \"2026-12-28T11:42:00Z\",\n    \"url\": \"https://data.brla.gov/d/7fq7-8j7r\"\n  },\n  \"jurisdiction\": {\n    \"county\": \"East Baton Rouge Parish\",\n    \"name\": \"East Baton Rouge Parish\",\n    \"state\": \"LA\"\n  },\n  \"license\": {\n    \"attribution\": \"Permits and Inspections, City of Baton Rouge-Parish of East Baton Rouge\",\n    \"name\": \"Public Domain\",\n    \"url\": \"https://data.brla.gov/d/7fq7-8j7r\"\n  },\n  \"next_cursor\": \"10\",\n  \"observed_at_ms\": 1798476992400,\n  \"source_url\": \"https://data.brla.gov/resource/7fq7-8j7r.json?%24query=SELECT+permitnumber%2C+split_part%28contractorname%2C+%27+-+%27%2C+1%29+AS+company%2C+max%28projectval...\",\n  \"window\": {\n    \"issued_since\": \"2026-01-01\",\n    \"issued_until\": \"2026-06-30\"\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `contractors[].rank` | Position of the contractor in the ranked list based on the chosen sort criterion, starting at 1. |\n| `contractors[].company` | Normalized name of the contractor company or person. |\n| `contractors[].permits` | Total count of unique building permits issued to the contractor within the date window. |\n| `contractors[].valued_permits` | Number of issued permits that reported a declared project valuation greater than zero. |\n| `contractors[].total_valuation_usd` | Cumulative project value across all matching permits for the contractor, expressed in US dollars. |\n| `contractors[].first_issued` | Earliest permit issue date recorded for this contractor in the query window, formatted as YYYY-MM-DD. |\n| `contractors[].last_issued` | Most recent permit issue date recorded for this contractor in the query window, formatted as YYYY-MM-DD. |\n| `contractors[].source_url` | Direct SODA endpoint URL to fetch the raw permit records associated with this contractor. |\n| `count` | Total number of contractor summary records returned in the current response page. |\n| `next_cursor` | Pagination token to provide in the cursor parameter to retrieve the next page of results. |\n\n## Notes\n\n- Dates must be provided in YYYY-MM-DD format, and ZIP codes must match five numeric digits.\n- Results can be sorted by permit count (`permits_desc`) or cumulative valuation (`valuation_desc`), returning up to 100 rows per request.\n- Pass the string value from `next_cursor` into the `cursor` request parameter alongside original filter values to advance through pages.\n- To examine individual permit line items for any listed contractor, use [data-brla/building-permits-search-permits](/apis/data-brla/building-permits-search-permits) or look up a specific filing with [data-brla/building-permits-get-permit](/apis/data-brla/building-permits-get-permit).\n- Data comes from East Baton Rouge Parish open data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-brla/building-permits-contractor-activity",
+  "created_at": "2026-12-28T14:24:55.706Z"
+}

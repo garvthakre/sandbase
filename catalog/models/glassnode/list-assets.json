@@ -1,0 +1,68 @@
+{
+  "name": "glassnode/list-assets",
+  "display_name": "Glassnode List Assets",
+  "type": "api",
+  "vendor": "Glassnode",
+  "vendor_slug": "glassnode",
+  "description": "Find Glassnode's asset id for a coin or token by name, or list which assets have a data category.",
+  "tags": [
+    "api",
+    "glassnode",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "glassnode",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/glassnode/list-assets"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 50,
+        "description": "Limit."
+      },
+      "query": {
+        "type": "string",
+        "description": "Case-insensitive substring matched against id, symbol and name."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Offset."
+      },
+      "category": {
+        "type": "string",
+        "description": "Keep assets whose categories contain this value (case-insensitive), e.g. exchanges, options, on-chain."
+      },
+      "asset_type": {
+        "type": "string",
+        "description": "Keep assets of this Glassnode asset type (case-insensitive), e.g. BLOCKCHAIN, TOKEN."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Glassnode List Assets API\n\nThis API returns Glassnode's catalog of tracked crypto assets, including their identifiers, symbols, contract addresses, and supported data categories. Requests can filter results by asset type, data category, or a text query matching asset names and symbols, or execute with an empty body to paginate through the full catalog.\n\n## Use cases\n\n- Look up Glassnode asset identifiers by token symbol or name to prepare metric queries.\n- List all assets that support specific data categories such as on-chain, futures, or options.\n- Retrieve contract addresses, decimal precision, and network deployment details for tokens.\n- Map Glassnode assets to external identifiers on CoinGecko, CoinMarketCap, and CCData.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/glassnode/list-assets\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `asset_type` | string | No | Keep assets of this Glassnode asset type (case-insensitive), e.g. BLOCKCHAIN, TOKEN. |\n| `category` | string | No | Keep assets whose categories contain this value (case-insensitive), e.g. exchanges, options, on-chain. |\n| `limit` | number | No | Limit. |\n| `offset` | number | No | Offset. |\n| `query` | string | No | Case-insensitive substring matched against id, symbol and name. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"assets\": [\n    {\n      \"asset_type\": \"TOKEN\",\n      \"blockchains\": [\n        {\n          \"address\": \"7atgF8KQo4wJrD5ATGX7t1V2zVvykPJbFfNeVf1icFv1\",\n          \"blockchain\": \"SOL\",\n          \"decimals\": 2,\n          \"on_chain_support\": true\n        }\n      ],\n      \"categories\": [\n        \"exchanges\"\n      ],\n      \"default_network\": \"sol\",\n      \"external_ids\": {\n        \"ccdata\": \"12834\",\n        \"coingecko\": \"catwifhat-2\",\n        \"coinmarketcap\": \"8977\"\n      },\n      \"id\": \"$CWIF\",\n      \"logo_url\": \"https://cdn.glassnode.com/images/crypto-icons/$cwif/$cwif_small.webp\",\n      \"name\": \"catwifhat\",\n      \"semantic_tags\": [\n        \"memeToken\"\n      ],\n      \"studio_url\": \"https://studio.glassnode.com/dashboards/asset-overview?a=$CWIF\",\n      \"symbol\": \"CWIF\"\n    }\n  ],\n  \"limit\": 50,\n  \"next_offset\": 50,\n  \"observed_at_ms\": 1798474877934,\n  \"offset\": 0,\n  \"total\": 2086,\n  \"url\": \"https://api.glassnode.com/v1/metadata/assets\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `assets[].id` | Unique Glassnode identifier for the asset, often prefixed with a dollar sign for tokens. |\n| `assets[].symbol` | Trading ticker symbol associated with the asset. |\n| `assets[].asset_type` | Classification of the asset, such as TOKEN or BLOCKCHAIN. |\n| `assets[].categories[]` | Data domains available for the asset, such as on-chain, spot, futures, options, or exchanges. |\n| `assets[].blockchains[].address` | Smart contract address for the token on the specified blockchain. |\n| `assets[].blockchains[].on_chain_support` | Boolean indicating whether Glassnode tracks on-chain metrics for this network deployment. |\n| `assets[].external_ids` | Object containing corresponding identifiers for CCData, CoinGecko, and CoinMarketCap. |\n| `total` | Total count of assets matching the specified filter criteria. |\n| `next_offset` | Offset integer to supply in the subsequent request to fetch the next page of results. |\n\n## Notes\n\n- Pagination is handled via `limit` and `offset`, and the response provides `next_offset` for traversing pages.\n- The `query`, `asset_type`, and `category` filters are case-insensitive; searches with no matching assets return an empty `assets` array instead of an error.\n- Once you obtain an asset ID, you can use [glassnode/get-asset](/apis/glassnode/get-asset) to inspect an individual asset or [glassnode/list-metrics](/apis/glassnode/list-metrics) to discover applicable metrics.\n- Data comes from Glassnode and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/glassnode/list-assets",
+  "created_at": "2026-12-28T14:42:33.344Z"
+}

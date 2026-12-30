@@ -1,0 +1,127 @@
+{
+  "name": "bid-cars/search-lots",
+  "display_name": "bid.cars Search Lots",
+  "type": "api",
+  "vendor": "bid.cars",
+  "vendor_slug": "bid-cars",
+  "description": "Browse or filter lots currently at auction; find the lot id or VIN for `get_lot` and `similar_sold_lots`.",
+  "tags": [
+    "api",
+    "bid-cars",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "bid-cars",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/bid-cars/search-lots"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "make": {
+        "type": "string",
+        "example": "makes_models",
+        "description": "Make as listed by `makes_models` (e.g. `BMW`); default `All`."
+      },
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "1-based page of 50 lots (default 1)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Return at most this many lots from the page (the site always serves 50 per page; the rest of the page is dropped). Pagination is unaffected."
+      },
+      "query": {
+        "type": "string",
+        "example": "search-type=typing",
+        "description": "Free-text search (`search-type=typing`): make/model/type words, a VIN or a lot number. `auction_type`, `status`, `year_from`/`year_to`, `estimated_min`/`estimated_max`, `loss_type`, `fuel_type`, `body_style` and `order_by` may be combined with it (only the filters given are sent, none of the filter-mode defaults). `vehicle_type`, `make` and `model` cannot: the site ignores them on a typed query, so they are `invalid_input` here; put the words in `query` or use filter mode."
+      },
+      "status": {
+        "type": "string",
+        "example": "All",
+        "description": "Site status filter: All (default), Active (pre-bid open), Live (auction in progress), Ended (finished today), Fast-buy (Buy Now lots)."
+      },
+      "year_to": {
+        "type": "number",
+        "example": 1900,
+        "description": "Model year upper bound (default 2027)."
+      },
+      "order_by": {
+        "type": "string",
+        "example": "date",
+        "description": "Site sort key (filter mode); omitted means the site's default order (sale date)."
+      },
+      "fuel_type": {
+        "type": "string",
+        "description": "Site fuel-type filter value (Diesel, Electric, Hybrid)."
+      },
+      "loss_type": {
+        "type": "string",
+        "description": "Site loss-type filter value (Biohazard, Fire, Hail, Mechanical, Repossession, Theft, Vandalized, Water)."
+      },
+      "year_from": {
+        "type": "number",
+        "example": 1900,
+        "description": "Model year lower bound (default 1900)."
+      },
+      "body_style": {
+        "type": "string",
+        "description": "Site body-style filter value (Sedan, SUV, Pickup, Hatchback, Coupe, Minivan, Crossover, Convertible, Cargo-Van, Van, Wagon)."
+      },
+      "model_param": {
+        "type": "string",
+        "example": "makes_models",
+        "description": "Model as listed by `makes_models` (e.g. `3 Series`); default `All`. Requires `make`."
+      },
+      "auction_type": {
+        "type": "string",
+        "example": "All",
+        "description": "Source auction house (default All)."
+      },
+      "continuation": {
+        "type": "string",
+        "example": "next_cursor",
+        "description": "Continuation from a previous call (`next_cursor`): the next page number. Overrides `page`. Pattern: ^[0-9]{1,4}$."
+      },
+      "vehicle_type": {
+        "type": "string",
+        "description": "Site vehicle type for filter mode, as the site spells it: Automobile (default), Motorcycle, Atv, Personal-watercraft, Snowmobile, Trailer, Truck, Boat, ... Not combinable with `query` (the site ignores it there)."
+      },
+      "estimated_max": {
+        "type": "number",
+        "example": 10,
+        "description": "Upper bound of the site's estimated value (USD)."
+      },
+      "estimated_min": {
+        "type": "number",
+        "example": 10,
+        "description": "Lower bound of the site's estimated value (USD)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# bid.cars Search Lots API\n\nReturns a paginated list of active auction lots from bid.cars, with up to 50 lots per page. It accepts either free-text searches such as VINs and lot numbers, or structured attributes like make, model, year range, and auction house. Every record provides core lot identifiers, bidding status, vehicle specifications, valuation ranges, and image URLs.\n\n## Use cases\n\n- Search for live or upcoming salvage auction listings by specific VIN or lot number.\n- Filter active inventory by make, model, year range, and loss type to monitor market availability.\n- Retrieve lot identifiers needed to inspect full lot details via [bid-cars/get-lot](/apis/bid-cars/get-lot).\n- Find vehicles with fast-buy options or specific run-and-drive conditions across IAAI and Copart.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/bid-cars/search-lots\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `auction_type` | string | No | Source auction house (default All). |\n| `body_style` | string | No | Site body-style filter value (Sedan, SUV, Pickup, Hatchback, Coupe, Minivan, Crossover, Convertible, Cargo-Van, Van, Wagon). |\n| `continuation` | string | No | Continuation from a previous call (`next_cursor`): the next page number. Overrides `page`. Pattern: ^[0-9]{1,4}$. |\n| `estimated_max` | number | No | Upper bound of the site's estimated value (USD). |\n| `estimated_min` | number | No | Lower bound of the site's estimated value (USD). |\n| `fuel_type` | string | No | Site fuel-type filter value (Diesel, Electric, Hybrid). |\n| `limit` | number | No | Return at most this many lots from the page (the site always serves 50 per page; the rest of the page is dropped). Pagination is unaffected. |\n| `loss_type` | string | No | Site loss-type filter value (Biohazard, Fire, Hail, Mechanical, Repossession, Theft, Vandalized, Water). |\n| `make` | string | No | Make as listed by `makes_models` (e.g. `BMW`); default `All`. |\n| `model_param` | string | No | Model as listed by `makes_models` (e.g. `3 Series`); default `All`. Requires `make`. |\n| `order_by` | string | No | Site sort key (filter mode); omitted means the site's default order (sale date). |\n| `page` | number | No | 1-based page of 50 lots (default 1). |\n| `query` | string | No | Free-text search (`search-type=typing`): make/model/type words, a VIN or a lot number. `auction_type`, `status`, `year_from`/`year_to`, `estimated_min`/`estimated_max`, `loss_type`, `fuel_type`, `body_style` and `order_by` may be combined with it (only the filters given are sent, none of the filter-mode defaults). `vehicle_type`, `make` and `model` cannot: the site ignores them on a typed query, so they are `invalid_input` here; put the words in `query` or use filter mode. |\n| `status` | string | No | Site status filter: All (default), Active (pre-bid open), Live (auction in progress), Ended (finished today), Fast-buy (Buy Now lots). |\n| `vehicle_type` | string | No | Site vehicle type for filter mode, as the site spells it: Automobile (default), Motorcycle, Atv, Personal-watercraft, Snowmobile, Trailer, Truck, Boat, ... Not combinable with `query` (the site ignores it there). |\n| `year_from` | number | No | Model year lower bound (default 1900). |\n| `year_to` | number | No | Model year upper bound (default 2027). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"country\": \"US\",\n  \"currency\": \"USD\",\n  \"filters\": {\n    \"auction_type\": \"All\",\n    \"make\": \"All\",\n    \"model\": \"All\",\n    \"order_by\": null,\n    \"status\": \"All\",\n    \"vehicle_type\": \"Automobile\",\n    \"year_from\": 1900,\n    \"year_to\": 2027\n  },\n  \"from\": 1,\n  \"lots\": [\n    {\n      \"bid_closes\": \"Mon 28 Dec, 15:30 GMT+1\",\n      \"buy_now_price_usd\": null,\n      \"current_bid_usd\": 825,\n      \"engine\": \"2.0L, 4 cyl., 228HP\",\n      \"estimated_max_usd\": 3900,\n      \"estimated_min_usd\": 1700,\n      \"final_bid_usd\": 21650,\n      \"has_360_view\": true,\n      \"has_video\": false,\n      \"image\": \"https://images.bid.cars/046942777_6b2e414874296/2017-BMW-X1-WBXHT3C3XH5F83859-1.jpg\",\n      \"images\": [\n        \"https://pluto.bid.car/0-46942777/2017-BMW-X1-WBXHT3C3XH5F83859-1.jpg\"\n      ],\n      \"location\": \"Elkton (MD)\",\n      \"loss_type\": \"Other\",\n      \"lot\": \"0-46942777\",\n      \"name\": \"2017 BMW X1, Xdrive28I\",\n      \"odometer_mi\": 234915,\n      \"primary_damage\": \"Normal wear / tear\",\n      \"sale_document\": \"Clear (Pennsylvania)\",\n      \"seller\": \"Non-insurance Company\",\n      \"seller_trusted\": false,\n      \"sold_before\": false,\n      \"source\": \"IAAI\",\n      \"start_code\": \"Run / Drive\",\n      \"status\": \"ended\",\n      \"tag\": \"2017-BMW-X1-WBXHT3C3XH5F83859\",\n      \"time_left\": \"0\",\n      \"time_left_seconds\": 0,\n      \"title_has_lien\": false,\n      \"url\": \"https://bid.cars/en/lot/0-46942777/2017-BMW-X1-WBXHT3C3XH5F83859\",\n      \"vehicle_type\": \"Automobile\",\n      \"video_url\": null,\n      \"vin\": \"WBXHT3C3XH5F83859\"\n    }\n  ],\n  \"mode\": \"filters\",\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798476070184,\n  \"page\": 1,\n  \"per_page\": 50,\n  \"result_count\": 50,\n  \"to\": 50\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `lots[].lot` | The unique lot identifier prefixed by source type (0 for IAAI stock numbers, 1 for Copart lot numbers). |\n| `lots[].vin` | The 17-character Vehicle Identification Number. |\n| `lots[].current_bid_usd` | The current pre-bid amount in USD. |\n| `lots[].estimated_min_usd` | Lower bound of the estimated value range in USD. |\n| `lots[].estimated_max_usd` | Upper bound of the estimated value range in USD. |\n| `lots[].odometer_mi` | Recorded vehicle odometer reading in miles. |\n| `lots[].start_code` | Operational status reported by the auction yard, such as 'Run / Drive' or 'Stationary'. |\n| `lots[].location` | Auction yard location formatted as City and two-letter state code in parentheses. |\n| `lots[].images[]` | List of direct URLs to vehicle auction photographs. |\n| `next_page` | The integer page number to supply for fetching the next set of results, or null when on the final page. |\n\n## Notes\n\n- When using the free-text `query` parameter, do not combine it with `vehicle_type`, `make`, or `model_param`, as the search engine ignores them; valid make and model values for filter mode can be retrieved using [bid-cars/makes-models](/apis/bid-cars/makes-models).\n- Each page always serves up to 50 lots, but setting `limit` truncates the returned list without altering pagination cursors.\n- Paginate by setting `page` or by passing the value of `next_page` into the `continuation` parameter; requesting a page beyond the final results returns an empty `lots` array.\n- Data comes from bid.cars and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/bid-cars/search-lots",
+  "created_at": "2026-12-28T14:08:19.575Z"
+}

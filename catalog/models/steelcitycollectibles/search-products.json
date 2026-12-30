@@ -1,0 +1,70 @@
+{
+  "name": "steelcitycollectibles/search-products",
+  "display_name": "Steel City Collectibles Search Products",
+  "type": "api",
+  "vendor": "Steel City Collectibles",
+  "vendor_slug": "steelcitycollectibles",
+  "description": "Start here for a product or set name ('2025 topps chrome baseball', 'pokemon prismatic evolutions').",
+  "tags": [
+    "api",
+    "steelcitycollectibles",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "steelcitycollectibles",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/steelcitycollectibles/search-products"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A pasted www.steelcitycollectibles.com/search?q=... URL; its q, sort, page and oos parameters are used. Mutually exclusive with `query`."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Result page, 1-based. Use `next_page` from the previous output to continue."
+      },
+      "sort": {
+        "type": "string",
+        "example": "new",
+        "description": "Sort order (the site's keys). Omitted: the site's default order (relevance)."
+      },
+      "query": {
+        "type": "string",
+        "example": "topps chrome",
+        "description": "Search words."
+      },
+      "include_out_of_stock": {
+        "type": "boolean",
+        "example": false,
+        "description": "Include sold-out products (the site's oos=true). Default false: in-stock and presale only, like the site."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Steel City Collectibles Search Products API\n\nThis API performs keyword searches across the Steel City Collectibles catalog, returning paginated lists of trading card products, memorabilia, and supplies along with availability flags and pricing details. It accepts either a search query string or a full site search URL, with optional filters for pagination, sorting, and sold-out items.\n\n## Use cases\n\n- Locate specific sealed card boxes, cases, or packs by set name and year.\n- Monitor upcoming release dates and presale status for newly announced sports card products.\n- Look up product slugs to fetch complete item details using the product endpoint.\n- Track in-stock inventory changes for high-demand collectible sets across search results.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/steelcitycollectibles/search-products\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"topps chrome\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `include_out_of_stock` | boolean | No | Include sold-out products (the site's oos=true). Default false: in-stock and presale only, like the site. |\n| `page` | number | No | Result page, 1-based. Use `next_page` from the previous output to continue. |\n| `query` | string | No | Search words. |\n| `sort` | string | No | Sort order (the site's keys). Omitted: the site's default order (relevance). |\n| `url` | string | No | A pasted www.steelcitycollectibles.com/search?q=... URL; its q, sort, page and oos parameters are used. Mutually exclusive with `query`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 24,\n  \"include_out_of_stock\": false,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798477549518,\n  \"page\": 1,\n  \"products\": [\n    {\n      \"available\": 0,\n      \"break_date\": null,\n      \"breaker\": null,\n      \"category\": null,\n      \"configuration\": \"box\",\n      \"id\": 445738,\n      \"image\": \"https://www.steelcitycollectibles.com/storage/img/uploads/products/medium/Image-Mockups-00672799088.jpeg\",\n      \"in_stock\": false,\n      \"is_clearance\": false,\n      \"is_group_break\": false,\n      \"is_new\": false,\n      \"list_price\": null,\n      \"on_sale\": false,\n      \"presale\": true,\n      \"price\": null,\n      \"regular_price\": null,\n      \"release_date\": \"TBD\",\n      \"reward_redemption_only\": false,\n      \"sale_price\": null,\n      \"sale_start\": null,\n      \"slug\": \"2026-topps-chrome-football-logofractor-edition-box\",\n      \"sport\": \"football\",\n      \"title\": \"2026 Topps Chrome Football Logofractor Edition Box\",\n      \"url\": \"https://www.steelcitycollectibles.com/i/2026-topps-chrome-football-logofractor-edition-box\"\n    }\n  ],\n  \"query\": \"topps chrome\",\n  \"sort\": null,\n  \"sort_options\": [\n    {\n      \"key\": \"new\",\n      \"label\": \"Newest Releases\"\n    }\n  ],\n  \"source_url\": \"https://www.steelcitycollectibles.com/search?q=topps+chrome\",\n  \"total_pages\": 25,\n  \"total_results\": 582\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of product items returned on the current page. |\n| `next_page` | The 1-based index of the next page of results, or null if on the last page. |\n| `total_results` | The total number of matching products across all pages for the query. |\n| `total_pages` | The total number of result pages available. |\n| `products[].id` | The unique numerical identifier for the product. |\n| `products[].title` | The display name of the product including year, brand, configuration, and edition details. |\n| `products[].slug` | The URL slug identifier used to query item specifics via [steelcitycollectibles/get-product](/apis/steelcitycollectibles/get-product). |\n| `products[].available` | The quantity of units currently available for purchase. |\n| `products[].presale` | Boolean indicator showing whether the item is a presale product that has not yet released. |\n| `products[].release_date` | The expected product release date formatted as YYYY-MM-DD, or 'TBD' if unannounced. |\n\n## Notes\n\n- The `query` and `url` parameters are mutually exclusive; provide either a search string or a direct search URL.\n- Out-of-stock items are omitted by default unless `include_out_of_stock` is explicitly set to true.\n- Use the `slug` value from any result in `products[]` to retrieve full listing data with [steelcitycollectibles/get-product](/apis/steelcitycollectibles/get-product).\n- Data comes from Steel City Collectibles and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/steelcitycollectibles/search-products",
+  "created_at": "2026-12-28T15:31:11.254Z"
+}

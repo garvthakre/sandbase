@@ -1,0 +1,67 @@
+{
+  "name": "eastmoney/a-share-limit-pool",
+  "display_name": "Eastmoney A-share market data A Share Limit Pool",
+  "type": "api",
+  "vendor": "Eastmoney A-share market data",
+  "vendor_slug": "eastmoney",
+  "description": "Which Chinese stocks hit limit-up or limit-down today or on a recent day, how strongly they are sealed, consecutive limit-up streaks (连板), or which broke the limit (炸板).",
+  "tags": [
+    "api",
+    "eastmoney",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "eastmoney",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/eastmoney/a-share-limit-pool"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "kind"
+    ],
+    "properties": {
+      "date": {
+        "type": "string",
+        "description": "Trading day YYYY-MM-DD (Beijing); defaults to the latest. A date after the latest trading day answers the latest."
+      },
+      "kind": {
+        "type": "string",
+        "example": "limit_up",
+        "description": "Kind."
+      },
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "1-based page; pass next_page from a previous response."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 10,
+        "description": "Rows per page; defaults to 50."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Eastmoney A-share market data A Share Limit Pool API\n\nThis API returns daily limit pool data for Mainland China A-shares traded on the Shanghai, Shenzhen, and Beijing exchanges. It provides lists of stocks that hit limit-up, limit-down, or broke limit-up during trading, along with board-sealing metrics and consecutive streak counts. Requests require a limit category (`kind`) and accept optional parameters for trading date and pagination.\n\n## Use cases\n\n- Identify A-share stocks maintaining consecutive daily limit-up streaks (连板).\n- Screen for stocks that broke their limit-up status (炸板) during the trading session.\n- Assess the buying strength behind limit-up stocks using the total sealed order value.\n- Track which stocks hit limit-down to evaluate intraday downside momentum.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/eastmoney/a-share-limit-pool\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"kind\": \"limit_up\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `date` | string | No | Trading day YYYY-MM-DD (Beijing); defaults to the latest. A date after the latest trading day answers the latest. |\n| `kind` | string | Yes | Kind. |\n| `page` | number | No | 1-based page; pass next_page from a previous response. |\n| `page_size` | number | No | Rows per page; defaults to 50. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"has_more\": false,\n  \"kind\": \"limit_up\",\n  \"next_page\": null,\n  \"observed_at_ms\": 1798474905544,\n  \"page\": 1,\n  \"page_size\": 50,\n  \"records\": [\n    {\n      \"amplitude_pct\": null,\n      \"board_opens\": null,\n      \"change_pct\": 10.0354,\n      \"change_speed_pct\": null,\n      \"code\": \"002212\",\n      \"consecutive_limit_downs\": null,\n      \"consecutive_limit_ups\": 3,\n      \"first_limit_time\": \"09:25:00\",\n      \"float_market_cap\": 10875034385.56,\n      \"industry\": \"软件开发\",\n      \"last_limit_time\": \"09:42:21\",\n      \"limit_breaks\": 3,\n      \"limit_price\": null,\n      \"limit_up_stats\": {\n        \"count\": 5,\n        \"days\": 9\n      },\n      \"name\": \"天融信\",\n      \"pe_dynamic\": null,\n      \"price\": 9.32,\n      \"sealed_amount\": 236143477,\n      \"symbol\": \"002212.SZ\",\n      \"total_market_cap\": 10992510087.04,\n      \"turnover\": 2405814176,\n      \"turnover_at_limit\": null,\n      \"turnover_rate_pct\": 22.2783\n    }\n  ],\n  \"source_url\": \"https://push2ex.eastmoney.com/getTopicZTPool?ut=7eea3edcaed734bea9cbfc24409ed989&dpt=wz.ztzt&Pageindex=0&pagesize=50&sort=fbt:asc&date=20261229\",\n  \"total\": 44,\n  \"trade_date\": \"2026-12-28\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `trade_date` | Trading day formatted as YYYY-MM-DD in Beijing time. |\n| `total` | Total count of stocks matching the selected limit pool category for the trading day. |\n| `records[].symbol` | Ticker symbol with exchange suffix, such as .SZ for Shenzhen or .SH for Shanghai. |\n| `records[].consecutive_limit_ups` | Number of consecutive trading sessions the stock has closed at limit-up. |\n| `records[].first_limit_time` | Time of day (HH:MM:SS) when the stock first reached its price limit. |\n| `records[].last_limit_time` | Time of day (HH:MM:SS) when the stock was most recently sealed at its price limit. |\n| `records[].limit_breaks` | Count of times the stock broke away from the limit-up price during the session. |\n| `records[].sealed_amount` | Total monetary value of buy orders queued at the limit price, denominated in CNY. |\n| `records[].limit_up_stats.count` | Number of sessions the stock reached limit-up within the rolling window specified by limit_up_stats.days. |\n| `records[].turnover_rate_pct` | Trading turnover rate for the session expressed as a percentage. |\n\n## Notes\n\n- Historical data is accessible for roughly 15 trading days; requests for older dates, non-trading days, or weekends return a `total` of 0.\n- Pagination uses 1-based indexing with `page` and `page_size`, and provides `next_page` as `null` when no further pages exist.\n- To analyze overall market sentiment alongside limit counts, consider checking [eastmoney/a-share-market-breadth](/apis/eastmoney/a-share-market-breadth).\n- Data comes from Eastmoney A-share market data and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/eastmoney/a-share-limit-pool",
+  "created_at": "2026-12-28T14:32:18.152Z"
+}

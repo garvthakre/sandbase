@@ -1,0 +1,53 @@
+{
+  "name": "mofcom-gov-cn/get-regulation",
+  "display_name": "MOFCOM laws and regulations Get Regulation",
+  "type": "api",
+  "vendor": "MOFCOM laws and regulations",
+  "vendor_slug": "mofcom-gov-cn",
+  "description": "Full text of a MOFCOM order, rule, announcement or notice given its article URL from search_regulations, list_rules or list_policy_releases.",
+  "tags": [
+    "api",
+    "mofcom-gov-cn",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "mofcom-gov-cn",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/mofcom-gov-cn/get-regulation"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "url"
+    ],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "https://www.mofcom.gov.cn/zfxxgk/zc/gz/art/2021/art_4609031b73ad45e6a855df6fb3ea742d.html",
+        "description": "Article URL on www.mofcom.gov.cn of the form https://www.mofcom.gov.cn/{column}/art/{year}/art_{32 hex}.html (http accepted). Legacy /article/*.shtml URLs are not served by the site and are rejected."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# MOFCOM laws and regulations Get Regulation API\n\nRetrieves the full text, metadata, and attachment links of an official regulation, notice, or policy document published on www.mofcom.gov.cn. It requires the direct URL of an article page matching the standard site path structure. The response extracts structured document details such as promulgation notes, publication dates, and paragraph-level body text organized by chapter headings.\n\n## Use cases\n\n- Extracting the complete text of a specific trade regulation found via search or listing endpoints.\n- Downloading official Word or PDF attachments associated with MOFCOM administrative rules.\n- Parsing regulatory articles and chapters into structured records for legal and compliance databases.\n- Auditing historical revisions and promulgation notes of Chinese ministry-level economic rules.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/mofcom-gov-cn/get-regulation\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"url\": \"https://www.mofcom.gov.cn/zfxxgk/zc/gz/art/2021/art_4609031b73ad45e6a855df6fb3ea742d.html\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `url` | string | Yes | Article URL on www.mofcom.gov.cn of the form https://www.mofcom.gov.cn/{column}/art/{year}/art_{32 hex}.html (http accepted). Legacy /article/*.shtml URLs are not served by the site and are rejected. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"art_hash\": \"4609031b73ad45e6a855df6fb3ea742d\",\n  \"column\": \"规章\",\n  \"content_source\": \"中华人民共和国商务部\",\n  \"country\": \"CN\",\n  \"document_number\": null,\n  \"downloads\": [\n    {\n      \"format\": \"docx\",\n      \"label\": \"下载文字版\",\n      \"url\": \"https://www.mofcom.gov.cn/api-gateway/jpaas-web-server/front/document/download?fileUrl=YW5UzzlvCwcM%2FNHHX%2FtT6Cfm6JZmR2kFHH6jTkxY0hLi%2FD5646jU7%2B6Ol9WyvX...\"\n    }\n  ],\n  \"issue_date\": null,\n  \"issuing_unit\": null,\n  \"keywords\": \"拍卖\",\n  \"language\": \"zh\",\n  \"layout\": \"rules\",\n  \"observed_at_ms\": 1798476948709,\n  \"paragraph_count\": 112,\n  \"promulgation_note\": \"(2004年12月2日商务部令第24号公布　根据2015年10月28日《商务部关于修改部分规章和规范性文件的决定》第一次修订　根据2019年11月30日《商务部关于废止和修改部分规章的决定》第二次修订)\",\n  \"pub_date\": \"2025-05-27 10:24\",\n  \"sections\": [\n    {\n      \"heading\": \"第一章 总则\",\n      \"paragraphs\": [\n        \"第一条　为规范拍卖行为，维护拍卖秩序，推动拍卖业的对外开放，促进拍卖业健康发展，根据《中华人民共和国拍卖法》（以下简称《拍卖法》）和有关外商投资的法律、行政法规和规章，制定本办法。\"\n      ]\n    }\n  ],\n  \"title\": \"拍卖管理办法\",\n  \"url\": \"https://www.mofcom.gov.cn/zfxxgk/zc/gz/art/2021/art_4609031b73ad45e6a855df6fb3ea742d.html\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `title` | The official document title as published on the MOFCOM article page. |\n| `column` | The publishing section or category name on the site, such as '规章'. |\n| `pub_date` | Publication timestamp in 'YYYY-MM-DD HH:MM' format. |\n| `promulgation_note` | Historical enactment and amendment notes, typically stating issuing order numbers and revision dates. |\n| `layout` | Page template identifier detected during extraction, such as 'rules' or general article layouts. |\n| `downloads[].format` | File extension of the downloadable document attachment, such as 'docx' or 'pdf'. |\n| `downloads[].url` | Direct download URL for the document attachment hosted on the MOFCOM file server. |\n| `sections[].heading` | Extracted chapter or section heading string. |\n| `sections[].paragraphs[]` | List of plain-text paragraph strings contained within the section. |\n| `paragraph_count` | Total integer count of body paragraphs parsed across all sections. |\n\n## Notes\n\n- The 'url' parameter must match the pattern 'https://www.mofcom.gov.cn/{column}/art/{year}/art_{32 hex}.html'; legacy '/article/*.shtml' paths are not supported.\n- Article URLs can be sourced from sibling endpoints such as [mofcom-gov-cn/search-regulations](/apis/mofcom-gov-cn/search-regulations), [mofcom-gov-cn/list-rules](/apis/mofcom-gov-cn/list-rules), and [mofcom-gov-cn/list-policy-releases](/apis/mofcom-gov-cn/list-policy-releases).\n- Metadata fields like 'document_number', 'issuing_unit', and 'issue_date' will return null if the source page layout does not define that specific metadata block.\n- Data comes from MOFCOM laws and regulations and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/mofcom-gov-cn/get-regulation",
+  "created_at": "2026-12-28T15:01:47.647Z"
+}

@@ -1,0 +1,84 @@
+{
+  "name": "apple/mac-configuration-price",
+  "display_name": "Apple Store Mac Configuration Price",
+  "type": "api",
+  "vendor": "Apple Store",
+  "vendor_slug": "apple",
+  "description": "Get total prices, upgrade deltas, and retail part numbers for custom Mac builds by storefront code, collection ID, and optional hardware specs.",
+  "tags": [
+    "api",
+    "apple",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "apple",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/apple/mac-configuration-price"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "collection",
+      "storefront"
+    ],
+    "properties": {
+      "chip": {
+        "type": "string",
+        "example": "m6",
+        "description": "Optional processor-dimensionChip value on multi-chip families (mac-mini, mac-studio, macbook-pro), e.g. m6 or m5pro. Omit on single-chip families (macbook-air, imac, macbook-neo). Pattern: ^[a-z0-9_]{1,32}$."
+      },
+      "memory": {
+        "type": "string",
+        "description": "memory-dimensionMemory value, e.g. 16gb, 32gb, 64gb. Pattern: ^[a-z0-9_]{1,32}$."
+      },
+      "cpu_gpu": {
+        "type": "string",
+        "description": "Processor core-count dimension value: maps to processor-cpuCoreCount-gpuCoreCount when chip is omitted and the value is a <cpu>-<gpu> core pair (e.g. 10-10, 12-12, 6-5), or processor-dimensionChip-cpuCoreCount-gpuCoreCount otherwise (e.g. m6-12-12, m5pro-18-20). Pattern: ^[a-z0-9_-]{1,48}$."
+      },
+      "storage": {
+        "type": "string",
+        "description": "storage-dimensionCapacity value, e.g. 512gb, 1tb, 8tb. Pattern: ^[a-z0-9_]{1,32}$."
+      },
+      "ethernet": {
+        "type": "string",
+        "description": "ethernet_adapter-ethernetBandwidth value, e.g. 2_5gb_per_second or 10gb_per_second. Pattern: ^[a-z0-9_]{1,32}$."
+      },
+      "collection": {
+        "type": "string",
+        "example": "MAC_MINI_2026_COLLECTION",
+        "description": "CTO collection id from mac_configurations, e.g. MAC_MINI_2026_COLLECTION. Pattern: ^[A-Z0-9_]{3,80}$."
+      },
+      "selections": {
+        "type": "object",
+        "description": "Additional sv.<dimension>=<value> selections for dimensions this schema does not name (software_final-preInstalledSoftware, chassis-dimensionScreensize, chassis-dimensionColor, display-dimensionFinish, power_adapter-wattage). Keys and values should match the dimension names and values reported by mac_configurations; unrecognized or cross-family selections fail with not_found."
+      },
+      "storefront": {
+        "type": "string",
+        "example": "tw",
+        "description": "Apple storefront path segment ('tw', 'us', ...); see mac_configurations. Pattern: ^[a-z]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Apple Store Mac Configuration Price API\n\nReturns the total price, matching retail part number, component option parts, and upgrade price deltas for a specific Mac configuration on an Apple storefront. It requires a storefront code and a CTO collection identifier, alongside optional hardware dimensions such as chip, core counts, memory, and storage. Omitted dimensions automatically take Apple's default selections for that collection.\n\n## Use cases\n\n- Calculate the total cost of a custom build-to-order Mac configuration in a specific country.\n- Lookup the standard retail part number for configurations that Apple stocks as pre-built units.\n- Retrieve pricing deltas for upgrading individual components like memory or storage from a chosen baseline.\n- Map component selections to internal Apple option part numbers for supply and inventory tracking.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/apple/mac-configuration-price\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"chip\": \"m6\", \"collection\": \"MAC_MINI_2026_COLLECTION\", \"storefront\": \"tw\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `chip` | string | No | Optional processor-dimensionChip value on multi-chip families (mac-mini, mac-studio, macbook-pro), e.g. m6 or m5pro. Omit on single-chip families (macbook-air, imac, macbook-neo). Pattern: ^[a-z0-9_]{1,32}$. |\n| `collection` | string | Yes | CTO collection id from mac_configurations, e.g. MAC_MINI_2026_COLLECTION. Pattern: ^[A-Z0-9_]{3,80}$. |\n| `cpu_gpu` | string | No | Processor core-count dimension value: maps to processor-cpuCoreCount-gpuCoreCount when chip is omitted and the value is a <cpu>-<gpu> core pair (e.g. 10-10, 12-12, 6-5), or processor-dimensionChip-cpuCoreCount-gpuCoreCount otherwise (e.g. m6-12-12, m5pro-18-20). Pattern: ^[a-z0-9_-]{1,48}$. |\n| `ethernet` | string | No | ethernet_adapter-ethernetBandwidth value, e.g. 2_5gb_per_second or 10gb_per_second. Pattern: ^[a-z0-9_]{1,32}$. |\n| `memory` | string | No | memory-dimensionMemory value, e.g. 16gb, 32gb, 64gb. Pattern: ^[a-z0-9_]{1,32}$. |\n| `selections` | object | No | Additional sv.<dimension>=<value> selections for dimensions this schema does not name (software_final-preInstalledSoftware, chassis-dimensionScreensize, chassis-dimensionColor, display-dimensionFinish, power_adapter-wattage). Keys and values should match the dimension names and values reported by mac_configurations; unrecognized or cross-family selections fail with not_found. |\n| `storage` | string | No | storage-dimensionCapacity value, e.g. 512gb, 1tb, 8tb. Pattern: ^[a-z0-9_]{1,32}$. |\n| `storefront` | string | Yes | Apple storefront path segment ('tw', 'us', ...); see mac_configurations. Pattern: ^[a-z]{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"collection\": \"MAC_MINI_2026_COLLECTION\",\n  \"container_part_number\": \"RO_MACMINI_M6_GOO_BET_BES_2026\",\n  \"currency\": \"TWD\",\n  \"observed_at_ms\": 1798477209944,\n  \"option_parts\": {\n    \"countrykit\": \"TA065-CLXF\",\n    \"ethernet_adapter\": \"065-CLWG\",\n    \"memory\": \"065-CLVY\",\n    \"processor\": \"065-CLVT\",\n    \"software_final\": \"065-CLXM\",\n    \"software_logic\": \"065-CLXP\",\n    \"storage\": \"065-CLW4\",\n    \"thunderbolt\": \"065-CLWJ\"\n  },\n  \"options\": [\n    {\n      \"choices\": [\n        {\n          \"blocked\": false,\n          \"default\": false,\n          \"price_delta\": 3500,\n          \"price_delta_display\": \"+ NT$3,500\",\n          \"selected\": false,\n          \"value\": \"10gb_per_second\"\n        }\n      ],\n      \"dimension\": \"ethernet_adapter-ethernetBandwidth\",\n      \"upgrade_options\": []\n    }\n  ],\n  \"price\": {\n    \"amount\": 29900,\n    \"display\": \"NT$29,900\"\n  },\n  \"selected\": [\n    {\n      \"dimension\": \"ethernet_adapter-ethernetBandwidth\",\n      \"part_number\": \"065-CLWG\",\n      \"value\": \"2_5gb_per_second\"\n    }\n  ],\n  \"standard_part_number\": \"MHQK4TA/A\",\n  \"storefront\": \"tw\",\n  \"type\": \"PRECONFIGURED_BTR\",\n  \"url\": \"https://www.apple.com/tw/shop/api/cto/update-config?collection=MAC_MINI_2026_COLLECTION&fae=true&sv.processor-dimensionChip=m6\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `collection` | The CTO collection identifier associated with the product family and model year. |\n| `currency` | Three-letter ISO currency code used for all pricing amounts. |\n| `price.amount` | Total price for the selected configuration as an integer in the storefront currency. |\n| `price.display` | Formatted price string including currency symbols and regional thousands separators. |\n| `standard_part_number` | The retail SKU for the machine when the configuration matches an off-the-shelf standard model. |\n| `option_parts` | Dictionary mapping configuration categories to specific Apple option part numbers. |\n| `options[].dimension` | Identifier for the configurable dimension, such as memory or processor chip. |\n| `options[].choices[].price_delta` | Price difference relative to the current selection in local currency units, or null if unpriced. |\n| `selected[].part_number` | Specific option part number applied for the active value in each dimension. |\n\n## Notes\n\n- Valid values for collection IDs and configuration dimensions can be queried via [apple/mac-configurations](/apis/apple/mac-configurations).\n- Specify the chip parameter for multi-chip families like Mac mini or MacBook Pro, but omit it for single-chip families like MacBook Air and iMac in favor of cpu_gpu.\n- Unspecified dimensions automatically resolve to Apple's default pre-configured choices for that product collection.\n- Data comes from Apple Store and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/apple/mac-configuration-price",
+  "created_at": "2026-12-28T14:00:02.625Z"
+}

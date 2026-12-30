@@ -1,0 +1,101 @@
+{
+  "name": "eia/data",
+  "display_name": "US Energy Information Administration Data",
+  "type": "api",
+  "vendor": "US Energy Information Administration",
+  "vendor_slug": "eia",
+  "description": "One page of observations from an EIA route (`<route>/data`) at a frequency, filtered by facet codes and a period range, sorted, with offset pagination up to 5000 rows per page.",
+  "tags": [
+    "api",
+    "eia",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "eia",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/eia/data"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "frequency",
+      "route"
+    ],
+    "properties": {
+      "end": {
+        "type": "string",
+        "description": "Inclusive last period in the frequency's format."
+      },
+      "sort": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "description": "Sort keys applied by the API. Defaults to newest period first."
+      },
+      "route": {
+        "type": "string",
+        "example": "petroleum/pri/spt",
+        "description": "Route path with data, such as `petroleum/pri/spt` (do not append `/data`). Pattern: ^/?[a-z0-9_-]+(/[a-z0-9_-]+)*/?$."
+      },
+      "start": {
+        "type": "string",
+        "description": "Inclusive first period in the frequency's format."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "`next_cursor` from the previous page (a row offset). Omit for the first page. Pattern: ^[0-9]{1,12}$."
+      },
+      "facets": {
+        "type": "object",
+        "description": "Facet filters: facet id to list of codes, e.g. {\"series\": [\"RWTC\"]} or {\"stateid\": [\"CA\"], \"sectorid\": [\"RES\"]}."
+      },
+      "frequency": {
+        "type": "string",
+        "example": "daily",
+        "description": "Frequency id from the route metadata: annual, quarterly, monthly, weekly, daily, hourly or local-hourly. Pattern: ^[a-z-]+$."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 20,
+        "description": "Rows per page; the API caps a page at 5000 rows."
+      },
+      "data_columns": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"data_columns\"]"
+        ],
+        "description": "Data columns to return, from the route's `data_columns`. Defaults to [\"value\"]."
+      },
+      "api_key_param": {
+        "type": "string",
+        "description": "Registered EIA API key. Omitted, the public data-browser key is discovered live (see `routes`). Pattern: ^[A-Za-z0-9_]+$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# US Energy Information Administration Data API\n\nThis API retrieves observation records from US Energy Information Administration (EIA) data routes at a specified reporting frequency. It requires a valid route path and frequency, and supports filtering by facet codes and date ranges. Results include observation periods, facet metadata, raw data values, and unit definitions.\n\n## Use cases\n\n- Track daily Cushing WTI spot prices over a defined multi-year date range.\n- Monitor regional wholesale diesel fuel price movements by filtering on specific area facets.\n- Ingest historical daily and monthly energy commodity time series into an internal analytics database.\n- Extract recent spot price benchmarks for power and petroleum contracts.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/eia/data\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"frequency\": \"daily\", \"route\": \"petroleum/pri/spt\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `api_key_param` | string | No | Registered EIA API key. Omitted, the public data-browser key is discovered live (see `routes`). Pattern: ^[A-Za-z0-9_]+$. |\n| `cursor` | string | No | `next_cursor` from the previous page (a row offset). Omit for the first page. Pattern: ^[0-9]{1,12}$. |\n| `data_columns` | array<string> | No | Data columns to return, from the route's `data_columns`. Defaults to [\"value\"]. |\n| `end` | string | No | Inclusive last period in the frequency's format. |\n| `facets` | object | No | Facet filters: facet id to list of codes, e.g. {\"series\": [\"RWTC\"]} or {\"stateid\": [\"CA\"], \"sectorid\": [\"RES\"]}. |\n| `frequency` | string | Yes | Frequency id from the route metadata: annual, quarterly, monthly, weekly, daily, hourly or local-hourly. Pattern: ^[a-z-]+$. |\n| `page_size` | number | No | Rows per page; the API caps a page at 5000 rows. |\n| `route` | string | Yes | Route path with data, such as `petroleum/pri/spt` (do not append `/data`). Pattern: ^/?[a-z0-9_-]+(/[a-z0-9_-]+)*/?$. |\n| `sort` | array<object> | No | Sort keys applied by the API. Defaults to newest period first. |\n| `start` | string | No | Inclusive first period in the frequency's format. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"api_version\": \"2.1.14\",\n  \"complete\": true,\n  \"count\": 20,\n  \"data_columns\": [\n    {\n      \"aggregation_method\": null,\n      \"alias\": \"value\",\n      \"id\": \"value\",\n      \"units\": null\n    }\n  ],\n  \"date_format\": \"YYYY-MM-DD\",\n  \"frequency\": \"daily\",\n  \"next_cursor\": \"20\",\n  \"observed_at_ms\": 1798476121408,\n  \"offset\": 0,\n  \"page_size\": 20,\n  \"records\": [\n    {\n      \"attributes\": {},\n      \"facets\": {\n        \"duoarea\": {\n          \"code\": \"Y05LA\",\n          \"name\": \"LOS ANGELES\"\n        },\n        \"process\": {\n          \"code\": \"PF4\",\n          \"name\": \"Spot Price FOB\"\n        },\n        \"product\": {\n          \"code\": \"EPD2DC\",\n          \"name\": \"Carb Diesel\"\n        },\n        \"series\": {\n          \"code\": \"EER_EPD2DC_PF4_Y05LA_DPG\",\n          \"name\": \"Los Angeles, CA Ultra-Low Sulfur CARB Diesel Spot Price (Dollars per Gallon)\"\n        }\n      },\n      \"frequency\": \"daily\",\n      \"id\": \"2026-12-22|Y05LA|EPD2DC|PF4|EER_EPD2DC_PF4_Y05LA_DPG\",\n      \"period\": \"2026-12-22\",\n      \"route\": \"petroleum/pri/spt\",\n      \"series_id\": \"EER_EPD2DC_PF4_Y05LA_DPG\",\n      \"source_url\": \"https://api.eia.gov/v2/petroleum/pri/spt/data/?frequency=daily&data%5B0%5D=value&sort%5B0%5D%5Bcolumn%5D=period&sort%5B0%5D%5Bdirection%5D=desc&offset=0&leng...\",\n      \"units\": {\n        \"value\": \"$/GAL\"\n      },\n      \"values\": {\n        \"value\": \"4.013\"\n      }\n    }\n  ],\n  \"retrieved_at\": \"2026-12-28T16:42:01Z\",\n  \"route\": \"petroleum/pri/spt\",\n  \"route_period_range\": {\n    \"end\": \"2026-12-18\",\n    \"start\": \"1986-01-03\"\n  },\n  \"schema_version\": \"1.0.0\",\n  \"source_updated_at\": null,\n  \"source_url\": \"https://api.eia.gov/v2/petroleum/pri/spt/data/?frequency=daily&data%5B0%5D=value&sort%5B0%5D%5Bcolumn%5D=period&sort%5B0%5D%5Bdirection%5D=desc&offset=0&leng...\",\n  \"total\": 92852,\n  \"warnings\": [\n    \"incomplete return: The API can only return 5000 rows in JSON format.  Please consider constraining your request with facet, start, or end, or using offset to...\"\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | Total number of observations matching the query parameters across all pages. |\n| `next_cursor` | Offset value to pass as the cursor parameter for fetching the next page of records. |\n| `date_format` | String describing the date format used in the period fields, such as YYYY-MM-DD. |\n| `records[].period` | Observation timestamp or date formatted according to the query frequency. |\n| `records[].series_id` | Unique series identifier assigned to the observation time series by the EIA. |\n| `records[].facets` | Dictionary of facet dimensions describing the observation, with code and name for each. |\n| `records[].values.value` | Reported data point value stored as a string. |\n| `records[].units.value` | Measurement unit for the observation value, such as $/GAL or $/BBL. |\n| `warnings[]` | Informational messages from the data provider, such as notifications about row truncation. |\n\n## Notes\n\n- Available routes, frequencies, and facet keys can be discovered using [eia/routes](/apis/eia/routes), while valid facet codes can be queried with [eia/facet-values](/apis/eia/facet-values).\n- Pagination is controlled via the `cursor` offset parameter and is capped at a maximum `page_size` of 5000 rows.\n- Date parameters `start` and `end` must match the expected format for the chosen frequency (e.g., YYYY-MM-DD for daily or YYYY for annual).\n- Data comes from US Energy Information Administration and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/eia/data",
+  "created_at": "2026-12-28T14:33:08.755Z"
+}

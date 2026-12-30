@@ -1,0 +1,77 @@
+{
+  "name": "law-justia/statutes-statute-section",
+  "display_name": "Justia Law Statutes Statute Section",
+  "type": "api",
+  "vendor": "Justia Law",
+  "vendor_slug": "law-justia",
+  "description": "Current text of one statute section from Justia, identified by a pasted law.justia.com/codes/ section `url`, by `state` plus Justia codes `path` (from statute_browse), or by `state`, `code` and `section` number as…",
+  "tags": [
+    "api",
+    "law-justia",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "law-justia",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/law-justia/statutes-statute-section"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "https://law.justia.com/codes/mississippi/title-57/chapter-75/section-57-75-5/",
+        "description": "A law.justia.com/codes/ section URL, e.g. https://law.justia.com/codes/mississippi/title-57/chapter-75/section-57-75-5/. Mutually exclusive with state/path/code/section. Pattern: ^https?://(www\\.)?law\\.justia\\.com/codes/[A-Za-z0-9._/-]+$."
+      },
+      "code": {
+        "type": "string",
+        "description": "First path segment under the state on Justia: code-pen (California Penal Code), penal-code (Texas), title-18 (Colorado), pen (New York). Pattern: ^[A-Za-z0-9._-]+$."
+      },
+      "path": {
+        "type": "string",
+        "description": "Justia codes path of the section, e.g. california/code-pen/part-1/title-13/chapter-5/section-484. Mutually exclusive with code/section. Pattern: ^[A-Za-z0-9._/-]+$."
+      },
+      "state": {
+        "type": "string",
+        "description": "USPS code (CA), state name (California) or Justia slug (new-york)."
+      },
+      "section": {
+        "type": "string",
+        "description": "Section number as cited: 484, 31.03, 18-4-401, 155.25."
+      },
+      "include_html": {
+        "type": "boolean",
+        "example": false,
+        "description": "Also return the section's inner HTML."
+      },
+      "max_requests": {
+        "type": "number",
+        "example": 16,
+        "description": "Upper bound on Justia pages fetched while resolving code/section."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Justia Law Statutes Statute Section API\n\nThis API retrieves the current text and metadata of a single state statute section published on Justia. It accepts a direct Justia section URL, a state and path, or a state combined with a code slug and cited section number. Returned data includes the full statutory text, standard citation, navigation breadcrumbs, and URLs for neighboring sections.\n\n## Use cases\n\n- Look up the current statutory language for a specific cited section, such as California Penal Code 484.\n- Display the full text and breadcrumb hierarchy of a statute section using a direct Justia URL.\n- Navigate incrementally through sequential statute sections using previous and next section links.\n- Extract statutory text alongside optional raw HTML for legal compliance analysis and indexing.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/law-justia/statutes-statute-section\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"url\": \"https://law.justia.com/codes/mississippi/title-57/chapter-75/section-57-75-5/\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `code` | string | No | First path segment under the state on Justia: code-pen (California Penal Code), penal-code (Texas), title-18 (Colorado), pen (New York). Pattern: ^[A-Za-z0-9._-]+$. |\n| `include_html` | boolean | No | Also return the section's inner HTML. |\n| `max_requests` | number | No | Upper bound on Justia pages fetched while resolving code/section. |\n| `path` | string | No | Justia codes path of the section, e.g. california/code-pen/part-1/title-13/chapter-5/section-484. Mutually exclusive with code/section. Pattern: ^[A-Za-z0-9._/-]+$. |\n| `section` | string | No | Section number as cited: 484, 31.03, 18-4-401, 155.25. |\n| `state` | string | No | USPS code (CA), state name (California) or Justia slug (new-york). |\n| `url` | string | No | A law.justia.com/codes/ section URL, e.g. https://law.justia.com/codes/mississippi/title-57/chapter-75/section-57-75-5/. Mutually exclusive with state/path/code/section. Pattern: ^https?://(www\\.)?law\\.justia\\.com/codes/[A-Za-z0-9._/-]+$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"breadcrumbs\": [\n    {\n      \"name\": \"Justia\",\n      \"path\": null,\n      \"url\": null\n    }\n  ],\n  \"citation\": \"Mississippi Code § 57-75-5\",\n  \"heading\": \"Definitions [Repealed effective July 1, 2027]\",\n  \"html\": null,\n  \"next_section_url\": \"https://law.justia.com/codes/mississippi/title-57/chapter-75/section-57-75-7/\",\n  \"observed_at_ms\": 1798442361001,\n  \"path\": \"mississippi/title-57/chapter-75/section-57-75-5\",\n  \"previous_section_url\": \"https://law.justia.com/codes/mississippi/title-57/chapter-75/section-57-75-3/\",\n  \"requested_code\": null,\n  \"requested_section\": null,\n  \"requests\": 1,\n  \"resolved_via\": \"path\",\n  \"source_url\": \"https://law.justia.com/codes/mississippi/title-57/chapter-75/section-57-75-5/\",\n  \"state\": \"mississippi\",\n  \"text\": \"Words and phrases used in this chapter shall have meanings as follows, unless the context clearly indicates a different meaning:\\n(a) “Act” means the Mississi...\",\n  \"year\": 2025\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `citation` | The formal statutory citation, including the jurisdiction code name and section symbol. |\n| `heading` | The section title or subject heading, including any active status or repeal notes. |\n| `text` | The full statutory content of the section formatted as plain text with standard line breaks. |\n| `html` | The inner HTML representation of the section content, or null if include_html is false. |\n| `year` | The code publication or compilation year as an integer. |\n| `source_url` | The canonical Justia web URL corresponding to this statute section. |\n| `previous_section_url` | The Justia URL of the preceding section in the statutory sequence, or null if none exists. |\n| `next_section_url` | The Justia URL of the subsequent section in the statutory sequence, or null if none exists. |\n| `breadcrumbs[]` | An array of hierarchy objects containing the parent levels leading to this section. |\n| `resolved_via` | The method used to locate the statute, such as direct 'path' resolution or hierarchical traversal. |\n\n## Notes\n\n- You can identify statutes by direct `url`, by `state` and `path`, or by `state`, `code`, and `section`; states like New York, Delaware, North Carolina, Maine, Vermont, and Massachusetts require `path` or `url`.\n- When providing `code` and `section`, the API traverses the hierarchy up to the limit defined by `max_requests` (default 16).\n- To discover valid state slugs, use [law-justia/statutes-states](/apis/law-justia/statutes-states), and to browse hierarchically for a section's path, use [law-justia/statutes-statute-browse](/apis/law-justia/statutes-statute-browse).\n- Data comes from Justia Law and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/law-justia/statutes-statute-section",
+  "created_at": "2026-12-28T05:16:37.992Z"
+}

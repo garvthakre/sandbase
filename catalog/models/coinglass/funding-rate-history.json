@@ -1,0 +1,70 @@
+{
+  "name": "coinglass/funding-rate-history",
+  "display_name": "Coinglass Funding Rate History",
+  "type": "api",
+  "vendor": "Coinglass",
+  "vendor_slug": "coinglass",
+  "description": "Historical funding rate comparison across exchanges for a coin.",
+  "tags": [
+    "api",
+    "coinglass",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "coinglass",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/coinglass/funding-rate-history"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A coinglass.com coin page URL, alternative to `symbol`."
+      },
+      "limit": {
+        "type": "number",
+        "example": 100,
+        "description": "Keep only the most recent N points."
+      },
+      "symbol": {
+        "type": "string",
+        "example": "BTC",
+        "description": "Coin ticker, e.g. `BTC`. Pattern: ^[A-Za-z0-9._-]{1,20}$."
+      },
+      "interval": {
+        "type": "string",
+        "example": "h8",
+        "description": "Bucket size; `h8` is what the site's chart uses and the only value verified live."
+      },
+      "margin_type": {
+        "type": "string",
+        "example": "U",
+        "description": "Margin type."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Coinglass Funding Rate History API\n\nThis API returns historical funding rate series across multiple exchanges alongside matching asset prices for a single cryptocurrency. Requests require either a coin `symbol` or a Coinglass coin page `url`, with optional parameters to configure bucket intervals, record limits, and contract margin types.\n\n## Use cases\n\n- Comparing funding rate differentials across exchanges to identify basis arbitrage opportunities.\n- Correlating funding rate spikes with underlying price changes to evaluate market positioning.\n- Tracking historical holding costs for perpetual contracts across stablecoin-margined or coin-margined markets.\n- Backtesting algorithmic trading strategies that factor in multi-exchange funding payments.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/coinglass/funding-rate-history\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"symbol\": \"BTC\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `interval` | string | No | Bucket size; `h8` is what the site's chart uses and the only value verified live. |\n| `limit` | number | No | Keep only the most recent N points. |\n| `margin_type` | string | No | Margin type. |\n| `symbol` | string | No | Coin ticker, e.g. `BTC`. Pattern: ^[A-Za-z0-9._-]{1,20}$. |\n| `url` | string | No | A coinglass.com coin page URL, alternative to `symbol`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 100,\n  \"interval\": \"h8\",\n  \"margin_type\": \"U\",\n  \"observed_at_ms\": 1798477698734,\n  \"prices\": [\n    60427\n  ],\n  \"series\": [\n    {\n      \"exchange\": \"Binance\",\n      \"values\": [\n        0.008067\n      ]\n    }\n  ],\n  \"symbol\": \"BTC\",\n  \"timestamps_ms\": [\n    1795651200000\n  ],\n  \"total_points\": 544,\n  \"url\": \"https://www.coinglass.com/FundingRate/BTC\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Number of data points returned in the response arrays. |\n| `interval` | Bucket duration for each data point, such as h8 for 8-hour intervals. |\n| `margin_type` | Contract margin type, where U indicates USDT/USD-margined contracts and C indicates coin-margined contracts. |\n| `observed_at_ms` | Unix timestamp in milliseconds when the snapshot was recorded. |\n| `prices[]` | Coin price at each interval, aligned index-by-index with timestamps_ms. |\n| `series[].exchange` | Name of the derivatives exchange providing the funding rate series. |\n| `series[].values[]` | Historical funding rate values for the exchange, aligned index-by-index with timestamps_ms. |\n| `timestamps_ms[]` | Array of Unix timestamps in milliseconds representing the start of each interval bucket. |\n| `total_points` | Total historical data points available for the coin before applying limit. |\n\n## Notes\n\n- Provide either `symbol` (1 to 20 characters) or `url` to identify the coin; `symbol` takes priority if both are supplied.\n- The `interval` parameter defaults to `h8` (8-hour intervals), which aligns with the standard funding cycle across major derivative exchanges.\n- Set `margin_type` to `U` for stablecoin-margined contracts or `C` for coin-margined contracts.\n- For underlying contract volume metrics, refer to [coinglass/open-interest-history](/apis/coinglass/open-interest-history).\n- Data comes from Coinglass and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/coinglass/funding-rate-history",
+  "created_at": "2026-12-28T14:20:47.184Z"
+}

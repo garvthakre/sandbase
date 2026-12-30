@@ -1,0 +1,67 @@
+{
+  "name": "hub-docker/list-namespace-repositories",
+  "display_name": "Docker Hub List Namespace Repositories",
+  "type": "api",
+  "vendor": "Docker Hub",
+  "vendor_slug": "hub-docker",
+  "description": "List public repositories for a Docker Hub namespace. Retrieve metadata, pull counts, star metrics, media types, and storage statistics by namespace.",
+  "tags": [
+    "api",
+    "hub-docker",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "hub-docker",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/hub-docker/list-namespace-repositories"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "namespace"
+    ],
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "`next_cursor` from a previous page (the 1-based page number). Pattern: ^[0-9]+$."
+      },
+      "ordering": {
+        "type": "string",
+        "example": "last_updated",
+        "description": "`last_updated`: most recently pushed first. Omit for Docker Hub's default order."
+      },
+      "namespace": {
+        "type": "string",
+        "example": "grafana",
+        "description": "Docker Hub namespace: an organization or user name; `library` for Docker Official Images. Pattern: ^[a-z0-9]+(?:[._-][a-z0-9]+)*$."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 25,
+        "description": "Records per page (Docker Hub clamps anything above 100 to 100)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Docker Hub List Namespace Repositories API\n\nThis API retrieves a paginated list of public repositories belonging to a specified Docker Hub namespace, which can be an organization, a user, or 'library' for Docker Official Images. It requires the namespace identifier and supports optional parameters for sorting and pagination size. The returned payload includes repository metadata, activity metrics, media types, and storage statistics.\n\n## Use cases\n\n- Catalog all container images published by a specific organization or vendor.\n- Identify stale or archived repositories within a namespace by evaluating update timestamps and status descriptions.\n- Track repository popularity and adoption across a team's images using pull counts and star metrics.\n- Enumerate Docker Official Images under the 'library' namespace before retrieving image tags.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/hub-docker/list-namespace-repositories\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"namespace\": \"grafana\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | `next_cursor` from a previous page (the 1-based page number). Pattern: ^[0-9]+$. |\n| `namespace` | string | Yes | Docker Hub namespace: an organization or user name; `library` for Docker Official Images. Pattern: ^[a-z0-9]+(?:[._-][a-z0-9]+)*$. |\n| `ordering` | string | No | `last_updated`: most recently pushed first. Omit for Docker Hub's default order. |\n| `page_size` | number | No | Records per page (Docker Hub clamps anything above 100 to 100). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 25,\n  \"namespace\": \"grafana\",\n  \"next_cursor\": \"2\",\n  \"observed_at_ms\": 1798475373378,\n  \"page\": 1,\n  \"page_size\": 25,\n  \"repositories\": [\n    {\n      \"categories\": [\n        {\n          \"name\": \"Internet of things\",\n          \"slug\": \"internet-of-things\"\n        }\n      ],\n      \"content_types\": [\n        \"image\"\n      ],\n      \"date_registered\": \"2015-02-06T09:29:43.405876Z\",\n      \"description\": \"The official Grafana docker container\",\n      \"full_name\": \"grafana/grafana\",\n      \"is_private\": false,\n      \"last_modified\": \"2024-10-16T13:48:34.145251Z\",\n      \"last_updated\": \"2026-12-28T02:11:20.173138Z\",\n      \"media_types\": [\n        \"application/vnd.docker.container.image.v1+json\"\n      ],\n      \"name\": \"grafana\",\n      \"namespace\": \"grafana\",\n      \"pull_count\": 5442319926,\n      \"registry_region\": {\n        \"label\": \"US\",\n        \"name\": \"us-east-1\"\n      },\n      \"repository_type\": \"image\",\n      \"star_count\": 3602,\n      \"status_description\": \"active\",\n      \"storage_size\": 31335253238663,\n      \"url\": \"https://hub.docker.com/r/grafana/grafana\"\n    }\n  ],\n  \"source_url\": \"https://hub.docker.com/v2/repositories/grafana/?page_size=25&page=1\",\n  \"total\": 195\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `next_cursor` | The pagination token representing the next 1-based page number to fetch, or null if no further pages exist. |\n| `total` | The total number of public repositories present in the requested namespace. |\n| `repositories[].full_name` | The complete repository identifier formatted as 'namespace/repository_name'. |\n| `repositories[].pull_count` | The total lifetime number of image pulls recorded for the repository. |\n| `repositories[].star_count` | The count of Docker Hub users who have starred the repository. |\n| `repositories[].storage_size` | The aggregate storage volume of the repository in bytes. |\n| `repositories[].status_description` | The operational state of the repository, such as 'active' or 'archived'. |\n| `repositories[].last_updated` | An ISO 8601 UTC timestamp indicating when an image was last pushed or modified in the repository. |\n| `repositories[].media_types[]` | MIME type strings representing supported image manifests and specs, such as Docker schema formats or OCI image indices. |\n\n## Notes\n\n- Set `namespace` to `library` to enumerate Docker Official Images; non-existent namespaces return a `not_found` error.\n- Pass `next_cursor` as the `cursor` query parameter on subsequent calls to retrieve consecutive pages.\n- The `page_size` parameter accepts integers up to 100, and larger values are automatically clamped to 100.\n- To inspect specific tags or detailed metadata for a listed image, use [hub-docker/list-tags](/apis/hub-docker/list-tags) or [hub-docker/get-repository](/apis/hub-docker/get-repository).\n- Data comes from Docker Hub and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/hub-docker/list-namespace-repositories",
+  "created_at": "2026-12-28T14:49:48.299Z"
+}

@@ -1,0 +1,60 @@
+{
+  "name": "boxofficemojo/release",
+  "display_name": "Box Office Mojo Release",
+  "type": "api",
+  "vendor": "Box Office Mojo",
+  "vendor_slug": "boxofficemojo",
+  "description": "Pass release_id (rl2908456449, from release_group, a chart or title links), a /release/ URL or an old /movies/?id= link, and breakdown daily, weekend (default) or weekly.",
+  "tags": [
+    "api",
+    "boxofficemojo",
+    "media"
+  ],
+  "capabilities": [
+    "api",
+    "boxofficemojo",
+    "media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/boxofficemojo/release"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Box Office Mojo /release/ page URL, or an old-site /movies/?id= link, which the site redirects to the film's domestic release. Pattern: ^https?://(www\\.)?boxofficemojo\\.com/(release|movies)/."
+      },
+      "breakdown": {
+        "type": "string",
+        "example": "weekend",
+        "description": "How the run is broken down."
+      },
+      "release_id": {
+        "type": "string",
+        "example": "rl2479981313",
+        "description": "Release id. Pattern: ^rl[0-9]+$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Box Office Mojo Release API\n\nThis API returns box office performance and release metadata for a single market run of a film. It delivers overall details like distributor, runtime, opening gross, and cumulative earnings alongside a table of daily, weekend, or weekly box office rows. You query it by passing either a release identifier or a Box Office Mojo release URL.\n\n## Use cases\n\n- Analyze a movie's box office hold or percentage drop across consecutive weekends.\n- Track theater count expansions and per-theater averages throughout a theatrical run.\n- Compare a film's opening weekend gross against its cumulative domestic or worldwide total.\n- Retrieve core theatrical metadata including distributor, MPA rating, runtime, and release date.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/boxofficemojo/release\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"release_id\": \"rl2479981313\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `breakdown` | string | No | How the run is broken down. |\n| `release_id` | string | No | Release id. Pattern: ^rl[0-9]+$. |\n| `url` | string | No | Box Office Mojo /release/ page URL, or an old-site /movies/?id= link, which the site redirects to the film's domestic release. Pattern: ^https?://(www\\.)?boxofficemojo\\.com/(release/movies)/. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"area\": \"Domestic\",\n  \"breakdown\": \"weekend\",\n  \"details\": {\n    \"budget\": null,\n    \"distributor\": \"Walt Disney Studios Motion Pictures\",\n    \"genres\": [\n      \"Action\"\n    ],\n    \"mpaa_rating\": \"PG-13\",\n    \"opening\": 365317242,\n    \"opening_theaters\": 4020,\n    \"release_areas\": null,\n    \"release_date\": \"2026-12-18\",\n    \"release_date_end\": null,\n    \"running_time_minutes\": 150,\n    \"widest_release_theaters\": 4020\n  },\n  \"imdb_id\": \"tt21357150\",\n  \"observed_at_ms\": 1798478126727,\n  \"release_group_grosses\": {\n    \"domestic\": 637183377,\n    \"domestic_percent\": 41.2,\n    \"international\": 908000000,\n    \"international_percent\": 58.8,\n    \"worldwide\": 1545183377\n  },\n  \"release_group_id\": null,\n  \"release_group_name\": \"Original Release\",\n  \"release_id\": \"rl2479981313\",\n  \"rows\": [\n    {\n      \"average\": 90874,\n      \"change_last_week_percent\": null,\n      \"change_previous_day_percent\": null,\n      \"date\": null,\n      \"estimated\": false,\n      \"gross\": 365317242,\n      \"number\": 1,\n      \"period\": \"Dec 18-20\",\n      \"period_id\": \"2026W51\",\n      \"rank\": 1,\n      \"theater_change\": null,\n      \"theaters\": 4020,\n      \"to_date\": 365317242\n    }\n  ],\n  \"title\": \"Avengers: Doomsday\",\n  \"total_gross\": 637183377,\n  \"url\": \"https://www.boxofficemojo.com/release/rl2479981313/\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `details.distributor` | The company that distributed the release in this market. |\n| `details.opening` | Gross box office revenue earned during the opening weekend. |\n| `details.opening_theaters` | Number of theaters screening the film during its opening weekend. |\n| `details.running_time_minutes` | Film runtime expressed in minutes. |\n| `release_group_grosses.worldwide` | Total cumulative earnings across domestic and international releases within the film's release group. |\n| `total_gross` | Total cumulative box office revenue earned by this specific market release. |\n| `rows[].period` | Calendar label identifying the tracked day, weekend, or week. |\n| `rows[].gross` | Box office revenue earned during the specified period. |\n| `rows[].theaters` | Number of theaters that screened the film during the period. |\n| `rows[].to_date` | Cumulative box office earnings accumulated up to and including this period. |\n\n## Notes\n\n- Provide either a `release_id` (such as `rl2479981313`) or a valid Box Office Mojo `/release/` or legacy `/movies/?id=` page URL.\n- The `breakdown` parameter accepts `daily`, `weekend` (default), or `weekly`; most international releases only support weekend reporting and fall back to it automatically.\n- For wider aggregations across all international territories of a film, use [boxofficemojo/release-group](/apis/boxofficemojo/release-group) or [boxofficemojo/title](/apis/boxofficemojo/title).\n- Data comes from Box Office Mojo and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/boxofficemojo/release",
+  "created_at": "2026-12-28T14:12:01.213Z"
+}

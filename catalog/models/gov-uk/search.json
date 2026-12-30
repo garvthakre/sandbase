@@ -1,0 +1,146 @@
+{
+  "name": "gov-uk/search",
+  "display_name": "GOV.UK Search",
+  "type": "api",
+  "vendor": "GOV.UK",
+  "vendor_slug": "gov-uk",
+  "description": "Search GOV.UK documents, consultations, and guidance by keyword, department, or date range. Retrieve document titles, paths, formats, and timestamps.",
+  "tags": [
+    "api",
+    "gov-uk",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "gov-uk",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/gov-uk/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "q": {
+        "type": "string",
+        "description": "Search words. Optional: without q the filters list documents newest first."
+      },
+      "to": {
+        "type": "string",
+        "description": "Latest public timestamp, YYYY-MM-DD (inclusive). Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      },
+      "url": {
+        "type": "string",
+        "description": "A pasted GOV.UK finder URL instead of filters: https://www.gov.uk/search/all, /search/news-and-communications, /search/guidance-and-regulation, /search/policy-papers-and-consultations, /search/research-and-statistics, /search/transparency-and-freedom-of-information-releases or /search/services, with or without .atom. Its keywords, organisations[], people[], world_locations[], topical_events[], level_one_taxon, content_store_document_type, public_timestamp[from]/[to] (dd/mm/yyyy or yyyy-mm-dd) and order are mapped to the Search API; combine only with limit and cursor. Pattern: ^https?://."
+      },
+      "from": {
+        "type": "string",
+        "description": "Earliest public timestamp, YYYY-MM-DD (inclusive). Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Results per page, 1 to 50 (default 10)."
+      },
+      "order": {
+        "type": "string",
+        "example": "relevance",
+        "description": "relevance (default with q; needs q), newest (default without q), oldest (by public timestamp, the last public change) or most_viewed."
+      },
+      "taxon": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "GOV.UK topic taxonomy content ids (the finder's level_one_taxon / level_two_taxon); matches the taxon and everything below it."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from an earlier call (a result offset). Pattern: ^[0-9]+$."
+      },
+      "person": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Person slugs, e.g. keir-starmer (the people[] finder filter)."
+      },
+      "supergroup": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"news_and_communications\"]"
+        ],
+        "description": "Content purpose supergroups (any of them), the groupings behind the GOV.UK finders: news_and_communications, guidance_and_regulation, policy_and_engagement (policy papers and consultations), research_and_statistics, transparency (transparency and FOI releases), services."
+      },
+      "organisation": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Organisation slugs (any of them), e.g. department-for-energy-security-and-net-zero, hm-revenue-customs, office-for-product-safety-and-standards. list_organisations returns slugs."
+      },
+      "document_type": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "GOV.UK document types to include (any of them), e.g. consultation_outcome, closed_consultation, open_consultation, guidance, detailed_guide, policy_paper, news_story, press_release, official_statistics, research, product_safety_alert_report_recall. An unknown type matches nothing."
+      },
+      "topical_event": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Topical event slugs."
+      },
+      "world_location": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "World location slugs, e.g. ukraine."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# GOV.UK Search API\n\nSearches and filters published documents across GOV.UK, including guidance, news, consultations, policy papers, and statistics. It accepts full-text keywords, document types, organisation slugs, content supergroups, date ranges, or direct GOV.UK finder URLs. Responses return document metadata such as titles, paths, descriptions, document formats, and publishing timestamps.\n\n## Use cases\n\n- Find recent consultation outcomes and policy papers published by a specific department.\n- Monitor newly published or updated guidance since a specified date using public timestamp filters.\n- Search for specific tax guidance pages and retrieve their paths to inspect via [gov-uk/get-page](/apis/gov-uk/get-page).\n- Paginate through results extracted from a copied GOV.UK finder URL without browser interaction.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/gov-uk/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | next_cursor from an earlier call (a result offset). Pattern: ^[0-9]+$. |\n| `document_type` | array<string> | No | GOV.UK document types to include (any of them), e.g. consultation_outcome, closed_consultation, open_consultation, guidance, detailed_guide, policy_paper, news_story, press_release, official_statistics, research, product_safety_alert_report_recall. An unknown type matches nothing. |\n| `from` | string | No | Earliest public timestamp, YYYY-MM-DD (inclusive). Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `limit` | number | No | Results per page, 1 to 50 (default 10). |\n| `order` | string | No | relevance (default with q; needs q), newest (default without q), oldest (by public timestamp, the last public change) or most_viewed. |\n| `organisation` | array<string> | No | Organisation slugs (any of them), e.g. department-for-energy-security-and-net-zero, hm-revenue-customs, office-for-product-safety-and-standards. list_organisations returns slugs. |\n| `person` | array<string> | No | Person slugs, e.g. keir-starmer (the people[] finder filter). |\n| `q` | string | No | Search words. Optional: without q the filters list documents newest first. |\n| `supergroup` | array<string> | No | Content purpose supergroups (any of them), the groupings behind the GOV.UK finders: news_and_communications, guidance_and_regulation, policy_and_engagement (policy papers and consultations), research_and_statistics, transparency (transparency and FOI releases), services. |\n| `taxon` | array<string> | No | GOV.UK topic taxonomy content ids (the finder's level_one_taxon / level_two_taxon); matches the taxon and everything below it. |\n| `to` | string | No | Latest public timestamp, YYYY-MM-DD (inclusive). Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `topical_event` | array<string> | No | Topical event slugs. |\n| `url` | string | No | A pasted GOV.UK finder URL instead of filters: https://www.gov.uk/search/all, /search/news-and-communications, /search/guidance-and-regulation, /search/policy-papers-and-consultations, /search/research-and-statistics, /search/transparency-and-freedom-of-information-releases or /search/services, with or without .atom. Its keywords, organisations[], people[], world_locations[], topical_events[], level_one_taxon, content_store_document_type, public_timestamp[from]/[to] (dd/mm/yyyy or yyyy-mm-dd) and order are mapped to the Search API; combine only with limit and cursor. Pattern: ^https?://. |\n| `world_location` | array<string> | No | World location slugs, e.g. ukraine. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 10,\n  \"licence\": \"Open Government Licence v3.0 (most GOV.UK content; a page names any exception): https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/\",\n  \"next_cursor\": \"10\",\n  \"observed_at_ms\": 1798437483717,\n  \"query\": {\n    \"document_type\": [],\n    \"finder\": null,\n    \"from\": null,\n    \"limit\": 10,\n    \"offset\": 0,\n    \"order\": \"newest\",\n    \"organisation\": [],\n    \"person\": [],\n    \"q\": null,\n    \"subgroup\": [],\n    \"supergroup\": [],\n    \"taxon\": [],\n    \"to\": null,\n    \"topical_event\": [],\n    \"world_location\": []\n  },\n  \"results\": [\n    {\n      \"description\": \"Government ensured almost 62,000 homes and businesses were better protected from flooding, nearly 10,000 above target level\",\n      \"document_type\": \"press_release\",\n      \"organisations\": [\n        {\n          \"acronym\": \"Defra\",\n          \"slug\": \"department-for-environment-food-rural-affairs\",\n          \"title\": \"Department for Environment, Food & Rural Affairs\"\n        }\n      ],\n      \"path\": \"/government/news/a-greener-and-more-resilient-britain-in-2026-new-bathing-waters-record-rooftop-solar-and-flood-defences\",\n      \"public_timestamp\": \"2026-12-28T00:01:02Z\",\n      \"rank\": 1,\n      \"title\": \"A greener and more resilient Britain in 2026: New bathing waters, record rooftop solar and flood defences\",\n      \"url\": \"https://www.gov.uk/government/news/a-greener-and-more-resilient-britain-in-2026-new-bathing-waters-record-rooftop-solar-and-flood-defences\"\n    }\n  ],\n  \"source_url\": \"https://www.gov.uk/api/search.json\",\n  \"total\": 722074\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of search result items returned in this response page. |\n| `total` | The total number of documents matching the query across all pages. |\n| `next_cursor` | The numeric offset string to pass into the cursor parameter to fetch the next page of results. |\n| `results[].title` | The public title of the GOV.UK page or document. |\n| `results[].description` | A short summary or snippet of the document contents. |\n| `results[].document_type` | The GOV.UK content format classification, such as press_release, detailed_guide, or consultation_outcome. |\n| `results[].public_timestamp` | The ISO 8601 timestamp of when the document was published or last updated publicly. |\n| `results[].path` | The relative URL path on GOV.UK, starting with a forward slash. |\n| `results[].organisations[].slug` | The identifier slug for the department or agency associated with the document, which can be looked up via [gov-uk/list-organisations](/apis/gov-uk/list-organisations). |\n\n## Notes\n\n- Page size is controlled with the limit parameter (1 to 50, default 10), and subsequent pages are fetched by passing next_cursor into the cursor parameter.\n- Sorting by relevance requires providing search terms in q; otherwise, queries default to newest order based on public_timestamp.\n- Passing a GOV.UK finder URL in the url parameter automatically maps existing web filters to the API query and should only be combined with limit and cursor.\n- Date filters for from and to must be provided in YYYY-MM-DD format.\n- Data comes from GOV.UK and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/gov-uk/search",
+  "created_at": "2026-12-28T05:14:21.162Z"
+}

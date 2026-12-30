@@ -1,0 +1,58 @@
+{
+  "name": "gov-br/read-page",
+  "display_name": "gov.br Read Page",
+  "type": "api",
+  "vendor": "gov.br",
+  "vendor_slug": "gov-br",
+  "description": "Pull full content, metadata, and linked file attachments from any gov.br webpage by submitting a target URL and optional character limit.",
+  "tags": [
+    "api",
+    "gov-br",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "gov-br",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/gov-br/read-page"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "url"
+    ],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "https://www.gov.br/anpd/pt-br/assuntos/noticias/anpd-publica-os-tres-ultimos-relatorios-parciais-de-monitoramento-do-sandbox-em-ia-e-protecao-de-dados",
+        "description": "A www.gov.br page URL, e.g. https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/novembro/... . Pattern: ^https?://(www\\.)?gov\\.br/."
+      },
+      "max_chars": {
+        "type": "number",
+        "example": 500,
+        "description": "Truncate body_text to this many characters (default 20000)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# gov.br Read Page API\n\nThis API extracts the full content, metadata, and linked files from any official www.gov.br webpage, including news articles, institutional pages, and service guidance. It requires a valid gov.br page URL and accepts an optional character limit to truncate the extracted body text.\n\n## Use cases\n\n- Read the full text and release dates of news articles discovered via the gov-br/list-news endpoint.\n- Extract downloadable PDF attachments, spreadsheets, and reports linked within regulatory announcements.\n- Track updates to agency service pages and guidelines by checking modification timestamps.\n- Ingest official Brazilian government statements into an archival database or text analysis pipeline.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/gov-br/read-page\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"url\": \"https://www.gov.br/anpd/pt-br/assuntos/noticias/anpd-publica-os-tres-ultimos-relatorios-parciais-de-monitoramento-do-sandbox-em-ia-e-protecao-de-dados\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `max_chars` | number | No | Truncate body_text to this many characters (default 20000). |\n| `url` | string | Yes | A www.gov.br page URL, e.g. https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/novembro/... . Pattern: ^https?://(www\\.)?gov\\.br/. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"agency\": \"anpd\",\n  \"attachments\": [\n    {\n      \"format\": \"pdf\",\n      \"title\": \"4º\",\n      \"url\": \"https://www.gov.br/anpd/pt-br/assuntos/projetos-acoes-iniciativas/sandbox/sandbox-edicao1/sandbox-relatorio-parcial-de-monitoramento-ciclo-4-v1-0.pdf/@@displ...\"\n    }\n  ],\n  \"body_chars\": 4123,\n  \"body_text\": \"A Agência Nacional de Proteção de Dados (ANPD) publicou os 4º, 5º e 6º Relatórios Parciais de Monitoramento do Sandbox Regulatório em Inteligência Artificial...\",\n  \"body_truncated\": false,\n  \"content_type\": \"News Item\",\n  \"description\": \"Documentos de nº 4, 5 e 6 consolidam os resultados das etapas avançadas de testagem das soluções tecnológicas e os destaques do workshop internacional promov...\",\n  \"image_url\": \"https://www.gov.br/anpd/pt-br/assuntos/noticias/anpd-publica-os-tres-ultimos-relatorios-parciais-de-monitoramento-do-sandbox-em-ia-e-protecao-de-dados/@@imag...\",\n  \"modified_at\": \"2026-11-03T18:07:50+00:00\",\n  \"observed_at_ms\": 1798442577868,\n  \"platform\": \"volto\",\n  \"published_at\": \"2026-11-03T18:07:50+00:00\",\n  \"subtitle\": \"SANDBOX\",\n  \"title\": \"ANPD publica os três últimos Relatórios Parciais de Monitoramento do Sandbox em IA e proteção de dados\",\n  \"url\": \"https://www.gov.br/anpd/pt-br/assuntos/noticias/anpd-publica-os-tres-ultimos-relatorios-parciais-de-monitoramento-do-sandbox-em-ia-e-protecao-de-dados\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `agency` | The slug or identifier of the government agency that published the page. |\n| `title` | The main headline or title of the page. |\n| `body_text` | The plain text content of the page body, truncated according to max_chars. |\n| `body_chars` | The total character count of the original body text before truncation. |\n| `body_truncated` | A boolean indicating whether the body text was cut off by the max_chars limit. |\n| `attachments[].url` | Direct URL to a downloadable file linked inside the content, such as a PDF or spreadsheet. |\n| `attachments[].format` | The file format extension of the linked document, such as pdf. |\n| `published_at` | The initial publication timestamp in ISO 8601 format with UTC offset. |\n| `platform` | The portal technology used by the page, indicating either 'volto' or classic HTML. |\n\n## Notes\n\n- The url parameter must match the pattern ^https?://(www\\.)?gov\\.br/ and point to an HTML page rather than a direct file download.\n- The max_chars parameter defaults to 20000 characters; set it lower to reduce response payload size.\n- You can find article URLs across government agencies using [gov-br/list-news](/apis/gov-br/list-news).\n- Data comes from gov.br and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/gov-br/read-page",
+  "created_at": "2026-12-28T05:13:00.648Z"
+}

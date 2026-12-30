@@ -1,0 +1,60 @@
+{
+  "name": "hotukdeals/search-deals",
+  "display_name": "hotukdeals Search Deals",
+  "type": "api",
+  "vendor": "hotukdeals",
+  "vendor_slug": "hotukdeals",
+  "description": "Search hotukdeals threads using keywords or merchant IDs. Retrieve deal posts with community ratings, merchant metadata, and match counts across pages.",
+  "tags": [
+    "api",
+    "hotukdeals",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "hotukdeals",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/hotukdeals/search-deals"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page of 30 threads."
+      },
+      "query": {
+        "type": "string",
+        "example": "AirPods",
+        "description": "Search words. Unquoted words match threads containing any of them (PS5 Pro: 408 threads, mostly PS5 games); wrap an exact phrase in double quotes to require it (\"PS5 Pro\": 45 threads, the consoles and their accessories). Typographic quotes are normalised to ASCII."
+      },
+      "merchant_id": {
+        "type": "string",
+        "description": "hotukdeals merchant id (merchant.id in results). Pattern: ^[1-9][0-9]*$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# hotukdeals Search Deals API\n\nThis API searches hotukdeals discussion threads by text query, merchant identifier, or both. It returns up to 30 deal threads per page along with match counts, current price details, merchant metadata, and community ratings. You can look up general keywords or enclose phrases in double quotes for exact matching.\n\n## Use cases\n\n- Track price drops and community posts for specific products like \"AirPods Max\" or \"PS5 Pro\".\n- List all deals associated with a single retailer using its merchant ID.\n- Filter search results locally by expiration status and temperature to surface active, popular discounts.\n- Monitor newly posted competitor promotions by querying brand names across UK retailers.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/hotukdeals/search-deals\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"AirPods\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `merchant_id` | string | No | hotukdeals merchant id (merchant.id in results). Pattern: ^[1-9][0-9]*$. |\n| `page` | number | No | 1-based page of 30 threads. |\n| `query` | string | No | Search words. Unquoted words match threads containing any of them (PS5 Pro: 408 threads, mostly PS5 games); wrap an exact phrase in double quotes to require it (\"PS5 Pro\": 45 threads, the consoles and their accessories). Typographic quotes are normalised to ASCII. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 30,\n  \"deals\": [\n    {\n      \"author\": \"igotdealz\",\n      \"comment_count\": 1,\n      \"deal_id\": \"5075528\",\n      \"discount_percent\": null,\n      \"ends_at\": \"2026-12-31T23:59:00Z\",\n      \"group\": {\n        \"name\": \"Electronics\",\n        \"slug\": \"electronics\"\n      },\n      \"image_url\": \"https://images.hotukdeals.com/threads/raw/VWUft/5075528_1/re/300x300/qt/60/5075528_1.jpg\",\n      \"is_expired\": false,\n      \"is_hot\": true,\n      \"is_local\": false,\n      \"link_host\": \"www.amazon.co.uk\",\n      \"merchant\": {\n        \"id\": \"1650\",\n        \"name\": \"Amazon\",\n        \"slug\": \"amazon-uk\"\n      },\n      \"next_best_price\": null,\n      \"posted_at\": \"2026-12-27T17:08:14Z\",\n      \"price\": 179,\n      \"share_url\": \"https://www.hotukdeals.com/share-deal/5075528\",\n      \"shipping_free\": true,\n      \"shipping_price\": null,\n      \"starts_at\": \"2026-12-27T00:01:00Z\",\n      \"temperature\": 181.88,\n      \"temperature_level\": \"Hot2\",\n      \"title\": \"Apple AirPods Pro 3 Wireless Earbuds\",\n      \"type\": \"deal\",\n      \"updated_at\": \"2026-12-27T17:10:04Z\",\n      \"url\": \"https://www.hotukdeals.com/deals/apple-airpods-pro-3-wireless-earbuds-5075528\",\n      \"voucher_code\": null\n    }\n  ],\n  \"group\": null,\n  \"last_page\": 13,\n  \"listing\": \"search\",\n  \"merchant_id\": null,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798478605820,\n  \"page\": 1,\n  \"query\": \"AirPods\",\n  \"total_count\": 363\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total_count` | The total number of deal threads matching the query across all pages. |\n| `deals[].deal_id` | Unique string identifier for the deal thread. |\n| `deals[].title` | The title of the deal thread as submitted by the user. |\n| `deals[].price` | The advertised price of the deal as an integer or float in GBP. |\n| `deals[].is_expired` | Boolean flag indicating whether the deal is marked as expired. |\n| `deals[].merchant.id` | Unique numeric string identifier for the retailer. |\n| `deals[].merchant.name` | Display name of the retailer offering the deal. |\n| `deals[].temperature` | Community rating score where higher numbers indicate warmer community consensus. |\n| `deals[].shipping_free` | Boolean flag indicating whether the deal includes free delivery. |\n| `deals[].posted_at` | Timestamp when the thread was created, in ISO 8601 UTC format. |\n\n## Notes\n\n- Unquoted search terms match threads containing any of the words; enclose terms in double quotes (e.g., \"PS5 Pro\") to match exact phrases.\n- Results are paginated at 30 items per page using the 1-based `page` parameter, with the next page number indicated by `next_page`.\n- If a query returns no matching threads, `deals` is an empty list and `total_count` is 0.\n- You can fetch full comments and discussion metadata for a specific thread using [hotukdeals/get-deal](/apis/hotukdeals/get-deal), or discover retailer IDs via [hotukdeals/list-deals](/apis/hotukdeals/list-deals).\n- Data comes from hotukdeals and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/hotukdeals/search-deals",
+  "created_at": "2026-12-28T14:48:29.349Z"
+}

@@ -1,0 +1,55 @@
+{
+  "name": "willhaben-at/listing",
+  "display_name": "willhaben Listing",
+  "type": "api",
+  "vendor": "willhaben",
+  "vendor_slug": "willhaben-at",
+  "description": "Checking one listing found with a search or pasted as a willhaben.at link: is it still available, and its price, description, full photo gallery, floor plans and details.",
+  "tags": [
+    "api",
+    "willhaben-at",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "willhaben-at",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/willhaben-at/listing"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A willhaben.at listing URL, e.g. https://www.willhaben.at/iad/object?adId=207741518. Give url or listing_id, not both."
+      },
+      "listing_id": {
+        "type": "number",
+        "example": 799657892,
+        "description": "The willhaben-Code, e.g. 207741518."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.004)",
+    "formula_variables": [],
+    "reference_price": 0.004
+  },
+  "readme": "# willhaben Listing API\n\nThe willhaben Listing API returns comprehensive details for a single willhaben.at ad, including its status, price, photos, description, and market-specific attributes. It accepts either a direct listing URL or a numeric willhaben-Code as input. Supported categories include second-hand goods, cars, caravans, motorhomes, and real estate.\n\n## Use cases\n\n- Verify whether a previously saved willhaben listing is active, reserved, or sold.\n- Extract complete photo galleries and full item descriptions for specific ads.\n- Retrieve market-specific structured attributes such as vehicle mileage or real estate floor plans.\n- Monitor listing price adjustments by tracking changes between current and previous values.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/willhaben-at/listing\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"listing_id\": 799657892}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `listing_id` | number | No | The willhaben-Code, e.g. 207741518. |\n| `url` | string | No | A willhaben.at listing URL, e.g. https://www.willhaben.at/iad/object?adId=207741518. Give url or listing_id, not both. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"contacts_masked\": false,\n  \"currency\": \"EUR\",\n  \"description\": \"Ensemble von 3 versilberten VALENTI-Kannen für Kaffee, Tee, Milch, Made in Spain.\\nVerpackungs- und Versandkosten Österreich EUR 10,--, Fixpreis.\\nDa es sich u...\",\n  \"first_published_at\": \"2026-12-28T16:50:33+01:00\",\n  \"goods\": {\n    \"attributes\": [\n      {\n        \"name\": \"Zustand\",\n        \"values\": [\n          {\n            \"code\": \"23\",\n            \"name\": \"Gebraucht\"\n          }\n        ]\n      }\n    ],\n    \"category\": [\n      \"Wohnen / Haushalt / Gastronomie\"\n    ],\n    \"category_code\": \"5499\",\n    \"condition\": \"used\",\n    \"delivery\": [\n      \"pickup\"\n    ],\n    \"free\": false\n  },\n  \"home\": null,\n  \"listing_id\": 799657892,\n  \"location\": {\n    \"area_code\": \"117155\",\n    \"country\": \"Österreich\",\n    \"district\": \"Bregenz\",\n    \"district_code\": \"802\",\n    \"place\": \"Lauterach\",\n    \"postal_code\": \"6923\",\n    \"state\": \"Vorarlberg\",\n    \"street_address\": null\n  },\n  \"market\": \"goods\",\n  \"observed_at_ms\": 1798476452637,\n  \"photos\": [\n    \"https://cache.willhaben.at/mmo/2/799/657/892_1227771950.jpg\"\n  ],\n  \"previous_price_eur\": null,\n  \"price_eur\": 75,\n  \"price_text\": \"€ 75\",\n  \"published_at\": \"2026-12-28T16:50:33+01:00\",\n  \"seller_name\": null,\n  \"seller_type\": \"private\",\n  \"status\": \"active\",\n  \"status_label\": \"aktiv\",\n  \"title\": \"KANNEN SET VALENTI SPANIEN\",\n  \"updated_at\": \"2026-12-28T16:50:33+01:00\",\n  \"url\": \"https://www.willhaben.at/iad/object?adId=799657892\",\n  \"vehicle\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `status` | The availability status of the listing, such as active, reserved, or sold. |\n| `price_eur` | The current asking price expressed as an integer in EUR. |\n| `photos[]` | Direct URLs pointing to the full-size images associated with the listing. |\n| `market` | The category market the item belongs to, such as goods, vehicle, or home. |\n| `goods.condition` | The standardized condition of the second-hand item, such as used or new. |\n| `goods.attributes[].values[].name` | The display label for specific listing attributes like condition or delivery methods. |\n| `location.postal_code` | The postal code where the listed item or property is located. |\n| `seller_type` | Indicates whether the listing is posted by a private seller or a commercial account. |\n| `first_published_at` | The ISO 8601 timestamp with timezone offset showing when the listing was first published. |\n\n## Notes\n\n- Provide either `listing_id` or `url` in the request body, but not both.\n- Expired or deleted listings return a `not_found` error, and unsupported categories such as motorcycles, trucks, and jobs are refused.\n- To find item identifiers before fetching details, use [willhaben-at/search-goods](/apis/willhaben-at/search-goods), [willhaben-at/search-homes](/apis/willhaben-at/search-homes), or [willhaben-at/search-vehicles](/apis/willhaben-at/search-vehicles).\n- Data comes from willhaben and is returned as the source publishes it.\n\n## Pricing\n\n$0.004 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/willhaben-at/listing",
+  "created_at": "2026-12-28T15:39:34.605Z"
+}

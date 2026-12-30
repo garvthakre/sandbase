@@ -1,0 +1,55 @@
+{
+  "name": "ons-gov-uk/release",
+  "display_name": "ONS Release",
+  "type": "api",
+  "vendor": "ONS",
+  "vendor_slug": "ons-gov-uk",
+  "description": "After `search_releases`, for the full record of a release and the links to its outputs.",
+  "tags": [
+    "api",
+    "ons-gov-uk",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "ons-gov-uk",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/ons-gov-uk/release"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A https://www.ons.gov.uk/releases/<slug> URL instead of `slug`."
+      },
+      "slug": {
+        "type": "string",
+        "example": "consumerpriceinflationukoctober2026",
+        "description": "The last path segment of /releases/<slug>, e.g. consumerpriceinflationuknovember2026. Pattern: ^[a-z0-9]{3,200}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# ONS Release API\n\nThis endpoint returns the complete release calendar entry for an Office for National Statistics (ONS) publication, including publication status, release timestamps, contact details, and associated documents. It requires either the release URL slug or the full release page URL.\n\n## Use cases\n\n- Confirm whether an upcoming statistical release has been published, cancelled, or rescheduled.\n- Retrieve the direct URLs and summaries for statistical bulletins and datasets linked to a release.\n- Locate the contact information for the team responsible for a specific statistical output.\n- Check the scheduled date for the next release in a recurring statistical series.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/ons-gov-uk/release\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"slug\": \"consumerpriceinflationukoctober2026\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `slug` | string | No | The last path segment of /releases/<slug>, e.g. consumerpriceinflationuknovember2026. Pattern: ^[a-z0-9]{3,200}$. |\n| `url` | string | No | A https://www.ons.gov.uk/releases/<slug> URL instead of `slug`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"cancellation_notice\": [],\n  \"cancelled\": false,\n  \"contact\": {\n    \"email\": \"cpi@ons.gov.uk\",\n    \"name\": \"Consumer Price Inflation team\",\n    \"telephone\": \"+44 1633 456900, or 0808 196 1267 for recorded message\"\n  },\n  \"date_changes\": [],\n  \"finalised\": true,\n  \"national_statistic\": true,\n  \"next_release\": \"16 December 2026\",\n  \"observed_at_ms\": 1798477824713,\n  \"provisional_date\": null,\n  \"published\": true,\n  \"related_api_datasets\": [],\n  \"related_datasets\": [\n    {\n      \"summary\": \"This dataset provides researchers with access to the detailed underlying data used in the production of consumer prices indices. The figures are provided for...\",\n      \"title\": \"Consumer price inflation consumption segment indices and price quotes\",\n      \"uri\": \"/economy/inflationandpriceindices/datasets/consumerpriceindicescpiandretailpricesindexrpiitemindicesandpricequotes\",\n      \"url\": \"https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/consumerpriceindicescpiandretailpricesindexrpiitemindicesandpricequotes\"\n    }\n  ],\n  \"related_documents\": [\n    {\n      \"summary\": \"Price indices, percentage changes, and weights for the different measures of consumer price inflation.\",\n      \"title\": \"Consumer price inflation, UK: October 2026\",\n      \"uri\": \"/economy/inflationandpriceindices/bulletins/consumerpriceinflation/october2026\",\n      \"url\": \"https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/october2026\"\n    }\n  ],\n  \"related_methodology\": [],\n  \"release_date\": \"2026-11-18T07:00:00.000Z\",\n  \"slug\": \"consumerpriceinflationukoctober2026\",\n  \"source_url\": \"https://www.ons.gov.uk/releases/consumerpriceinflationukoctober2026/data\",\n  \"summary\": \"Price indices percentage changes and weights for the different measures of consumer price inflation. Consumer prices consumption segment indices and price qu...\",\n  \"summary_html\": \"<p>Price indices percentage changes and weights for the different measures of consumer price inflation.</p>\\n<p><a href=https://www.ons.gov.uk/economy/inflati...\",\n  \"title\": \"Consumer price inflation, UK: October 2026\",\n  \"uri\": \"/releases/consumerpriceinflationukoctober2026\",\n  \"url\": \"https://www.ons.gov.uk/releases/consumerpriceinflationukoctober2026\",\n  \"welsh_statistic\": false\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `title` | The official title of the statistical release. |\n| `release_date` | The ISO 8601 UTC timestamp of the scheduled or actual release time. |\n| `published` | A boolean indicating whether the release has been published. |\n| `cancelled` | A boolean indicating whether the release was cancelled. |\n| `contact.email` | The email address for the ONS statistical team responsible for the release. |\n| `next_release` | The expected date or period of the subsequent release in the series, as text. |\n| `related_datasets[].url` | The full URL to an underlying dataset associated with this release. |\n| `related_documents[].uri` | The relative site path to a related bulletin or document. |\n| `observed_at_ms` | The Unix epoch time in milliseconds when the data snapshot was recorded. |\n\n## Notes\n\n- Identify the release by passing either `slug` (matching `^[a-z0-9]{3,200}$`) or `url` containing the full release URL.\n- Use [ons-gov-uk/search-releases](/apis/ons-gov-uk/search-releases) to discover valid release slugs before querying this endpoint.\n- Collections like `date_changes`, `cancellation_notice`, and `related_api_datasets` return empty arrays when no entries or modifications apply.\n- Data comes from ONS and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/ons-gov-uk/release",
+  "created_at": "2026-12-28T15:09:27.065Z"
+}

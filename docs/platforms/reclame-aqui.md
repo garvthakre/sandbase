@@ -9,7 +9,7 @@ Call 7 Reclame Aqui endpoints through SandBase with one API key: no separate acc
 | [`reclame-aqui/complaint`](../models/reclame-aqui/complaint.md) | Read one complaint's text, the company reply and the consumer's evaluation. | variable (reference: $0.01) |
 | [`reclame-aqui/search-companies`](../models/reclame-aqui/search-companies.md) | Start here to resolve a company's shortname and numeric id from a name or CNPJ before calling company, company_complaints or… | variable (reference: $0.01) |
 | [`reclame-aqui/search-complaints`](../models/reclame-aqui/search-complaints.md) | Find complaints about a topic ('reembolso', a product name) across Reclame Aqui or within one company. | variable (reference: $0.01) |
-| [`reclame-aqui/segment-ranking`](../models/reclame-aqui/segment-ranking.md) | Rank companies in a category, e.g. | variable (reference: $0.01) |
+| [`reclame-aqui/segment-ranking`](../models/reclame-aqui/segment-ranking.md) | Pull company rankings across industry segments. Retrieve reputation tiers, satisfaction scores, and resolution metrics by main segment and… | variable (reference: $0.01) |
 | [`reclame-aqui/segments`](../models/reclame-aqui/segments.md) | Discover the main_segment/sub_segment pair for segment_ranking or browse Reclame Aqui's category taxonomy. | variable (reference: $0.01) |
 
 ## Quick start

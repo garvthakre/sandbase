@@ -1,0 +1,72 @@
+{
+  "name": "gleif/records-changes",
+  "display_name": "GLEIF Records Changes",
+  "type": "api",
+  "vendor": "GLEIF",
+  "vendor_slug": "gleif",
+  "description": "Rows of one Golden Copy delta file (IntraDay, LastDay, LastWeek or LastMonth) for lei2, rr or repex, streamed from the CSV zip by byte range and paginated with an opaque cursor pinned to one publication and file.",
+  "tags": [
+    "api",
+    "gleif",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "gleif",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/gleif/records-changes"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "delta",
+      "filetype"
+    ],
+    "properties": {
+      "delta": {
+        "type": "string",
+        "example": "IntraDay",
+        "description": "Delta."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque continuation from the previous page (pins publication, file, ETag and row offset)."
+      },
+      "filetype": {
+        "type": "string",
+        "example": "lei2",
+        "description": "Filetype."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 200,
+        "description": "Page size."
+      },
+      "publication_id": {
+        "type": "string",
+        "description": "Pin an explicit publication (YYYYMMDD-HHMM, e.g. 20261017-1600). Default: latest. Pattern: ^[0-9]{8}-[0-9]{4}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# GLEIF Records Changes API\n\nThis API streams and paginates parsed rows from a single GLEIF Golden Copy delta file, such as IntraDay, LastDay, LastWeek, or LastMonth. Requests specify the delta period and filetype, with optional parameters for publication ID, page size, and an opaque pagination cursor. Each record includes metadata like source IDs and timestamps alongside all non-empty Common Data Format (CDF) fields.\n\n## Use cases\n\n- Syncing intraday updates to legal entity records directly into an internal database.\n- Tracking entity name and address modifications published across recent Golden Copy delta releases.\n- Detecting relationship and reporting exceptions changes by querying 'rr' or 'repex' delta files.\n- Monitoring recently expired or updated LEI registrations without downloading full bulk archives.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/gleif/records-changes\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"delta\": \"IntraDay\", \"filetype\": \"lei2\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | Opaque continuation from the previous page (pins publication, file, ETag and row offset). |\n| `delta` | string | Yes | Delta. |\n| `filetype` | string | Yes | Filetype. |\n| `page_size` | number | No | Page size. |\n| `publication_id` | string | No | Pin an explicit publication (YYYYMMDD-HHMM, e.g. 20261017-1600). Default: latest. Pattern: ^[0-9]{8}-[0-9]{4}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"api_url\": \"https://goldencopy.gleif.org/api/v2/golden-copies/publishes/lei2/latest\",\n  \"columns\": [\n    \"LEI\"\n  ],\n  \"delta\": \"IntraDay\",\n  \"file\": {\n    \"etag\": \"\\\"38197-663a78fbe2460\\\"\",\n    \"record_count\": 1719,\n    \"size_bytes\": 229783,\n    \"url\": \"https://goldencopy.gleif.org/storage/golden-copy-files/2026/12/28/1318640/20261228-0000-gleif-goldencopy-lei2-intra-day.csv.zip\"\n  },\n  \"filetype\": \"lei2\",\n  \"next_row_offset\": 200,\n  \"observed_at_ms\": 1798441626072,\n  \"publication_id\": \"20261228-0000\",\n  \"published_at\": \"2026-12-28T00:00:00Z\",\n  \"records\": [\n    {\n      \"deleted_at\": null,\n      \"fields\": {\n        \"ConformityFlag\": \"CONFORMING\",\n        \"Entity.EntityCategory\": \"GENERAL\",\n        \"Entity.EntityCreationDate\": \"2016-09-14T00:00:00+02:00\",\n        \"Entity.EntityStatus\": \"ACTIVE\",\n        \"Entity.HeadquartersAddress.City\": \"SKOKLOSTER\",\n        \"Entity.HeadquartersAddress.Country\": \"SE\",\n        \"Entity.HeadquartersAddress.FirstAddressLine\": \"Skokloster 82 Gula Villa\",\n        \"Entity.HeadquartersAddress.PostalCode\": \"746 96\",\n        \"Entity.HeadquartersAddress.xmllang\": \"sv\",\n        \"Entity.LegalAddress.City\": \"SKOKLOSTER\",\n        \"Entity.LegalAddress.Country\": \"SE\",\n        \"Entity.LegalAddress.FirstAddressLine\": \"Skokloster 82 Gula Villa\",\n        \"Entity.LegalAddress.PostalCode\": \"746 96\",\n        \"Entity.LegalAddress.xmllang\": \"sv\",\n        \"Entity.LegalForm.EntityLegalFormCode\": \"XJHM\",\n        \"Entity.LegalJurisdiction\": \"SE\",\n        \"Entity.LegalName\": \"Allure AB\",\n        \"Entity.LegalName.xmllang\": \"sv\",\n        \"Entity.RegistrationAuthority.RegistrationAuthorityEntityID\": \"5590761812\",\n        \"Entity.RegistrationAuthority.RegistrationAuthorityID\": \"RA000544\",\n        \"LEI\": \"1595QP1H4SX0DXVHA895\",\n        \"Registration.InitialRegistrationDate\": \"2022-12-28T08:59:48+01:00\",\n        \"Registration.LastUpdateDate\": \"2026-12-27T12:04:06+01:00\",\n        \"Registration.ManagingLOU\": \"529900F6BNUR3RJ2WH29\",\n        \"Registration.NextRenewalDate\": \"2028-02-24T06:00:06+01:00\",\n        \"Registration.RegistrationStatus\": \"ISSUED\",\n        \"Registration.ValidationAuthority.ValidationAuthorityEntityID\": \"5590761812\",\n        \"Registration.ValidationAuthority.ValidationAuthorityID\": \"RA000544\",\n        \"Registration.ValidationSources\": \"FULLY_CORROBORATED\"\n      },\n      \"publication_id\": \"20261228-0000\",\n      \"retrieved_at\": \"2026-12-28T07:07:05Z\",\n      \"source_record_id\": \"1595QP1H4SX0DXVHA895\",\n      \"source_url\": \"https://goldencopy.gleif.org/storage/golden-copy-files/2026/12/28/1318640/20261228-0000-gleif-goldencopy-lei2-intra-day.csv.zip\"\n    }\n  ],\n  \"retrieved_at\": \"2026-12-28T07:07:05Z\",\n  \"row_offset\": 0,\n  \"source_url\": \"https://goldencopy.gleif.org/storage/golden-copy-files/2026/12/28/1318640/20261228-0000-gleif-goldencopy-lei2-intra-day.csv.zip\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `publication_id` | Identifier of the publication release in YYYYMMDD-HHMM format. |\n| `published_at` | ISO 8601 timestamp indicating when the Golden Copy publication was released. |\n| `file.record_count` | Total count of records contained in the underlying delta file archive. |\n| `file.size_bytes` | Size of the compressed source delta file in bytes. |\n| `next_row_offset` | Row index offset to use or expect for the subsequent page of results. |\n| `records[].source_record_id` | Identifier for the source record, such as the 20-character Legal Entity Identifier (LEI). |\n| `records[].deleted_at` | Timestamp indicating when the record was marked deleted in relationship or exception files, or null if active. |\n| `records[].fields` | Key-value map containing all non-empty Common Data Format (CDF) entity and registration attributes. |\n| `records[].retrieved_at` | ISO 8601 timestamp recording when the record was extracted from the archive. |\n\n## Notes\n\n- To paginate, provide the opaque `cursor` returned from the previous request to stay pinned to the same publication, file, ETag, and row offset.\n- Explicit publications can be targeted using `publication_id` with the regex pattern `^[0-9]{8}-[0-9]{4}$` (defaulting to the latest release).\n- Files larger than the 32 MiB fetch limit fail with an `exceeds_fetch_cap` error; retrieve the raw download URL via [gleif/source-status](/apis/gleif/source-status) instead.\n- Data comes from GLEIF and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/gleif/records-changes",
+  "created_at": "2026-12-28T05:10:38.97Z"
+}

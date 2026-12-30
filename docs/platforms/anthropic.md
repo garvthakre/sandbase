@@ -1,10 +1,20 @@
-# Anthropic models API: availability and pricing
+# Anthropic models and data APIs on SandBase · Pricing and examples
 
-17 available · 1 coming soon
+18 models · 2 data APIs
 
-Upcoming listings cannot be called yet. Open a listing to check its status.
+19 available · 1 coming soon
+
+Upcoming listings cannot be called yet. Category counts include these listings.
+
+Choose a category, then open an ID for pricing, inputs and code examples.
+
+- [Language models (18)](#language-models)
+- [Data APIs (2)](#data-apis)
+- [Quick start](#quick-start)
 
 [Search Anthropic in the CLI catalog](https://sandbaseai.github.io/cli/catalog/#filters=q=platform%3A%22Anthropic%22) · Add keywords or filter by type and price. No API key required.
+
+## Language models
 
 | Endpoint | What it does | Price |
 |---|---|---|
@@ -26,6 +36,13 @@ Upcoming listings cannot be called yet. Open a listing to check its status.
 | [`anthropic/claude-sonnet-5`](../models/anthropic/claude-sonnet-5.md) | Claude Sonnet 5 is a Sonnet-class model for high-quality coding, agentic workflows, reasoning, vision, structured outputs, and tool use. | $2 input / $10 output per 1M tokens |
 | [`anthropic/claude-sonnet-5.5`](../models/anthropic/claude-sonnet-5.5.md) | Claude Sonnet 5.5 is Anthropic's Sonnet-class model for well-scoped everyday work, succeeding Claude Sonnet 5 as a direct upgrade. It is… | $2 input / $10 output per 1M tokens |
 | [`anthropic/claude-sonnet-5.6`](../models/anthropic/claude-sonnet-5.6.md) | Claude Sonnet 5.6 is Anthropic's Sonnet-class model for high-volume coding, agentic, and everyday knowledge work, succeeding Claude Sonnet… | $2 input / $10 output per 1M tokens |
+
+## Data APIs
+
+| Endpoint | What it does | Price |
+|---|---|---|
+| [`anthropic/get-post`](../models/anthropic/get-post.md) | To read the full text of an Anthropic post, such as building-effective-agents (workflows versus autonomous agents),… | variable (reference: $0.01) |
+| [`anthropic/list-posts`](../models/anthropic/list-posts.md) | To find Anthropic engineering posts (agent evals, tool search and deferred tool loading, building effective agents, postmortems), recent… | variable (reference: $0.01) |
 
 ## Quick start
 

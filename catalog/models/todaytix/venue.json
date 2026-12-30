@@ -1,0 +1,60 @@
+{
+  "name": "todaytix/venue",
+  "display_name": "TodayTix Venue",
+  "type": "api",
+  "vendor": "TodayTix",
+  "vendor_slug": "todaytix",
+  "description": "Where a show plays: pass venue.slug from a show card, or a todaytix.com venue URL.",
+  "tags": [
+    "api",
+    "todaytix",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "todaytix",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/todaytix/venue"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A todaytix.com venue page URL, https://www.todaytix.com/{region}/venues/{slug}, instead of venue_slug."
+      },
+      "venue_slug": {
+        "type": "string",
+        "example": "stephen-sondheim-theatre",
+        "description": "Venue slug, e.g. `stephen-sondheim-theatre` (venue.slug from search_shows/show, or the last segment of /{region}/venues/{slug}). Exactly one of venue_slug or url. Pattern: ^[a-z0-9]+(-[a-z0-9]+)*$."
+      },
+      "location_id": {
+        "type": "number",
+        "example": 10,
+        "description": "TodayTix city id the venue is listed under (defaults to 1, New York; London venues need 2, etc.). Used for the region prefix of `url` and the site's `location` parameter."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# TodayTix Venue API\n\nThe TodayTix Venue API returns venue details including physical address, geographic coordinates, seating capacity, accessibility accommodations, transit directions, and seating chart images. It requires either a venue slug or a full TodayTix venue page URL, with an optional location ID to specify the target metropolitan market.\n\n## Use cases\n\n- Displaying venue address, map coordinates, and neighborhood information on an event page.\n- Checking wheelchair accessibility and assistive listening options for attendees prior to ticket selection.\n- Rendering seating chart diagrams to help users understand theater layout and section divisions.\n- Providing nearby subway and public transit recommendations for event directions.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/todaytix/venue\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"venue_slug\": \"stephen-sondheim-theatre\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `location_id` | number | No | TodayTix city id the venue is listed under (defaults to 1, New York; London venues need 2, etc.). Used for the region prefix of `url` and the site's `location` parameter. |\n| `url` | string | No | A todaytix.com venue page URL, https://www.todaytix.com/{region}/venues/{slug}, instead of venue_slug. |\n| `venue_slug` | string | No | Venue slug, e.g. `stephen-sondheim-theatre` (venue.slug from search_shows/show, or the last segment of /{region}/venues/{slug}). Exactly one of venue_slug or url. Pattern: ^[a-z0-9]+(-[a-z0-9]+)*$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"accessibility\": \"Wheelchair and transfer seating on Orchestra and Mezzanine levels via elevator, accessible restrooms, assisted listening devices, audio described/captioned p...\",\n  \"address\": {\n    \"city\": \"New York\",\n    \"country\": \"USA\",\n    \"country_code\": \"US\",\n    \"postal_code\": \"10036\",\n    \"state\": \"NY\",\n    \"street1\": \"124 West 43rd Street (between Broadway and 6th Avenue)\",\n    \"street2\": null\n  },\n  \"area\": \"Broadway\",\n  \"capacity\": 1055,\n  \"description\": \"The Stephen Sondheim Theatre is a treasured gem within the heart of New York City. Located in the bustling Times Square district, it stands proudly, retainin...\",\n  \"entry_id\": \"46aG38M4JcTJTW5VNmTkew\",\n  \"id\": \"8390\",\n  \"image_urls\": [\n    \"https://images.ctfassets.net/6pezt69ih962/7KS6LAFNM66YajjCJ5bBhR/3f7987c931ae12861cd824ef0b816d02/Stephen-Sondheim-theatre.jpg\"\n  ],\n  \"latitude\": 40.75584,\n  \"location\": {\n    \"id\": 1,\n    \"name\": \"New York\"\n  },\n  \"longitude\": -73.9848,\n  \"name\": \"Stephen Sondheim Theatre\",\n  \"nearest_public_transport\": \"42nd Street - Bryant Park\",\n  \"observed_at_ms\": 1798476559689,\n  \"seat_plan_urls\": [\n    \"https://images.ctfassets.net/6pezt69ih962/6B85YbofGR5cZHckQNelcE/1930cc82a09e91af1ce49a3fcf9f7f50/Image_17-06-2024_at_17.32.jpeg\"\n  ],\n  \"short_description\": \"The Stephen Sondheim Theatre is a cherished historical venue in Times Square, known for its Broadway classics and art nouveau architecture.\",\n  \"slug\": \"stephen-sondheim-theatre\",\n  \"source_url\": \"https://content-service.todaytix.com/api/v3/venues/stephen-sondheim-theatre?includeAllFields=true&location=1\",\n  \"transit_links\": \"B, D, F & M trains\",\n  \"type\": \"Theatre\",\n  \"url\": \"https://www.todaytix.com/nyc/venues/stephen-sondheim-theatre\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `name` | The official display name of the venue. |\n| `capacity` | Total seating capacity of the venue as an integer. |\n| `address.street1` | Primary street address of the venue, including any cross-street notes. |\n| `latitude` | Geographic latitude of the venue in decimal degrees. |\n| `longitude` | Geographic longitude of the venue in decimal degrees. |\n| `accessibility` | Text description of wheelchair access, elevator availability, restrooms, and assistive listening devices. |\n| `nearest_public_transport` | Name of the closest public transit station or stop. |\n| `transit_links` | Specific train, subway, or bus routes serving the nearest transit stop. |\n| `seat_plan_urls[]` | Direct URLs to seating chart diagrams for the venue. |\n| `location.id` | TodayTix city identifier corresponding to the venue's market. |\n\n## Notes\n\n- Requests require exactly one of `venue_slug` or `url`; venue slugs can be obtained from [todaytix/search-shows](/apis/todaytix/search-shows) or [todaytix/show](/apis/todaytix/show).\n- The `location_id` parameter defaults to 1 (New York); specify alternative city IDs from [todaytix/locations](/apis/todaytix/locations) (such as 2 for London) when querying venues outside New York.\n- When using `venue_slug`, the value must match the kebab-case pattern `^[a-z0-9]+(-[a-z0-9]+)*$`.\n- Data comes from TodayTix and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/todaytix/venue",
+  "created_at": "2026-12-28T15:34:28.274Z"
+}

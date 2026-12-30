@@ -1,8 +1,8 @@
-# SandBase data APIs · `yahoo/trends` to `zhuanzhuan/market-price`
+# SandBase data APIs · `ll-thespacedevs/active-expeditions` to `medium/user-posts`
 
-Page 29 of 30 · [All api ranges](../INDEX.md#api) · [Previous page](api-28.md) · [Next page](api-30.md)
+Page 29 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-28.md) · [Next page](api-30.md)
 
-[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1845 of 4384)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
+[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1882 of 7680)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
 
 Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https://sandbaseai.github.io/cli/#inspect) before running a request.
 
@@ -10,155 +10,155 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
-| [`yahoo/trends`](../models/yahoo/trends.md) | 0.01 / call | sync | List trending searches on Yahoo right now, with topic, related links and videos. |
-| [`yahoo/videos`](../models/yahoo/videos.md) | 0.015 / call | sync | Yahoo Videos results for a keyword: titles, thumbnails, durations and source sites. |
-| [`yandex/images`](../models/yandex/images.md) | 0.015 / call | sync | Yandex Images results for a keyword: image URLs, thumbnails, sizes and source pages. |
-| [`yandex/market`](../models/yandex/market.md) | examples: 0.033584–0.16792 | sync | Search e-commerce product listings on Yandex Market using keywords, price thresholds, and location parameters. Returns… |
-| [`yandex/reviews`](../models/yandex/reviews.md) | examples: 0.002084–0.02084 | sync | List customer reviews, star ratings, and author details for locations on Yandex Maps using a place URL or business ID. |
-| [`yandex/search`](../models/yandex/search.md) | 0.01 / call | sync | Get Yandex web results for a query with organic results and pagination, localized by Yandex domain, region and language. |
-| [`yandex/videos`](../models/yandex/videos.md) | 0.015 / call | sync | Yandex Videos results for a keyword: titles, thumbnails, durations and source sites. |
-| [`ycombinator/company`](../models/ycombinator/company.md) | 0.01 / call | async | Retrieve full details for a YC company by its slug. Returns comprehensive company profile including founders with… |
-| [`ycombinator/partners`](../models/ycombinator/partners.md) | 0.01 / call | async | List all current YC Partners. Returns partner profiles with name, slug, title, short bio, and photo URLs. |
-| [`ycombinator/person-detail`](../models/ycombinator/person-detail.md) | 0.01 / call | async | Get a detailed profile for a YC partner by slug. Returns full biography, achievement stats, associated companies, blog… |
-| [`ycombinator/search-companies`](../models/ycombinator/search-companies.md) | 0.01 / call | async | Search and filter the YC company directory via Algolia. Returns paginated results with company metadata including… |
-| [`ycombinator/search-founders`](../models/ycombinator/search-founders.md) | 0.01 / call | async | Search the YC founder directory via Algolia. Returns paginated results with founder metadata including name, current… |
-| [`ycombinator/search-jobs`](../models/ycombinator/search-jobs.md) | 0.01 / call | async | List job openings at YC companies from workatastartup.com, filtered by role category. Returns up to 30 jobs per call… |
-| [`yellowpages/business-details`](../models/yellowpages/business-details.md) | 0.03 / call | sync | Fetch comprehensive details for a specific business by its YellowPages URL path. Returns name, contact info, hours of… |
-| [`yellowpages/business-reviews`](../models/yellowpages/business-reviews.md) | 0.03 / call | sync | Retrieve customer reviews for a business from its YellowPages detail page. Returns review author, date, star rating,… |
-| [`yellowpages/category-list`](../models/yellowpages/category-list.md) | 0.03 / call | sync | List business categories from the YellowPages categories page, organized by service group (e.g., Home Services,… |
-| [`yellowpages/check-pos-technology`](../models/yellowpages/check-pos-technology.md) | 0.03 / call | sync | Check a business website for POS (Point of Sale) technology signals by scanning the page HTML for mentions of specific… |
-| [`yellowpages/explore-cities`](../models/yellowpages/explore-cities.md) | 0.03 / call | sync | Return a list of all US states from the YellowPages sitemap for browsing businesses by location. Each state entry… |
-| [`yellowpages/search-businesses`](../models/yellowpages/search-businesses.md) | 0.03 / call | sync | Full-text search for businesses by keyword and location on YellowPages.com. |
-| [`yellowpages/search-filters`](../models/yellowpages/search-filters.md) | 0.03 / call | sync | Get available search filters for a query and location. Returns quick filter options (e.g., 'OPEN 24 Hours') and nearby… |
-| [`yelp/place`](../models/yelp/place.md) | 0.01 / call | sync | Get a Yelp business by place ID or alias with rating, review count, categories, hours, address, phone, website,… |
-| [`yelp/reviews`](../models/yelp/reviews.md) | 0.00015 / call | sync | Public reviews of a Yelp business by place ID: rating, text, date and reviewer, with paging and sorting. |
-| [`yelp/search`](../models/yelp/search.md) | 0.00015 / call (free quota) | sync | Search Yelp businesses by keyword and location: name, rating, review count, price level, categories and address. |
-| [`youku/channel-feed`](../models/youku/channel-feed.md) | example: 0.096 | sync | List titles from a selected Youku channel category along with ranking positions, summaries, and artwork links. |
-| [`youku/episodes`](../models/youku/episodes.md) | example: 0.036 | sync | Search for episodes of a show on Youku using a title keyword and retrieve episode titles, durations, and playback URLs. |
-| [`youku/search-suggest`](../models/youku/search-suggest.md) | example: 0.0045 | sync | Get autocomplete search queries suggested by Youku for a specific keyword. |
-| [`youku/search-video`](../models/youku/search-video.md) | 0.014286 / call | sync | Search Youku videos by keyword with page-based pagination. Use it to discover videos related to a topic, title,… |
-| [`youku/user-detail`](../models/youku/user-detail.md) | 0.014286 / call | sync | Get a Youku user profile identified by UID. Use it to look up a known account for creator research, profile review, or… |
-| [`youku/video-detail`](../models/youku/video-detail.md) | 0.014286 / call | sync | Get details for a Youku video identified by video ID. Use it to look up a known video for content review, cataloging,… |
-| [`youtube/channel`](../models/youtube/channel.md) | ~0.00045 | sync | Fetch a YouTube channel's stats (subscribers, video count, total views, description) and the links on its About page,… |
-| [`youtube/channel-community-posts`](../models/youtube/channel-community-posts.md) | ~0.0012 | sync | List a YouTube channel's community posts by handle or channel ID with cursor pagination (text, likes, image, publish… |
-| [`youtube/channel-lives`](../models/youtube/channel-lives.md) | ~0.0012 | sync | List a YouTube channel's live and past-live streams by handle or channel ID with cursor pagination (title, views,… |
-| [`youtube/channel-playlists`](../models/youtube/channel-playlists.md) | ~0.0012 | sync | List a YouTube channel's playlists by handle or channel ID with cursor pagination (title, video count, thumbnail). |
-| [`youtube/channel-shorts`](../models/youtube/channel-shorts.md) | 0.014286 / call | sync | Get public Shorts from a YouTube channel ID with optional continuation-token pagination. Use it to browse a channel's… |
-| [`youtube/channel-videos`](../models/youtube/channel-videos.md) | 0.014286 / call | sync | Get public videos from a YouTube channel, with optional cursor-based pagination. Use it to browse a channel's uploads… |
-| [`youtube/comment-replies`](../models/youtube/comment-replies.md) | ~0.0012 | sync | List replies to a YouTube comment using a continuation token with cursor pagination (text, author, likes, publish time). |
-| [`youtube/community-post`](../models/youtube/community-post.md) | ~0.0012 | sync | Fetch a single YouTube community post by URL (text, images, channel, publish time). |
-| [`youtube/followers`](../models/youtube/followers.md) | example: 0.001 | sync | Look up aggregate subscriber numbers and profile identifiers for a YouTube channel by handle, channel ID, or channel… |
-| [`youtube/game-lives`](../models/youtube/game-lives.md) | example: 0.045 | sync | List active live broadcasts for a specific video game on YouTube using its channel identifier. Filter streams by… |
-| [`youtube/music-charts`](../models/youtube/music-charts.md) | example: 0.045 | sync | List official YouTube Music chart playlists by country code. Retrieve curated playlists for top tracks, music videos,… |
-| [`youtube/music-new-releases`](../models/youtube/music-new-releases.md) | example: 0.045 | sync | List recent music albums, singles, and curated playlists from YouTube Music with an optional result limit. |
-| [`youtube/playlist`](../models/youtube/playlist.md) | ~0.0012 | sync | List every video in a YouTube playlist (title, length, and channel per video plus playlist owner and totals). |
-| [`youtube/recommended-shorts`](../models/youtube/recommended-shorts.md) | example: 0.001188 | sync | List recommended YouTube Shorts along with video titles, runtimes, URLs, and creator details using optional pagination… |
-| [`youtube/search`](../models/youtube/search.md) | ~0.0005 | sync | Search YouTube and get matching videos (title, channel, views, length, publish time) as normalized JSON. |
-| [`youtube/search-hashtag`](../models/youtube/search-hashtag.md) | ~0.0012 | sync | Search YouTube videos by hashtag with cursor pagination (title, channel, views, length, publish time). |
-| [`youtube/search-shorts`](../models/youtube/search-shorts.md) | ~0.0012 | sync | Search YouTube Shorts by keyword and get matching Shorts (title, views, URL) with cursor pagination as normalized JSON. |
-| [`youtube/top-games`](../models/youtube/top-games.md) | example: 0.045 | sync | List the most popular video games currently streamed on YouTube along with live viewer metrics. Accepts an optional… |
-| [`youtube/trending-shorts`](../models/youtube/trending-shorts.md) | ~0.0012 | sync | List currently trending YouTube Shorts (title, channel, views, likes, duration). |
-| [`youtube/video`](../models/youtube/video.md) | ~0.0008 | sync | Fetch a YouTube video or Short's metadata (title, channel, views, likes, duration, publish date) by URL or ID. |
-| [`youtube/video-captions`](../models/youtube/video-captions.md) | 0.014286 / call | sync | Get available caption tracks for a YouTube video or request captions in SRT, XML, JSON3, or plain-text format. Use it… |
-| [`youtube/video-comment`](../models/youtube/video-comment.md) | 0.014286 / call | sync | Get first-level comments for a YouTube video with sorting, locale options, and cursor pagination. Use it to review… |
-| [`youtube/video-comments`](../models/youtube/video-comments.md) | ~0.0008 | sync | List the comments on a YouTube video or Short by URL with cursor pagination (text, author, likes, reply count). |
-| [`youtube/video-detail`](../models/youtube/video-detail.md) | 0.014286 / call | sync | Get public details for a YouTube video identified by video ID. Use it to inspect a known video before further content… |
-| [`youtube/video-sponsors`](../models/youtube/video-sponsors.md) | ~0.0012 | sync | Detect suspected sponsors and paid promotions in a YouTube video by URL (sponsor names, websites, confidence). |
-| [`youtube/video-transcript`](../models/youtube/video-transcript.md) | ~0.0009 | sync | Fetch the transcript/captions of a YouTube video or Short by URL or ID. |
-| [`youtube/video-transcript-full`](../models/youtube/video-transcript-full.md) | ~0.002 | sync | Fetch a YouTube video or Short transcript with timed segments and its provenance: whether the words are… |
-| [`youtube/web-v2/channel-community-posts`](../models/youtube/web-v2/channel-community-posts.md) | 0.001 / call | sync | Returns community posts from a specific YouTube channel, including text content, polls, votes, and comment counts.… |
-| [`youtube/web-v2/channel-description`](../models/youtube/web-v2/channel-description.md) | 0.001 / call | sync | Returns YouTube channel details including subscriber counts, video totals, view counts, joined date, and social links.… |
-| [`youtube/web-v2/channel-id`](../models/youtube/web-v2/channel-id.md) | 0.001 / call | sync | Resolves a YouTube channel URL to its canonical channel ID. Accepts various channel URL structures including handle,… |
-| [`youtube/web-v2/channel-shorts`](../models/youtube/web-v2/channel-shorts.md) | 0.001 / call (free quota) | sync | Returns a list of YouTube Shorts from a specified channel. Supports lookups by channel identifier or URL, optional… |
-| [`youtube/web-v2/channel-url`](../models/youtube/web-v2/channel-url.md) | 0.001 / call | sync | Returns standard and vanity channel URLs for a specified YouTube channel. Takes a unique channel ID to look up the… |
-| [`youtube/web-v2/channel-videos`](../models/youtube/web-v2/channel-videos.md) | 0.001 / call (free quota) | sync | Returns a list of videos for a specified YouTube channel, including title, duration, URLs, and view counts. Supports… |
-| [`youtube/web-v2/general-search`](../models/youtube/web-v2/general-search.md) | 0.001 / call | sync | YouTube comprehensive search with multiple filter options for precise result filtering. |
-| [`youtube/web-v2/general-search-v2`](../models/youtube/web-v2/general-search-v2.md) | 0.002 / call | sync | Returns YouTube search results matching a query keyword. Supports filtering by content type, upload date, duration,… |
-| [`youtube/web-v2/post-comment-replies`](../models/youtube/web-v2/post-comment-replies.md) | 0.001 / call | sync | Returns second-level comment replies for a YouTube post. Supports pagination using continuation tokens, along with… |
-| [`youtube/web-v2/post-comments`](../models/youtube/web-v2/post-comments.md) | 0.001 / call | sync | Returns comments from a YouTube community post with support for pagination, formatted output, and regional… |
-| [`youtube/web-v2/post-detail`](../models/youtube/web-v2/post-detail.md) | 0.001 / call | sync | Returns detailed information for a YouTube community post, including post text, media attachments, and engagement… |
-| [`youtube/web-v2/related-videos`](../models/youtube/web-v2/related-videos.md) | 0.001 / call | sync | Returns a list of related videos for a given YouTube video by ID or URL. Includes an option to format the returned… |
-| [`youtube/web-v2/search-channels`](../models/youtube/web-v2/search-channels.md) | 0.001 / call (free quota) | sync | Searches YouTube channels by query terms and returns channel listings. Supports paginated results using continuation… |
-| [`youtube/web-v2/search-suggestions`](../models/youtube/web-v2/search-suggestions.md) | 0.001 / call (free quota) | sync | Returns YouTube autocomplete search suggestions for a given keyword query. Supports optional geographic region and… |
-| [`youtube/web-v2/shorts-search`](../models/youtube/web-v2/shorts-search.md) | 0.001 / call | sync | YouTube Shorts specialized search using native YouTube API. |
-| [`youtube/web-v2/shorts-search-v2`](../models/youtube/web-v2/shorts-search-v2.md) | 0.002 / call (free quota) | sync | Searches for YouTube Shorts matching a query keyword. Results can be filtered by upload date and sorted by relevance,… |
-| [`youtube/web-v2/signed-stream-url`](../models/youtube/web-v2/signed-stream-url.md) | 0.001 / call (free quota) | sync | Returns a signed playback stream URL for a specific YouTube video format. Requires a format itag identifier alongside… |
-| [`youtube/web-v2/video-captions`](../models/youtube/web-v2/video-captions.md) | 0.008 / call | sync | Returns available video caption tracks or transcripts in multiple formats, filtered by video identifier and language… |
-| [`youtube/web-v2/video-captions-result`](../models/youtube/web-v2/video-captions-result.md) | 0.0015 / call | sync | Returns the status and finished captions for an asynchronous video caption request by job ID. Supports output formats… |
-| [`youtube/web-v2/video-comment-replies`](../models/youtube/web-v2/video-comment-replies.md) | 0.001 / call | sync | Returns second-level replies for a YouTube video comment using a continuation token, with optional filters for region,… |
-| [`youtube/web-v2/video-comments`](../models/youtube/web-v2/video-comments.md) | 0.001 / call | sync | Retrieves top-level comments for a YouTube video specified by video ID. Supports sorting by top or newest, regional… |
-| [`youtube/web-v2/video-info`](../models/youtube/web-v2/video-info.md) | 0.001 / call (free quota) | sync | Returns detailed video information and caption tracks for a specified YouTube video ID. Supports optional parameters… |
-| [`youtube/web-v2/video-info-v2`](../models/youtube/web-v2/video-info-v2.md) | 0.001 / call (free quota) | sync | Returns comprehensive details for a YouTube video identified by its ID or direct URL, with an option to retrieve a… |
-| [`youtube/web-v2/video-streams`](../models/youtube/web-v2/video-streams.md) | 0.001 / call (free quota) | sync | Returns stream details and media information for a specified YouTube video. Queries accept either a direct video… |
-| [`youtube/web-v2/video-streams-v2`](../models/youtube/web-v2/video-streams-v2.md) | 0.004 / call | sync | Retrieves stream information and playback details for a YouTube video. Queries data using either a video ID or a full… |
-| [`youtube/web/channel-id`](../models/youtube/web/channel-id.md) | 0.001 / call | sync | Retrieves the unique YouTube channel ID associated with a specific channel name. Provide the target channel name to… |
-| [`youtube/web/channel-id-v2`](../models/youtube/web/channel-id-v2.md) | 0.001 / call | sync | Resolves a YouTube channel URL into its unique channel ID and standardized channel URL. Accepts various URL formats… |
-| [`youtube/web/channel-info`](../models/youtube/web/channel-info.md) | 0.001 / call (free quota) | sync | Returns profile details and external links for a specified YouTube channel. Look up channel data using a channel… |
-| [`youtube/web/channel-short-videos`](../models/youtube/web/channel-short-videos.md) | 0.001 / call | sync | Returns a list of YouTube Shorts from a specified channel. Supports pagination through an optional continuation token… |
-| [`youtube/web/channel-url`](../models/youtube/web/channel-url.md) | 0.001 / call | sync | Returns the standard channel URL and vanity handle URL for a specified YouTube channel. Takes a unique channel ID as… |
-| [`youtube/web/relate-video`](../models/youtube/web/relate-video.md) | 0.001 / call | sync | Returns a list of related videos for a given YouTube video ID. Supports pagination using a continuation token to… |
-| [`youtube/web/search-channel`](../models/youtube/web/search-channel.md) | 0.001 / call | sync | Searches videos within a specific YouTube channel using a keyword query. Returns matching video details including… |
-| [`youtube/web/search-video`](../models/youtube/web/search-video.md) | 0.001 / call (free quota) | sync | Search YouTube videos by keyword and get video ID, title, channel, views, length and publish time, with country,… |
-| [`zhihu/answer-list`](../models/zhihu/answer-list.md) | 0.014286 / call | sync | Get answers for a Zhihu question with sorting and pagination controls. Use it to browse responses to a known question… |
-| [`zhihu/collection-contents`](../models/zhihu/collection-contents.md) | example: 0.045 | sync | List items saved within a public Zhihu collection using its web URL or numeric ID. The endpoint returns answers,… |
-| [`zhihu/question-comments`](../models/zhihu/question-comments.md) | example: 0.001 | sync | List top-level comments posted on a Zhihu question using a question URL, answer URL, or numeric question ID. |
-| [`zhihu/related-questions`](../models/zhihu/related-questions.md) | example: 0.001 | sync | List up to five related questions for a given Zhihu question URL or numeric identifier. |
-| [`zhihu/search`](../models/zhihu/search.md) | 0.028571 / call | sync | Search Zhihu by keyword with optional result-type, sort, time-interval, topic-display, and offset controls. Use it to… |
-| [`zhihu/user-articles`](../models/zhihu/user-articles.md) | 0.014286 / call | sync | Get articles published by a Zhihu user with offset pagination and publish-time or upvote sorting. Use it to browse a… |
-| [`zhihu/user-columns`](../models/zhihu/user-columns.md) | example: 0.045 | sync | List the Zhihu columns associated with a user account using their profile link or user identifier. |
-| [`zhihu/user-follow-collections`](../models/zhihu/user-follow-collections.md) | 0.014286 / call | sync | Get Zhihu collections followed by a user, with offset pagination. Use it to browse the collections associated with a… |
-| [`zhihu/user-follow-columns`](../models/zhihu/user-follow-columns.md) | 0.014286 / call | sync | Get Zhihu columns followed by a user, with offset pagination. Use it to browse the columns associated with a known… |
-| [`zhihu/user-follow-topics`](../models/zhihu/user-follow-topics.md) | 0.014286 / call | sync | Get Zhihu topics followed by a user, with offset pagination. Use it to browse the topics associated with a known… |
-| [`zhihu/user-followees`](../models/zhihu/user-followees.md) | 0.014286 / call | sync | Get accounts followed by a Zhihu user, with offset pagination. Use it to explore the outgoing connections of a known… |
-| [`zhihu/user-followers`](../models/zhihu/user-followers.md) | 0.014286 / call | sync | Get accounts that follow a Zhihu user, with offset pagination. Use it to explore the audience connections of a known… |
-| [`zhihu/user-included-articles`](../models/zhihu/user-included-articles.md) | 0.014286 / call | sync | Get the included-article records exposed for a Zhihu user, with offset pagination. Use it to browse that account's… |
-| [`zhihu/user-info`](../models/zhihu/user-info.md) | 0.014286 / call | sync | Get the public profile for a Zhihu user identified by URL token. Use it to inspect an account found through Zhihu… |
-| [`zhihu/user-questions`](../models/zhihu/user-questions.md) | example: 0.045 | sync | List questions asked by a specific Zhihu user using their profile URL or profile ID. Returns question titles,… |
-| [`zhihu/web/ai-search-stream`](../models/zhihu/web/ai-search-stream.md) | 0.005 / call | sync | Returns streaming AI search results from Zhihu based on a query prompt. Supports conversational multi-turn sessions… |
-| [`zhihu/web/answer-detail`](../models/zhihu/web/answer-detail.md) | 0.001 / call (free quota) | sync | Retrieves detailed information for a specific Zhihu answer using its numeric ID, including answer text, timestamps,… |
-| [`zhihu/web/article-search-v3`](../models/zhihu/web/article-search-v3.md) | 0.001 / call (free quota) | sync | Search Zhihu articles and answers by keyword and get titles, excerpts, authors, vote and comment counts, with sorting,… |
-| [`zhihu/web/column-article-detail`](../models/zhihu/web/column-article-detail.md) | 0.001 / call (free quota) | sync | Returns detailed information and metadata for a specific Zhihu column article, including author profile details, using… |
-| [`zhihu/web/column-articles`](../models/zhihu/web/column-articles.md) | 0.001 / call (free quota) | sync | Returns articles from a specific Zhihu column, including titles, content snippets, vote counts, and author profile… |
-| [`zhihu/web/column-comment-config`](../models/zhihu/web/column-comment-config.md) | 0.001 / call | sync | Returns comment settings and options for a Zhihu column article based on the provided article identifier. |
-| [`zhihu/web/column-recommend`](../models/zhihu/web/column-recommend.md) | 0.001 / call | sync | Returns recommended similar columns and articles for a specified Zhihu article ID, with support for pagination limits… |
-| [`zhihu/web/column-relationship`](../models/zhihu/web/column-relationship.md) | 0.001 / call | sync | Returns interaction details and relationship metadata for a Zhihu column article, including endorsement reaction text… |
-| [`zhihu/web/column-search-v3`](../models/zhihu/web/column-search-v3.md) | 0.001 / call | sync | Searches Zhihu columns matching a specified query term. Returns matching column profiles, follower counts, article… |
-| [`zhihu/web/comment-v5`](../models/zhihu/web/comment-v5.md) | 0.001 / call | sync | Get the comments on a Zhihu answer: comment text, author, time, like and reply counts, with sorting and pagination. |
-| [`zhihu/web/ebook-search-v3`](../models/zhihu/web/ebook-search-v3.md) | 0.001 / call | sync | Searches Zhihu for ebooks matching a query term. Returns publication details including commodity IDs, SKU IDs, and… |
-| [`zhihu/web/hot-list`](../models/zhihu/web/hot-list.md) | 0.001 / call (free quota) | sync | Get the Zhihu hot list: trending questions with title, excerpt, heat, answer and follower counts, and links. |
-| [`zhihu/web/hot-recommend`](../models/zhihu/web/hot-recommend.md) | 0.001 / call | sync | Returns hot recommendation items and content snippets from Zhihu Web. Supports pagination through offset and… |
-| [`zhihu/web/pin-comments`](../models/zhihu/web/pin-comments.md) | 0.001 / call | sync | Returns comments for a Zhihu pin, including author details, like counts, and reply counts. Supports sorting by score… |
-| [`zhihu/web/pin-detail`](../models/zhihu/web/pin-detail.md) | 0.001 / call | sync | Retrieves the full content and details of a single Zhihu pin using its unique pin identifier. Returns parsed text… |
-| [`zhihu/web/preset-search`](../models/zhihu/web/preset-search.md) | 0.001 / call | sync | Retrieves preset search recommendations and default placeholder queries from Zhihu Web. Returns trending search terms… |
-| [`zhihu/web/question-answers`](../models/zhihu/web/question-answers.md) | 0.001 / call (free quota) | sync | Returns a list of answers for a specified Zhihu question. Supports pagination through cursor or offset parameters and… |
-| [`zhihu/web/question-detail`](../models/zhihu/web/question-detail.md) | 0.001 / call (free quota) | sync | Retrieves question information on Zhihu using a question ID. Returns the question title, answer counts, comment… |
-| [`zhihu/web/recommend-followees`](../models/zhihu/web/recommend-followees.md) | 0.001 / call | sync | Returns a list of recommended users to follow on Zhihu. Access personalized author and contributor suggestions… |
-| [`zhihu/web/salt-search-v3`](../models/zhihu/web/salt-search-v3.md) | 0.001 / call (free quota) | sync | Returns Zhihu Salt column and chapter search results matching a specified keyword. Supports pagination with offset and… |
-| [`zhihu/web/scholar-search-v3`](../models/zhihu/web/scholar-search-v3.md) | 0.001 / call | sync | Search Zhihu Scholar papers matching specified keywords and filters. Returns paper details including IDs, titles,… |
-| [`zhihu/web/search-recommend`](../models/zhihu/web/search-recommend.md) | 0.001 / call | sync | Returns recommended search queries and trending suggestions from Zhihu Web. Helps discover popular topics and keywords… |
-| [`zhihu/web/search-suggest`](../models/zhihu/web/search-suggest.md) | 0.001 / call (free quota) | sync | Returns search query suggestions and related topics from Zhihu based on a specified search keyword. |
-| [`zhihu/web/sub-comment-v5`](../models/zhihu/web/sub-comment-v5.md) | 0.001 / call | sync | Returns replies to a specific Zhihu comment. Supports pagination through limit and offset parameters alongside custom… |
-| [`zhihu/web/topic-search-v3`](../models/zhihu/web/topic-search-v3.md) | 0.001 / call (free quota) | sync | Searches Zhihu topics by keyword and returns matching topic profiles, follower metrics, and highlighted text matches… |
-| [`zhihu/web/user-answers`](../models/zhihu/web/user-answers.md) | 0.001 / call (free quota) | sync | Returns answers posted by a specific Zhihu user based on their user token. Supports pagination and sorting results by… |
-| [`zhihu/web/user-articles`](../models/zhihu/web/user-articles.md) | 0.001 / call | sync | Retrieves articles posted by a specific Zhihu author using their user identifier. Supports sorting by post date or… |
-| [`zhihu/web/user-collections`](../models/zhihu/web/user-collections.md) | 0.001 / call | sync | Returns collections curated by a specific Zhihu user using their user URL token. Supports pagination controls via… |
-| [`zhihu/web/user-follow-collections`](../models/zhihu/web/user-follow-collections.md) | 0.001 / call | sync | Returns collections followed by a specific Zhihu user using their account identifier. Supports pagination to browse… |
-| [`zhihu/web/user-follow-columns`](../models/zhihu/web/user-follow-columns.md) | 0.001 / call | sync | Returns the list of columns followed by a specific Zhihu user. Supports pagination controls via limit and offset… |
-| [`zhihu/web/user-follow-questions`](../models/zhihu/web/user-follow-questions.md) | 0.001 / call | sync | Returns a list of questions followed by a specified Zhihu user. Supports pagination controls through page size and… |
-| [`zhihu/web/user-follow-topics`](../models/zhihu/web/user-follow-topics.md) | 0.001 / call (free quota) | sync | Returns the list of topics followed by a specific Zhihu user. Filter and paginate results using user token, limit, and… |
-| [`zhihu/web/user-followees`](../models/zhihu/web/user-followees.md) | 0.001 / call | sync | Returns the list of accounts that a specific Zhihu user follows. Supports pagination through limit and offset… |
-| [`zhihu/web/user-followers`](../models/zhihu/web/user-followers.md) | 0.001 / call | sync | Retrieves a paginated list of followers for a specified Zhihu user profile. Supports offset and limit parameters for… |
-| [`zhihu/web/user-included-articles`](../models/zhihu/web/user-included-articles.md) | 0.001 / call | sync | Returns articles included or featured by a specific Zhihu user. Filter results using pagination parameters alongside… |
-| [`zhihu/web/user-info`](../models/zhihu/web/user-info.md) | 0.001 / call | sync | Retrieves public profile metrics and details for a Zhihu user. Returns article counts, answer counts, follower totals,… |
-| [`zhihu/web/user-pins`](../models/zhihu/web/user-pins.md) | 0.001 / call | sync | Returns a list of pins or moments posted by a specific Zhihu user. Supports pagination controls using offset and limit… |
-| [`zhihu/web/user-search-v3`](../models/zhihu/web/user-search-v3.md) | 0.001 / call (free quota) | sync | Search for Zhihu user profiles by query terms. Returns matching accounts along with follower numbers, article counts,… |
-| [`zhihu/web/user-segments`](../models/zhihu/web/user-segments.md) | 0.001 / call | sync | Returns highlighted text segments and line comments for a specified Zhihu member. Supports filtering by content type… |
-| [`zhihu/web/video-list`](../models/zhihu/web/video-list.md) | 0.001 / call | sync | Retrieves a paginated list of videos from the Zhihu web platform. Supports pagination controls through page size and… |
-| [`zhihu/web/video-search-v3`](../models/zhihu/web/video-search-v3.md) | 0.001 / call | sync | Returns Zhihu video search results matching a specified keyword. Supports pagination using offset and limit… |
-| [`zhuanzhuan/bestsellers`](../models/zhuanzhuan/bestsellers.md) | example: 0.045 | sync | Retrieve the top-selling product models over the trailing 30 days across categories on Zhuanzhuan, along with sub-rank… |
-| [`zhuanzhuan/categories`](../models/zhuanzhuan/categories.md) | example: 0.0045 | sync | List categories, brands, or device models across the Zhuanzhuan catalog based on the selected hierarchy level. |
-| [`zhuanzhuan/gold-price`](../models/zhuanzhuan/gold-price.md) | example: 0.025001 | sync | Get the current gold trade-in valuation and approximately 30 days of daily historical rates from Zhuanzhuan. This… |
-| [`zhuanzhuan/item-detail`](../models/zhuanzhuan/item-detail.md) | example: 0.025001 | sync | Look up complete product specifications, pricing, seller statistics, and quality inspection reports for a Zhuanzhuan… |
-| [`zhuanzhuan/market-price`](../models/zhuanzhuan/market-price.md) | example: 0.025001 | sync | Look up second-hand market valuations, active listing ranges, and weekly pricing trends for a specific product model ID. |
+| [`ll-thespacedevs/active-expeditions`](../models/ll-thespacedevs/active-expeditions.md) | ~0.01 | sync | Who is aboard the ISS or Tiangong now, who commands it, and recent spacewalks. |
+| [`ll-thespacedevs/get-launch`](../models/ll-thespacedevs/get-launch.md) | ~0.01 | sync | Live countdown and Go/Hold status for one launch, such as Starship Flight 15, or its webcast and latest change. |
+| [`ll-thespacedevs/people-in-space`](../models/ll-thespacedevs/people-in-space.md) | ~0.01 | sync | How many and which people are in space now, or an astronaut's agency and experience. |
+| [`ll-thespacedevs/previous-launches`](../models/ll-thespacedevs/previous-launches.md) | ~0.01 | sync | Launch history and outcomes: the last flights of a rocket or provider, failures in a period, or a past launch's id… |
+| [`ll-thespacedevs/upcoming-events`](../models/ll-thespacedevs/upcoming-events.md) | ~0.01 | sync | The next docking, spacewalk, static fire or flyby, or what is scheduled at the ISS. |
+| [`ll-thespacedevs/upcoming-launches`](../models/ll-thespacedevs/upcoming-launches.md) | ~0.01 | sync | Finding the next launches of a provider or rocket, or a launch's id before get_launch. |
+| [`llm-stats/get-model`](../models/llm-stats/get-model.md) | ~0.002 | sync | Reading a specific AI model's official summary, organization, release date, and details by model_id or URL. |
+| [`llm-stats/list-benchmarks`](../models/llm-stats/list-benchmarks.md) | ~0.001 | sync | List AI model evaluation benchmarks tracked by LLM Stats with descriptions and URLs. Filter results by category… |
+| [`llm-stats/list-leaderboard`](../models/llm-stats/list-leaderboard.md) | ~0.002 | sync | Comparing top LLMs by intelligence score, context length, pricing, organization, or open-source availability. |
+| [`llm-stats/list-pricing`](../models/llm-stats/list-pricing.md) | ~0.002 | sync | Comparing LLM token pricing, score rank, and provider counts across models. |
+| [`lmarena/list-available-models`](../models/lmarena/list-available-models.md) | 0.01 / call | async | List all models available for direct interaction on LMArena, including their capabilities (input/output modalities),… |
+| [`lmstudio/get-doc`](../models/lmstudio/get-doc.md) | ~0.002 | sync | Reading the full Markdown content of an LM Studio doc or `lms` CLI guide by path or lmstudio.ai/docs URL. |
+| [`lmstudio/list-cli-guides`](../models/lmstudio/list-cli-guides.md) | ~0.002 | sync | Discovering all `lms` CLI commands for serving models, downloading/loading GGUF/MLX models, streaming logs, and… |
+| [`lmstudio/search-docs`](../models/lmstudio/search-docs.md) | ~0.002 | sync | Finding LM Studio docs pages for local model serving, OpenAI-compatible APIs, SDKs, integrations, and CLI usage. |
+| [`lobsters/active-stories`](../models/lobsters/active-stories.md) | example: 0.045 | sync | List active stories from Lobsters sorted by recent comments. Accepts an optional pagination token to retrieve… |
+| [`lobsters/comments`](../models/lobsters/comments.md) | example: 0.001188 | sync | Get all comments from a Lobsters story in page order using a story URL or short code. |
+| [`lobsters/domain-stories`](../models/lobsters/domain-stories.md) | example: 0.045 | sync | List Lobsters stories linking to a specific web domain, ordered from newest to oldest. |
+| [`lobsters/latest-posts`](../models/lobsters/latest-posts.md) | example: 0.001188 | sync | List recent story submissions from the Lobsters newest feed in chronological site order using optional pagination… |
+| [`lobsters/post-detail`](../models/lobsters/post-detail.md) | example: 0.001188 | sync | Get metadata, scores, tags, and external links for a single Lobsters story using its URL or short code. |
+| [`lobsters/profile`](../models/lobsters/profile.md) | example: 0.001188 | sync | Get public profile information for a Lobsters user using their username or profile URL. |
+| [`lobsters/tag-posts`](../models/lobsters/tag-posts.md) | example: 0.001188 | sync | List stories from Lobsters assigned to a specific tag in site display order. Requires a tag name and supports… |
+| [`lobsters/tags`](../models/lobsters/tags.md) | example: 0.0045 | sync | List all topic tags on Lobsters with metadata including descriptions, categories, and permission flags. An optional… |
+| [`lobsters/trending`](../models/lobsters/trending.md) | example: 0.001188 | sync | List hot stories from the Lobsters front page in current site order using an optional pagination token. |
+| [`logitech/get-product`](../models/logitech/get-product.md) | ~0.002 | sync | Extracting price, stock availability, SKU/product ID, category, keywords, rating, and images for a Logitech product… |
+| [`logitech/list-categories`](../models/logitech/list-categories.md) | ~0.001 | sync | List Logitech hardware categories with slugs, names, descriptions, and store URLs. Filter segments using a search… |
+| [`logitech/list-category-products`](../models/logitech/list-category-products.md) | ~0.002 | sync | Retrieving the ordered list of Logitech product slugs and URLs in a category like mice, keyboards, or webcams. |
+| [`logitech/search-catalog`](../models/logitech/search-catalog.md) | ~0.002 | sync | Finding Logitech product slugs and canonical URLs across the full hardware catalog. |
+| [`loopnet/broker-profile`](../models/loopnet/broker-profile.md) | 0.03 / call | async | Get broker profile and contact information including phone numbers, company name, and professional designations. The… |
+| [`lottiefiles/get-animation`](../models/lottiefiles/get-animation.md) | ~0.002 | sync | Inspecting a specific LottieFiles animation's JSON/dotLottie URLs, frame rate, file size, likes, downloads, and… |
+| [`lottiefiles/list-animations`](../models/lottiefiles/list-animations.md) | ~0.002 | sync | Discovering curated featured animations, top popular assets, or newly published community animations. |
+| [`lottiefiles/list-trending-searches`](../models/lottiefiles/list-trending-searches.md) | ~0.002 | sync | Monitoring popular motion design search trends on LottieFiles. |
+| [`lottiefiles/search-animations`](../models/lottiefiles/search-animations.md) | ~0.002 | sync | Finding free Lottie JSON/dotLottie animations, preview GIFs, and creator metadata by topic or UI state. |
+| [`lowendtalk/category-posts`](../models/lowendtalk/category-posts.md) | examples: 0.001188–0.00594 | sync | List recent discussions from a specific LowEndTalk category slug. Returns opening post contents, author usernames,… |
+| [`lowendtalk/comments`](../models/lowendtalk/comments.md) | example: 0.001188 | sync | List comments from a LowEndTalk discussion using a thread link or discussion ID. |
+| [`lowendtalk/latest-posts`](../models/lowendtalk/latest-posts.md) | examples: 0.001188–0.00594 | sync | List recent discussions from LowEndTalk with opening post text, categories, and author details using optional… |
+| [`lowendtalk/post-detail`](../models/lowendtalk/post-detail.md) | example: 0.001188 | sync | Get the title, opening post content, author, and timestamp of a LowEndTalk discussion by URL or discussion ID. |
+| [`lowes/search`](../models/lowes/search.md) | 0.01 / call | sync | Search product listings across Lowes.com using search queries, location constraints, and category filters. Returns… |
+| [`luma/discover-events`](../models/luma/discover-events.md) | ~0.002 | sync | Find upcoming tech, AI, crypto, or local city events listed on Luma Discover. |
+| [`luma/list-discover-places`](../models/luma/list-discover-places.md) | ~0.002 | sync | Look up valid place_api_id or category_slug values before calling discover_events. |
+| [`luma/resolve-url`](../models/luma/resolve-url.md) | ~0.001 | sync | Look up any Luma URL or slug to retrieve its underlying entity type, internal API ID, title, and description for… |
+| [`macosicongallery/get-icon`](../models/macosicongallery/get-icon.md) | ~0.01 | sync | Details and credits for an icon found with list_icons or list_collection_icons, or a pasted… |
+| [`macosicongallery/list-collection-icons`](../models/macosicongallery/list-collection-icons.md) | ~0.01 | sync | Browse icons by color or category (which list_icons cannot filter), see an app's icon history from get_icon's app_id,… |
+| [`macosicongallery/list-collections`](../models/macosicongallery/list-collections.md) | ~0.01 | sync | Find the slug of a color, category, year, designer, developer or app to pass to list_collection_icons or list_icons,… |
+| [`macosicongallery/list-icons`](../models/macosicongallery/list-icons.md) | ~0.01 | sync | Find an app's icon or its history, list recent or year-filtered icons, or list a designer's or developer's icons. |
+| [`makerworld/get-maker`](../models/makerworld/get-maker.md) | ~0.01 | sync | When a design card or search result gave you a maker uid. |
+| [`makerworld/get-model`](../models/makerworld/get-model.md) | ~0.01 | sync | After search_models, related_models or list_category returned a design id, or when the user pastes a… |
+| [`makerworld/get-model-reviews`](../models/makerworld/get-model-reviews.md) | ~0.01 | sync | After get_model, to read what makers who printed the model report. |
+| [`makerworld/list-category`](../models/makerworld/list-category.md) | ~0.01 | sync | For discovery without a keyword. |
+| [`makerworld/related-models`](../models/makerworld/related-models.md) | ~0.01 | sync | To widen a shortlist from a known design id. |
+| [`makerworld/search-makers`](../models/makerworld/search-makers.md) | ~0.01 | sync | To resolve a maker name to a uid for get_maker. |
+| [`makerworld/search-models`](../models/makerworld/search-models.md) | ~0.01 | sync | Start here to find design ids from a product description. |
+| [`maoyan/box-office-daily`](../models/maoyan/box-office-daily.md) | example: 0.159583 | sync | List the daily mainland China theatrical box office rankings, revenue shares, and market totals for a specified date.… |
+| [`maoyan/box-office-realtime`](../models/maoyan/box-office-realtime.md) | example: 0.111584 | sync | Get current real-time mainland China theatrical box office charts and market totals from Maoyan Pro. |
+| [`maoyan/cinema-detail`](../models/maoyan/cinema-detail.md) | example: 0.025001 | sync | Look up showtimes, ticket rates, movie schedules, and snack deals for a specified Maoyan cinema. |
+| [`maoyan/cinema-filters`](../models/maoyan/cinema-filters.md) | example: 0.0045 | sync | Retrieve cinema filter options for a specified city, including brands, administrative districts, subway stations, hall… |
+| [`maoyan/cinemas`](../models/maoyan/cinemas.md) | example: 0.045 | sync | List cinemas in a specific city with ticketing policies, minimum prices, and location details using a city ID. Filter… |
+| [`maoyan/cities`](../models/maoyan/cities.md) | example: 0.0045 | sync | List all cities with cinema listings on Maoyan ordered by popularity, with an optional result limit. |
+| [`maoyan/coming-soon`](../models/maoyan/coming-soon.md) | example: 0.304791 | sync | List all upcoming movies scheduled for release in a specific city on Maoyan, ordered by release date. |
+| [`maoyan/comments`](../models/maoyan/comments.md) | example: 0.025001 | sync | List short reviews and ratings for a film on Maoyan using a movie identifier or film URL. Filter by latest entries or… |
+| [`maoyan/most-expected`](../models/maoyan/most-expected.md) | example: 0.024 | sync | List upcoming theatrical releases ranked by user wish counts for a specified city on Maoyan. |
+| [`maoyan/movie-box-office`](../models/maoyan/movie-box-office.md) | example: 0.045 | sync | Get daily mainland China box office revenue and performance figures for a movie using its Maoyan ID or web link. |
+| [`maoyan/movie-cinema-filters`](../models/maoyan/movie-cinema-filters.md) | example: 0.0045 | sync | Get available cinema search filters for a specific film in a selected city and date. It returns counts and identifiers… |
+| [`maoyan/movie-cinemas`](../models/maoyan/movie-cinemas.md) | example: 0.045 | sync | List cinemas screening a specific film within a selected city for a given date. Filter by format, hall type, brand,… |
+| [`maoyan/movie-detail`](../models/maoyan/movie-detail.md) | example: 0.025001 | sync | Get detailed metadata, ratings, cast lists, and box office performance for a specific film on Maoyan using its… |
+| [`maoyan/now-showing`](../models/maoyan/now-showing.md) | example: 0.045 | sync | List movies currently screening, on presale, or in preview screenings in a given city using its Maoyan city identifier. |
+| [`maoyan/search`](../models/maoyan/search.md) | example: 0.045 | sync | Search Maoyan for movies, series, and shows matching a title keyword. Returns titles, ratings, cast, directors,… |
+| [`maoyan/show-dates`](../models/maoyan/show-dates.md) | example: 0.0045 | sync | List upcoming showtime dates for a specific film in a selected city using Maoyan movie and city identifiers. |
+| [`marketbeat/analyst-ratings`](../models/marketbeat/analyst-ratings.md) | 0.02 / call | async | Get historical monthly analyst rating counts and breakdown. Returns time series data with buy, hold, sell, strong buy… |
+| [`marketbeat/competitors`](../models/marketbeat/competitors.md) | 0.01 / call | async | Get competitor comparison data for a stock. Returns multiple comparison tables covering earnings/valuation,… |
+| [`marketbeat/earnings`](../models/marketbeat/earnings.md) | 0.01 / call | async | Get earnings estimates and historical earnings data including EPS estimates (low, high, average), number of analyst… |
+| [`marketbeat/financial-statements`](../models/marketbeat/financial-statements.md) | 0.02 / call | async | Get financial statements including annual and quarterly income statements, cash flow statements, balance sheets, and… |
+| [`marketbeat/insider-trades`](../models/marketbeat/insider-trades.md) | 0.01 / call | async | Get recent insider transactions for a stock including transaction dates, insider names, buy/sell actions, share… |
+| [`marketbeat/institutional-ownership`](../models/marketbeat/institutional-ownership.md) | 0.01 / call | async | Get institutional ownership data including top institutional holders, their share positions, market value, portfolio… |
+| [`marketbeat/marketrank`](../models/marketbeat/marketrank.md) | 0.01 / call | async | Get MarketRank scores and component details for a stock. Includes overall percentile score and individual category… |
+| [`marketbeat/profitability-metrics`](../models/marketbeat/profitability-metrics.md) | 0.01 / call | async | Get key profitability, valuation, debt, and other financial metrics for a stock. Returns a flat key-value mapping of… |
+| [`marketbeat/search-stocks`](../models/marketbeat/search-stocks.md) | 0.01 / call | async | Search for stock tickers by company name or symbol. Returns matching stocks with ticker, exchange, name, and URL path. |
+| [`marketbeat/short-interest`](../models/marketbeat/short-interest.md) | 0.01 / call | async | Get short interest statistics and historical short interest data for a stock. Summary includes current short interest,… |
+| [`marketbeat/stock-forecast`](../models/marketbeat/stock-forecast.md) | 0.01 / call | async | Get analyst forecast data including consensus rating breakdown over time periods, consensus comparison against sector… |
+| [`marketbeat/stock-headlines`](../models/marketbeat/stock-headlines.md) | 0.01 / call | async | Get recent news headlines for a stock from various sources. Each headline includes the title, URL, relative date, and… |
+| [`marketbeat/stock-overview`](../models/marketbeat/stock-overview.md) | 0.01 / call | async | Get comprehensive stock overview including current price, day change, key stats, company description, and company… |
+| [`marketplace-atlassian/app`](../models/marketplace-atlassian/app.md) | ~0.01 | sync | Details, install counts and review counts for a known app. |
+| [`marketplace-atlassian/category`](../models/marketplace-atlassian/category.md) | ~0.01 | sync | Browse a category (admin-tools, content-communication, data-analytics, project-management, software-development, ...)… |
+| [`marketplace-atlassian/pricing`](../models/marketplace-atlassian/pricing.md) | ~0.01 | sync | Pricing tiers for a known app_id (or app_key). |
+| [`marketplace-atlassian/reviews`](../models/marketplace-atlassian/reviews.md) | ~0.01 | sync | Review counts and review text for a known app_key (or app_id). |
+| [`marketplace-atlassian/search`](../models/marketplace-atlassian/search.md) | ~0.01 | sync | Discovery: find apps by keyword or browse a product/hosting/vendor/tag listing. |
+| [`marketplace-atlassian/vendor`](../models/marketplace-atlassian/vendor.md) | ~0.01 | sync | Who posts an app and what else they post. |
+| [`marketplace-atlassian/versions`](../models/marketplace-atlassian/versions.md) | ~0.01 | sync | Release history for a known app_id (or app_key). |
+| [`marketstack/corporate-actions-dividends`](../models/marketstack/corporate-actions-dividends.md) | ~0.02 | sync | Read the dividend history of one stock ticker: amount, ex-dividend, record, payment, and declaration dates, and… |
+| [`marketstack/corporate-actions-splits`](../models/marketstack/corporate-actions-splits.md) | ~0.02 | sync | Read the stock split history of one ticker: the date, the ratio such as 4-for-1, and the numeric factor. |
+| [`marketstack/exchanges-list`](../models/marketstack/exchanges-list.md) | ~0.02 | sync | Find a stock exchange and its MIC code, country, city, and website, or page through all of them. |
+| [`marketstack/prices-eod`](../models/marketstack/prices-eod.md) | ~0.02 | sync | Read daily open, high, low, close, and volume for one stock ticker, with split and dividend adjusted values. |
+| [`marketstack/tickers-detail`](../models/marketstack/tickers-detail.md) | ~0.2 | sync | Read the company profile behind one ticker: sector, industry, employees, IPO date, key executives, addresses, website,… |
+| [`marketstack/tickers-search`](../models/marketstack/tickers-search.md) | ~0.02 | sync | Resolve a company name or symbol fragment to Marketstack tickers, or list the tickers on one exchange, with flags for… |
+| [`marktplaats-nl/listing`](../models/marktplaats-nl/listing.md) | ~0.01 | sync | Details of one classified found with search or pasted as a marktplaats.nl/v/... |
+| [`marktplaats-nl/search`](../models/marktplaats-nl/search.md) | ~0.01 | sync | Finding second-hand or new items for sale in the Netherlands: call with a query, then narrow with… |
+| [`mastodon/custom-emojis`](../models/mastodon/custom-emojis.md) | example: 0.0045 | sync | List custom emojis available on a specified Mastodon server along with their categories, image links, and shortcodes.… |
+| [`mastodon/featured-tags`](../models/mastodon/featured-tags.md) | example: 0.045 | sync | List the featured hashtags pinned to a Mastodon user profile along with post counts for each tag. Provide a username,… |
+| [`mastodon/fediverse-stats`](../models/mastodon/fediverse-stats.md) | example: 0.045 | sync | Retrieve network-wide metrics for Mastodon, including server counts, total accounts, and active users over time or… |
+| [`mastodon/followers`](../models/mastodon/followers.md) | example: 0.005 | sync | List accounts following a designated Mastodon profile along with their account metadata and metrics. Supply an account… |
+| [`mastodon/following`](../models/mastodon/following.md) | example: 0.005 | sync | List the accounts that a target Mastodon user follows, along with their profile details and engagement metrics.… |
+| [`mastodon/hashtag`](../models/mastodon/hashtag.md) | examples: 0.002084–0.01042 | sync | Get public posts tagged with a specific hashtag from a target Mastodon instance. Provide a hashtag without the hash… |
+| [`mastodon/hashtag-detail`](../models/mastodon/hashtag-detail.md) | example: 0.001 | sync | Look up seven-day post volumes and distinct account totals for a specified hashtag on a Mastodon server. Returns… |
+| [`mastodon/instance-activity`](../models/mastodon/instance-activity.md) | example: 0.045 | sync | Get weekly usage metrics for a specified Mastodon server, including counts for logins, posts, and new user… |
+| [`mastodon/likers`](../models/mastodon/likers.md) | example: 0.005 | sync | List accounts that favourited a specific Mastodon post using its numeric ID or public web link. |
+| [`mastodon/poll-detail`](../models/mastodon/poll-detail.md) | example: 0.001 | sync | Get voting tallies, option breakdowns, voter counts, and expiration data for a specific Mastodon poll using its poll ID. |
+| [`mastodon/post-detail`](../models/mastodon/post-detail.md) | example: 0.001 | sync | Get engagement metrics, text content, author data, and mentions for a specific Mastodon post using its ID or URL. |
+| [`mastodon/post-edits`](../models/mastodon/post-edits.md) | example: 0.005021 | sync | Get the complete revision history for a Mastodon post, ordered from oldest to newest version. Accepts a numeric post… |
+| [`mastodon/post-thread`](../models/mastodon/post-thread.md) | example: 0.001 | sync | Fetch a specific Mastodon post along with its entire conversation context, including parent posts and reply threads.… |
+| [`mastodon/posts-batch`](../models/mastodon/posts-batch.md) | example: 0.005021 | sync | Retrieve full post details, engagement statistics, and author information for up to 20 Mastodon post IDs from a… |
+| [`mastodon/profile`](../models/mastodon/profile.md) | example: 0.002084 | sync | Get profile metadata, statistics, and bio details for a specific Mastodon user handle and instance. |
+| [`mastodon/profiles-batch`](../models/mastodon/profiles-batch.md) | example: 0.005021 | sync | Look up full profile details for up to 20 accounts on a given Mastodon server using their account IDs. |
+| [`mastodon/reposters`](../models/mastodon/reposters.md) | example: 0.005 | sync | List Mastodon accounts that boosted or reblogged a specific post using its ID or direct link. |
+| [`mastodon/search`](../models/mastodon/search.md) | example: 0.005021 | sync | Search for Mastodon accounts or hashtags matching a specific keyword on a chosen server instance. |
+| [`mastodon/servers`](../models/mastodon/servers.md) | example: 0.012605 | sync | List Mastodon instances listed in the project directory filtered by category, language, or search terms. |
+| [`mastodon/timeline`](../models/mastodon/timeline.md) | examples: 0.002084–0.01042 | sync | List recent public posts from a specified Mastodon instance timeline. Accepts an instance domain, a result limit, and… |
+| [`mastodon/trending`](../models/mastodon/trending.md) | examples: 0.002084–0.01042 | sync | List currently trending posts from a chosen Mastodon instance. Accepts an optional instance domain, result limit, and… |
+| [`mastodon/user-posts`](../models/mastodon/user-posts.md) | examples: 0.002084–0.01042 | sync | Retrieve public status changes from a specified Mastodon account. Provide an account handle and an optional instance… |
+| [`mcp-registry/mcp-spaces`](../models/mcp-registry/mcp-spaces.md) | example: 0.026979 | sync | List public Hugging Face Spaces related to Model Context Protocol (MCP) filtered by keyword and ordered by popularity,… |
+| [`mcp-registry/namespace-servers`](../models/mcp-registry/namespace-servers.md) | example: 0.006958 | sync | List Model Context Protocol (MCP) servers sharing a specific reverse-domain namespace prefix. Returns server metadata,… |
+| [`mcp-registry/package-servers`](../models/mcp-registry/package-servers.md) | example: 0.006958 | sync | List installable Model Context Protocol servers distributed across package managers such as npm, PyPI, and OCI. Filter… |
+| [`mcp-registry/recent-servers`](../models/mcp-registry/recent-servers.md) | example: 0.006958 | sync | List Model Context Protocol servers ordered by their latest modification timestamp. Pass an optional page token to… |
+| [`mcp-registry/registry-stats`](../models/mcp-registry/registry-stats.md) | example: 0.0045 | sync | Get aggregate statistics on MCP servers, including counts by transport protocol, package registry, and leading… |
+| [`mcp-registry/remote-servers`](../models/mcp-registry/remote-servers.md) | example: 0.006958 | sync | List remote Model Context Protocol servers accessible via network endpoints, filtered by transport protocol or search… |
+| [`mcp-registry/search`](../models/mcp-registry/search.md) | example: 0.006958 | sync | Search Model Context Protocol servers by matching a keyword against server names, titles, and descriptions. Returns… |
+| [`mcp-registry/server-detail`](../models/mcp-registry/server-detail.md) | example: 0.001 | sync | Get metadata, package installation targets, repository links, and endpoint configurations for a specified MCP server. |
+| [`mcp-registry/server-versions`](../models/mcp-registry/server-versions.md) | example: 0.007188 | sync | List all historical versions of a specified Model Context Protocol server in reverse chronological order using its… |
+| [`mcp-registry/space-detail`](../models/mcp-registry/space-detail.md) | example: 0.001 | sync | Look up metadata and runtime status for a specific Hugging Face Space using its space identifier or URL. |
+| [`mdpi/get-article`](../models/mdpi/get-article.md) | ~0.01 | sync | When a user pastes an MDPI article link or DOI, or needs an MDPI paper's full text, figure image URLs and captions,… |
+| [`mdpi/search-articles`](../models/mdpi/search-articles.md) | ~0.01 | sync | To find MDPI papers on a topic or list recent articles in one MDPI journal before reading one with get_article. |
+| [`mediaexpert-pl/category`](../models/mediaexpert-pl/category.md) | ~0.01 | sync | Browse or monitor prices across a mediaexpert.pl category (for example smartphones or TVs) page by page, then pass an… |
+| [`mediaexpert-pl/product`](../models/mediaexpert-pl/product.md) | ~0.01 | sync | Price, availability and specs for a mediaexpert.pl product URL, pasted or taken from `category` items. |
+| [`mediamarkt-nl/product`](../models/mediamarkt-nl/product.md) | ~0.01 | sync | Details, specs and EAN for an article number from `search` or a pasted mediamarkt.nl product URL. |
+| [`mediamarkt-nl/search`](../models/mediamarkt-nl/search.md) | ~0.01 | sync | Finding Dutch MediaMarkt products, prices and availability by keyword, or looking one product up by EAN/GTIN (exact… |
+| [`medicare/get-dataset`](../models/medicare/get-dataset.md) | ~0.002 | sync | Get metadata, publication timelines, direct CSV download links, and data dictionary references for a CMS dataset by… |
+| [`medicare/query-rows`](../models/medicare/query-rows.md) | ~0.002 | sync | Pull structured Medicare provider rows by dataset ID. Filter, sort, and paginate records for facility ratings, quality… |
+| [`medicare/search-datasets`](../models/medicare/search-datasets.md) | ~0.002 | sync | Discovering Medicare provider quality, hospital, nursing home, home health, hospice, dialysis, and clinician dataset… |
+| [`medium/article-detail`](../models/medium/article-detail.md) | example: 0.002374 | sync | Retrieve full article text, metadata, author details, and engagement counts for a single Medium story using its URL or… |
+| [`medium/comments`](../models/medium/comments.md) | example: 0.025001 | sync | Get up to 25 reader responses and engagement metrics for a Medium story using its URL or story ID. |
+| [`medium/followers`](../models/medium/followers.md) | example: 0.009291 | sync | List accounts that follow a specified Medium author or publication using their username or profile URL. |
+| [`medium/following`](../models/medium/following.md) | example: 0.009291 | sync | List the accounts that a specific Medium author follows using their username or profile link. |
+| [`medium/profile`](../models/medium/profile.md) | example: 0.002374 | sync | Look up public profile details for a Medium user using their username or profile link. |
+| [`medium/publication`](../models/medium/publication.md) | examples: 0.002084–0.006252 | sync | Retrieve articles from a specified Medium publication using its slug or URL. |
+| [`medium/publication-info`](../models/medium/publication-info.md) | example: 0.009 | sync | Get profile and metadata for a Medium publication using its slug, URL, or custom domain. Returns details such as… |
+| [`medium/publication-search`](../models/medium/publication-search.md) | example: 0.045 | sync | Search Medium publications by keyword and retrieve matching publication profiles, subscriber counts, and identifiers. |
+| [`medium/related-tags`](../models/medium/related-tags.md) | example: 0.0045 | sync | List topics related to a specific Medium tag along with follower counts and post totals. |
+| [`medium/search`](../models/medium/search.md) | example: 0.023876 | sync | Search Medium stories matching a keyword and retrieve article metadata including titles, excerpts, authors, and… |
+| [`medium/tag`](../models/medium/tag.md) | examples: 0.002084–0.006252 | sync | List articles categorized under a specific Medium topic tag. Provide a tag slug to retrieve article titles, excerpts,… |
+| [`medium/tag-info`](../models/medium/tag-info.md) | example: 0.001 | sync | Look up follower and post counts for a specific Medium topic using its tag slug or URL. |
+| [`medium/tag-search`](../models/medium/tag-search.md) | example: 0.0045 | sync | Search Medium topics and tags matching a keyword query. Returns matching topic records with their follower counts,… |
+| [`medium/user-posts`](../models/medium/user-posts.md) | examples: 0.002084–0.006252 | sync | List articles posted by a specific Medium user along with engagement counts and body text using their username or… |
 
-Page 29 of 30 · [All api ranges](../INDEX.md#api) · [Previous page](api-28.md) · [Next page](api-30.md)
+Page 29 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-28.md) · [Next page](api-30.md)

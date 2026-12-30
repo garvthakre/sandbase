@@ -1,0 +1,69 @@
+{
+  "name": "rrcsearch3-neubus/filings-file",
+  "display_name": "Railroad Commission of Texas Filings File",
+  "type": "api",
+  "vendor": "Railroad Commission of Texas",
+  "vendor_slug": "rrcsearch3-neubus",
+  "description": "Downloading a Texas RRC filing's PDF after filings_search: call with offset 0, then with next_offset until complete is true, and join the decoded parts in order.",
+  "tags": [
+    "api",
+    "rrcsearch3-neubus",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "rrcsearch3-neubus",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/rrcsearch3-neubus/filings-file"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "file_id",
+      "profile_id"
+    ],
+    "properties": {
+      "length": {
+        "type": "number",
+        "example": 10,
+        "description": "Most bytes to return (default and maximum 5242880)."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "First byte to return (default 0); pass the previous answer's next_offset."
+      },
+      "file_id": {
+        "type": "string",
+        "example": "b5c09d75-da79-4366-a5a0-a9e07756b88c",
+        "description": "records[].files[].file_id from filings_search. Pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$."
+      },
+      "profile_id": {
+        "type": "number",
+        "example": 3,
+        "description": "The profile_id the file was found under."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.001)",
+    "formula_variables": [],
+    "reference_price": 0.001
+  },
+  "readme": "# Railroad Commission of Texas Filings File API\n\nThis API retrieves the binary content of a specific Railroad Commission of Texas filing document as a base64-encoded string. It requires a `file_id` and `profile_id`, typically obtained from search results, along with optional byte offsets to paginate through larger files.\n\n## Use cases\n\n- Download official regulatory PDF documents filed with the Railroad Commission of Texas.\n- Retrieve large public well logs or permit filings in manageable 5 MiB binary chunks.\n- Reconstruct multi-part filing documents locally by concatenating decoded base64 segments.\n- Archive historical oil and gas compliance filings returned from search queries.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/rrcsearch3-neubus/filings-file\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"file_id\": \"b5c09d75-da79-4366-a5a0-a9e07756b88c\", \"profile_id\": 3}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `file_id` | string | Yes | records[].files[].file_id from filings_search. Pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$. |\n| `length` | number | No | Most bytes to return (default and maximum 5242880). |\n| `offset` | number | No | First byte to return (default 0); pass the previous answer's next_offset. |\n| `profile_id` | number | Yes | The profile_id the file was found under. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"complete\": false,\n  \"content_base64\": \"DQoNCg0KDQolUERGLTEuNQ0lpunPxCANMjMyMyAwIG9iag08PC9MaW5lYXJpemVkIDEvTyAyMzI1L0ggWyA5OTIgMjMyMl0vTCA3NDA0NTkwL0UgODIxMDAvTiA5ODEvVCA3MzU4MDEyPj4NZW5kb2JqDSAgI...\",\n  \"file_id\": \"b5c09d75-da79-4366-a5a0-a9e07756b88c\",\n  \"length\": 5242880,\n  \"mime_type\": \"application/octet-stream\",\n  \"next_offset\": 5242880,\n  \"offset\": 0,\n  \"page_count\": null,\n  \"profile_id\": 3,\n  \"size_bytes\": 7414914\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `complete` | Indicates whether the entire file has been returned (`true`) or if further chunks remain (`false`). |\n| `content_base64` | The chunk of file data encoded as a base64 string. |\n| `file_id` | The UUID identifier of the retrieved file. |\n| `length` | The number of bytes included in this chunk, up to a maximum of 5,242,880 bytes (5 MiB). |\n| `mime_type` | The MIME type of the file content, such as `application/octet-stream`. |\n| `next_offset` | The byte offset to provide in the subsequent request to fetch the next chunk. |\n| `offset` | The starting byte position returned in this response. |\n| `page_count` | The total number of document pages, or `null` if not determined. |\n| `profile_id` | The integer profile identifier under which the file is stored. |\n| `size_bytes` | The total size of the complete file in bytes. |\n\n## Notes\n\n- Obtain the required `file_id` and `profile_id` by first querying [rrcsearch3-neubus/filings-search](/apis/rrcsearch3-neubus/filings-search).\n- Responses are capped at a maximum of 5,242,880 bytes (5 MiB); files larger than this limit require sequential requests using `next_offset` until `complete` is `true`.\n- `file_id` must be formatted as a standard 36-character UUID string.\n- Data comes from Railroad Commission of Texas and is returned as the source publishes it.\n\n## Pricing\n\n$0.001 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/rrcsearch3-neubus/filings-file",
+  "created_at": "2026-12-28T15:21:19.898Z"
+}

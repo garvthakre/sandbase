@@ -1,0 +1,93 @@
+{
+  "name": "lever/postings",
+  "display_name": "Lever job boards Postings",
+  "type": "api",
+  "vendor": "Lever job boards",
+  "vendor_slug": "lever",
+  "description": "Enumerate or filter a company's openings when you know its Lever board slug (the <company> in https://jobs.lever.co/<company>).",
+  "tags": [
+    "api",
+    "lever",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "lever",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/lever/postings"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "company"
+    ],
+    "properties": {
+      "skip": {
+        "type": "number",
+        "example": 0,
+        "description": "Offset into the filtered list; pass `next_skip` from the previous page to continue."
+      },
+      "team": {
+        "type": "string",
+        "description": "Exact team category string (server-side filter, case-insensitive on Lever's side, e.g. Platform)."
+      },
+      "level": {
+        "type": "string",
+        "description": "Exact level category string (server-side filter; many boards post no level and then return no postings)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Page size."
+      },
+      "region": {
+        "type": "string",
+        "example": "us",
+        "description": "Lever data center hosting the board: `us` (jobs.lever.co, api.lever.co) or `eu` (jobs.eu.lever.co, api.eu.lever.co). A board exists in exactly one region; the other answers not_found."
+      },
+      "company": {
+        "type": "string",
+        "example": "leverdemo-8",
+        "description": "Board slug: the <company> segment of https://jobs.lever.co/<company>, as published (e.g. spotify, palantir, leverdemo-8). Pattern: ^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$."
+      },
+      "location": {
+        "type": "string",
+        "description": "Exact location string (server-side filter, case-sensitive; matches any of the posting's locations, e.g. Stockholm)."
+      },
+      "commitment": {
+        "type": "string",
+        "description": "Exact commitment category string (server-side filter, e.g. Permanent, Full-time)."
+      },
+      "department": {
+        "type": "string",
+        "description": "Exact department category string (server-side filter, e.g. Engineering)."
+      },
+      "include_body": {
+        "type": "boolean",
+        "example": false,
+        "description": "Include the full description (`body`) on every item. Each body is roughly 5-15 KB."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Lever job boards Postings API\n\nThis API returns active job postings for a specified Lever-hosted career board. It requires the company board slug and accepts optional server-side filters such as department, team, location, commitment, and level. Results support offset-based pagination and can optionally include the full HTML job description.\n\n## Use cases\n\n- Sync open vacancies from an organization's Lever board directly into an internal job portal.\n- Monitor specific career openings filtered by team or location, such as remote Engineering positions.\n- Aggregate structured job data, application URLs, and salary listings across multiple employers.\n- Collect posting IDs to schedule deeper, individual job detail queries using the single posting endpoint.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/lever/postings\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"company\": \"leverdemo-8\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `commitment` | string | No | Exact commitment category string (server-side filter, e.g. Permanent, Full-time). |\n| `company` | string | Yes | Board slug: the <company> segment of https://jobs.lever.co/<company>, as published (e.g. spotify, palantir, leverdemo-8). Pattern: ^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$. |\n| `department` | string | No | Exact department category string (server-side filter, e.g. Engineering). |\n| `include_body` | boolean | No | Include the full description (`body`) on every item. Each body is roughly 5-15 KB. |\n| `level` | string | No | Exact level category string (server-side filter; many boards post no level and then return no postings). |\n| `limit` | number | No | Page size. |\n| `location` | string | No | Exact location string (server-side filter, case-sensitive; matches any of the posting's locations, e.g. Stockholm). |\n| `region` | string | No | Lever data center hosting the board: `us` (jobs.lever.co, api.lever.co) or `eu` (jobs.eu.lever.co, api.eu.lever.co). A board exists in exactly one region; the other answers not_found. |\n| `skip` | number | No | Offset into the filtered list; pass `next_skip` from the previous page to continue. |\n| `team` | string | No | Exact team category string (server-side filter, case-insensitive on Lever's side, e.g. Platform). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"api_url\": \"https://api.lever.co/v0/postings/leverdemo-8?mode=json&skip=0&limit=26\",\n  \"board_url\": \"https://jobs.lever.co/leverdemo-8\",\n  \"company\": \"leverdemo-8\",\n  \"count\": 25,\n  \"filters\": {\n    \"commitment\": null,\n    \"department\": null,\n    \"level\": null,\n    \"location\": null,\n    \"team\": null\n  },\n  \"has_more\": true,\n  \"limit\": 25,\n  \"next_skip\": 25,\n  \"observed_at_ms\": 1798436632180,\n  \"postings\": [\n    {\n      \"all_locations\": [\n        \"San Diego, California\"\n      ],\n      \"apply_url\": \"https://jobs.lever.co/leverdemo-8/767f50b5-03bc-488b-8f63-18bf07ccf70a/apply\",\n      \"commitment\": \"Part-time\",\n      \"company\": \"leverdemo-8\",\n      \"country\": \"US\",\n      \"created_at\": \"2020-02-19T23:22:06Z\",\n      \"created_at_ms\": 1582154526638,\n      \"department\": \"Customer Success\",\n      \"hosted_url\": \"https://jobs.lever.co/leverdemo-8/767f50b5-03bc-488b-8f63-18bf07ccf70a\",\n      \"id\": \"767f50b5-03bc-488b-8f63-18bf07ccf70a\",\n      \"level\": null,\n      \"location\": \"San Diego, California\",\n      \"salary\": null,\n      \"salary_description\": null,\n      \"source_url\": \"https://jobs.lever.co/leverdemo-8/767f50b5-03bc-488b-8f63-18bf07ccf70a\",\n      \"team\": \"Customer Success Team\",\n      \"title\": \"[TEMPLATE] Customer Experience Specialist\",\n      \"workplace_type\": \"remote\"\n    }\n  ],\n  \"region\": \"us\",\n  \"skip\": 0\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `company` | The company slug identifying the Lever job board. |\n| `has_more` | Boolean flag indicating whether more job postings are available beyond the current page. |\n| `next_skip` | The offset value to provide in the `skip` parameter of the next request to fetch the subsequent page. |\n| `postings[].id` | The unique identifier (UUID string) assigned to the job posting. |\n| `postings[].title` | The job title displayed on the posting. |\n| `postings[].all_locations` | List of string location names where this job opening is valid. |\n| `postings[].apply_url` | The direct public URL where candidates submit their application. |\n| `postings[].workplace_type` | The work arrangement classification, such as 'remote', 'onsite', or 'unspecified'. |\n| `postings[].created_at` | The timestamp when the job posting was created, in ISO 8601 UTC format. |\n\n## Notes\n\n- Filter strings for parameters like `department`, `location`, and `commitment` require exact matches; check available values with [lever/facets](/apis/lever/facets).\n- Pagination is handled via offset values using `limit` and `skip`, where `next_skip` supplies the offset for the following page.\n- Boards are hosted in either the `us` or `eu` data region; specifying the wrong `region` parameter results in a not found response.\n- To retrieve complete job descriptions directly within the list response, pass `include_body=true`, or inspect individual items via [lever/posting](/apis/lever/posting).\n- Data comes from Lever job boards and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/lever/postings",
+  "created_at": "2026-12-28T05:18:01.85Z"
+}

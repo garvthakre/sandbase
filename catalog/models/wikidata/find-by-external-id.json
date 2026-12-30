@@ -1,0 +1,68 @@
+{
+  "name": "wikidata/find-by-external-id",
+  "display_name": "Wikidata Find by External ID",
+  "type": "api",
+  "vendor": "Wikidata",
+  "vendor_slug": "wikidata",
+  "description": "Resolve a record from another catalog to its Wikidata item (`imdb` + `tt0111161` -> Q172241, `viaf` + `113230702` -> Q42), then call `get_entity` for the full profile.",
+  "tags": [
+    "api",
+    "wikidata",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "wikidata",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/wikidata/find-by-external-id"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "property",
+      "value"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Matches to return (default 10, at most 50). Identifiers are usually unique; several matches mean duplicates or shared ids."
+      },
+      "value": {
+        "type": "string",
+        "example": "tt0111161",
+        "description": "The identifier exactly as Wikidata stores it (`tt0111161`, `113230702`). ISNI may include its display spaces."
+      },
+      "language": {
+        "type": "string",
+        "description": "Language for labels and descriptions (default `en`). Pattern: ^[a-z]{2,3}(-[a-zA-Z0-9]{1,8})*$."
+      },
+      "property": {
+        "type": "string",
+        "example": "P345",
+        "description": "External-id property id (`P345`, a pasted `/wiki/Property:P345` URL) or an alias such as `imdb`, `viaf`, `isni`, `orcid`."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Wikidata Find by External ID API\n\nThis API resolves external catalog identifiers to their corresponding Wikidata entity items. It accepts an external identifier value and a property identifier or shorthand alias, returning matching entities with their labels, descriptions, and Wikidata IDs. Use this endpoint to bridge external databases and authority files into Wikidata.\n\n## Use cases\n\n- Map IMDb movie and television show identifiers to Wikidata QIDs.\n- Resolve academic or library authority numbers like ORCID, VIAF, or ISNI to canonical Wikidata entities.\n- Find company and business entities using identifiers like LEI, OpenCorporates IDs, or LinkedIn profile slugs.\n- Retrieve the Wikidata entity associated with social media handles, including GitHub, X, or Instagram usernames.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/wikidata/find-by-external-id\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"property\": \"P345\", \"value\": \"tt0111161\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `language` | string | No | Language for labels and descriptions (default `en`). Pattern: ^[a-z]{2,3}(-[a-zA-Z0-9]{1,8})*$. |\n| `limit` | number | No | Matches to return (default 10, at most 50). Identifiers are usually unique; several matches mean duplicates or shared ids. |\n| `property` | string | Yes | External-id property id (`P345`, a pasted `/wiki/Property:P345` URL) or an alias such as `imdb`, `viaf`, `isni`, `orcid`. |\n| `value` | string | Yes | The identifier exactly as Wikidata stores it (`tt0111161`, `113230702`). ISNI may include its display spaces. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 1,\n  \"matches\": [\n    {\n      \"concept_uri\": \"http://www.wikidata.org/entity/Q172241\",\n      \"description\": \"1994 film directed by Frank Darabont\",\n      \"id\": \"Q172241\",\n      \"label\": \"The Shawshank Redemption\",\n      \"url\": \"https://www.wikidata.org/wiki/Q172241\"\n    }\n  ],\n  \"observed_at_ms\": 1798437264970,\n  \"property\": \"P345\",\n  \"property_datatype\": \"external-id\",\n  \"property_label\": \"IMDb ID\",\n  \"source_url\": \"https://www.wikidata.org/w/api.php?action=query&list=search&srsearch=haswbstatement%3A%22P345%3Dtt0111161%22&srnamespace=0&srlimit=10&srprop=&format=json&for...\",\n  \"total_matches\": 1,\n  \"value\": \"tt0111161\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of matching items returned in the current response array. |\n| `matches[]` | The list of Wikidata entities that contain the specified external identifier. |\n| `matches[].id` | The Wikidata entity identifier, formatted as a capital Q followed by numbers. |\n| `matches[].label` | The human-readable title of the entity in the requested language. |\n| `matches[].description` | A brief explanation distinguishing the entity in the requested language. |\n| `matches[].concept_uri` | The canonical Linked Data URI for the Wikidata entity item. |\n| `matches[].url` | The web page URL for the Wikidata entity on wikidata.org. |\n| `property` | The resolved Wikidata property identifier used for the query, such as P345. |\n| `property_label` | The display name of the external identifier property, such as IMDb ID. |\n| `total_matches` | The total count of entities matching the search criteria across Wikidata. |\n\n## Notes\n\n- The `property` parameter accepts standard Wikidata property codes (e.g., `P345`), full property URLs, or supported aliases like `imdb`, `orcid`, `viaf`, and `github_username`.\n- Values must match the format stored in Wikidata exactly; for example, IMDb titles require the `tt` prefix, though ISNI entries may include spaces.\n- Results can return multiple matches if the identifier is duplicated or shared across multiple records; use `limit` (max 50) to control result size.\n- Once an entity ID is resolved, retrieve its complete claim data using [wikidata/get-entity](/apis/wikidata/get-entity).\n- Data comes from Wikidata and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/wikidata/find-by-external-id",
+  "created_at": "2026-12-28T05:30:10.204Z"
+}

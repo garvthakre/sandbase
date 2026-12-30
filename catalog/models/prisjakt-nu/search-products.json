@@ -1,0 +1,63 @@
+{
+  "name": "prisjakt-nu/search-products",
+  "display_name": "Prisjakt Sweden Search Products",
+  "type": "api",
+  "vendor": "Prisjakt Sweden",
+  "vendor_slug": "prisjakt-nu",
+  "description": "Finding Swedish products and their lowest prices by keyword, model code or EAN; take `product_id` from `product` items into get_product (specifications, offers), get_price_history and get_product_reviews.",
+  "tags": [
+    "api",
+    "prisjakt-nu",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "prisjakt-nu",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/prisjakt-nu/search-products"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page of 24 hits; at most 42."
+      },
+      "sort": {
+        "type": "string",
+        "example": "relevance",
+        "description": "`relevance` (site default), `price_asc` or `price_desc` by lowest price."
+      },
+      "query": {
+        "type": "string",
+        "example": "iphone 15",
+        "description": "Search text (Swedish or English product names, brands, model numbers)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Prisjakt Sweden Search Products API\n\nThis API performs a full-text search for products and store offers on Prisjakt Sweden. It requires a text query (such as a product name, model code, or EAN/GTIN) and accepts optional page and sort parameters. Responses return up to 24 items per page alongside matching categories, brands, shops, and keyword suggestions.\n\n## Use cases\n\n- Look up Prisjakt product IDs and lowest market prices using product names, model numbers, or EAN codes.\n- Discover matching product categories and active merchant brands associated with a search term.\n- Sort Swedish retail products by lowest or highest price for price comparison workflows.\n- Retrieve search term suggestions and category counts for consumer electronics and retail goods.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/prisjakt-nu/search-products\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"iphone 15\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `page` | number | No | 1-based page of 24 hits; at most 42. |\n| `query` | string | Yes | Search text (Swedish or English product names, brands, model numbers). |\n| `sort` | string | No | `relevance` (site default), `price_asc` or `price_desc` by lowest price. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"brands\": [\n    {\n      \"id\": 142,\n      \"name\": \"Apple\",\n      \"url\": \"https://www.prisjakt.nu/tillverkare.php?t=142\"\n    }\n  ],\n  \"categories\": [\n    {\n      \"id\": \"103\",\n      \"name\": \"Mobiltelefoner\",\n      \"product_count\": 15,\n      \"type\": \"productCollection\",\n      \"url\": \"https://www.prisjakt.nu/c/mobiltelefoner\"\n    }\n  ],\n  \"count\": 24,\n  \"country\": \"SE\",\n  \"currency\": \"SEK\",\n  \"did_you_mean\": [],\n  \"has_more\": true,\n  \"items\": [\n    {\n      \"category_path\": [\n        {\n          \"id\": \"298\",\n          \"name\": \"Mobil & GPS\"\n        }\n      ],\n      \"clickout_url\": null,\n      \"deal_percentage\": null,\n      \"expert_top_rated\": false,\n      \"image\": \"https://media.pji.nu/c44168eb-dc42-4336-b89c-39d9237fc517.webp?height=280&width=280\",\n      \"kind\": \"product\",\n      \"name\": \"Apple iPhone 15 128GB\",\n      \"offer_id\": null,\n      \"offer_price\": null,\n      \"price\": {\n        \"alternative\": 7957,\n        \"lowest\": 7957,\n        \"offer_count\": 20\n      },\n      \"product_id\": 12105524,\n      \"rating\": {\n        \"count\": 2,\n        \"score\": 3.17\n      },\n      \"store\": null,\n      \"url\": \"https://www.prisjakt.nu/produkt.php?p=12105524\"\n    }\n  ],\n  \"keyword_suggestions\": [\n    \"iphone 15\"\n  ],\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798474102711,\n  \"offset\": 0,\n  \"page\": 1,\n  \"page_size\": 24,\n  \"pages\": 42,\n  \"query\": \"iphone 15\",\n  \"shops\": [\n    {\n      \"id\": 6896,\n      \"name\": \"iPhoneButiken\",\n      \"url\": \"https://www.prisjakt.nu/butiksinfo.php?f=6896\"\n    }\n  ],\n  \"sort\": \"relevance\",\n  \"total\": 1000,\n  \"total_capped\": true\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `items[].product_id` | Unique Prisjakt product identifier, used to query product details, reviews, and historical pricing. |\n| `items[].kind` | Type of hit returned, such as 'product' for multi-store comparisons. |\n| `items[].name` | Full title or name of the product or single-store offer. |\n| `items[].price.lowest` | Lowest available offer price among listed retailers, denominated in SEK. |\n| `items[].price.offer_count` | Total number of store offers currently listed for this product. |\n| `items[].rating.score` | Average user review score out of 5. |\n| `categories[].product_count` | Total number of products matching the query inside the specific category. |\n| `total_capped` | Boolean indicating whether search results reached the site limit of 1,000 items. |\n\n## Notes\n\n- Pagination uses 1-based indexing with 24 hits per page, capped at page 42 (1,000 total items).\n- Queries accept Swedish or English product titles, manufacturer part numbers (e.g., MLY33KS/A), or 13-digit EAN/GTIN barcodes.\n- Search items provide price summaries and ratings but omit technical attributes; pass `product_id` to [prisjakt-nu/get-product](/apis/prisjakt-nu/get-product) to retrieve full specifications.\n- Data comes from Prisjakt Sweden and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/prisjakt-nu/search-products",
+  "created_at": "2026-12-28T15:16:06.124Z"
+}

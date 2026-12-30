@@ -104,7 +104,7 @@ curl https://api.sandbase.ai/v1/run/$RUN_ID -H "Authorization: Bearer $SANDBASE_
 | name | type | required | description |
 |---|---|---|---|
 | `speed` | string |  | draft returns 24 small 0.5K sketches for the same price; fast returns 4 images. one of: `draft`, `fast`; default `"fast"` |
-| `prompt` | string | yes | Text prompt with native Midjourney parameters such as --ar 16:9 --s 500 --q 3. Put image URLs at the start for image prompts.  |
+| `prompt` | string | yes | Text prompt with native Midjourney parameters such as --ar 16:9 --s 500 --q 3. Put image URLs at the start for image prompts. Text beyond 1024 characters (image URLs not counted) is trimmed from the end of the…  |
 | `quality` | string |  | hd renders native 2K. Not available with draft speed. one of: `standard`, `hd`; default `"standard"` |
 
 ## Details

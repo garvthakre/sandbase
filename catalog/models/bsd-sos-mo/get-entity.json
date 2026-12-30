@@ -1,0 +1,58 @@
+{
+  "name": "bsd-sos-mo/get-entity",
+  "display_name": "Missouri Secretary of State Get Entity",
+  "type": "api",
+  "vendor": "Missouri Secretary of State",
+  "vendor_slug": "bsd-sos-mo",
+  "description": "You have a business_entity_id from search_entities or get_registered_agent and need the full registration record, filing history or document links.",
+  "tags": [
+    "api",
+    "bsd-sos-mo",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "bsd-sos-mo",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/bsd-sos-mo/get-entity"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "business_entity_id"
+    ],
+    "properties": {
+      "filings_page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page of the filed documents grid (10 rows per page, newest first). The general information and address grids are the same on every page."
+      },
+      "business_entity_id": {
+        "type": "string",
+        "example": "2945014",
+        "description": "The registry's internal entity id (digits), or a pasted BusinessEntityDetail.aspx URL carrying ID=."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Missouri Secretary of State Get Entity API\n\nThis API retrieves complete registration details, office addresses, officer rosters, and filing histories for a specific business entity registered with the Missouri Secretary of State. It requires an internal entity ID or detail page URL, with an optional parameter to paginate through filed documents. You can obtain the required entity ID from search or registered agent lookup endpoints.\n\n## Use cases\n\n- Verify the current standing, legal name, and formation date of a Missouri entity.\n- Retrieve public document download URLs for past corporate filings, amendments, and dissolutions.\n- Look up the assigned registered agent name, address, and agent ID for service of process.\n- Extract historical principal office addresses and associated officer or owner records.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/bsd-sos-mo/get-entity\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"business_entity_id\": \"2945014\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `business_entity_id` | string | Yes | The registry's internal entity id (digits), or a pasted BusinessEntityDetail.aspx URL carrying ID=. |\n| `filings_page` | number | No | 1-based page of the filed documents grid (10 rows per page, newest first). The general information and address grids are the same on every page. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"business_entity_id\": \"2945014\",\n  \"charter_number\": \"LC1041362\",\n  \"contacts\": [],\n  \"date_formed\": \"3/8/2010\",\n  \"date_formed_iso\": \"2010-03-08\",\n  \"domesticity\": \"Domestic\",\n  \"duration\": \"Perpetual\",\n  \"entity_type\": \"Limited Liability Company\",\n  \"filings\": [\n    {\n      \"date_filed\": \"09/16/2010\",\n      \"date_filed_iso\": \"2010-09-16\",\n      \"document_id\": \"8186567\",\n      \"document_url\": \"https://bsd.sos.mo.gov/Common/CorrespondenceItemViewHandler.ashx?IsTIFF=true&filedDocumentid=8186567&version=2\",\n      \"document_version\": 2,\n      \"effective_date\": \"09/16/2010\",\n      \"effective_date_iso\": \"2010-09-16\",\n      \"filing_id\": \"7986914\",\n      \"name\": \"Articles of Termination\",\n      \"type\": \"Voluntary Dissolutions,Cancellation\"\n    }\n  ],\n  \"filings_as_of\": \"12/28/2026 9:56 AM\",\n  \"filings_page\": 1,\n  \"filings_page_count\": 1,\n  \"filings_total\": null,\n  \"home_state\": \"MO\",\n  \"name\": \"A-B PP Holdings for Canton, LLC\",\n  \"names\": [\n    \"A-B PP Holdings for Canton, LLC\"\n  ],\n  \"observed_at_ms\": 1798473406967,\n  \"officers\": [],\n  \"other_fields\": {},\n  \"owners\": [],\n  \"principal_office_addresses\": [\n    {\n      \"address_id\": \"4086691\",\n      \"address_lines\": [\n        \"221 Bolivar Street, Suite 101\"\n      ],\n      \"since\": \"3/8/2010\",\n      \"since_iso\": \"2010-03-08\",\n      \"to\": null,\n      \"to_iso\": null,\n      \"type\": \"Reg. Office\"\n    }\n  ],\n  \"registered_agent\": {\n    \"address_lines\": [\n      \"221 Bolivar Street, Suite 101\"\n    ],\n    \"name\": \"BCRA CO.\",\n    \"reg_agent_id\": \"8740334\"\n  },\n  \"source_url\": \"https://bsd.sos.mo.gov/BusinessEntity/BusinessEntityDetail.aspx?page=beSearch&ID=2945014\",\n  \"status\": \"Term/Cancel\",\n  \"stock\": []\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `business_entity_id` | The internal numeric identifier assigned to the entity by the Missouri registry. |\n| `charter_number` | The state charter or file number assigned to the entity, such as LC1041362. |\n| `date_formed_iso` | The date the entity was formed or registered, formatted as YYYY-MM-DD. |\n| `status` | The current registration status of the entity, such as 'Term/Cancel' or active. |\n| `registered_agent.name` | The legal name of the entity's designated registered agent. |\n| `principal_office_addresses[].address_lines` | Street address and city/state/ZIP lines for a recorded principal or registered office. |\n| `filings[].document_url` | The direct public URL to download the filing's TIFF or PDF document image. |\n| `filings[].filing_id` | The unique internal identifier for the specific document filing event. |\n| `filings_page` | The current 1-based page number returned for the entity's filing history grid. |\n\n## Notes\n\n- Accepts either a raw numeric entity ID or a full registry URL containing the ID parameter, obtainable from [bsd-sos-mo/search-entities](/apis/bsd-sos-mo/search-entities) or [bsd-sos-mo/get-registered-agent](/apis/bsd-sos-mo/get-registered-agent).\n- Filings are paginated at 10 rows per page in reverse chronological order; pass `filings_page` to retrieve older records without altering the entity details.\n- The API returns a `not_found` error if the provided identifier does not map to an existing entity details record.\n- Data comes from Missouri Secretary of State and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/bsd-sos-mo/get-entity",
+  "created_at": "2026-12-28T14:13:56.27Z"
+}

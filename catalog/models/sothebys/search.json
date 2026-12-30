@@ -1,0 +1,78 @@
+{
+  "name": "sothebys/search",
+  "display_name": "Sotheby's Search",
+  "type": "api",
+  "vendor": "Sotheby's",
+  "vendor_slug": "sothebys",
+  "description": "Start here for any free-text question (artist, title, sale number, auction name).",
+  "tags": [
+    "api",
+    "sothebys",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "sothebys",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/sothebys/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 0,
+        "description": "Zero-based page; pass next_page from the previous call."
+      },
+      "type": {
+        "type": "string",
+        "example": "Lot",
+        "description": "Restrict to one record type (Algolia `type` facet)."
+      },
+      "query": {
+        "type": "string",
+        "description": "Free text; empty or omitted browses the index with the filters alone."
+      },
+      "location": {
+        "type": "string",
+        "description": "Sale location as the site names it (facet `locations`), e.g. New York, London, Paris, Hong Kong."
+      },
+      "available": {
+        "type": "boolean",
+        "example": false,
+        "description": "true: only records still open for bidding or buy; false: only closed ones. Lots and Buy Now items carry the index's available flag; Auction records do not (open sales have no value), so with type Auction the flag is derived from the sale's end date (true: ends in the future, i.e. the live calendar; false: already ended). Without type, available:true covers lots and Buy Now items only."
+      },
+      "department": {
+        "type": "string",
+        "description": "Department as the site names it (facet `departments`), e.g. Prints, Contemporary Art."
+      },
+      "hits_per_page": {
+        "type": "number",
+        "example": 20,
+        "description": "Hits per page."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Sotheby's Search API\n\nThe Sotheby's Search API queries the complete site index across approximately 1.9 million lots, auctions, Buy Now items, artists, and articles. It accepts optional free-text search queries alongside filters for record type, department, location, and availability status. Responses include matching item summaries, auction details, price estimates, and aggregated facet counts.\n\n## Use cases\n\n- Search for specific artwork lots or historical hammer prices by artist name and title.\n- Retrieve upcoming live and online auction events filtered by location and department.\n- Locate available fixed-price inventory items in the Buy Now marketplace.\n- Track lots within a specific sale using its unique sale number.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/sothebys/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `available` | boolean | No | true: only records still open for bidding or buy; false: only closed ones. Lots and Buy Now items carry the index's available flag; Auction records do not (open sales have no value), so with type Auction the flag is derived from the sale's end date (true: ends in the future, i.e. the live calendar; false: already ended). Without type, available:true covers lots and Buy Now items only. |\n| `department` | string | No | Department as the site names it (facet `departments`), e.g. Prints, Contemporary Art. |\n| `hits_per_page` | number | No | Hits per page. |\n| `location` | string | No | Sale location as the site names it (facet `locations`), e.g. New York, London, Paris, Hong Kong. |\n| `page` | number | No | Zero-based page; pass next_page from the previous call. |\n| `query` | string | No | Free text; empty or omitted browses the index with the filters alone. |\n| `type` | string | No | Restrict to one record type (Algolia `type` facet). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 20,\n  \"facets\": [\n    {\n      \"name\": \"auctionType\",\n      \"values\": [\n        {\n          \"count\": 1196788,\n          \"value\": \"Legacy Auction\"\n        }\n      ]\n    }\n  ],\n  \"hit_count\": 1978208,\n  \"hit_count_exhaustive\": true,\n  \"hits\": [\n    {\n      \"artists\": [\n        \"Netherlandish School, early 17th century\"\n      ],\n      \"auction_details\": \"4 February 2027 | 10:00 AM EST | New York\",\n      \"auction_title\": \"Expanding Horizons: Master Paintings from the Hedreen Collection\",\n      \"auction_type\": \"Main Sales\",\n      \"available\": true,\n      \"concise_heading\": \" Netherlandish School, early 17th century, Still Life of an Illuminated Manuscript\",\n      \"departments\": [\n        \"Old Master Paintings\"\n      ],\n      \"details\": \"Estimate: 800,000 – 1,200,000 USD\",\n      \"end_date\": \"2027-02-04T15:00:00Z\",\n      \"estimate\": {\n        \"currency\": \"USD\",\n        \"high\": 1200000,\n        \"low\": 800000,\n        \"upon_request\": false\n      },\n      \"guarantee_line\": \"Still Life of an Illuminated Manuscript\",\n      \"hammer_price\": null,\n      \"id\": \"ffd18696-1e77-4b37-b1e2-dcd9ee29b4a1\",\n      \"image\": \"https://sothebys-com.brightspotcdn.com/dims4/default/165d764/2147483647/strip/false/crop/1859x2000+0+0/resize/391x421!/quality/90/?url=https%3A%2F%2Fsothebys...\",\n      \"item_id\": \"D8SM8\",\n      \"list_price\": null,\n      \"locations\": [\n        \"New York\"\n      ],\n      \"lot_number\": \"201\",\n      \"sale_number\": \"N12658\",\n      \"sale_price\": null,\n      \"sku\": null,\n      \"sold_status\": \"UNSOLD\",\n      \"start_date\": \"2027-02-04T15:00:00Z\",\n      \"title\": \"still life of an illuminated manuscript\",\n      \"type\": \"Lot\",\n      \"url\": \"https://www.sothebys.com/en/buy/auction/2027/expanding-horizons-master-paintings-from-the-hedreen-collection/still-life-of-an-illuminated-manuscript\"\n    }\n  ],\n  \"hits_per_page\": 20,\n  \"next_page\": 1,\n  \"observed_at_ms\": 1798474464640,\n  \"page\": 0,\n  \"page_count\": 50,\n  \"query\": \"\",\n  \"type\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `hit_count` | Total number of records matching the query and filter criteria across the entire index. |\n| `page` | Zero-based index of the current results page. |\n| `next_page` | Zero-based page index to pass into the subsequent request for pagination. |\n| `facets[].name` | Name of the aggregated attribute, such as auctionType, available, or departments. |\n| `facets[].values[].count` | Number of matching index records associated with this specific facet value. |\n| `hits[].id` | Unique UUID for the record, matching the lot_id or auction_id used in downstream detail endpoints. |\n| `hits[].type` | Category of the record, such as Lot, Auction, Buy Now, Artist, or Article. |\n| `hits[].estimate.currency` | Three-letter ISO currency code used for the lot's valuation estimate, such as USD. |\n| `hits[].estimate.high` | Upper bound of the estimated selling price in the specified currency. |\n| `hits[].sold_status` | Auction outcome status for the lot, such as UNSOLD or SOLD. |\n\n## Notes\n\n- The underlying search index caps results at 1,000 hits per query; apply filters like `type`, `department`, or `location` to narrow results when searching deep history.\n- Use the returned `hits[].id` to look up individual items using [sothebys/lot](/apis/sothebys/lot) for lots, or [sothebys/auction](/apis/sothebys/auction) and [sothebys/auction-lots](/apis/sothebys/auction-lots) for auctions.\n- The `available` parameter evaluates active bidding or purchasing on lots and items; for auctions, setting it to `true` isolates sales with end dates in the future.\n- Data comes from Sotheby's and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/sothebys/search",
+  "created_at": "2026-12-28T15:27:30.297Z"
+}

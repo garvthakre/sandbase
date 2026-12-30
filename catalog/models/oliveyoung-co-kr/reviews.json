@@ -1,0 +1,62 @@
+{
+  "name": "oliveyoung-co-kr/reviews",
+  "display_name": "Olive Young Reviews",
+  "type": "api",
+  "vendor": "Olive Young",
+  "vendor_slug": "oliveyoung-co-kr",
+  "description": "Review text for a goods number from search or product.",
+  "tags": [
+    "api",
+    "oliveyoung-co-kr",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "oliveyoung-co-kr",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/oliveyoung-co-kr/reviews"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "goods_no"
+    ],
+    "properties": {
+      "size": {
+        "type": "number",
+        "example": 10,
+        "description": "Reviews requested per page (before de-duplication)."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page (page:cursorId:cursorScore). Pattern: ^[0-9]{1,6}:[0-9]{1,12}:[0-9]{1,10}(\\.[0-9]{1,4})?$."
+      },
+      "goods_no": {
+        "type": "string",
+        "example": "A000000263510",
+        "description": "Pattern: ^[A-Z][0-9]{12}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Olive Young Reviews API\n\nThis API retrieves customer reviews for a specified Olive Young product ID, sorted by usefulness score. It provides detailed review entries including text content, numerical ratings, media links, and reviewer demographic profiles like skin types and concerns. Requests require a product identifier and support cursor-based pagination to traverse pages.\n\n## Use cases\n\n- Analyze customer feedback and sentiment for specific cosmetics or skincare items.\n- Display user ratings, review texts, and photo attachments on external product detail pages.\n- Correlate product satisfaction scores against specific reviewer skin types and skin concerns.\n- Track customer repurchase rates and long-term usage claims across product editions.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/oliveyoung-co-kr/reviews\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"goods_no\": \"A000000263510\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | next_cursor from the previous page (page:cursorId:cursorScore). Pattern: ^[0-9]{1,6}:[0-9]{1,12}:[0-9]{1,10}(\\.[0-9]{1,4})?$. |\n| `goods_no` | string | Yes | Pattern: ^[A-Z][0-9]{12}$. |\n| `size` | number | No | Reviews requested per page (before de-duplication). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 10,\n  \"country\": \"KR\",\n  \"goods_no\": \"A000000263510\",\n  \"has_next\": true,\n  \"language\": \"ko\",\n  \"next_cursor\": \"1:70860344:558\",\n  \"observed_at_ms\": 1798474108188,\n  \"page\": 0,\n  \"reviews\": [\n    {\n      \"content\": \"* 선크림 항상 열심히 챙겨바르는데\\r\\n자작나무 선크림 좋아서 재구매하고 있어요!!\\r\\n\\r\\n* 유기자차 선크림이고 발림성이 좋아서\\r\\n건성피부인저도 바르는데 부담없어서 좋아요!!\\r\\n\\r\\n* 백탁도 없고 외출시간길 때 덧발라도\\r\\n밀림없어서 좋습니다!!\",\n      \"created_date\": \"2026.12.01\",\n      \"has_photo\": true,\n      \"id\": 71355042,\n      \"month_over_use\": true,\n      \"month_use\": false,\n      \"photos\": [\n        \"https://image.oliveyoung.co.kr/uploads/images/gdasEditor/2026/12/01/dbb57430cb7d4111b24bc954436f680c1796089439152.png\"\n      ],\n      \"product\": {\n        \"barcode\": \"8809962545756\",\n        \"goods_no\": \"A000000263510\",\n        \"item_no\": \"001\",\n        \"name\": \"[1+1/1등썬] 라운드랩 자작나무 수분 선크림 50ml 1+1 기획 (+수분 선세럼 8ml)\",\n        \"option_name\": \"\"\n      },\n      \"recommend_count\": 3,\n      \"repurchase\": false,\n      \"review_type\": \"NORMAL\",\n      \"reviewer\": {\n        \"nickname\": \"lulululalalah\",\n        \"rank\": 5,\n        \"skin_tone\": \"B05\",\n        \"skin_troubles\": [\n          \"C01\"\n        ],\n        \"skin_type\": \"A02\",\n        \"top_reviewer\": true\n      },\n      \"score\": 5,\n      \"useful_point\": 1620\n    }\n  ],\n  \"sort\": \"USEFUL_SCORE_DESC\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `has_next` | Indicates whether additional pages of reviews are available. |\n| `next_cursor` | Cursor token in page:cursorId:cursorScore format to pass into the subsequent request. |\n| `reviews[].content` | Full text body of the customer review. |\n| `reviews[].score` | Product rating assigned by the reviewer on an integer scale from 1 to 5. |\n| `reviews[].created_date` | Publication date of the review formatted as YYYY.MM.DD. |\n| `reviews[].photos[]` | Direct URLs to images uploaded by the reviewer. |\n| `reviews[].repurchase` | Boolean flag indicating whether the reviewer marked this purchase as a repeat order. |\n| `reviews[].reviewer.skin_type` | Categorical code representing the reviewer's self-reported skin type. |\n| `reviews[].reviewer.skin_troubles[]` | Array of categorical codes representing specific skin concerns reported by the reviewer. |\n| `reviews[].useful_point` | Numerical score reflecting the community usefulness calculation used for ordering results. |\n\n## Notes\n\n- The goods_no parameter must be an uppercase letter followed by 12 digits (such as A000000263510), which can be obtained via [oliveyoung-co-kr/search](/apis/oliveyoung-co-kr/search) or [oliveyoung-co-kr/product](/apis/oliveyoung-co-kr/product).\n- Pagination uses the next_cursor value returned in the response rather than numeric offset pages; pass this value to the cursor field in subsequent requests when has_next is true.\n- Duplicate review IDs that occasionally appear within upstream pages are automatically removed before the response list is assembled.\n- To retrieve overall review totals and rating distributions without paginating reviews, use [oliveyoung-co-kr/review-stats](/apis/oliveyoung-co-kr/review-stats).\n- Data comes from Olive Young and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/oliveyoung-co-kr/reviews",
+  "created_at": "2026-12-28T15:08:39.984Z"
+}

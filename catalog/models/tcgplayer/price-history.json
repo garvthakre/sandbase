@@ -1,0 +1,63 @@
+{
+  "name": "tcgplayer/price-history",
+  "display_name": "TCGplayer US Price History",
+  "type": "api",
+  "vendor": "TCGplayer US",
+  "vendor_slug": "tcgplayer",
+  "description": "Trend for a known productId.",
+  "tags": [
+    "api",
+    "tcgplayer",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "tcgplayer",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/tcgplayer/price-history"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "product_id"
+    ],
+    "properties": {
+      "range": {
+        "type": "string",
+        "example": "quarter",
+        "description": "History window; default quarter."
+      },
+      "detailed": {
+        "type": "boolean",
+        "example": false,
+        "description": "true: per-SKU buckets with sales counts; false (default): one row per day with per-printing prices."
+      },
+      "product_id": {
+        "type": "number",
+        "example": 8055,
+        "description": "TCGplayer productId, the number in https://www.tcgplayer.com/product/{productId}."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# TCGplayer US Price History API\n\nReturns historical TCGplayer Market Price, average sales prices, and sales quantities for a single product over time. It requires a numeric product_id and accepts options for time range and detail level. Output can be grouped as a daily summary per printing or broken down into per-SKU sales buckets.\n\n## Use cases\n\n- Plotting quarterly or annual market price trends across different printings of a card.\n- Evaluating historical sales volume and average transaction prices prior to buying inventory.\n- Backtesting automated pricing strategies against past market movements.\n- Analyzing historical price disparities between normal and foil printings of a specific product.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/tcgplayer/price-history\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"product_id\": 8055}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `detailed` | boolean | No | true: per-SKU buckets with sales counts; false (default): one row per day with per-printing prices. |\n| `product_id` | number | Yes | TCGplayer productId, the number in https://www.tcgplayer.com/product/{productId}. |\n| `range` | string | No | History window; default quarter. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 30,\n  \"country\": \"US\",\n  \"currency\": \"USD\",\n  \"days\": [\n    {\n      \"date\": \"2026-12-28\",\n      \"variants\": [\n        {\n          \"average_sales_price\": 0.22,\n          \"market_price\": 0.23,\n          \"printing\": \"Normal\",\n          \"quantity\": 0\n        }\n      ]\n    }\n  ],\n  \"detailed\": false,\n  \"observed_at_ms\": 1798477180744,\n  \"product_id\": 8055,\n  \"range\": \"quarter\",\n  \"skus\": [],\n  \"url\": \"https://www.tcgplayer.com/product/8055\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `product_id` | The numeric TCGplayer product identifier requested. |\n| `currency` | Three-letter ISO currency code for the reported monetary values, such as USD. |\n| `range` | The time window queried for the price history, such as quarter or annual. |\n| `days[].date` | Calendar date for the price snapshot in YYYY-MM-DD format. |\n| `days[].variants[].printing` | The specific product variant or finish, such as Normal or Foil. |\n| `days[].variants[].market_price` | The calculated TCGplayer market price in the response currency for that printing on that date. |\n| `days[].variants[].average_sales_price` | The mean sale price for completed orders of that printing on that date, or 0 if no sales occurred. |\n| `days[].variants[].quantity` | The total number of units sold for that printing on that date. |\n| `observed_at_ms` | Epoch timestamp in milliseconds representing when the data snapshot was captured. |\n\n## Notes\n\n- Set detailed to true to retrieve per-SKU transaction buckets with low and high price data instead of daily per-printing summaries.\n- The range parameter defaults to quarter if not explicitly specified.\n- For current product pricing and real-time catalog metadata rather than historical data, use [tcgplayer/product](/apis/tcgplayer/product).\n- Data comes from TCGplayer US and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/tcgplayer/price-history",
+  "created_at": "2026-12-28T15:31:52.39Z"
+}

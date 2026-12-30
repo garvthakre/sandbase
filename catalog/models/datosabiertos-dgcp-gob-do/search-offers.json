@@ -1,0 +1,70 @@
+{
+  "name": "datosabiertos-dgcp-gob-do/search-offers",
+  "display_name": "Dominican Republic DGCP Search Offers",
+  "type": "api",
+  "vendor": "Dominican Republic DGCP",
+  "vendor_slug": "datosabiertos-dgcp-gob-do",
+  "description": "Use to see which suppliers bid on a tender, their quoted amounts, and bid evaluation status.",
+  "tags": [
+    "api",
+    "datosabiertos-dgcp-gob-do",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "datosabiertos-dgcp-gob-do",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/datosabiertos-dgcp-gob-do/search-offers"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Page."
+      },
+      "limit": {
+        "type": "number",
+        "example": 20,
+        "description": "Limit."
+      },
+      "process_code": {
+        "type": "string",
+        "description": "DGCP process code (e.g. HFMG-DAF-CD-2026-0387)."
+      },
+      "supplier_rpe": {
+        "type": "number",
+        "example": 10,
+        "description": "Numeric supplier RPE identifier."
+      },
+      "buying_unit_code": {
+        "type": "number",
+        "example": 10,
+        "description": "Numeric buying unit code."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.001)",
+    "formula_variables": [],
+    "reference_price": 0.001
+  },
+  "readme": "# Dominican Republic DGCP Search Offers API\n\nThis API searches supplier bids and offers submitted to public procurement tenders in the Dominican Republic. It accepts optional filters including the procurement process code, numeric buying unit code, supplier RPE number, and pagination parameters. The response returns matching bid records with submitted values, submission timestamps, and evaluation statuses.\n\n## Use cases\n\n- Check all vendor bids and quoted amounts submitted for a specific tender process.\n- Track the bidding history, offer volumes, and submission activity of a specific supplier using their RPE.\n- Monitor bid evaluation progress and status across tenders issued by a specific government buying unit.\n- Compare digital versus physical submission formats across public procurement proposals.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/datosabiertos-dgcp-gob-do/search-offers\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `buying_unit_code` | number | No | Numeric buying unit code. |\n| `limit` | number | No | Limit. |\n| `page` | number | No | Page. |\n| `process_code` | string | No | DGCP process code (e.g. HFMG-DAF-CD-2026-0387). |\n| `supplier_rpe` | number | No | Numeric supplier RPE identifier. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 20,\n  \"has_next\": true,\n  \"limit\": 20,\n  \"next_page\": 2,\n  \"page\": 1,\n  \"pages\": 77074,\n  \"records\": [\n    {\n      \"buying_unit\": \"Ministerio de Educación\",\n      \"buying_unit_code\": 237,\n      \"created_at\": \"2026-12-24T12:37:06.59Z\",\n      \"evaluated_at\": null,\n      \"evaluation_status\": \"Pendiente\",\n      \"offer_id\": \"DO1.RPL.5962914\",\n      \"offer_name\": \"MINERD-0531\",\n      \"offer_status\": \"Cargada\",\n      \"offer_type\": \"Oferta digital\",\n      \"offer_value\": 1445270,\n      \"process_code\": \"MINERD-DAF-CM-2026-0531\",\n      \"submitted_at\": \"2026-12-24T13:29:04.26Z\",\n      \"supplier_name\": \"Decrou eventos y viajes, SRL\",\n      \"supplier_rpe\": \"128196\"\n    }\n  ],\n  \"source_url\": \"https://datosabiertos.dgcp.gob.do/api-dgcp/v1/ofertas?page=1&limit=20\",\n  \"total\": 1541479\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | The total number of offer records matching the query across all pages. |\n| `records[].offer_id` | The unique identifier string for the submitted bid (e.g., DO1.RPL.5962914). |\n| `records[].process_code` | The DGCP procurement process code that the offer was submitted to. |\n| `records[].supplier_name` | The legal name of the vendor or supplier who submitted the offer. |\n| `records[].supplier_rpe` | The supplier's National Registry of State Suppliers (RPE) identifier as a string. |\n| `records[].offer_value` | The total monetary value quoted in the offer as a numeric amount in Dominican Pesos. |\n| `records[].offer_type` | The submission medium of the bid, such as 'Oferta digital' or 'Oferta física'. |\n| `records[].evaluation_status` | The current evaluation state of the bid, such as 'Pendiente'. |\n| `records[].submitted_at` | The ISO 8601 timestamp indicating when the bid was officially submitted. |\n| `records[].buying_unit_code` | The numeric identifier of the government entity managing the procurement process. |\n\n## Notes\n\n- Results are paginated using the 'page' and 'limit' parameters, with pagination metadata returned in 'pages', 'has_next', and 'next_page'.\n- You can look up valid identifiers for filtering by using [datosabiertos-dgcp-gob-do/list-buying-units](/apis/datosabiertos-dgcp-gob-do/list-buying-units) or [datosabiertos-dgcp-gob-do/search-suppliers](/apis/datosabiertos-dgcp-gob-do/search-suppliers).\n- Fields like 'offer_name' and 'evaluated_at' can be null if the offer lacks a custom label or has not yet completed evaluation.\n- Data comes from Dominican Republic DGCP and is returned as the source publishes it.\n\n## Pricing\n\n$0.001 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/datosabiertos-dgcp-gob-do/search-offers",
+  "created_at": "2026-12-28T05:06:29.699Z"
+}

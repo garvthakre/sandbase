@@ -1,0 +1,61 @@
+{
+  "name": "twse-com-tw/etf-splits",
+  "display_name": "Taiwan Stock Exchange Etf Splits",
+  "type": "api",
+  "vendor": "Taiwan Stock Exchange",
+  "vendor_slug": "twse-com-tw",
+  "description": "Corporate actions that change an ETF's raw price level; join on code and resume_date with daily_prices rows marked **.",
+  "tags": [
+    "api",
+    "twse-com-tw",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "twse-com-tw",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/twse-com-tw/etf-splits"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "end_date",
+      "start_date"
+    ],
+    "properties": {
+      "end_date": {
+        "type": "string",
+        "description": "Latest resume-trading date, inclusive. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "stock_no": {
+        "type": "string",
+        "description": "Optional: keep only this ETF's records (client-side filter; the exchange returns all ETFs). Pattern: ^[0-9A-Za-z]{4,6}$."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Earliest resume-trading date, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Taiwan Stock Exchange Etf Splits API\n\nThe Taiwan Stock Exchange Etf Splits API returns records of ETF split and reverse-split corporate actions for funds resuming trading within a specified date range. Each record includes the resumption date, last closing price before trading was halted, opening reference price, and resumption-day price limits. Requests require start and end dates in YYYY-MM-DD format, with an optional parameter to filter by ETF code.\n\n## Use cases\n\n- Adjusting historical ETF price series to account for structural price level shifts caused by splits and reverse splits.\n- Reconciling split-adjusted trading sessions by joining records on security code and resume date with rows marked with asterisks in [twse-com-tw/daily-prices](/apis/twse-com-tw/daily-prices).\n- Verifying daily upper and lower price band limits set for an ETF's first trading session following a corporate action.\n- Updating portfolio accounting systems with the official reference prices established for post-split trading.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/twse-com-tw/etf-splits\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"end_date\": \"2025-12-31\", \"start_date\": \"2024-11-01\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `end_date` | string | Yes | Latest resume-trading date, inclusive. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `start_date` | string | Yes | Earliest resume-trading date, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `stock_no` | string | No | Optional: keep only this ETF's records (client-side filter; the exchange returns all ETFs). Pattern: ^[0-9A-Za-z]{4,6}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 8,\n  \"currency\": \"TWD\",\n  \"end_date\": \"2025-12-31\",\n  \"exchange\": \"TWSE\",\n  \"notes\": [\n    \"開盤競價基準：取最接近恢復買賣參考價之檔位價。\"\n  ],\n  \"observed_at_ms\": 1798474889234,\n  \"source_url\": \"https://www.twse.com.tw/rwd/zh/split/TWTCAU?startDate=20241101&endDate=20251231&response=json\",\n  \"splits\": [\n    {\n      \"action\": \"反分割\",\n      \"action_type\": \"reverse_split\",\n      \"code\": \"00632R\",\n      \"last_close\": 3.28,\n      \"limit_down\": 20.67,\n      \"limit_up\": 25.25,\n      \"name\": \"元大台灣50反1\",\n      \"opening_reference\": 22.96,\n      \"reference_price\": 22.96,\n      \"resume_date\": \"2024-12-11\"\n    }\n  ],\n  \"start_date\": \"2024-11-01\",\n  \"stock_no\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Total number of split and reverse-split records returned for the specified date range. |\n| `splits[].code` | Security ticker symbol for the ETF on the Taiwan Stock Exchange. |\n| `splits[].action_type` | Standardized corporate action classification, returning values such as split or reverse_split. |\n| `splits[].resume_date` | Date on which trading of the ETF resumed following the corporate action, formatted as YYYY-MM-DD. |\n| `splits[].last_close` | Closing price of the ETF on the final trading day prior to the split-related halt, denominated in TWD. |\n| `splits[].reference_price` | Adjusted benchmark price calculated for trading resumption, denominated in TWD. |\n| `splits[].opening_reference` | Opening auction reference price set for the resumption trading session, denominated in TWD. |\n| `splits[].limit_up` | Maximum allowable trading price on the resumption date, denominated in TWD. |\n| `splits[].limit_down` | Minimum allowable trading price on the resumption date, denominated in TWD. |\n\n## Notes\n\n- Both `start_date` and `end_date` are required and must conform to the `YYYY-MM-DD` date format.\n- The `stock_no` parameter is an optional 4- to 6-character alphanumeric filter to restrict results to a single ETF.\n- Resumption records can be combined with trading volume and price data from [twse-com-tw/daily-prices](/apis/twse-com-tw/daily-prices) using `code` and `resume_date`.\n- Data comes from Taiwan Stock Exchange and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/twse-com-tw/etf-splits",
+  "created_at": "2026-12-28T15:35:44.255Z"
+}

@@ -1,0 +1,79 @@
+{
+  "name": "sejm-gov-pl/search-acts",
+  "display_name": "Sejm RP & ELI Open Data API Search Acts",
+  "type": "api",
+  "vendor": "Sejm RP & ELI Open Data API",
+  "vendor_slug": "sejm-gov-pl",
+  "description": "Finding Polish statutes, regulations, or official gazette publications by keyword, year, or journal.",
+  "tags": [
+    "api",
+    "sejm-gov-pl",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "sejm-gov-pl",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/sejm-gov-pl/search-acts"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "year": {
+        "type": "number",
+        "example": 1918,
+        "description": "Publication year (e.g. 2024)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum items per page (default 20, max 100)."
+      },
+      "title": {
+        "type": "string",
+        "description": "Optional title keyword filter."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Zero-based item offset (default 0)."
+      },
+      "in_force": {
+        "type": "boolean",
+        "example": false,
+        "description": "When true, return only acts currently in force."
+      },
+      "publisher": {
+        "type": "string",
+        "example": "DU",
+        "description": "Official journal publisher code: DU (Dziennik Ustaw) or MP (Monitor Polski)."
+      },
+      "continuation": {
+        "type": "string",
+        "description": "Opaque offset cursor from a previous page."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Sejm RP & ELI Open Data API Search Acts API\n\nThis API searches Polish legal acts published in the European Legislation Identifier (ELI) Open Data registry, covering Dziennik Ustaw (DU) and Monitor Polski (MP). You can query acts using optional filters such as publisher code, publication year, title keywords, and current in-force status. It returns a paginated list of matching legal acts containing identification metadata, key legislative dates, and official document URLs.\n\n## Use cases\n\n- Find active Polish statutes and ministerial regulations matching specific title keywords.\n- Retrieve all official legal publications issued in Dziennik Ustaw for a specific calendar year.\n- Monitor newly promulgated legal acts and their upcoming entry-into-force dates.\n- Check whether a specific historical or current Polish regulation remains in force.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/sejm-gov-pl/search-acts\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `continuation` | string | No | Opaque offset cursor from a previous page. |\n| `in_force` | boolean | No | When true, return only acts currently in force. |\n| `limit` | number | No | Maximum items per page (default 20, max 100). |\n| `offset` | number | No | Zero-based item offset (default 0). |\n| `publisher` | string | No | Official journal publisher code: DU (Dziennik Ustaw) or MP (Monitor Polski). |\n| `title` | string | No | Optional title keyword filter. |\n| `year` | number | No | Publication year (e.g. 2024). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"continuation\": \"20\",\n  \"items\": [\n    {\n      \"act_type\": \"Rozporządzenie\",\n      \"address\": \"WDU20260001779\",\n      \"announcement_date\": \"2026-12-15\",\n      \"change_date\": \"2026-12-28T10:55:31\",\n      \"display_address\": \"Dz.U. 2026 poz. 1779\",\n      \"eli\": \"DU/2026/1779\",\n      \"entry_into_force\": \"2026-12-24\",\n      \"in_force\": \"IN_FORCE\",\n      \"pos\": 1779,\n      \"promulgation\": \"2026-12-23\",\n      \"publisher\": \"DU\",\n      \"source_url\": \"https://api.sejm.gov.pl/eli/acts/DU/2026/1779\",\n      \"status\": \"obowiązujący\",\n      \"text_html\": false,\n      \"text_pdf\": true,\n      \"title\": \"Rozporządzenie Ministra Infrastruktury z dnia 15 grudnia 2026 r. w sprawie świadectw operatora urządzeń radiowych w służbie radiokomunikacyjnej morskiej i że...\",\n      \"year\": 2026\n    }\n  ],\n  \"limit\": 20,\n  \"offset\": 0,\n  \"source_url\": \"https://api.sejm.gov.pl/eli/acts/search?limit=20&offset=0\",\n  \"total_count\": 165363\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `items[].eli` | European Legislation Identifier for the act formatted as publisher/year/position. |\n| `items[].title` | Full official title of the legal act in Polish. |\n| `items[].act_type` | Classification or legal form of the document, such as Rozporządzenie (regulation) or Ustawa (statute). |\n| `items[].publisher` | Official gazette code, either DU for Dziennik Ustaw or MP for Monitor Polski. |\n| `items[].display_address` | Standard legal citation string showing journal name, year, and position number. |\n| `items[].entry_into_force` | Date the act takes legal effect, formatted as YYYY-MM-DD. |\n| `items[].in_force` | Current legal validity state of the act, such as IN_FORCE. |\n| `items[].source_url` | Direct URL to the underlying official Sejm API resource for the specific act. |\n| `continuation` | Opaque cursor token to pass into subsequent requests to fetch the next page of results. |\n| `total_count` | Total number of legal acts matching the search parameters across all pages. |\n\n## Notes\n\n- Pagination is controlled using `limit` (default 20, max 100) along with either `offset` or the returned `continuation` cursor token.\n- The `publisher` filter accepts only official journal codes: `DU` (Dziennik Ustaw) or `MP` (Monitor Polski).\n- To retrieve the full text and detailed metadata for an act found via search, use the returned ELI path with [sejm-gov-pl/get-act](/apis/sejm-gov-pl/get-act).\n- Data comes from Sejm RP & ELI Open Data API and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/sejm-gov-pl/search-acts",
+  "created_at": "2026-12-28T15:26:03.016Z"
+}

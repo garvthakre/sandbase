@@ -1,0 +1,74 @@
+{
+  "name": "api-weather-gc-ca/weather-alerts",
+  "display_name": "Environment and Climate Change Weather Alerts",
+  "type": "api",
+  "vendor": "Environment and Climate Change",
+  "vendor_slug": "api-weather-gc-ca",
+  "description": "Is there a weather warning for this place or province right now.",
+  "tags": [
+    "api",
+    "api-weather-gc-ca",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "api-weather-gc-ca",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/api-weather-gc-ca/weather-alerts"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "lat": {
+        "type": "number",
+        "example": 10,
+        "description": "Latitude in decimal degrees (Canada spans about 41 to 84). Give with lon."
+      },
+      "lon": {
+        "type": "number",
+        "example": 10,
+        "description": "Longitude in decimal degrees, west negative (Canada spans about -142 to -52). Give with lat."
+      },
+      "lang": {
+        "type": "string",
+        "example": "en",
+        "description": "Language of names and texts: en (English) or fr (French). Numbers are the same in both."
+      },
+      "city_id": {
+        "type": "string",
+        "description": "ECCC city page id, province code plus number: on-143 Toronto, qc-147 Montreal, bc-74 Vancouver, ab-52 Calgary, ns-19 Halifax. Find ids with find_cities. Pattern: ^[A-Za-z]{2}-[0-9A-Za-z]+$."
+      },
+      "province": {
+        "type": "string",
+        "description": "Two-letter province or territory code. Pattern: ^[A-Za-z]{2}$."
+      },
+      "include_ended": {
+        "type": "boolean",
+        "example": false,
+        "description": "Keep alerts ECCC has marked ended."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Environment and Climate Change Weather Alerts API\n\nThis API returns active public weather warnings, watches, advisories, and statements issued by Environment and Climate Change Canada (ECCC). Alerts can be filtered by city identifier, latitude and longitude coordinates, or two-letter province code, and defaults to all of Canada when no location parameter is specified. Alert text is returned verbatim as officially published, with ended alerts filtered out unless explicitly requested.\n\n## Use cases\n\n- Check if an active weather warning or watch is in effect for a given city or coordinate pair.\n- Monitor active severe weather events across an entire Canadian province or territory.\n- Display official advisory text and severity indicator colors inside a regional navigation or mapping interface.\n- Trigger automated operational alerts for transport or logistics teams when severe winter storms or high-impact events occur.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/api-weather-gc-ca/weather-alerts\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `city_id` | string | No | ECCC city page id, province code plus number: on-143 Toronto, qc-147 Montreal, bc-74 Vancouver, ab-52 Calgary, ns-19 Halifax. Find ids with find_cities. Pattern: ^[A-Za-z]{2}-[0-9A-Za-z]+$. |\n| `include_ended` | boolean | No | Keep alerts ECCC has marked ended. |\n| `lang` | string | No | Language of names and texts: en (English) or fr (French). Numbers are the same in both. |\n| `lat` | number | No | Latitude in decimal degrees (Canada spans about 41 to 84). Give with lon. |\n| `lon` | number | No | Longitude in decimal degrees, west negative (Canada spans about -142 to -52). Give with lat. |\n| `province` | string | No | Two-letter province or territory code. Pattern: ^[A-Za-z]{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"alerts\": [\n    {\n      \"area\": \"Manic-3 area\",\n      \"area_id\": \"fea1-1000\",\n      \"code\": \"WSW\",\n      \"colour\": \"yellow\",\n      \"confidence\": \"Moderate\",\n      \"effective_at\": \"2026-12-29T05:00:00.000Z\",\n      \"event_end_at\": \"2026-12-30T03:00:00.000Z\",\n      \"expires_at\": \"2026-12-29T08:38:18.759Z\",\n      \"id\": \"539061101958433483202612280504_fea1-1000\",\n      \"impact\": \"High\",\n      \"name\": \"winter storm warning\",\n      \"province\": \"QC\",\n      \"published_at\": \"2026-12-28T16:38:18.759Z\",\n      \"short_name\": \"Winter storm\",\n      \"status\": \"continued\",\n      \"status_code\": \"continued\",\n      \"text\": \"Major winter system on its way\\n\\nWhat: Heavy snow, strong winds, and reduced visibilities in blowing snow\\n\\nWhen: beginning overnight Monday and ending late Tu...\",\n      \"type\": \"warning\"\n    }\n  ],\n  \"attribution\": \"Data Source: Environment and Climate Change Canada\",\n  \"city\": null,\n  \"count\": 213,\n  \"lang\": \"en\",\n  \"licence_url\": \"https://eccc-msc.github.io/open-data/licence/readme_en/\",\n  \"observed_at_ms\": 1798476135643,\n  \"scope\": \"canada\",\n  \"source_url\": \"https://api.weather.gc.ca/collections/weather-alerts/items?f=json&limit=1000\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `alerts[].id` | Unique identifier for the specific alert and area combination. |\n| `alerts[].name` | Official title of the weather alert, such as winter storm warning. |\n| `alerts[].type` | Classification of the alert, such as warning, watch, advisory, or statement. |\n| `alerts[].colour` | Alert severity color code, such as yellow or red. |\n| `alerts[].effective_at` | ISO 8601 UTC timestamp representing when the alert takes effect. |\n| `alerts[].expires_at` | ISO 8601 UTC timestamp representing when the alert publication expires. |\n| `alerts[].area` | Name of the geographical forecast region covered by the alert. |\n| `alerts[].text` | Full, verbatim text description of the hazard and expected timeline issued by ECCC. |\n| `count` | Total number of alert objects returned in the response array. |\n| `scope` | Geographical scope applied to the query, such as canada, a province code, or a specific city. |\n\n## Notes\n\n- Coordinate searches require both `lat` and `lon` supplied together in decimal degrees.\n- City identifiers require the ECCC city page format such as `on-143` or `qc-147`, which can be retrieved using [api-weather-gc-ca/find-cities](/apis/api-weather-gc-ca/find-cities).\n- If no alerts are active for the requested location, the API returns an empty `alerts` list with `count` set to 0.\n- Expired or cancelled alerts are dropped by default unless `include_ended` is set to `true`.\n- Data comes from Environment and Climate Change and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/api-weather-gc-ca/weather-alerts",
+  "created_at": "2026-12-28T13:59:22.032Z"
+}

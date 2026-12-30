@@ -1,0 +1,65 @@
+{
+  "name": "faa/aircraft-search",
+  "display_name": "FAA public records Aircraft Search",
+  "type": "api",
+  "vendor": "FAA public records",
+  "vendor_slug": "faa",
+  "description": "Find the tail numbers an operator owns or every aircraft with a given serial number, then call `aircraft` for the detail record.",
+  "tags": [
+    "api",
+    "faa",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "faa",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/faa/aircraft-search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Result page (50 rows each); the continuation cursor is the next page number."
+      },
+      "owner_name": {
+        "type": "string",
+        "description": "Registered owner name or its beginning, e.g. JETBLUE."
+      },
+      "sort_option": {
+        "type": "number",
+        "example": 1,
+        "description": "Registry sort option: 1 N-number (default), 2 serial number, 3 manufacturer/model, 4 owner name; 5 (owner state) is accepted by the name search only."
+      },
+      "serial_number": {
+        "type": "string",
+        "example": "2781",
+        "description": "Manufacturer serial number, e.g. 2781."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FAA public records Aircraft Search API\n\nThis API searches the FAA aircraft registry by airframe serial number or registered owner name. It returns a paginated list of up to 50 aircraft per page, including registration N-numbers, make, model, and owner address details. Queries require either an owner name prefix or a manufacturer serial number.\n\n## Use cases\n\n- Identify all aircraft tail numbers registered to a specific operator or holding company.\n- Find all airframes registered under a specific manufacturer serial number.\n- Extract N-numbers for an owner to look up detailed airworthiness records with faa/aircraft.\n- Audit fleet size and address distribution for an aviation company.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/faa/aircraft-search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"serial_number\": \"2781\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `owner_name` | string | No | Registered owner name or its beginning, e.g. JETBLUE. |\n| `page` | number | No | Result page (50 rows each); the continuation cursor is the next page number. |\n| `serial_number` | string | No | Manufacturer serial number, e.g. 2781. |\n| `sort_option` | number | No | Registry sort option: 1 N-number (default), 2 serial number, 3 manufacturer/model, 4 owner name; 5 (owner state) is accepted by the name search only. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"aircraft\": [\n    {\n      \"manufacturer\": \"ERCOUPE\",\n      \"model\": \"415-C\",\n      \"n_number\": \"N2158H\",\n      \"owner_address\": null,\n      \"owner_name\": \"MR & MRS MELVIN E HUEY OR SURVIVOR THEREOF\",\n      \"serial_number\": \"2781\",\n      \"source_url\": \"https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N2158H\"\n    }\n  ],\n  \"count\": 15,\n  \"observed_at_ms\": 1798442734563,\n  \"page\": 1,\n  \"pages\": 1,\n  \"query\": {\n    \"kind\": \"serial_number\",\n    \"value\": \"2781\"\n  },\n  \"showing_from\": 1,\n  \"showing_to\": 15,\n  \"source_url\": \"https://registry.faa.gov/AircraftInquiry/Search/SerialNumberResult?Serialtxt=2781&sort_option=1&Page=1\",\n  \"total\": 15\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `aircraft[].n_number` | The aircraft registration tail number, prefixed with N. |\n| `aircraft[].serial_number` | The manufacturer-assigned serial number for the airframe. |\n| `aircraft[].manufacturer` | The name of the aircraft manufacturer as recorded in the registry. |\n| `aircraft[].model` | The aircraft model designation. |\n| `aircraft[].owner_name` | The full name of the registered owner or operating entity. |\n| `aircraft[].owner_address` | The mailing address on file for the registered owner, or null if omitted. |\n| `page` | The current 1-based page number of the search results. |\n| `pages` | The total number of result pages available for the query. |\n| `total` | The total count of matching aircraft found across all pages. |\n\n## Notes\n\n- The `owner_name` parameter matches as an uppercase prefix against names in the registry.\n- Results return up to 50 aircraft per page; pass consecutive numbers to `page` to page through results.\n- Use `sort_option` to sort by N-number (1), serial number (2), make/model (3), or owner name (4); option 5 (owner state) is only supported for owner name searches.\n- To view full airframe specifications for a match, pass the `n_number` to [faa/aircraft](/apis/faa/aircraft); for dealer certificate lookups, use [faa/dealer-search](/apis/faa/dealer-search).\n- Data comes from FAA public records and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/faa/aircraft-search",
+  "created_at": "2026-12-28T05:10:10.777Z"
+}

@@ -1,0 +1,74 @@
+{
+  "name": "aa-usno-navy-mil/sun-moon-day",
+  "display_name": "USNO astronomical data Sun Moon Day",
+  "type": "api",
+  "vendor": "USNO astronomical data",
+  "vendor_slug": "aa-usno-navy-mil",
+  "description": "Questions like what time is sunset in Paris on a date, when does civil twilight end, golden-hour planning, how long is the day, when does the Moon rise tonight, how full is the Moon.",
+  "tags": [
+    "api",
+    "aa-usno-navy-mil",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "aa-usno-navy-mil",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/aa-usno-navy-mil/sun-moon-day"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "date",
+      "latitude",
+      "longitude"
+    ],
+    "properties": {
+      "dst": {
+        "type": "boolean",
+        "example": false,
+        "description": "Apply US daylight saving time rules (1967 onward) on top of tz_offset_hours. Defaults to false. USNO only knows the US rules, so for other countries pass the offset in force on the date instead."
+      },
+      "date": {
+        "type": "string",
+        "description": "Local calendar date, YYYY-MM-DD (1700 to 2100)."
+      },
+      "latitude": {
+        "type": "number",
+        "example": 10,
+        "description": "Decimal degrees, north positive."
+      },
+      "longitude": {
+        "type": "number",
+        "example": 10,
+        "description": "Decimal degrees, east positive."
+      },
+      "tz_offset_hours": {
+        "type": "number",
+        "example": 10,
+        "description": "Hours east of Greenwich (UT offset), -12 to 14: -5 for US Eastern Standard Time, 1 for Central European Time, 5.5 for India. Defaults to 0 (UT). Times are on this fixed offset unless dst applies."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# USNO astronomical data Sun Moon Day API\n\nThis API returns daily astronomical events for the Sun and Moon, including sunrise, sunset, civil twilight, day length, moonrise, moonset, and lunar phase details for a specific location. It requires a calendar date between 1700 and 2100 along with geographic coordinates. Event times are provided in local time based on the supplied UTC offset and daylight saving configuration.\n\n## Use cases\n\n- Determine local sunrise, sunset, and civil twilight boundaries for outdoor scheduling and photography.\n- Look up moonrise, moonset, and lunar illumination percentage for stargazing or maritime planning.\n- Calculate total daily sunlight in minutes at a target latitude and longitude for solar power analysis.\n- Identify whether the Sun or Moon remains continuously above or below the horizon in polar latitudes.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/aa-usno-navy-mil/sun-moon-day\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"date\": \"2027-01-07\", \"latitude\": 10, \"longitude\": 10}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `date` | string | Yes | Local calendar date, YYYY-MM-DD (1700 to 2100). |\n| `dst` | boolean | No | Apply US daylight saving time rules (1967 onward) on top of tz_offset_hours. Defaults to false. USNO only knows the US rules, so for other countries pass the offset in force on the date instead. |\n| `latitude` | number | Yes | Decimal degrees, north positive. |\n| `longitude` | number | Yes | Decimal degrees, east positive. |\n| `tz_offset_hours` | number | No | Hours east of Greenwich (UT offset), -12 to 14: -5 for US Eastern Standard Time, 1 for Central European Time, 5.5 for India. Defaults to 0 (UT). Times are on this fixed offset unless dst applies. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"date\": \"2027-01-07\",\n  \"day_of_week\": \"Thursday\",\n  \"dst_in_effect\": false,\n  \"dst_requested\": false,\n  \"events\": [\n    {\n      \"body\": \"sun\",\n      \"clock\": null,\n      \"phenomenon\": \"Begin Civil Twilight\",\n      \"time\": \"05:16\"\n    }\n  ],\n  \"latitude\": 10,\n  \"longitude\": 10,\n  \"moon\": {\n    \"continuously\": null,\n    \"lower_transit\": null,\n    \"rise\": \"05:18\",\n    \"set\": \"17:02\",\n    \"upper_transit\": \"11:10\"\n  },\n  \"moon_phase\": {\n    \"closest_primary_phase\": {\n      \"date\": \"2027-01-07\",\n      \"phase\": \"New Moon\",\n      \"time\": \"20:24\"\n    },\n    \"current\": \"New Moon\",\n    \"fraction_illuminated_percent\": 0\n  },\n  \"observed_at_ms\": 1798473499928,\n  \"source_url\": \"https://aa.usno.navy.mil/api/rstt/oneday?date=2027-01-07&coords=10,10&tz=0&dst=false\",\n  \"sun\": {\n    \"begin_civil_twilight\": \"05:16\",\n    \"continuously\": null,\n    \"day_length_minutes\": 694,\n    \"end_civil_twilight\": \"17:36\",\n    \"lower_transit\": null,\n    \"rise\": \"05:39\",\n    \"set\": \"17:13\",\n    \"twilight_continuously\": null,\n    \"upper_transit\": \"11:26\"\n  },\n  \"tz_offset_hours\": 0\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `events[].phenomenon` | Name of the astronomical phenomenon, such as 'Begin Civil Twilight', 'Rise', or 'Upper Transit'. |\n| `events[].time` | Local time of the event in 24-hour HH:MM format. |\n| `sun.begin_civil_twilight` | Local time when morning civil twilight begins in HH:MM format. |\n| `sun.rise` | Local time of sunrise in HH:MM format. |\n| `sun.set` | Local time of sunset in HH:MM format. |\n| `sun.day_length_minutes` | Total duration of daylight for the specified date, measured in minutes. |\n| `moon.rise` | Local time of moonrise in HH:MM format, or null if no moonrise occurs on this date. |\n| `moon.set` | Local time of moonset in HH:MM format, or null if no moonset occurs on this date. |\n| `moon_phase.current` | Name of the current lunar phase on the given date, such as 'New Moon'. |\n| `moon_phase.fraction_illuminated_percent` | Percentage of the Moon's visible disk illuminated by sunlight, expressed as an integer from 0 to 100. |\n\n## Notes\n\n- Dates must be formatted as YYYY-MM-DD within the supported range of 1700 to 2100.\n- The `dst` parameter applies US daylight saving time rules only; for locations outside the US, provide the exact local offset directly in `tz_offset_hours`.\n- In polar regions experiencing midnight sun or polar night, rise and set times evaluate to null and conditions are noted in the `continuously` fields.\n- For annual lunar cycle schedules, query [aa-usno-navy-mil/moon-phases](/apis/aa-usno-navy-mil/moon-phases).\n- Data comes from USNO astronomical data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/aa-usno-navy-mil/sun-moon-day",
+  "created_at": "2026-12-28T13:51:48.812Z"
+}

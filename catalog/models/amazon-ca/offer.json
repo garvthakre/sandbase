@@ -1,0 +1,60 @@
+{
+  "name": "amazon-ca/offer",
+  "display_name": "Amazon Canada Offer",
+  "type": "api",
+  "vendor": "Amazon Canada",
+  "vendor_slug": "amazon-ca",
+  "description": "Current Canadian price, seller and availability of a known ASIN.",
+  "tags": [
+    "api",
+    "amazon-ca",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "amazon-ca",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/amazon-ca/offer"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "HTTPS amazon.ca product URL containing /dp/{asin} or /gp/product/{asin}. Supply this or `asin`. amazon.com URLs are rejected: that storefront is covered by the amazon-com program."
+      },
+      "asin": {
+        "type": "string",
+        "example": "B00NTCH52W",
+        "description": "Amazon Standard Identification Number, 10 letters or digits (case-insensitive). Supply this or `url`. Pattern: ^[A-Za-z0-9]{10}$."
+      },
+      "language": {
+        "type": "string",
+        "example": "en",
+        "description": "Storefront language: `en` (en-CA, default) or `fr` (fr-CA, served under the /-/fr/ path prefix). Prices stay in CAD; text fields follow the language."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Amazon Canada Offer API\n\nThe Amazon Canada Offer API retrieves current buy-box offer details for products listed on amazon.ca. It returns pricing in CAD, stock availability, seller information, and delivery estimates for a target item. Requests require either a 10-character ASIN or a valid amazon.ca product URL.\n\n## Use cases\n\n- Monitor real-time Canadian dollar pricing and promotional deals for specific Amazon Canada items.\n- Verify whether an item is in stock and sold or fulfilled directly by Amazon.ca.\n- Track delivery speed estimates and shipping costs for Canadian fulfillment locations.\n- Check whether competing merchant offers exist alongside the featured buy-box seller.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/amazon-ca/offer\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"asin\": \"B00NTCH52W\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `asin` | string | No | Amazon Standard Identification Number, 10 letters or digits (case-insensitive). Supply this or `url`. Pattern: ^[A-Za-z0-9]{10}$. |\n| `language` | string | No | Storefront language: `en` (en-CA, default) or `fr` (fr-CA, served under the /-/fr/ path prefix). Prices stay in CAD; text fields follow the language. |\n| `url` | string | No | HTTPS amazon.ca product URL containing /dp/{asin} or /gp/product/{asin}. Supply this or `asin`. amazon.com URLs are rejected: that storefront is covered by the amazon-com program. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"asin\": \"B00NTCH52W\",\n  \"availability_text\": \"In Stock\",\n  \"condition\": null,\n  \"country\": \"CA\",\n  \"coupon_text\": null,\n  \"deal_badge\": \"Limited-time deal\",\n  \"delivery_date_text\": \"Saturday, January 2\",\n  \"delivery_location\": \"Balzac T4B 2T3\",\n  \"delivery_price_text\": \"FREE\",\n  \"delivery_text\": \"FREE delivery Saturday, January 2 on your first order\",\n  \"fulfilled_by_amazon\": true,\n  \"has_other_offers\": false,\n  \"in_stock\": true,\n  \"language\": \"en\",\n  \"list_price\": {\n    \"amount\": null,\n    \"currency\": null,\n    \"display\": null\n  },\n  \"observed_at_ms\": 1798477161624,\n  \"offer_state\": \"featured_offer\",\n  \"other_offers_text\": null,\n  \"price\": {\n    \"amount\": 8.5,\n    \"currency\": \"CAD\",\n    \"display\": \"$8.50\"\n  },\n  \"redirected\": false,\n  \"savings_percent\": null,\n  \"savings_text\": null,\n  \"secondary_delivery_text\": \"Or fastest delivery Saturday, January 2\",\n  \"seller\": \"Amazon.ca\",\n  \"seller_id\": null,\n  \"served_asin\": \"B00NTCH52W\",\n  \"ships_from\": \"Amazon.ca\",\n  \"sold_by_amazon\": true,\n  \"title\": \"Amazon Basics 20-Pack AA Alkaline High-Performance Batteries, 1.5 Volt, 10-Year Shelf Life\",\n  \"unit_price_text\": null,\n  \"url\": \"https://www.amazon.ca/dp/B00NTCH52W\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `asin` | The 10-character Amazon Standard Identification Number queried for the offer. |\n| `price.amount` | The numeric purchase price of the featured offer in CAD. |\n| `price.currency` | The three-letter ISO currency code for the price, which is CAD. |\n| `in_stock` | A boolean indicating whether the item is currently available to purchase. |\n| `availability_text` | The human-readable stock status string displayed on the storefront, such as 'In Stock'. |\n| `deal_badge` | The promotional badge label attached to the offer, or null if no promotion applies. |\n| `seller` | The display name of the merchant providing the featured buy-box offer. |\n| `fulfilled_by_amazon` | A boolean flag indicating whether the order is packed and shipped by Amazon logistics. |\n| `delivery_text` | The standard shipping promise and estimated delivery date string shown to buyers. |\n| `observed_at_ms` | The Unix timestamp in milliseconds when the offer details were recorded. |\n\n## Notes\n\n- You must provide either 'asin' (a 10-character alphanumeric string) or 'url' (an amazon.ca product link containing /dp/ or /gp/product/); amazon.com URLs are rejected.\n- Set 'language' to 'en' (default) or 'fr' to localize text fields while keeping prices in CAD.\n- To retrieve broader catalog metadata like full descriptions, categories, and specifications beyond the current buy-box offer, use the [amazon-ca/product](/apis/amazon-ca/product) API.\n- Data comes from Amazon Canada and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/amazon-ca/offer",
+  "created_at": "2026-12-28T13:56:16.833Z"
+}

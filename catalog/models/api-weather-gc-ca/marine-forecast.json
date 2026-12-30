@@ -1,0 +1,66 @@
+{
+  "name": "api-weather-gc-ca/marine-forecast",
+  "display_name": "Environment and Climate Change Marine Forecast",
+  "type": "api",
+  "vendor": "Environment and Climate Change",
+  "vendor_slug": "api-weather-gc-ca",
+  "description": "Boating or shipping weather on Canadian coastal waters and the Great Lakes.",
+  "tags": [
+    "api",
+    "api-weather-gc-ca",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "api-weather-gc-ca",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/api-weather-gc-ca/marine-forecast"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "lat": {
+        "type": "number",
+        "example": 10,
+        "description": "Latitude in decimal degrees (Canada spans about 41 to 84). Give with lon."
+      },
+      "lon": {
+        "type": "number",
+        "example": 10,
+        "description": "Longitude in decimal degrees, west negative (Canada spans about -142 to -52). Give with lat."
+      },
+      "lang": {
+        "type": "string",
+        "example": "en",
+        "description": "Language of names and texts: en (English) or fr (French). Numbers are the same in both."
+      },
+      "area_id": {
+        "type": "string",
+        "example": "m0000028",
+        "description": "Marine area id, e.g. m0000028 Strait of Georgia, m0000144 Lake Ontario, m0000053 Halifax Harbour; or use lat/lon. Pattern: ^[mM][0-9]{7}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Environment and Climate Change Marine Forecast API\n\nThis API retrieves official Environment and Climate Change Canada marine forecasts, extended outlooks, wave conditions, and active marine warnings for a designated water area. Queries require either an explicit marine area identifier or a pair of geographic coordinates (latitude and longitude) situated over Canadian coastal waters or the Great Lakes. Responses can be formatted in either English or French.\n\n## Use cases\n\n- Checking wind and visibility forecasts along shipping corridors in Canadian coastal waters.\n- Monitoring active gale and storm warnings for recreational boating in the Great Lakes.\n- Displaying multi-day marine wind outlooks in route-planning software for commercial vessels.\n- Integrating nearshore marine weather alerts into port operations dashboards.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/api-weather-gc-ca/marine-forecast\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"area_id\": \"m0000028\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `area_id` | string | No | Marine area id, e.g. m0000028 Strait of Georgia, m0000144 Lake Ontario, m0000053 Halifax Harbour; or use lat/lon. Pattern: ^[mM][0-9]{7}$. |\n| `lang` | string | No | Language of names and texts: en (English) or fr (French). Numbers are the same in both. |\n| `lat` | number | No | Latitude in decimal degrees (Canada spans about 41 to 84). Give with lon. |\n| `lon` | number | No | Longitude in decimal degrees, west negative (Canada spans about -142 to -52). Give with lat. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"area\": {\n    \"country\": \"CA\",\n    \"id\": \"m0000028\",\n    \"name\": \"Strait of Georgia\",\n    \"region\": \"Pacific Coast\",\n    \"sub_region\": \"Georgia Basin\"\n  },\n  \"attribution\": \"Data Source: Environment and Climate Change Canada\",\n  \"extended_forecast\": {\n    \"issued_at\": \"2026-12-28T11:00:00Z\",\n    \"issued_at_local\": \"2026-12-28T04:00:00-07:00\",\n    \"locations\": [\n      {\n        \"name\": null,\n        \"periods\": [\n          {\n            \"name\": \"Wednesday\",\n            \"text\": \"Wind southeast 10 to 20 knots increasing to  southeast 20 to 30 in the afternoon.\"\n          }\n        ]\n      }\n    ]\n  },\n  \"lang\": \"en\",\n  \"last_updated\": \"2026-12-28T17:18:55Z\",\n  \"licence_url\": \"https://eccc-msc.github.io/open-data/licence/readme_en/\",\n  \"observed_at_ms\": 1798478664342,\n  \"other_area_ids\": [],\n  \"regular_forecast\": {\n    \"issued_at\": \"2026-12-28T11:00:00Z\",\n    \"issued_at_local\": \"2026-12-28T04:00:00-07:00\",\n    \"locations\": [\n      {\n        \"air_temperature\": null,\n        \"freezing_spray\": null,\n        \"name\": \"Strait of Georgia - north of Nanaimo\",\n        \"period_of_coverage\": \"Today Tonight and Tuesday.\",\n        \"status\": null,\n        \"weather_visibility\": \"Showers.\",\n        \"wind\": \"Wind southeast 30 to 40 knots diminishing to southeast 20 near noon and to southeast 15 this evening. Wind increasing to southeast 20 to 30 Tuesday morning t...\"\n      }\n    ]\n  },\n  \"source_url\": \"https://api.weather.gc.ca/collections/marineweather-realtime/items/m0000028?f=json\",\n  \"warnings\": [\n    {\n      \"category\": \"marine\",\n      \"location\": \"Strait of Georgia - north of Nanaimo\",\n      \"name\": \"Gale warning\",\n      \"status\": \"IN EFFECT\",\n      \"type\": \"warning\"\n    }\n  ],\n  \"wave_forecast\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `area.id` | The unique eight-character marine area identifier, starting with 'm' followed by seven digits. |\n| `area.name` | The standard name of the marine forecast zone, such as 'Strait of Georgia'. |\n| `regular_forecast.issued_at` | The UTC timestamp indicating when the current regular marine forecast was published, formatted in ISO 8601. |\n| `regular_forecast.locations[].name` | The name of the specific sub-area or marine sector covered by the regular forecast. |\n| `regular_forecast.locations[].wind` | Descriptive text outlining forecasted wind direction, speed ranges in knots, and expected changes over time. |\n| `regular_forecast.locations[].weather_visibility` | Descriptive text indicating expected precipitation, atmospheric phenomena, and visibility conditions. |\n| `extended_forecast.locations[].periods[].text` | Descriptive weather and wind forecast text for a specific extended forecast day. |\n| `warnings[].name` | The type or title of the marine weather alert in effect, such as a 'Gale warning'. |\n| `warnings[].status` | The current operational state of the marine alert, such as 'IN EFFECT'. |\n| `wave_forecast` | Wave height and sea state forecast details, or null if wave forecasts are not issued for the area. |\n\n## Notes\n\n- Provide either a valid `area_id` matching `^[mM][0-9]{7}$` or both `lat` and `lon` coordinates located over water; invalid identifiers result in a not-found error.\n- Set `lang` to either `en` or `fr` to control the language of forecast texts and area names.\n- Certain marine metrics like `air_temperature`, `freezing_spray`, or `wave_forecast` may be null when conditions are absent or not regularly issued for that region.\n- For general land-based forecasts and municipal alerts, refer to [api-weather-gc-ca/city-weather](/apis/api-weather-gc-ca/city-weather) or [api-weather-gc-ca/weather-alerts](/apis/api-weather-gc-ca/weather-alerts).\n- Data comes from Environment and Climate Change and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/api-weather-gc-ca/marine-forecast",
+  "created_at": "2026-12-28T13:59:17.931Z"
+}

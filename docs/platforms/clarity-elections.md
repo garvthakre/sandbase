@@ -7,7 +7,7 @@ Call 4 Clarity Elections endpoints through SandBase with one API key: no separat
 | [`clarity-elections/get-contest-details`](../models/clarity-elections/get-contest-details.md) | Where a candidate or ballot question is winning or losing inside a county or state, precinct-level margins, or which counties have not… | $0.01 per call |
 | [`clarity-elections/get-results`](../models/clarity-elections/get-results.md) | Election-night or canvass results for a county or state on Clarity, including down-ballot and local races (city council, school board,… | $0.01 per call |
 | [`clarity-elections/latest`](../models/clarity-elections/latest.md) | Polling official election-night results pages for updates: Iowa and Colorado statewide by default (open 2026 Senate and governor seats in… | variable (reference: $0.002) |
-| [`clarity-elections/list-elections`](../models/clarity-elections/list-elections.md) | Find the election id of a county's or state's election (e.g. | variable (reference: $0.01) |
+| [`clarity-elections/list-elections`](../models/clarity-elections/list-elections.md) | List past and current elections published on Clarity ENR portals by state, county, or results URL to retrieve election IDs and event dates. | variable (reference: $0.01) |
 
 ## Quick start
 

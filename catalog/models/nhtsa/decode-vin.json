@@ -1,0 +1,53 @@
+{
+  "name": "nhtsa/decode-vin",
+  "display_name": "NHTSA Decode Vin",
+  "type": "api",
+  "vendor": "NHTSA",
+  "vendor_slug": "nhtsa",
+  "description": "You have a VIN and need the NHTSA vehicle_id(s) to pull recalls or complaints, or the decoded year/make/model.",
+  "tags": [
+    "api",
+    "nhtsa",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "nhtsa",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/nhtsa/decode-vin"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "vin"
+    ],
+    "properties": {
+      "vin": {
+        "type": "string",
+        "example": "1HGCM82633A004352",
+        "description": "17-character VIN (no I, O or Q). Pattern: ^[A-HJ-NPR-Za-hj-npr-z0-9]{17}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NHTSA Decode Vin API\n\nThis API accepts a 17-character vehicle identification number (VIN) and returns basic vPIC decoded vehicle specifications such as year, make, model, and vehicle type. It also returns matching NHTSA model-level vehicle records broken down by trim or series, complete with associated vehicle IDs and aggregated counts for safety recalls, consumer complaints, investigations, and manufacturer communications.\n\n## Use cases\n\n- Retrieve the NHTSA vehicle ID for a given VIN to query full recall details using [nhtsa/vehicle-recalls](/apis/nhtsa/vehicle-recalls).\n- Decode a VIN into standardized make, model, model year, and vehicle class attributes for inventory intake.\n- Obtain total complaint counts for a vehicle model to assess safety track records before querying [nhtsa/vehicle-complaints](/apis/nhtsa/vehicle-complaints).\n- Identify whether specific vehicle trims carry critical safety flags like park-it or park-outside advisories.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/nhtsa/decode-vin\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"vin\": \"1HGCM82633A004352\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `vin` | string | Yes | 17-character VIN (no I, O or Q). Pattern: ^[A-HJ-NPR-Za-hj-npr-z0-9]{17}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 2,\n  \"decoder\": {\n    \"errors\": [],\n    \"make\": \"HONDA\",\n    \"model\": \"Accord\",\n    \"model_year\": \"2003\",\n    \"source\": \"vPIC\",\n    \"source_url\": \"https://vpic.nhtsa.dot.gov/api/vehicles/decodevinvalues/1HGCM82633A004352?format=json\",\n    \"vehicle_type\": \"PASSENGER CAR\"\n  },\n  \"observed_at_ms\": 1798437507715,\n  \"vehicles\": [\n    {\n      \"active\": false,\n      \"artemis_id\": 203662,\n      \"class\": \"PASSENGER CAR\",\n      \"counts\": {\n        \"complaints\": 2014,\n        \"investigations\": 5,\n        \"manufacturer_communications\": 388,\n        \"recalls\": 24\n      },\n      \"make\": \"HONDA\",\n      \"manufacturer\": \"AMERICAN HONDA MOTOR CO., INC\",\n      \"model\": \"ACCORD\",\n      \"model_year\": 2003,\n      \"ncap_id\": 4736,\n      \"ncap_rated\": true,\n      \"over_the_air_update\": false,\n      \"park_it\": false,\n      \"park_outside\": false,\n      \"picture_url\": \"https://static.nhtsa.gov/images/vehicles/1746_st0640_046.jpg\",\n      \"series\": null,\n      \"source_url\": \"https://api.nhtsa.gov/vehicles/2203/details?data=recalls&productDetail=minimal\",\n      \"trim\": \"2-DR\",\n      \"vehicle_id\": 2203\n    }\n  ],\n  \"vin\": \"1HGCM82633A004352\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `vin` | The normalized 17-character VIN queried in the request. |\n| `count` | Total number of matching NHTSA vehicle trim variants returned in the vehicles array. |\n| `decoder.vehicle_type` | General vehicle classification returned by the vPIC decoder, such as PASSENGER CAR. |\n| `vehicles[].vehicle_id` | Internal NHTSA identifier for the specific trim configuration, used in subsequent vehicle-level safety queries. |\n| `vehicles[].trim` | The body style or trim designation matching the decoded model record, such as 2-DR or 2-DR W/SAB. |\n| `vehicles[].counts.recalls` | Total count of NHTSA recall campaigns logged for this make, model, year, and trim combination. |\n| `vehicles[].counts.complaints` | Total count of consumer complaints on file for this specific vehicle record. |\n| `vehicles[].park_it` | Boolean flag indicating whether NHTSA has issued a severe safety warning advising owners not to drive the vehicle. |\n| `vehicles[].picture_url` | Direct URL to an official NHTSA stock photograph of the vehicle model. |\n| `observed_at_ms` | Unix timestamp in milliseconds marking when the data was retrieved. |\n\n## Notes\n\n- The vin parameter must be exactly 17 alphanumeric characters matching the regex ^[A-HJ-NPR-Za-hj-npr-z0-9]{17}$ and cannot contain the letters I, O, or Q.\n- Safety counts represent totals across the model and trim level; this endpoint does not verify whether an individual VIN has completed or unrepaired open recalls.\n- Use the returned vehicles[].vehicle_id value to look up detailed campaign records with [nhtsa/vehicle-recalls](/apis/nhtsa/vehicle-recalls) or [nhtsa/vehicle-complaints](/apis/nhtsa/vehicle-complaints).\n- Data comes from NHTSA and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/nhtsa/decode-vin",
+  "created_at": "2026-12-28T05:20:21.828Z"
+}

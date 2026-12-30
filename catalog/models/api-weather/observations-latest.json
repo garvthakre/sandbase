@@ -1,0 +1,65 @@
+{
+  "name": "api-weather/observations-latest",
+  "display_name": "National Weather Service API Observations Latest",
+  "type": "api",
+  "vendor": "National Weather Service API",
+  "vendor_slug": "api-weather",
+  "description": "What is the weather right now (observed temperature, wind, humidity, conditions) at this field, parcel or point, or at a known station such as KBNA.",
+  "tags": [
+    "api",
+    "api-weather",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "api-weather",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/api-weather/observations-latest"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "geometry": {
+        "type": "object",
+        "description": "GeoJSON (RFC 7946, WGS84, [lon, lat]) Point, Polygon or MultiPolygon, or a Feature wrapping one. Rings must be closed; altitude is ignored. A FeatureCollection is refused (return one place per call), as is a geometry crossing the antimeridian. Invalid input is `invalid_input` with a JSON pointer and a stable code (ring_not_closed, latitude, longitude, too_large, too_many_vertices, outside_coverage)."
+      },
+      "station_id": {
+        "type": "string",
+        "example": "KBNA",
+        "description": "NWS station identifier as the API states it (ICAO such as KBNA or PANC, MesoWest ids such as 0679W). Case-insensitive on input; upper-cased before the request. Pattern: ^[A-Za-z0-9]{3,12}$."
+      },
+      "max_stations": {
+        "type": "number",
+        "example": 3,
+        "description": "Geometry mode: how many of the nearest stations to try before giving up (each try is one request)."
+      },
+      "require_valid": {
+        "type": "boolean",
+        "example": false,
+        "description": "Geometry mode: skip a station whose latest observation has no temperature, dewpoint, wind, pressure or humidity (many NonFedAWOS stations answer with every value null) and move to the next one. With false the first station that answers 200 is returned even when has_data is false."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# National Weather Service API Observations Latest API\n\nThis API returns the latest observed weather conditions, such as temperature, humidity, wind, and barometric pressure, from the nearest reporting National Weather Service station. It accepts either an explicit station identifier or a GeoJSON geometry representing a point or polygon. When a geometry is provided, the API evaluates nearby stations in order of proximity until it finds one with valid reporting data.\n\n## Use cases\n\n- Check current ambient temperature and wind speed for an agricultural field using geographic coordinates.\n- Retrieve real-time airport surface conditions and visibility using a known ICAO station identifier like KBNA.\n- Monitor active weather changes, such as barometric pressure and cloud cover, at a specific facility or parcel.\n- Verify recent precipitation and relative humidity prior to dispatching outdoor maintenance teams.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/api-weather/observations-latest\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"station_id\": \"KBNA\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `geometry` | object | No | GeoJSON (RFC 7946, WGS84, [lon, lat]) Point, Polygon or MultiPolygon, or a Feature wrapping one. Rings must be closed; altitude is ignored. A FeatureCollection is refused (return one place per call), as is a geometry crossing the antimeridian. Invalid input is `invalid_input` with a JSON pointer and a stable code (ring_not_closed, latitude, longitude, too_large, too_many_vertices, outside_coverage). |\n| `max_stations` | number | No | Geometry mode: how many of the nearest stations to try before giving up (each try is one request). |\n| `require_valid` | boolean | No | Geometry mode: skip a station whose latest observation has no temperature, dewpoint, wind, pressure or humidity (many NonFedAWOS stations answer with every value null) and move to the next one. With false the first station that answers 200 is returned even when has_data is false. |\n| `station_id` | string | No | NWS station identifier as the API states it (ICAO such as KBNA or PANC, MesoWest ids such as 0679W). Case-insensitive on input; upper-cased before the request. Pattern: ^[A-Za-z0-9]{3,12}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"grid\": null,\n  \"location\": null,\n  \"missing\": [],\n  \"observation\": {\n    \"barometric_pressure_pa\": 102410,\n    \"cloud_layers\": [\n      {\n        \"amount\": \"OVC\",\n        \"base_m\": 580\n      }\n    ],\n    \"dewpoint_c\": 0.6,\n    \"has_data\": true,\n    \"heat_index_c\": null,\n    \"max_temperature_last_24h_c\": null,\n    \"min_temperature_last_24h_c\": null,\n    \"precipitation_last_3h_mm\": null,\n    \"precipitation_last_6h_mm\": null,\n    \"precipitation_last_hour_mm\": null,\n    \"present_weather\": [],\n    \"quality_control\": {\n      \"barometric_pressure_pa\": \"V\",\n      \"dewpoint_c\": \"V\",\n      \"heat_index_c\": \"V\",\n      \"precipitation_last_3h_mm\": \"Z\",\n      \"precipitation_last_6h_mm\": \"Z\",\n      \"precipitation_last_hour_mm\": \"Z\",\n      \"relative_humidity_pct\": \"V\",\n      \"sea_level_pressure_pa\": \"V\",\n      \"temperature_c\": \"V\",\n      \"visibility_m\": \"C\",\n      \"wind_chill_c\": \"V\",\n      \"wind_direction_deg\": \"V\",\n      \"wind_gust_kmh\": \"Z\",\n      \"wind_speed_kmh\": \"V\"\n    },\n    \"raw_message\": \"KBNA 281553Z 04007KT 10SM OVC019 05/01 A3024 RMK AO2 SLP243 T00500006\",\n    \"relative_humidity_pct\": 73.206846724276,\n    \"sea_level_pressure_pa\": 102430,\n    \"station_id\": \"KBNA\",\n    \"station_name\": \"Nashville, Nashville International Airport\",\n    \"temperature_c\": 5,\n    \"text_description\": \"Cloudy\",\n    \"timestamp\": \"2026-12-28T15:53:00+00:00\",\n    \"url\": \"https://api.weather.gov/stations/KBNA/observations/2026-12-28T15:53:00+00:00\",\n    \"visibility_m\": 16090,\n    \"wind_chill_c\": 2.099406875286667,\n    \"wind_direction_deg\": 40,\n    \"wind_gust_kmh\": null,\n    \"wind_speed_kmh\": 12.96\n  },\n  \"observed_at_ms\": 1798478611551,\n  \"sources\": [\n    {\n      \"name\": \"NWS station\",\n      \"observed_at\": \"2026-12-28T17:23:31Z\",\n      \"url\": \"https://api.weather.gov/stations/KBNA\"\n    }\n  ],\n  \"spatial_precision\": \"station\",\n  \"station\": {\n    \"bearing_deg\": null,\n    \"county_zone\": \"TNC037\",\n    \"distance_m\": null,\n    \"elevation_m\": 181.9656,\n    \"fire_weather_zone\": \"TNZ027\",\n    \"forecast_zone\": \"TNZ027\",\n    \"id\": \"KBNA\",\n    \"lat\": 36.11889,\n    \"lon\": -86.68917,\n    \"name\": \"Nashville, Nashville International Airport\",\n    \"nws_distance_m\": null,\n    \"provider\": \"ASOS\",\n    \"sub_provider\": null,\n    \"time_zone\": \"America/Chicago\",\n    \"url\": \"https://api.weather.gov/stations/KBNA\"\n  },\n  \"stations_tried\": [\n    {\n      \"id\": \"KBNA\",\n      \"outcome\": \"ok\"\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `observation.temperature_c` | Current air temperature expressed in degrees Celsius. |\n| `observation.relative_humidity_pct` | Relative humidity measured as a percentage from 0 to 100. |\n| `observation.wind_speed_kmh` | Sustained wind speed measured in kilometers per hour. |\n| `observation.barometric_pressure_pa` | Observed barometric air pressure measured in pascals. |\n| `observation.visibility_m` | Horizontal surface visibility measured in meters. |\n| `observation.cloud_layers[].amount` | Reported cloud coverage code for the layer, such as OVC for overcast. |\n| `observation.raw_message` | Unparsed raw METAR or sensor text string generated by the reporting station. |\n| `station.id` | Identifier code of the weather station that provided the observation. |\n| `stations_tried[].outcome` | Status string detailing whether a candidate station successfully returned data or was bypassed. |\n\n## Notes\n\n- Supply either a `station_id` (such as an ICAO code) or a GeoJSON `geometry` (Point, Polygon, or MultiPolygon) using WGS84 coordinates; FeatureCollections and antimeridian-crossing shapes are not permitted.\n- When querying by geometry, set `require_valid` to true to bypass stations that return HTTP 200 responses where all weather metrics are null, and use `max_stations` to limit how many nearby stations to test.\n- Metrics unsupported or unrecorded by the reporting sensor are set to `null`.\n- To search for available station identifiers beforehand, use [api-weather/stations](/apis/api-weather/stations), or retrieve multi-day historical data using [api-weather/observations](/apis/api-weather/observations).\n- Data comes from National Weather Service API and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/api-weather/observations-latest",
+  "created_at": "2026-12-28T13:59:41.009Z"
+}

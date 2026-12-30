@@ -3,7 +3,7 @@
 Choose a category, then open an ID for pricing, inputs and code examples.
 
 - [Audio models (1)](#audio-models)
-- [Video models (3)](#video-models)
+- [Video models (4)](#video-models)
 - [Quick start](#quick-start)
 
 ## Audio models
@@ -19,6 +19,7 @@ Choose a category, then open an ID for pricing, inputs and code examples.
 | [`veed/fabric/2.0`](../models/veed/fabric/2.0.md) | VEED Fabric 2.0 turns one portrait, presenter or character image and an audio recording into a lip-synced talking video up to five minutes… | variable (reference: $36) |
 | [`veed/lipsync/2.0`](../models/veed/lipsync/2.0.md) | VEED Lipsync 2.0 makes the person in a video articulate a new audio track. | variable (reference: $0.35) |
 | [`veed/reframe`](../models/veed/reframe.md) | VEED Reframe turns a landscape, square or 4:5 talking video into a 9:16 vertical video that follows the active speaker by voice, with… | variable (reference: $5) |
+| [`veed/subtitles`](../models/veed/subtitles.md) | Subtitles is VEED's video-to-video AI model. Transform, enhance, and edit video content using text prompts - from style changes to object… | variable (reference: $0.1) |
 
 ## Quick start
 

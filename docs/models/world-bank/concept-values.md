@@ -6,7 +6,7 @@
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 
-Enumerate what a source can be queried by, e.g.
+Get valid dimension values, including series codes and time periods, for any World Bank database using its source database ID and concept identifier.
 
 ## Pricing
 

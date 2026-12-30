@@ -1,0 +1,63 @@
+{
+  "name": "gmgn/dev-created-tokens",
+  "display_name": "GMGN Dev Created Tokens",
+  "type": "api",
+  "vendor": "GMGN",
+  "vendor_slug": "gmgn",
+  "description": "Developer history: what else a token's creator (token_detail.creator_address) has launched.",
+  "tags": [
+    "api",
+    "gmgn",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "gmgn",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/gmgn/dev-created-tokens"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "creator_address"
+    ],
+    "properties": {
+      "chain": {
+        "type": "string",
+        "example": "sol",
+        "description": "Chain slug as gmgn.ai uses it in its URLs (sol, eth, base, bsc, tron, monad). Default sol."
+      },
+      "limit": {
+        "type": "number",
+        "example": 50,
+        "description": "Maximum tokens returned."
+      },
+      "creator_address": {
+        "type": "string",
+        "example": "9n9ckqBDS6QPQCZiynLQZoBuYubdXDyCoaNSZZ2Jau2U",
+        "description": "Wallet address on `chain`: base58 for sol/tron, 0x-prefixed hex for EVM chains. Pattern: ^(0x[0-9a-fA-F]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# GMGN Dev Created Tokens API\n\nThis API returns the creation history and aggregate performance metrics for tokens deployed by a specific developer wallet. It requires a target chain slug and the creator's wallet address, with an optional result limit.\n\n## Use cases\n\n- Check a developer wallet's previous token launches before buying a newly created token.\n- Evaluate a creator's historical track record by inspecting their all-time high token market cap.\n- Identify serial launchpad deployers by tracking launch counts and launchpad platforms.\n- Flag rug-pull risks by comparing a developer's total created tokens against their open trading ratios.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/gmgn/dev-created-tokens\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"chain\": \"sol\", \"creator_address\": \"9n9ckqBDS6QPQCZiynLQZoBuYubdXDyCoaNSZZ2Jau2U\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `chain` | string | No | Chain slug as gmgn.ai uses it in its URLs (sol, eth, base, bsc, tron, monad). Default sol. |\n| `creator_address` | string | Yes | Wallet address on `chain`: base58 for sol/tron, 0x-prefixed hex for EVM chains. Pattern: ^(0x[0-9a-fA-F]{40}/[1-9A-HJ-NP-Za-km-z]{32,44})$. |\n| `limit` | number | No | Maximum tokens returned. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"ath_token\": {\n    \"address\": \"moonBBvd7A8WSGQTtC1DxvTwMqE6fGanPbexR57myv5\",\n    \"market_cap\": 5795.1162,\n    \"name\": \"M0ON\",\n    \"symbol\": \"M0ON\"\n  },\n  \"chain\": \"sol\",\n  \"count\": 1,\n  \"creator_address\": \"9n9ckqBDS6QPQCZiynLQZoBuYubdXDyCoaNSZZ2Jau2U\",\n  \"inner_count\": 1,\n  \"last_create_timestamp\": 1798474555,\n  \"observed_at_ms\": 1798477655954,\n  \"open_count\": 0,\n  \"open_ratio\": 0,\n  \"source_url\": \"https://gmgn.ai/sol/address/9n9ckqBDS6QPQCZiynLQZoBuYubdXDyCoaNSZZ2Jau2U\",\n  \"tokens\": [\n    {\n      \"address\": \"moonBBvd7A8WSGQTtC1DxvTwMqE6fGanPbexR57myv5\",\n      \"ath_market_cap\": 5795.1162,\n      \"biggest_pool\": \"GEqKdmgstgnr1JpH1ykqQgzLMDJ6rrcTUuv2u9TqqBTC\",\n      \"bundler_rate\": 0,\n      \"chain\": \"sol\",\n      \"create_timestamp\": 1798474555,\n      \"cto_flag\": false,\n      \"holders\": 4,\n      \"is_open\": false,\n      \"is_pump\": false,\n      \"launchpad_platform\": \"ray_launchpad\",\n      \"logo\": \"https://gmgn.ai/external-res/375eeaa73287c7a49bb92d455abf238e_v2.webp\",\n      \"market_cap\": 1777.4418,\n      \"pool_liquidity\": 229.53822034572,\n      \"source_url\": \"https://gmgn.ai/sol/token/moonBBvd7A8WSGQTtC1DxvTwMqE6fGanPbexR57myv5\",\n      \"swap_1h\": 207,\n      \"symbol\": \"M0ON\",\n      \"total_fee\": 1.021648117,\n      \"volume_1h\": 6821.11164108\n    }\n  ],\n  \"total_count\": 1\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `ath_token.address` | Contract address of the creator's historical token that reached the highest market capitalization. |\n| `ath_token.market_cap` | Highest market capitalization achieved by any token created by this wallet, expressed in USD. |\n| `total_count` | Total number of tokens deployed by this creator address on the specified chain. |\n| `tokens[].address` | On-chain contract or mint address of the deployed token. |\n| `tokens[].market_cap` | Current market capitalization of the token in USD. |\n| `tokens[].pool_liquidity` | Total liquidity available in the token's primary pool, valued in USD. |\n| `tokens[].volume_1h` | Trading volume executed for the token over the last 1 hour in USD. |\n| `tokens[].create_timestamp` | Unix timestamp in seconds recording when the token contract was created. |\n| `tokens[].launchpad_platform` | Identifier of the platform or factory where the token was launched, such as ray_launchpad. |\n\n## Notes\n\n- The creator_address parameter must be base58 for Solana and Tron, or 0x-prefixed hex for EVM chains like Ethereum, Base, and BSC.\n- You can retrieve creator addresses for specific tokens using the [gmgn/token-detail](/apis/gmgn/token-detail) API.\n- Results can be restricted using the optional limit parameter.\n- Data comes from GMGN and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/gmgn/dev-created-tokens",
+  "created_at": "2026-12-28T14:42:54.751Z"
+}

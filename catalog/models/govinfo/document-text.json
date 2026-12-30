@@ -1,0 +1,61 @@
+{
+  "name": "govinfo/document-text",
+  "display_name": "GovInfo Document Text",
+  "type": "api",
+  "vendor": "GovInfo",
+  "vendor_slug": "govinfo",
+  "description": "Read the official text of a section, bill, law or other document after `uscode_section`, `uscode_section_versions`, `search` or `browse_collection` returned its ids.",
+  "tags": [
+    "api",
+    "govinfo",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "govinfo",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/govinfo/document-text"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "/content/pkg/{package_id}/html/{id}.htm",
+        "description": "A govinfo.gov content URL (`/content/pkg/{package_id}/html/{id}.htm`) or details URL instead of the ids."
+      },
+      "granule_id": {
+        "type": "string",
+        "example": "USCODE-2024-title18-partI-chap110-sec2256",
+        "description": "Granule id; omit for the package-level document. Pattern: ^[A-Za-z0-9][A-Za-z0-9._-]{1,160}$."
+      },
+      "package_id": {
+        "type": "string",
+        "example": "USCODE-2024-title18",
+        "description": "Pattern: ^[A-Za-z0-9][A-Za-z0-9._-]{1,120}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# GovInfo Document Text API\n\nThis endpoint extracts plain text and structural metadata from a GovInfo document's HTML release. It accepts either a package identifier and optional granule identifier, or a direct GovInfo content or details URL. The response includes parsed plain text with resolved HTML entities, document headings, and hierarchy paths.\n\n## Use cases\n\n- Read the full textual content of a specific U.S. Code section found via search or browse endpoints.\n- Ingest standardized, plain-text federal statutory language into a legal research database or indexing pipeline.\n- Extract clean text from congressional bills, public laws, or hearings using a pasted GovInfo URL.\n- Check the effective currency date of an individual statute section using the current_through field.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/govinfo/document-text\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"granule_id\": \"USCODE-2024-title18-partI-chap110-sec2256\", \"package_id\": \"USCODE-2024-title18\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `granule_id` | string | No | Granule id; omit for the package-level document. Pattern: ^[A-Za-z0-9][A-Za-z0-9._-]{1,160}$. |\n| `package_id` | string | No | Pattern: ^[A-Za-z0-9][A-Za-z0-9._-]{1,120}$. |\n| `url` | string | No | A govinfo.gov content URL (`/content/pkg/{package_id}/html/{id}.htm`) or details URL instead of the ids. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"current_through\": \"20250106\",\n  \"details_url\": \"https://www.govinfo.gov/app/details/USCODE-2024-title18/USCODE-2024-title18-partI-chap110-sec2256\",\n  \"granule_id\": \"USCODE-2024-title18-partI-chap110-sec2256\",\n  \"heading\": \"§2256. Definitions for chapter\",\n  \"hierarchy\": [\n    \"TITLE 18-CRIMES AND CRIMINAL PROCEDURE\"\n  ],\n  \"last_modified\": \"Thu, 25 Sep 2025 00:05:03 GMT\",\n  \"observed_at_ms\": 1798442940951,\n  \"package_id\": \"USCODE-2024-title18\",\n  \"page_title\": \"U.S.C. Title 18 - CRIMES AND CRIMINAL PROCEDURE\",\n  \"source_url\": \"https://www.govinfo.gov/content/pkg/USCODE-2024-title18/html/USCODE-2024-title18-partI-chap110-sec2256.htm\",\n  \"text\": \"18 U.S.C.\\nUnited States Code, 2024 Edition\\nTitle 18 - CRIMES AND CRIMINAL PROCEDURE\\nPART I - CRIMES\\nCHAPTER 110 - SEXUAL EXPLOITATION AND OTHER ABUSE OF CHIL...\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `current_through` | Currency date for U.S. Code materials in YYYYMMDD format, if available. |\n| `details_url` | Official GovInfo details webpage URL for the document or granule. |\n| `granule_id` | Specific granule identifier within the package, matching the request if provided. |\n| `heading` | Document section heading or title extracted from the HTML. |\n| `hierarchy[]` | Ordered structural breadcrumbs such as title, part, and chapter names. |\n| `last_modified` | HTTP date string indicating when the source file was last updated on GovInfo. |\n| `observed_at_ms` | Timestamp in milliseconds since Unix epoch when the document was fetched. |\n| `package_id` | Unique identifier for the parent publication package. |\n| `text` | Full text of the document with HTML entities resolved and paragraphs separated by newlines. |\n\n## Notes\n\n- Target documents by providing `package_id` (and optional `granule_id`) or by providing a full GovInfo URL in `url`.\n- Package-level HTML files exceeding 4 MB (such as complete U.S. Code titles) are rejected; supply a specific `granule_id` to retrieve individual sections.\n- Invalid or non-existent document identifiers return a `not_found` error.\n- Identifiers for targeted sections can be located using [govinfo/search](/apis/govinfo/search) or [govinfo/uscode-section](/apis/govinfo/uscode-section).\n- Data comes from GovInfo and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/govinfo/document-text",
+  "created_at": "2026-12-28T05:13:33.886Z"
+}

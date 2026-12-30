@@ -1,0 +1,76 @@
+{
+  "name": "legislation-gov-uk/search-legislation",
+  "display_name": "legislation.gov.uk Search Legislation",
+  "type": "api",
+  "vendor": "legislation.gov.uk",
+  "vendor_slug": "legislation-gov-uk",
+  "description": "Start here to find the `type`/`year`/`number` of an Act or instrument by title or subject words before calling `get_contents`, `get_provision` or `list_changes`.",
+  "tags": [
+    "api",
+    "legislation-gov-uk",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "legislation-gov-uk",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/legislation-gov-uk/search-legislation"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page of 20 results; the continuation cursor is the next page number."
+      },
+      "sort": {
+        "type": "string",
+        "example": "published",
+        "description": "`published` orders by publication date, newest first (the site's What's New listing). Omit for the site's default relevance/title order."
+      },
+      "text": {
+        "type": "string",
+        "example": "nationally significant infrastructure project",
+        "description": "Full-text search words, e.g. `nationally significant infrastructure project`."
+      },
+      "type": {
+        "type": "string",
+        "example": "primary+secondary",
+        "description": "Legislation type code (`ukpga`, `ukla`, `asp`, `asc`, `anaw`, `nia`, `uksi`, `wsi`, `ssi`, `nisr`, `eur`, `eudn`, `eudr`, ...) or family: `all`, `primary`, `secondary`, `primary+secondary` (default). Pattern: ^[a-z]{2,9}(\\+[a-z]{2,9})?$."
+      },
+      "year": {
+        "type": "number",
+        "example": 1200,
+        "description": "Calendar year of the legislation."
+      },
+      "title": {
+        "type": "string",
+        "example": "Planning Act",
+        "description": "Words that must appear in the title, e.g. `Planning Act`."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# legislation.gov.uk Search Legislation API\n\nThis API searches and lists United Kingdom legislation, returning metadata such as document identifiers, titles, summaries, publication timestamps, and resource URLs. It accepts optional filters including title keywords, full-text terms, calendar year, legislation type or family code, and sort order. Results are returned in batches of 20 items per page.\n\n## Use cases\n\n- Locate the type, year, and reference number of an Act of Parliament using title keywords.\n- Monitor newly issued UK legislation by sorting results by publication date without query text.\n- Filter secondary legislation enacted within a specific calendar year.\n- Retrieve table-of-contents and XML data URLs for legislation matching full-text legal search terms.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/legislation-gov-uk/search-legislation\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `page` | number | No | 1-based page of 20 results; the continuation cursor is the next page number. |\n| `sort` | string | No | `published` orders by publication date, newest first (the site's What's New listing). Omit for the site's default relevance/title order. |\n| `text` | string | No | Full-text search words, e.g. `nationally significant infrastructure project`. |\n| `title` | string | No | Words that must appear in the title, e.g. `Planning Act`. |\n| `type` | string | No | Legislation type code (`ukpga`, `ukla`, `asp`, `asc`, `anaw`, `nia`, `uksi`, `wsi`, `ssi`, `nisr`, `eur`, `eudn`, `eudr`, ...) or family: `all`, `primary`, `secondary`, `primary+secondary` (default). Pattern: ^[a-z]{2,9}(\\+[a-z]{2,9})?$. |\n| `year` | number | No | Calendar year of the legislation. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"items_per_page\": 20,\n  \"observed_at_ms\": 1798436824874,\n  \"page\": 1,\n  \"query\": {\n    \"sort\": null,\n    \"text\": null,\n    \"title\": null,\n    \"type\": \"primary+secondary\",\n    \"year\": null\n  },\n  \"results\": [\n    {\n      \"categories\": [],\n      \"contents_url\": \"http://www.legislation.gov.uk/ukpga/2026/31/contents\",\n      \"data_xml_url\": \"http://www.legislation.gov.uk/ukpga/2026/31/2026-12-14/data.xml\",\n      \"document_class\": \"UnitedKingdomPublicGeneralAct\",\n      \"id_uri\": \"http://www.legislation.gov.uk/id/ukpga/2026/31\",\n      \"identifier\": \"ukpga/2026/31\",\n      \"isbn\": \"9780105703358\",\n      \"latest_version_url\": \"http://www.legislation.gov.uk/ukpga/2026/31/2026-12-14\",\n      \"number\": \"31\",\n      \"published\": \"2026-12-16T11:39:09.617668Z\",\n      \"summary\": \"An Act to continue the Armed Forces Act 2006; to amend that Act and other enactments relating to the armed forces; to make provision about the reserve forces...\",\n      \"title\": \"Armed Forces Act 2026\",\n      \"type\": \"ukpga\",\n      \"updated\": \"2026-12-22T14:15:37Z\",\n      \"year\": 2026\n    }\n  ],\n  \"source_url\": \"https://www.legislation.gov.uk/primary+secondary/data.feed\",\n  \"start_index\": 1,\n  \"total_results\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `page` | The current 1-based page number of the returned search results. |\n| `items_per_page` | The maximum number of items returned in a single page, fixed at 20. |\n| `results[].identifier` | The standard legislation identifier string composed of type, year, and number. |\n| `results[].title` | The official title of the legislative document. |\n| `results[].summary` | The long-title summary describing the purpose and scope of the legislation. |\n| `results[].type` | The legislation type code, such as ukpga for UK Public General Acts or uksi for Statutory Instruments. |\n| `results[].year` | The calendar year associated with the legislation as an integer. |\n| `results[].number` | The official sequential legislation number assigned within that year, represented as a string. |\n| `results[].published` | The ISO 8601 UTC timestamp indicating when the legislation was first published online. |\n| `results[].contents_url` | The web URL pointing to the table of contents for the item. |\n\n## Notes\n\n- Results are paginated at 20 items per page using the 1-based `page` parameter.\n- Setting `sort` to `published` orders items newest first; omitting it applies the default title and relevance sorting.\n- Searches with zero matches return an HTTP 200 with an empty `results` array rather than an error.\n- Identifiers obtained here can be passed directly to [legislation-gov-uk/get-contents](/apis/legislation-gov-uk/get-contents) or [legislation-gov-uk/get-provision](/apis/legislation-gov-uk/get-provision).\n- Data comes from legislation.gov.uk and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/legislation-gov-uk/search-legislation",
+  "created_at": "2026-12-28T05:16:38.777Z"
+}

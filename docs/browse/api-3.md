@@ -1,8 +1,8 @@
-# SandBase data APIs · `bbb/search` to `bluesky/following`
+# SandBase data APIs · `amazon-com-mx/search` to `archlinux/get-news-article`
 
-Page 3 of 30 · [All api ranges](../INDEX.md#api) · [Previous page](api-2.md) · [Next page](api-4.md)
+Page 3 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-2.md) · [Next page](api-4.md)
 
-[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1845 of 4384)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
+[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1882 of 7680)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
 
 Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https://sandbaseai.github.io/cli/#inspect) before running a request.
 
@@ -10,155 +10,155 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
-| [`bbb/search`](../models/bbb/search.md) | ~0.002 | sync | Find BBB business profiles by business name or category near a place (US or Canada). |
-| [`behance/profile`](../models/behance/profile.md) | example: 0.002084 | sync | Look up Behance user profile information using an account handle. Returns public account metadata and profile… |
-| [`behance/search`](../models/behance/search.md) | examples: 0.002084–0.01042 | sync | Search for Behance users and artist profiles using keywords matching names or design specialties. Returns profile… |
-| [`benzinga/calendar-consensus-ratings`](../models/benzinga/calendar-consensus-ratings.md) | ~0.06 | sync | Use for where analysts stand in aggregate right now on one company. |
-| [`benzinga/calendar-mergers-acquisitions`](../models/benzinga/calendar-mergers-acquisitions.md) | ~0.03 | sync | Use for who is buying whom, at what price, and whether the deal is pending or closed. |
-| [`benzinga/calendar-ratings`](../models/benzinga/calendar-ratings.md) | ~0.06 | sync | Use for how analysts have moved on a stock: upgrades, downgrades, initiations and target changes. |
-| [`benzinga/calendar-ratings-analysts`](../models/benzinga/calendar-ratings-analysts.md) | ~0.06 | sync | Use to resolve an analyst by name, or to judge how accurate a particular analyst has been, and to get the id you then… |
-| [`benzinga/calendar-ratings-firms`](../models/benzinga/calendar-ratings-firms.md) | ~0.06 | sync | Use to enumerate the covering firms or to turn a firm name into the id that calendar/ratings filters on as… |
-| [`benzinga/calendar-removed`](../models/benzinga/calendar-removed.md) | ~0.001 | sync | Use when you keep a copy of the ratings or M&A calendar and need to know which previously returned events have since… |
-| [`benzinga/news-press-releases`](../models/benzinga/news-press-releases.md) | ~0.03 | sync | Use this for company-issued announcements as distributed over the wires (PRNewswire, Globe Newswire, Business Wire,… |
-| [`benzinga/news-removed`](../models/benzinga/news-removed.md) | ~0.001 | sync | Use this when you keep a copy of Benzinga news and need to know which stories have been withdrawn so you can drop… |
-| [`benzinga/news-search`](../models/benzinga/news-search.md) | ~0.06 | sync | Use for what was reported about a company or subject, and when. |
-| [`benzinga/news-wiims`](../models/benzinga/news-wiims.md) | ~0.09 | sync | Use this to answer why a stock moved: WIIMs are the short attributed explanations Benzinga files against a ticker's… |
-| [`benzinga/signals-options-activity`](../models/benzinga/signals-options-activity.md) | ~0.09 | sync | Use for positioning: large directional bets before a catalyst. |
-| [`best-buy/product`](../models/best-buy/product.md) | ~0.00085 | sync | Fetch a BestBuy.com product by URL and get title, price, brand, model, UPC, rating, description, and images in one… |
-| [`best-buy/reviews`](../models/best-buy/reviews.md) | ~0.00085 | sync | Pull a page of 10 customer reviews for any BestBuy.com product by URL, newest first or by relevance, helpfulness, or… |
-| [`best-buy/search`](../models/best-buy/search.md) | ~0.0009 | sync | Search BestBuy.com by keyword with optional sort, price-range, and page filters and get title, price, rating, and… |
-| [`bestbuy/availability`](../models/bestbuy/availability.md) | ~0.01 | sync | Get shipping, delivery and pickup promises for a SKU, ZIP code and store. |
-| [`bestbuy/pricing`](../models/bestbuy/pricing.md) | ~0.01 | sync | Get displayed US pricing, condition and mobile-contract terms. |
-| [`bestbuy/product`](../models/bestbuy/product.md) | ~0.01 | sync | Get public Bestbuy product details, displayed price, images, variants and review totals. |
-| [`bestbuy/review-summary`](../models/bestbuy/review-summary.md) | ~0.01 | sync | Get the displayed rating and count; individual review text is not included. |
-| [`bestbuy/reviews`](../models/bestbuy/reviews.md) | ~0.01 | sync | Page through all customer reviews of one Best Buy US product (SKU or product/review URL), 20 per source page, via the… |
-| [`bestbuy/search`](../models/bestbuy/search.md) | ~0.01 | sync | Fetch one search page. |
-| [`bestbuy/stores`](../models/bestbuy/stores.md) | ~0.01 | sync | Find nearby open Best Buy stores by US ZIP code with names, street addresses, dated sales hours and distances in… |
-| [`bestbuy/suggestions`](../models/bestbuy/suggestions.md) | ~0.01 | sync | Get autocomplete suggestions for a search prefix. |
-| [`bestbuy/variations`](../models/bestbuy/variations.md) | ~0.01 | sync | List product variants and their attributes. |
-| [`bidnet/get-solicitation`](../models/bidnet/get-solicitation.md) | ~0.01 | sync | Read the detail of a solicitation found through `search_solicitations`, or of a pasted bidnetdirect.com solicitation… |
-| [`bidnet/list-agencies`](../models/bidnet/list-agencies.md) | ~0.01 | sync | Enumerate the buyers (school districts, cities, counties, utilities) that post through a state purchasing group. |
-| [`bidnet/list-categories`](../models/bidnet/list-categories.md) | ~0.01 | sync | Look up a sector's `category_id` or compare open-bid volume across sectors. |
-| [`bidnet/list-locations`](../models/bidnet/list-locations.md) | ~0.01 | sync | Look up a state's `location_id` or compare open-bid volume across states. |
-| [`bidnet/search-solicitations`](../models/bidnet/search-solicitations.md) | ~0.01 | sync | Find solicitations by keyword, state or category; pass a row's `id` and `kind` (or `detail_url`) to `get_solicitation`. |
-| [`bilibili/app/bangumi-tab`](../models/bilibili/app/bangumi-tab.md) | 0.001 / call | sync | Returns Bilibili app bangumi tab data, providing curated anime recommendations, feed items, and category listings for… |
-| [`bilibili/app/cinema-tab`](../models/bilibili/app/cinema-tab.md) | 0.001 / call | sync | Returns cinema tab content from the Bilibili app, featuring curated movies, TV shows, and entertainment… |
-| [`bilibili/app/home-feed`](../models/bilibili/app/home-feed.md) | 0.001 / call | sync | Returns recommended video items from the Bilibili app home feed. Supports pagination via timestamp index and… |
-| [`bilibili/app/one-video`](../models/bilibili/app/one-video.md) | 0.001 / call (free quota) | sync, async | Returns detailed video metadata for a specific Bilibili video. Looks up video information using either an AV ID or a… |
-| [`bilibili/app/popular-feed`](../models/bilibili/app/popular-feed.md) | 0.001 / call | sync | Retrieves popular video feed items from the Bilibili app. Supports pagination through page index and previous video… |
-| [`bilibili/app/search-all`](../models/bilibili/app/search-all.md) | 0.001 / call (free quota) | sync | Returns comprehensive search results across Bilibili content via the mobile app interface. Filters results by search… |
-| [`bilibili/app/search-by-type`](../models/bilibili/app/search-by-type.md) | 0.001 / call (free quota) | sync | Returns categorized search results from Bilibili based on a target query string. Supports filtering by search type,… |
-| [`bilibili/app/user-info`](../models/bilibili/app/user-info.md) | 0.001 / call | sync | Returns account profile details and uploaded video archives for a specified Bilibili creator using their unique user… |
-| [`bilibili/app/user-videos`](../models/bilibili/app/user-videos.md) | 0.001 / call | sync | Returns uploaded video listings for a specified Bilibili creator account. Supports pagination controls and filtering… |
-| [`bilibili/app/video-comments`](../models/bilibili/app/video-comments.md) | 0.001 / call | sync | Returns user comments for a specified Bilibili video by AV or BV identifier. Supports sorting comments by popularity… |
-| [`bilibili/bangumi-detail`](../models/bilibili/bangumi-detail.md) | example: 0.001188 | sync | Retrieve metadata, viewership statistics, ratings, and related seasons for a Bilibili anime, film, or series by season… |
-| [`bilibili/bangumi-episodes`](../models/bilibili/bangumi-episodes.md) | example: 0.018896 | sync | List all episodes of a Bilibili bangumi season by its season identifier or URL. |
-| [`bilibili/bangumi-index`](../models/bilibili/bangumi-index.md) | example: 0.027 | sync | List anime, movies, series, and documentaries from the Bilibili library with category and ranking filters. Filter by… |
-| [`bilibili/bangumi-ranking`](../models/bilibili/bangumi-ranking.md) | example: 0.0675 | sync | List top-ranking anime, movies, documentaries, and TV series on Bilibili based on popularity over the past 3 or 7 days. |
-| [`bilibili/bangumi-review-list`](../models/bilibili/bangumi-review-list.md) | example: 0.015272 | sync | List short or long user reviews for a specific Bilibili media title using its media identifier. |
-| [`bilibili/bangumi-reviews`](../models/bilibili/bangumi-reviews.md) | example: 0.003605 | sync | Get featured short and long reviews for a Bilibili anime or film title using its media ID. |
-| [`bilibili/bangumi-timeline`](../models/bilibili/bangumi-timeline.md) | example: 0.06 | sync | List anime airing schedules across a 13-day window or for the current day using the optional day parameter. |
-| [`bilibili/category-videos`](../models/bilibili/category-videos.md) | example: 0.020562 | sync | List videos from a specified Bilibili sub-category filtered by date range and sort order. |
-| [`bilibili/dynamic-comment-replies`](../models/bilibili/dynamic-comment-replies.md) | example: 0.025001 | sync | List replies to a specific top-level comment on a Bilibili dynamic post using the post identifier and comment ID. |
-| [`bilibili/dynamic-comments`](../models/bilibili/dynamic-comments.md) | example: 0.001 | sync | List top-level comments on a Bilibili dynamic post using its URL or numeric ID. |
-| [`bilibili/event-detail`](../models/bilibili/event-detail.md) | example: 0.001188 | sync | Retrieve session details, venue information, and ticket tiers for a specific Bilibili event using its identifier or URL. |
-| [`bilibili/events`](../models/bilibili/events.md) | example: 0.019188 | sync | List upcoming shows, conventions, exhibitions, and themed venues from Bilibili's ticket shop. Filter listings across… |
-| [`bilibili/followers`](../models/bilibili/followers.md) | example: 0.001 | sync | Get follower and following totals for any Bilibili account using its numeric member ID. |
-| [`bilibili/game-comment-replies`](../models/bilibili/game-comment-replies.md) | example: 0.001188 | sync | List threaded replies to a specific game review on Bilibili using the game identifier and comment identifier. |
-| [`bilibili/game-reviews`](../models/bilibili/game-reviews.md) | example: 0.001188 | sync | Retrieve user reviews, ratings, and author details for specific titles listed in Bilibili Game Center using a game… |
-| [`bilibili/game-score`](../models/bilibili/game-score.md) | example: 0.001188 | sync | Get review metrics, rating distributions, and aggregate scores for titles on Bilibili Game Center using a game ID or… |
-| [`bilibili/huahuo/live-upper-portrait`](../models/bilibili/huahuo/live-upper-portrait.md) | 0.006 / call | sync | Retrieve live-streaming performance metrics, audience demographics, and commercial collaboration details for a… |
-| [`bilibili/huahuo/popular-avid-list`](../models/bilibili/huahuo/popular-avid-list.md) | 0.006 / call | sync | Get Huahuo commercial video rankings and engagement metrics filtered by industry category. |
-| [`bilibili/huahuo/popular-goods-industry-up-list`](../models/bilibili/huahuo/popular-goods-industry-up-list.md) | 0.006 / call | sync | List Bilibili creators with strong commerce performance ranked by product industry. Retrieves performance metrics and… |
-| [`bilibili/huahuo/popular-up-list`](../models/bilibili/huahuo/popular-up-list.md) | 0.006 / call | sync | List ranked Bilibili creators filtered by ranking tier and content category. |
-| [`bilibili/huahuo/popular-up-x-huo`](../models/bilibili/huahuo/popular-up-x-huo.md) | 0.006 / call | sync | Retrieve Bilibili X-Huo creator rankings and commercial performance metrics by industry ID and evaluation period. |
-| [`bilibili/huahuo/search-upper-suggest`](../models/bilibili/huahuo/search-upper-suggest.md) | 0.006 / call | sync | Search for Bilibili creator suggestions using a nickname fragment or user ID. Returns matching creator profiles with… |
-| [`bilibili/huahuo/upper-archive-highlights`](../models/bilibili/huahuo/upper-archive-highlights.md) | 0.006 / call | sync | Retrieve performance highlights and benchmark statistics for a specific Bilibili account across selected time windows. |
-| [`bilibili/huahuo/upper-base-info`](../models/bilibili/huahuo/upper-base-info.md) | 0.006 / call | sync | Get basic identity information, MCN organization affiliation, and supported collaboration formats for a Bilibili… |
-| [`bilibili/huahuo/upper-busy-time`](../models/bilibili/huahuo/upper-busy-time.md) | 0.006 / call | sync | List booked and unavailable schedule dates for a Bilibili creator using their member ID. |
-| [`bilibili/huahuo/upper-by-nickname`](../models/bilibili/huahuo/upper-by-nickname.md) | 0.006 / call | sync | Search for Bilibili creators by full or partial nickname to retrieve their account identifiers, profile names, and… |
-| [`bilibili/huahuo/upper-detail`](../models/bilibili/huahuo/upper-detail.md) | 0.006 / call | sync | Retrieve commercial metrics, audience demographics, and collaboration rates for a Bilibili creator using their member… |
-| [`bilibili/huahuo/upper-draft-performance`](../models/bilibili/huahuo/upper-draft-performance.md) | 0.006 / call | sync | Get content breakdown and audience traffic metrics for a Bilibili creator across a specified time window using their… |
-| [`bilibili/huahuo/upper-draft-trend`](../models/bilibili/huahuo/upper-draft-trend.md) | 0.006 / call | sync | Get metric trend statistics and video performance history for a specific Bilibili creator using their user ID. |
-| [`bilibili/huahuo/upper-fans-trend`](../models/bilibili/huahuo/upper-fans-trend.md) | 0.006 / call | sync | Get daily follower metrics and historical growth rates for a specified Bilibili creator account over multiple time… |
-| [`bilibili/huahuo/upper-overlap-uppers`](../models/bilibili/huahuo/upper-overlap-uppers.md) | 0.006 / call | sync | List accounts with overlapping audiences for a target account on Bilibili. Returns matching profiles, audience overlap… |
-| [`bilibili/huahuo/upper-representative`](../models/bilibili/huahuo/upper-representative.md) | 0.006 / call | sync | List representative personal or commercial showcase videos for a specified Bilibili creator using their member ID. |
-| [`bilibili/huahuo/upper-seek-info`](../models/bilibili/huahuo/upper-seek-info.md) | 0.006 / call | sync | Look up collaboration inquiry configurations and display preferences for a specific Bilibili creator using their… |
-| [`bilibili/huahuo/upper-similar`](../models/bilibili/huahuo/upper-similar.md) | 0.006 / call | sync | Retrieve a list of Bilibili creators who produce content similar to a specified creator UID. |
-| [`bilibili/manga-ranking`](../models/bilibili/manga-ranking.md) | example: 0.06 | sync | List top-ranked series from Bilibili Manga leaderboards using optional board category filters. Returns metadata,… |
-| [`bilibili/popular-precious`](../models/bilibili/popular-precious.md) | example: 0.045 | sync | Retrieve the curated list of Bilibili must-see classic videos along with viewer engagement metrics and author… |
-| [`bilibili/popular-weekly`](../models/bilibili/popular-weekly.md) | example: 0.045 | sync | Retrieve the curated list of weekly must-watch videos from Bilibili by issue number, or access the latest issue by… |
-| [`bilibili/ranking`](../models/bilibili/ranking.md) | example: 0.009959 | sync | Retrieve ranked lists of top-performing videos across Bilibili by category and board type. |
-| [`bilibili/resolve-links`](../models/bilibili/resolve-links.md) | example: 0.001 | sync | Resolve Bilibili video URLs, b23.tv short links, BV IDs, or AV numbers into canonical video identifiers and web… |
-| [`bilibili/search-suggest`](../models/bilibili/search-suggest.md) | example: 0.001 | sync | Get autocomplete search suggestions from Bilibili based on a partial or full search keyword. |
-| [`bilibili/search-video`](../models/bilibili/search-video.md) | 0.014286 / call | sync | Search Bilibili videos by keyword with page-based pagination and sorting by general ranking, play count, publish time,… |
-| [`bilibili/topic-dynamics`](../models/bilibili/topic-dynamics.md) | example: 0.036 | sync | List posts categorized under a specific Bilibili topic using its topic ID or URL. Returns post details, author… |
-| [`bilibili/topic-info`](../models/bilibili/topic-info.md) | example: 0.001791 | sync | Retrieve metadata and engagement metrics for a Bilibili topic using its topic identifier or URL. |
-| [`bilibili/topic-search`](../models/bilibili/topic-search.md) | example: 0.035979 | sync | Search for Bilibili community topics using a keyword. Returns up to 20 matching topic records with their IDs,… |
-| [`bilibili/transcript`](../models/bilibili/transcript.md) | example: 0.036 | sync | Get speech-to-text transcripts and timestamped segments for Bilibili videos using a video link or BV ID. |
-| [`bilibili/user-detail`](../models/bilibili/user-detail.md) | 0.014286 / call | sync | Get a Bilibili user profile identified by UID. Use it to look up a known account for creator research, profile review,… |
-| [`bilibili/user-search`](../models/bilibili/user-search.md) | example: 0.001 | sync | Search Bilibili accounts by nickname or keyword to retrieve profile identifiers, follower counts, verification… |
-| [`bilibili/user-video-list`](../models/bilibili/user-video-list.md) | 0.014286 / call | sync | Get videos published by a Bilibili user identified by UID, with an optional continuation parameter from a prior… |
-| [`bilibili/video-caption`](../models/bilibili/video-caption.md) | 0.014286 / call | sync | Get caption data for a Bilibili video segment identified by BVID, AID, and CID. Use it to obtain subtitles for… |
-| [`bilibili/video-comment`](../models/bilibili/video-comment.md) | 0.014286 / call | sync | Get comments for a Bilibili video identified by AID, with optional cursor pagination. Use it to review audience… |
-| [`bilibili/video-danmu`](../models/bilibili/video-danmu.md) | 0.014286 / call | sync | Get one page of danmaku comments for a Bilibili video segment identified by AID and CID. Use it to review… |
-| [`bilibili/video-detail`](../models/bilibili/video-detail.md) | 0.014286 / call | sync | Get details for a Bilibili video identified by its BVID. Use it to look up a known video for content review,… |
-| [`bilibili/video-related`](../models/bilibili/video-related.md) | example: 0.045 | sync | Retrieve recommended and related videos for a given Bilibili video URL or BV ID. |
-| [`bilibili/web/all-live-areas`](../models/bilibili/web/all-live-areas.md) | 0.001 / call | sync | Returns the complete list of streaming broadcast areas and categories on Bilibili. This endpoint provides category… |
-| [`bilibili/web/bangumi-comments`](../models/bilibili/web/bangumi-comments.md) | 0.001 / call | sync | Get public comments and replies for a Bilibili bangumi episode using its numeric episode ID. |
-| [`bilibili/web/bangumi-detail`](../models/bilibili/web/bangumi-detail.md) | 0.001 / call | sync | Retrieve season metadata, episode lists, extra clips, and play statistics for an anime or bangumi release using an… |
-| [`bilibili/web/bv-to-aid`](../models/bilibili/web/bv-to-aid.md) | 0.001 / call | sync | Converts a Bilibili BV identifier to its corresponding numeric AID value. Input the target video BV string to return… |
-| [`bilibili/web/collect-folders`](../models/bilibili/web/collect-folders.md) | 0.001 / call | sync | Returns the collection folders owned by a specific Bilibili user. Supply the user identifier via `uid` to inspect… |
-| [`bilibili/web/com-popular`](../models/bilibili/web/com-popular.md) | 0.001 / call | sync | Returns a comprehensive list of trending videos on Bilibili, including video metadata, author details, and engagement… |
-| [`bilibili/web/comment-reply`](../models/bilibili/web/comment-reply.md) | 0.001 / call | sync | Returns replies to a specific comment on a Bilibili video by video ID and comment ID. Supports pagination to browse… |
-| [`bilibili/web/dynamic-comments`](../models/bilibili/web/dynamic-comments.md) | 0.001 / call | sync | Retrieves comments and discussion threads from Bilibili image and text dynamic posts. Requires either a dynamic post… |
-| [`bilibili/web/dynamic-detail`](../models/bilibili/web/dynamic-detail.md) | 0.001 / call | sync | Returns detailed information for a specified Bilibili dynamic post, such as image, text, or article dynamics, using… |
-| [`bilibili/web/dynamic-detail-v2`](../models/bilibili/web/dynamic-detail-v2.md) | 0.001 / call | sync | Returns detailed data for a specific Bilibili dynamic post using its dynamic ID. Designed for video dynamics,… |
-| [`bilibili/web/game-comment-replies`](../models/bilibili/web/game-comment-replies.md) | 0.001 / call | sync | List replies to a specific game comment on Bilibili using the game identifier and parent comment number. |
-| [`bilibili/web/game-comments`](../models/bilibili/web/game-comments.md) | 0.001 / call | sync | List user reviews, ratings, and discussion threads for a specified Bilibili game ID. |
-| [`bilibili/web/game-content`](../models/bilibili/web/game-content.md) | 0.001 / call | sync | Retrieves comprehensive game profile information, including release notes, promotional screenshots, descriptions, and… |
-| [`bilibili/web/game-detail`](../models/bilibili/web/game-detail.md) | 0.001 / call | sync | Get game metadata, user ratings, community engagement counts, and installation links using a game base identifier. |
-| [`bilibili/web/game-ranking`](../models/bilibili/web/game-ranking.md) | 0.001 / call | sync | Retrieve game leaderboard rankings from Bilibili by category, including popular titles, top-rated releases,… |
-| [`bilibili/web/game-ranking-types`](../models/bilibili/web/game-ranking-types.md) | 0.001 / call | sync | List current game ranking categories and their corresponding identifier codes without requiring any request parameters. |
-| [`bilibili/web/game-test-schedule`](../models/bilibili/web/game-test-schedule.md) | 0.001 / call | sync | List upcoming game testing dates, testing phases, and game metadata using pagination parameters. |
-| [`bilibili/web/general-search`](../models/bilibili/web/general-search.md) | 0.001 / call (free quota) | sync | Returns search results from Bilibili based on a search keyword, with sorting options and filters for duration and… |
-| [`bilibili/web/get-user-id`](../models/bilibili/web/get-user-id.md) | 0.001 / call | sync | Extracts and returns a Bilibili user ID from a provided space share link. Takes a user profile URL and resolves the… |
-| [`bilibili/web/hot-search`](../models/bilibili/web/hot-search.md) | 0.001 / call | sync | Returns current trending search keywords along with their heat scores from Bilibili. Results are restricted according… |
-| [`bilibili/web/live-room-detail`](../models/bilibili/web/live-room-detail.md) | 0.001 / call | sync | Returns detailed metadata and status information for a specified Bilibili live broadcast room based on the provided… |
-| [`bilibili/web/live-videos`](../models/bilibili/web/live-videos.md) | 0.001 / call | sync | Returns stream URLs and playback connection details for a specific Bilibili broadcast room. Filter using the unique… |
-| [`bilibili/web/one-video`](../models/bilibili/web/one-video.md) | 0.001 / call | sync | Returns detailed metadata and honor tags for a single Bilibili video based on its unique BV identifier, including… |
-| [`bilibili/web/one-video-v2`](../models/bilibili/web/one-video-v2.md) | 0.002 / call | sync | Returns detailed metadata and playback information for a specific Bilibili video using its unique video and CID… |
-| [`bilibili/web/one-video-v3`](../models/bilibili/web/one-video-v3.md) | 0.001 / call | sync | Returns detailed metadata for a single Bilibili video, including season information, episode titles, duration, and… |
-| [`bilibili/web/related-games`](../models/bilibili/web/related-games.md) | 0.001 / call | sync | List related games for a specified game ID along with metadata, ratings, and download links. |
-| [`bilibili/web/search-game-guides`](../models/bilibili/web/search-game-guides.md) | 0.001 / call | sync | Search game guides and strategy articles on Bilibili using keywords. Returns matching guides with author details,… |
-| [`bilibili/web/search-games`](../models/bilibili/web/search-games.md) | 0.001 / call | sync | Search for video games on Bilibili using text keywords. Returns matching game entries with IDs, titles, user ratings,… |
-| [`bilibili/web/user-collection-videos`](../models/bilibili/web/user-collection-videos.md) | 0.001 / call | sync | Returns video data stored within a specified collection folder on Bilibili. Supports pagination to browse through… |
-| [`bilibili/web/user-dynamic`](../models/bilibili/web/user-dynamic.md) | 0.001 / call | sync | Retrieves dynamic feed posts and timeline updates for a specified Bilibili user by UID, with optional offset-based… |
-| [`bilibili/web/user-post-videos`](../models/bilibili/web/user-post-videos.md) | 0.001 / call (free quota) | sync | Returns videos posted on a Bilibili user's homepage. Query by user identifier with options to control sorting order… |
-| [`bilibili/web/user-post-videos-v2`](../models/bilibili/web/user-post-videos-v2.md) | 0.001 / call (free quota) | sync | Get user homepage video data V2 on Bilibili. Returns the platform data as structured JSON. |
-| [`bilibili/web/user-profile`](../models/bilibili/web/user-profile.md) | 0.001 / call (free quota) | sync | Returns profile details and charging sponsor information for a specified Bilibili account based on the provided user… |
-| [`bilibili/web/user-relation-stat`](../models/bilibili/web/user-relation-stat.md) | 0.001 / call (free quota) | sync | Returns relationship statistics, including following and follower counts, for a specified Bilibili account using their… |
-| [`bilibili/web/user-up-stat`](../models/bilibili/web/user-up-stat.md) | 0.001 / call | sync | Returns total video view and like counts for a specified Bilibili creator account. Lookup requires the user unique… |
-| [`bilibili/web/video-comments`](../models/bilibili/web/video-comments.md) | 0.001 / call (free quota) | sync | Returns comment threads and reply metadata for a specific Bilibili video. Query by video ID with optional page… |
-| [`bilibili/web/video-danmaku`](../models/bilibili/web/video-danmaku.md) | 0.001 / call | sync | Returns timed on-screen danmaku comments for a specified Bilibili video in XML format using the video content… |
-| [`bilibili/web/video-detail`](../models/bilibili/web/video-detail.md) | 0.001 / call | sync | Returns detailed metadata, season sections, and episode listings for a specific Bilibili video using its unique video… |
-| [`bilibili/web/video-parts`](../models/bilibili/web/video-parts.md) | 0.001 / call | sync | Returns video part details for a specified Bilibili video using its video ID. The response includes the duration and… |
-| [`bilibili/web/video-play-info`](../models/bilibili/web/video-play-info.md) | 0.001 / call | sync | Returns playback stream information, including video stream URLs, MIME types, and frame rates, for a single Bilibili… |
-| [`bilibili/web/video-playurl`](../models/bilibili/web/video-playurl.md) | 0.001 / call | sync | Returns video playback stream URLs and DASH metadata for a specified Bilibili video. Requires both the video… |
-| [`bilibili/web/video-subtitle`](../models/bilibili/web/video-subtitle.md) | 0.001 / call (free quota) | sync | Returns subtitle data for a specified Bilibili video based on its video ID and CID. Helps retrieve available caption… |
-| [`bing-maps/maps`](../models/bing-maps/maps.md) | 0.00015 / call (free quota) | async | Search Bing Maps listings around a map center, or look up one entity by id. |
-| [`bing-shopping/product`](../models/bing-shopping/product.md) | 0.01 / call | sync | Get a Bing Shopping product by product token with title, specifications, rating, reviews and offers from each merchant. |
-| [`bing-shopping/search`](../models/bing-shopping/search.md) | 0.015 / call | async | Search Bing Shopping by keyword: product title, price, old price, seller, rating, reviews and shipping, with market… |
-| [`bing/copilot`](../models/bing/copilot.md) | 0.015 / call | sync | Bing Copilot's conversational answer to a prompt, with the text blocks and cited references. |
-| [`bing/images`](../models/bing/images.md) | 0.015 / call | sync | Bing Images results for a keyword: image URLs, thumbnails, titles, sizes and source pages. |
-| [`bing/maps-place-detail`](../models/bing/maps-place-detail.md) | example: 0.001 | sync | Get location profiles, contact details, operating hours, and third-party ratings from Bing Maps using a business place… |
-| [`bing/maps-search`](../models/bing/maps-search.md) | example: 0.001 | sync | Search for local businesses and venues on Bing Maps using a query keyword and optional coordinates. Returns location… |
-| [`bing/news`](../models/bing/news.md) | 0.01 / call | sync | Search Bing News by keyword and get headlines with source, date, snippet and thumbnail, filtered by freshness and… |
-| [`bing/reverse-image`](../models/bing/reverse-image.md) | 0.01 / call | sync | Search Bing Visual Search with an image URL and get visually similar images, pages that contain the image and related… |
-| [`bing/search`](../models/bing/search.md) | 0.01 / call | sync | Get Bing web results for a query with organic results, answer boxes, related searches and pagination, localized by… |
-| [`bing/videos`](../models/bing/videos.md) | 0.015 / call | sync | Bing Videos results for a keyword: titles, thumbnails, durations, views and source sites. |
-| [`bluesky/feed-posts`](../models/bluesky/feed-posts.md) | ~0.00282 | sync | List posts from any public Bluesky custom feed using its URL or AT-URI. Returns post text, author profiles, and… |
-| [`bluesky/followers`](../models/bluesky/followers.md) | ~0.00197 | sync | List the accounts following a Bluesky user in reverse chronological order using their handle, DID, or profile URL. |
-| [`bluesky/following`](../models/bluesky/following.md) | ~0.00197 | sync | List the accounts that a specific Bluesky user follows, ordered newest first. Accepts a Bluesky handle, DID, or… |
+| [`amazon-com-mx/search`](../models/amazon-com-mx/search.md) | ~0.01 | sync | Start here to find ASINs for product, offers or prices; use node (from a category URL's node= or a best-seller rank… |
+| [`amazon-com-mx/seller`](../models/amazon-com-mx/seller.md) | ~0.01 | sync | Look up a seller_id returned by offers or product. |
+| [`amazon-com-mx/suggestions`](../models/amazon-com-mx/suggestions.md) | ~0.01 | sync | Expand or correct a query before search. |
+| [`amazon-com-tr/bestsellers`](../models/amazon-com-tr/bestsellers.md) | ~0.01 | sync | Discover popular ASINs and browse-node ids per category. |
+| [`amazon-com-tr/product`](../models/amazon-com-tr/product.md) | ~0.01 | sync | Exact-ASIN Turkish price, seller and availability. |
+| [`amazon-com-tr/review-summary`](../models/amazon-com-tr/review-summary.md) | ~0.01 | sync | Rating and histogram only; there is no public review text on this storefront. |
+| [`amazon-com-tr/search`](../models/amazon-com-tr/search.md) | ~0.01 | sync | Start here to find ASINs by keyword or to list a category (node). |
+| [`amazon-com-tr/seller`](../models/amazon-com-tr/seller.md) | ~0.01 | sync | Who sells an ASIN: pass product.seller.id. |
+| [`amazon-com-tr/specifications`](../models/amazon-com-tr/specifications.md) | ~0.01 | sync | Full specifications after product; same page, more fields. |
+| [`amazon-com-tr/suggestions`](../models/amazon-com-tr/suggestions.md) | ~0.01 | sync | Expand or correct a query before search. |
+| [`amazon-de/offers`](../models/amazon-de/offers.md) | ~0.01 | sync | You need who sells and ships an ASIN and at what displayed price; the seller set depends on the delivery location… |
+| [`amazon-de/product`](../models/amazon-de/product.md) | ~0.01 | sync | You have an ASIN or an amazon.de product URL and need the visible listing facts in one call. |
+| [`amazon-de/search`](../models/amazon-de/search.md) | ~0.01 | sync | You need ASINs for a keyword; then call product or offers on a result. |
+| [`amazon-de/suggestions`](../models/amazon-de/suggestions.md) | ~0.01 | sync | You want the storefront's own query completions for a partial keyword before searching. |
+| [`amazon-de/variations`](../models/amazon-de/variations.md) | ~0.01 | sync | You need the colour/size/style siblings of an ASIN; call product on a sibling for its price and stock. |
+| [`amazon-es/offer`](../models/amazon-es/offer.md) | ~0.01 | sync | Get the featured buy-box offer for one Amazon.es ASIN or product URL: EUR price, list price and discount, stock state… |
+| [`amazon-es/product`](../models/amazon-es/product.md) | ~0.01 | sync | Get public Amazon.es product details by ASIN or URL: title, brand, EUR price and list price, stock text, buy-box… |
+| [`amazon-es/review-summary`](../models/amazon-es/review-summary.md) | ~0.01 | sync | Get the review summary the public Amazon.es product page shows: average rating, rating count, the 5-to-1 star… |
+| [`amazon-es/search`](../models/amazon-es/search.md) | ~0.01 | sync | Search Amazon.es by keyword and return one result page: ASIN, title, EUR price and list price, rating and rating… |
+| [`amazon-es/suggestions`](../models/amazon-es/suggestions.md) | ~0.01 | sync | Keyword autocomplete for the Amazon.es search box: the KEYWORD suggestions Amazon returns for a prefix (value, ref tag… |
+| [`amazon-fr/product`](../models/amazon-fr/product.md) | ~0.01 | sync | You have an ASIN or an amazon.fr product URL and want the current offer, stock and delivery promise, optionally for a… |
+| [`amazon-fr/search`](../models/amazon-fr/search.md) | ~0.01 | sync | Find amazon.fr products by keyword before reading one with `product`. |
+| [`amazon-fr/suggestions`](../models/amazon-fr/suggestions.md) | ~0.01 | sync | Expand or correct a shopper's partial query before calling `search`. |
+| [`amazon-it/offer`](../models/amazon-it/offer.md) | ~0.01 | sync | Get the featured buy-box offer for one Amazon.it ASIN or product URL: EUR price, list price and discount, stock state… |
+| [`amazon-it/product`](../models/amazon-it/product.md) | ~0.01 | sync | Get public Amazon.it product details by ASIN or URL: title, brand, EUR price and list price, stock text, buy-box… |
+| [`amazon-it/review-summary`](../models/amazon-it/review-summary.md) | ~0.01 | sync | Get the review summary the public Amazon.it product page shows: average rating, rating count, the 5-to-1 star… |
+| [`amazon-it/search`](../models/amazon-it/search.md) | ~0.01 | sync | Search Amazon.it by keyword and return one result page: ASIN, title, EUR price and struck list price, rating and… |
+| [`amazon-jobs/get-job`](../models/amazon-jobs/get-job.md) | ~0.002 | sync | Reading the full description and qualifications of a specific Amazon Jobs posting ID. |
+| [`amazon-jobs/search-jobs`](../models/amazon-jobs/search-jobs.md) | ~0.002 | sync | Finding open roles at Amazon or AWS by keyword, country, city, or job category. |
+| [`amazon-nl/offer`](../models/amazon-nl/offer.md) | ~0.01 | sync | Get the featured buy-box offer for one Amazon.nl ASIN or product URL: EUR price, list price and discount, stock state… |
+| [`amazon-nl/product`](../models/amazon-nl/product.md) | ~0.01 | sync | Get public Amazon.nl product details by ASIN or URL: title, brand, EUR price and list price, stock text, buy-box… |
+| [`amazon-nl/review-summary`](../models/amazon-nl/review-summary.md) | ~0.01 | sync | Get the review summary the public Amazon.nl product page shows: average rating, rating count, the 5-to-1 star… |
+| [`amazon-nl/search`](../models/amazon-nl/search.md) | ~0.01 | sync | Search Amazon.nl by keyword and return one result page: ASIN, title, EUR price and list price, rating and rating… |
+| [`amazon/asins`](../models/amazon/asins.md) | ~0.0033 | sync | Look up to 10 Amazon products in one call by ASIN (title, brand, price, ratings, images, and attributes) as normalized… |
+| [`amazon/autocomplete`](../models/amazon/autocomplete.md) | 0.00015 / call | async | Get Amazon search box suggestions for a partial keyword, optionally for a specific Amazon domain and department. |
+| [`amazon/best-sellers`](../models/amazon/best-sellers.md) | 0.014286 / call | sync | Get the Amazon Best Sellers list for a category path in a chosen marketplace country, with rank, title, price, rating… |
+| [`amazon/bulk-search-volume`](../models/amazon/bulk-search-volume.md) | example: 0.017271 | sync | Look up estimated search volume for up to 20 search terms on the Amazon US store. |
+| [`amazon/categories`](../models/amazon/categories.md) | example: 0.001 | sync | List one tier of the Amazon US Best Sellers category tree per request using an optional parent category identifier. |
+| [`amazon/category-products`](../models/amazon/category-products.md) | 0.014286 / call | sync | Get paginated Amazon products for a numeric category node in a selected country marketplace, with configurable result… |
+| [`amazon/deals`](../models/amazon/deals.md) | ~0.00085 | sync | List today's Amazon deals for one marketplace and get ASIN, title, deal price, list price, discount, deal type, badge… |
+| [`amazon/fresh`](../models/amazon/fresh.md) | 0.01 / call | sync | Search Amazon Fresh grocery products for a delivery ZIP code, with title, price, unit price, rating and availability. |
+| [`amazon/keyword-intersections`](../models/amazon/keyword-intersections.md) | example: 0.017271 | sync | Get shared search keywords and rank positions for 2 to 10 Amazon ASINs. Evaluates overlapping keywords from each… |
+| [`amazon/offers`](../models/amazon/offers.md) | ~0.00085 | sync | List every offer for one Amazon product by ASIN or product URL, the Buy Box first and then the other sellers, and get… |
+| [`amazon/pharmacy-product`](../models/amazon/pharmacy-product.md) | 0.01 / call | sync | Retrieve medication details, dosage forms, variant combinations, and supply options by ASIN. |
+| [`amazon/pharmacy-search`](../models/amazon/pharmacy-search.md) | 0.01 / call | sync | Search Amazon Pharmacy for medications using keywords, category filters, and delivery zip codes. Retrieve product… |
+| [`amazon/product`](../models/amazon/product.md) | 0.015 / call | async | Get an Amazon product by ASIN: title, brand, price, rating, reviews, images, variants, availability, purchase options,… |
+| [`amazon/product-competitors`](../models/amazon/product-competitors.md) | example: 0.017271 | sync | Look up competing product ASINs and keyword-overlap metrics for a given Amazon US item. |
+| [`amazon/product-detail`](../models/amazon/product-detail.md) | 0.014286 / call | sync | Get details for an Amazon product identified by ASIN in a selected country marketplace. Use it to look up a known… |
+| [`amazon/product-stock`](../models/amazon/product-stock.md) | example: 0.008396 | sync | Look up current Buy Box inventory levels for an Amazon item using its product link or ASIN. |
+| [`amazon/promotion`](../models/amazon/promotion.md) | 0.01 / call | sync | Get promotion terms, schedules, savings, and qualifying products from an Amazon promotion page using a promotion ID. |
+| [`amazon/rank-overview`](../models/amazon/rank-overview.md) | example: 0.017271 | sync | Look up organic keyword ranking metrics and estimated search volume for up to 20 Amazon US product ASINs. |
+| [`amazon/ranked-keywords`](../models/amazon/ranked-keywords.md) | examples: 0.42–2.1 | sync | List search keywords for which a specific Amazon product ranks using its ASIN. |
+| [`amazon/ratings`](../models/amazon/ratings.md) | example: 0.025001 | sync | Look up product ratings, star distributions, and review feedback summaries for an Amazon product using its URL or ASIN. |
+| [`amazon/reviews`](../models/amazon/reviews.md) | ~0.016 | sync | Pull customer reviews for any Amazon product by ASIN or URL: rating, title, text, date, and verified-buyer badge. |
+| [`amazon/search`](../models/amazon/search.md) | 0.015 / call | async | Search Amazon by keyword: organic results with ASIN, title, price, old price, rating, reviews, Prime and delivery… |
+| [`amazon/search-products`](../models/amazon/search-products.md) | 0.014286 / call | sync | Search Amazon marketplace products by keyword or ASIN with country, sort, condition, Prime-only, deals, and page… |
+| [`amazon/seller`](../models/amazon/seller.md) | ~0.00085 | sync | Look up one Amazon seller by seller ID and get its name, star rating, positive feedback percentage, feedback counts… |
+| [`amazon/seller-products`](../models/amazon/seller-products.md) | ~0.00085 | sync | List one Amazon seller's storefront by seller ID, a page at a time, and get ASIN, title, price, list price, rating,… |
+| [`amazon/seller-reviews`](../models/amazon/seller-reviews.md) | example: 0.002084 | sync | List customer feedback entries and ratings for an Amazon US merchant using a seller ID. Results return newest first… |
+| [`ambientcg/get-asset`](../models/ambientcg/get-asset.md) | ~0.01 | sync | A user names or pastes an asset (ambientcg.com/view?id=Metal049A, ambientcg.com/a/Bark016) or picked one from… |
+| [`ambientcg/list-categories`](../models/ambientcg/list-categories.md) | ~0.01 | sync | Browsing what ambientCG has, or finding the category id to filter search_assets by. |
+| [`ambientcg/list-collections`](../models/ambientcg/list-collections.md) | ~0.01 | sync | Finding themed sets of matching assets for one scene. |
+| [`ambientcg/search-assets`](../models/ambientcg/search-assets.md) | ~0.01 | sync | Finding a texture, HDRI or model: 'worn metal 4K', 'sunset HDRI', 'paving stones'. |
+| [`anthropic/get-post`](../models/anthropic/get-post.md) | ~0.01 | sync | To read the full text of an Anthropic post, such as building-effective-agents (workflows versus autonomous agents),… |
+| [`anthropic/list-posts`](../models/anthropic/list-posts.md) | ~0.01 | sync | To find Anthropic engineering posts (agent evals, tool search and deferred tool loading, building effective agents,… |
+| [`apartments-com/property`](../models/apartments-com/property.md) | 0.00015 / call | async | Get an Apartments.com rental property by URL with floor plans, rent, availability, amenities, fees, pet policy and… |
+| [`apartments-com/search`](../models/apartments-com/search.md) | 0.00015 / call | async | Get rental listings from an Apartments.com search URL with property name, address, rent range, beds and listing link. |
+| [`apexapps-oracle/records-get`](../models/apexapps-oracle/records-get.md) | ~0.01 | sync | To price one OCI SKU by its part number (from `records_list`, `search` or Oracle's price list page). |
+| [`apexapps-oracle/records-list`](../models/apexapps-oracle/records-list.md) | ~0.01 | sync | To collect the whole OCI price panel for one currency page by page. |
+| [`apexapps-oracle/search`](../models/apexapps-oracle/search.md) | ~0.01 | sync | Search Oracle Cloud Infrastructure price lists by keyword and currency to retrieve matching part details, metric… |
+| [`apexapps-oracle/source-status`](../models/apexapps-oracle/source-status.md) | ~0.01 | sync | Before a collection to learn the current publication and hash, or to check whether the price list moved since the last… |
+| [`api-column-us/facets`](../models/api-column-us/facets.md) | ~0.01 | sync | To enumerate states, notice types, papers or counties before segmenting. |
+| [`api-column-us/records-get`](../models/api-column-us/records-get.md) | ~0.01 | sync | Re-read one record seen in records_list or search. |
+| [`api-column-us/records-list`](../models/api-column-us/records-list.md) | ~0.01 | sync | A complete snapshot of a segment for a downstream combiner. |
+| [`api-column-us/search`](../models/api-column-us/search.md) | ~0.01 | sync | Ad-hoc questions (`cadastral` notices in Montana, newest RFPs this month). |
+| [`api-column-us/source-status`](../models/api-column-us/source-status.md) | ~0.01 | sync | Before or between records_list sweeps, to see whether the segment changed. |
+| [`api-opentopodata/get-elevation`](../models/api-opentopodata/get-elevation.md) | ~0.002 | sync | Get the elevation of a single point using ETOPO1, SRTM, ASTER, or another public DEM dataset. |
+| [`api-opentopodata/get-elevations-batch`](../models/api-opentopodata/get-elevations-batch.md) | ~0.002 | sync | Query elevations for multiple points or an elevation profile in one API call. |
+| [`api-weather-gc-ca/air-quality`](../models/api-weather-gc-ca/air-quality.md) | ~0.01 | sync | Is the air quality safe today in a Canadian city, wildfire smoke, AQHI forecast. |
+| [`api-weather-gc-ca/city-weather`](../models/api-weather-gc-ca/city-weather.md) | ~0.01 | sync | Weather now and the forecast for a Canadian city or a coordinate in Canada. |
+| [`api-weather-gc-ca/climate-daily`](../models/api-weather-gc-ca/climate-daily.md) | ~0.01 | sync | Past weather for a date or period at a Canadian station: how cold was it on a day, rainfall last month. |
+| [`api-weather-gc-ca/climate-monthly`](../models/api-weather-gc-ca/climate-monthly.md) | ~0.01 | sync | Get monthly climate summaries, normals, temperature extremes, and precipitation totals by ECCC station ID, filtered by… |
+| [`api-weather-gc-ca/climate-normals`](../models/api-weather-gc-ca/climate-normals.md) | ~0.01 | sync | Typical climate of a place by month: normal January temperature, average annual snowfall, frost-free period. |
+| [`api-weather-gc-ca/climate-stations`](../models/api-weather-gc-ca/climate-stations.md) | ~0.01 | sync | Find the Climate ID for climate_daily, climate_monthly or climate_normals, or see which stations have data for a period. |
+| [`api-weather-gc-ca/find-cities`](../models/api-weather-gc-ca/find-cities.md) | ~0.01 | sync | Before city_weather when the user names a place loosely or you need every forecast location near a point. |
+| [`api-weather-gc-ca/marine-forecast`](../models/api-weather-gc-ca/marine-forecast.md) | ~0.01 | sync | Boating or shipping weather on Canadian coastal waters and the Great Lakes. |
+| [`api-weather-gc-ca/weather-alerts`](../models/api-weather-gc-ca/weather-alerts.md) | ~0.01 | sync | Is there a weather warning for this place or province right now. |
+| [`api-weather/alert`](../models/api-weather/alert.md) | ~0.01 | sync | Read the full text of an alert returned by alerts_active or alerts_history. |
+| [`api-weather/observations`](../models/api-weather/observations.md) | ~0.01 | sync | Readings from the last hours or days at a station (temperature, wind, rain, pressure every few minutes to hourly). |
+| [`api-weather/observations-latest`](../models/api-weather/observations-latest.md) | ~0.01 | sync | What is the weather right now (observed temperature, wind, humidity, conditions) at this field, parcel or point, or at… |
+| [`api-weather/stations`](../models/api-weather/stations.md) | ~0.01 | sync | Which observation stations are near this field or in this state, and their ids for observations and… |
+| [`apollo/company-bulk-enrich`](../models/apollo/company-bulk-enrich.md) | example: 0.01975 | sync | Enrich up to 10 companies in one call. Body takes `domains`, an array of bare domains. |
+| [`apollo/company-enrich`](../models/apollo/company-enrich.md) | 0.01975 / call | sync | Enrich one company by domain. `domain` is the only parameter and it must be the bare domain (apple.com), not a full URL. |
+| [`apollo/company-job-postings`](../models/apollo/company-job-postings.md) | 0.01975 / call | sync | Live job postings for one company, by Apollo organization id. Each posting carries its title, location, posted date… |
+| [`apollo/company-news-search`](../models/apollo/company-news-search.md) | 0.01975 / call | sync | News Articles Search from Apollo. Returns the official Apollo API response unchanged. |
+| [`apollo/company-record`](../models/apollo/company-record.md) | 0.01975 / call | sync | The complete Apollo record for one company, by Apollo organization id (not by domain). |
+| [`apollo/company-search`](../models/apollo/company-search.md) | 0.01975 / call | sync | Find companies matching criteria: name, domain, headcount, industry, location, funding stage and technologies in use. |
+| [`apollo/people-match`](../models/apollo/people-match.md) | 0.01975 / call | sync | Enrich one person: give whatever identifiers you have and get back Apollo's full record for them. Send identifiers in… |
+| [`apollo/people-search`](../models/apollo/people-search.md) | 0.012 / call | sync | Use the People API Search endpoint to find net new people in the Apollo database. Several filters are available to… |
+| [`app-store/bulk-metrics`](../models/app-store/bulk-metrics.md) | example: 0.017271 | sync | Get keyword and ranking metrics for multiple iOS applications in the US App Store using their numeric Apple IDs. |
+| [`app-store/competitors`](../models/app-store/competitors.md) | example: 0.017271 | sync | List competing iOS app IDs and keyword-overlap metrics for a specified application in the US App Store. |
+| [`app-store/developer-apps`](../models/app-store/developer-apps.md) | example: 0.004791 | sync | List all iOS applications associated with a specific developer in a chosen App Store country storefront. |
+| [`app-store/keyword-intersection`](../models/app-store/keyword-intersection.md) | example: 0.017271 | sync | Get shared search keywords and rank positions across multiple iOS apps in the US App Store. Takes 2 to 10 Apple app… |
+| [`app-store/keywords-for-app`](../models/app-store/keywords-for-app.md) | example: 0.017271 | sync | List search keyword rankings for an iOS application in the United States App Store using its numeric app ID or store… |
+| [`app-store/product`](../models/app-store/product.md) | 0.00015 / call | async | Read an iOS or Mac app's details, version history, ratings, privacy, and related apps. |
+| [`app-store/reviews`](../models/app-store/reviews.md) | 0.00015 / call | async | Read Apple App Store reviews for an app in one storefront country, page by page. |
+| [`app-store/search`](../models/app-store/search.md) | 0.00015 / call (free quota) | async | Search iPhone, iPad, and Mac apps or developers on the Apple App Store by storefront. |
+| [`app-store/search-suggestions`](../models/app-store/search-suggestions.md) | example: 0.012 | sync | Get autocomplete search queries suggested by the App Store for a given text fragment and country. |
+| [`app-store/top-chart`](../models/app-store/top-chart.md) | example: 0.004791 | sync | List top-ranking applications from the App Store by chart type, device, and category. |
+| [`app-store/top-charts`](../models/app-store/top-charts.md) | 0.01 / call | sync | List top free and premium app rankings from the Apple App Store based on country, platform, and category. Filter… |
+| [`apple-maps/place`](../models/apple-maps/place.md) | 0.01 / call | sync | Get an Apple Maps place by MUID with name, category, rating, address, phone, website, hours and coordinates. |
+| [`apple-maps/search`](../models/apple-maps/search.md) | 0.01 / call | sync | Search places on Apple Maps by keyword and location, with name, category, rating, address, phone, hours and coordinates. |
+| [`apple-maps/search-suggest`](../models/apple-maps/search-suggest.md) | example: 0.0015 | sync | Look up query completions and place recommendations for search terms on Apple Maps. |
+| [`apple/mac-configuration-price`](../models/apple/mac-configuration-price.md) | ~0.01 | sync | Get total prices, upgrade deltas, and retail part numbers for custom Mac builds by storefront code, collection ID, and… |
+| [`apple/mac-configurations`](../models/apple/mac-configurations.md) | ~0.01 | sync | First call for any Mac pricing question: discover the collection id, chip keys or core-count keys and dimension values… |
+| [`apple/product-availability`](../models/apple/product-availability.md) | ~0.01 | sync | Answering 'is the iPhone Duo in stock near 94030', 'where can I pick up a MacBook Air today', or 'when would it… |
+| [`apple/product-search`](../models/apple/product-search.md) | ~0.01 | sync | Going from a product name to the part numbers product_availability takes, or listing the configurations of a current… |
+| [`apple/refurbished-listing`](../models/apple/refurbished-listing.md) | ~0.01 | sync | List certified refurbished Apple inventory by storefront and line of business. Retrieve available models, specs,… |
+| [`apple/retail-stores`](../models/apple/retail-stores.md) | ~0.01 | sync | Listing Apple stores in a country or resolving a store number / slug seen in pickup availability to its address and… |
+| [`apple/store-pickup-availability`](../models/apple/store-pickup-availability.md) | ~0.01 | sync | Checking where a stocked Apple product can be picked up. |
+| [`applytojob/discover-employers`](../models/applytojob/discover-employers.md) | ~0.01 | sync | When you do not know an employer's subdomain, or want employers hiring for a title across the whole platform. |
+| [`applytojob/get-application-questions`](../models/applytojob/get-application-questions.md) | ~0.01 | sync | The cheapest way to learn what an application requires beyond the standard contact and resume fields; ids match the… |
+| [`applytojob/get-job`](../models/applytojob/get-job.md) | ~0.01 | sync | When you have a job_id from list_jobs or search_jobs, or a pasted https://<employer>.applytojob.com/apply/<job_id>/... |
+| [`applytojob/list-jobs`](../models/applytojob/list-jobs.md) | ~0.01 | sync | Start here with an employer subdomain (the <employer> in <employer>.applytojob.com) or a pasted board URL to enumerate… |
+| [`applytojob/search-jobs`](../models/applytojob/search-jobs.md) | ~0.01 | sync | When you need JazzHR's own keyword match or a filter by state, city or employment type instead of a substring over… |
+| [`apps-calbar-ca/get-attorney`](../models/apps-calbar-ca/get-attorney.md) | ~0.01 | sync | Verify a specific California attorney's license status and discipline record once you have a bar_number from… |
+| [`apps-calbar-ca/list-search-options`](../models/apps-calbar-ca/list-search-options.md) | ~0.01 | sync | Before a structured search_attorneys call when you need a county, specialty, language or practice-area code. |
+| [`apps-calbar-ca/search-attorneys`](../models/apps-calbar-ca/search-attorneys.md) | ~0.01 | sync | Start here to find a bar_number for `get_attorney`, to verify that a named person holds a California law license, or… |
+| [`apps-calbar-ca/search-provisional-lawyers`](../models/apps-calbar-ca/search-provisional-lawyers.md) | ~0.01 | sync | Verify a provisionally licensed lawyer (license numbers look like PL-492436) or list the provisional lawyers a… |
+| [`apps-fcc/get-application-exhibits`](../models/apps-fcc/get-application-exhibits.md) | ~0.01 | sync | After search_authorizations or lookup_fcc_id, with a row's application_id and fcc_id, to list test reports, photos,… |
+| [`apps-fcc/get-application-grant`](../models/apps-fcc/get-application-grant.md) | ~0.01 | sync | After search_authorizations or lookup_fcc_id, with a row's application_id and fcc_id, for the authorized technical… |
+| [`apps-fcc/list-tcbs`](../models/apps-fcc/list-tcbs.md) | ~0.01 | sync | List FCC-recognized Telecommunication Certification Bodies, scopes, and contact details by filtering on TCB code,… |
+| [`apps-fcc/list-test-firms`](../models/apps-fcc/list-test-firms.md) | ~0.01 | sync | To find accredited test laboratories recognized by the FCC, by name or city. |
+| [`apps-fcc/lookup-fcc-id`](../models/apps-fcc/lookup-fcc-id.md) | ~0.01 | sync | When you have an FCC ID (from a device label) and want its filings and their application_id for exhibits and grant… |
+| [`apps-fcc/search-authorizations`](../models/apps-fcc/search-authorizations.md) | ~0.01 | sync | To find FCC equipment authorization filings by grantee, applicant, date range or technical filters; use lookup_fcc_id… |
+| [`apps-fcc/search-grantees`](../models/apps-fcc/search-grantees.md) | ~0.01 | sync | To resolve a company to its grantee code(s) before an FCC ID search, or to look up who holds a grantee code. |
+| [`aptoide/app`](../models/aptoide/app.md) | ~0.01 | sync | Metadata for one Android package on Aptoide: latest APK (version name/code, size, md5, min SDK, signing certificate,… |
+| [`aptoide/search`](../models/aptoide/search.md) | ~0.01 | sync | Search Aptoide's Android APK catalog by keyword (app name, developer or package fragment). |
+| [`aptoide/versions`](../models/aptoide/versions.md) | ~0.01 | sync | Version history for one Android package: the APK uploads Aptoide holds across its stores, newest first, each with… |
+| [`arbeitsagentur-de/get-salary-stats`](../models/arbeitsagentur-de/get-salary-stats.md) | ~0.002 | sync | Get gross monthly salary percentiles, median earnings, and skill levels from German Entgeltatlas data using a 5-digit… |
+| [`arbeitsagentur-de/search-jobs`](../models/arbeitsagentur-de/search-jobs.md) | ~0.002 | sync | Finding active job postings in Germany and DACH listed on Bundesagentur für Arbeit Jobsuche. |
+| [`arbeitsagentur-de/search-occupations`](../models/arbeitsagentur-de/search-occupations.md) | ~0.002 | sync | Looking up official German occupation names and BERUFENET IDs. |
+| [`arcgis/describe-layer`](../models/arcgis/describe-layer.md) | ~0.01 | sync | Before query_layer: find the right layer id in a service and the exact field names and codes for a where clause… |
+| [`arcgis/query-layer`](../models/arcgis/query-layer.md) | ~0.01 | sync | Search public ArcGIS layers using layer URLs, SQL where clauses, or coordinates to return tabular attribute records… |
+| [`arcgis/search-datasets`](../models/arcgis/search-datasets.md) | ~0.01 | sync | Find which public ArcGIS layer holds the data (a county's parcels or zoning, FEMA flood zones, a park's trails, a… |
+| [`archives/get-1950-census-page`](../models/archives/get-1950-census-page.md) | ~0.002 | sync | Listing everyone on a 1950 census schedule page (a household and its neighbours) after search_1950_census, or from a… |
+| [`archives/get-record`](../models/archives/get-record.md) | ~0.002 | sync | Fetching complete archival metadata and digitized image/file URLs for a specific NARA Catalog NAID. |
+| [`archives/search-1950-census`](../models/archives/search-1950-census.md) | ~0.002 | sync | Finding a person or household in the 1950 US federal census for genealogy or family history research; the only free,… |
+| [`archives/search-records`](../models/archives/search-records.md) | ~0.002 | sync | Searching US National Archives historical documents, federal records, photographs, treaties, and digitized archival… |
+| [`archlinux/get-news-article`](../models/archlinux/get-news-article.md) | ~0.002 | sync | Reading the full text of a specific Arch Linux news announcement or manual intervention guide. |
 
-Page 3 of 30 · [All api ranges](../INDEX.md#api) · [Previous page](api-2.md) · [Next page](api-4.md)
+Page 3 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-2.md) · [Next page](api-4.md)

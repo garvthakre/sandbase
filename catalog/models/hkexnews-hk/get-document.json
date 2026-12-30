@@ -1,0 +1,63 @@
+{
+  "name": "hkexnews-hk/get-document",
+  "display_name": "HKEXnews Get Document",
+  "type": "api",
+  "vendor": "HKEXnews",
+  "vendor_slug": "hkexnews-hk",
+  "description": "Download (part of) a document URL returned by search_announcements, list_latest, list_ipo_applications or search_fulltext.",
+  "tags": [
+    "api",
+    "hkexnews-hk",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "hkexnews-hk",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/hkexnews-hk/get-document"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "url"
+    ],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0922/2026092200005.pdf",
+        "description": "Absolute https://www1.hkexnews.hk/... document URL, or its path (/listedco/listconews/sehk/2026/0922/2026092200005.pdf)."
+      },
+      "length": {
+        "type": "number",
+        "example": 10,
+        "description": "Bytes to fetch (max 1 MiB); default 1024."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "First byte to fetch; default 0."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# HKEXnews Get Document API\n\nThis API retrieves binary data and metadata for files hosted on the HKEXnews platform, including announcement PDFs, prospectuses, and HTML index files. It accepts a target document URL or path along with optional byte offset and length values to fetch specific ranges. Responses return base64-encoded file contents, content headers, and the total file size.\n\n## Use cases\n\n- Checking total file size and PDF version without downloading the entire document.\n- Downloading large listing prospectuses in sequential chunks up to 1 MiB.\n- Fetching full binary files of newly published regulatory announcements for archiving.\n- Extracting raw byte streams to feed into external PDF parsing and text extraction pipelines.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/hkexnews-hk/get-document\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"url\": \"https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0922/2026092200005.pdf\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `length` | number | No | Bytes to fetch (max 1 MiB); default 1024. |\n| `offset` | number | No | First byte to fetch; default 0. |\n| `url` | string | Yes | Absolute https://www1.hkexnews.hk/... document URL, or its path (/listedco/listconews/sehk/2026/0922/2026092200005.pdf). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"byte_count\": 1024,\n  \"complete\": false,\n  \"content_type\": \"application/pdf\",\n  \"data_base64\": \"JVBERi0xLjYNJeLjz9MNCjI0MTMgMCBvYmoNPDwvRmlsdGVyL0ZsYXRlRGVjb2RlL0ZpcnN0IDcvTGVuZ3RoIDE1NS9OIDEvVHlwZS9PYmpTdG0+PnN0cmVhbQ0KaN5UjE8LgjAUwL/Kbm4E7r0poiGC5C0Co...\",\n  \"http_status\": 206,\n  \"last_modified\": \"Mon, 21 Sep 2026 22:12:16 GMT\",\n  \"observed_at_ms\": 1798474723798,\n  \"pdf_version\": \"1.6\",\n  \"range_end\": 1023,\n  \"range_start\": 0,\n  \"total_bytes\": 5929209,\n  \"url\": \"https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0922/2026092200005.pdf\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `byte_count` | Number of bytes returned in this response chunk. |\n| `complete` | Boolean flag indicating whether the returned data represents the entire document. |\n| `content_type` | MIME type of the target file, such as application/pdf. |\n| `data_base64` | Base64-encoded binary payload for the requested byte range. |\n| `http_status` | HTTP status code returned by the storage server, typically 206 for partial content or 200 for full files. |\n| `last_modified` | HTTP date string indicating when the file was last updated on the server. |\n| `pdf_version` | Detected PDF specification version parsed from the document header, or null if not a PDF. |\n| `range_start` | Zero-based index of the first byte included in this slice. |\n| `range_end` | Zero-based index of the final byte included in this slice. |\n| `total_bytes` | Total size of the complete document in bytes. |\n\n## Notes\n\n- Target URLs and paths can be retrieved using [hkexnews-hk/search-announcements](/apis/hkexnews-hk/search-announcements) or [hkexnews-hk/list-latest](/apis/hkexnews-hk/list-latest).\n- The `length` parameter defaults to 1024 bytes and cannot exceed 1 MiB (1,048,576 bytes) per request.\n- The `url` parameter accepts either an absolute URL starting with `https://www1.hkexnews.hk/` or an absolute root path such as `/listedco/...`.\n- Data comes from HKEXnews and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/hkexnews-hk/get-document",
+  "created_at": "2026-12-28T14:48:08.814Z"
+}

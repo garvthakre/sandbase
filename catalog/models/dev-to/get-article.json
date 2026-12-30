@@ -1,0 +1,64 @@
+{
+  "name": "dev-to/get-article",
+  "display_name": "DEV Community Get Article",
+  "type": "api",
+  "vendor": "DEV Community",
+  "vendor_slug": "dev-to",
+  "description": "When given a dev.to article link (https://dev.to/{user}/{slug}, including organization paths like https://dev.to/aws-builders/...) and you need its text or metadata.",
+  "tags": [
+    "api",
+    "dev-to",
+    "search"
+  ],
+  "capabilities": [
+    "api",
+    "dev-to",
+    "search"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/dev-to/get-article"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "https://dev.to/arshtechpro/orca-explained-the-agent-development-environment-for-running-ai-coding-agents-in-parallel-440n",
+        "description": "Article URL, e.g. https://dev.to/arshtechpro/orca-explained-the-agent-development-environment-for-running-ai-coding-agents-in-parallel-440n. Organization URLs (https://dev.to/aws-builders/...) work the same way. Pattern: ^https?://."
+      },
+      "slug": {
+        "type": "string",
+        "description": "Article slug (the URL's second segment); use with username instead of url."
+      },
+      "username": {
+        "type": "string",
+        "description": "User or organization handle (the URL's first segment); use with slug instead of url."
+      },
+      "max_chars": {
+        "type": "number",
+        "example": 200,
+        "description": "Truncate content to this many characters; the full body is returned when omitted."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# DEV Community Get Article API\n\nThis API retrieves metadata and the full Markdown body for a single DEV Community (dev.to) article. It requires either a complete article URL or a matching username and slug pair. An optional character limit can be provided to truncate the returned content.\n\n## Use cases\n\n- Ingesting dev.to article text and tags into a technical search index or documentation library.\n- Displaying formatted article previews with author profiles and reading times in a developer dashboard.\n- Extracting raw Markdown post content for automated text summarization or translation pipelines.\n- Monitoring article engagement metrics such as reaction counts and comment totals over time.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/dev-to/get-article\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"url\": \"https://dev.to/arshtechpro/orca-explained-the-agent-development-environment-for-running-ai-coding-agents-in-parallel-440n\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `max_chars` | number | No | Truncate content to this many characters; the full body is returned when omitted. |\n| `slug` | string | No | Article slug (the URL's second segment); use with username instead of url. |\n| `url` | string | No | Article URL, e.g. https://dev.to/arshtechpro/orca-explained-the-agent-development-environment-for-running-ai-coding-agents-in-parallel-440n. Organization URLs (https://dev.to/aws-builders/...) work the same way. Pattern: ^https?://. |\n| `username` | string | No | User or organization handle (the URL's first segment); use with slug instead of url. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"author\": {\n    \"name\": \"ArshTechPro\",\n    \"username\": \"arshtechpro\"\n  },\n  \"canonical_url\": \"https://dev.to/arshtechpro/orca-explained-the-agent-development-environment-for-running-ai-coding-agents-in-parallel-440n\",\n  \"chars\": 7802,\n  \"comments_count\": 2,\n  \"content\": \"If you use Claude Code, Codex, or another AI coding agent in your terminal, you have probably hit this wall: the agent is busy on one task, you want to start...\",\n  \"cover_image\": \"https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fupload...\",\n  \"description\": \"If you use Claude Code, Codex, or another AI coding agent in your terminal, you have probably hit...\",\n  \"edited_at\": \"2026-09-20T06:04:46Z\",\n  \"id\": 4697838,\n  \"language\": \"en\",\n  \"observed_at_ms\": 1798476405609,\n  \"organization\": null,\n  \"published_at\": \"2026-09-20T06:00:36Z\",\n  \"reactions_count\": 25,\n  \"reading_time_minutes\": 5,\n  \"tags\": [\n    \"ai\"\n  ],\n  \"title\": \"Orca: The Agent Development Environment for Running AI Coding Agents in Parallel\",\n  \"truncated\": false,\n  \"url\": \"https://dev.to/arshtechpro/orca-explained-the-agent-development-environment-for-running-ai-coding-agents-in-parallel-440n\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `id` | Unique integer identifier for the article. |\n| `title` | Headline of the article. |\n| `content` | Full article body formatted as Markdown. |\n| `author.username` | DEV Community handle of the post's author. |\n| `published_at` | Publication timestamp in ISO 8601 format. |\n| `tags[]` | Topic tag assigned to the article. |\n| `reactions_count` | Total count of user reactions on the article. |\n| `reading_time_minutes` | Estimated reading time expressed in minutes. |\n| `truncated` | Boolean flag indicating if the content field was truncated by max_chars. |\n\n## Notes\n\n- Provide either url or both username and slug; standard user URLs and organization URLs (such as dev.to/aws-builders/...) are both supported.\n- Set max_chars to limit the length of the returned content string; check truncated to verify if the output was cut short.\n- To retrieve reader discussions for an article, query [dev-to/get-comments](/apis/dev-to/get-comments).\n- To find article URLs or slugs across the platform, use [dev-to/list-articles](/apis/dev-to/list-articles).\n- Data comes from DEV Community and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/dev-to/get-article",
+  "created_at": "2026-12-28T14:29:50.98Z"
+}

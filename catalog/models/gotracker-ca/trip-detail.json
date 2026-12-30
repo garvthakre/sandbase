@@ -1,0 +1,53 @@
+{
+  "name": "gotracker-ca/trip-detail",
+  "display_name": "GO Tracker Trip Detail",
+  "type": "api",
+  "vendor": "GO Tracker",
+  "vendor_slug": "gotracker-ca",
+  "description": "How late is trip 1620 at each stop, or when did a train reach a station.",
+  "tags": [
+    "api",
+    "gotracker-ca",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "gotracker-ca",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/gotracker-ca/trip-detail"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "trip_number"
+    ],
+    "properties": {
+      "trip_number": {
+        "type": "string",
+        "example": "1614",
+        "description": "GO train trip number, e.g. 1620."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# GO Tracker Trip Detail API\n\nThis API returns the stop-by-stop schedule and real-time operational status for a single GO train trip on the current service date. It requires a trip number string as input. The response details scheduled and actual times, delays in seconds, track assignments, and stop cancellation status across the route.\n\n## Use cases\n\n- Check how many seconds a specific train is delayed at each upcoming station along its route.\n- Look up historical arrival and departure times for stations a train has already passed today.\n- Verify assigned platform tracks and scheduled departure times for intermediate stops.\n- Identify whether intermediate station stops have been cancelled or skipped on an active run.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/gotracker-ca/trip-detail\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"trip_number\": \"1614\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `trip_number` | string | Yes | GO train trip number, e.g. 1620. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"engine\": \"659\",\n  \"name\": \"West Harbour GO 10:24 - Union Station 11:45\",\n  \"observed_at_ms\": 1798476760890,\n  \"service_date\": \"2026-12-28\",\n  \"source_url\": \"https://www.gotracker.ca/gotracker/mobile/proxy/web/Schedule/Today/Trip/1614\",\n  \"stops\": [\n    {\n      \"actual_arrival\": null,\n      \"actual_departure\": \"10:24\",\n      \"actual_track\": null,\n      \"delay_seconds\": 21,\n      \"is_cancelled\": false,\n      \"is_stopping\": true,\n      \"location_id\": 5035,\n      \"name\": \"West Harbour GO\",\n      \"order\": 2,\n      \"revised_arrival\": null,\n      \"scheduled_arrival\": \"10:24\",\n      \"scheduled_departure\": \"10:24\",\n      \"scheduled_track\": \"1\",\n      \"updated_at\": \"2026-12-28T10:24:22.317\"\n    }\n  ],\n  \"timezone\": \"America/Toronto\",\n  \"trip_number\": \"1614\",\n  \"updated_at\": \"2026-12-28T10:24:22.317\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `trip_number` | The trip identifier assigned to the GO train service. |\n| `engine` | The locomotive engine number assigned to the train. |\n| `service_date` | The operating date of the trip in YYYY-MM-DD format. |\n| `stops[].name` | The station name for the scheduled stop. |\n| `stops[].order` | The sequential stop order index along the train's route. |\n| `stops[].scheduled_departure` | The planned departure time in local 24-hour HH:MM format. |\n| `stops[].actual_departure` | The recorded departure time in HH:MM format, or null if the train has not departed. |\n| `stops[].delay_seconds` | The recorded schedule variance at the stop, measured in seconds. |\n| `stops[].scheduled_track` | The planned platform or track number at the station. |\n| `stops[].is_cancelled` | Boolean flag indicating whether service to this stop has been cancelled. |\n\n## Notes\n\n- Trip numbers can be retrieved from endpoints such as [gotracker-ca/station-departures](/apis/gotracker-ca/station-departures) or [gotracker-ca/train-positions](/apis/gotracker-ca/train-positions).\n- Time values use 24-hour HH:MM strings aligned with the America/Toronto timezone, and actual arrival or departure times return null for stops the train has not yet reached.\n- Data reflects only the current operating day's service and updates as trains report station arrivals and departures.\n- Data comes from GO Tracker and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/gotracker-ca/trip-detail",
+  "created_at": "2026-12-28T14:45:25.954Z"
+}

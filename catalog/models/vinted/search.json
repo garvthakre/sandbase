@@ -1,0 +1,79 @@
+{
+  "name": "vinted/search",
+  "display_name": "Vinted listings Search",
+  "type": "api",
+  "vendor": "Vinted listings",
+  "vendor_slug": "vinted",
+  "description": "Start here to find Vinted listings or compare asking prices on one country site.",
+  "tags": [
+    "api",
+    "vinted",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "vinted",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/vinted/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "domain",
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based results page; pass next_page from the previous call."
+      },
+      "order": {
+        "type": "string",
+        "example": "relevance",
+        "description": "Result order. Default relevance."
+      },
+      "query": {
+        "type": "string",
+        "example": "nintendo switch",
+        "description": "Search words, e.g. \"nintendo switch\"."
+      },
+      "domain": {
+        "type": "string",
+        "example": "vinted.at",
+        "description": "The Vinted country site, without www, e.g. \"vinted.fr\" or \"vinted.co.uk\". Results, prices and currency are that site's."
+      },
+      "price_to": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum asking price in the site's currency."
+      },
+      "price_from": {
+        "type": "number",
+        "example": 10,
+        "description": "Minimum asking price in the site's currency."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Vinted listings Search API\n\nThis API searches a specific Vinted country site's public catalog using keywords and optional price constraints. It returns matching listings with asking prices, buyer protection fee totals, favorite counts, thumbnail images, and item IDs. Calls require a target Vinted domain and a search query.\n\n## Use cases\n\n- Monitoring asking prices for specific consumer items across regional Vinted sites.\n- Finding new listings for specific brands, models, or keywords.\n- Measuring item popularity by tracking visible favorite counts.\n- Gathering item IDs to fetch detailed attributes and photo galleries from the item endpoint.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/vinted/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"domain\": \"vinted.at\", \"query\": \"nintendo switch\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `domain` | string | Yes | The Vinted country site, without www, e.g. \"vinted.fr\" or \"vinted.co.uk\". Results, prices and currency are that site's. |\n| `order` | string | No | Result order. Default relevance. |\n| `page` | number | No | 1-based results page; pass next_page from the previous call. |\n| `price_from` | number | No | Minimum asking price in the site's currency. |\n| `price_to` | number | No | Maximum asking price in the site's currency. |\n| `query` | string | Yes | Search words, e.g. \"nintendo switch\". |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 96,\n  \"domain\": \"vinted.at\",\n  \"items\": [\n    {\n      \"brand\": null,\n      \"condition\": null,\n      \"favourite_count\": 7,\n      \"id\": \"11340260091\",\n      \"image_url\": \"https://images1.vinted.net/t/05_00d6d_9i6oEzanT6VxVnvvqcB5QTt3/310x430/bc5b2f1d.webp?s=2ff56fa843dbfd34aa2b8a0fe6988d9308930da0\",\n      \"is_promoted\": false,\n      \"price\": {\n        \"amount\": 75.88,\n        \"currency\": \"EUR\"\n      },\n      \"price_with_fees\": {\n        \"amount\": 80.37,\n        \"currency\": \"EUR\"\n      },\n      \"size\": null,\n      \"title\": \"Nintendo switch\",\n      \"url\": \"https://www.vinted.at/items/11340260091-nintendo-switch\"\n    }\n  ],\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798436643474,\n  \"order\": \"relevance\",\n  \"page\": 1,\n  \"per_page\": 96,\n  \"price_from\": null,\n  \"price_to\": null,\n  \"query\": \"nintendo switch\",\n  \"total_entries\": 960,\n  \"total_pages\": 10\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `items[].id` | Unique string identifier for the listing. |\n| `items[].title` | Title of the listing provided by the seller. |\n| `items[].price.amount` | Seller's asking price as a float, excluding buyer protection fees. |\n| `items[].price.currency` | ISO currency code for the listing's asking price. |\n| `items[].price_with_fees.amount` | Total price including Vinted's buyer protection service fee. |\n| `items[].favourite_count` | Total number of users who have favorited the listing. |\n| `items[].is_promoted` | Boolean indicating whether the listing is paid advertising or featured placement. |\n| `items[].url` | Direct URL to the listing page on the specified country domain. |\n| `next_page` | Integer page number to pass in the next request, or null if on the final page. |\n| `total_entries` | Total number of listings matching the search criteria. |\n\n## Notes\n\n- The domain parameter must be specified without a www prefix (e.g., vinted.at or vinted.co.uk); currencies and result sets reflect the selected localized domain.\n- Results paginate at up to 96 items per request; supply the returned next_page value to the page parameter to fetch subsequent results.\n- Search results display listing asking prices only; pass items[].id to [vinted/item](/apis/vinted/item) using the same domain to retrieve full descriptions, dimensions, and image galleries.\n- Data comes from Vinted listings and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/vinted/search",
+  "created_at": "2026-12-28T05:29:43.185Z"
+}

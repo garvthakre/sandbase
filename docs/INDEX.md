@@ -1,12 +1,12 @@
 # SandBase model and API catalog
 
-5253 capabilities · generated 2026-12-28T00:45:04Z
+8557 capabilities · generated 2026-12-30T03:28:59Z
 
 Search by task or browse a range of IDs for parameters, prices and code examples.
 
 [Search models and APIs](https://sandbaseai.github.io/cli/catalog/) · [Data APIs with a shared allowance](browse/free-quota.md) · [Browse by platform](platforms/README.md) · [Search offline](guides/offline-catalog.md) · [Check live pricing with the CLI](https://sandbaseai.github.io/cli/#inspect)
 
-[Compare text costs](https://sandbaseai.github.io/cli/text-cost/?input=1000&output=200#compare&catalog=2026-12-28T00%3A45%3A04Z) · [比较文本费用](https://sandbaseai.github.io/cli/zh/text-cost/?input=1000&output=200#compare&catalog=2026-12-28T00%3A45%3A04Z) · 1,000 input + 200 output tokens per request. Edit both counts in the calculator.
+[Compare text costs](https://sandbaseai.github.io/cli/text-cost/?input=1000&output=200#compare&catalog=2026-12-30T03%3A28%3A59Z) · [比较文本费用](https://sandbaseai.github.io/cli/zh/text-cost/?input=1000&output=200#compare&catalog=2026-12-30T03%3A28%3A59Z) · 1,000 input + 200 output tokens per request. Edit both counts in the calculator.
 
 Filter language models by capability. Counts exclude upcoming listings.
 
@@ -14,56 +14,78 @@ Filter language models by capability. Counts exclude upcoming listings.
 
 [推理 (113)](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=%E6%8E%A8%E7%90%86) · [视觉 (106)](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=%E8%A7%86%E8%A7%89) · [函数调用 (117)](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=%E5%87%BD%E6%95%B0%E8%B0%83%E7%94%A8) · [结构化输出 (116)](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=%E7%BB%93%E6%9E%84%E5%8C%96%E8%BE%93%E5%87%BA) · [音频输入 (19)](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=%E9%9F%B3%E9%A2%91%E8%BE%93%E5%85%A5)
 
-- [api](#api) (4384)
-- [audio](#audio) (168)
+- [api](#api) (7680)
+- [audio](#audio) (171)
 - [embedding](#embedding) (2)
 - [image](#image) (251)
 - [llm](#llm) (130)
-- [video](#video) (318)
+- [video](#video) (323)
 
 ## api
 
-[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1845 of 4384)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
+[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1882 of 7680)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
 
-- [`1688/category/info` to `alibaba-com/search`](browse/api-1.md) (150)
-- [`alibaba-com/search-suggest` to `bbb/reviews`](browse/api-2.md) (150)
-- [`bbb/search` to `bluesky/following`](browse/api-3.md) (150)
-- [`bluesky/post` to `coingecko/exchanges-list`](browse/api-4.md) (150)
-- [`coingecko/exchanges-tickers` to `dataforseo/v3/backlinks/domain_intersection/live`](browse/api-5.md) (150)
-- [`dataforseo/v3/backlinks/domain_pages/live` to `discourse/latest-topics`](browse/api-6.md) (150)
-- [`discourse/search-posts` to `douyin/index/encrypt-user-id`](browse/api-7.md) (150)
-- [`douyin/index/get-user-sub-word` to `douyin/xingtu-v2/search-field-options`](browse/api-8.md) (150)
-- [`douyin/xingtu-v2/search-toutiao-creator` to `espn/team-schedule`](browse/api-9.md) (150)
-- [`espn/teams` to `financial-datasets/insider-trades`](browse/api-10.md) (150)
-- [`financial-datasets/institutional-holdings` to `georgia-sos/get-business`](browse/api-11.md) (150)
-- [`georgia-sos/get-filing-history` to `google/related-questions`](browse/api-12.md) (150)
-- [`google/scholar` to `imdb/title-release-expectation-query`](browse/api-13.md) (150)
-- [`imdb/title-top-cast-and-crew` to `instagram/v3/shortcode-to-media-id`](browse/api-14.md) (150)
-- [`instagram/v3/similar-users` to `leboncoin/listing`](browse/api-15.md) (150)
-- [`leboncoin/search` to `mastodon/servers`](browse/api-16.md) (150)
-- [`mastodon/timeline` to `newegg/search`](browse/api-17.md) (150)
-- [`nextdoor/business` to `particle/entities-types`](browse/api-18.md) (150)
-- [`particle/people-external-links` to `pipixia/app/search`](browse/api-19.md) (150)
-- [`pipixia/app/short-url` to `reddit/search`](browse/api-20.md) (150)
-- [`reddit/search-comments` to `shop-app/merchant-info`](browse/api-21.md) (150)
-- [`shop-app/merchant-products` to `sunbiz/fictitious-names-by-owner`](browse/api-22.md) (150)
-- [`sunbiz/search` to `tiktok/app-v3/music-chart-list`](browse/api-23.md) (150)
-- [`tiktok/app-v3/music-detail` to `tokopedia/related-products`](browse/api-24.md) (150)
-- [`tokopedia/reviews` to `unsplash/related-photos`](browse/api-25.md) (150)
-- [`unsplash/search-photos` to `wechat-channels/video-share-url`](browse/api-26.md) (150)
-- [`wechat-channels/video-sub-comment` to `world-bank/indicator`](browse/api-27.md) (150)
-- [`world-bank/indicators` to `yahoo/search`](browse/api-28.md) (150)
-- [`yahoo/trends` to `zhuanzhuan/market-price`](browse/api-29.md) (150)
-- [`zhuanzhuan/model-deals` to `zoopla/search-sold-house-prices`](browse/api-30.md) (34)
+- [`1688/category/info` to `ahrefs/keywords-explorer-search-suggestions`](browse/api-1.md) (150)
+- [`ahrefs/keywords-explorer-volume-by-country` to `amazon-com-mx/product`](browse/api-2.md) (150)
+- [`amazon-com-mx/search` to `archlinux/get-news-article`](browse/api-3.md) (150)
+- [`archlinux/get-package` to `banque-france-fr/get-series`](browse/api-4.md) (150)
+- [`banque-france-fr/list-publications` to `bilibili/popular-weekly`](browse/api-5.md) (150)
+- [`bilibili/ranking` to `brevets-patents-ic-gc-ca/search-patents`](browse/api-6.md) (150)
+- [`brew-sh/get-cask` to `channel3-catalog/categories-all`](browse/api-7.md) (150)
+- [`channel3-catalog/categories-details` to `claude-help/search-articles`](browse/api-8.md) (150)
+- [`clevelandart/get-artwork` to `companiesmarketcap/list-top-companies`](browse/api-9.md) (150)
+- [`company-data/brand-search` to `crypto-market/trending-tokens`](browse/api-10.md) (150)
+- [`crypto-market/whale-transfers` to `dataforseo/v3/ai_optimization/chat_gpt/llm_responses/live`](browse/api-11.md) (150)
+- [`dataforseo/v3/ai_optimization/chat_gpt/llm_scraper/live/advanced` to `dataforseo/v3/serp/youtube/video_info/live/advanced`](browse/api-12.md) (150)
+- [`dataforseo/v3/serp/youtube/video_subtitles/live/advanced` to `dof-gob-mx/list-indicators`](browse/api-13.md) (150)
+- [`doi/metadata` to `douyin/index/daren-great-user-fans-info`](browse/api-14.md) (150)
+- [`douyin/index/daren-great-user-top-video` to `douyin/xingtu-v2/recommend-for-star-authors`](browse/api-15.md) (150)
+- [`douyin/xingtu-v2/resource-list` to `economic-data/currencies`](browse/api-16.md) (150)
+- [`economic-data/eu-dataset` to `eventbrite/popular-cities`](browse/api-17.md) (150)
+- [`eventbrite/search` to `federalregister/suggested-searches`](browse/api-18.md) (150)
+- [`federalreserve/calendar` to `flickr/multi-user-posts`](browse/api-19.md) (150)
+- [`flickr/photo-detail` to `gazzettaufficiale-it/list-latest-acts`](browse/api-20.md) (150)
+- [`geckoterminal/list-dexes` to `golfnow/facility-day-summaries`](browse/api-21.md) (150)
+- [`golfnow/facility-tee-times` to `gov-pl/list-ministries`](browse/api-22.md) (150)
+- [`gov-pl/search` to `hongguo/danmaku-stats`](browse/api-23.md) (150)
+- [`hongguo/episode-comments` to `influencers-club/creators-connected-socials`](browse/api-24.md) (150)
+- [`influencers-club/creators-enrich-analytics` to `instagram/v3/user-followers`](browse/api-25.md) (150)
+- [`instagram/v3/user-following` to `kalshi/candlesticks`](browse/api-26.md) (150)
+- [`kalshi/category-tags` to `laws-lois-justice-gc-ca/get-page`](browse/api-27.md) (150)
+- [`laws-lois-justice-gc-ca/get-provision` to `linktree/profile`](browse/api-28.md) (150)
+- [`ll-thespacedevs/active-expeditions` to `medium/user-posts`](browse/api-29.md) (150)
+- [`medium/user-search` to `nasdaq/market-indices`](browse/api-30.md) (150)
+- [`nasdaq/mutual-fund-quote` to `nfl/news`](browse/api-31.md) (150)
+- [`nfl/schedule` to `oecd/suggest`](browse/api-32.md) (150)
+- [`ofac/entity` to `osf/search-nodes`](browse/api-33.md) (150)
+- [`osf/search-preprints` to `patchstack/latest-advisories`](browse/api-34.md) (150)
+- [`patchstack/product-vulnerabilities` to `poe2db-tw/get-entity`](browse/api-35.md) (150)
+- [`poe2db-tw/list-patch-notes` to `psauction-se/suggest`](browse/api-36.md) (150)
+- [`ptt/board-categories` to `reddit/app/user-posts`](browse/api-37.md) (150)
+- [`reddit/app/user-profile` to `sat-gob-mx/search`](browse/api-38.md) (150)
+- [`sat-gob-mx/tax-calendar` to `senate/list-roll-call-votes`](browse/api-39.md) (150)
+- [`senate/list-senators` to `soundcloud/search`](browse/api-40.md) (150)
+- [`soundcloud/search-albums` to `substack/search`](browse/api-41.md) (150)
+- [`successfactors/get-job` to `the-numbers/search-movies`](browse/api-42.md) (150)
+- [`the-numbers/top-movies` to `tiktok/creator/showcase-product-list`](browse/api-43.md) (150)
+- [`tiktok/creator/video-analytics-summary` to `trademarks-ipo-gov-uk/search-owners`](browse/api-44.md) (150)
+- [`trader-joes/product` to `twitter/web/user-followings`](browse/api-45.md) (150)
+- [`twitter/web/user-live-status` to `vast/get-doc`](browse/api-46.md) (150)
+- [`vast/gpu-pricing-summary` to `wechat-channels/bound-channel`](browse/api-47.md) (150)
+- [`wechat-channels/convert-export-id` to `whole-foods/search`](browse/api-48.md) (150)
+- [`wikidata/entity-summary` to `xiaohongshu/app-v2/product-recommendations`](browse/api-49.md) (150)
+- [`xiaohongshu/app-v2/product-review-overview` to `youtube/channel-videos`](browse/api-50.md) (150)
+- [`youtube/comment-replies` to `zhuanzhuan/seller-items`](browse/api-51.md) (150)
+- [`zhuanzhuan/trending-searches` to `zumper/trend`](browse/api-52.md) (30)
 
 ## audio
 
-[Search all audio models](https://sandbaseai.github.io/cli/catalog/#filters=type=audio) · [Compare USD per call (32 of 168)](https://sandbaseai.github.io/cli/catalog/#filters=type=audio&sort=call) · [Speech inputs and pricing](https://sandbaseai.github.io/cli/search/#speech) · [语音输入与查价示例](https://sandbaseai.github.io/cli/zh/search/#speech)
+[Search all audio models](https://sandbaseai.github.io/cli/catalog/#filters=type=audio) · [Compare USD per call (32 of 171)](https://sandbaseai.github.io/cli/catalog/#filters=type=audio&sort=call) · [Speech inputs and pricing](https://sandbaseai.github.io/cli/search/#speech) · [语音输入与查价示例](https://sandbaseai.github.io/cli/zh/search/#speech)
 
 [Transcribe a recording or read text aloud](guides/media-selection.md) · [录音转文字与文字转语音](guides/media-selection.zh-CN.md)
 
-- [`ace/ace-step` to `stability-ai/stable-audio/3/small/music/audio-outpainting`](browse/audio-1.md) (150)
-- [`stability-ai/stable-audio/3/small/music/audio-to-audio` to `x-ai/grok-voice`](browse/audio-2.md) (18)
+- [`ace/ace-step` to `stability-ai/stable-audio/3/medium/base/text-to-audio`](browse/audio-1.md) (150)
+- [`stability-ai/stable-audio/3/medium/text-to-audio` to `x-ai/grok-voice`](browse/audio-2.md) (21)
 
 ## embedding
 
@@ -92,10 +114,10 @@ Filter language models by capability. Counts exclude upcoming listings.
 
 ## video
 
-[Search all video models](https://sandbaseai.github.io/cli/catalog/#filters=type=video) · [Compare USD per call (3 of 318)](https://sandbaseai.github.io/cli/catalog/#filters=type=video&sort=call)
+[Search all video models](https://sandbaseai.github.io/cli/catalog/#filters=type=video) · [Compare USD per call (3 of 323)](https://sandbaseai.github.io/cli/catalog/#filters=type=video&sort=call)
 
 [Choose an image or video model](guides/media-selection.md) · [选择图片或视频模型](guides/media-selection.zh-CN.md)
 
-- [`alibaba/flashvsr` to `kwaivgi/kling-video/o3/standard/reference-to-video`](browse/video-1.md) (150)
-- [`kwaivgi/kling-video/o3/standard/text-to-video` to `vidu/q3/image-to-video/turbo`](browse/video-2.md) (150)
-- [`vidu/q3/reference-to-video/mix` to `x-ai/grok-imagine-video/video-extend`](browse/video-3.md) (18)
+- [`alibaba/flashvsr` to `kwaivgi/kling-video/o3/standard/image-to-video`](browse/video-1.md) (150)
+- [`kwaivgi/kling-video/o3/standard/reference-to-video` to `vidu/q2/image-to-video/turbo`](browse/video-2.md) (150)
+- [`vidu/q2/reference-to-video/pro` to `x-ai/grok-imagine-video/video-extend`](browse/video-3.md) (23)

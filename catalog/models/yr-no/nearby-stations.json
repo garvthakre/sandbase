@@ -1,0 +1,55 @@
+{
+  "name": "yr-no/nearby-stations",
+  "display_name": "Yr Nearby Stations",
+  "type": "api",
+  "vendor": "Yr",
+  "vendor_slug": "yr-no",
+  "description": "Before reading observations for a place: see which station Yr will use, how far away it is, and pick a station id (5-*) to pin observations to.",
+  "tags": [
+    "api",
+    "yr-no",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "yr-no",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/yr-no/nearby-stations"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A yr.no page URL containing the location id, e.g. https://www.yr.no/en/forecast/daily-table/1-73738/Norway/Oslo/Oslo/Blindern."
+      },
+      "location_id": {
+        "type": "string",
+        "example": "1-73738",
+        "description": "Yr location id `<source>-<number>` (e.g. 1-73738 Blindern, 1-92416 Bergen, 2-2950159 Berlin). Station ids `5-<MET station number>` (e.g. 5-18700) pin observations to that station. Pattern: ^[0-9]+-[0-9]+$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Yr Nearby Stations API\n\nThe Yr Nearby Stations API returns the weather observation stations associated with a specific Yr location ID or page URL. It provides station metadata including distance, elevation, coordinates, station IDs, and the specific weather elements each station measures. It requires either a Yr `location_id` or a Yr web page `url`.\n\n## Use cases\n\n- Identify which weather station Yr defaults to for a specific forecast location.\n- Find the nearest station's `station_location_id` to pin observation requests to a specific physical site.\n- Evaluate station proximity and elevation relative to a forecast area.\n- Check which weather parameters, such as wind or snow depth, are tracked by stations near a given location.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/yr-no/nearby-stations\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"location_id\": \"1-73738\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `location_id` | string | No | Yr location id `<source>-<number>` (e.g. 1-73738 Blindern, 1-92416 Bergen, 2-2950159 Berlin). Station ids `5-<MET station number>` (e.g. 5-18700) pin observations to that station. Pattern: ^[0-9]+-[0-9]+$. |\n| `url` | string | No | A yr.no page URL containing the location id, e.g. https://www.yr.no/en/forecast/daily-table/1-73738/Norway/Oslo/Oslo/Blindern. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 3,\n  \"location_id\": \"1-73738\",\n  \"observed_at_ms\": 1798478645308,\n  \"source_url\": \"https://www.yr.no/api/v0/locations/1-73738/observations\",\n  \"stations\": [\n    {\n      \"distance_m\": 269,\n      \"elevation\": 94,\n      \"holder\": \"Meterologisk Institutt\",\n      \"name\": \"Oslo (Blindern)\",\n      \"observation_elements\": [\n        \"AirTemperature\"\n      ],\n      \"observations_url\": \"https://www.yr.no/api/v0/locations/5-18700/observations/year\",\n      \"position\": {\n        \"lat\": 59.9423,\n        \"lon\": 10.72\n      },\n      \"station_id\": \"SN18700\",\n      \"station_location_id\": \"5-18700\",\n      \"supported\": {\n        \"humidity\": true,\n        \"mean_cloud_cover\": true,\n        \"precipitation_normal\": false,\n        \"precipitation_total\": true,\n        \"snow_depth\": true,\n        \"temperature_mean\": true,\n        \"temperature_min_max\": true,\n        \"temperature_normal\": false,\n        \"wind_max\": true,\n        \"wind_mean\": true\n      },\n      \"url\": \"https://www.yr.no/en/statistics/graph/5-18700/Norge/Oslo/Oslo/Oslo%20(Blindern)\",\n      \"valid_from\": \"1931-01-01T01:00:00+01:00\",\n      \"valid_to\": null\n    }\n  ],\n  \"total_results\": 3\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `location_id` | The Yr location identifier queried in the request, formatted as `<source>-<number>`. |\n| `stations[].name` | The common display name of the observation station. |\n| `stations[].station_id` | The official MET station identifier code (for example, SN18700). |\n| `stations[].station_location_id` | The Yr location identifier for the station, prefixed with '5-', used to fetch station-specific observations. |\n| `stations[].distance_m` | Distance from the queried location to the observation station in meters. |\n| `stations[].elevation` | The station elevation above sea level in meters. |\n| `stations[].position.lat` | The geographic latitude of the station in decimal degrees. |\n| `stations[].position.lon` | The geographic longitude of the station in decimal degrees. |\n| `stations[].supported` | A mapping of weather element categories (such as humidity, wind, and temperature) to booleans indicating station measurement capabilities. |\n| `stations[].valid_from` | An ISO 8601 timestamp indicating when the station began reporting data. |\n\n## Notes\n\n- You must provide either a `location_id` matching the pattern `^[0-9]+-[0-9]+$` or a full `url` containing the location ID.\n- The `stations` array will be empty for locations outside MET station coverage, such as cities outside the Nordic region.\n- Use the returned `station_location_id` values (formatted as `5-<station-number>`) as the input for [yr-no/observations](/apis/yr-no/observations) to retrieve historical or current data from a specific sensor.\n- Data comes from Yr and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/yr-no/nearby-stations",
+  "created_at": "2026-12-28T15:41:56.351Z"
+}

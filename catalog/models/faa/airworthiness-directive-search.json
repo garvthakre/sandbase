@@ -1,0 +1,68 @@
+{
+  "name": "faa/airworthiness-directive-search",
+  "display_name": "FAA public records Airworthiness Directive Search",
+  "type": "api",
+  "vendor": "FAA public records",
+  "vendor_slug": "faa",
+  "description": "Find the ADs and related documents for an aircraft make or model, a part or a topic.",
+  "tags": [
+    "api",
+    "faa",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "faa",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/faa/airworthiness-directive-search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "rows": {
+        "type": "number",
+        "example": 25,
+        "description": "Rows."
+      },
+      "query": {
+        "type": "string",
+        "example": "SR22",
+        "description": "Search text, e.g. `SR22` or `Cirrus Design Corporation`."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Zero-based offset of the first result; the continuation cursor is the next offset."
+      },
+      "status": {
+        "type": "string",
+        "example": "Current",
+        "description": "Restrict to documents with this DRS status."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FAA public records Airworthiness Directive Search API\n\nThis API performs full-text search across the FAA Dynamic Regulatory System (DRS) for airworthiness directives, advisory circulars, and related regulatory records. It requires a text search query such as an aircraft make, model, or part number, with optional parameters to filter by document status and paginate results. Each response returns a page of matching documents with numbers, titles, publication and effective dates, and DRS identifiers.\n\n## Use cases\n\n- Checking for active airworthiness directives issued for a specific aircraft make or model prior to an inspection.\n- Monitoring newly published regulatory updates and advisory circulars for a specific equipment manufacturer.\n- Automating maintenance compliance audits by extracting AD numbers and effective dates across a fleet.\n- Searching for Special Airworthiness Information Bulletins (SAIBs) covering specific airframe or avionics topics.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/faa/airworthiness-directive-search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"SR22\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `offset` | number | No | Zero-based offset of the first result; the continuation cursor is the next offset. |\n| `query` | string | Yes | Search text, e.g. `SR22` or `Cirrus Design Corporation`. |\n| `rows` | number | No | Rows. |\n| `status` | string | No | Restrict to documents with this DRS status. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 25,\n  \"document_types\": [\n    \"ADFRAWD\"\n  ],\n  \"documents\": [\n    {\n      \"cfr_part_reference\": \"Part 39\",\n      \"doc_unique_id\": \"4AD52854CD1EDE8A8625768C00590381.0001\",\n      \"document_number\": \"2009-26-01\",\n      \"document_type\": \"AD Final Rules\",\n      \"effective_date\": \"2009-12-21\",\n      \"has_attachment\": false,\n      \"mime_type\": \"application/pdf\",\n      \"office\": null,\n      \"published_date\": \"2009-12-14\",\n      \"source_url\": \"https://drs.faa.gov/browse/excelExternalWindow/4AD52854CD1EDE8A8625768C00590381.0001\",\n      \"status\": \"Current\",\n      \"teaser\": \"; Amendment 39-16136; AD 2009-26-01] RIN 2120-AA64 Airworthiness Directives; Cirrus Design Corporation Model SR22 Airplanes AGENCY: Federal Aviation Administ...\",\n      \"title\": \"Airworthiness Directives; Cirrus Design Corporation Model SR22 Airplanes\"\n    }\n  ],\n  \"next_offset\": 25,\n  \"observed_at_ms\": 1798441144034,\n  \"offset\": 0,\n  \"query\": \"SR22\",\n  \"rows\": 25,\n  \"source_url\": \"https://drs.faa.gov/search?searchText=SR22\",\n  \"status_filter\": null,\n  \"total_hits\": 66484\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total_hits` | Total count of documents in the DRS that match the query and filter criteria. |\n| `next_offset` | Zero-based index to pass as the offset parameter to retrieve the next page of results. |\n| `documents[].doc_unique_id` | Unique DRS identifier for the document. |\n| `documents[].document_number` | Official FAA document identifier, such as an AD or SAIB number. |\n| `documents[].document_type` | Category of the regulatory record, such as \"AD Final Rules\". |\n| `documents[].status` | Regulatory status of the document, such as \"Current\". |\n| `documents[].effective_date` | Date when the directive or rule takes legal effect, in YYYY-MM-DD format. |\n| `documents[].published_date` | Date the document was published by the FAA, in YYYY-MM-DD format. |\n| `documents[].source_url` | URL to view the source document directly within the FAA Dynamic Regulatory System. |\n\n## Notes\n\n- Paginate through results by passing the returned `next_offset` value into the `offset` parameter on subsequent requests.\n- Restrict results to legally in-force directives by setting the `status` parameter to `Current`.\n- Use the returned `documents[].doc_unique_id` with [faa/airworthiness-directive](/apis/faa/airworthiness-directive) to retrieve full document details.\n- Data comes from FAA public records and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/faa/airworthiness-directive-search",
+  "created_at": "2026-12-28T05:10:16.195Z"
+}

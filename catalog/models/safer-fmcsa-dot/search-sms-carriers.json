@@ -1,0 +1,58 @@
+{
+  "name": "safer-fmcsa-dot/search-sms-carriers",
+  "display_name": "FMCSA SAFER and SMS carrier registry Search Sms Carriers",
+  "type": "api",
+  "vendor": "FMCSA SAFER and SMS carrier registry",
+  "vendor_slug": "safer-fmcsa-dot",
+  "description": "You want a listing with fleet size and safety totals per carrier, or more than SAFER's 500-match cap allows, and want to page through it.",
+  "tags": [
+    "api",
+    "safer-fmcsa-dot",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "safer-fmcsa-dot",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/safer-fmcsa-dot/search-sms-carriers"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "query": {
+        "type": "string",
+        "example": "WERNER ENTERPRISES",
+        "description": "Carrier name text (contains match) or a USDOT number."
+      },
+      "continuation": {
+        "type": "string",
+        "example": "<page>:<total>",
+        "description": "Opaque cursor from a previous call's meta.page.next_cursor (`<page>:<total>`); omit for page 1."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FMCSA SAFER and SMS carrier registry Search Sms Carriers API\n\nThis API searches the FMCSA Safety Measurement System (SMS) database for commercial carriers matching a name substring or a USDOT number. It returns matching records containing registration names, geographic locations, fleet power unit counts, and 24-month inspection and crash totals. Results are paginated at up to 50 entries per request.\n\n## Use cases\n\n- Screen freight carriers by evaluating their fleet sizes and recent 24-month crash and inspection counts.\n- Resolve a company name or partial name to its official USDOT registration number and legal entity.\n- Identify whether candidate motor carriers are registered as new entrants or authorized for hazardous materials.\n- Build regional carrier lists by searching carrier names across specific states, counties, or operating jurisdictions.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/safer-fmcsa-dot/search-sms-carriers\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"WERNER ENTERPRISES\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `continuation` | string | No | Opaque cursor from a previous call's meta.page.next_cursor (`<page>:<total>`); omit for page 1. |\n| `query` | string | Yes | Carrier name text (contains match) or a USDOT number. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 3,\n  \"observed_at_ms\": 1798437114745,\n  \"page\": 1,\n  \"page_size\": 50,\n  \"query\": \"WERNER ENTERPRISES\",\n  \"results\": [\n    {\n      \"city\": \"OMAHA\",\n      \"country\": \"US\",\n      \"county\": \"SARPY\",\n      \"dba_name\": null,\n      \"hazmat\": false,\n      \"legal_name\": \"WERNER ENTERPRISES INC\",\n      \"new_entrant\": true,\n      \"operation\": \"Interstate Non-HMSP\",\n      \"passenger\": false,\n      \"power_units\": 9851,\n      \"service_center\": \"MW\",\n      \"sms_url\": \"https://ai.fmcsa.dot.gov/SMS/Carrier/53467/Overview.aspx\",\n      \"snapshot_url\": \"https://safer.fmcsa.dot.gov/query.asp?searchtype=ANY&query_type=queryCarrierSnapshot&query_param=USDOT&query_string=53467\",\n      \"state\": \"NE\",\n      \"total_crashes\": 699,\n      \"total_inspections\": 12035,\n      \"usdot_number\": \"53467\"\n    }\n  ],\n  \"source_url\": \"https://ai.fmcsa.dot.gov/SMS/Search/Index.aspx\",\n  \"total_count\": 3\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `results[].usdot_number` | The carrier's unique identification number assigned by the USDOT. |\n| `results[].legal_name` | The official registered business name of the motor carrier. |\n| `results[].power_units` | The total number of commercial motor vehicles operated by the carrier. |\n| `results[].total_inspections` | Total roadside safety inspections recorded for the carrier over the prior 24 months. |\n| `results[].total_crashes` | Total reportable crashes involving the carrier over the prior 24 months. |\n| `results[].operation` | The operational classification of the carrier, such as Interstate Non-HMSP. |\n| `results[].new_entrant` | Boolean flag indicating if the carrier is currently in the FMCSA New Entrant Program. |\n| `total_count` | Total number of carrier records matching the query across all available pages. |\n\n## Notes\n\n- The `query` parameter accepts either a carrier name fragment for broad matching or a single numeric USDOT number for exact retrieval.\n- To fetch subsequent pages of results beyond page 1, pass the cursor string from the previous response into the `continuation` parameter.\n- Queries with no matching carriers return an HTTP 200 status with an empty `results` list and a `total_count` of 0.\n- For full BASIC safety metrics or operating authority details, use the returned USDOT numbers with [safer-fmcsa-dot/get-sms-overview](/apis/safer-fmcsa-dot/get-sms-overview) or [safer-fmcsa-dot/get-carrier-snapshot](/apis/safer-fmcsa-dot/get-carrier-snapshot).\n- Data comes from FMCSA SAFER and SMS carrier registry and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/safer-fmcsa-dot/search-sms-carriers",
+  "created_at": "2026-12-28T05:29:09.499Z"
+}

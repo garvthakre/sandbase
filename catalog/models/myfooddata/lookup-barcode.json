@@ -1,0 +1,52 @@
+{
+  "name": "myfooddata/lookup-barcode",
+  "display_name": "MyFoodData Lookup Barcode",
+  "type": "api",
+  "vendor": "MyFoodData",
+  "vendor_slug": "myfooddata",
+  "description": "Resolve a retail grocery UPC/GTIN barcode to its USDA FDC ID and calorie summary, then optionally pass the fdc_id to get_food_nutrition for full label nutrients and ingredients.",
+  "tags": [
+    "api",
+    "myfooddata",
+    "places"
+  ],
+  "capabilities": [
+    "api",
+    "myfooddata",
+    "places"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/myfooddata/lookup-barcode"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "upc"
+    ],
+    "properties": {
+      "upc": {
+        "type": "string",
+        "description": "8 to 14 digit numeric UPC/EAN/GTIN barcode (e.g. '0049000028904'). Pattern: ^[0-9]{8,14}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.001)",
+    "formula_variables": [],
+    "reference_price": 0.001
+  },
+  "readme": "# MyFoodData Lookup Barcode API\n\nThis API looks up packaged food products in the USDA Branded Foods database using an 8 to 14 digit barcode. It returns a list of matching items containing their USDA FoodData Central IDs, product titles, brand owners, serving sizes, and calorie counts. It requires a single numeric UPC, EAN, or GTIN string.\n\n## Use cases\n\n- Identify grocery products and their USDA identifiers from barcode scans in a diet-tracking app.\n- Display quick calorie and portion estimates directly from retail packaging barcodes.\n- Map supermarket inventory UPCs to web-accessible nutrition facts pages.\n- Obtain FDC IDs to fetch comprehensive nutrient and ingredient data from downstream endpoints.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/myfooddata/lookup-barcode\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"upc\": \"0049000028904\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `upc` | string | Yes | 8 to 14 digit numeric UPC/EAN/GTIN barcode (e.g. '0049000028904'). Pattern: ^[0-9]{8,14}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"results\": [\n    {\n      \"brand_owner\": \"The Coca-Cola Company\",\n      \"calories_per_serving\": 138,\n      \"fdc_id\": 2530192,\n      \"name\": \"Coca-cola - Coca-cola fridge pack cans, 12 fl oz, 12 pack\",\n      \"serving_description\": null,\n      \"url\": \"https://tools.myfooddata.com/nutrition-facts/2530192/100g/1\"\n    }\n  ],\n  \"upc\": \"0049000028904\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `upc` | The barcode string queried in the request. |\n| `results[]` | List of food product records matching the queried barcode. |\n| `results[].fdc_id` | The numeric USDA FoodData Central identifier for the product. |\n| `results[].name` | The commercial product name and package description. |\n| `results[].brand_owner` | The company or brand owner responsible for the product. |\n| `results[].calories_per_serving` | The energy value per serving expressed in calories. |\n| `results[].serving_description` | The household serving measurement (such as container or volume size), or null if not reported. |\n| `results[].url` | Web URL pointing to the full nutrition facts panel on MyFoodData. |\n\n## Notes\n\n- The `upc` parameter must be an 8 to 14 digit numeric string matching the regular expression `^[0-9]{8,14}$`.\n- A single barcode can return multiple records if different package sizes, regional variants, or historical submissions exist under the same code.\n- To retrieve complete ingredient lists and micronutrient breakdowns, pass the returned `results[].fdc_id` to [myfooddata/get-food-nutrition](/apis/myfooddata/get-food-nutrition).\n- Data comes from MyFoodData and is returned as the source publishes it.\n\n## Pricing\n\n$0.001 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/myfooddata/lookup-barcode",
+  "created_at": "2026-12-28T15:01:48.958Z"
+}

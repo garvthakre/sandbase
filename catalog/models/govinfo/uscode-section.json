@@ -1,0 +1,69 @@
+{
+  "name": "govinfo/uscode-section",
+  "display_name": "GovInfo Uscode Section",
+  "type": "api",
+  "vendor": "GovInfo",
+  "vendor_slug": "govinfo",
+  "description": "Look up metadata, document links, and granule IDs for a specific US Code citation by title and section number, with optional edition year filters.",
+  "tags": [
+    "api",
+    "govinfo",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "govinfo",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/govinfo/uscode-section"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "section",
+      "title"
+    ],
+    "properties": {
+      "year": {
+        "type": "number",
+        "example": 2023,
+        "description": "Edition year (main editions 1994-2024 and later supplements as published). Omit for the most recent edition."
+      },
+      "title": {
+        "type": "number",
+        "example": 18,
+        "description": "U.S. Code title number."
+      },
+      "section": {
+        "type": "string",
+        "example": "2256",
+        "description": "Section number as cited, e.g. `2256`, `1395w-4`, `78o`. Pattern: ^[0-9][0-9A-Za-z.\\-]{0,19}$."
+      },
+      "appendix": {
+        "type": "boolean",
+        "example": false,
+        "description": "Look in the title's appendix instead of the main title."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# GovInfo Uscode Section API\n\nThis API retrieves metadata, identifiers, and direct document links for a specific United States Code section citation within a given edition year. It requires a title number and a section identifier, with an optional edition year and appendix flag. If the year is omitted, the API defaults to the most recent available edition.\n\n## Use cases\n\n- Locate the official GovInfo PDF or HTML download link for a known citation such as 18 U.S.C. 2256.\n- Retrieve the package ID and granule ID needed to fetch full text from [govinfo/document-text](/apis/govinfo/document-text).\n- Extract statutory context such as the chapter hierarchy, section heading, and first page number for a legal reference.\n- Verify whether a specific code section existed in a historical edition year of the United States Code.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/govinfo/uscode-section\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"section\": \"2256\", \"title\": 18, \"year\": 2023}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `appendix` | boolean | No | Look in the title's appendix instead of the main title. |\n| `section` | string | Yes | Section number as cited, e.g. `2256`, `1395w-4`, `78o`. Pattern: ^[0-9][0-9A-Za-z.\\-]{0,19}$. |\n| `title` | number | Yes | U.S. Code title number. |\n| `year` | number | No | Edition year (main editions 1994-2024 and later supplements as published). Omit for the most recent edition. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"appendix\": false,\n  \"details_url\": \"https://www.govinfo.gov/app/details/USCODE-2023-title18/USCODE-2023-title18-partI-chap110-sec2256\",\n  \"edition_year\": 2023,\n  \"first_page\": \"530\",\n  \"granule_id\": \"USCODE-2023-title18-partI-chap110-sec2256\",\n  \"heading\": \"Definitions for chapter\",\n  \"html_size\": \"11.9 KB\",\n  \"html_url\": \"https://www.govinfo.gov/content/pkg/USCODE-2023-title18/html/USCODE-2023-title18-partI-chap110-sec2256.htm\",\n  \"line1\": \"18 U.S.C. 2256 - Definitions for chapter\",\n  \"line2\": \"United States Code. Title 18: CRIMES AND CRIMINAL PROCEDURE. CHAPTER 110: SEXUAL EXPLOITATION AND OTHER ABUSE OF CHILDREN. Edition 2023.\",\n  \"observed_at_ms\": 1798442946206,\n  \"package_id\": \"USCODE-2023-title18\",\n  \"pdf_size\": \"142.2 KB\",\n  \"pdf_url\": \"https://www.govinfo.gov/content/pkg/USCODE-2023-title18/pdf/USCODE-2023-title18-partI-chap110-sec2256.pdf\",\n  \"requested_edition\": \"2023\",\n  \"section\": \"2256\",\n  \"title\": 18\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `granule_id` | The unique GovInfo identifier for this specific section granule, such as 'USCODE-2023-title18-partI-chap110-sec2256'. |\n| `package_id` | The identifier for the parent publication package representing the full title and edition year. |\n| `heading` | The official text heading or subject title of the section. |\n| `edition_year` | The 4-digit integer publication year of the United States Code edition resolved by the query. |\n| `first_page` | The starting page number where this section begins in the printed edition volume. |\n| `html_url` | The direct web URL to view or download the section in HTML format. |\n| `pdf_url` | The direct web URL to download the section as a standalone PDF document. |\n| `line2` | A text summary of the statutory hierarchy showing the title name, chapter name, and edition year. |\n| `appendix` | A boolean indicating whether the retrieved section is located in the title's appendix rather than the main title body. |\n| `observed_at_ms` | The Unix timestamp in milliseconds indicating when the lookup data was observed. |\n\n## Notes\n\n- The `section` parameter must match the pattern `^[0-9][0-9A-Za-z.\\-]{0,19}$`, supporting complex numbers like `1395w-4` and `78o`.\n- If a section does not exist in the selected edition, the response status indicates `not_found`.\n- To retrieve historical editions of a citation across all available years, use [govinfo/uscode-section-versions](/apis/govinfo/uscode-section-versions).\n- Data comes from GovInfo and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/govinfo/uscode-section",
+  "created_at": "2026-12-28T05:13:39.943Z"
+}

@@ -1,0 +1,79 @@
+{
+  "name": "stackexchange/answer",
+  "display_name": "Stack Exchange Answer",
+  "type": "api",
+  "vendor": "Stack Exchange",
+  "vendor_slug": "stackexchange",
+  "description": "One answer by `answer_id` or answer `url`, or up to 100 answers by `answer_ids`, on one site.",
+  "tags": [
+    "api",
+    "stackexchange",
+    "social-media"
+  ],
+  "capabilities": [
+    "api",
+    "stackexchange",
+    "social-media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/stackexchange/answer"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "key": {
+        "type": "string",
+        "description": "Optional Stack Exchange application key. Raises the per-IP quota from 300 to 10,000 requests per day and unlocks pages above 25, which the API refuses anonymously. Keys are public identifiers, not secrets."
+      },
+      "url": {
+        "type": "string",
+        "description": "HTTPS answer URL on any Stack Exchange site: /a/<answer_id> (share link) or /questions/<question_id>/<slug>/<answer_id>. The site is derived from the host; an explicit `site` must match it."
+      },
+      "site": {
+        "type": "string",
+        "example": "stackoverflow",
+        "description": "Stack Exchange site API parameter, e.g. stackoverflow, superuser, math, askubuntu, english, physics. Use `sites` to list them. Pattern: ^[a-z0-9]+(\\.[a-z0-9]+)*$."
+      },
+      "answer_id": {
+        "type": "string",
+        "example": "11227902",
+        "description": "Answer id."
+      },
+      "answer_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Answer ids."
+      },
+      "include_body": {
+        "type": "boolean",
+        "example": false,
+        "description": "Include body."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Stack Exchange Answer API\n\nThis API retrieves detailed answer records from a specified Stack Exchange site using a single answer ID, a list of up to 100 answer IDs, or an answer URL. Each record includes full text formatting, vote scores, acceptance status, author metadata, and parent question details.\n\n## Use cases\n\n- Fetch the accepted solution and its explanation for a specific Stack Overflow question.\n- Bulk-retrieve up to 100 answers by their IDs to analyze answer scores and comment counts.\n- Display rendered HTML and raw Markdown representations of an answer in an external technical portal.\n- Extract owner profile information and reputation scores for authors of high-scoring answers.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/stackexchange/answer\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"answer_id\": \"11227902\", \"site\": \"stackoverflow\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `answer_id` | string | No | Answer id. |\n| `answer_ids` | array<string> | No | Answer ids. |\n| `include_body` | boolean | No | Include body. |\n| `key` | string | No | Optional Stack Exchange application key. Raises the per-IP quota from 300 to 10,000 requests per day and unlocks pages above 25, which the API refuses anonymously. Keys are public identifiers, not secrets. |\n| `site` | string | No | Stack Exchange site API parameter, e.g. stackoverflow, superuser, math, askubuntu, english, physics. Use `sites` to list them. Pattern: ^[a-z0-9]+(\\.[a-z0-9]+)*$. |\n| `url` | string | No | HTTPS answer URL on any Stack Exchange site: /a/<answer_id> (share link) or /questions/<question_id>/<slug>/<answer_id>. The site is derived from the host; an explicit `site` must match it. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"answers\": [\n    {\n      \"answer_id\": 11227902,\n      \"body_html\": \"<p><strong>You are a victim of <a href=\\\"https://en.wikipedia.org/wiki/Branch_predictor\\\" rel=\\\"noreferrer\\\">branch prediction</a> fail.</strong></p>\\n<hr />\\n<h2>...\",\n      \"body_markdown\": \"**You are a victim of [branch prediction][1] fail.**\\r\\n\\r\\n---\\r\\n\\r\\n## What is Branch Prediction?\\r\\n\\r\\nConsider a railroad junction:\\r\\n\\r\\n[![Image showing a railroad ...\",\n      \"comment_count\": 23,\n      \"content_license\": \"CC BY-SA 4.0\",\n      \"created_at_ms\": 1340805402000,\n      \"is_accepted\": true,\n      \"last_activity_at_ms\": 1709573833000,\n      \"last_edit_at_ms\": 1709573833000,\n      \"owner\": {\n        \"display_name\": \"Mysticial\",\n        \"link\": \"https://stackoverflow.com/users/922184/mysticial\",\n        \"reputation\": 473573,\n        \"user_id\": 922184,\n        \"user_type\": \"registered\"\n      },\n      \"question_id\": 11227809,\n      \"question_title\": \"Why is conditional processing of a sorted array faster than of an unsorted array?\",\n      \"score\": 35299,\n      \"site\": \"stackoverflow\",\n      \"source_url\": \"https://stackoverflow.com/questions/11227809/why-is-conditional-processing-of-a-sorted-array-faster-than-of-an-unsorted-array/11227902#11227902\"\n    }\n  ],\n  \"count\": 1,\n  \"observed_at_ms\": 1798442952338,\n  \"quota\": {\n    \"backoff_seconds\": null,\n    \"max\": 300,\n    \"remaining\": 299\n  },\n  \"requested\": [\n    11227902\n  ],\n  \"site\": \"stackoverflow\",\n  \"source_url\": \"https://api.stackexchange.com/2.3/answers/11227902?site=stackoverflow&pagesize=100&filter=%217ry9ouLWcQWrdWSzrv7eT0TX0kxJ.zt0R1\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `answers[]` | List of answer records matching the requested IDs or URL. |\n| `answers[].answer_id` | Unique integer identifier for the answer on the given site. |\n| `answers[].body_html` | Rendered HTML content of the answer body. |\n| `answers[].body_markdown` | Raw Markdown source text of the answer body. |\n| `answers[].is_accepted` | Boolean flag indicating whether the question author marked this answer as the accepted solution. |\n| `answers[].score` | Net vote count for the answer, calculated as upvotes minus downvotes. |\n| `answers[].created_at_ms` | Timestamp when the answer was originally posted, in milliseconds since the Unix epoch. |\n| `answers[].owner.reputation` | Total reputation points of the user who authored the answer. |\n| `answers[].question_id` | Unique integer identifier of the question this answer belongs to. |\n| `quota.remaining` | Number of requests remaining in the current per-IP daily allocation. |\n\n## Notes\n\n- You can target answers by passing `answer_id`, an array of up to 100 `answer_ids`, or a full answer `url`.\n- When providing an answer `url`, the site is extracted directly from the domain host, though an explicit `site` parameter can be checked against [stackexchange/sites](/apis/stackexchange/sites).\n- Requested IDs that do not exist or have been deleted are omitted from the `answers` array without raising an error.\n- To retrieve the parent question details directly, use [stackexchange/question](/apis/stackexchange/question).\n- Data comes from Stack Exchange and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/stackexchange/answer",
+  "created_at": "2026-12-28T05:25:22.046Z"
+}

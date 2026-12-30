@@ -1,0 +1,71 @@
+{
+  "name": "anthropic/get-post",
+  "display_name": "Anthropic Get Post",
+  "type": "api",
+  "vendor": "Anthropic",
+  "vendor_slug": "anthropic",
+  "description": "To read the full text of an Anthropic post, such as building-effective-agents (workflows versus autonomous agents), demystifying-evals-for-ai-agents, infrastructure-noise, advanced-tool-use (tool search and deferred…",
+  "tags": [
+    "api",
+    "anthropic",
+    "search"
+  ],
+  "capabilities": [
+    "api",
+    "anthropic",
+    "search"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/anthropic/get-post"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "#anchor",
+        "description": "Post URL, e.g. https://www.anthropic.com/research/building-effective-agents (old /engineering/ URLs work). A `#anchor` selects that section. Pattern: ^https?://."
+      },
+      "slug": {
+        "type": "string",
+        "example": "building-effective-agents",
+        "description": "Post slug as listed by list_posts, e.g. `building-effective-agents`. Pattern: ^[A-Za-z0-9][A-Za-z0-9._-]*$."
+      },
+      "section": {
+        "type": "string",
+        "example": "When (and when not) to use agents",
+        "description": "Heading text or anchor (case-insensitive) whose subtree to return, e.g. `When (and when not) to use agents` or `when-and-when-not-to-use-agents`."
+      },
+      "category": {
+        "type": "string",
+        "example": "engineering",
+        "description": "Section of `slug`: `engineering` (default; the site redirects these to /research/), `news` or `research`."
+      },
+      "max_chars": {
+        "type": "number",
+        "example": 200,
+        "description": "Truncate `content` to this many characters; the full text is returned when omitted."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Anthropic Get Post API\n\nReturns the full content and metadata of an Anthropic engineering, news, or research post as clean Markdown. Requests accept either a post slug or a full URL, with optional parameters to filter by heading section or cap the character count.\n\n## Use cases\n\n- Extract the full Markdown body and code samples of technical articles like Building Effective Agents.\n- Fetch a specific section of a long article by providing its heading text or anchor tag.\n- Retrieve article outlines and metadata such as tags, teams, and publication dates for content indexing.\n- Preview post summaries and truncated introductory text for research aggregators or reading lists.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/anthropic/get-post\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"slug\": \"building-effective-agents\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `category` | string | No | Section of `slug`: `engineering` (default; the site redirects these to /research/), `news` or `research`. |\n| `max_chars` | number | No | Truncate `content` to this many characters; the full text is returned when omitted. |\n| `section` | string | No | Heading text or anchor (case-insensitive) whose subtree to return, e.g. `When (and when not) to use agents` or `when-and-when-not-to-use-agents`. |\n| `slug` | string | No | Post slug as listed by list_posts, e.g. `building-effective-agents`. Pattern: ^[A-Za-z0-9][A-Za-z0-9._-]*$. |\n| `url` | string | No | Post URL, e.g. https://www.anthropic.com/research/building-effective-agents (old /engineering/ URLs work). A `#anchor` selects that section. Pattern: ^https?://. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"article_type\": \"research\",\n  \"authors\": [],\n  \"chars\": 20027,\n  \"content\": \"*Note: Much of the tooling landscape described in this post has changed since December 2024. For our current approach, see* [***how we built Claude Managed A...\",\n  \"observed_at_ms\": 1798442707154,\n  \"outline\": [\n    {\n      \"anchor\": \"what-are-agents\",\n      \"level\": 2,\n      \"text\": \"What are agents?\"\n    }\n  ],\n  \"published_on\": \"2024-12-19\",\n  \"section\": null,\n  \"slug\": \"building-effective-agents\",\n  \"summary\": \"We've worked with dozens of teams building LLM agents across industries. Consistently, the most successful implementations use simple, composable patterns ra...\",\n  \"tags\": [\n    \"Agents\"\n  ],\n  \"teams\": [\n    \"Engineering\"\n  ],\n  \"title\": \"Building effective agents\",\n  \"truncated\": false,\n  \"updated_at\": \"2026-10-09T06:34:08Z\",\n  \"url\": \"https://www.anthropic.com/research/building-effective-agents\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `title` | The headline of the post as a plain string. |\n| `content` | The body of the article or selected section formatted as Markdown. |\n| `chars` | The total character count of the returned Markdown content. |\n| `truncated` | A boolean indicating whether the content was cut short by the max_chars parameter. |\n| `published_on` | The date the post was first published, in YYYY-MM-DD format. |\n| `updated_at` | An ISO 8601 timestamp representing when the post was last modified. |\n| `outline[].level` | The heading level in the document hierarchy, such as 2 for an H2 element. |\n| `outline[].anchor` | The URL slug identifier for linking directly to the heading. |\n| `tags[]` | A topical category assigned to the post. |\n| `teams[]` | The organizational team credited with authoring or publishing the post. |\n\n## Notes\n\n- Identify posts using a `slug` discovered via [anthropic/list-posts](/apis/anthropic/list-posts) or by passing a full Anthropic `url`.\n- To target a subsection, supply the heading text or anchor via the `section` parameter, or append `#anchor` to the request `url`.\n- Requests return `not_found` for invalid slugs, nonexistent section headings, or posts that redirect off the blog domain.\n- Data comes from Anthropic and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/anthropic/get-post",
+  "created_at": "2026-12-28T04:12:18.478Z"
+}

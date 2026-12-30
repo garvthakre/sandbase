@@ -1,0 +1,87 @@
+{
+  "name": "data-sanjoseca/building-permits-contractor-activity",
+  "display_name": "San José Open Data Building Permits Contractor Activity",
+  "type": "api",
+  "vendor": "San José Open Data",
+  "vendor_slug": "data-sanjoseca",
+  "description": "Use to find the most active contractors in San José, a ZIP or a trade (Solar, ReRoof, New Construction) for a period, or to size one contractor's work; then search_permits with contractor for the permits themselves.",
+  "tags": [
+    "api",
+    "data-sanjoseca",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "data-sanjoseca",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-sanjoseca/building-permits-contractor-activity"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "issued_since"
+    ],
+    "properties": {
+      "zip": {
+        "type": "string",
+        "description": "5-digit ZIP code (95131). Pattern: ^[0-9]{5}$."
+      },
+      "sort": {
+        "type": "string",
+        "example": "permits_desc",
+        "description": "permits_desc: most permits first; valuation_desc: largest total declared valuation first."
+      },
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Rows per page."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page; repeat the same filters with it. Pattern: ^[0-9]+$."
+      },
+      "status": {
+        "type": "string",
+        "example": "any",
+        "description": "Which published list to read. any (default): Active, Expired and permits issued in the last 30 days, each permit once. active: issued and not finaled or expired (includes under inspection); under_inspection: active permits with inspections under way; expired; issued_last_30_days: every permit issued in the last 30 days whatever its state, the list to poll for new permits. Finaled permits older than 30 days are not published."
+      },
+      "contractor": {
+        "type": "string",
+        "description": "Contractor as published, to size one firm (Devcon, Sunrun). Case-insensitive; pass whole words: every plain word must appear as a whole word in the permit (Devcon matches, Devc does not), and the text must be a substring of the contractor."
+      },
+      "permit_type": {
+        "type": "string",
+        "description": "Folder type, occupancy subtype or work type (Solar, ReRoof, New Construction, Data Center). Case-insensitive; pass whole words: every plain word must appear as a whole word in the permit, and the text must be a substring of one of those fields."
+      },
+      "issued_since": {
+        "type": "string",
+        "description": "Count permits issued on or after this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "issued_until": {
+        "type": "string",
+        "description": "Count permits issued on or before this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# San José Open Data Building Permits Contractor Activity API\n\nThis API returns aggregated performance metrics and permit volume rankings for building contractors operating in San José, California. It accepts optional filters including issue date ranges, contractor names, permit or occupancy types, ZIP codes, and permit statuses. Results can be sorted by permit count or total declared valuation.\n\n## Use cases\n\n- Rank the top-producing solar or roofing contractors across San José over the past year.\n- Measure the aggregate declared project valuation and permit volume for a specific contractor.\n- Identify active residential builders adding the highest net dwelling units in a specific ZIP code.\n- Find contractor names with high permit volume to inspect individual project records using [data-sanjoseca/building-permits-search-permits](/apis/data-sanjoseca/building-permits-search-permits).\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-sanjoseca/building-permits-contractor-activity\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"issued_since\": \"2017-01-01\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `contractor` | string | No | Contractor as published, to size one firm (Devcon, Sunrun). Case-insensitive; pass whole words: every plain word must appear as a whole word in the permit (Devcon matches, Devc does not), and the text must be a substring of the contractor. |\n| `cursor` | string | No | next_cursor from the previous page; repeat the same filters with it. Pattern: ^[0-9]+$. |\n| `issued_since` | string | Yes | Count permits issued on or after this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `issued_until` | string | No | Count permits issued on or before this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `limit` | number | No | Rows per page. |\n| `permit_type` | string | No | Folder type, occupancy subtype or work type (Solar, ReRoof, New Construction, Data Center). Case-insensitive; pass whole words: every plain word must appear as a whole word in the permit, and the text must be a substring of one of those fields. |\n| `sort` | string | No | permits_desc: most permits first; valuation_desc: largest total declared valuation first. |\n| `status` | string | No | Which published list to read. any (default): Active, Expired and permits issued in the last 30 days, each permit once. active: issued and not finaled or expired (includes under inspection); under_inspection: active permits with inspections under way; expired; issued_last_30_days: every permit issued in the last 30 days whatever its state, the list to poll for new permits. Finaled permits older than 30 days are not published. |\n| `zip` | string | No | 5-digit ZIP code (95131). Pattern: ^[0-9]{5}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 25,\n  \"dataset\": {\n    \"id\": \"761b7ae8-3be1-4ad6-923d-c7af6404a904,df4b8461-0c7a-4d16-b85d-ff7f71c5fed5,045b3678-e923-4002-b696-300955bc6d06\",\n    \"name\": \"Active Building Permits + Expired Building Permits + Last 30 days building permits\",\n    \"portal\": \"data.sanjoseca.gov\",\n    \"updated_at\": \"2026-12-28T10:00:26Z\",\n    \"url\": \"https://data.sanjoseca.gov/organization/planning-building-code-enforcement\"\n  },\n  \"issued_since\": \"2017-01-01\",\n  \"issued_until\": null,\n  \"jurisdiction\": {\n    \"county\": \"Santa Clara\",\n    \"name\": \"San Jose\",\n    \"state\": \"CA\"\n  },\n  \"license\": {\n    \"attribution\": \"City of San José Planning, Building and Code Enforcement, via San José Open Data (data.sanjoseca.gov)\",\n    \"name\": \"Creative Commons CCZero\",\n    \"url\": \"https://creativecommons.org/publicdomain/zero/1.0/\"\n  },\n  \"next_cursor\": \"25\",\n  \"observed_at_ms\": 1798473471486,\n  \"records\": [\n    {\n      \"first_issued_date\": \"2017-01-03\",\n      \"housing_units\": 181,\n      \"last_issued_date\": \"2026-12-23\",\n      \"license\": {\n        \"attribution\": \"City of San José Planning, Building and Code Enforcement, via San José Open Data (data.sanjoseca.gov)\",\n        \"name\": \"Creative Commons CCZero\",\n        \"url\": \"https://creativecommons.org/publicdomain/zero/1.0/\"\n      },\n      \"name\": \"TESLA ENERGY OPERATIONS\",\n      \"parcels\": 231,\n      \"permits\": 1774,\n      \"source_url\": \"https://data.sanjoseca.gov/api/3/action/datastore_search?resource_id=761b7ae8-3be1-4ad6-923d-c7af6404a904&q=TESLA+ENERGY+OPERATIONS\",\n      \"total_valuation_usd\": 2083743\n    }\n  ],\n  \"source_url\": \"https://data.sanjoseca.gov/api/3/action/datastore_search?resource_id=761b7ae8-3be1-4ad6-923d-c7af6404a904&fields=CONTRACTOR%2CISSUEDATE%2CPERMITVALUATION%2CD...\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Number of contractor summary records returned in the current page. |\n| `next_cursor` | Cursor value to supply in the subsequent request to fetch the next page of results. |\n| `records[].name` | Contractor or business entity name as recorded on the issued building permits. |\n| `records[].permits` | Total count of building permits issued to the contractor within the selected parameters. |\n| `records[].total_valuation_usd` | Cumulative declared project valuation across all matched permits, in USD. |\n| `records[].housing_units` | Net total of housing or dwelling units created across the matched permits. |\n| `records[].parcels` | Count of unique land parcels where the contractor pulled permits during the period. |\n| `records[].first_issued_date` | Earliest permit issue date recorded for this contractor in the query window, formatted as YYYY-MM-DD. |\n| `records[].last_issued_date` | Most recent permit issue date recorded for this contractor in the query window, formatted as YYYY-MM-DD. |\n| `records[].source_url` | Direct URL querying the underlying open data portal for the contractor's records. |\n\n## Notes\n\n- Date parameters `issued_since` and `issued_until` must use the `YYYY-MM-DD` format, and `zip` requires a 5-digit string.\n- Text filters like `contractor` and `permit_type` are case-insensitive substring checks, but every word entered must appear as a full whole word.\n- Finaled permits older than 30 days are excluded from the dataset, so historical date windows only reflect permits that remain active or expired.\n- Paginate through results by passing the integer string from `next_cursor` into the `cursor` parameter while maintaining identical filters.\n- Data comes from San José Open Data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-sanjoseca/building-permits-contractor-activity",
+  "created_at": "2026-12-28T14:27:36.447Z"
+}

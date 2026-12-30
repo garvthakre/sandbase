@@ -1,0 +1,68 @@
+{
+  "name": "startwho/projections",
+  "display_name": "StartWho NFL fantasy projections",
+  "type": "api",
+  "vendor": "StartWho NFL fantasy projections",
+  "vendor_slug": "startwho",
+  "description": "Start/sit decisions from betting lines: this week's projected points and the props behind them.",
+  "tags": [
+    "api",
+    "startwho",
+    "sports"
+  ],
+  "capabilities": [
+    "api",
+    "startwho",
+    "sports"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/startwho/projections"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "position"
+    ],
+    "properties": {
+      "week": {
+        "type": "number",
+        "example": 10,
+        "description": "NFL week; 19 to 22 are the playoff rounds. Omit for the current week."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Return only the first N players. Omit for the whole list."
+      },
+      "scoring": {
+        "type": "string",
+        "example": "PPR",
+        "description": "Scoring format: standard, half-point PPR or full PPR. Default PPR."
+      },
+      "position": {
+        "type": "string",
+        "example": "RB",
+        "description": "Position. DST is team defense, FLX is RB/WR/TE, ALL is every position."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# StartWho NFL fantasy projections API\n\nThis API returns weekly NFL fantasy projections for a specified position, along with the underlying sportsbook prop betting lines used to calculate them. Each player entry includes aggregate projected fantasy points, individual prop metrics with expected values, and bookmaker-specific lines and odds. Requests accept an optional scoring format, NFL week number, and player result limit.\n\n## Use cases\n\n- Evaluating start-or-sit lineup options by comparing weekly fantasy point projections across players.\n- Auditing projected fantasy outputs against consensus betting lines for rushing, receiving, and reception totals.\n- Comparing line discrepancies across different sportsbooks like DraftKings, Caesars, and FanDuel for a single player prop.\n- Building lineup tools that update as player prop betting odds shift before kickoff.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/startwho/projections\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"limit\": 10, \"position\": \"RB\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Return only the first N players. Omit for the whole list. |\n| `position` | string | Yes | Position. DST is team defense, FLX is RB/WR/TE, ALL is every position. |\n| `scoring` | string | No | Scoring format: standard, half-point PPR or full PPR. Default PPR. |\n| `week` | number | No | NFL week; 19 to 22 are the playoff rounds. Omit for the current week. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 10,\n  \"last_updated\": \"Dec 28, 2026, 12:02 PM EST\",\n  \"observed_at_ms\": 1798478278125,\n  \"players\": [\n    {\n      \"bookmaker_points\": [\n        {\n          \"projected_points\": 27.7,\n          \"prop_count\": 4,\n          \"sportsbook\": \"BetOnline.ag\"\n        }\n      ],\n      \"game_kickoff_at\": \"2026-12-29T01:00:00.000Z\",\n      \"locked\": false,\n      \"name\": \"Jahmyr Gibbs\",\n      \"opponent\": \"vs NYG\",\n      \"player_id\": \"jahmyr-gibbs\",\n      \"position\": \"RB\",\n      \"projected_points\": 26.9,\n      \"props\": [\n        {\n          \"bookmakers\": [\n            {\n              \"line\": 104.5,\n              \"over_odds\": -113,\n              \"sportsbook\": \"DraftKings\",\n              \"under_odds\": -111\n            }\n          ],\n          \"ev_value\": 105.51,\n          \"line\": 106.8,\n          \"note\": null,\n          \"odds\": -77,\n          \"projected_points\": 10.6,\n          \"prop_type\": \"rushing_yds\",\n          \"source\": \"vegas\"\n        }\n      ],\n      \"team\": \"Detroit Lions\",\n      \"vegas_percent\": 100\n    }\n  ],\n  \"position\": \"RB\",\n  \"scoring\": \"PPR\",\n  \"source_url\": \"https://startwho.com/api/projections?sport=NFL&format=PPR&position=RB\",\n  \"total_count\": 62,\n  \"week\": 16,\n  \"week_label\": \"Week 16\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `players[].player_id` | Unique slug identifier for the player. |\n| `players[].projected_points` | Projected fantasy points for the player based on the requested scoring format. |\n| `players[].game_kickoff_at` | Scheduled game start time formatted as an ISO 8601 UTC timestamp. |\n| `players[].bookmaker_points[].sportsbook` | Name of the sportsbook providing the underlying prop lines. |\n| `players[].props[].prop_type` | Statistical category for the prop bet, such as rushing_yds, receiving_yds, or receptions. |\n| `players[].props[].ev_value` | Expected statistical value calculated from the market lines and over/under odds. |\n| `players[].props[].projected_points` | Number of fantasy points this specific prop contributes to the total projection. |\n| `players[].props[].bookmakers[].over_odds` | American odds for the over outcome at the specified sportsbook. |\n| `total_count` | Total number of players available for the given position and week. |\n\n## Notes\n\n- Omit the `week` parameter to query the current active NFL week; past weeks and future weeks without posted lines return a `not_found` error.\n- Use the `limit` parameter to restrict the number of returned players, while `total_count` reflects the full pool size.\n- Valid `position` values include individual designations, as well as `DST` for team defense, `FLX` for combined RB/WR/TE, or `ALL`.\n- To review post-game scoring alongside these projections, consult [startwho/weekly-results](/apis/startwho/weekly-results).\n- Data comes from StartWho NFL fantasy projections and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/startwho/projections",
+  "created_at": "2026-12-28T15:29:02.661Z"
+}

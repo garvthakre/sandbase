@@ -1,0 +1,107 @@
+{
+  "name": "hibid/search-lots",
+  "display_name": "HiBid Search Lots",
+  "type": "api",
+  "vendor": "HiBid",
+  "vendor_slug": "hibid",
+  "description": "Start here to find lot ids (for `lot` and `lot_bids`) and auction ids, or to list one auction's catalog (auction_id, sort LOT_NUMBER).",
+  "tags": [
+    "api",
+    "hibid",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "hibid",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/hibid/search-lots"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "zip": {
+        "type": "string",
+        "description": "Postal code for a radius search; combine with miles (default 50). Pattern: ^[A-Za-z0-9 -]{3,10}$."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page; `next_page` of the previous result."
+      },
+      "sort": {
+        "type": "string",
+        "example": "NO_ORDER",
+        "description": "NO_ORDER is HiBid's default relevance order; LOT_NUMBER for catalog order within an auction; TIME_LEFT for lots closing soonest."
+      },
+      "miles": {
+        "type": "number",
+        "example": 10,
+        "description": "Radius around zip in miles. Requires zip."
+      },
+      "query": {
+        "type": "string",
+        "description": "Keyword search over lot titles and descriptions."
+      },
+      "state": {
+        "type": "string",
+        "description": "Two-letter US state or Canadian province code of the auction location, e.g. FL, ON. Pattern: ^[A-Za-z]{2}$."
+      },
+      "status": {
+        "type": "string",
+        "example": "OPEN",
+        "description": "OPEN: lots accepting bids now (default). ALL: open, upcoming and closed lots of current auctions. TOP: HiBid's featured 'top lots' ranking."
+      },
+      "country": {
+        "type": "string",
+        "example": "United States",
+        "description": "Country name as HiBid spells it."
+      },
+      "archived": {
+        "type": "boolean",
+        "example": false,
+        "description": "Search HiBid's archive of completed auctions (results carry price_realized). Requires auction_id: the archive is only served per auction."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 25,
+        "description": "Page size."
+      },
+      "auction_id": {
+        "type": "string",
+        "example": "search_auctions",
+        "description": "Restrict to one auction (HiBid eventId, from `search_auctions` or a /catalog/{id} URL). Pattern: ^[0-9]{1,12}$."
+      },
+      "category_id": {
+        "type": "string",
+        "description": "HiBid category id, e.g. 700001 (Antiques & Collectibles) or 40125 (Coins - US - Dollars); `lot` returns a lot's category path with ids. Pattern: ^[0-9]{1,12}$."
+      },
+      "shipping_offered": {
+        "type": "boolean",
+        "example": false,
+        "description": "Only lots the auctioneer ships."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# HiBid Search Lots API\n\nThe HiBid Search Lots API queries individual auction lots across active and past events using text keywords, locations, categories, or specific auction identifiers. It returns paginated lists of lots along with image links, current bidding statistics, hammer prices, and parent auction metadata. All filters are optional, though retrieving archived sale results requires specifying an auction ID.\n\n## Use cases\n\n- Find specific lot IDs to fetch detailed item data using the lot API.\n- Export the complete inventory catalog of a single auction in lot order.\n- Retrieve historical hammer prices and final bids for a completed archive auction.\n- Monitor live bidding activity and closing times for lots within a specific geographic radius.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/hibid/search-lots\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `archived` | boolean | No | Search HiBid's archive of completed auctions (results carry price_realized). Requires auction_id: the archive is only served per auction. |\n| `auction_id` | string | No | Restrict to one auction (HiBid eventId, from `search_auctions` or a /catalog/{id} URL). Pattern: ^[0-9]{1,12}$. |\n| `category_id` | string | No | HiBid category id, e.g. 700001 (Antiques & Collectibles) or 40125 (Coins - US - Dollars); `lot` returns a lot's category path with ids. Pattern: ^[0-9]{1,12}$. |\n| `country` | string | No | Country name as HiBid spells it. |\n| `miles` | number | No | Radius around zip in miles. Requires zip. |\n| `page` | number | No | 1-based page; `next_page` of the previous result. |\n| `page_size` | number | No | Page size. |\n| `query` | string | No | Keyword search over lot titles and descriptions. |\n| `shipping_offered` | boolean | No | Only lots the auctioneer ships. |\n| `sort` | string | No | NO_ORDER is HiBid's default relevance order; LOT_NUMBER for catalog order within an auction; TIME_LEFT for lots closing soonest. |\n| `state` | string | No | Two-letter US state or Canadian province code of the auction location, e.g. FL, ON. Pattern: ^[A-Za-z]{2}$. |\n| `status` | string | No | OPEN: lots accepting bids now (default). ALL: open, upcoming and closed lots of current auctions. TOP: HiBid's featured 'top lots' ranking. |\n| `zip` | string | No | Postal code for a radius search; combine with miles (default 50). Pattern: ^[A-Za-z0-9 -]{3,10}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 25,\n  \"filters\": {\n    \"archived\": false,\n    \"auction_id\": null,\n    \"category_id\": null,\n    \"country\": null,\n    \"miles\": null,\n    \"query\": null,\n    \"shipping_offered\": false,\n    \"sort\": \"NO_ORDER\",\n    \"state\": null,\n    \"status\": \"OPEN\",\n    \"zip\": null\n  },\n  \"has_next\": true,\n  \"lots\": [\n    {\n      \"auction\": {\n        \"auctioneer\": {\n          \"id\": \"150332\",\n          \"name\": \"SnapBack Collectibles\"\n        },\n        \"bid_close_at\": \"2026-12-28T11:00:00\",\n        \"bid_open_at\": \"2026-12-26T21:54:00\",\n        \"bid_type\": \"INTERNET_ONLY\",\n        \"city\": \"Camp Hill\",\n        \"currency\": \"USD\",\n        \"id\": \"805623\",\n        \"name\": \"Monday Collectibles Auction - December 28th\",\n        \"state\": \"PA\",\n        \"status\": \"OPEN_LIVE_CATALOG\",\n        \"zip\": \"17011\"\n      },\n      \"description\": \"This sports card features Dan Marino and Mark Duper from the Panini Phoenix Treasured Tandems set, card number TT-MIA. The card depicts the Miami Dolphins le...\",\n      \"estimate\": null,\n      \"id\": \"337625395\",\n      \"image_full_url\": \"https://cdn.hibid.com/img.axd?id=8488579482&wid=&rwl=false&p=&ext=&w=0&h=0&t=&lp=&c=true&wt=false&sz=MAX&checksum=6EywNgVYs%2b%2fB0pa1UPMYEBUevd2x6tdU\",\n      \"image_url\": \"https://cdn.hibid.com/img.axd?id=8488579482&wid=&rwl=false&p=&ext=&w=0&h=0&t=&lp=&c=true&wt=false&sz=MAX&checksum=6EywNgVYs%2b%2fB0pa1UPMYEBUevd2x6tdU&h=350&...\",\n      \"item_id\": 54971351,\n      \"lead\": \"Dan Marino Mark Duper Treasured Tandems Card\",\n      \"lot_number\": \"22\",\n      \"picture_count\": 2,\n      \"quantity\": 1,\n      \"sale_order\": 22,\n      \"shipping_offered\": true,\n      \"state\": {\n        \"bid_count\": 0,\n        \"buy_now\": 0,\n        \"high_bid\": 0,\n        \"is_archived\": false,\n        \"is_closed\": true,\n        \"is_live\": false,\n        \"min_bid\": 0,\n        \"price_realized\": 0,\n        \"price_realized_message\": null,\n        \"reserve_satisfied\": true,\n        \"show_reserve_status\": false,\n        \"status\": \"CLOSED\",\n        \"time_left_seconds\": -52.239999999999995\n      },\n      \"url\": \"https://hibid.com/lot/337625395\"\n    }\n  ],\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798473982344,\n  \"page\": 1,\n  \"page_size\": 25,\n  \"total_count\": 10000\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of lots returned in the current response page. |\n| `has_next` | A boolean indicating whether additional result pages exist. |\n| `lots[].id` | The unique identifier for the lot, used as an input parameter for item-level lookups. |\n| `lots[].lead` | The headline title or primary description of the auction lot. |\n| `lots[].auction.id` | The unique identifier of the auction hosting the lot. |\n| `lots[].auction.bid_close_at` | The scheduled bidding closing timestamp for the auction in ISO 8601 format. |\n| `lots[].shipping_offered` | A boolean indicating whether the auctioneer provides shipping for the item. |\n| `lots[].state.price_realized` | The final winning bid or hammer price in the auction currency, or zero if unsold or active. |\n| `lots[].state.status` | The current lot status, such as OPEN or CLOSED. |\n| `total_count` | The total number of lots matching the search criteria across all pages. |\n\n## Notes\n\n- Setting `archived` to true requires a valid `auction_id` to retrieve historical lots and realized prices.\n- Pagination is handled via 1-based indexing using `page` and `page_size`, which defaults to 25 and accepts up to 100 items per request.\n- Use the returned `lots[].id` values to query deeper bidding history through [hibid/lot-bids](/apis/hibid/lot-bids) or full item details via [hibid/lot](/apis/hibid/lot).\n- Data comes from HiBid and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/hibid/search-lots",
+  "created_at": "2026-12-28T14:47:17.958Z"
+}

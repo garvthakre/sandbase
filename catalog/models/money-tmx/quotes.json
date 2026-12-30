@@ -1,0 +1,59 @@
+{
+  "name": "money-tmx/quotes",
+  "display_name": "TMX Money Quotes",
+  "type": "api",
+  "vendor": "TMX Money",
+  "vendor_slug": "money-tmx",
+  "description": "You need current prices for several TSX/TSXV/US symbols or an index level.",
+  "tags": [
+    "api",
+    "money-tmx",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "money-tmx",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/money-tmx/quotes"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "symbols"
+    ],
+    "properties": {
+      "symbols": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "RY",
+          "^TSX"
+        ],
+        "description": "Symbols."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# TMX Money Quotes API\n\nThe TMX Money Quotes API returns current market quotes, daily price ranges, and trading volumes for up to 25 securities in a single request. It accepts an array of ticker symbols covering Canadian equities, ETFs, market indices, and cross-listed US stocks. Unrecognized symbols are identified in the response, while valid items return real-time or delayed trading statistics.\n\n## Use cases\n\n- Displaying real-time benchmark index levels alongside core portfolio holdings.\n- Updating stock watchlists with current trading prices, net change, and percentage change.\n- Monitoring intraday trading volume and high/low spreads across Canadian-listed equities.\n- Checking current quotes for US-listed instruments using cross-market ticker identifiers.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/money-tmx/quotes\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"symbols\": [\"RY\", \"^TSX\"]}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `symbols` | array<string> | Yes | Symbols. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 2,\n  \"missing\": [],\n  \"observed_at_ms\": 1798477679786,\n  \"quotes\": [\n    {\n      \"change\": 0.37,\n      \"change_percent\": 0.141211,\n      \"exchange\": \"TSX\",\n      \"high\": 263.45,\n      \"low\": 261.9,\n      \"name\": \"Royal Bank of Canada\",\n      \"open\": 262.92,\n      \"prev_close\": 262.02,\n      \"price\": 262.39,\n      \"source_url\": \"https://money.tmx.com/en/quote/RY\",\n      \"symbol\": \"RY\",\n      \"volume\": 393123\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of valid symbols successfully resolved and returned in the quotes list. |\n| `missing` | A list of requested ticker symbols that could not be found or recognized by the exchange platform. |\n| `observed_at_ms` | The timestamp indicating when the quote data was retrieved, formatted as milliseconds since Unix epoch. |\n| `quotes[].symbol` | The ticker symbol of the instrument, including prefixes for indices like `^TSX` or suffixes like `:US`. |\n| `quotes[].price` | The current trading price or latest index value in the currency of the listing exchange. |\n| `quotes[].change` | The net price difference between the current price and the previous closing price. |\n| `quotes[].change_percent` | The percentage change from the previous close, expressed as a numeric value. |\n| `quotes[].volume` | The cumulative number of shares or units traded during the current session. |\n| `quotes[].exchange` | The primary exchange where the symbol is traded, such as TSX. |\n\n## Notes\n\n- You can request up to 25 symbols at once; prefix indices with a caret (such as `^TSX`) and US symbols with `:US` (such as `SHOP:US`).\n- If none of the supplied symbols exist, the request fails with a `not_found` error; partially matched requests place unrecognized tickers in the `missing` array.\n- To search for valid ticker codes before requesting quotes, use [money-tmx/search-symbols](/apis/money-tmx/search-symbols).\n- For historical end-of-day candles rather than current snapshots, query [money-tmx/price-history](/apis/money-tmx/price-history).\n- Data comes from TMX Money and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/money-tmx/quotes",
+  "created_at": "2026-12-28T15:03:10.15Z"
+}

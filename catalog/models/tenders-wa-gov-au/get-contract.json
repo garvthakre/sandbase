@@ -1,0 +1,53 @@
+{
+  "name": "tenders-wa-gov-au/get-contract",
+  "display_name": "Tenders WA (tenders.wa.gov.au) Get Contract",
+  "type": "api",
+  "vendor": "Tenders WA (tenders.wa.gov.au)",
+  "vendor_slug": "tenders-wa-gov-au",
+  "description": "After list_contracts, search_contracts or get_tender (awarded), to read who won, for how much and for how long.",
+  "tags": [
+    "api",
+    "tenders-wa-gov-au",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "tenders-wa-gov-au",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/tenders-wa-gov-au/get-contract"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "contract_id"
+    ],
+    "properties": {
+      "contract_id": {
+        "type": "string",
+        "example": "142413",
+        "description": "Numeric contract id (e.g. 142413) or a pasted contract/view.action URL carrying id=."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Tenders WA (tenders.wa.gov.au) Get Contract API\n\nThis API retrieves the complete public record for an awarded contract published on Tenders WA. It accepts a single numeric contract identifier or a standard contract view URL. The response includes award dates, contract terms, values, winning contractor details, and links to any associated tender.\n\n## Use cases\n\n- Look up the winning contractor and contract value following a search in the contract index.\n- Check the contract start and final expiry dates to forecast contract renewals.\n- Extract the awarded contract record linked to an awarded tender record.\n- Track the total number of submissions and procurement methods used by specific Western Australian public authorities.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/tenders-wa-gov-au/get-contract\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"contract_id\": \"142413\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `contract_id` | string | Yes | Numeric contract id (e.g. 142413) or a pasted contract/view.action URL carrying id=. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"address\": \"Robertson Drive, Bunbury, WA, Australia, 6230\",\n  \"associated_tender\": {\n    \"tender_id\": \"69911\",\n    \"title\": \"Supply and Delivery of One (1) x New or Second-Hand Excavator for South Regional TAFE, Albany Campus (mobile classroom) (SRT2026023)\",\n    \"url\": \"https://www.tenders.wa.gov.au/watenders/tender/display/tender-details.action?id=69911&action=display-tender-details\"\n  },\n  \"award_date\": \"2026-09-14\",\n  \"closing_date\": \"2026-08-10\",\n  \"commencement_date\": \"2026-09-15\",\n  \"contract_id\": \"142413\",\n  \"contract_term\": \"One Off\",\n  \"contractors\": [\n    {\n      \"address\": \"107 Allen Road Forrestdale WA Australia 6112\",\n      \"name\": \"Hitachi Construction Machinery\"\n    }\n  ],\n  \"description\": \"The Customer is seeking offers for the provision of supply and delivery of One (1) new 6 tonne excavator as described in this Request. The provision is for o...\",\n  \"extra_fields\": [],\n  \"final_expiry_date\": \"2026-12-13\",\n  \"initial_expiry_date\": \"2026-12-13\",\n  \"number_of_submissions\": 8,\n  \"observed_at_ms\": 1798441916117,\n  \"original_contract_value\": {\n    \"amount_aud\": 133067,\n    \"basis\": \"Fixed Price\",\n    \"text\": \"$133,067 (Fixed Price)\"\n  },\n  \"panel_contract\": false,\n  \"procurement_method\": \"Open Advertisement\",\n  \"public_authority\": \"South Regional TAFE\",\n  \"reference_number\": \"SRT2026023\",\n  \"regions\": [\n    \"Great Southern\"\n  ],\n  \"title\": \"Supply and Delivery of One (1) x New or Second-Hand Excavator for South Regional TAFE, Albany Campus (mobile classroom)\",\n  \"type_of_work\": \"Goods and Services\",\n  \"unspsc\": [\n    {\n      \"name\": \"Track excavators\",\n      \"percent\": 100\n    }\n  ],\n  \"url\": \"https://www.tenders.wa.gov.au/watenders/contract/view.action?id=142413\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `contract_id` | The unique numeric identifier of the contract on Tenders WA. |\n| `public_authority` | The Western Australian government department, agency, or authority that issued the contract. |\n| `associated_tender.tender_id` | The numeric identifier of the tender that resulted in this contract. |\n| `contractors[].name` | The business name of the awarded supplier or contractor. |\n| `original_contract_value.amount_aud` | The awarded contract value parsed as an integer in Australian dollars (AUD). |\n| `original_contract_value.basis` | The pricing basis for the contract value, such as Fixed Price. |\n| `number_of_submissions` | The total count of bids or offers submitted by vendors for this procurement. |\n| `award_date` | The date when the contract was formally awarded, formatted as YYYY-MM-DD. |\n| `final_expiry_date` | The final conclusion date of the contract term, formatted as YYYY-MM-DD. |\n| `unspsc[].name` | The descriptive category name from the United Nations Standard Products and Services Code classification. |\n\n## Notes\n\n- The contract_id parameter accepts either the numeric ID as a string or the full URL from the Tenders WA website.\n- Contract manager and developer contact details (names, phone numbers, and email addresses) are intentionally omitted from responses.\n- If the requested contract ID does not exist, the API returns an HTTP 200 response with a message indicating the contract does not exist.\n- Contract IDs can be discovered using [tenders-wa-gov-au/search-contracts](/apis/tenders-wa-gov-au/search-contracts) or extracted from the awarded_contract_id field in [tenders-wa-gov-au/get-tender](/apis/tenders-wa-gov-au/get-tender).\n- Data comes from Tenders WA (tenders.wa.gov.au) and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/tenders-wa-gov-au/get-contract",
+  "created_at": "2026-12-28T05:26:40.228Z"
+}

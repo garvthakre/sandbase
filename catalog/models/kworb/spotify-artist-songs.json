@@ -1,0 +1,58 @@
+{
+  "name": "kworb/spotify-artist-songs",
+  "display_name": "Kworb music charts Spotify Artist Songs",
+  "type": "api",
+  "vendor": "Kworb music charts",
+  "vendor_slug": "kworb",
+  "description": "Artist-level stream totals and the list of an artist's tracks with ids.",
+  "tags": [
+    "api",
+    "kworb",
+    "social-media"
+  ],
+  "capabilities": [
+    "api",
+    "kworb",
+    "social-media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/kworb/spotify-artist-songs"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "spotify_artist_id"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Return only the first N songs (page order: total streams descending)."
+      },
+      "spotify_artist_id": {
+        "type": "string",
+        "example": "6RJXSfbIkEMoCJ8GAg2dVO",
+        "description": "22-character Spotify artist id. Pattern: ^[A-Za-z0-9]{22}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Kworb music charts Spotify Artist Songs API\n\nThis API returns an artist's tracked Spotify song catalog alongside lifetime and daily stream totals. It requires a 22-character Spotify artist ID and accepts an optional limit parameter to restrict the number of songs returned. The data includes track-level metrics as well as aggregated stream and song counts categorized by solo, lead, and feature roles.\n\n## Use cases\n\n- Evaluating an artist's cumulative streaming performance split by solo tracks, lead credits, and features.\n- Extracting an artist's top-performing tracks ranked by total lifetime streams.\n- Monitoring catalog-wide daily streaming velocity for an artist.\n- Collecting Spotify track IDs across an artist's discography for downstream catalog analysis.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/kworb/spotify-artist-songs\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"spotify_artist_id\": \"6RJXSfbIkEMoCJ8GAg2dVO\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Return only the first N songs (page order: total streams descending). |\n| `spotify_artist_id` | string | Yes | 22-character Spotify artist id. Pattern: ^[A-Za-z0-9]{22}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"artist_name\": \"Victor Leksell\",\n  \"current_charts_url\": \"https://kworb.net/itunes/artist/victorleksell.html\",\n  \"last_updated\": \"2026-12-25\",\n  \"observed_at_ms\": 1798441194836,\n  \"songs\": [\n    {\n      \"daily_streams\": 23623,\n      \"is_feature\": false,\n      \"rank\": 1,\n      \"spotify_track_id\": \"4SS4YfDAEQG0fZAe1xfgn3\",\n      \"spotify_url\": \"https://open.spotify.com/track/4SS4YfDAEQG0fZAe1xfgn3\",\n      \"streams\": 244128675,\n      \"title\": \"Svag\"\n    }\n  ],\n  \"source_url\": \"https://kworb.net/spotify/artist/6RJXSfbIkEMoCJ8GAg2dVO_songs.html\",\n  \"spotify_artist_id\": \"6RJXSfbIkEMoCJ8GAg2dVO\",\n  \"spotify_url\": \"https://open.spotify.com/artist/6RJXSfbIkEMoCJ8GAg2dVO\",\n  \"total_songs\": 46,\n  \"totals\": {\n    \"daily_streams\": {\n      \"as_feature\": 100210,\n      \"as_lead\": 235200,\n      \"solo\": 185960,\n      \"total\": 335410\n    },\n    \"streams\": {\n      \"as_feature\": 350783082,\n      \"as_lead\": 972705532,\n      \"solo\": 870600428,\n      \"total\": 1323488614\n    },\n    \"tracks\": {\n      \"as_feature\": 11,\n      \"as_lead\": 35,\n      \"solo\": 31,\n      \"total\": 46\n    }\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `artist_name` | The name of the artist as displayed on Spotify. |\n| `last_updated` | Date when the stream statistics were last updated, formatted as YYYY-MM-DD. |\n| `total_songs` | Total count of tracked tracks associated with the artist. |\n| `totals.streams.total` | Total lifetime streams accumulated across all tracked songs. |\n| `totals.daily_streams.as_lead` | Streams accumulated over the previous day on tracks where the artist is credited as a lead performer. |\n| `songs[].rank` | Position of the track within the artist's catalog, ordered by total streams descending. |\n| `songs[].title` | Title of the track. |\n| `songs[].spotify_track_id` | Unique 22-character Spotify track identifier. |\n| `songs[].streams` | Total lifetime streams recorded for the song. |\n| `songs[].daily_streams` | Streams recorded for the song over the previous day. |\n\n## Notes\n\n- The spotify_artist_id parameter must be a 22-character alphanumeric string; valid IDs can be gathered from [kworb/spotify-country-chart](/apis/kworb/spotify-country-chart) or [kworb/spotify-track-history](/apis/kworb/spotify-track-history).\n- Use the optional limit parameter to restrict the number of items returned in the songs array, which defaults to returning all tracked songs ordered by streams descending.\n- Smaller artists without dedicated catalog tracking on kworb.net will return a not_found error.\n- Data comes from Kworb music charts and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/kworb/spotify-artist-songs",
+  "created_at": "2026-12-28T05:15:15.865Z"
+}

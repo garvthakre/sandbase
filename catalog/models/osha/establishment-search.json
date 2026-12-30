@@ -1,0 +1,103 @@
+{
+  "name": "osha/establishment-search",
+  "display_name": "OSHA enforcement data Establishment Search",
+  "type": "api",
+  "vendor": "OSHA enforcement data",
+  "vendor_slug": "osha",
+  "description": "Safety record of a plant, company or supplier: list its OSHA inspections in each state it operates in, then read citations and penalties per activity number with citations, and accident investigations with accidents.",
+  "tags": [
+    "api",
+    "osha",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "osha",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/osha/establishment-search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "name",
+      "state"
+    ],
+    "properties": {
+      "zip": {
+        "type": "string",
+        "description": "Pattern: ^[0-9]{5}$."
+      },
+      "city": {
+        "type": "string",
+        "description": "Site city, matched exactly ignoring case."
+      },
+      "name": {
+        "type": "string",
+        "example": "Zacca Construction",
+        "description": "Establishment name or a distinctive part of it."
+      },
+      "naics": {
+        "type": "string",
+        "description": "NAICS code or prefix. Pattern: ^[0-9]{2,6}$."
+      },
+      "state": {
+        "type": "string",
+        "example": "TX",
+        "description": "Two-letter postal code of the inspected site (TX, CA, PR, ...). Pattern: ^[A-Za-z]{2}$."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from a previous page. Pattern: ^o[0-9]{1,6}$."
+      },
+      "status": {
+        "type": "string",
+        "example": "open",
+        "description": "Status."
+      },
+      "opened_to": {
+        "type": "string",
+        "description": "Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 10,
+        "description": "Default 25."
+      },
+      "opened_from": {
+        "type": "string",
+        "description": "Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "inspection_types": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"accident\"]"
+        ],
+        "description": "Keep only inspections of these DOL types (insp_type A to N). fatality_catastrophe (M) and accident (A) are the accident investigations; complaint (B) and referral (C) are unprogrammed; planned (H) is programmed. Default all types."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# OSHA enforcement data Establishment Search API\n\nThis API searches OSHA workplace safety inspections for an establishment within a specified state, returning results sorted newest first. Searches require an establishment name and a two-letter state code, with optional filters for city, ZIP code, NAICS code, date range, status, and inspection category. Each entry contains site addresses, activity numbers, case dates, classification codes, and direct links to IMIS inspection reports.\n\n## Use cases\n\n- Evaluating the workplace safety compliance history of a subcontractor or supplier before entering a contract.\n- Screening for historical fatal and catastrophic accident investigations by filtering for accident and catastrophe inspection types.\n- Monitoring open OSHA enforcement cases and active inspections across company facilities in a given state.\n- Extracting inspection activity numbers to retrieve associated citation lines and monetary penalties.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/osha/establishment-search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\": \"Zacca Construction\", \"state\": \"TX\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `city` | string | No | Site city, matched exactly ignoring case. |\n| `cursor` | string | No | next_cursor from a previous page. Pattern: ^o[0-9]{1,6}$. |\n| `inspection_types` | array<string> | No | Keep only inspections of these DOL types (insp_type A to N). fatality_catastrophe (M) and accident (A) are the accident investigations; complaint (B) and referral (C) are unprogrammed; planned (H) is programmed. Default all types. |\n| `naics` | string | No | NAICS code or prefix. Pattern: ^[0-9]{2,6}$. |\n| `name` | string | Yes | Establishment name or a distinctive part of it. |\n| `opened_from` | string | No | Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `opened_to` | string | No | Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `page_size` | number | No | Default 25. |\n| `state` | string | Yes | Two-letter postal code of the inspected site (TX, CA, PR, ...). Pattern: ^[A-Za-z]{2}$. |\n| `status` | string | No | Status. |\n| `zip` | string | No | Pattern: ^[0-9]{5}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"attribution\": \"Source: U.S. Department of Labor, OSHA\",\n  \"complete\": true,\n  \"index\": {\n    \"age_hours\": 539,\n    \"built_at\": \"2026-12-05T20:03:37Z\",\n    \"contract\": \"osha-index/v1\",\n    \"source_last_modified\": \"2026-12-04T11:00:58Z\",\n    \"stale\": true,\n    \"vintage\": \"2026-12-05\"\n  },\n  \"matched_on\": \"CONSTRUCTION\",\n  \"next_cursor\": null,\n  \"notice\": \"U.S. Department of Labor public enforcement data (public domain), rebuilt daily from data.dol.gov bulk files; not an official DOL or OSHA service and implies...\",\n  \"observed_at_ms\": 1798441674848,\n  \"query\": {\n    \"city\": null,\n    \"inspection_types\": [],\n    \"naics\": null,\n    \"name\": \"Zacca Construction\",\n    \"opened_from\": null,\n    \"opened_to\": null,\n    \"state\": \"TX\",\n    \"status\": null,\n    \"terms\": [\n      \"ZACCA\"\n    ],\n    \"zip\": null\n  },\n  \"results\": [\n    {\n      \"activity_nr\": \"347941171\",\n      \"case_close_date\": null,\n      \"case_open_date\": \"2024-12-17\",\n      \"establishment\": {\n        \"address\": {\n          \"city\": \"SAN ANTONIO\",\n          \"state\": \"TX\",\n          \"street\": \"WONDERLAND PLACE & 211 HWY\",\n          \"zip\": \"78253\"\n        },\n        \"name\": \"ZACCA CONSTRUCTION, LLC\"\n      },\n      \"imis_inspection_nr\": \"1794117\",\n      \"imis_url\": \"https://www.osha.gov/ords/imis/establishment.inspection_detail?id=1794117.015\",\n      \"inspection_type\": \"H\",\n      \"inspection_type_label\": \"Planned\",\n      \"naics\": \"237110\",\n      \"ownership\": \"Private\",\n      \"safety_health\": \"Safety\",\n      \"scope\": \"B\",\n      \"scope_label\": \"Partial\",\n      \"sic\": null,\n      \"status\": \"open\"\n    }\n  ],\n  \"schema_version\": \"1.0.0\",\n  \"source_urls\": [\n    \"https://data.dol.gov/data-catalog/OSHA/inspection/OSHA_inspection.zip\"\n  ],\n  \"total_count\": 4,\n  \"upstream_requests\": 4,\n  \"warnings\": [\n    \"the OSHA index was built 2026-12-05T20:03:37Z (vintage 2026-12-05); DOL reissues the source daily, so recent changes may be missing\"\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `results[].activity_nr` | Unique numeric OSHA inspection activity identifier. |\n| `results[].establishment.name` | Recorded operating or legal name of the inspected establishment. |\n| `results[].establishment.address.street` | Street address or job site location where the inspection occurred. |\n| `results[].case_open_date` | Date the OSHA inspection was opened, in YYYY-MM-DD format. |\n| `results[].case_close_date` | Date the inspection case was closed in YYYY-MM-DD format, or null if the case remains open. |\n| `results[].inspection_type` | Single-letter OSHA code indicating the inspection reason, such as H for planned or A for accident. |\n| `results[].naics` | Six-digit North American Industry Classification System code representing the industry of the site. |\n| `results[].status` | Current case status, indicating whether the inspection is open or closed. |\n| `results[].imis_url` | Direct link to the official OSHA inspection record on the Department of Labor website. |\n| `total_count` | Total number of inspections matching the query parameters. |\n\n## Notes\n\n- The `state` parameter requires a two-letter postal code (such as TX or CA), and date filters (`opened_from`, `opened_to`) require YYYY-MM-DD format.\n- Establishment name matching drops legal designations (like LLC or Inc) and punctuation, matching search terms against word prefixes.\n- Pagination is handled via `page_size` and passing the `next_cursor` value into the `cursor` parameter on subsequent requests.\n- Use the returned `activity_nr` to retrieve associated violations via [osha/citations](/apis/osha/citations) or incident records via [osha/accidents](/apis/osha/accidents).\n- Data comes from OSHA enforcement data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/osha/establishment-search",
+  "created_at": "2026-12-28T05:26:14.501Z"
+}

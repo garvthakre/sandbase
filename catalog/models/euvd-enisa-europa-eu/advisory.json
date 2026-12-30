@@ -1,0 +1,55 @@
+{
+  "name": "euvd-enisa-europa-eu/advisory",
+  "display_name": "ENISA EU Vulnerability Database Advisory",
+  "type": "api",
+  "vendor": "ENISA EU Vulnerability Database",
+  "vendor_slug": "euvd-enisa-europa-eu",
+  "description": "You have an advisory id (RHSA-2025:1746, msrc_CVE-..., cisco-sa-...) or a euvd.enisa.europa.eu/advisory URL and want which vulnerabilities and products it covers, with EUVD ids.",
+  "tags": [
+    "api",
+    "euvd-enisa-europa-eu",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "euvd-enisa-europa-eu",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/euvd-enisa-europa-eu/advisory"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A https://euvd.enisa.europa.eu/advisory/<id> URL. Mutually exclusive with advisory_id. Pattern: ^https?://."
+      },
+      "advisory_id": {
+        "type": "string",
+        "example": "RHSA-2025:1746",
+        "description": "Advisory id exactly as the vendor or EUVD writes it, e.g. RHSA-2025:1746, msrc_CVE-2025-21298 or cisco-sa-ata19x-multi-RDTEqRsy. Give advisory_id or url."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# ENISA EU Vulnerability Database Advisory API\n\nThis API retrieves vendor and CSIRT security advisory records indexed by the ENISA European Vulnerability Database (EUVD). It returns advisory metadata, lists of affected products, linked CVE identifiers, and matched EUVD vulnerability records with CVSS and EPSS scores. Requests require either a vendor advisory identifier or a direct EUVD advisory URL.\n\n## Use cases\n\n- Map vendor security advisories like Red Hat RHSAs or Cisco SAs to corresponding EUVD and CVE records.\n- Enumerate all specific package versions and operating systems impacted by a security advisory.\n- Evaluate exploit risk across an advisory's resolved flaws using ENISA-indexed CVSS metrics and EPSS percentiles.\n- Extract upstream vendor CSAF references and errata links for automated patch tracking.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/euvd-enisa-europa-eu/advisory\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"advisory_id\": \"RHSA-2025:1746\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `advisory_id` | string | No | Advisory id exactly as the vendor or EUVD writes it, e.g. RHSA-2025:1746, msrc_CVE-2025-21298 or cisco-sa-ata19x-multi-RDTEqRsy. Give advisory_id or url. |\n| `url` | string | No | A https://euvd.enisa.europa.eu/advisory/<id> URL. Mutually exclusive with advisory_id. Pattern: ^https?://. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"advisory\": {\n    \"advisory_id\": \"RHSA-2025:1746\",\n    \"aliases\": [\n      \"CVE-2020-8840\"\n    ],\n    \"cve_ids\": [\n      \"CVE-2020-8840\"\n    ],\n    \"cvss\": null,\n    \"product_count\": 38,\n    \"products\": [\n      {\n        \"product\": \"eap7-apache-cxf-services-0:3.1.16-4.redhat_00003.1.ep7.el7.noarch\",\n        \"vendor\": \"Red Hat\"\n      }\n    ],\n    \"published\": \"2025-02-24T00:08:27\",\n    \"references\": [\n      \"https://access.redhat.com/errata/RHSA-2025:1746\"\n    ],\n    \"source\": \"csaf_redhat\",\n    \"summary\": \"A security update is now available for Red Hat JBoss Enterprise Application Platform 7.1 for Red Hat Enterprise Linux 7.\\n\\nRed Hat Product Security has rated ...\",\n    \"title\": \"Red Hat Security Advisory: Red Hat JBoss Enterprise Application Platform 7.1.9 on RHEL 7 security update\",\n    \"updated\": \"2026-12-18T15:57:56\",\n    \"vulnerabilities\": [\n      {\n        \"cve_ids\": [\n          \"CVE-2021-44228\"\n        ],\n        \"cvss\": {\n          \"base_score\": 10,\n          \"vector\": \"CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H\",\n          \"version\": \"3.1\"\n        },\n        \"description\": \"Apache Log4j2 2.0-beta9 through 2.15.0 (excluding security releases 2.12.2, 2.12.3, and 2.3.1) JNDI features used in configuration, log messages, and paramet...\",\n        \"epss\": 100,\n        \"euvd_id\": \"EUVD-2021-34768\",\n        \"euvd_url\": \"https://euvd.enisa.europa.eu/vulnerability/EUVD-2021-34768\",\n        \"published\": \"2021-12-10T00:00:00\",\n        \"updated\": \"2025-10-21T23:25:23\"\n      }\n    ]\n  },\n  \"attribution\": \"Source: ENISA European Vulnerability Database (EUVD), https://euvd.enisa.europa.eu. Reproduced with acknowledgement of the source as ENISA's legal notice req...\",\n  \"observed_at_ms\": 1798478091451,\n  \"source_url\": \"https://euvdservices.enisa.europa.eu/api/advisory?id=RHSA-2025%3A1746\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `advisory.advisory_id` | The unique advisory identifier assigned by the vendor or EUVD (e.g., RHSA-2025:1746). |\n| `advisory.title` | The full title of the security advisory as provided by the issuing vendor. |\n| `advisory.published` | The ISO 8601 timestamp indicating when the advisory was originally published. |\n| `advisory.products[].product` | The name, package string, or description of a specific software product affected by the advisory. |\n| `advisory.references[]` | A URL pointing to external vendor documentation, errata bulletins, or CSAF JSON data. |\n| `advisory.vulnerabilities[].euvd_id` | The European Vulnerability Database identifier for an associated vulnerability (e.g., EUVD-2021-34768). |\n| `advisory.vulnerabilities[].cvss.base_score` | The numeric CVSS severity score on a scale from 0.0 to 10.0. |\n| `advisory.vulnerabilities[].epss` | The Exploit Prediction Scoring System probability score represented as a percentage between 0 and 100. |\n| `advisory.vulnerabilities[].cve_ids[]` | Standard Common Vulnerabilities and Exposures (CVE) identifiers associated with the specific EUVD record. |\n\n## Notes\n\n- Requests must supply either `advisory_id` or `url`; these two parameters are mutually exclusive.\n- The `url` parameter must be a full link matching the `^https?://` pattern pointing to a `euvd.enisa.europa.eu/advisory/` path.\n- To look up detailed information on a single vulnerability identifier returned in the results, use the [euvd-enisa-europa-eu/vulnerability](/apis/euvd-enisa-europa-eu/vulnerability) API.\n- Data comes from ENISA EU Vulnerability Database and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/euvd-enisa-europa-eu/advisory",
+  "created_at": "2026-12-28T14:34:24.453Z"
+}

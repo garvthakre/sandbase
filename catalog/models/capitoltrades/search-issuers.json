@@ -1,0 +1,63 @@
+{
+  "name": "capitoltrades/search-issuers",
+  "display_name": "Capitol Trades Search Issuers",
+  "type": "api",
+  "vendor": "Capitol Trades",
+  "vendor_slug": "capitoltrades",
+  "description": "You need an issuer_id for a company or ticker before filtering trades or reading the issuer.",
+  "tags": [
+    "api",
+    "capitoltrades",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "capitoltrades",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/capitoltrades/search-issuers"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "1-based page; pass the previous call's `next_cursor` (a page number) to continue."
+      },
+      "query": {
+        "type": "string",
+        "example": "apple",
+        "description": "Issuer name or ticker fragment, e.g. `apple`, `NVDA`."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 10,
+        "description": "Default 15 (the site's typeahead size)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Capitol Trades Search Issuers API\n\nThis endpoint searches for asset issuers such as public companies and funds by matching text against issuer names and ticker symbols. Each result includes the issuer ID, industry sector, market capitalization, latest closing price, and aggregated political trading statistics. It requires a text query and accepts optional pagination parameters.\n\n## Use cases\n\n- Look up an issuer_id using a company name or ticker symbol to prepare filters for trade searches.\n- Inspect aggregated political trading statistics, such as trade counts and total volume, for specific companies.\n- Retrieve current market capitalization and latest closing price figures for matched securities.\n- Provide backend search functionality for an issuer search or ticker autocomplete interface.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/capitoltrades/search-issuers\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"apple\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `page` | number | No | 1-based page; pass the previous call's `next_cursor` (a page number) to continue. |\n| `page_size` | number | No | Default 15 (the site's typeahead size). |\n| `query` | string | Yes | Issuer name or ticker fragment, e.g. `apple`, `NVDA`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"issuers\": [\n    {\n      \"c2iq\": \"B9LVU1B7\",\n      \"country\": \"us\",\n      \"issuer_id\": \"429789\",\n      \"name\": \"Apple Inc\",\n      \"performance\": {\n        \"eod_price_count\": 250,\n        \"latest_eod_price\": {\n          \"close\": 345.67,\n          \"date\": \"2026-12-24\"\n        },\n        \"mcap\": 5026245788300,\n        \"mtd\": null,\n        \"mtd_change\": null,\n        \"qtd\": null,\n        \"qtd_change\": null,\n        \"trailing_1\": null,\n        \"trailing_1_change\": null,\n        \"trailing_30\": null,\n        \"trailing_30_change\": null,\n        \"trailing_365\": null,\n        \"trailing_365_change\": null,\n        \"trailing_7\": null,\n        \"trailing_7_change\": null,\n        \"trailing_90\": null,\n        \"trailing_90_change\": null,\n        \"wtd\": null,\n        \"wtd_change\": null,\n        \"ytd\": null,\n        \"ytd_change\": null\n      },\n      \"relevance\": 0.5555555555555556,\n      \"sector\": \"information-technology\",\n      \"state\": \"ca\",\n      \"stats\": {\n        \"count_politicians\": 61,\n        \"count_trades\": 312,\n        \"date_first_traded\": \"2024-01-02\",\n        \"date_last_traded\": \"2026-12-11\",\n        \"volume\": 57238860\n      },\n      \"ticker\": \"AAPL:US\",\n      \"url\": \"https://www.capitoltrades.com/issuers/429789\"\n    }\n  ],\n  \"observed_at_ms\": 1798474822869,\n  \"page\": 1,\n  \"page_size\": 15,\n  \"query\": \"apple\",\n  \"total_items\": 2,\n  \"total_pages\": 1\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `issuers[].issuer_id` | Unique numeric identifier for the issuer, used to query specific issuer endpoints and filter trades. |\n| `issuers[].ticker` | Trading ticker symbol and market identifier, formatted as ticker and country code (such as AAPL:US). |\n| `issuers[].relevance` | Floating-point search score indicating how closely the issuer matched the query. |\n| `issuers[].performance.latest_eod_price.close` | Most recent end-of-day closing share price as a decimal number. |\n| `issuers[].performance.mcap` | Issuer market capitalization expressed as an integer in standard currency units. |\n| `issuers[].stats.count_politicians` | Total count of unique politicians who have traded the issuer's securities. |\n| `issuers[].stats.count_trades` | Total number of recorded political transactions involving the issuer. |\n| `issuers[].stats.volume` | Total estimated dollar trading volume across all recorded political trades for this issuer. |\n| `total_items` | Total number of matching issuer records across all available pages. |\n\n## Notes\n\n- Search matches partial text in both the issuer's legal name and its stock ticker.\n- Pagination is 1-based; pass incremented integer values to `page` up to `total_pages`, with a default `page_size` of 15.\n- Pass the returned `issuer_id` to [capitoltrades/get-issuer](/apis/capitoltrades/get-issuer) to view company profiles or to [capitoltrades/search-trades](/apis/capitoltrades/search-trades) to filter specific political transactions.\n- Data comes from Capitol Trades and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/capitoltrades/search-issuers",
+  "created_at": "2026-12-28T14:16:19.075Z"
+}

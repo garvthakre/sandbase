@@ -1,0 +1,67 @@
+{
+  "name": "football-fantasysports-yahoo/search-players",
+  "display_name": "Yahoo Fantasy Football Search Players",
+  "type": "api",
+  "vendor": "Yahoo Fantasy Football",
+  "vendor_slug": "football-fantasysports-yahoo",
+  "description": "Resolve a player name to Yahoo player ids/keys before list_players, public_team_roster or player_news.",
+  "tags": [
+    "api",
+    "football-fantasysports-yahoo",
+    "sports"
+  ],
+  "capabilities": [
+    "api",
+    "football-fantasysports-yahoo",
+    "sports"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/football-fantasysports-yahoo/search-players"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "count": {
+        "type": "number",
+        "example": 25,
+        "description": "Maximum results returned (the API answers with every match; extra rows are dropped)."
+      },
+      "query": {
+        "type": "string",
+        "example": "Josh Allen",
+        "description": "Player name or name prefix."
+      },
+      "league_id": {
+        "type": "string",
+        "example": "2820",
+        "description": "Public league id, the number after /f1/ in a league URL (e.g. 2820). Pattern: ^[0-9]{1,9}$."
+      },
+      "league_url": {
+        "type": "string",
+        "description": "A league page URL; the league id is taken from its /f1/{league_id} segment. Alternative to league_id. Pattern: ^https?://(www\\.)?football\\.fantasysports\\.yahoo\\.com/f1/[0-9]{1,9}(/.*)?$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Yahoo Fantasy Football Search Players API\n\nThis API searches NFL players by name or name prefix and returns matching player records with their Yahoo identifiers, current NFL teams, positions, and status flags. It requires a text query and either a public league_id or league_url to execute the search within a valid league context. The returned player IDs and keys are global and remain valid across any Yahoo fantasy football league.\n\n## Use cases\n\n- Resolve an NFL player's name into a Yahoo player_id or player_key.\n- Retrieve a player's primary and eligible fantasy positions, uniform number, and bye week.\n- Check whether a player is flagged as undroppable or has published player notes.\n- Obtain player keys to query details in downstream endpoints like player news and rosters.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/football-fantasysports-yahoo/search-players\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"league_id\": \"2820\", \"query\": \"Josh Allen\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `count` | number | No | Maximum results returned (the API answers with every match; extra rows are dropped). |\n| `league_id` | string | No | Public league id, the number after /f1/ in a league URL (e.g. 2820). Pattern: ^[0-9]{1,9}$. |\n| `league_url` | string | No | A league page URL; the league id is taken from its /f1/{league_id} segment. Alternative to league_id. Pattern: ^https?://(www\\.)?football\\.fantasysports\\.yahoo\\.com/f1/[0-9]{1,9}(/.*)?$. |\n| `query` | string | Yes | Player name or name prefix. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 1,\n  \"game_key\": \"470\",\n  \"league\": {\n    \"current_week\": 16,\n    \"draft_status\": \"postdraft\",\n    \"league_id\": \"2820\",\n    \"league_key\": \"470.l.2820\",\n    \"league_type\": \"public\",\n    \"name\": \"Yahoo Prize H2H-Pts 2820\",\n    \"num_teams\": 10,\n    \"scoring_label\": \"H2H\",\n    \"scoring_type\": \"head\",\n    \"season\": \"2026\",\n    \"url\": \"https://football.fantasysports.yahoo.com/f1/2820\"\n  },\n  \"observed_at_ms\": 1798478506744,\n  \"players\": [\n    {\n      \"bye_week\": 7,\n      \"display_position\": \"QB\",\n      \"eligible_positions\": [\n        \"QB\"\n      ],\n      \"first_name\": \"Josh\",\n      \"has_player_notes\": true,\n      \"headshot_url\": \"https://s.yimg.com/iu/api/res/1.2/z4qe7sEEXVyMrm0j1CeEww--~C/YXBwaWQ9eXNwb3J0cztjaD0yMzM2O2NyPTE7Y3c9MTc5MDtkeD04NTc7ZHk9MDtmaT11bGNyb3A7aD02MDtxPTEwMDt3PTQ2...\",\n      \"injury_note\": null,\n      \"is_undroppable\": true,\n      \"last_name\": \"Allen\",\n      \"name\": \"Josh Allen\",\n      \"news_url\": \"https://sports.yahoo.com/nfl/players/30977/news\",\n      \"nfl_team_abbr\": \"Buf\",\n      \"nfl_team_key\": \"nfl.t.2\",\n      \"nfl_team_name\": \"Buffalo Bills\",\n      \"player_id\": \"30977\",\n      \"player_key\": \"470.p.30977\",\n      \"position_type\": \"O\",\n      \"primary_position\": \"QB\",\n      \"profile_url\": \"https://sports.yahoo.com/nfl/players/30977\",\n      \"status\": null,\n      \"status_full\": null,\n      \"uniform_number\": \"17\"\n    }\n  ],\n  \"query\": \"Josh Allen\",\n  \"season\": \"2026\",\n  \"source_url\": \"https://pub-api-ro.fantasysports.yahoo.com/fantasy/v2/league/470.l.2820/players;search=Josh%20Allen?format=json\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of matching player records returned in the response. |\n| `league.league_key` | The Yahoo identifier for the queried public league, formatted as {game_key}.l.{league_id}. |\n| `players[].player_id` | The league-independent numeric identifier for the NFL player. |\n| `players[].player_key` | The composite Yahoo player key, formatted as {game_key}.p.{player_id}. |\n| `players[].name` | The full display name of the player. |\n| `players[].primary_position` | The player's standard position code, such as QB, RB, or WR. |\n| `players[].eligible_positions[]` | List of fantasy roster slot positions for which the player is eligible. |\n| `players[].bye_week` | The NFL regular-season week number during which the player's team is on bye. |\n| `players[].is_undroppable` | Boolean indicating whether the player is currently on Yahoo's can't-cut list. |\n| `observed_at_ms` | The Unix epoch timestamp in milliseconds when the player data was retrieved. |\n\n## Notes\n\n- Provide either league_id (up to 9 digits) or league_url; any valid public league can be used to execute the search.\n- Use the count parameter to cap results; all matches are evaluated and any results beyond count are dropped.\n- Pass the resulting player_id or player_key to [football-fantasysports-yahoo/player-news](/apis/football-fantasysports-yahoo/player-news) or [football-fantasysports-yahoo/public-team-roster](/apis/football-fantasysports-yahoo/public-team-roster).\n- Data comes from Yahoo Fantasy Football and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/football-fantasysports-yahoo/search-players",
+  "created_at": "2026-12-28T14:39:09.558Z"
+}

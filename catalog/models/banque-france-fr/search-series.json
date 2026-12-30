@@ -1,0 +1,73 @@
+{
+  "name": "banque-france-fr/search-series",
+  "display_name": "Banque de France Search Series",
+  "type": "api",
+  "vendor": "Banque de France",
+  "vendor_slug": "banque-france-fr",
+  "description": "Discovering Webstat series IDs, SDMX series keys, latest observation values, and metadata across French and Eurosystem economic indicators.",
+  "tags": [
+    "api",
+    "banque-france-fr",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "banque-france-fr",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/banque-france-fr/search-series"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum series to return (default 20)."
+      },
+      "query": {
+        "type": "string",
+        "description": "Optional full-text search query across series titles, descriptions, and themes (e.g. inflation, government bond, USD)."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Pagination offset (default 0)."
+      },
+      "ref_area": {
+        "type": "string",
+        "description": "Optional reference area code (e.g. FR for France, U2 for Euro area, DE for Germany)."
+      },
+      "frequency": {
+        "type": "string",
+        "example": "D",
+        "description": "Optional observation frequency: D (daily), W (weekly), M (monthly), Q (quarterly), H (semi-annual), A (annual)."
+      },
+      "dataset_group": {
+        "type": "string",
+        "description": "Optional Webstat dataset family code (e.g. FM, ICP, HICP, EXR, BSI, MIR, BPM6, CFT, DIREN)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Banque de France Search Series API\n\nThis API searches the Banque de France Webstat statistical catalog containing tens of thousands of macroeconomic, monetary, banking, and financial indicators. It accepts optional full-text queries and filters for dataset family, observation frequency, and reference area code. Each result returns metadata, SDMX series keys, observation coverage dates, and recent observation values.\n\n## Use cases\n\n- Discover SDMX series keys for specific economic indicators such as inflation or exchange rates.\n- Filter available French and European datasets by observation frequency such as monthly or quarterly.\n- Retrieve the latest recorded observation values and publication statuses for regional economic surveys.\n- Locate specific dataset groups such as financial national accounts or consumer price indexes before pulling full historical time series.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/banque-france-fr/search-series\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `dataset_group` | string | No | Optional Webstat dataset family code (e.g. FM, ICP, HICP, EXR, BSI, MIR, BPM6, CFT, DIREN). |\n| `frequency` | string | No | Optional observation frequency: D (daily), W (weekly), M (monthly), Q (quarterly), H (semi-annual), A (annual). |\n| `limit` | number | No | Maximum series to return (default 20). |\n| `offset` | number | No | Pagination offset (default 0). |\n| `query` | string | No | Optional full-text search query across series titles, descriptions, and themes (e.g. inflation, government bond, USD). |\n| `ref_area` | string | No | Optional reference area code (e.g. FR for France, U2 for Euro area, DE for Germany). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"items\": [\n    {\n      \"dataset_group\": \"ICP\",\n      \"dataset_id\": \"icp-a-gr-n-095200-4-inw\",\n      \"dataset_title_en\": \"Indexes of Consumer Price\",\n      \"dataset_title_fr\": \"Inflation\",\n      \"first_period_date\": \"1996-12-31T00:00:00+00:00\",\n      \"frequency\": \"A\",\n      \"last_period_date\": \"2025-12-31T00:00:00+00:00\",\n      \"latest_value\": null,\n      \"previous_value\": 1.5,\n      \"publication_status\": \"up_to_date\",\n      \"publisher\": \"Eurostat\",\n      \"ref_area\": \"GR\",\n      \"series_key\": \"ICP.A.GR.N.095200.4.INW\",\n      \"series_url\": \"https://webstat.banque-france.fr/fr/catalogue/ICP/ICP.A.GR.N.095200.4.INW\",\n      \"title_en\": \"Greece, Weight in general price index newspapers and periodicals\",\n      \"title_fr\": \"Grèce, Poids des journaux et périodiques dans l'indice général des prix\",\n      \"unit\": \"PURE_NUMB\",\n      \"updated_at\": \"2025-12-19T15:02:59+00:00\"\n    }\n  ],\n  \"source_url\": \"https://webstat.banque-france.fr/api/explore/v2.1/catalog/datasets?limit=20&offset=0\",\n  \"total\": 43661\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `items[].dataset_group` | The code for the dataset family or category, such as ICP, CONJ2, or CNF. |\n| `items[].series_key` | The standard SDMX identifier for the time series. |\n| `items[].frequency` | The reporting frequency of the series, such as A for annual, Q for quarterly, or M for monthly. |\n| `items[].ref_area` | The country or regional code for the observation area, such as FR for France or GR for Greece. |\n| `items[].first_period_date` | The start date of the time series as an ISO 8601 timestamp. |\n| `items[].last_period_date` | The end date or latest coverage date of the time series as an ISO 8601 timestamp. |\n| `items[].latest_value` | The most recent numeric observation value, or null if not available. |\n| `items[].previous_value` | The observation value immediately preceding the latest value. |\n| `items[].series_url` | The web URL to view the series catalog entry directly on the Banque de France Webstat portal. |\n| `total` | The total number of series matching the search and filter criteria. |\n\n## Notes\n\n- Pagination is handled using 'limit' (defaults to 20) and 'offset' (defaults to 0).\n- Frequencies must be provided as single-letter codes: D (daily), W (weekly), M (monthly), Q (quarterly), H (semi-annual), or A (annual).\n- Once you obtain a series identifier, use [banque-france-fr/get-series](/apis/banque-france-fr/get-series) to retrieve its complete historical observations.\n- Data comes from Banque de France and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/banque-france-fr/search-series",
+  "created_at": "2026-12-28T14:07:12.737Z"
+}

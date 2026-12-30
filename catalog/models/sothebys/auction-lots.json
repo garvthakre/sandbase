@@ -1,0 +1,63 @@
+{
+  "name": "sothebys/auction-lots",
+  "display_name": "Sotheby's Auction Lots",
+  "type": "api",
+  "vendor": "Sotheby's",
+  "vendor_slug": "sothebys",
+  "description": "Use with an auction_id from auction or from a search Auction hit to list what is or was offered and what it fetched.",
+  "tags": [
+    "api",
+    "sothebys",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "sothebys",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/sothebys/auction-lots"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "auction_id"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 48,
+        "description": "Lots per page (the site uses 48)."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Zero-based position of the first lot; pass next_offset from the previous call."
+      },
+      "auction_id": {
+        "type": "string",
+        "example": "68744939-7fe5-4007-8eaf-e0e16c505130",
+        "description": "Pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Sotheby's Auction Lots API\n\nThis endpoint returns the catalogue lot cards for a specified Sotheby's auction in sequence order, including estimated values, bidding states, withdrawal status, and lot images. It requires an auction UUID alongside standard offset-based pagination parameters.\n\n## Use cases\n\n- Enumerate all lots belonging to an auction retrieved from [sothebys/auction](/apis/sothebys/auction).\n- Extract initial price estimates, currencies, and starting bids across an entire auction catalogue.\n- Check real-time or concluded bidding statuses, including reserve state and final hammer prices.\n- Collect lot identifiers to look up full catalogue essays and provenance details using [sothebys/lot](/apis/sothebys/lot).\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/sothebys/auction-lots\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"auction_id\": \"68744939-7fe5-4007-8eaf-e0e16c505130\", \"limit\": 48, \"offset\": 0}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `auction_id` | string | Yes | Pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$. |\n| `limit` | number | No | Lots per page (the site uses 48). |\n| `offset` | number | No | Zero-based position of the first lot; pass next_offset from the previous call. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"auction_id\": \"68744939-7fe5-4007-8eaf-e0e16c505130\",\n  \"count\": 48,\n  \"has_next_page\": true,\n  \"limit\": 48,\n  \"lots\": [\n    {\n      \"bid_state\": {\n        \"bid_method\": \"Absentee\",\n        \"bid_phase\": \"Closed\",\n        \"closing_time\": null,\n        \"current_bid\": null,\n        \"final_price\": null,\n        \"is_closed\": true,\n        \"is_sold\": null,\n        \"number_of_bids\": null,\n        \"reserve_met\": false,\n        \"result_visible\": false,\n        \"starting_bid\": {\n          \"amount\": 95000,\n          \"currency\": \"USD\"\n        }\n      },\n      \"creators\": null,\n      \"estimate\": {\n        \"currency\": \"USD\",\n        \"high\": 180000,\n        \"low\": 120000,\n        \"upon_request\": false\n      },\n      \"images\": [\n        {\n          \"height\": 1535,\n          \"title\": \"N12500_DH42L_T1_RX_01.jpg\",\n          \"url\": \"https://sothebys-md.brightspotcdn.com/dims4/default/4a605e8/2147483647/strip/false/crop/5313x7965+0+0/resize/1024x1535!/quality/90/?url=http%3A%2F%2Fsothebys...\",\n          \"width\": 1024\n        }\n      ],\n      \"lot_id\": \"3e40ce96-7496-4fca-9520-b5e08a09d14a\",\n      \"lot_number\": \"1\",\n      \"sale_number\": \"N12500\",\n      \"session_id\": 0,\n      \"slug\": \"an-iznik-pottery-tile-turkey-circa-1580\",\n      \"subtitle\": null,\n      \"tags\": [],\n      \"title\": \"An Iznik Pottery Tile, Turkey, circa 1580\",\n      \"url\": \"https://www.sothebys.com/en/buy/auction/2026/magnum-opus-evening-auction/an-iznik-pottery-tile-turkey-circa-1580\",\n      \"withdrawn_state\": \"NotAffected\"\n    }\n  ],\n  \"next_offset\": 48,\n  \"observed_at_ms\": 1798477439982,\n  \"offset\": 0,\n  \"total_count\": 64\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `auction_id` | The unique UUID of the auction containing the returned lots. |\n| `total_count` | The total number of lots offered within the specified auction. |\n| `next_offset` | The zero-based index to pass in subsequent requests for pagination, or null when the last page is reached. |\n| `lots[].lot_id` | The unique UUID for the individual lot, used to query detailed lot endpoints. |\n| `lots[].lot_number` | The catalogue lot number as a string. |\n| `lots[].estimate.low` | The low estimate price in the currency specified by estimate.currency. |\n| `lots[].estimate.high` | The high estimate price in the currency specified by estimate.currency. |\n| `lots[].bid_state.is_closed` | A boolean indicating whether bidding for this specific lot has ended. |\n| `lots[].bid_state.starting_bid.amount` | The opening bid amount required for the lot. |\n| `lots[].withdrawn_state` | The withdrawal status of the lot from the sale, such as 'NotAffected'. |\n\n## Notes\n\n- The `auction_id` parameter must be a valid 36-character UUID pattern.\n- Paginate through results using `offset` and `limit`; pass the value returned in `next_offset` until it returns `null`.\n- Detailed descriptions, condition reports, and complete provenance for any item can be retrieved by passing `lots[].lot_id` to [sothebys/lot](/apis/sothebys/lot).\n- Data comes from Sotheby's and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/sothebys/auction-lots",
+  "created_at": "2026-12-28T15:27:18.036Z"
+}

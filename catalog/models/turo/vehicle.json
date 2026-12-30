@@ -1,0 +1,71 @@
+{
+  "name": "turo/vehicle",
+  "display_name": "Turo Vehicle",
+  "type": "api",
+  "vendor": "Turo",
+  "vendor_slug": "turo",
+  "description": "Read one public US Turo vehicle URL: identity, listing status, location, specifications, rating and indicative daily price.",
+  "tags": [
+    "api",
+    "turo",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "turo",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/turo/vehicle"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "url"
+    ],
+    "properties": {
+      "end": {
+        "type": "string",
+        "description": "Local wall-clock time at pickup; no UTC offset. Supply start and end together. Pattern: ^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$."
+      },
+      "url": {
+        "type": "string",
+        "example": "https://turo.com/us/en/car-rental/united-states/los-angeles-ca/mini/hardtop-4-door/3810588",
+        "description": "A US vehicle URL returned by search. Query strings and fragments are ignored. Pattern: ^https://turo\\.com/us/en/[^/]+-rental/united-states/[^/]+/[^/]+/[^/]+/[1-9][0-9]*(?:[?#].*)?$."
+      },
+      "start": {
+        "type": "string",
+        "description": "Local wall-clock time at pickup; no UTC offset. Supply start and end together. Pattern: ^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$."
+      },
+      "driver_age": {
+        "type": "number",
+        "example": 30,
+        "description": "Age used for the anonymous estimate; default 30. Prices may depend on age."
+      },
+      "include_quote": {
+        "type": "boolean",
+        "example": false,
+        "description": "When start/end are omitted, request an estimate for a three-day trip starting 21 days ahead at 10:00 pickup-local time. Explicit dates always request an estimate."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Turo Vehicle API\n\nThis API retrieves vehicle details, listing status, specifications, and indicative daily pricing for a public US Turo vehicle URL. It requires a valid listing URL and optionally accepts trip start and end dates or a quote flag to generate an estimated rental quote based on driver age.\n\n## Use cases\n\n- Verify vehicle availability status and listing details for a specific Turo car URL.\n- Retrieve vehicle specifications including seats, doors, fuel economy, and transmission type.\n- Monitor indicative daily rates and user ratings across specific vehicle listings over time.\n- Calculate an estimated trip quote for a given driver age over specific start and end times.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/turo/vehicle\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"url\": \"https://turo.com/us/en/car-rental/united-states/los-angeles-ca/mini/hardtop-4-door/3810588\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `driver_age` | number | No | Age used for the anonymous estimate; default 30. Prices may depend on age. |\n| `end` | string | No | Local wall-clock time at pickup; no UTC offset. Supply start and end together. Pattern: ^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$. |\n| `include_quote` | boolean | No | When start/end are omitted, request an estimate for a three-day trip starting 21 days ahead at 10:00 pickup-local time. Explicit dates always request an estimate. |\n| `start` | string | No | Local wall-clock time at pickup; no UTC offset. Supply start and end together. Pattern: ^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$. |\n| `url` | string | Yes | A US vehicle URL returned by search. Query strings and fragments are ignored. Pattern: ^https://turo\\.com/us/en/[^/]+-rental/united-states/[^/]+/[^/]+/[^/]+/[1-9][0-9]*(?:[?#].*)?$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"description\": null,\n  \"id\": 3810588,\n  \"indicative_daily_price\": {\n    \"amount\": 44.8,\n    \"currency\": \"USD\"\n  },\n  \"listing_enabled\": true,\n  \"location\": {\n    \"city\": \"Los Angeles\",\n    \"country\": \"US\",\n    \"state\": \"CA\",\n    \"time_zone\": \"America/Los_Angeles\"\n  },\n  \"make\": \"MINI\",\n  \"model\": \"Hardtop 4 Door\",\n  \"observed_at_ms\": 1798441717440,\n  \"pricing_query\": null,\n  \"quote\": null,\n  \"rating\": 4.95,\n  \"source_url\": \"https://turo.com/us/en/car-rental/united-states/los-angeles-ca/mini/hardtop-4-door/3810588\",\n  \"specifications\": {\n    \"automatic_transmission\": true,\n    \"doors\": 4,\n    \"fuel_economy\": \"34 MPG\",\n    \"fuel_type\": \"Gas\",\n    \"seats\": 5\n  },\n  \"status\": \"ACTIVE\",\n  \"trim\": \"Base\",\n  \"trip_count\": 25,\n  \"type\": \"CAR\",\n  \"url\": \"https://turo.com/us/en/car-rental/united-states/los-angeles-ca/mini/hardtop-4-door/3810588\",\n  \"year\": 2015\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `id` | Unique numeric identifier for the Turo vehicle listing. |\n| `indicative_daily_price.amount` | Estimated base daily rental price as a floating-point number. |\n| `indicative_daily_price.currency` | Three-letter ISO currency code for the indicative daily price, such as USD. |\n| `listing_enabled` | Boolean flag indicating whether the vehicle listing is currently enabled. |\n| `location.time_zone` | IANA time zone string for the vehicle's pickup location. |\n| `rating` | Overall customer review score for the vehicle, on a scale up to 5.0. |\n| `specifications.automatic_transmission` | Boolean indicating whether the vehicle has an automatic transmission. |\n| `specifications.fuel_economy` | Estimated fuel economy represented as a string, including units like MPG. |\n| `status` | Current listing status string, such as ACTIVE. |\n| `trip_count` | Total number of completed rental trips recorded for this vehicle. |\n\n## Notes\n\n- URLs can be discovered using [turo/search](/apis/turo/search).\n- The start and end fields must be provided together as local wall-clock timestamps in YYYY-MM-DDTHH:mm format without UTC offsets.\n- If start and end are omitted, setting include_quote to true estimates a 3-day trip starting 21 days in the future at 10:00 local time; otherwise, quote remains null.\n- Rental estimates are not guaranteed checkout totals and may exclude local taxes, protection plans, and additional trip fees.\n- Data comes from Turo and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/turo/vehicle",
+  "created_at": "2026-12-28T05:27:57.623Z"
+}

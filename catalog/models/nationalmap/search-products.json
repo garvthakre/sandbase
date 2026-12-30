@@ -1,0 +1,76 @@
+{
+  "name": "nationalmap/search-products",
+  "display_name": "USGS National Map Search Products",
+  "type": "api",
+  "vendor": "USGS National Map",
+  "vendor_slug": "nationalmap",
+  "description": "Finding downloadable GeoTIFF, GeoPDF, or LAZ geospatial tiles for a specific dataset, bounding box, or search query.",
+  "tags": [
+    "api",
+    "nationalmap",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "nationalmap",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/nationalmap/search-products"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "bbox": {
+        "type": "string",
+        "description": "Bounding box as 'west,south,east,north' in WGS84 decimal degrees (e.g. '-105.3,40.0,-105.2,40.1')."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum products to return (1-100, default 20)."
+      },
+      "query": {
+        "type": "string",
+        "description": "Optional free-text search query."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Zero-based result offset (default 0)."
+      },
+      "datasets": {
+        "type": "string",
+        "description": "Comma-separated TNM dataset names (e.g. 'National Elevation Dataset (NED) 1/3 arc-second', 'US Topo')."
+      },
+      "continuation": {
+        "type": "string",
+        "description": "Opaque offset continuation token returned by a previous call."
+      },
+      "prod_formats": {
+        "type": "string",
+        "description": "Optional comma-separated product format filter (e.g. 'GeoTIFF', 'GeoPDF')."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# USGS National Map Search Products API\n\nThis API searches downloadable USGS National Map products including 3DEP elevation models, US Topo maps, hydrography, and geographic boundary files. It returns matching records with metadata, bounding coordinates, direct download URLs, and file sizes. Searches can be filtered by spatial bounding box, dataset name, file format, or free-text query.\n\n## Use cases\n\n- Locate downloadable GeoTIFF elevation tiles covering a specific regional bounding box.\n- Retrieve US Topo GeoPDF maps for outdoor recreation or backcountry planning.\n- Download hydrography datasets in FileGDB or GeoPackage format for GIS analysis.\n- Find raw point cloud or elevation DEM archives across state-level extents.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/nationalmap/search-products\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `bbox` | string | No | Bounding box as 'west,south,east,north' in WGS84 decimal degrees (e.g. '-105.3,40.0,-105.2,40.1'). |\n| `continuation` | string | No | Opaque offset continuation token returned by a previous call. |\n| `datasets` | string | No | Comma-separated TNM dataset names (e.g. 'National Elevation Dataset (NED) 1/3 arc-second', 'US Topo'). |\n| `limit` | number | No | Maximum products to return (1-100, default 20). |\n| `offset` | number | No | Zero-based result offset (default 0). |\n| `prod_formats` | string | No | Optional comma-separated product format filter (e.g. 'GeoTIFF', 'GeoPDF'). |\n| `query` | string | No | Optional free-text search query. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"continuation\": \"16\",\n  \"has_more\": true,\n  \"items\": [\n    {\n      \"bounding_box\": {\n        \"max_x\": -129.5,\n        \"max_y\": 71.43979,\n        \"min_x\": -179.99,\n        \"min_y\": 51.17509\n      },\n      \"download_url\": \"https://prd-tnm.s3.amazonaws.com/StagedProducts/Hydrography/3DHP/Annual/GDB/3dhp_all_GDB_FY26_Alaska_20260112/3dhp_all_Alaska_20260112_GDB.zip\",\n      \"extent\": \"Alaska\",\n      \"format\": \"FileGDB\",\n      \"last_updated\": \"2026-01-23T20:41:06.655-07:00\",\n      \"meta_url\": \"https://www.sciencebase.gov/catalog/item/69743a66d4be0260181a1220\",\n      \"preview_graphic_url\": \"https://prd-tnm.s3.amazonaws.com/StagedProducts/Hydrography/3DHP/Annual/GDB/3dhp_all_GDB_FY26_Alaska_20260112/3dhp_all_Alaska_20260112_GDB.jpg\",\n      \"publication_date\": \"2026-01-23\",\n      \"size_in_bytes\": 1877139784,\n      \"source_id\": \"69743a66d4be0260181a1220\",\n      \"title\": \"3D Hydrography Program (3DHP) (Alaska) (published 20260123) FileGDB\"\n    }\n  ],\n  \"limit\": 20,\n  \"offset\": 0,\n  \"source_url\": \"https://tnmaccess.nationalmap.gov/api/v1/products?max=20&offset=0\",\n  \"total\": 19693938\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `items[].title` | The full display name of the product, including dataset, region, and format details. |\n| `items[].download_url` | Direct HTTPS URL to download the zipped data archive. |\n| `items[].format` | File format of the distributed product, such as FileGDB, GeoPackage, or GeoTIFF. |\n| `items[].size_in_bytes` | Total uncompressed or archive file size measured in bytes. |\n| `items[].extent` | Descriptive geographical scope of the tile, such as 'Alaska' or 'Contiguous US'. |\n| `items[].bounding_box` | Object containing the spatial bounds defined by min_x, max_x, min_y, and max_y in WGS84 decimal degrees. |\n| `items[].last_updated` | ISO 8601 timestamp with timezone offset indicating when the product was last modified. |\n| `continuation` | Opaque token to pass into subsequent calls to fetch the next page of results. |\n| `total` | Total number of products matching the query parameters across all pages. |\n\n## Notes\n\n- Spatial bounding boxes must be formatted as 'west,south,east,north' in WGS84 decimal degrees.\n- Pagination is controlled using `limit` (between 1 and 100, default 20) along with either `offset` or the `continuation` token.\n- To find valid values for the `datasets` filter parameter, query the [nationalmap/list-datasets](/apis/nationalmap/list-datasets) endpoint.\n- Data comes from USGS National Map and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/nationalmap/search-products",
+  "created_at": "2026-12-28T15:03:02.397Z"
+}

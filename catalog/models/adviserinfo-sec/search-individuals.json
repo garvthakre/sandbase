@@ -1,0 +1,118 @@
+{
+  "name": "adviserinfo-sec/search-individuals",
+  "display_name": "SEC Investment Adviser Public Disclosure Search Individuals",
+  "type": "api",
+  "vendor": "SEC Investment Adviser Public Disclosure",
+  "vendor_slug": "adviserinfo-sec",
+  "description": "Find a person's CRD before calling `get_individual`, or list the representatives registered at a firm.",
+  "tags": [
+    "api",
+    "adviserinfo-sec",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "adviserinfo-sec",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/adviserinfo-sec/search-individuals"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "city": {
+        "type": "string",
+        "description": "City name; combine with `state` (as the site's City, State box does)."
+      },
+      "firm": {
+        "type": "string",
+        "example": "7691",
+        "description": "Firm name or firm CRD number to restrict to, e.g. `Vanguard`, `7691`."
+      },
+      "sort": {
+        "type": "string",
+        "example": "relevance",
+        "description": "`relevance` (default) or `name` (last, first, middle name ascending)."
+      },
+      "query": {
+        "type": "string",
+        "example": "john smith",
+        "description": "Individual name or CRD number, e.g. `john smith`, `5202152`. Optional when `firm` is given."
+      },
+      "state": {
+        "type": "string",
+        "description": "Two-letter US state or territory code, e.g. `MA`. Pattern: ^[A-Za-z]{2}$."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "`next_cursor` from a previous page (an offset). Omit for the first page. Pattern: ^[0-9]{1,6}$."
+      },
+      "status": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"active\"]"
+        ],
+        "description": "Restrict by status: `active`, `prev` (previously registered), `bar` (barred). Default: all."
+      },
+      "latitude": {
+        "type": "number",
+        "example": 10,
+        "description": "Latitude of the search centre (decimal degrees); needs `longitude`."
+      },
+      "longitude": {
+        "type": "number",
+        "example": 10,
+        "description": "Longitude of the search centre (decimal degrees); needs `latitude`."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 12,
+        "description": "Hits per page, 1-100 (the site's own page is 12)."
+      },
+      "radius_miles": {
+        "type": "number",
+        "example": 10,
+        "description": "Search radius in miles around `latitude`/`longitude` or the city; the site offers 5, 15, 25, 50 and 100 (default 25)."
+      },
+      "registration": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"ia\"]"
+        ],
+        "description": "Restrict by registration type. Default: all."
+      },
+      "include_previous_employments": {
+        "type": "boolean",
+        "example": false,
+        "description": "Also match previous employments (`includePrevious`, default true)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# SEC Investment Adviser Public Disclosure Search Individuals API\n\nThis API searches the SEC Investment Adviser Public Disclosure (IAPD) database for individual investment adviser representatives and brokers. Queries can filter by individual name or CRD number, firm name or CRD, geographic location, registration type, and registration status. Each result includes the individual's CRD number, scope of registrations, disclosure flags, and matching employment records.\n\n## Use cases\n\n- Look up an individual's CRD number by name before retrieving their full profile with [adviserinfo-sec/get-individual](/apis/adviserinfo-sec/get-individual).\n- List all registered representatives currently or previously employed by a specific firm's CRD.\n- Search for active investment advisers operating within a specific city or radius coordinates.\n- Verify whether a broker or adviser has recorded regulatory disclosures or permanent bars.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/adviserinfo-sec/search-individuals\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"firm\": \"7691\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `city` | string | No | City name; combine with `state` (as the site's City, State box does). |\n| `cursor` | string | No | `next_cursor` from a previous page (an offset). Omit for the first page. Pattern: ^[0-9]{1,6}$. |\n| `firm` | string | No | Firm name or firm CRD number to restrict to, e.g. `Vanguard`, `7691`. |\n| `include_previous_employments` | boolean | No | Also match previous employments (`includePrevious`, default true). |\n| `latitude` | number | No | Latitude of the search centre (decimal degrees); needs `longitude`. |\n| `longitude` | number | No | Longitude of the search centre (decimal degrees); needs `latitude`. |\n| `page_size` | number | No | Hits per page, 1-100 (the site's own page is 12). |\n| `query` | string | No | Individual name or CRD number, e.g. `john smith`, `5202152`. Optional when `firm` is given. |\n| `radius_miles` | number | No | Search radius in miles around `latitude`/`longitude` or the city; the site offers 5, 15, 25, 50 and 100 (default 25). |\n| `registration` | array<string> | No | Restrict by registration type. Default: all. |\n| `sort` | string | No | `relevance` (default) or `name` (last, first, middle name ascending). |\n| `state` | string | No | Two-letter US state or territory code, e.g. `MA`. Pattern: ^[A-Za-z]{2}$. |\n| `status` | array<string> | No | Restrict by status: `active`, `prev` (previously registered), `bar` (barred). Default: all. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 12,\n  \"firm\": \"7691\",\n  \"individuals\": [\n    {\n      \"approved_finra_registration_count\": 0,\n      \"bd_scope\": \"InActive\",\n      \"crd\": \"2266159\",\n      \"current_ia_employments\": [],\n      \"employments_count\": 0,\n      \"first_name\": \"MATTHEW\",\n      \"ia_disclosure\": false,\n      \"ia_scope\": \"NotInScope\",\n      \"industry_days\": null,\n      \"industry_start_date\": null,\n      \"last_name\": \"MCGOWAN\",\n      \"matched_current_employments\": [],\n      \"matched_previous_employments\": [\n        {\n          \"bd_sec_number\": \"8-7221\",\n          \"branch_city\": null,\n          \"branch_state\": null,\n          \"branch_zip\": null,\n          \"firm_crd\": \"7691\",\n          \"firm_name\": \"MERRILL LYNCH, PIERCE, FENNER & SMITH INCORPORATED\",\n          \"ia_only\": false,\n          \"ia_sec_number\": \"801-14235\"\n        }\n      ],\n      \"middle_name\": \"JOSEPH\",\n      \"name_suffix\": null,\n      \"other_names\": [],\n      \"permanent_bar\": null,\n      \"url\": \"https://adviserinfo.sec.gov/individual/summary/2266159\"\n    }\n  ],\n  \"next_cursor\": \"12\",\n  \"observed_at_ms\": 1798442788098,\n  \"page_size\": 12,\n  \"query\": null,\n  \"source_url\": \"https://api.adviserinfo.sec.gov/search/individual?firm=7691&r=25&includePrevious=true&hl=true&nrows=12&start=0&sort=score+desc&wt=json\",\n  \"start\": 0,\n  \"total\": 106479\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | Total number of individuals matching the search criteria across all pages. |\n| `next_cursor` | Offset token string to pass into the `cursor` parameter for the next page of results. |\n| `individuals[].crd` | Central Registration Depository (CRD) identifier assigned to the individual. |\n| `individuals[].ia_scope` | Current Investment Adviser registration scope status, such as Active or NotInScope. |\n| `individuals[].bd_scope` | Current Broker-Dealer registration scope status, such as Active, InActive, or LegacyNonArchived. |\n| `individuals[].ia_disclosure` | Boolean flag indicating whether the individual has any disclosure events on record. |\n| `individuals[].industry_start_date` | Date the individual started in the financial industry, formatted as YYYY-MM-DD, or null if unrecorded. |\n| `individuals[].matched_current_employments[].firm_crd` | CRD number of the currently active firm associated with the search match. |\n| `individuals[].matched_previous_employments[].firm_name` | Legal name of a prior employer that matched the search query. |\n| `individuals[].url` | Direct URL to the individual's public summary profile on the SEC adviserinfo website. |\n\n## Notes\n\n- Either `query` or `firm` must be provided to run a search.\n- Pagination uses offset tokens returned in `next_cursor` and accepts `page_size` values between 1 and 100, with index offsets supported up to approximately 8000.\n- Geographic searches require both `latitude` and `longitude` decimal coordinates or a combined `city` and two-letter `state` code.\n- Once an individual's CRD is identified, you can fetch their full regulatory history and exam qualifications using [adviserinfo-sec/get-individual](/apis/adviserinfo-sec/get-individual).\n- Data comes from SEC Investment Adviser Public Disclosure and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/adviserinfo-sec/search-individuals",
+  "created_at": "2026-12-28T04:09:53.89Z"
+}

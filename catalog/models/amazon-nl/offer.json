@@ -1,0 +1,60 @@
+{
+  "name": "amazon-nl/offer",
+  "display_name": "Amazon Netherlands Offer",
+  "type": "api",
+  "vendor": "Amazon Netherlands",
+  "vendor_slug": "amazon-nl",
+  "description": "Get the featured buy-box offer for one Amazon.nl ASIN or product URL: EUR price, list price and discount, stock state and text, seller and shipper, delivery promise and the other-offers summary.",
+  "tags": [
+    "api",
+    "amazon-nl",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "amazon-nl",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/amazon-nl/offer"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "HTTPS amazon.nl /dp/ASIN or /gp/product/ASIN URL. Supply this or asin. Pattern: ^https://(?:www\\.)?amazon\\.nl/(?:[^?#]*/)?(?:dp|gp/product)/[A-Za-z0-9]{10}(?:[/?#]|$)."
+      },
+      "asin": {
+        "type": "string",
+        "example": "B09B8X9RGM",
+        "description": "Amazon.nl ASIN, or ISBN-10 for books. Pattern: ^[A-Za-z0-9]{10}$."
+      },
+      "include_other_offers": {
+        "type": "boolean",
+        "example": false,
+        "description": "Also fetch the first page (up to 10) of other sellers' offers. One extra request."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Amazon Netherlands Offer API\n\nThe Amazon Netherlands Offer API retrieves the current featured buy-box offer details for an ASIN or product URL on Amazon.nl. It returns pricing in EUR, stock status, delivery promises, and seller fulfillment information. Optionally, it can also return the first page of alternative seller offers.\n\n## Use cases\n\n- Track real-time buy-box price changes and availability for products listed on Amazon.nl.\n- Monitor whether Amazon or third-party merchants currently own the featured offer for specific ASINs.\n- Verify shipping fees and estimated delivery dates offered to customers in the Netherlands.\n- Inspect competing merchant offers listed in the all-offers drawer by enabling additional offer retrieval.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/amazon-nl/offer\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"asin\": \"B09B8X9RGM\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `asin` | string | No | Amazon.nl ASIN, or ISBN-10 for books. Pattern: ^[A-Za-z0-9]{10}$. |\n| `include_other_offers` | boolean | No | Also fetch the first page (up to 10) of other sellers' offers. One extra request. |\n| `url` | string | No | HTTPS amazon.nl /dp/ASIN or /gp/product/ASIN URL. Supply this or asin. Pattern: ^https://(?:www\\.)?amazon\\.nl/(?:[^?#]*/)?(?:dp/gp/product)/[A-Za-z0-9]{10}(?:[/?#]/$). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"asin\": \"B09B8X9RGM\",\n  \"asin_redirected\": false,\n  \"availability_text\": \"Op voorraad\",\n  \"country\": \"NL\",\n  \"delivery_date_text\": \"donderdag, 31 december\",\n  \"delivery_price_text\": \"GRATIS\",\n  \"delivery_text\": \"GRATIS bezorging donderdag, 31 december. Bestel binnen 5 u 59 m\",\n  \"fulfilled_by_amazon\": true,\n  \"in_stock\": true,\n  \"list_price\": {\n    \"amount\": null,\n    \"currency\": null,\n    \"display\": null\n  },\n  \"observed_at_ms\": 1798477248302,\n  \"offer_state\": \"featured_offer\",\n  \"other_offers\": null,\n  \"other_offers_text\": null,\n  \"price\": {\n    \"amount\": 89.99,\n    \"currency\": \"EUR\",\n    \"display\": \"€ 89,99\"\n  },\n  \"requested_asin\": \"B09B8X9RGM\",\n  \"savings_percent\": null,\n  \"secondary_delivery_text\": null,\n  \"seller\": \"Amazon\",\n  \"seller_id\": null,\n  \"ships_from\": \"Amazon\",\n  \"sold_by_amazon\": true,\n  \"title\": \"Amazon Echo Dot (model 2022) – Imposant geluid – Smartspeaker met wifi, bluetooth en Alexa – spreekt Nederlands – Antraciet, met Alexa+ Early Access\",\n  \"url\": \"https://www.amazon.nl/dp/B09B8X9RGM\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `asin` | The resolved 10-character Amazon Standard Identification Number or ISBN-10. |\n| `in_stock` | Boolean indicating whether the item is currently available for purchase. |\n| `availability_text` | Raw stock availability message in Dutch displayed on the product page. |\n| `price.amount` | Numerical purchase price of the featured offer. |\n| `price.currency` | Three-letter currency code for the transaction, such as EUR. |\n| `seller` | Name of the merchant selling the product in the buy-box. |\n| `ships_from` | Entity responsible for dispatching the product, such as Amazon or a third-party seller. |\n| `fulfilled_by_amazon` | Boolean flag indicating if the order is fulfilled via Amazon logistics. |\n| `delivery_text` | Full delivery promise string including cost, estimated delivery date, and order cutoff times. |\n| `observed_at_ms` | Unix timestamp in milliseconds recording when the offer data was captured. |\n\n## Notes\n\n- You must provide either a 10-character 'asin' or a valid Amazon.nl HTTPS product 'url'.\n- Setting 'include_other_offers' to true fetches up to 10 additional merchant listings from the all-offers drawer.\n- Fields like 'list_price.amount' and 'savings_percent' return null when the product has no active discount or reference price.\n- For complete catalog details beyond offer data, use the [amazon-nl/product](/apis/amazon-nl/product) API.\n- Data comes from Amazon Netherlands and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/amazon-nl/offer",
+  "created_at": "2026-12-28T13:58:53.008Z"
+}

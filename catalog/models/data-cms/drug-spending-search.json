@@ -1,0 +1,63 @@
+{
+  "name": "data-cms/drug-spending-search",
+  "display_name": "CMS data.cms.gov Drug Spending Search",
+  "type": "api",
+  "vendor": "CMS data.cms.gov",
+  "vendor_slug": "data-cms",
+  "description": "Questions about one drug or a few: \"how much did Medicare spend on Eliquis in 2024\", \"how has Ozempic's cost per dose changed\", \"what does Medicaid salary for semaglutide\", \"what does Part B spend on Keytruda (J9271)\".",
+  "tags": [
+    "api",
+    "data-cms",
+    "health"
+  ],
+  "capabilities": [
+    "api",
+    "data-cms",
+    "health"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-cms/drug-spending-search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "drug"
+    ],
+    "properties": {
+      "drug": {
+        "type": "string",
+        "example": "eliquis",
+        "description": "Brand or generic name, or part of one (`Eliquis`, `apixaban`, `semaglutide`), or a Part B HCPCS code (`J9271`). Letters, digits, spaces and - / . , ( ) ' + % # &."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Drugs returned per program, largest latest-year spending first."
+      },
+      "program": {
+        "type": "string",
+        "example": "part_d",
+        "description": "Search one program; omit to search all three. `part_d`: Medicare Part D, prescriptions patients take themselves. `part_b`: Medicare Part B, drugs given in doctors' offices and hospital outpatient departments, by HCPCS code. `medicaid`: Medicaid outpatient prescriptions."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# CMS data.cms.gov Drug Spending Search API\n\nThis API searches CMS annual drug spending datasets across Medicare Part D, Medicare Part B, and Medicaid to return historical expenditure and utilization metrics for matching medications. It requires a partial or complete brand name, generic name, or Part B HCPCS code, with optional parameters to limit results or filter by program. Responses include up to five years of program spending, claim volume, dosage unit counts, beneficiary counts, and unit cost growth rates.\n\n## Use cases\n\n- Track Medicare Part D total spending, claims, and beneficiary counts for specific brand-name prescription drugs over time.\n- Compare Medicaid gross spending and average cost per dosage unit for generic medications across multiple years.\n- Analyze annual unit cost changes and compound annual growth rates (CAGR) for clinic-administered Part B therapies via HCPCS codes.\n- Identify reported drug manufacturers and review year-over-year pricing trends before manufacturer rebates.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-cms/drug-spending-search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"drug\": \"eliquis\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `drug` | string | Yes | Brand or generic name, or part of one (`Eliquis`, `apixaban`, `semaglutide`), or a Part B HCPCS code (`J9271`). Letters, digits, spaces and - / . , ( ) ' + % # &. |\n| `limit` | number | No | Drugs returned per program, largest latest-year spending first. |\n| `program` | string | No | Search one program; omit to search all three. `part_d`: Medicare Part D, prescriptions patients take themselves. `part_b`: Medicare Part B, drugs given in doctors' offices and hospital outpatient departments, by HCPCS code. `medicaid`: Medicaid outpatient prescriptions. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"datasets\": [\n    {\n      \"matches\": 1,\n      \"name\": \"Medicare Part D Spending by Drug\",\n      \"program\": \"part_d\",\n      \"source_updated_at\": \"2026-06-09\",\n      \"source_url\": \"https://data.cms.gov/summary-statistics-on-use-and-payments/medicare-medicaid-spending-by-drug/medicare-part-d-spending-by-drug\",\n      \"years\": [\n        2020\n      ]\n    }\n  ],\n  \"drug\": \"eliquis\",\n  \"license\": {\n    \"attribution\": \"Source: Centers for Medicare & Medicaid Services (CMS), Medicare Part D Spending by Drug, Medicare Part B Spending by Drug and Medicaid Spending by Drug. Use...\",\n    \"name\": \"Public domain (U.S. Government work)\",\n    \"url\": \"https://data.cms.gov/about\"\n  },\n  \"results\": [\n    {\n      \"average_sales_price\": null,\n      \"avg_spending_per_unit_cagr\": {\n        \"from_year\": 2020,\n        \"percent\": 5.1,\n        \"to_year\": 2024\n      },\n      \"avg_spending_per_unit_change\": {\n        \"from_year\": 2023,\n        \"percent\": -1.1,\n        \"to_year\": 2024\n      },\n      \"brand_name\": \"Eliquis\",\n      \"generic_name\": \"Apixaban\",\n      \"hcpcs_code\": null,\n      \"hcpcs_description\": null,\n      \"manufacturers\": [\n        \"BMS Primarycare\"\n      ],\n      \"name_note\": null,\n      \"program\": \"part_d\",\n      \"source_url\": \"https://data.cms.gov/summary-statistics-on-use-and-payments/medicare-medicaid-spending-by-drug/medicare-part-d-spending-by-drug\",\n      \"years\": [\n        {\n          \"avg_spending_per_beneficiary\": 4695.1157126,\n          \"avg_spending_per_claim\": 863.41559248,\n          \"avg_spending_per_dosage_unit\": 9.6370356894,\n          \"outlier\": false,\n          \"total_beneficiaries\": 4424796,\n          \"total_claims\": 24061332,\n          \"total_dosage_units\": 2156238528.8,\n          \"total_spending\": 20774929225,\n          \"year\": 2024\n        }\n      ]\n    }\n  ],\n  \"source_updated_at\": \"2026-06-09\",\n  \"source_url\": \"https://data.cms.gov/summary-statistics-on-use-and-payments/medicare-medicaid-spending-by-drug\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `datasets[].matches` | The number of matching drug records found in that specific program's dataset. |\n| `results[].brand_name` | The commercial brand name of the drug as recorded in CMS datasets. |\n| `results[].generic_name` | The chemical or generic name of the active ingredient. |\n| `results[].program` | The CMS program reporting the data: part_d for outpatient prescription benefits, part_b for provider-administered drugs, or medicaid. |\n| `results[].avg_spending_per_unit_cagr.percent` | The compound annual growth rate percentage for average spending per dosage unit across the evaluated multi-year period. |\n| `results[].years[].year` | The four-digit calendar year for the reported annual summary metrics. |\n| `results[].years[].total_spending` | Total gross drug spending in US dollars before manufacturer rebates. |\n| `results[].years[].total_dosage_units` | Total count of dosage units (such as tablets, capsules, or milliliters) reimbursed during the calendar year. |\n| `results[].years[].total_beneficiaries` | Total number of unique Medicare beneficiaries receiving the drug; this field is null for Medicaid records. |\n| `results[].years[].outlier` | Boolean flag indicating whether CMS designated the record as an expenditure or utilization outlier for that year. |\n\n## Notes\n\n- Search queries against the drug parameter match brand names, generic names, and HCPCS codes case-insensitively.\n- Reported spending figures are gross expenditures that do not deduct manufacturer rebates or price concessions.\n- Queries with no matching drug records return an empty results array with dataset match counts set to 0.\n- To analyze overall highest-expenditure drugs rather than searching specific names, query [data-cms/drug-spending-top](/apis/data-cms/drug-spending-top), or use [data-cms/drug-spending-records-list](/apis/data-cms/drug-spending-records-list) for complete dataset downloads.\n- Data comes from CMS data.cms.gov and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-cms/drug-spending-search",
+  "created_at": "2026-12-28T14:26:12.227Z"
+}

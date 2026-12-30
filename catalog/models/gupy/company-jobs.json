@@ -1,0 +1,86 @@
+{
+  "name": "gupy/company-jobs",
+  "display_name": "Gupy Brazil job boards Company Jobs",
+  "type": "api",
+  "vendor": "Gupy Brazil job boards",
+  "vendor_slug": "gupy",
+  "description": "To enumerate open positions at a known Gupy employer subdomain, optionally filtered by keyword, workplace mode, city, state (name or 2-letter UF), or job type.",
+  "tags": [
+    "api",
+    "gupy",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "gupy",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/gupy/company-jobs"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A pasted employer career page URL: https://<company>.gupy.io/. Exactly one of company or url. Pattern: ^https?://."
+      },
+      "city": {
+        "type": "string",
+        "description": "Case-insensitive city substring filter."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page number (1 to 1000, default 1)."
+      },
+      "query": {
+        "type": "string",
+        "description": "Case-insensitive substring filter over title, department, city, and state."
+      },
+      "state": {
+        "type": "string",
+        "description": "Filter by Brazilian state name (e.g. São Paulo) or 2-letter code (e.g. SP)."
+      },
+      "company": {
+        "type": "string",
+        "example": "qualitydigital",
+        "description": "The employer's Gupy subdomain (e.g. qualitydigital, assai). Pattern: ^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$."
+      },
+      "job_type": {
+        "type": "string",
+        "description": "Filter by Gupy vacancy type substring (e.g. effective, talent_pool, internship, apprentice)."
+      },
+      "per_page": {
+        "type": "number",
+        "example": 25,
+        "description": "Number of jobs per page (1 to 100, default 25)."
+      },
+      "workplace_type": {
+        "type": "string",
+        "example": "remote",
+        "description": "Filter by workplace arrangement: remote, hybrid, or on-site."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Gupy Brazil job boards Company Jobs API\n\nThis API lists and filters active job openings from a specific employer's Gupy career portal. Requests require either the employer's Gupy subdomain identifier or their full career page URL, with optional filters for location, job type, and keywords.\n\n## Use cases\n\n- Monitor newly published job openings for a specific company over time.\n- Filter vacancies at a target employer by workplace arrangement such as remote or hybrid.\n- Extract open roles in a specific Brazilian city or state for targeted hiring analysis.\n- Collect job IDs from an employer board to retrieve full descriptions using the [gupy/job](/apis/gupy/job) endpoint.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/gupy/company-jobs\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"company\": \"qualitydigital\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `city` | string | No | Case-insensitive city substring filter. |\n| `company` | string | No | The employer's Gupy subdomain (e.g. qualitydigital, assai). Pattern: ^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$. |\n| `job_type` | string | No | Filter by Gupy vacancy type substring (e.g. effective, talent_pool, internship, apprentice). |\n| `page` | number | No | 1-based page number (1 to 1000, default 1). |\n| `per_page` | number | No | Number of jobs per page (1 to 100, default 25). |\n| `query` | string | No | Case-insensitive substring filter over title, department, city, and state. |\n| `state` | string | No | Filter by Brazilian state name (e.g. São Paulo) or 2-letter code (e.g. SP). |\n| `url` | string | No | A pasted employer career page URL: https://<company>.gupy.io/. Exactly one of company or url. Pattern: ^https?://. |\n| `workplace_type` | string | No | Filter by workplace arrangement: remote, hybrid, or on-site. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"company\": \"qualitydigital\",\n  \"company_name\": \"Quality Digital\",\n  \"company_url\": \"https://qualitydigital.gupy.io/\",\n  \"jobs\": [\n    {\n      \"city\": \"Guarulhos\",\n      \"country\": \"Brasil\",\n      \"department\": \"INFRAESTRUTURA\",\n      \"id\": 12739397,\n      \"job_type\": \"vacancy_type_effective\",\n      \"job_url\": \"https://qualitydigital.gupy.io/jobs/12739397\",\n      \"quick_apply\": false,\n      \"state\": \"São Paulo\",\n      \"state_code\": \"SP\",\n      \"title\": \"12739397 - Técnico de Suporte e Cabeamento Pleno\",\n      \"workplace_type\": \"on-site\"\n    }\n  ],\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798442211517,\n  \"page\": 1,\n  \"per_page\": 25,\n  \"source\": \"gupy.io\",\n  \"source_url\": \"https://qualitydigital.gupy.io/\",\n  \"total_company_jobs\": 48,\n  \"total_matching\": 48\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `company` | The subdomain identifier of the employer on Gupy. |\n| `company_name` | The display name of the employer. |\n| `total_matching` | The total number of job postings matching the applied search and filter criteria. |\n| `total_company_jobs` | The total count of all active job postings hosted on the company's Gupy board. |\n| `next_page` | The page index to request for the next set of results, or null if no further pages exist. |\n| `jobs[].id` | Unique integer identifier for the job vacancy. |\n| `jobs[].title` | The title of the job listing as published by the employer. |\n| `jobs[].workplace_type` | The work location model for the position, such as on-site, remote, or hybrid. |\n| `jobs[].state_code` | The two-letter Brazilian state abbreviation (UF) where the job is located. |\n| `jobs[].job_url` | The direct web URL to the job listing page on Gupy. |\n\n## Notes\n\n- You must provide exactly one target identifier: either the company subdomain or the full URL.\n- Pagination uses 1-based indexing via the page parameter (1 to 1000) and limits per_page to a maximum of 100 items.\n- Use the state parameter with either the full state name or the 2-letter state code (UF) to restrict geographic results.\n- To retrieve comprehensive details for any returned vacancy ID, call [gupy/job](/apis/gupy/job).\n- Data comes from Gupy Brazil job boards and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/gupy/company-jobs",
+  "created_at": "2026-12-28T05:14:53.313Z"
+}

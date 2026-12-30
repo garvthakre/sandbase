@@ -1,0 +1,63 @@
+{
+  "name": "zumper/trend",
+  "display_name": "Zumper rent research Trend",
+  "type": "api",
+  "vendor": "Zumper rent research",
+  "vendor_slug": "zumper",
+  "description": "Rent trend history / chart data for a market; `market` for the current statistics.",
+  "tags": [
+    "api",
+    "zumper",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "zumper",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/zumper/trend"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "slug"
+    ],
+    "properties": {
+      "slug": {
+        "type": "string",
+        "example": "alameda-ca",
+        "description": "Rent-research market: a city slug ('san-francisco-ca', 'toronto-on'), a neighborhood slug ('san-francisco-ca/soma'), or a pasted https://www.zumper.com/rent-research/... URL (a trailing '/1-beds' style segment sets `bedrooms`). Resolve names with `markets`."
+      },
+      "bedrooms": {
+        "type": "string",
+        "example": "studio",
+        "description": "Bedroom slice: studio, 1, 2, 3 or 4+ (API keys STUDIO, 1_BED, 2_BED, 3_BED, 4+_BED)."
+      },
+      "property_type": {
+        "type": "string",
+        "example": "apartments",
+        "description": "Property-type slice: apartments (AFR), condos (CFR), houses (HFR) or rooms (RFR)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Zumper rent research Trend API\n\nThis API returns approximately 25 months of historical monthly median rent values for a specified city or neighborhood. Requests require a market identifier or URL path, and can optionally be filtered by bedroom count and property type. It is designed for rendering rent trajectory charts and evaluating multi-year rental trends.\n\n## Use cases\n\n- Plotting monthly historical rent charts on localized real estate market dashboards.\n- Tracking two-year price trajectories for specific property types such as apartments or single-family houses.\n- Comparing historical rent inflation between adjacent cities or individual neighborhoods.\n- Analyzing how bedroom-specific median rents have changed relative to the broader market median over time.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/zumper/trend\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"slug\": \"alameda-ca\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `bedrooms` | string | No | Bedroom slice: studio, 1, 2, 3 or 4+ (API keys STUDIO, 1_BED, 2_BED, 3_BED, 4+_BED). |\n| `property_type` | string | No | Property-type slice: apartments (AFR), condos (CFR), houses (HFR) or rooms (RFR). |\n| `slug` | string | Yes | Rent-research market: a city slug ('san-francisco-ca', 'toronto-on'), a neighborhood slug ('san-francisco-ca/soma'), or a pasted https://www.zumper.com/rent-research/... URL (a trailing '/1-beds' style segment sets `bedrooms`). Resolve names with `markets`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"bedrooms\": null,\n  \"city\": \"Alameda\",\n  \"country\": \"US\",\n  \"currency\": \"USD\",\n  \"current_median_rent\": 2660,\n  \"first_month\": \"2024-12\",\n  \"last_month\": \"2026-12\",\n  \"last_updated\": \"2026-12-27\",\n  \"methodology\": \"Medians are computed over Zumper listings from the trailing 30 days and updated daily; figures are the display-only values of the public rent-research page.\",\n  \"modified_on\": 1798334779,\n  \"neighborhood\": null,\n  \"observed_at_ms\": 1798473685391,\n  \"points\": 25,\n  \"property_type\": null,\n  \"scope\": \"city\",\n  \"series\": [\n    {\n      \"median_rent\": 2595,\n      \"month\": \"2024-12\"\n    }\n  ],\n  \"slug\": \"alameda-ca\",\n  \"source_url\": \"https://www.zumper.com/rent-research/alameda-ca\",\n  \"state\": \"CA\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `slug` | The market identifier for the city or neighborhood used to query the data. |\n| `currency` | The three-letter ISO currency code used for the rent figures, such as USD. |\n| `current_median_rent` | The most recent monthly median rent value for the market in local currency units. |\n| `points` | The total number of monthly data points included in the returned series. |\n| `first_month` | The earliest month in the series, formatted as YYYY-MM. |\n| `last_month` | The latest month in the series, formatted as YYYY-MM. |\n| `series[].month` | The observation month, formatted as YYYY-MM. |\n| `series[].median_rent` | The median rent price for that month in local currency units. |\n\n## Notes\n\n- Market slugs can represent a city (such as `alameda-ca`) or a neighborhood (`san-francisco-ca/soma`), and valid slugs can be resolved with [zumper/markets](/apis/zumper/markets).\n- A full Zumper rent research URL can be passed into `slug`; any trailing path like `/1-beds` will automatically configure the bedroom filter.\n- Optional filters accept `studio`, `1`, `2`, `3`, or `4+` for `bedrooms`, and `apartments`, `condos`, `houses`, or `rooms` for `property_type`.\n- To retrieve current summary statistics and bedroom breakdowns instead of a monthly historical chart, use [zumper/market](/apis/zumper/market).\n- Data comes from Zumper rent research and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/zumper/trend",
+  "created_at": "2026-12-28T15:43:05.47Z"
+}

@@ -1,0 +1,86 @@
+{
+  "name": "clevelandart/search-artworks",
+  "display_name": "Cleveland Museum of Art Open Access Search Artworks",
+  "type": "api",
+  "vendor": "Cleveland Museum of Art Open Access",
+  "vendor_slug": "clevelandart",
+  "description": "Discover artworks by an artist, period, medium, or department, then call get_artwork with an ID for full provenance, tombstone, and high-res image URLs.",
+  "tags": [
+    "api",
+    "clevelandart",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "clevelandart",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/clevelandart/search-artworks"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "q": {
+        "type": "string",
+        "description": "Full-text search query, e.g. monet or landscape."
+      },
+      "cc0": {
+        "type": "boolean",
+        "example": false,
+        "description": "When true, restrict to CC0 public-domain artworks."
+      },
+      "skip": {
+        "type": "number",
+        "example": 0,
+        "description": "Skip."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Limit."
+      },
+      "artists": {
+        "type": "string",
+        "description": "Filter by artist name."
+      },
+      "has_image": {
+        "type": "boolean",
+        "example": false,
+        "description": "When true, restrict to artworks with digital images."
+      },
+      "department": {
+        "type": "string",
+        "description": "Filter by museum department."
+      },
+      "artwork_type": {
+        "type": "string",
+        "description": "Filter by artwork type, e.g. Painting, Sculpture."
+      },
+      "continuation": {
+        "type": "string",
+        "description": "Continuation."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Cleveland Museum of Art Open Access Search Artworks API\n\nThis API searches the Cleveland Museum of Art collection and returns a list of matching artwork records with metadata, display locations, and image URLs. It accepts optional search queries and filters including artist name, department, medium type, public domain status, and image availability.\n\n## Use cases\n\n- Locate collection pieces by an artist to obtain IDs for detailed lookup with [clevelandart/get-artwork](/apis/clevelandart/get-artwork).\n- Filter museum holdings by department or artwork type to populate category browsing interfaces.\n- Retrieve public-domain artworks by setting the CC0 flag for open-access image reuse.\n- Execute full-text searches against titles and descriptions to find artworks matching specific keywords.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/clevelandart/search-artworks\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `artists` | string | No | Filter by artist name. |\n| `artwork_type` | string | No | Filter by artwork type, e.g. Painting, Sculpture. |\n| `cc0` | boolean | No | When true, restrict to CC0 public-domain artworks. |\n| `continuation` | string | No | Continuation. |\n| `department` | string | No | Filter by museum department. |\n| `has_image` | boolean | No | When true, restrict to artworks with digital images. |\n| `limit` | number | No | Limit. |\n| `q` | string | No | Full-text search query, e.g. monet or landscape. |\n| `skip` | number | No | Skip. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"items\": [\n    {\n      \"accession_number\": \"1915.534\",\n      \"artwork_type\": \"Painting\",\n      \"creation_date\": \"c. 1765\",\n      \"creators\": [\n        \"John Singleton Copley (American, born the thirteen colonies, 1738–1815)\"\n      ],\n      \"culture\": [\n        \"United States\"\n      ],\n      \"current_location\": \"204 Colonial American\",\n      \"department\": \"American Painting and Sculpture\",\n      \"id\": 94979,\n      \"share_license_status\": \"CC0\",\n      \"technique\": \"oil on canvas\",\n      \"title\": \"Nathaniel Hurd\",\n      \"url\": \"https://clevelandart.org/art/1915.534\",\n      \"web_image_url\": \"https://openaccess-cdn.clevelandart.org/1915.534/1915.534_web.jpg\"\n    }\n  ],\n  \"limit\": 10,\n  \"skip\": 0,\n  \"source_url\": \"https://openaccess-api.clevelandart.org/api/artworks/?limit=10&skip=0\",\n  \"total\": 68828\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `items[].id` | Unique integer identifier for the artwork record. |\n| `items[].accession_number` | Museum accession number assigned to the object, formatted as a string. |\n| `items[].title` | Title or object name of the artwork. |\n| `items[].creators[]` | List of strings detailing the artist or maker names, nationalities, and birth/death dates. |\n| `items[].creation_date` | Estimated or exact date range when the artwork was made. |\n| `items[].department` | Name of the curatorial department managing the artwork. |\n| `items[].share_license_status` | Copyright or open-access licensing tier, such as 'CC0'. |\n| `items[].web_image_url` | Direct URL to a web-optimized JPEG image of the artwork. |\n| `total` | Total number of artworks matching the search parameters across the full collection. |\n\n## Notes\n\n- Pagination is controlled using the `limit` parameter to specify page size and `skip` to offset results.\n- Boolean parameters `cc0` and `has_image` filter results exclusively to open-access works or records with digital media.\n- Use the integer `id` from any result item to query [clevelandart/get-artwork](/apis/clevelandart/get-artwork) for full provenance, tombstone text, and high-resolution assets.\n- Data comes from Cleveland Museum of Art Open Access and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/clevelandart/search-artworks",
+  "created_at": "2026-12-28T14:19:26.074Z"
+}

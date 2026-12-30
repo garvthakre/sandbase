@@ -1,0 +1,118 @@
+{
+  "name": "iea/data",
+  "display_name": "IEA Data",
+  "type": "api",
+  "vendor": "IEA",
+  "vendor_slug": "iea",
+  "description": "Observations from one free IEA dataset for the given countries (ISO3 or IEA names, required, up to 50), optionally filtered by products, flows (balance flows or price sectors), indicators (data-browser indicators such…",
+  "tags": [
+    "api",
+    "iea",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "iea",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/iea/data"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "countries",
+      "dataset_id"
+    ],
+    "properties": {
+      "flows": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Stats flow codes (TES, TFC, INDPROD, IMPORTS, EXPORTS, TOTIND, TOTTRANS, RESIDENT, ...; CO2: CO2FUEL, ELECHEAT, TOTTRANS, TOTIND, RESIDENT, ...) or price sectors (RESID, IND, TRANS, COMM, ELGEN). Not for MES."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page of the same query; maximum offset 200000."
+      },
+      "year_to": {
+        "type": "number",
+        "example": 1960,
+        "description": "Year to."
+      },
+      "products": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Stats product codes (TOTAL, COAL, NATGAS, ELECTR, MTOTOIL, COMRENEW, GEOTHERM, HEAT, TOTPRODS; CO2: COAL, OIL, GAS, OTHER, TOTAL), MES product names (Wind, Solar, Nuclear, Hydro, Coal, Natural gas, Net electricity production, ...) or price product codes (ELECTR, NATGAS, GASOLINE, DIESEL, LPG, KEROSENE, RESFUEL, COAL)."
+      },
+      "countries": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "FRA"
+        ],
+        "description": "Required in practice: ISO3 codes (FRA), ISO2, IEA names (France, People's Republic of China), stats codes (FRANCE, WORLD, OECDTOT, CHINAREG) or aggregate short names (EU27, OECD, IEA, World)."
+      },
+      "frequency": {
+        "type": "string",
+        "example": "A",
+        "description": "Must match the dataset (annual highlights: A; monthly electricity statistics and monthly oil prices: M)."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 20,
+        "description": "Page size."
+      },
+      "year_from": {
+        "type": "number",
+        "example": 1960,
+        "description": "Year from."
+      },
+      "dataset_id": {
+        "type": "string",
+        "example": "world-energy-balances-highlights",
+        "description": "Pattern: ^[a-z0-9-]+$."
+      },
+      "indicators": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Data-browser indicators per dataset (see `dataset`.indicators): TESbySource, TFCbySource, TFCbySector, ElecGenByFuel, ElecConsBySector, CO2BySector, CO2Intensity; prices: PRICE, PRICE CONVERTED, HEATHOUSE, COOKING, SHOWER, CARS, PRICEMONTHLY. Cannot be combined with products/flows for stats datasets."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# IEA Data API\n\nThis endpoint returns statistical energy observations from free International Energy Agency (IEA) datasets. Requests require a valid dataset identifier and at least one country or territory, with optional filters for energy flows, products, indicators, and year ranges. Results include formatted measurement values, units of measure, and standardized country identifiers.\n\n## Use cases\n\n- Retrieving historical energy balance trends for specific fuels across selected countries.\n- Comparing national energy production and consumption flows between reporting years.\n- Tracking CO2 emissions or electricity generation metrics over time using indicator filters.\n- Extracting country-level energy supply statistics for macroeconomic modeling and reporting.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/iea/data\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"countries\": [\"FRA\"], \"dataset_id\": \"world-energy-balances-highlights\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `countries` | array<string> | Yes | Required in practice: ISO3 codes (FRA), ISO2, IEA names (France, People's Republic of China), stats codes (FRANCE, WORLD, OECDTOT, CHINAREG) or aggregate short names (EU27, OECD, IEA, World). |\n| `cursor` | string | No | next_cursor from the previous page of the same query; maximum offset 200000. |\n| `dataset_id` | string | Yes | Pattern: ^[a-z0-9-]+$. |\n| `flows` | array<string> | No | Stats flow codes (TES, TFC, INDPROD, IMPORTS, EXPORTS, TOTIND, TOTTRANS, RESIDENT, ...; CO2: CO2FUEL, ELECHEAT, TOTTRANS, TOTIND, RESIDENT, ...) or price sectors (RESID, IND, TRANS, COMM, ELGEN). Not for MES. |\n| `frequency` | string | No | Must match the dataset (annual highlights: A; monthly electricity statistics and monthly oil prices: M). |\n| `indicators` | array<string> | No | Data-browser indicators per dataset (see `dataset`.indicators): TESbySource, TFCbySource, TFCbySector, ElecGenByFuel, ElecConsBySector, CO2BySector, CO2Intensity; prices: PRICE, PRICE CONVERTED, HEATHOUSE, COOKING, SHOWER, CARS, PRICEMONTHLY. Cannot be combined with products/flows for stats datasets. |\n| `page_size` | number | No | Page size. |\n| `products` | array<string> | No | Stats product codes (TOTAL, COAL, NATGAS, ELECTR, MTOTOIL, COMRENEW, GEOTHERM, HEAT, TOTPRODS; CO2: COAL, OIL, GAS, OTHER, TOTAL), MES product names (Wind, Solar, Nuclear, Hydro, Coal, Natural gas, Net electricity production, ...) or price product codes (ELECTR, NATGAS, GASOLINE, DIESEL, LPG, KEROSENE, RESFUEL, COAL). |\n| `year_from` | number | No | Year from. |\n| `year_to` | number | No | Year to. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"complete\": true,\n  \"count\": 20,\n  \"dataset_id\": \"world-energy-balances-highlights\",\n  \"next_cursor\": \"o20.43a0969d80a3e470\",\n  \"observed_at_ms\": 1798478756389,\n  \"query\": {\n    \"countries\": [\n      \"FRANCE\"\n    ],\n    \"dataset_id\": \"world-energy-balances-highlights\",\n    \"flows\": null,\n    \"frequency\": \"A\",\n    \"indicators\": null,\n    \"page_size\": 20,\n    \"products\": null,\n    \"year_from\": null,\n    \"year_to\": null\n  },\n  \"records\": [\n    {\n      \"country\": {\n        \"iea_name\": \"France\",\n        \"is_aggregate\": false,\n        \"iso3\": \"FRA\",\n        \"stats_code\": \"FRANCE\"\n      },\n      \"dataset_id\": \"world-energy-balances-highlights\",\n      \"flag\": null,\n      \"flow\": \"INDPROD\",\n      \"flow_label\": \"Indigenous production\",\n      \"frequency\": \"A\",\n      \"indicator\": null,\n      \"indicator_label\": null,\n      \"observed_at_ms\": 1798478756297,\n      \"period\": \"1990\",\n      \"product\": \"COAL\",\n      \"product_label\": \"Coal and coal products\",\n      \"record_id\": \"world-energy-balances-highlights|FRANCE|INDPROD|COAL||1990\",\n      \"scale\": null,\n      \"source_codes\": {\n        \"country\": \"FRA\",\n        \"flow\": \"INDPROD\",\n        \"flowLabel\": \"Indigenous production\",\n        \"flowOrder\": 1,\n        \"product\": \"COAL\",\n        \"productLabel\": \"Coal and coal products\",\n        \"productOrder\": 1,\n        \"short\": \"FRANCE\",\n        \"units\": \"TJ\",\n        \"value\": 346078,\n        \"year\": \"1990\"\n      },\n      \"source_updated_at\": null,\n      \"source_url\": \"https://www.iea.org/data-and-statistics/data-product/world-energy-balances-highlights\",\n      \"unit\": \"TJ\",\n      \"unit_source\": \"api.iea.org row field `units`\",\n      \"value\": \"346078\",\n      \"vintage\": null\n    }\n  ],\n  \"retrieved_at\": \"2026-12-28T17:25:56Z\",\n  \"schema_version\": \"1.0.0\",\n  \"source_updated_at\": null,\n  \"source_url\": [\n    \"https://api.iea.org/stats?series=BALANCES&countries=FRANCE\"\n  ],\n  \"total_records\": 6468,\n  \"vintage\": null,\n  \"warnings\": []\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of observation records returned in the current page. |\n| `next_cursor` | Opaque pagination token to provide in subsequent requests to retrieve the next set of results. |\n| `total_records` | The total number of records matching the query criteria across all pages. |\n| `records[].country.iso3` | Three-letter ISO 3166-1 alpha-3 country code corresponding to the observation. |\n| `records[].flow` | Standard IEA balance flow or sector code, such as INDPROD for indigenous production. |\n| `records[].product` | Standard IEA energy product code indicating the fuel type, such as COAL or NATGAS. |\n| `records[].period` | Reporting time period for the observation, formatted as a year string for annual datasets. |\n| `records[].value` | Observed metric value formatted as a decimal string, or null if no data is available. |\n| `records[].unit` | Unit of measurement associated with the observation value, such as TJ (terajoules). |\n\n## Notes\n\n- The countries parameter accepts up to 50 ISO3 codes, ISO2 codes, or IEA country names; reference values can be discovered using [iea/countries](/apis/iea/countries).\n- Pagination uses cursor-based navigation with next_cursor up to an offset limit of 200,000 records.\n- Indicators cannot be combined with flow and product filters in statistical datasets; available indicators and structure can be checked via [iea/dataset](/apis/iea/dataset).\n- Only free, Creative Commons datasets are accessible; non-free dataset IDs return a license_restricted error.\n- Data comes from IEA and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/iea/data",
+  "created_at": "2026-12-28T14:50:01.947Z"
+}

@@ -1,0 +1,63 @@
+{
+  "name": "ravenol-shop-de/list-category",
+  "display_name": "Ravenol Shop List Category",
+  "type": "api",
+  "vendor": "Ravenol Shop",
+  "vendor_slug": "ravenol-shop-de",
+  "description": "List products, packaging options, and breadcrumb structures from ravenol-shop.de category pages using a category URL with optional pagination.",
+  "tags": [
+    "api",
+    "ravenol-shop-de",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "ravenol-shop-de",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/ravenol-shop-de/list-category"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "url"
+    ],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "https://www.ravenol-shop.de/pkw/motoroel/sae-5w-30/",
+        "description": "Category URL on ravenol-shop.de, e.g. https://www.ravenol-shop.de/pkw/motoroel/sae-5w-30/ (trailing slash optional)."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based listing page. Default 1."
+      },
+      "per_page": {
+        "type": "number",
+        "example": 15,
+        "description": "Products per page: one of the shop's page sizes 15, 30, 45, 60. Default 15."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Ravenol Shop List Category API\n\nThis API retrieves product listings from a specific category page on ravenol-shop.de. It takes a full category URL along with optional pagination parameters to return product cards, category metadata, and breadcrumb navigation. Each product entry contains identifiers, pricing starting points, packaging sizes, and product URLs.\n\n## Use cases\n\n- List all engine oils or fluids available within a specific viscosity or specification category.\n- Monitor starting gross prices and base prices per liter across catalog categories.\n- Map category hierarchy and breadcrumb structures for automotive fluid navigation menus.\n- Discover product URLs within a category to queue for detailed variant lookups.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/ravenol-shop-de/list-category\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"url\": \"https://www.ravenol-shop.de/pkw/motoroel/sae-5w-30/\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `page` | number | No | 1-based listing page. Default 1. |\n| `per_page` | number | No | Products per page: one of the shop's page sizes 15, 30, 45, 60. Default 15. |\n| `url` | string | Yes | Category URL on ravenol-shop.de, e.g. https://www.ravenol-shop.de/pkw/motoroel/sae-5w-30/ (trailing slash optional). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"breadcrumb\": [\n    \"PKW\"\n  ],\n  \"category_id\": 79,\n  \"category_name\": \"SAE 5W-30\",\n  \"count\": 15,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798477397880,\n  \"page\": 1,\n  \"per_page\": 15,\n  \"products\": [\n    {\n      \"article_id\": 49,\n      \"badges\": [\n        \"USVO®-Technologie\"\n      ],\n      \"base_price\": 19.9,\n      \"base_unit\": \"1 Liter\",\n      \"currency\": \"EUR\",\n      \"description\": \"Wahres Multitalent. Vollsynthetisches MidSAPS 5W30 Motorenöl für Benzin- und Dieselmotoren. Spezifikation ACEA C3, Freigaben von VW, MB, BMW, Porsche, Fiat etc.\",\n      \"image_url\": \"https://www.ravenol-shop.de/media/image/aa/0e/3b/1111122-005-Motoroel-VMP-5w30-vollsynthetisch-Mid-SAPS_600x600.jpg\",\n      \"ordernumber\": \"1111122-005\",\n      \"pack_sizes\": [\n        \"1 Liter\"\n      ],\n      \"price_from\": 99.49,\n      \"title\": \"RAVENOL VMP SAE 5W-30\",\n      \"unit_content\": \"5 Liter\",\n      \"unit_text\": \"5 Liter (19,90 € * / 1 Liter)\",\n      \"url\": \"https://www.ravenol-shop.de/motoroel/5w-30/ravenol-vmp-5w30-vw-bmw\"\n    }\n  ],\n  \"total_pages\": 2,\n  \"url\": \"https://www.ravenol-shop.de/pkw/motoroel/sae-5w-30/\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `category_id` | The internal numerical identifier for the requested category. |\n| `breadcrumb[]` | Hierarchical category path elements leading to the current page. |\n| `total_pages` | The total number of listing pages available for the given category and page size. |\n| `products[].article_id` | The internal numeric identifier for the product article. |\n| `products[].ordernumber` | The catalog order number or SKU for the default product variant. |\n| `products[].price_from` | The lowest gross retail price available for the product in the specified currency. |\n| `products[].base_price` | The calculated reference price per standardized unit, such as per 1 liter. |\n| `products[].pack_sizes[]` | Available container size options for the product, such as '1 Liter' or '5 Liter'. |\n| `products[].url` | The absolute URL pointing to the individual product's detail page. |\n\n## Notes\n\n- The `url` parameter accepts standard ravenol-shop.de category URLs, with or without a trailing slash.\n- The `per_page` parameter only accepts the shop's fixed page sizes: 15, 30, 45, or 60.\n- Product cards show minimum gross prices; use [ravenol-shop-de/get-product](/apis/ravenol-shop-de/get-product) with the product URL to retrieve complete pricing across all specific pack sizes.\n- Data comes from Ravenol Shop and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/ravenol-shop-de/list-category",
+  "created_at": "2026-12-28T15:18:45.487Z"
+}

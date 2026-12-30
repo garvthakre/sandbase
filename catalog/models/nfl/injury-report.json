@@ -1,0 +1,64 @@
+{
+  "name": "nfl/injury-report",
+  "display_name": "NFL.com Injury Report",
+  "type": "api",
+  "vendor": "NFL.com",
+  "vendor_slug": "nfl",
+  "description": "Pull weekly NFL player practice participation details and game status designations by season, week, season type, and team abbreviation.",
+  "tags": [
+    "api",
+    "nfl",
+    "sports"
+  ],
+  "capabilities": [
+    "api",
+    "nfl",
+    "sports"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/nfl/injury-report"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "team": {
+        "type": "string",
+        "description": "Club UUID (e.g. 10400200-f401-4e53-5175-0974e4f16cf7) or NFL abbreviation (ATL, AZ, KC, LAR, LV, WAS...). Pattern: ^[A-Za-z0-9-]+$."
+      },
+      "week": {
+        "type": "number",
+        "example": 10,
+        "description": "Week number. Defaults to the current league week (required when `season` is not the current season)."
+      },
+      "season": {
+        "type": "number",
+        "example": 1920,
+        "description": "Season year (e.g. 2026). Defaults to the current league calendar season."
+      },
+      "season_type": {
+        "type": "string",
+        "description": "Season type: PRE, REG or POST (case-insensitive). Defaults to the current calendar phase, REG for other seasons. Pattern: ^([Pp][Rr][Ee]|[Rr][Ee][Gg]|[Pp][Oo][Ss][Tt])$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NFL.com Injury Report API\n\nThe NFL.com Injury Report API returns official practice participation details and game-status injury designations for NFL players on a weekly basis. Users can query reports league-wide or target a specific club using team identifiers, season years, and week numbers. When parameters are omitted, it defaults to the current league calendar week and season phase.\n\n## Use cases\n\n- Tracking weekly practice participation changes (full, limited, or did not participate) for fantasy football lineups.\n- Checking official final game designations such as Questionable, Doubtful, or Out ahead of kickoff.\n- Filtering injury reports for a single franchise using club abbreviations like ATL or KC.\n- Auditing historical weekly injury reports across prior regular and postseason weeks.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/nfl/injury-report\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `season` | number | No | Season year (e.g. 2026). Defaults to the current league calendar season. |\n| `season_type` | string | No | Season type: PRE, REG or POST (case-insensitive). Defaults to the current calendar phase, REG for other seasons. Pattern: ^([Pp][Rr][Ee]/[Rr][Ee][Gg]/[Pp][Oo][Ss][Tt])$. |\n| `team` | string | No | Club UUID (e.g. 10400200-f401-4e53-5175-0974e4f16cf7) or NFL abbreviation (ATL, AZ, KC, LAR, LV, WAS...). Pattern: ^[A-Za-z0-9-]+$. |\n| `week` | number | No | Week number. Defaults to the current league week (required when `season` is not the current season). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 343,\n  \"country\": \"US\",\n  \"language\": \"en\",\n  \"observed_at_ms\": 1798475789190,\n  \"report_date\": \"2026-12-26\",\n  \"reports\": [\n    {\n      \"injuries\": [\n        \"Hamstring\"\n      ],\n      \"injury_status\": \"OUT\",\n      \"player\": {\n        \"display_name\": \"Billy Bowman Jr.\",\n        \"first_name\": \"Billy\",\n        \"gsis_id\": \"00-0040156\",\n        \"headshot_url\": \"https://static.www.nfl.com/image/upload/t_q-best/league/mbkdinv8urtidys4hfwe\",\n        \"id\": \"3200424f-5766-9654-778d-1d85c852b173\",\n        \"last_name\": \"Bowman\",\n        \"position\": \"CB\"\n      },\n      \"practice_days\": [\n        {\n          \"date\": \"2026-12-23\",\n          \"status\": \"FULL\"\n        }\n      ],\n      \"practice_injuries\": [\n        \"Hamstring\"\n      ],\n      \"practice_status\": \"DIDNOT\",\n      \"report_date\": \"2026-12-25\",\n      \"season\": 2026,\n      \"season_type\": \"REG\",\n      \"team\": {\n        \"abbreviation\": \"ATL\",\n        \"full_name\": \"Atlanta Falcons\",\n        \"id\": \"10400200-f401-4e53-5175-0974e4f16cf7\",\n        \"logo_url\": \"https://static.www.nfl.com/t_q-best/league/api/clubs/logos/ATL\",\n        \"web_url\": \"https://www.nfl.com/teams/atlanta-falcons/\"\n      },\n      \"week\": 16\n    }\n  ],\n  \"season\": 2026,\n  \"season_type\": \"REG\",\n  \"source_url\": \"https://www.nfl.com/injuries/league/2026/reg16\",\n  \"team\": null,\n  \"week\": 16,\n  \"weeks_available\": [\n    1\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Total number of individual player injury report records returned for the specified week. |\n| `reports[].injury_status` | Official game-status designation for the upcoming matchup, such as OUT, DOUBTFUL, or QUESTIONABLE (null if no final status is assigned). |\n| `reports[].injuries[]` | Specific body part or injury classification listed for the player's game status. |\n| `reports[].practice_status` | Most recent practice participation designation, such as FULL, LIMITED, or DIDNOT. |\n| `reports[].practice_days[].date` | Date of the logged practice session in ISO 8601 YYYY-MM-DD format. |\n| `reports[].practice_days[].status` | Participation level recorded on that specific practice date (e.g., FULL, LIMITED, or DIDNOT). |\n| `reports[].player.gsis_id` | The NFL GSIS player identifier formatted as a hyphenated code (e.g., 00-0040156). |\n| `reports[].team.abbreviation` | Standard uppercase NFL team abbreviation, such as ATL. |\n| `weeks_available[]` | List of integer week numbers that currently have available injury reports for the selected season and phase. |\n\n## Notes\n\n- The `week` parameter is required when requesting data for any season other than the current league calendar season.\n- The `team` parameter accepts either an official NFL club abbreviation (e.g., ATL, KC, LAR) or a club UUID.\n- For active team personnel and depth charts matching these reports, cross-reference with [nfl/team-roster](/apis/nfl/team-roster) or discover team identifiers via [nfl/teams](/apis/nfl/teams).\n- Data comes from NFL.com and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/nfl/injury-report",
+  "created_at": "2026-12-28T15:04:43.352Z"
+}

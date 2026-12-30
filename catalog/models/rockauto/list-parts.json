@@ -1,0 +1,59 @@
+{
+  "name": "rockauto/list-parts",
+  "display_name": "RockAuto parts catalog List Parts",
+  "type": "api",
+  "vendor": "RockAuto parts catalog",
+  "vendor_slug": "rockauto",
+  "description": "After list_catalog_children gives a carcode and a parttype id (or suggest_vehicle plus a known part type id such as 1684 Brake Pad).",
+  "tags": [
+    "api",
+    "rockauto",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "rockauto",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/rockauto/list-parts"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "carcode",
+      "parttype"
+    ],
+    "properties": {
+      "carcode": {
+        "type": "string",
+        "example": "3308939",
+        "description": "Vehicle id, e.g. `3308939` (2015 Toyota Camry 2.5L L4). Pattern: ^[0-9]{1,10}$."
+      },
+      "parttype": {
+        "type": "string",
+        "example": "1684",
+        "description": "Part type id, e.g. `1684` (Brake Pad). Pattern: ^[0-9]{1,10}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# RockAuto parts catalog List Parts API\n\nThis API retrieves the complete catalog listing of replacement parts for a specific vehicle and part category. It requires a numeric vehicle identifier (`carcode`) and a numeric part type identifier (`parttype`). The endpoint returns all matching products in a single response without pagination.\n\n## Use cases\n\n- Display all available replacement parts for a selected vehicle component in an e-commerce catalog.\n- Compare pricing, core charges, and product tiers across different manufacturers for a specific repair job.\n- Filter available inventory by vehicle position and component material specifications.\n- Check regional market availability and closeout status for specific automotive aftermarket parts.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/rockauto/list-parts\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"carcode\": \"3308939\", \"parttype\": \"1684\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `carcode` | string | Yes | Vehicle id, e.g. `3308939` (2015 Toyota Camry 2.5L L4). Pattern: ^[0-9]{1,10}$. |\n| `parttype` | string | Yes | Part type id, e.g. `1684` (Brake Pad). Pattern: ^[0-9]{1,10}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"carcode\": \"3308939\",\n  \"count\": 79,\n  \"engine\": \"2.5L L4\",\n  \"observed_at_ms\": 1798474283852,\n  \"part_type_name\": \"Brake Pad\",\n  \"parts\": [\n    {\n      \"attributes\": [\n        {\n          \"name\": \"Position\",\n          \"value\": \"Front\"\n        }\n      ],\n      \"availability\": null,\n      \"carcode\": \"3308939\",\n      \"category\": null,\n      \"closeout\": true,\n      \"core_charge\": {\n        \"amount\": 0,\n        \"currency\": \"USD\",\n        \"display\": \"$0.00\"\n      },\n      \"detail_url\": \"https://www.rockauto.com/en/moreinfo.php?pk=18591581&cc=3308939&pt=1684\",\n      \"fitment_note\": \"Front; Organic\",\n      \"image_url\": \"https://www.rockauto.com/info/796/796_D1293_1.jpg\",\n      \"manufacturer\": \"BB BRAKES\",\n      \"markets\": [\n        \"US\"\n      ],\n      \"notes\": [\n        \"Front; Organic [ Wholesaler Closeout -- 30 Day Warranty ]\"\n      ],\n      \"option_description\": null,\n      \"pack_size\": 1,\n      \"part_number\": \"D1293\",\n      \"partkey\": \"18591581\",\n      \"parttype\": \"1684\",\n      \"price\": {\n        \"amount\": 10.39,\n        \"currency\": \"USD\",\n        \"display\": \"$10.39\"\n      },\n      \"sort_group\": \"Economy\",\n      \"thumbnail_url\": \"https://www.rockauto.com/info/796/796_D1293_1__ra_m.jpg\",\n      \"total\": {\n        \"amount\": 10.39,\n        \"currency\": \"USD\",\n        \"display\": \"$10.39\"\n      },\n      \"warehouse\": \"77478\"\n    }\n  ],\n  \"parttype\": \"1684\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Total number of parts returned in the listing for this vehicle and part type combination. |\n| `parts[].partkey` | Unique numeric identifier for the specific catalog listing entry. |\n| `parts[].manufacturer` | Brand name of the part manufacturer. |\n| `parts[].part_number` | Manufacturer part number for the listed item. |\n| `parts[].sort_group` | Quality or pricing tier assigned to the part, such as 'Economy'. |\n| `parts[].price.amount` | Base purchase price of the part as a numeric value in USD. |\n| `parts[].core_charge.amount` | Required deposit amount for returning the replaced part, formatted as a numeric value in USD. |\n| `parts[].attributes[].name` | Name of a specific part attribute, such as 'Position' or 'BrakePadMaterial'. |\n| `parts[].markets[]` | Two-letter country codes where the part is designated for sale, such as 'US' or 'CA'. |\n| `parts[].detail_url` | External web link containing extended technical information for the part. |\n\n## Notes\n\n- Both `carcode` and `parttype` must be numeric strings matching the pattern `^[0-9]{1,10}$`.\n- You can retrieve vehicle codes using [rockauto/suggest-vehicle](/apis/rockauto/suggest-vehicle) and discover part type IDs via [rockauto/list-catalog-children](/apis/rockauto/list-catalog-children).\n- The endpoint does not use pagination; all matching parts are returned together in the `parts` array.\n- Data comes from RockAuto parts catalog and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/rockauto/list-parts",
+  "created_at": "2026-12-28T15:21:53.128Z"
+}

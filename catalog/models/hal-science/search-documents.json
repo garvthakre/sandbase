@@ -1,0 +1,81 @@
+{
+  "name": "hal-science/search-documents",
+  "display_name": "HAL Open Archive Search Documents",
+  "type": "api",
+  "vendor": "HAL Open Archive",
+  "vendor_slug": "hal-science",
+  "description": "Use when searching HAL (hal.science) for academic articles, preprints, conference papers, theses, or open-access French and international research.",
+  "tags": [
+    "api",
+    "hal-science",
+    "search"
+  ],
+  "capabilities": [
+    "api",
+    "hal-science",
+    "search"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/hal-science/search-documents"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "sort": {
+        "type": "string",
+        "example": "relevance",
+        "description": "Result ordering. Defaults to relevance."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum number of documents to return (1-50). Defaults to 10."
+      },
+      "query": {
+        "type": "string",
+        "example": "Lecun",
+        "description": "Search query text (keywords, title, author, or Solr expression)."
+      },
+      "start": {
+        "type": "number",
+        "example": 10,
+        "description": "Zero-based result offset for pagination. Defaults to 0."
+      },
+      "domain": {
+        "type": "string",
+        "description": "Optional HAL scientific domain code prefix (e.g. info, math, phys, spi, shs, sdv)."
+      },
+      "doc_type": {
+        "type": "string",
+        "description": "Optional HAL document type code (e.g. ART, COMM, THESE, UNDEFINED, OUV, COUV, POSTER, REPORT)."
+      },
+      "open_access_only": {
+        "type": "boolean",
+        "example": false,
+        "description": "When true, restrict results to open-access documents with full text."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# HAL Open Archive Search Documents API\n\nThis API searches scholarly documents indexed in the HAL Open Archive repository based on keyword queries or Solr expressions. It accepts filters for scientific domain prefixes, document types, and full-text open-access availability. Each result contains bibliographic metadata including authors, publication dates, document identifiers, and download links when accessible.\n\n## Use cases\n\n- Find open-access PDF preprints and journal articles authored by a specific researcher.\n- Retrieve recent computer science conference papers and journal publications by domain code.\n- Check bibliographic metadata and persistent DOI or HAL identifiers for scientific publications.\n- Monitor research output across specific academic institutions or disciplines over time.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/hal-science/search-documents\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"Lecun\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `doc_type` | string | No | Optional HAL document type code (e.g. ART, COMM, THESE, UNDEFINED, OUV, COUV, POSTER, REPORT). |\n| `domain` | string | No | Optional HAL scientific domain code prefix (e.g. info, math, phys, spi, shs, sdv). |\n| `limit` | number | No | Maximum number of documents to return (1-50). Defaults to 10. |\n| `open_access_only` | boolean | No | When true, restrict results to open-access documents with full text. |\n| `query` | string | Yes | Search query text (keywords, title, author, or Solr expression). |\n| `sort` | string | No | Result ordering. Defaults to relevance. |\n| `start` | number | No | Zero-based result offset for pagination. Defaults to 0. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"continuation\": \"10\",\n  \"items\": [\n    {\n      \"abstract_text\": \"L’entérocolite ulcéro-nécrosante (ECUN) est la maladie digestive la plus grave du nouveau-né prématuré et fait partie des urgences chirurgicale en néonatalog...\",\n      \"authors\": [\n        \"Sophia Schönherr-Hellec\"\n      ],\n      \"doc_type\": \"ART\",\n      \"docid\": \"5131498\",\n      \"doi\": null,\n      \"domains\": [\n        \"0.sdv\"\n      ],\n      \"hal_id\": \"hal-05131498\",\n      \"journal_title\": \"Médecine thérapeutique pédiatrie-MTP\",\n      \"keywords\": [\n        \"Entérocolite-ulcéronécrosante\"\n      ],\n      \"languages\": [\n        \"fr\"\n      ],\n      \"open_access\": false,\n      \"pdf_url\": null,\n      \"publication_date\": \"2017\",\n      \"submitted_date\": \"2025-06-26 14:45:01\",\n      \"subtitle\": null,\n      \"title\": \"Dysbiose et microbiote intestinal du nouveau-né prématuré : l’entérocolite ulcéro-nécrosante\",\n      \"uri\": \"https://hal.science/hal-05131498v1\",\n      \"version\": 1\n    }\n  ],\n  \"limit\": 10,\n  \"query\": \"Lecun\",\n  \"start\": 0,\n  \"total_found\": 73\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `continuation` | String offset token indicating the starting index for the next page of results. |\n| `total_found` | Total count of matching documents found in the archive for the given query. |\n| `items[].hal_id` | Unique HAL identifier assigned to the document, such as hal-05083427. |\n| `items[].doc_type` | HAL document type classification code, such as ART for journal article or COUV for book chapter. |\n| `items[].open_access` | Boolean indicating whether the full-text document is openly accessible. |\n| `items[].pdf_url` | Direct download URL for the full-text PDF, or null if not available. |\n| `items[].domains[]` | Hierarchical subject domain code string, such as 0.info or 1.info.info-ai. |\n| `items[].publication_date` | Date the document was published, formatted as YYYY, YYYY-MM, or YYYY-MM-DD. |\n| `items[].uri` | Web URL pointing to the document's landing page on the HAL platform. |\n\n## Notes\n\n- Pagination is controlled using the start offset and limit parameters (maximum 50 items per page), with continuation indicating the next page offset.\n- Set open_access_only to true to filter results strictly to records with downloadable full text in pdf_url.\n- To look up detailed information on specific authors discovered in search results, use [hal-science/search-authors](/apis/hal-science/search-authors), or inspect full record metadata via [hal-science/get-document](/apis/hal-science/get-document).\n- Data comes from HAL Open Archive and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/hal-science/search-documents",
+  "created_at": "2026-12-28T14:46:00.773Z"
+}

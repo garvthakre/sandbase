@@ -1,8 +1,8 @@
-# SandBase data APIs · `pipixia/app/short-url` to `reddit/search`
+# SandBase data APIs · `flickr/photo-detail` to `gazzettaufficiale-it/list-latest-acts`
 
-Page 20 of 30 · [All api ranges](../INDEX.md#api) · [Previous page](api-19.md) · [Next page](api-21.md)
+Page 20 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-19.md) · [Next page](api-21.md)
 
-[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1845 of 4384)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
+[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1882 of 7680)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
 
 Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https://sandbaseai.github.io/cli/#inspect) before running a request.
 
@@ -10,155 +10,155 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
-| [`pipixia/app/short-url`](../models/pipixia/app/short-url.md) | 0.001 / call | sync | Returns a shortened link for a specified web address. Takes an original web link as input and converts it into a… |
-| [`pipixia/app/user-follower-list`](../models/pipixia/app/user-follower-list.md) | 0.001 / call | sync | Returns a list of followers for a specified Pipixia user account. Supports pagination through cursor tokens to… |
-| [`pipixia/app/user-following-list`](../models/pipixia/app/user-following-list.md) | 0.001 / call | sync | Retrieves the list of accounts followed by a specified Pipixia user. Returns profile summaries and engagement… |
-| [`pipixia/app/user-info`](../models/pipixia/app/user-info.md) | 0.001 / call | sync | Retrieves public profile details for a Pipixia user, including avatar image URLs. Takes a user identifier obtained… |
-| [`pipixia/app/user-post-list`](../models/pipixia/app/user-post-list.md) | 0.001 / call | sync | Returns a list of posts, including videos and photos, for a specified user profile. Supports pagination via cursor and… |
-| [`polymarket/activity`](../models/polymarket/activity.md) | 0.012 / call | sync | A wallet's activity feed: trades, splits, merges, redemptions, rewards and conversions, with time-range and type… |
-| [`polymarket/book`](../models/polymarket/book.md) | 0.012 / call | sync | Retrieves the order book summary for a specific token ID. Includes bids, asks, market details, and last trade price. |
-| [`polymarket/builders-leaderboard`](../models/polymarket/builders-leaderboard.md) | 0.012 / call | sync | Leaderboard of Polymarket builders (apps routing orders) by volume for a time period. |
-| [`polymarket/builders-volume`](../models/polymarket/builders-volume.md) | 0.012 / call | sync | Daily, weekly or monthly volume of Polymarket builders over time. |
-| [`polymarket/clob-markets`](../models/polymarket/clob-markets.md) | 0.012 / call | sync | Returns all CLOB-level parameters for a market in a single call — tokens, tick size, base fees, rewards, RFQ status,… |
-| [`polymarket/closed-positions`](../models/polymarket/closed-positions.md) | 0.012 / call | sync | A wallet's closed positions with realized PnL, newest first, from the Data API v2. |
-| [`polymarket/comments`](../models/polymarket/comments.md) | 0.00044 / call (free quota) | sync | List comments from Polymarket. Returns the official Polymarket API response unchanged. |
-| [`polymarket/comments-by-id`](../models/polymarket/comments-by-id.md) | 0.00044 / call (free quota) | sync | Get comments by comment id from Polymarket. Returns the official Polymarket API response unchanged. |
-| [`polymarket/comments-user-address`](../models/polymarket/comments-user-address.md) | 0.00044 / call (free quota) | sync | Get comments by user address from Polymarket. Returns the official Polymarket API response unchanged. |
-| [`polymarket/events`](../models/polymarket/events.md) | 0.00044 / call (free quota) | sync | List events with offset based pagination and filter parameters. |
-| [`polymarket/events-by-id`](../models/polymarket/events-by-id.md) | 0.00044 / call (free quota) | sync | Get event by id from Polymarket. Returns the official Polymarket API response unchanged. |
-| [`polymarket/events-keyset`](../models/polymarket/events-keyset.md) | 0.00044 / call (free quota) | sync | List events with cursor based keyset pagination. Use next_cursor as after_cursor to fetch the next page. The offset… |
-| [`polymarket/events-slug`](../models/polymarket/events-slug.md) | 0.00044 / call (free quota) | sync | Get event by slug from Polymarket. Returns the official Polymarket API response unchanged. |
-| [`polymarket/events-tags`](../models/polymarket/events-tags.md) | 0.00044 / call (free quota) | sync | Get event tags from Polymarket. Returns the official Polymarket API response unchanged. |
-| [`polymarket/fee-rate`](../models/polymarket/fee-rate.md) | 0.012 / call | sync | Retrieves the base fee rate for a specific token ID. The fee rate can be provided either as a query parameter or as a… |
-| [`polymarket/fee-rate-by-token-id`](../models/polymarket/fee-rate-by-token-id.md) | 0.012 / call | sync | Retrieves the base fee rate for a specific token ID using the token ID as a path parameter. |
-| [`polymarket/holders`](../models/polymarket/holders.md) | 0.00044 / call (free quota) | sync | Top holders of each outcome token in a market by condition ID, with balances and optional PnL. |
-| [`polymarket/last-trade-price`](../models/polymarket/last-trade-price.md) | 0.012 / call | sync | Retrieves the last trade price and side for a specific token ID. Returns default values of 0.5 for price and empty… |
-| [`polymarket/leaderboard`](../models/polymarket/leaderboard.md) | 0.012 / call | sync | Polymarket trader leaderboard by PnL or volume, for a time period and category. |
-| [`polymarket/live-volume`](../models/polymarket/live-volume.md) | 0.00044 / call (free quota) | sync | Live taker volume for an event by event ID, in total and per market. |
-| [`polymarket/market-positions`](../models/polymarket/market-positions.md) | 0.012 / call | sync | Positions held in one market by condition ID, with each holder wallet, size, value and PnL. |
-| [`polymarket/markets`](../models/polymarket/markets.md) | 0.00044 / call (free quota) | sync | List markets from Polymarket. Returns the official Polymarket API response unchanged. |
-| [`polymarket/markets-by-id`](../models/polymarket/markets-by-id.md) | 0.00044 / call (free quota) | sync | Get market by id from Polymarket. Returns the official Polymarket API response unchanged. |
-| [`polymarket/markets-by-token`](../models/polymarket/markets-by-token.md) | 0.00044 / call | sync | Get market by token from Polymarket. Returns the official Polymarket API response unchanged. |
-| [`polymarket/markets-keyset`](../models/polymarket/markets-keyset.md) | 0.00044 / call (free quota) | sync | List markets (keyset pagination) from Polymarket. Returns the official Polymarket API response unchanged. |
-| [`polymarket/markets-slug`](../models/polymarket/markets-slug.md) | 0.00044 / call | sync | Get market by slug from Polymarket. Returns the official Polymarket API response unchanged. |
-| [`polymarket/markets-tags`](../models/polymarket/markets-tags.md) | 0.00044 / call (free quota) | sync | Get market tags by id from Polymarket. Returns the official Polymarket API response unchanged. |
-| [`polymarket/midpoint`](../models/polymarket/midpoint.md) | 0.012 / call | sync | Retrieves the midpoint price for a specific token ID. The midpoint is calculated as the average of the best bid and… |
-| [`polymarket/oi`](../models/polymarket/oi.md) | 0.00044 / call (free quota) | sync | Open interest in USDC for one or more markets by condition ID. |
-| [`polymarket/positions`](../models/polymarket/positions.md) | 0.012 / call | sync | A wallet's positions across their lifecycle (open, redeemable, mergeable, closed), with size, average price, current… |
-| [`polymarket/price`](../models/polymarket/price.md) | 0.012 / call | sync | Retrieves the best market price for a specific token ID and side (bid or ask). Returns the best bid price for BUY side… |
-| [`polymarket/prices-history`](../models/polymarket/prices-history.md) | 0.012 / call | sync | Get prices history from Polymarket. Returns the official Polymarket API response unchanged. |
-| [`polymarket/public-profile`](../models/polymarket/public-profile.md) | 0.00044 / call (free quota) | sync | Get public profile by wallet address from Polymarket. Returns the official Polymarket API response unchanged. |
-| [`polymarket/public-search`](../models/polymarket/public-search.md) | 0.012 / call | sync | Search markets, events, and profiles from Polymarket. Returns the official Polymarket API response unchanged. |
-| [`polymarket/rewards-markets`](../models/polymarket/rewards-markets.md) | 0.012 / call | sync | Get raw rewards for a specific market from Polymarket. Returns the official Polymarket API response unchanged. |
-| [`polymarket/rewards-markets-current`](../models/polymarket/rewards-markets-current.md) | 0.012 / call | sync | Returns the current active rewards configurations for markets. |
-| [`polymarket/rewards-markets-multi`](../models/polymarket/rewards-markets-multi.md) | 0.012 / call | sync | Returns multiple markets with rewards and supports filtering and sorting. |
-| [`polymarket/sampling-markets`](../models/polymarket/sampling-markets.md) | 0.012 / call | sync | Returns sampling markets with richer descriptive metadata, token summaries, and tags. |
-| [`polymarket/sampling-simplified-markets`](../models/polymarket/sampling-simplified-markets.md) | 0.012 / call | sync | Returns sampling simplified markets with reward and token summaries. |
-| [`polymarket/series`](../models/polymarket/series.md) | 0.00044 / call (free quota) | sync | List series from Polymarket. Returns the official Polymarket API response unchanged. |
-| [`polymarket/series-by-id`](../models/polymarket/series-by-id.md) | 0.00044 / call (free quota) | sync | Get series by id from Polymarket. Returns the official Polymarket API response unchanged. |
-| [`polymarket/simplified-markets`](../models/polymarket/simplified-markets.md) | 0.012 / call | sync | Returns simplified CLOB markets with token and reward summaries. |
-| [`polymarket/sports`](../models/polymarket/sports.md) | 0.00044 / call (free quota) | sync | Get sports metadata information from Polymarket. Returns the official Polymarket API response unchanged. |
-| [`polymarket/sports-market-types`](../models/polymarket/sports-market-types.md) | 0.00044 / call (free quota) | sync | Get valid sports market types from Polymarket. Returns the official Polymarket API response unchanged. |
-| [`polymarket/spread`](../models/polymarket/spread.md) | 0.012 / call | sync | Retrieves the spread for a specific token ID. The spread is the difference between the best ask and best bid prices. |
-| [`polymarket/supported-assets`](../models/polymarket/supported-assets.md) | 0.012 / call | sync | Get supported assets for deposits and withdrawals on the bridge. |
-| [`polymarket/tags`](../models/polymarket/tags.md) | 0.00044 / call (free quota) | sync | List tags from Polymarket. Returns the official Polymarket API response unchanged. |
-| [`polymarket/tags-by-id`](../models/polymarket/tags-by-id.md) | 0.00044 / call | sync | Get tag by id from Polymarket. Returns the official Polymarket API response unchanged. |
-| [`polymarket/tags-related-tags`](../models/polymarket/tags-related-tags.md) | 0.00044 / call | sync | Get related tags (relationships) by tag id from Polymarket. Returns the official Polymarket API response unchanged. |
-| [`polymarket/tags-related-tags-tags`](../models/polymarket/tags-related-tags-tags.md) | 0.00044 / call | sync | Get tags related to a tag id from Polymarket. Returns the official Polymarket API response unchanged. |
-| [`polymarket/tags-slug`](../models/polymarket/tags-slug.md) | 0.00044 / call | sync | Get tag by slug from Polymarket. Returns the official Polymarket API response unchanged. |
-| [`polymarket/tags-slug-related-tags`](../models/polymarket/tags-slug-related-tags.md) | 0.00044 / call | sync | Get related tags (relationships) by tag slug from Polymarket. Returns the official Polymarket API response unchanged. |
-| [`polymarket/tags-slug-related-tags-tags`](../models/polymarket/tags-slug-related-tags-tags.md) | 0.00044 / call | sync | Get tags related to a tag slug from Polymarket. Returns the official Polymarket API response unchanged. |
-| [`polymarket/teams`](../models/polymarket/teams.md) | 0.00044 / call | sync | List teams from Polymarket. Returns the official Polymarket API response unchanged. |
-| [`polymarket/tick-size`](../models/polymarket/tick-size.md) | 0.012 / call | sync | Retrieves the minimum tick size (price increment) for a specific token ID. The tick size can be provided either as a… |
-| [`polymarket/tick-size-by-token-id`](../models/polymarket/tick-size-by-token-id.md) | 0.012 / call | sync | Retrieves the minimum tick size (price increment) for a specific token ID using the token ID as a path parameter. |
-| [`polymarket/time`](../models/polymarket/time.md) | 0.012 / call | sync | Returns the current Unix timestamp of the server. This can be used to synchronize client time with server time. |
-| [`polymarket/traded`](../models/polymarket/traded.md) | 0.012 / call | sync | A wallet's profile stats: total trades, biggest win, profile views and join date. |
-| [`polymarket/value`](../models/polymarket/value.md) | 0.012 / call | sync | Current USD value of a wallet's open positions, optionally limited to given markets. |
-| [`product-hunt/category-posts`](../models/product-hunt/category-posts.md) | example: 0.045 | sync | List recent product launches for a specific Product Hunt category. Requires a valid category slug and accepts an… |
-| [`product-hunt/comments`](../models/product-hunt/comments.md) | examples: 0.002084–0.006252 | sync | List discussion comments and threads from a Product Hunt post or product page. Supply a target Product Hunt URL and… |
-| [`product-hunt/leaderboard`](../models/product-hunt/leaderboard.md) | example: 0.037188 | sync | Get the top 50 Product Hunt launches for a specific week, month, or year. Accepts an optional date string and period… |
-| [`product-hunt/post-detail`](../models/product-hunt/post-detail.md) | example: 0.001 | sync | Get the current vote count, status, and metadata for an individual Product Hunt launch using its numeric post ID. |
-| [`product-hunt/profile`](../models/product-hunt/profile.md) | example: 0.004167 | sync | Get profile metadata, launch details, and community ratings for a Product Hunt listing using its page URL. |
-| [`product-hunt/reviews`](../models/product-hunt/reviews.md) | examples: 0.002084–0.006252 | sync | Retrieve star ratings, user feedback, pros, and cons for products on Product Hunt using a product URL. |
-| [`product-hunt/trending`](../models/product-hunt/trending.md) | examples: 0.002084–0.004168 | sync | List trending products from Product Hunt over a selectable lookback window up to 30 days. Results include product… |
-| [`product-recalls/eu-recall-detail`](../models/product-recalls/eu-recall-detail.md) | example: 0.001917 | sync | Get details for an individual EU Safety Gate product recall using its alert number. It returns product identifiers,… |
-| [`product-recalls/eu-recall-stats`](../models/product-recalls/eu-recall-stats.md) | example: 0.0045 | sync | List aggregate counts of European Union Safety Gate product safety alerts grouped by category, origin, country, or… |
-| [`product-recalls/eu-recalls`](../models/product-recalls/eu-recalls.md) | example: 0.004188 | sync | List safety alerts for non-food consumer products from the European Safety Gate system. Filter records by product… |
-| [`product-recalls/identifier-search`](../models/product-recalls/identifier-search.md) | example: 0.002396 | sync | Look up US, UK, and EU product safety recalls using an Amazon ASIN, UPC, EAN barcode, SKU, or model number. |
-| [`product-recalls/recall-totals`](../models/product-recalls/recall-totals.md) | example: 0.0045 | sync | Get total notice counts, recent recall numbers, and latest record dates across US, UK, and EU safety databases without… |
-| [`product-recalls/search`](../models/product-recalls/search.md) | example: 0.004188 | sync | Search consumer product safety recalls across the United States, United Kingdom, and European Union using keywords or… |
-| [`product-recalls/uk-recall-detail`](../models/product-recalls/uk-recall-detail.md) | example: 0.001917 | sync | Look up detailed safety recall records for a specific UK product notice using its official report link. |
-| [`product-recalls/uk-recalls`](../models/product-recalls/uk-recalls.md) | example: 0.004188 | sync | List UK product recalls, safety reports, and safety alerts from the Office for Product Safety and Standards with… |
-| [`product-recalls/us-recall-detail`](../models/product-recalls/us-recall-detail.md) | example: 0.001 | sync | Get detailed information about a United States Consumer Product Safety Commission recall using a recall number or… |
-| [`product-recalls/us-recalls`](../models/product-recalls/us-recalls.md) | example: 0.001 | sync | List US consumer product safety recalls with details on hazards, affected units, and remedies. Filter notices by… |
-| [`ptt/board-categories`](../models/ptt/board-categories.md) | example: 0.0045 | sync | List one level of PTT's board directory hierarchy, starting at the root level or inside a specified folder. Input an… |
-| [`ptt/board-posts`](../models/ptt/board-posts.md) | example: 0.019188 | sync | List posts from a specified PTT board in reverse chronological order. It takes a board name or link and returns post… |
-| [`ptt/comments`](../models/ptt/comments.md) | example: 0.001 | sync | List comments on a specific PTT post in floor order. Filter entries by sentiment category or specific author username. |
-| [`ptt/hot-boards`](../models/ptt/hot-boards.md) | example: 0.0045 | sync | List PTT boards with the highest current user activity, sorted by active online count. Filter results by category or… |
-| [`ptt/post-detail`](../models/ptt/post-detail.md) | example: 0.001 | sync | Get the full text, interaction scores, and complete comment thread for a specific PTT post using its URL. |
-| [`ptt/search`](../models/ptt/search.md) | example: 0.019188 | sync | Search for posts within a specified PTT board using title keywords or platform operators. |
-| [`pubmed/article`](../models/pubmed/article.md) | ~0.01 | sync | After `search` or `resolve_ids`, to read the abstract, MeSH indexing, affiliations, funding or references of one… |
-| [`pubmed/full-text`](../models/pubmed/full-text.md) | ~0.01 | sync | Read the body of an open-access paper once you have its PMCID (from `search` with `db=pmc`, `summaries`, `article`… |
-| [`pubmed/related`](../models/pubmed/related.md) | ~0.01 | sync | Expand from one paper to its neighbourhood: reviews on the same topic (`similar`), later work building on it… |
-| [`pubmed/resolve-ids`](../models/pubmed/resolve-ids.md) | ~0.01 | sync | Turn a DOI into a PMID before calling `article`, or a PMID into a PMCID before calling `full_text`. |
-| [`pubmed/search`](../models/pubmed/search.md) | ~0.01 | sync | Start here to find PMIDs (or PMCIDs with `db=pmc`) for a topic, author or journal; then call `article` for the… |
-| [`pubmed/summaries`](../models/pubmed/summaries.md) | ~0.01 | sync | Batch lookup of bibliographic metadata for known ids (from `search`, `related`, a reference list or a DOI resolved… |
-| [`pypi/changelog`](../models/pypi/changelog.md) | ~0.01 | sync | Incrementally track everything that changes on PyPI: poll with the last seen serial. |
-| [`pypi/files`](../models/pypi/files.md) | ~0.01 | sync | Enumerate all files across all versions of a package (for mirroring, hash pinning or compatibility scans), or get the… |
-| [`pypi/project`](../models/pypi/project.md) | ~0.01 | sync | Look up a Python package by name or pasted pypi.org URL: what it is, who posts it, which Python versions and… |
-| [`pypi/provenance`](../models/pypi/provenance.md) | ~0.01 | sync | Verify where a specific wheel or sdist was built and published from (GitHub/GitLab Trusted Publishing) before trusting… |
-| [`pypi/recent-releases`](../models/pypi/recent-releases.md) | ~0.01 | sync | Watch for new versions of a package, or discover what was just released or created on PyPI. |
-| [`pypi/release`](../models/pypi/release.md) | ~0.01 | sync | Check a specific version: dependency pins, Python compatibility, wheels/sdist available with hashes, whether it was… |
-| [`pypi/stats`](../models/pypi/stats.md) | ~0.01 | sync | Size PyPI as a whole or see which projects dominate its storage. |
-| [`pypi/user-projects`](../models/pypi/user-projects.md) | ~0.01 | sync | Find every package published or maintained by a given PyPI username (from a project's ownership or maintainer links). |
-| [`querit/search`](../models/querit/search.md) | ~0.0048 | sync | Search the web with Querit and get ranked results with title, URL, snippet and optional page content chunks for AI… |
-| [`quora/answers`](../models/quora/answers.md) | examples: 0.002084–0.02084 | sync | Search Quora answers matching specific keywords. Returns answer text, author profiles, question links, and engagement… |
-| [`quora/posts`](../models/quora/posts.md) | examples: 0.002084–0.02084 | sync | Search Quora posts by keyword and retrieve matching posts with engagement metrics, author metadata, and content… |
-| [`quora/profiles`](../models/quora/profiles.md) | examples: 0.002084–0.02084 | sync | Search Quora user profiles by keyword to retrieve account details, credentials, and follower counts. |
-| [`quora/questions`](../models/quora/questions.md) | examples: 0.002084–0.02084 | sync | Search for Quora questions matching specific keywords and retrieve engagement metrics like answer counts and follower… |
-| [`quora/search`](../models/quora/search.md) | examples: 0.002084–0.02084 | sync | Search Quora for questions, answers, posts, profiles, and spaces matching a target keyword. Retrieve engagement… |
-| [`quora/topics`](../models/quora/topics.md) | examples: 0.002084–0.02084 | sync | Search for Quora topics by keyword to retrieve topic names, identifiers, URLs, and follower counts. |
-| [`realtor/property`](../models/realtor/property.md) | 0.00015 / call | async | Get a Realtor.com property by listing URL with price, history, beds, baths, size, lot, year built, schools, agent and… |
-| [`realtor/search`](../models/realtor/search.md) | 0.00015 / call | async | Get Realtor.com listings from a search results URL with address, price, beds, baths, size, status and listing link. |
-| [`recherche-entreprises/get-company`](../models/recherche-entreprises/get-company.md) | ~0.01 | sync | Due diligence or M&A screening on one French company: SIREN, headcount band, revenue and executives in one call. |
-| [`recherche-entreprises/search-companies`](../models/recherche-entreprises/search-companies.md) | ~0.01 | sync | Screening and prospect lists of French companies: e.g. |
-| [`recherche-entreprises/search-near-point`](../models/recherche-entreprises/search-near-point.md) | ~0.01 | sync | Local market mapping: which companies operate establishments around an address or coordinates, e.g. |
-| [`reclame-aqui/company`](../models/reclame-aqui/company.md) | ~0.01 | sync | Look up a company's reputation and identity when you know its shortname (from search_companies or a pasted profile URL). |
-| [`reclame-aqui/company-complaints`](../models/reclame-aqui/company-complaints.md) | ~0.01 | sync | List or paginate a company's complaints. |
-| [`reclame-aqui/complaint`](../models/reclame-aqui/complaint.md) | ~0.01 | sync | Read one complaint's text, the company reply and the consumer's evaluation. |
-| [`reclame-aqui/search-companies`](../models/reclame-aqui/search-companies.md) | ~0.01 | sync | Start here to resolve a company's shortname and numeric id from a name or CNPJ before calling company,… |
-| [`reclame-aqui/search-complaints`](../models/reclame-aqui/search-complaints.md) | ~0.01 | sync | Find complaints about a topic ('reembolso', a product name) across Reclame Aqui or within one company. |
-| [`reclame-aqui/segment-ranking`](../models/reclame-aqui/segment-ranking.md) | ~0.01 | sync | Rank companies in a category, e.g. |
-| [`reclame-aqui/segments`](../models/reclame-aqui/segments.md) | ~0.01 | sync | Discover the main_segment/sub_segment pair for segment_ranking or browse Reclame Aqui's category taxonomy. |
-| [`reddit/app/check-subreddit-muted`](../models/reddit/app/check-subreddit-muted.md) | 0.001 / call | sync | Checks whether a specified Reddit subreddit is muted by the current account using its ID. Supports an optional flag to… |
-| [`reddit/app/comment-replies`](../models/reddit/app/comment-replies.md) | 0.001 / call | sync | Returns replies and nested sub-comments under a Reddit post comment using a continuation cursor. Supports custom… |
-| [`reddit/app/community-highlights`](../models/reddit/app/community-highlights.md) | 0.001 / call | sync | Returns featured highlight content for a designated Reddit community, such as popular posts and announcements, by… |
-| [`reddit/app/dynamic-search`](../models/reddit/app/dynamic-search.md) | 0.001 / call (free quota) | sync | Search Reddit posts, communities, comments, media and users with the Reddit app search. Sort by relevance, hot, top,… |
-| [`reddit/app/games-feed`](../models/reddit/app/games-feed.md) | 0.001 / call | sync | Returns recommended gaming posts from Reddit app feeds. Supports filtering by sorting method and time range, with… |
-| [`reddit/app/home-feed`](../models/reddit/app/home-feed.md) | 0.001 / call | sync | Returns Reddit mobile app home feed content including post metadata, author details, scores, and media links. Supports… |
-| [`reddit/app/news-feed`](../models/reddit/app/news-feed.md) | 0.001 / call | sync | Returns news-related recommended content from the Reddit app, including current affairs discussions, with optional… |
-| [`reddit/app/popular-feed`](../models/reddit/app/popular-feed.md) | 0.001 / call | sync | Returns trending and popular posts across Reddit with engagement metrics, subreddit details, and media metadata.… |
-| [`reddit/app/post-comments`](../models/reddit/app/post-comments.md) | 0.001 / call (free quota) | sync | Returns comment trees for a specific Reddit post by its ID. Supports comment sorting by hot, new, top, best, or… |
-| [`reddit/app/post-details`](../models/reddit/app/post-details.md) | 0.001 / call | sync | Returns detailed metadata for a Reddit post by ID, including engagement metrics, author info, and subreddit data.… |
-| [`reddit/app/post-details-batch`](../models/reddit/app/post-details-batch.md) | 0.005 / call | sync | Returns detailed post data for up to five Reddit posts specified by ID. Supports optional comment context and… |
-| [`reddit/app/post-details-batch-large`](../models/reddit/app/post-details-batch-large.md) | 0.025 / call | sync | Returns details for up to 30 Reddit posts in a single request using comma-separated post IDs. Supports optional… |
-| [`reddit/app/search-typeahead`](../models/reddit/app/search-typeahead.md) | 0.001 / call | sync | Returns autocomplete suggestions for the Reddit search box based on typed input. Includes options to toggle adult… |
-| [`reddit/app/subreddit-feed`](../models/reddit/app/subreddit-feed.md) | 0.001 / call | sync | Returns the post stream for a specified subreddit. Supports sorting methods, cursor pagination, and filters to exclude… |
-| [`reddit/app/subreddit-info`](../models/reddit/app/subreddit-info.md) | 0.001 / call | sync | Returns detailed metadata for a Reddit subreddit, such as rules, descriptions, and app installations. Look up data by… |
-| [`reddit/app/subreddit-post-channels`](../models/reddit/app/subreddit-post-channels.md) | 0.001 / call | sync | Returns post channel and flair details for a target subreddit. Supports custom sort methods and time range filters. |
-| [`reddit/app/subreddit-settings`](../models/reddit/app/subreddit-settings.md) | 0.001 / call | sync | Returns settings and configuration details for a specified Reddit subreddit, including posting rules, flair settings,… |
-| [`reddit/app/subreddit-style`](../models/reddit/app/subreddit-style.md) | 0.001 / call | sync | Returns rules, styling details, and moderator information for a designated Reddit subreddit. Accepts the subreddit… |
-| [`reddit/app/trending-searches`](../models/reddit/app/trending-searches.md) | 0.001 / call | sync | Returns currently trending search queries and topics from the Reddit mobile application, with an option to clean and… |
-| [`reddit/app/user-active-subreddits`](../models/reddit/app/user-active-subreddits.md) | 0.001 / call | sync | Returns a list of Reddit communities where a specified user participates most actively. Supports optional response… |
-| [`reddit/app/user-comments`](../models/reddit/app/user-comments.md) | 0.001 / call | sync | Returns a list of comments submitted by a specified Reddit user. Supports multiple sorting options, customizable page… |
-| [`reddit/app/user-posts`](../models/reddit/app/user-posts.md) | 0.001 / call | sync | Returns a list of posts submitted by a specified Reddit user. Results can be sorted by new, top, hot, or controversial… |
-| [`reddit/app/user-profile`](../models/reddit/app/user-profile.md) | 0.001 / call | sync | Returns detailed profile information for a specified Reddit app user by username. Supports an optional flag to clean… |
-| [`reddit/app/user-trophies`](../models/reddit/app/user-trophies.md) | 0.001 / call | sync | Returns a list of public trophies and achievements for a specified Reddit account. Users can supply a username and… |
-| [`reddit/painpoint`](../models/reddit/painpoint.md) | examples: 0.108–0.324 | sync | Get pain point keywords, sentiment counts, and source discussions for any topic or product keyword on Reddit. |
-| [`reddit/post`](../models/reddit/post.md) | ~0.0005 | sync | Fetch a single Reddit post by URL, including its full body text, score, comment count, upvote ratio, and subreddit, as… |
-| [`reddit/post-comments`](../models/reddit/post-comments.md) | ~0.0006 | sync | List the comments on a Reddit post by URL (author, body, score, timestamp, parent comment). Replies carry the parentId… |
-| [`reddit/post-transcript`](../models/reddit/post-transcript.md) | ~0.0012 | sync | Extract the spoken transcript from a Reddit video post by URL. |
-| [`reddit/profile`](../models/reddit/profile.md) | ~0.0008 | sync | Fetch a Reddit user's public profile (karma split, post and comment counts, bio, avatar, account age) by username. |
-| [`reddit/search`](../models/reddit/search.md) | 0.014286 / call | sync | Search Reddit posts by keyword with an optional continuation token. Use it to discover topic-related discussions or… |
+| [`flickr/photo-detail`](../models/flickr/photo-detail.md) | example: 0.001 | sync | Get metadata, dimensions, direct image links, and license information for a single Flickr photo using its web URL or… |
+| [`flickr/related-tags`](../models/flickr/related-tags.md) | example: 0.013416 | sync | List the most frequent co-occurring tags for a given Flickr tag based on the newest public photo uploads. Returns… |
+| [`flickr/search`](../models/flickr/search.md) | examples: 0.036–0.18 | sync | Search Flickr photos and videos matching a query keyword. Returns media URLs, titles, author details, and timestamp… |
+| [`flickr/tag`](../models/flickr/tag.md) | example: 0.014395 | sync | Retrieve the latest public photos matching one or more tags on Flickr. Accepts up to ten comma-separated tags and an… |
+| [`flickr/user-favorites`](../models/flickr/user-favorites.md) | example: 0.014395 | sync | List up to 20 of the most recently favorited photos for a specified Flickr user account. |
+| [`flickr/user-posts`](../models/flickr/user-posts.md) | examples: 0.036–0.18 | sync | List uploaded photos and videos for a target Flickr account using its internal NSID. |
+| [`flightaware/flights-status`](../models/flightaware/flights-status.md) | ~0.06 | sync | Get one flight's status by flight number and date: scheduled, estimated and actual times, delay, gates, cancelled or… |
+| [`flightradar24/flights`](../models/flightradar24/flights.md) | 0.01 / call | sync | Get live flights from Flightradar24 by airport, flight number, airline, aircraft type or map bounds, with position,… |
+| [`flightstats/flight-status`](../models/flightstats/flight-status.md) | ~0.01 | sync | Status, delay, gate or diversion of a specific flight. |
+| [`flipkart/product`](../models/flipkart/product.md) | 0.01 / call | sync | Get detailed product specifications, pricing, stock status, seller ratings, and bank offers from Flipkart using a… |
+| [`flipkart/search`](../models/flipkart/search.md) | 0.01 / call | sync | Search Flipkart product listings and retrieve prices, ratings, discounts, and item details. Accepts search keywords or… |
+| [`flipp/get-flyer`](../models/flipp/get-flyer.md) | ~0.01 | sync | Reading a retailer's weekly ad item by item. |
+| [`flipp/list-flyers`](../models/flipp/list-flyers.md) | ~0.01 | sync | Finding which retailers post a weekly ad near a location, or a flyer id for get_flyer. |
+| [`flipp/search-deals`](../models/flipp/search-deals.md) | ~0.01 | sync | Comparing who has an item on sale this week near a location, or finding coupons for a brand. |
+| [`flooranddecor/find-stores`](../models/flooranddecor/find-stores.md) | ~0.01 | sync | Find a store id for get_store, or to price and filter products by store in search_products and get_product. |
+| [`flooranddecor/get-product`](../models/flooranddecor/get-product.md) | ~0.01 | sync | After search_products or suggest returned a product id, or when the id is known from a product URL (the trailing… |
+| [`flooranddecor/get-store`](../models/flooranddecor/get-store.md) | ~0.01 | sync | After find_stores, or when a store id is known from a /store/... |
+| [`flooranddecor/product-questions`](../models/flooranddecor/product-questions.md) | ~0.01 | sync | Read customer Q&A for a product id from search_products or get_product. |
+| [`flooranddecor/search-products`](../models/flooranddecor/search-products.md) | ~0.01 | sync | Start here to find product ids (and category slugs) for get_product and product_questions. |
+| [`flsenate/get-bill`](../models/flsenate/get-bill.md) | ~0.001 | sync | Inspecting a specific Florida Senate bill's title, summary, and chronological bill history. |
+| [`flsenate/get-statute`](../models/flsenate/get-statute.md) | ~0.001 | sync | Reading the official statutory text and catchline of a Florida Statutes section. |
+| [`flsenate/list-bills`](../models/flsenate/list-bills.md) | ~0.002 | sync | Browsing or filtering Florida legislative bills by session, bill number, title, or sponsor. |
+| [`flsenate/list-committees`](../models/flsenate/list-committees.md) | ~0.001 | sync | Discovering Florida Senate committees, their short codes, and committee pages. |
+| [`flsenate/list-senators`](../models/flsenate/list-senators.md) | ~0.001 | sync | Looking up current Florida State Senators by name, county, district, or party. |
+| [`fly/get-pricing`](../models/fly/get-pricing.md) | ~0.001 | sync | Checking current Fly.io Machine CPU/RAM, GPU, storage, or egress pricing. |
+| [`fly/get-status`](../models/fly/get-status.md) | ~0.001 | sync | Checking whether Fly.io services, machines, or dashboard are operational. |
+| [`fly/list-incidents`](../models/fly/list-incidents.md) | ~0.002 | sync | Reviewing recent outages, degradations, or maintenance on Fly.io. |
+| [`fly/list-regions`](../models/fly/list-regions.md) | ~0.001 | sync | Selecting Fly.io deployment regions or checking Gateway and Managed Postgres availability. |
+| [`food-nutrition-canada-ca/get-food`](../models/food-nutrition-canada-ca/get-food.md) | ~0.01 | sync | After `search_foods` or `search_foods_by_nutrient` returned a food code, or when the user pastes a… |
+| [`food-nutrition-canada-ca/list-food-groups`](../models/food-nutrition-canada-ca/list-food-groups.md) | ~0.01 | sync | To pick a `food_group_id` before `search_foods_by_nutrient`, or to list the CNF food groups. |
+| [`food-nutrition-canada-ca/list-nutrients`](../models/food-nutrition-canada-ca/list-nutrients.md) | ~0.01 | sync | To pick `nutrient_ids` for `get_food` or the `nutrient_id` for `search_foods_by_nutrient`, or to decode unit, group… |
+| [`food-nutrition-canada-ca/search-foods`](../models/food-nutrition-canada-ca/search-foods.md) | ~0.01 | sync | Start here to find CNF food codes by name, in English or French; then call `get_food` for nutrients and measures. |
+| [`food-nutrition-canada-ca/search-foods-by-nutrient`](../models/food-nutrition-canada-ca/search-foods-by-nutrient.md) | ~0.01 | sync | To compare foods on one nutrient ('protein across cheeses': nutrient 203, food group 1), or to list the foods of a… |
+| [`football-data-co-uk/football-fixtures-get-fixtures`](../models/football-data-co-uk/football-fixtures-get-fixtures.md) | ~0.01 | sync | Use to inspect upcoming scheduled matches and opening odds across European leagues. |
+| [`football-data-co-uk/football-leagues-list-leagues`](../models/football-data-co-uk/football-leagues-list-leagues.md) | ~0.001 | sync | Use first to discover league_page slugs (such as englandm.php or china.php) before calling list_seasons. |
+| [`football-data-co-uk/football-leagues-list-seasons`](../models/football-data-co-uk/football-leagues-list-seasons.md) | ~0.001 | sync | Use to discover valid season_code and div_code values (main leagues) or extra_code values (extra leagues) before… |
+| [`football-data-co-uk/football-matches-get-extra-league-matches`](../models/football-data-co-uk/football-matches-get-extra-league-matches.md) | ~0.01 | sync | Use for non-core global leagues like Chinese Super League (CHN), MLS (USA), Argentina (ARG), Brazil (BRA), or Japan… |
+| [`football-data-co-uk/football-matches-get-matches`](../models/football-data-co-uk/football-matches-get-matches.md) | ~0.01 | sync | Use for main European leagues (E0-E3, EC, SC0-SC3, D1-D2, I1-I2, SP1-SP2, F1-F2, N1, B1, P1, T1, G1). |
+| [`football-fantasysports-yahoo/list-players`](../models/football-fantasysports-yahoo/list-players.md) | ~0.01 | sync | Browse or rank players by projected or actual fantasy points in a public league. |
+| [`football-fantasysports-yahoo/player-news`](../models/football-fantasysports-yahoo/player-news.md) | ~0.01 | sync | Recent news about a player resolved by search_players (news_url / player_id). |
+| [`football-fantasysports-yahoo/player-rankings`](../models/football-fantasysports-yahoo/player-rankings.md) | ~0.01 | sync | Compare players by Yahoo's projected vs actual rank windows in a public league. |
+| [`football-fantasysports-yahoo/public-team-roster`](../models/football-fantasysports-yahoo/public-team-roster.md) | ~0.01 | sync | Pull weekly team rosters, player lineup positions, and fantasy points from public Yahoo leagues using a team URL or… |
+| [`football-fantasysports-yahoo/search-players`](../models/football-fantasysports-yahoo/search-players.md) | ~0.01 | sync | Resolve a player name to Yahoo player ids/keys before list_players, public_team_roster or player_news. |
+| [`foreplay/ad-search`](../models/foreplay/ad-search.md) | ~0.0525 | sync | Search the Foreplay library of live and past social ads from Facebook, Instagram, TikTok, YouTube and more by keyword,… |
+| [`foreplay/brand-ads`](../models/foreplay/brand-ads.md) | ~0.0525 | sync | List the social ads a brand has run by Foreplay brand ID, with creative, copy, platforms, run dates and landing page,… |
+| [`foreplay/brand-analytics`](../models/foreplay/brand-analytics.md) | ~0.1225 | sync | Get ad analytics for a brand by Foreplay brand ID: active and total ads, formats, platforms, launch cadence and… |
+| [`foreplay/brands-by-domain`](../models/foreplay/brands-by-domain.md) | ~0.0175 | sync | Find the advertiser brands Foreplay tracks for a website domain, with brand ID, name, logo and ad counts, to use in… |
+| [`forever-codex/dungeon`](../models/forever-codex/dungeon.md) | ~0.01 | sync | Read one instance found through `dungeons` (pass its `slug`, like `deadmines` or `the-hall-of-thanes`). |
+| [`forever-codex/dungeons`](../models/forever-codex/dungeons.md) | ~0.01 | sync | Answer which dungeons a WoW Forever character should run at its level and what they drop for its class. |
+| [`forever-codex/talents`](../models/forever-codex/talents.md) | ~0.01 | sync | Answer which talents a WoW Forever character can take or should consider at its level (one point per level from 10;… |
+| [`foreverdb/bis`](../models/foreverdb/bis.md) | ~0.01 | sync | Answer what gear a WoW Forever character should wear or aim for at its level: pass class, spec, level and mode. |
+| [`foreverdb/dungeon`](../models/foreverdb/dungeon.md) | ~0.01 | sync | Answer what drops in a WoW Forever dungeon or raid, how its bosses work, or where it is. |
+| [`foreverdb/dungeons`](../models/foreverdb/dungeons.md) | ~0.01 | sync | Answer which dungeons or raids a WoW Forever character should run at its level, or what instances exist. |
+| [`foreverdb/item`](../models/foreverdb/item.md) | ~0.01 | sync | Look up an item from a `bis` pick or alternative, or any game item id (ids are shared with Wowhead). |
+| [`foreverdb/sim`](../models/foreverdb/sim.md) | ~0.01 | sync | Answer how much damage a WoW Forever DPS spec does, which stats are worth most for it, or what rotation and gear the… |
+| [`foreverdb/talent-builds`](../models/foreverdb/talent-builds.md) | ~0.01 | sync | Answer what talents a WoW Forever character should take: pass class, and spec and level when known. |
+| [`forexfactory/event-detail`](../models/forexfactory/event-detail.md) | ~0.01 | sync | After list_events gave an event_id; for the full history use event_history (paged) or event_graph (numeric series). |
+| [`forexfactory/event-graph`](../models/forexfactory/event-graph.md) | ~0.01 | sync | For charting or computing over an indicator's history; event_history gives the same releases as paged strings with… |
+| [`forexfactory/event-history`](../models/forexfactory/event-history.md) | ~0.01 | sync | To read an indicator's release history further back than the five rows event_detail returns; event_graph gives the… |
+| [`forexfactory/list-events`](../models/forexfactory/list-events.md) | ~0.01 | sync | To see what is scheduled or was released in a date window, or to find an event_id to pass to event_detail,… |
+| [`forexfactory/search-events`](../models/forexfactory/search-events.md) | ~0.01 | sync | Search Forex Factory indicators by name fragment with a text query. Retrieve matching series identifiers, slugs,… |
+| [`fragrantica/brand-perfumes`](../models/fragrantica/brand-perfumes.md) | ~0.004 | sync | Finding a perfume by brand and name, or ranking a brand's perfumes by how much they are reviewed. |
+| [`fragrantica/brands`](../models/fragrantica/brands.md) | ~0.001 | sync | Finding how Fragrantica writes a brand before calling brand_perfumes. |
+| [`fragrantica/perfume`](../models/fragrantica/perfume.md) | ~0.004 | sync | Notes, accords, perfumer or overall rating of a perfume whose Fragrantica address or id is known. |
+| [`fragrantica/reviews`](../models/fragrantica/reviews.md) | ~0.004 | sync | What wearers say about a perfume and how long it lasts for them. |
+| [`framer/get-marketplace-item`](../models/framer/get-marketplace-item.md) | ~0.002 | sync | Inspecting details of a specific Framer template, plugin, or component by URL or kind + slug. |
+| [`framer/list-plugins`](../models/framer/list-plugins.md) | ~0.002 | sync | Discovering Framer plugins for AI, MCP, CMS, SEO, analytics, or integrations. |
+| [`framer/list-templates`](../models/framer/list-templates.md) | ~0.002 | sync | Discovering Framer website templates by category or search term. |
+| [`frankfurter/currencies`](../models/frankfurter/currencies.md) | ~0.001 | sync | Use to discover valid 3-letter currency codes before querying latest_rates or historical_rates. |
+| [`frankfurter/historical-rates`](../models/frankfurter/historical-rates.md) | ~0.002 | sync | Use to look up historical ECB FX rates on a specific date. |
+| [`frankfurter/latest-rates`](../models/frankfurter/latest-rates.md) | ~0.002 | sync | Use to get current ECB FX rates or convert an amount from a base currency into one or more target currencies. |
+| [`fred/category`](../models/fred/category.md) | 1e-05 / call | sync | category from FRED. Returns the official FRED API response unchanged. |
+| [`fred/category-children`](../models/fred/category-children.md) | 1e-05 / call | sync | Get Category Children from FRED. Returns the official FRED API response unchanged. |
+| [`fred/category-related`](../models/fred/category-related.md) | 1e-05 / call | sync | Get Category Related from FRED. Returns the official FRED API response unchanged. |
+| [`fred/category-related-tags`](../models/fred/category-related-tags.md) | 1e-05 / call | sync | Get Category Related Tags from FRED. Returns the official FRED API response unchanged. |
+| [`fred/category-series`](../models/fred/category-series.md) | 1e-05 / call | sync | Get Category Series from FRED. Returns the official FRED API response unchanged. |
+| [`fred/category-tags`](../models/fred/category-tags.md) | 1e-05 / call | sync | Get Category Tags from FRED. Returns the official FRED API response unchanged. |
+| [`fred/geo-regional-data`](../models/fred/geo-regional-data.md) | 1e-05 / call | sync | GeoFRED Regional Data from FRED. Returns the official FRED API response unchanged. |
+| [`fred/geo-series-data`](../models/fred/geo-series-data.md) | 1e-05 / call | sync | GeoFRED Series Data from FRED. Returns the official FRED API response unchanged. |
+| [`fred/geo-series-group`](../models/fred/geo-series-group.md) | 1e-05 / call | sync | GeoFRED Series Group from FRED. Returns the official FRED API response unchanged. |
+| [`fred/geo-shapes-file`](../models/fred/geo-shapes-file.md) | 1e-05 / call | sync | GeoFRED Shape Files from FRED. Returns the official FRED API response unchanged. |
+| [`fred/related-tags`](../models/fred/related-tags.md) | 1e-05 / call | sync | Get Related Tags from FRED. Returns the official FRED API response unchanged. |
+| [`fred/release`](../models/fred/release.md) | 1e-05 / call | sync | Get Release from FRED. Returns the official FRED API response unchanged. |
+| [`fred/release-dates`](../models/fred/release-dates.md) | 1e-05 / call | sync | Get Release Dates from FRED. Returns the official FRED API response unchanged. |
+| [`fred/release-related-tags`](../models/fred/release-related-tags.md) | 1e-05 / call | sync | Get Release Related Tags from FRED. Returns the official FRED API response unchanged. |
+| [`fred/release-series`](../models/fred/release-series.md) | 1e-05 / call | sync | Get Release Series from FRED. Returns the official FRED API response unchanged. |
+| [`fred/release-sources`](../models/fred/release-sources.md) | 1e-05 / call | sync | Get Release Sources from FRED. Returns the official FRED API response unchanged. |
+| [`fred/release-tables`](../models/fred/release-tables.md) | 1e-05 / call | sync | Get Release Tables from FRED. Returns the official FRED API response unchanged. |
+| [`fred/release-tags`](../models/fred/release-tags.md) | 1e-05 / call | sync | Get Release Tags from FRED. Returns the official FRED API response unchanged. |
+| [`fred/releases`](../models/fred/releases.md) | 1e-05 / call | sync | Get Releases from FRED. Returns the official FRED API response unchanged. |
+| [`fred/releases-dates`](../models/fred/releases-dates.md) | 1e-05 / call | sync | Get Releases Dates from FRED. Returns the official FRED API response unchanged. |
+| [`fred/series`](../models/fred/series.md) | 1e-05 / call (free quota) | sync | Get Series from FRED. Returns the official FRED API response unchanged. |
+| [`fred/series-categories`](../models/fred/series-categories.md) | 1e-05 / call | sync | Get Series Categories from FRED. Returns the official FRED API response unchanged. |
+| [`fred/series-observations`](../models/fred/series-observations.md) | 1e-05 / call (free quota) | sync | Get Series Observations from FRED. Returns the official FRED API response unchanged. |
+| [`fred/series-release`](../models/fred/series-release.md) | 1e-05 / call | sync | Get Series Release from FRED. Returns the official FRED API response unchanged. |
+| [`fred/series-search`](../models/fred/series-search.md) | 1e-05 / call (free quota) | sync | Search Series from FRED. Returns the official FRED API response unchanged. |
+| [`fred/series-search-related-tags`](../models/fred/series-search-related-tags.md) | 1e-05 / call | sync | Search Series Related Tags from FRED. Returns the official FRED API response unchanged. |
+| [`fred/series-search-tags`](../models/fred/series-search-tags.md) | 1e-05 / call | sync | Search Series Tags from FRED. Returns the official FRED API response unchanged. |
+| [`fred/series-tags`](../models/fred/series-tags.md) | 1e-05 / call | sync | Get Series Tags from FRED. Returns the official FRED API response unchanged. |
+| [`fred/series-updates`](../models/fred/series-updates.md) | 1e-05 / call | sync | Get Series Updates from FRED. Returns the official FRED API response unchanged. |
+| [`fred/series-vintagedates`](../models/fred/series-vintagedates.md) | 1e-05 / call | sync | Get Series Vintage Dates from FRED. Returns the official FRED API response unchanged. |
+| [`fred/source`](../models/fred/source.md) | 1e-05 / call | sync | Get Source from FRED. Returns the official FRED API response unchanged. |
+| [`fred/source-releases`](../models/fred/source-releases.md) | 1e-05 / call | sync | Get Source Releases from FRED. Returns the official FRED API response unchanged. |
+| [`fred/sources`](../models/fred/sources.md) | 1e-05 / call | sync | Get Sources from FRED. Returns the official FRED API response unchanged. |
+| [`fred/tags`](../models/fred/tags.md) | 1e-05 / call | sync | Get Tags from FRED. Returns the official FRED API response unchanged. |
+| [`fred/tags-series`](../models/fred/tags-series.md) | 1e-05 / call | sync | Get Tags Series from FRED. Returns the official FRED API response unchanged. |
+| [`freelancer/get-project`](../models/freelancer/get-project.md) | ~0.01 | sync | After search_projects returned a project, or when the user pastes a freelancer.com/projects/ URL, to read the full… |
+| [`freelancer/search-projects`](../models/freelancer/search-projects.md) | ~0.01 | sync | Finding freelance work or customer requests on Freelancer.com: projects for a skill or keyword, small fixed-price… |
+| [`freep-nl/assignment-stats`](../models/freep-nl/assignment-stats.md) | ~0.01 | sync | Pull annual interim assignment statistics by segment and year. Review monthly posting volumes alongside maximum hourly… |
+| [`freep-nl/get-assignment`](../models/freep-nl/get-assignment.md) | ~0.01 | sync | The full description, deadline, source posting and requirements of an assignment found through list_assignments or… |
+| [`freep-nl/list-assignments`](../models/freep-nl/list-assignments.md) | ~0.01 | sync | A complete export or a category / province slice of currently open Dutch public-sector interim assignments; the slug… |
+| [`freep-nl/list-staffingdesks`](../models/freep-nl/list-staffingdesks.md) | ~0.01 | sync | Which public-sector organisations post interim assignments, through which broker and on which platform, by province or… |
+| [`freep-nl/search-assignments`](../models/freep-nl/search-assignments.md) | ~0.01 | sync | Search Dutch interim assignments using keyword queries. Filter by province and segment to retrieve matching contract… |
+| [`fresha/professionals-professional-detail`](../models/fresha/professionals-professional-detail.md) | ~0.01 | sync | Detail read after search_professionals or autocomplete, or for a pasted fresha.com/p/ link. |
+| [`fresha/professionals-search-professionals`](../models/fresha/professionals-search-professionals.md) | ~0.01 | sync | Find a stylist, therapist or barber near a place; then pass the slug to professional_detail. |
+| [`fresha/venues-autocomplete`](../models/fresha/venues-autocomplete.md) | ~0.01 | sync | Resolve a treatment name to a taxonomy id before search_venues, or find a venue/professional slug by name. |
+| [`fresha/venues-search-venues`](../models/fresha/venues-search-venues.md) | ~0.01 | sync | Discovery: find venues offering a treatment near a place, or check which venues have openings on a date; then pass a… |
+| [`frontiersin/get-article`](../models/frontiersin/get-article.md) | ~0.01 | sync | To read a Frontiers paper's actual text (methods, cohort design, results, evaluation), quote it, or cite it formally,… |
+| [`frontiersin/get-research-topic`](../models/frontiersin/get-research-topic.md) | ~0.01 | sync | To see what a Frontiers Research Topic covers and which articles it contains, given a /research-topics/{id}/... |
+| [`fss-or-kr/get-post`](../models/fss-or-kr/get-post.md) | ~0.002 | sync | Extracting the full text and PDF/HWP attachments of a specific FSS press release or notice returned by… |
+| [`fss-or-kr/list-english-press-releases`](../models/fss-or-kr/list-english-press-releases.md) | ~0.002 | sync | Reading official English-language announcements and market statistics published by Korea's Financial Supervisory… |
+| [`fss-or-kr/list-press-releases`](../models/fss-or-kr/list-press-releases.md) | ~0.002 | sync | Monitoring Korean FSS regulatory announcements, supervisory actions, financial market statistics, and policy press… |
+| [`ftc/list-blog-posts`](../models/ftc/list-blog-posts.md) | ~0.002 | sync | Reading official FTC business guidance, competition analysis, and consumer fraud data spotlights. |
+| [`ftc/list-early-termination-notices`](../models/ftc/list-early-termination-notices.md) | ~0.002 | sync | Monitoring HSR antitrust merger clearance early termination notices published by the FTC. |
+| [`ftc/list-press-releases`](../models/ftc/list-press-releases.md) | ~0.002 | sync | Tracking Federal Trade Commission enforcement actions, antitrust cases, consumer protection settlements, and press… |
+| [`fueleconomy/fuel-prices`](../models/fueleconomy/fuel-prices.md) | ~0.01 | sync | Context for fuelCost08 / fuelCostA08 on vehicle records. |
+| [`fueleconomy/records-get`](../models/fueleconomy/records-get.md) | ~0.01 | sync | Looking up one vehicle whose id came from records_list, search (options level) or a fueleconomy.gov URL… |
+| [`fueleconomy/records-list`](../models/fueleconomy/records-list.md) | ~0.01 | sync | Collecting the whole fuel_economy_emissions table or one model year. |
+| [`fueleconomy/search`](../models/fueleconomy/search.md) | ~0.01 | sync | Finding a vehicle id for records_get, or enumerating the years/makes/models the dataset covers. |
+| [`fueleconomy/source-status`](../models/fueleconomy/source-status.md) | ~0.01 | sync | Before a collection run, to decide whether records_list needs to run again; with fetch_file for the content hash and… |
+| [`funda-nl/get-listing`](../models/funda-nl/get-listing.md) | ~0.01 | sync | When the user pastes a funda.nl listing link, or after search_listings, to read everything Funda posts about one home. |
+| [`funda-nl/search-listings`](../models/funda-nl/search-listings.md) | ~0.01 | sync | To find Dutch homes for sale or rent in a place, monitor new listings, or check recent sales; follow up with… |
+| [`fundable/deals`](../models/fundable/deals.md) | ~0.06 | async | Search and filter funding rounds by company, investor, and round details |
+| [`fundable/industry-search`](../models/fundable/industry-search.md) | example: 0 | async | Search industries and super categories by name |
+| [`fundable/location-search`](../models/fundable/location-search.md) | example: 0 | async | Search locations by name and optionally filter by type |
+| [`g2/alternatives`](../models/g2/alternatives.md) | ~0.00085 | sync | List alternative software products ranked by G2 for a specified product slug or URL. |
+| [`g2/categories`](../models/g2/categories.md) | 0.05 / call | async | Retrieve the full list of software categories and subcategories available on G2. Returns all categories with name,… |
+| [`g2/category-products`](../models/g2/category-products.md) | 0.05 / call | async | List software products within a given G2 category. Returns products with name, slug, rating, and review count. |
+| [`g2/compare`](../models/g2/compare.md) | ~0.00085 | sync | Get side-by-side comparison metrics for two software products on G2 using their slugs or page URLs. |
+| [`g2/product-overview`](../models/g2/product-overview.md) | 0.01 / call | async | Retrieve product overview information for a given product slug, including name, description, rating, review count, and… |
+| [`g2/product-reviews`](../models/g2/product-reviews.md) | ~0.0025 | sync | Pull G2 software reviews for any product: star rating, what reviewers like and dislike, problems solved, market… |
+| [`g2/search-software`](../models/g2/search-software.md) | 0.02 / call | async | Full-text search over G2's software product catalog. Returns matching products with name, slug, rating, review count,… |
+| [`g2/vendor`](../models/g2/vendor.md) | ~0.00213 | sync | Look up G2 seller profile information, overall ratings, and listed products using a vendor slug or URL. |
+| [`gab/post`](../models/gab/post.md) | example: 0.002084 | sync | Get content, author information, media links, and engagement counts for an individual Gab post using its URL. |
+| [`gab/profile`](../models/gab/profile.md) | example: 0.002084 | sync | Get public profile information and account statistics for a Gab user using their handle or profile URL. |
+| [`gab/replies`](../models/gab/replies.md) | examples: 0.002084–0.01042 | sync | List replies to a specific Gab post using its URL. |
+| [`gab/user-posts`](../models/gab/user-posts.md) | examples: 0.002084–0.01042 | sync | List timeline posts from a specific Gab user profile by username. Returns post text, timestamps, engagement metrics,… |
+| [`gazzettaufficiale-it/get-act`](../models/gazzettaufficiale-it/get-act.md) | ~0.002 | sync | Extracting the official metadata and full legal text of an act published in Gazzetta Ufficiale. |
+| [`gazzettaufficiale-it/get-issue`](../models/gazzettaufficiale-it/get-issue.md) | ~0.002 | sync | Inspecting the full table of contents of a specific Gazzetta Ufficiale issue. |
+| [`gazzettaufficiale-it/list-latest-acts`](../models/gazzettaufficiale-it/list-latest-acts.md) | ~0.002 | sync | Listing or filtering the latest decrees, laws, court rulings, EU regulations, regional laws, or public procurement… |
 
-Page 20 of 30 · [All api ranges](../INDEX.md#api) · [Previous page](api-19.md) · [Next page](api-21.md)
+Page 20 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-19.md) · [Next page](api-21.md)

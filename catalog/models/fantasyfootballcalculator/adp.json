@@ -1,0 +1,71 @@
+{
+  "name": "fantasyfootballcalculator/adp",
+  "display_name": "Fantasy Football Calculator NFL Adp",
+  "type": "api",
+  "vendor": "Fantasy Football Calculator NFL",
+  "vendor_slug": "fantasyfootballcalculator",
+  "description": "Where players go in drafts for a scoring format and league size, this season or any season back to 2007.",
+  "tags": [
+    "api",
+    "fantasyfootballcalculator",
+    "sports"
+  ],
+  "capabilities": [
+    "api",
+    "fantasyfootballcalculator",
+    "sports"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/fantasyfootballcalculator/adp"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "year": {
+        "type": "number",
+        "example": 2007,
+        "description": "Draft season. Omit for the current season. History starts in 2007 for standard, 2010 for ppr, 2014 for 2qb and rookie, 2015 for dynasty and 2018 for half-ppr; a season without data is not_found."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Return only the top N. Omit for the whole list (the site sends it in full)."
+      },
+      "teams": {
+        "type": "number",
+        "example": 12,
+        "description": "League size; changes only adp_formatted (round.pick). Default 12."
+      },
+      "format": {
+        "type": "string",
+        "example": "ppr",
+        "description": "Draft format. Default ppr."
+      },
+      "position": {
+        "type": "string",
+        "example": "ALL",
+        "description": "Default ALL."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Fantasy Football Calculator NFL Adp API\n\nThis API returns NFL average draft position (ADP) data aggregated from Fantasy Football Calculator mock drafts. It provides metrics like overall ADP, formatted round and pick numbers, draft ranges, and standard deviations for players across specified league sizes and scoring formats. The request accepts optional parameters for draft format, position filter, league team count, season year, and record limit.\n\n## Use cases\n\n- Determine current draft market consensus by scoring format (such as PPR or Half-PPR) prior to a fantasy draft.\n- Evaluate draft variance and volatility for specific targets using player pick ranges and standard deviation values.\n- Analyze multi-year historical draft trends across fantasy seasons dating back to 2007.\n- Map overall player pick values to exact round and selection numbers tailored to specific league sizes.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/fantasyfootballcalculator/adp\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `format` | string | No | Draft format. Default ppr. |\n| `limit` | number | No | Return only the top N. Omit for the whole list (the site sends it in full). |\n| `position` | string | No | Default ALL. |\n| `teams` | number | No | League size; changes only adp_formatted (round.pick). Default 12. |\n| `year` | number | No | Draft season. Omit for the current season. History starts in 2007 for standard, 2010 for ppr, 2014 for 2qb and rookie, 2015 for dynasty and 2018 for half-ppr; a season without data is not_found. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 193,\n  \"end_date\": \"2026-09-15\",\n  \"format\": \"ppr\",\n  \"observed_at_ms\": 1798475950921,\n  \"players\": [\n    {\n      \"adp\": 1.5,\n      \"adp_formatted\": \"1.02\",\n      \"bye_week\": 6,\n      \"high\": 1,\n      \"low\": 3,\n      \"name\": \"Jahmyr Gibbs\",\n      \"player_id\": 5672,\n      \"position\": \"RB\",\n      \"stdev\": 0.7,\n      \"team\": \"DET\",\n      \"times_drafted\": 118\n    }\n  ],\n  \"position\": \"ALL\",\n  \"season\": 2026,\n  \"source_url\": \"https://fantasyfootballcalculator.com/api/v1/adp/ppr?teams=12&position=all\",\n  \"start_date\": \"2026-09-08\",\n  \"teams\": 12,\n  \"total_count\": 193,\n  \"total_drafts\": 733\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `format` | The scoring or draft format evaluated, such as ppr, standard, or 2qb. |\n| `total_drafts` | Total number of completed mock drafts included in the sample window. |\n| `start_date` | The earliest date of drafts included in the aggregated sample, in YYYY-MM-DD format. |\n| `end_date` | The latest date of drafts included in the aggregated sample, in YYYY-MM-DD format. |\n| `players[].player_id` | Unique integer identifier for the player. |\n| `players[].adp` | Average overall draft position across the sample of mock drafts. |\n| `players[].adp_formatted` | Projected draft slot represented as round.pick based on the configured league team size. |\n| `players[].high` | The earliest overall pick number where the player was selected across sampled drafts. |\n| `players[].low` | The latest overall pick number where the player was selected across sampled drafts. |\n| `players[].stdev` | Standard deviation of the player's draft position across all sampled selections. |\n\n## Notes\n\n- Historical availability varies by format: standard begins in 2007, ppr in 2010, 2qb and rookie in 2014, dynasty in 2015, and half-ppr in 2018; requesting an unsupported year returns a not_found response.\n- Changing the teams parameter modifies only the calculated players[].adp_formatted value to match that league size.\n- Omit the limit parameter to retrieve the entire player list returned by the source.\n- For static expert or consensus ranks rather than mock draft ADP, see [fantasyfootballcalculator/rankings](/apis/fantasyfootballcalculator/rankings).\n- Data comes from Fantasy Football Calculator NFL and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/fantasyfootballcalculator/adp",
+  "created_at": "2026-12-28T14:35:08.048Z"
+}

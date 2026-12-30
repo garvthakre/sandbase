@@ -1,0 +1,102 @@
+{
+  "name": "banks-data-fdic/locations",
+  "display_name": "FDIC BankFind Suite Locations",
+  "type": "api",
+  "vendor": "FDIC BankFind Suite",
+  "vendor_slug": "banks-data-fdic",
+  "description": "Where a bank has branches, or which banks have offices in a city, ZIP or state.",
+  "tags": [
+    "api",
+    "banks-data-fdic",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "banks-data-fdic",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/banks-data-fdic/locations"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "zip": {
+        "type": "string",
+        "description": "Five-digit ZIP code of the office. Pattern: ^[0-9]{5}$."
+      },
+      "cert": {
+        "type": "number",
+        "example": 10,
+        "description": "FDIC certificate number, the institution id shared by every BankFind dataset (3511 = Wells Fargo Bank, N.A.; 628 = JPMorgan Chase Bank, N.A.). Find it with `institutions`. A number no institution has ever held is not_found."
+      },
+      "city": {
+        "type": "string",
+        "description": "Exact city, matched against `CITY` as BankFind stores it, case included (`Sioux Falls`, not `sioux falls`). Pattern: ^[^\"\\\\]+$."
+      },
+      "state": {
+        "type": "string",
+        "description": "Two-letter state or territory code, matched against `STALP`, the office's state. Pattern: ^[A-Za-z]{2,3}$."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page of the same query (the record offset)."
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Projection: column names to return instead of the default set, e.g. [\"ADDRESS\", \"CITY\", \"LATITUDE\", \"LONGITUDE\", \"SERVTYPE_DESC\"]. The identity columns are always added and every record carries `ID`. An unknown name is ignored. The FDIC's column definitions are at https://api.fdic.gov/banks/docs/."
+      },
+      "filters": {
+        "type": "string",
+        "example": "FIELD:value",
+        "description": "Raw BankFind filter, ANDed with the other inputs. Lucene-style: `FIELD:value`, `FIELD:\"two words\"`, `FIELD:(\"A\",\"B\")` for any of several, `FIELD:[low TO high]` for an inclusive range (`*` open), `!(FIELD:value)` to exclude, `AND`/`OR` between terms. Column names are upper case and values match exactly as stored, case included. An unknown column matches nothing (an empty result, not an error); a syntax error is invalid_input."
+      },
+      "sort_by": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Columns to sort by, in priority order, e.g. [\"ESTYMD\"]. Defaults to `CERT`, then office number ascending (main office first). Unique tiebreak columns are always appended so offset paging is stable. An unsortable or unknown column is invalid_input."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 25,
+        "description": "Records per page."
+      },
+      "sort_order": {
+        "type": "string",
+        "example": "asc",
+        "description": "Direction for every sort column. Defaults to the direction of the default sort."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FDIC BankFind Suite Locations API\n\nThis API returns active main offices and branch locations for FDIC-insured institutions, including street addresses, coordinates, service types, and established dates. Queries can be filtered using geographic parameters like city, state, and ZIP code, or by an institution's FDIC certificate number. It supports field projection, Lucene-style filter strings, and cursor-based pagination.\n\n## Use cases\n\n- Map all active branch locations for a single institution using its FDIC certificate number.\n- List every bank office currently operating within a specific city, state, or ZIP code.\n- Filter locations by service category to separate brick-and-mortar branches from limited-service offices.\n- Retrieve geographic coordinates and CBSA metadata to analyze local banking market coverage.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/banks-data-fdic/locations\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cert` | number | No | FDIC certificate number, the institution id shared by every BankFind dataset (3511 = Wells Fargo Bank, N.A.; 628 = JPMorgan Chase Bank, N.A.). Find it with `institutions`. A number no institution has ever held is not_found. |\n| `city` | string | No | Exact city, matched against `CITY` as BankFind stores it, case included (`Sioux Falls`, not `sioux falls`). Pattern: ^[^\"\\\\]+$. |\n| `cursor` | string | No | next_cursor from the previous page of the same query (the record offset). |\n| `fields` | array<string> | No | Projection: column names to return instead of the default set, e.g. [\"ADDRESS\", \"CITY\", \"LATITUDE\", \"LONGITUDE\", \"SERVTYPE_DESC\"]. The identity columns are always added and every record carries `ID`. An unknown name is ignored. The FDIC's column definitions are at https://api.fdic.gov/banks/docs/. |\n| `filters` | string | No | Raw BankFind filter, ANDed with the other inputs. Lucene-style: `FIELD:value`, `FIELD:\"two words\"`, `FIELD:(\"A\",\"B\")` for any of several, `FIELD:[low TO high]` for an inclusive range (`*` open), `!(FIELD:value)` to exclude, `AND`/`OR` between terms. Column names are upper case and values match exactly as stored, case included. An unknown column matches nothing (an empty result, not an error); a syntax error is invalid_input. |\n| `page_size` | number | No | Records per page. |\n| `sort_by` | array<string> | No | Columns to sort by, in priority order, e.g. [\"ESTYMD\"]. Defaults to `CERT`, then office number ascending (main office first). Unique tiebreak columns are always appended so offset paging is stable. An unsortable or unknown column is invalid_input. |\n| `sort_order` | string | No | Direction for every sort column. Defaults to the direction of the default sort. |\n| `state` | string | No | Two-letter state or territory code, matched against `STALP`, the office's state. Pattern: ^[A-Za-z]{2,3}$. |\n| `zip` | string | No | Five-digit ZIP code of the office. Pattern: ^[0-9]{5}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 25,\n  \"dataset\": \"locations\",\n  \"filters\": null,\n  \"index_created_at\": \"2026-12-25T12:52:07Z\",\n  \"next_cursor\": \"25\",\n  \"observed_at_ms\": 1798474952007,\n  \"offset\": 0,\n  \"records\": [\n    {\n      \"ACQDATE\": null,\n      \"ADDRESS\": \"730 N Margaret St\",\n      \"ADDRESS2\": \"\",\n      \"BKCLASS\": \"NM\",\n      \"CBSA\": \"\",\n      \"CBSA_DIV\": \"\",\n      \"CBSA_DIV_FLG\": 0,\n      \"CBSA_DIV_NO\": 0,\n      \"CBSA_METRO\": \"0\",\n      \"CBSA_METRO_FLG\": 0,\n      \"CBSA_MICRO_FLG\": 0,\n      \"CBSA_NO\": 0,\n      \"CERT\": \"10004\",\n      \"CITY\": \"Markesan\",\n      \"COUNTY\": \"Green Lake\",\n      \"CSA\": \"\",\n      \"CSA_FLG\": 0,\n      \"CSA_NO\": 0,\n      \"ESTYMD\": \"01/20/1910\",\n      \"FI_UNINUM\": 6394,\n      \"ID\": \"6394\",\n      \"LATITUDE\": 43.714717688837,\n      \"LONGITUDE\": -88.989642750933,\n      \"MAINOFF\": 1,\n      \"MDI_STATUS_CODE\": \"\",\n      \"MDI_STATUS_DESC\": \"NONE\",\n      \"NAME\": \"Ergo Bank\",\n      \"OFFNAME\": \"Ergo Bank\",\n      \"OFFNUM\": 0,\n      \"RUNDATE\": \"12/25/2026\",\n      \"SERVTYPE\": 11,\n      \"SERVTYPE_DESC\": \"Full Service - Brick and Mortar\",\n      \"STALP\": \"WI\",\n      \"STCNTY\": \"55047\",\n      \"STNAME\": \"Wisconsin\",\n      \"UNINUM\": 6394,\n      \"ZIP\": \"53946\"\n    }\n  ],\n  \"search\": null,\n  \"sort_by\": [\n    \"CERT\"\n  ],\n  \"sort_order\": \"asc\",\n  \"source_url\": \"https://api.fdic.gov/banks/locations?sort_by=CERT%2COFFNUM%2CUNINUM&sort_order=ASC&limit=25&offset=0\",\n  \"total_count\": 77869\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `records[].CERT` | FDIC certificate number of the parent institution, stored as a string. |\n| `records[].UNINUM` | Unique numeric identifier assigned by the FDIC to the individual branch or office. |\n| `records[].MAINOFF` | Indicator for whether the record is the main office (1) or a branch office (0). |\n| `records[].OFFNAME` | Name of the branch or office facility. |\n| `records[].SERVTYPE_DESC` | Description of the facility service type, such as full-service brick and mortar or retail. |\n| `records[].ESTYMD` | Original establishment date of the office formatted as an MM/DD/YYYY string. |\n| `records[].LATITUDE` | Latitude coordinate of the physical office location in decimal degrees. |\n| `records[].LONGITUDE` | Longitude coordinate of the physical office location in decimal degrees. |\n| `next_cursor` | Record offset string to pass into the cursor parameter to retrieve the next page of results. |\n| `total_count` | Total count of active bank locations matching the applied filters. |\n\n## Notes\n\n- Text searches such as `city` and Lucene expressions in `filters` are case-sensitive and must match BankFind storage conventions exactly.\n- Obtain institution certificate IDs through [banks-data-fdic/institutions](/apis/banks-data-fdic/institutions) before querying branch networks via `cert`.\n- This dataset tracks currently operating offices only; use [banks-data-fdic/history](/apis/banks-data-fdic/history) to investigate historical branch openings and closures.\n- Pagination is handled using offset values; provide the returned `next_cursor` string as the `cursor` parameter on subsequent requests.\n- Data comes from FDIC BankFind Suite and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/banks-data-fdic/locations",
+  "created_at": "2026-12-28T14:07:10.345Z"
+}

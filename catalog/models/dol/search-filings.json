@@ -1,0 +1,94 @@
+{
+  "name": "dol/search-filings",
+  "display_name": "US DOL Labor Certification Search Filings",
+  "type": "api",
+  "vendor": "US DOL Labor Certification",
+  "vendor_slug": "dol",
+  "description": "Find what an employer filed and the wages it reported for H-1B, PERM or prevailing wage cases.",
+  "tags": [
+    "api",
+    "dol",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "dol",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/dol/search-filings"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "employer"
+    ],
+    "properties": {
+      "city": {
+        "type": "string",
+        "description": "Worksite city, exact name."
+      },
+      "limit": {
+        "type": "number",
+        "example": 50,
+        "description": "Records per page."
+      },
+      "state": {
+        "type": "string",
+        "description": "Worksite state: two-letter code or name."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page. Repeat the same other inputs."
+      },
+      "program": {
+        "type": "string",
+        "example": "lca",
+        "description": "lca: H-1B, H-1B1 and E-3 labor condition applications. perm: permanent labor certifications. pw: prevailing wage determinations."
+      },
+      "quarter": {
+        "type": "number",
+        "example": 4,
+        "description": "Fiscal quarter of the file. Default: the newest for the fiscal year."
+      },
+      "variant": {
+        "type": "string",
+        "example": "new_form",
+        "description": "Layout variant where OFLC published two files for one period."
+      },
+      "employer": {
+        "type": "string",
+        "example": "google",
+        "description": "Employer legal or trade name words, matched as whole words, case-insensitive (\"google\" matches GOOGLE LLC)."
+      },
+      "job_title": {
+        "type": "string",
+        "description": "Words that must appear in the job title or SOC title."
+      },
+      "fiscal_year": {
+        "type": "number",
+        "example": 2020,
+        "description": "Federal fiscal year (October to September). Default: the newest published."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# US DOL Labor Certification Search Filings API\n\nThis API searches a single U.S. Department of Labor Office of Foreign Labor Certification (OFLC) disclosure file for labor filings matching an employer name. It returns case numbers, filing decisions, visa classifications, job details, and offered versus prevailing wage amounts. Queries can be optionally filtered by worksite location, job title keywords, program type, fiscal year, and fiscal quarter.\n\n## Use cases\n\n- Review the salary and prevailing wage figures an employer offered on recent H-1B or PERM applications.\n- Track an employer's certified, denied, or withdrawn labor condition applications within a specific fiscal quarter.\n- Identify common job titles, SOC codes, and worksite locations for an employer's foreign worker petitions.\n- Audit employer compliance flags, including H-1B dependency and willful violator statuses.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/dol/search-filings\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"employer\": \"google\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `city` | string | No | Worksite city, exact name. |\n| `cursor` | string | No | next_cursor from the previous page. Repeat the same other inputs. |\n| `employer` | string | Yes | Employer legal or trade name words, matched as whole words, case-insensitive (\"google\" matches GOOGLE LLC). |\n| `fiscal_year` | number | No | Federal fiscal year (October to September). Default: the newest published. |\n| `job_title` | string | No | Words that must appear in the job title or SOC title. |\n| `limit` | number | No | Records per page. |\n| `program` | string | No | lca: H-1B, H-1B1 and E-3 labor condition applications. perm: permanent labor certifications. pw: prevailing wage determinations. |\n| `quarter` | number | No | Fiscal quarter of the file. Default: the newest for the fiscal year. |\n| `state` | string | No | Worksite state: two-letter code or name. |\n| `variant` | string | No | Layout variant where OFLC published two files for one period. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 50,\n  \"file\": {\n    \"fiscal_year\": 2026,\n    \"name\": \"LCA_Disclosure_Data_FY2026_Q4.xlsx\",\n    \"period\": \"FY2026 Q4\",\n    \"program\": \"lca\",\n    \"quarter\": 4,\n    \"size_bytes\": 80152538,\n    \"url\": \"https://www.dol.gov/media/LCA_Disclosure_Data_FY2026_Q4.xlsx\",\n    \"variant\": null\n  },\n  \"fiscal_year\": 2026,\n  \"next_cursor\": \"lZ15bxvJ0cbfjxLwb8KevnsMr4GZsWQdlMRDsmW-CAxG1u4K0cqOJO-RIN89TcmrZVc9zWohwAZmP6yZqaPnV62e4X9G_7i6H71SSgWjQxyPLr5c341e_X8zVmM9NmM39uMwjuN2rNJHaqz0WLVj3Yy1GWs71...\",\n  \"period\": \"FY2026 Q4\",\n  \"program\": \"lca\",\n  \"program_name\": \"H-1B, H-1B1 and E-3 Labor Condition Applications (LCA)\",\n  \"quarter\": 4,\n  \"query\": {\n    \"case_number\": null,\n    \"city\": null,\n    \"employer\": \"google\",\n    \"fiscal_year\": null,\n    \"job_title\": null,\n    \"limit\": 50,\n    \"program\": \"lca\",\n    \"quarter\": null,\n    \"soc_code\": null,\n    \"state\": null,\n    \"variant\": null\n  },\n  \"records\": [\n    {\n      \"begin_date\": \"2027-02-12\",\n      \"case_number\": \"I-200-26266-254355\",\n      \"case_status\": \"Certified\",\n      \"decision_date\": \"2026-09-30\",\n      \"employer\": {\n        \"city\": \"Mountain View\",\n        \"naics_code\": \"541512\",\n        \"name\": \"Google LLC\",\n        \"postal_code\": \"94043\",\n        \"state\": \"CA\",\n        \"trade_name\": null\n      },\n      \"end_date\": \"2030-02-11\",\n      \"fiscal_year\": 2026,\n      \"full_time\": \"Y\",\n      \"h1b_dependent\": \"No\",\n      \"job_title\": \"Senior Software Engineer\",\n      \"offered_wage\": {\n        \"annual_from\": 242000,\n        \"annual_to\": null,\n        \"from\": 242000,\n        \"to\": null,\n        \"unit\": \"Year\"\n      },\n      \"period\": \"FY2026 Q4\",\n      \"prevailing_wage\": {\n        \"amount\": 216017,\n        \"annual\": 216017,\n        \"level\": null,\n        \"source\": \"Survey\",\n        \"unit\": \"Year\"\n      },\n      \"program\": \"lca\",\n      \"quarter\": 4,\n      \"received_date\": \"2026-09-23\",\n      \"required_education\": null,\n      \"required_experience_months\": null,\n      \"soc_code\": \"15-1252.00\",\n      \"soc_title\": \"Software Developers\",\n      \"source_file\": \"LCA_Disclosure_Data_FY2026_Q4.xlsx\",\n      \"visa_class\": \"H-1B\",\n      \"willful_violator\": \"No\",\n      \"worker_positions\": 1,\n      \"worksite\": {\n        \"bls_area\": null,\n        \"city\": \"Mountain View\",\n        \"county\": \"SANTA CLARA COUNTY\",\n        \"postal_code\": \"94043\",\n        \"state\": \"CA\"\n      }\n    }\n  ],\n  \"scan\": {\n    \"complete\": false,\n    \"compressed_bytes_scanned\": 1396659,\n    \"compressed_bytes_total\": 75512258,\n    \"percent_complete\": 1.8,\n    \"resolved_from_string_table\": false,\n    \"rows_scanned\": 2905\n  },\n  \"source\": {\n    \"license\": \"U.S. Government work; public domain (DOL web policies: https://www.dol.gov/general/aboutdol/copyright). Values are employer-reported as published by OFLC.\",\n    \"name\": \"U.S. Department of Labor, Employment and Training Administration, Office of Foreign Labor Certification (OFLC) disclosure data\",\n    \"publisher\": \"U.S. Department of Labor\",\n    \"url\": \"https://www.dol.gov/agencies/eta/foreign-labor/performance\"\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `records[].case_number` | Unique case identifier assigned by the Department of Labor, such as an LCA or PERM case number. |\n| `records[].case_status` | Final determination status of the filing, such as 'Certified'. |\n| `records[].employer.name` | Legal business name of the petitioning employer. |\n| `records[].offered_wage.annual_from` | Lower bound of the wage offered to the worker, converted to an annual dollar amount. |\n| `records[].prevailing_wage.amount` | Baseline prevailing wage determined for the role and location, expressed in the period specified by prevailing_wage.unit. |\n| `records[].visa_class` | Visa program associated with the filing, such as 'H-1B'. |\n| `records[].worksite.city` | City where the employment will physically take place. |\n| `records[].soc_code` | Standard Occupational Classification (SOC) code assigned to the job position. |\n| `scan.complete` | Boolean indicating whether the entire source disclosure file has been processed. |\n| `next_cursor` | Opaque pagination token required to resume scanning the remainder of the file in subsequent requests. |\n\n## Notes\n\n- A single request scans only a portion of large disclosure files; repeat calls with the returned 'next_cursor' and identical parameters until 'scan.complete' is true.\n- The 'employer' parameter matches full words case-insensitively, meaning searching 'google' matches 'Google LLC'.\n- Defaults to the newest quarterly disclosure file for the LCA program unless 'program', 'fiscal_year', or 'quarter' are explicitly specified.\n- To discover available quarterly releases and layout variants before querying, consult [dol/disclosure-files](/apis/dol/disclosure-files).\n- Data comes from US DOL Labor Certification and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/dol/search-filings",
+  "created_at": "2026-12-28T05:08:44.352Z"
+}

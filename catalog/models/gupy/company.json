@@ -1,0 +1,55 @@
+{
+  "name": "gupy/company",
+  "display_name": "Gupy Brazil job boards Company",
+  "type": "api",
+  "vendor": "Gupy Brazil job boards",
+  "vendor_slug": "gupy",
+  "description": "To confirm a Gupy employer subdomain exists and inspect its branding, description, total open jobs, and hiring footprint before listing jobs with company_jobs.",
+  "tags": [
+    "api",
+    "gupy",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "gupy",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/gupy/company"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A pasted employer career page URL: https://<company>.gupy.io/. Exactly one of company or url. Pattern: ^https?://."
+      },
+      "company": {
+        "type": "string",
+        "example": "qualitydigital",
+        "description": "The employer's Gupy subdomain (e.g. qualitydigital, assai for https://qualitydigital.gupy.io/). Pattern: ^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Gupy Brazil job boards Company API\n\nThis API retrieves metadata and aggregate hiring statistics for an employer career page hosted on Gupy (<company>.gupy.io). It returns company branding assets, descriptive text, total active job counts, and vacancy breakdowns by department, location, and workplace model. Requests require either the employer's Gupy subdomain or the full career page URL.\n\n## Use cases\n\n- Verify that a company's Gupy career portal is active and public before pulling individual job listings.\n- Extract employer branding assets, such as logo images, banner URLs, and company overview text.\n- Analyze an organization's current hiring footprint across departments, Brazilian states, and remote or on-site models.\n- Track fluctuations in an employer's total open job count over time for competitive monitoring.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/gupy/company\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"company\": \"qualitydigital\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `company` | string | No | The employer's Gupy subdomain (e.g. qualitydigital, assai for https://qualitydigital.gupy.io/). Pattern: ^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$. |\n| `url` | string | No | A pasted employer career page URL: https://<company>.gupy.io/. Exactly one of company or url. Pattern: ^https?://. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"about_html\": \"<p><span style=\\\"color: rgb(0, 0, 0); background-color: transparent;\\\">Aqui, não faltam histórias para contar! </span></p><p><span style=\\\"color: rgb(0, 0, 0);\\\"...\",\n  \"about_text\": \"Aqui, não faltam histórias para contar! ☕ Então, que tal pegar sua xícara de café, chá, suco ou sua bebida preferida e saber mais sobre nós, se encantar, con...\",\n  \"banner_url\": \"https://attachments.gupy.io/production/companies/36502/career/158542/images/2023-05-16_16-54_bannerUrl.png\",\n  \"career_page_id\": 158542,\n  \"company\": \"qualitydigital\",\n  \"company_id\": 36502,\n  \"company_url\": \"https://qualitydigital.gupy.io/\",\n  \"departments\": [\n    {\n      \"count\": 11,\n      \"value\": \"TECNOLOGIA\"\n    }\n  ],\n  \"job_count\": 48,\n  \"logo_url\": \"https://attachments.gupy.io/production/companies/36502/career/158542/images/2023-05-16_16-51_companyLogoUrl.png\",\n  \"name\": \"Quality Digital\",\n  \"observed_at_ms\": 1798442208821,\n  \"publication_name\": \"Quality Digital\",\n  \"source\": \"gupy.io\",\n  \"source_url\": \"https://qualitydigital.gupy.io/\",\n  \"states\": [\n    {\n      \"count\": 18,\n      \"value\": \"São Paulo\"\n    }\n  ],\n  \"visibility\": \"public\",\n  \"workplace_types\": [\n    {\n      \"count\": 25,\n      \"value\": \"on-site\"\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `company` | The Gupy subdomain identifier for the employer. |\n| `company_id` | The internal numeric identifier assigned to the company by Gupy. |\n| `name` | The official display name of the employer. |\n| `about_text` | The plain-text version of the company description displayed on their career page. |\n| `job_count` | The total number of currently active job postings published by the employer. |\n| `logo_url` | The direct URL to the employer's logo image. |\n| `departments[]` | List of hiring departments with the count of open positions in each category. |\n| `states[]` | List of geographic states with the count of active openings located in each state. |\n| `workplace_types[]` | Breakdown of open jobs by work arrangement, such as on-site, remote, or hybrid. |\n| `observed_at_ms` | The Unix timestamp in milliseconds when the career page data was fetched. |\n\n## Notes\n\n- You must provide exactly one parameter: either the 'company' subdomain slug or the full 'url' string.\n- Aggregations in 'departments', 'states', and 'workplace_types' reflect only currently published job counts at the time of observation.\n- To retrieve the full list of individual open roles identified by 'job_count', query the [gupy/company-jobs](/apis/gupy/company-jobs) endpoint using the same subdomain.\n- Data comes from Gupy Brazil job boards and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/gupy/company",
+  "created_at": "2026-12-28T05:14:51.852Z"
+}

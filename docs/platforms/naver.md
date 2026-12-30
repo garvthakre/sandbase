@@ -1,6 +1,6 @@
-# Naver API: 21 endpoints with pricing and code examples
+# Naver API: 22 endpoints with pricing and code examples
 
-Call 21 Naver endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
+Call 22 Naver endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
 
 [Search Naver in the CLI catalog](https://sandbaseai.github.io/cli/catalog/#filters=q=platform%3A%22Naver%22) · Add keywords or filter by type and price. No API key required.
 
@@ -17,6 +17,7 @@ Call 21 Naver endpoints through SandBase with one API key: no separate account, 
 | [`naver/flights`](../models/naver/flights.md) | Search domestic and international flight itineraries from Naver Flights using departure codes, arrival codes, dates, and passenger counts. | $0.01 per call |
 | [`naver/knowledge-in`](../models/naver/knowledge-in.md) | Search questions, community answers, and related sponsor ads from Naver Knowledge iN by keyword. It returns question snippets, answer… | $0.01 per call |
 | [`naver/maps`](../models/naver/maps.md) | Search places on Naver Maps by keyword around a location, with name, category, rating, reviews, address, phone and booking options. | $0.01 per call |
+| [`naver/news`](../models/naver/news.md) | Search Naver News by keyword to retrieve matching articles with headlines, snippets, media outlets, and release timestamps. | variable (reference: $0.0008) |
 | [`naver/news-by-section`](../models/naver/news-by-section.md) | List headline and recent news stories from a chosen Naver News section. Takes a topic section identifier and an optional limit. | $0.016188 per run in this example (actual price may vary) |
 | [`naver/news-comments`](../models/naver/news-comments.md) | Get reader comments and reaction metrics for a specific Naver News article URL. Returns up to 50 comments sorted by popularity, date, or… | $0.001791 per run in this example (actual price may vary) |
 | [`naver/news-rankings`](../models/naver/news-rankings.md) | List top-ranked articles across Korean news outlets for the current day, with optional filtering by media organization. | $0.027 per run in this example (actual price may vary) |

@@ -1,0 +1,55 @@
+{
+  "name": "nsf/source-status",
+  "display_name": "U.S. National Science Foundation Source Status",
+  "type": "api",
+  "vendor": "U.S. National Science Foundation",
+  "vendor_slug": "nsf",
+  "description": "Before a full awards_list or opportunities_list crawl, to see whether the publication moved.",
+  "tags": [
+    "api",
+    "nsf",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "nsf",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/nsf/source-status"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "month": {
+        "type": "string",
+        "description": "Award-date month segment, YYYY-MM (the API's dateStart/dateEnd span that month). Pattern: ^[0-9]{4}-(0[1-9]|1[0-2])$."
+      },
+      "include_opportunity_hash": {
+        "type": "boolean",
+        "example": false,
+        "description": "Also fetch every sitemap page and hash the opportunity landing set (8 x ~400 KB). Default false."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# U.S. National Science Foundation Source Status API\n\nThis endpoint returns current publication timestamps and sitemap status for NSF funding opportunities, as well as award counts for a selected calendar month. It requires no parameters by default, but accepts an optional award month string and a boolean flag to compute a full content hash across opportunity sitemaps.\n\n## Use cases\n\n- Check whether funding opportunity listings have changed before triggering a comprehensive crawl.\n- Verify whether new awards were logged for a specific calendar month without pulling all individual records.\n- Monitor upstream sitemap modification timestamps to detect publication schedule changes.\n- Generate a SHA-256 verification hash across all current opportunity landing URLs to validate local mirror freshness.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/nsf/source-status\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `include_opportunity_hash` | boolean | No | Also fetch every sitemap page and hash the opportunity landing set (8 x ~400 KB). Default false. |\n| `month` | string | No | Award-date month segment, YYYY-MM (the API's dateStart/dateEnd span that month). Pattern: ^[0-9]{4}-(0[1-9]/1[0-2])$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"awards\": null,\n  \"opportunities\": {\n    \"changes_supported\": false,\n    \"content_hash\": null,\n    \"content_hash_scope\": \"sha256 of the sorted `url\\\\tlastmod\\\\n` lines of the opportunity landing URLs\",\n    \"landing_sitemap_pages\": null,\n    \"publication_id\": \"opportunities-sitemap@2026-12-27T12:30:06-05:00\",\n    \"published_at\": \"2026-12-27T12:30:06-05:00\",\n    \"record_count\": null,\n    \"sitemap_index_url\": \"https://www.nsf.gov/sitemap.xml\",\n    \"sitemap_pages\": [\n      {\n        \"lastmod\": \"2026-12-27T12:30:06-05:00\",\n        \"url\": \"https://www.nsf.gov/sitemap.xml?page=1\"\n      }\n    ]\n  },\n  \"retrieved_at\": \"2026-12-28T15:58:25Z\",\n  \"upstream_requests\": 1\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `awards` | Award metrics for the requested month segment, or null if no month parameter was supplied. |\n| `opportunities.publication_id` | Identifier combining the opportunity sitemap name and its publication timestamp. |\n| `opportunities.published_at` | ISO 8601 timestamp with timezone offset indicating when the opportunity sitemap was last published. |\n| `opportunities.sitemap_index_url` | Direct URL to the main NSF sitemap index XML file. |\n| `opportunities.sitemap_pages[].url` | Direct URL of an individual partitioned sitemap XML page. |\n| `opportunities.sitemap_pages[].lastmod` | ISO 8601 timestamp with timezone offset recording the last modified date of the specific sitemap page. |\n| `opportunities.content_hash` | SHA-256 digest of sorted opportunity URLs and modification dates, or null if include_opportunity_hash is false. |\n| `retrieved_at` | ISO 8601 UTC timestamp indicating when the status check was generated. |\n| `upstream_requests` | Total count of external HTTP requests made to upstream NSF services to satisfy this request. |\n\n## Notes\n\n- Pass `month` in `YYYY-MM` format to return award totals for that month; if omitted, `awards` remains null.\n- Setting `include_opportunity_hash` to true fetches all linked sitemap pages (~3.2 MB total) to compute the SHA-256 hash, increasing response latency and upstream requests.\n- Run this check prior to executing high-volume crawls via [nsf/opportunities-list](/apis/nsf/opportunities-list) or [nsf/awards-list](/apis/nsf/awards-list).\n- Data comes from U.S. National Science Foundation and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/nsf/source-status",
+  "created_at": "2026-12-28T15:07:11.381Z"
+}

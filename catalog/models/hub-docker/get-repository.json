@@ -1,0 +1,61 @@
+{
+  "name": "hub-docker/get-repository",
+  "display_name": "Docker Hub Get Repository",
+  "type": "api",
+  "vendor": "Docker Hub",
+  "vendor_slug": "hub-docker",
+  "description": "Read one image's metadata and README after finding it with `search_images`, or when the user gives a Docker Hub repository name or URL.",
+  "tags": [
+    "api",
+    "hub-docker",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "hub-docker",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/hub-docker/get-repository"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "https://hub.docker.com/_/nginx",
+        "description": "A Docker Hub repository page URL (`https://hub.docker.com/_/nginx` or `https://hub.docker.com/r/grafana/grafana`); exclusive with `repository`."
+      },
+      "namespace": {
+        "type": "string",
+        "example": "grafana",
+        "description": "Docker Hub namespace: an organization or user name; `library` for Docker Official Images. Pattern: ^[a-z0-9]+(?:[._-][a-z0-9]+)*$."
+      },
+      "repository": {
+        "type": "string",
+        "example": "grafana",
+        "description": "Repository name within the namespace (e.g. `nginx`, `grafana`). Pattern: ^[a-z0-9]+(?:[._-][a-z0-9]+)*$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Docker Hub Get Repository API\n\nThis API retrieves metadata for a single public Docker Hub repository, including its short description, full Markdown README, pull and star metrics, category tags, and modification timestamps. It requires either a namespace and repository name pair or a direct Docker Hub URL.\n\n## Use cases\n\n- Display an image's full Markdown README and usage instructions within an internal developer portal.\n- Check repository pull counts and star counts to assess the popularity of a container image before adoption.\n- Verify registry settings, such as whether immutable tags are enabled for a target image.\n- Retrieve category tags and registration timestamps after discovering an image using search.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/hub-docker/get-repository\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"namespace\": \"grafana\", \"repository\": \"grafana\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `namespace` | string | No | Docker Hub namespace: an organization or user name; `library` for Docker Official Images. Pattern: ^[a-z0-9]+(?:[._-][a-z0-9]+)*$. |\n| `repository` | string | No | Repository name within the namespace (e.g. `nginx`, `grafana`). Pattern: ^[a-z0-9]+(?:[._-][a-z0-9]+)*$. |\n| `url` | string | No | A Docker Hub repository page URL (`https://hub.docker.com/_/nginx` or `https://hub.docker.com/r/grafana/grafana`); exclusive with `repository`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"categories\": [\n    {\n      \"name\": \"Security\",\n      \"slug\": \"security\"\n    }\n  ],\n  \"collaborator_count\": 0,\n  \"content_types\": [\n    \"image\"\n  ],\n  \"date_registered\": \"2015-02-06T09:29:43.405876Z\",\n  \"description\": \"The official Grafana docker container\",\n  \"full_description\": \"# Grafana Docker image\\n\\n## Run the Grafana Docker container\\n\\nStart the Docker container by binding Grafana to external port `3000`.\\n\\n```bash\\ndocker run -d --...\",\n  \"full_name\": \"grafana/grafana\",\n  \"hub_user\": \"grafana\",\n  \"immutable_tags_enabled\": false,\n  \"is_automated\": false,\n  \"is_private\": false,\n  \"last_modified\": \"2024-10-16T13:48:34.145251Z\",\n  \"last_updated\": \"2026-12-28T02:11:20.173138Z\",\n  \"media_types\": [\n    \"application/vnd.docker.container.image.v1+json\"\n  ],\n  \"name\": \"grafana\",\n  \"namespace\": \"grafana\",\n  \"observed_at_ms\": 1798478090235,\n  \"pull_count\": 5442359072,\n  \"registry_region\": {\n    \"label\": \"US\",\n    \"name\": \"us-east-1\"\n  },\n  \"repository_type\": \"image\",\n  \"source_url\": \"https://hub.docker.com/v2/repositories/grafana/grafana/\",\n  \"star_count\": 3602,\n  \"status\": 1,\n  \"status_description\": \"active\",\n  \"storage_size\": 31335253238663,\n  \"url\": \"https://hub.docker.com/r/grafana/grafana\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `full_description` | The full repository documentation and README formatted as Markdown. |\n| `pull_count` | Total lifetime download count for images in this repository. |\n| `star_count` | Total number of stars the repository has received on Docker Hub. |\n| `categories[].name` | Human-readable category label assigned to the repository, such as 'Security' or 'Monitoring & observability'. |\n| `immutable_tags_enabled` | Boolean indicating whether tags in this repository cannot be overwritten once pushed. |\n| `storage_size` | Total storage footprint of the repository in bytes. |\n| `last_updated` | ISO 8601 UTC timestamp of when the repository was last updated or pushed to. |\n| `registry_region.name` | Identifier for the cloud region hosting the registry storage, such as 'us-east-1'. |\n\n## Notes\n\n- You can specify the repository either by providing both `namespace` and `repository`, or by passing a complete Docker Hub repository page in `url`.\n- Docker Official Images use the namespace `library` (for example, `library/nginx` or `https://hub.docker.com/_/nginx`).\n- To inspect individual tags and image digest layers for this repository, use [hub-docker/list-tags](/apis/hub-docker/list-tags).\n- Data comes from Docker Hub and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/hub-docker/get-repository",
+  "created_at": "2026-12-28T14:49:37.463Z"
+}

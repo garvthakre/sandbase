@@ -1,0 +1,71 @@
+{
+  "name": "printful/get-product",
+  "display_name": "Printful Print-on-Demand Catalog Get Product",
+  "type": "api",
+  "vendor": "Printful Print-on-Demand Catalog",
+  "vendor_slug": "printful",
+  "description": "Retrieving SKU variants, base fulfillment pricing, stock availability, and print techniques for a Printful product ID.",
+  "tags": [
+    "api",
+    "printful",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "printful",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/printful/get-product"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "product_id"
+    ],
+    "properties": {
+      "size": {
+        "type": "string",
+        "description": "Optional case-insensitive size filter on variants."
+      },
+      "color": {
+        "type": "string",
+        "description": "Optional case-insensitive color filter on variants."
+      },
+      "product_id": {
+        "type": "number",
+        "example": 71,
+        "description": "Printful catalog product ID (e.g. 71 for Bella + Canvas 3001)."
+      },
+      "in_stock_only": {
+        "type": "boolean",
+        "example": false,
+        "description": "When true, return only in-stock variants."
+      },
+      "variant_limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum variants to return (default 50)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Printful Print-on-Demand Catalog Get Product API\n\nReturns catalog product details, supported printing techniques, and individual variant data for a specified Printful product ID. You must provide a product_id, with optional parameters to filter variants by color, size, and stock availability.\n\n## Use cases\n\n- Look up base fulfillment prices and size options for a specific garment.\n- Check variant stock availability across regional fulfillment centers.\n- Verify supported print techniques such as DTG or embroidery before submitting print files.\n- Filter a product's variant list by color or size to sync specific SKUs to an online store.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/printful/get-product\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"product_id\": 71}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `color` | string | No | Optional case-insensitive color filter on variants. |\n| `in_stock_only` | boolean | No | When true, return only in-stock variants. |\n| `product_id` | number | Yes | Printful catalog product ID (e.g. 71 for Bella + Canvas 3001). |\n| `size` | string | No | Optional case-insensitive size filter on variants. |\n| `variant_limit` | number | No | Maximum variants to return (default 50). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"brand\": \"Bella + Canvas\",\n  \"currency\": \"USD\",\n  \"description\": \"This t-shirt is everything you've dreamed of and more. It feels soft and lightweight, with the right amount of stretch. It's comfortable and flattering for a...\",\n  \"id\": 71,\n  \"image\": \"https://files.cdn.printful.com/o/upload/product-catalog-img/20/2079a3ee4cc472ad952fe16654f274cd_l\",\n  \"is_discontinued\": false,\n  \"main_category_id\": 24,\n  \"max_price\": 19.92,\n  \"min_price\": 11.92,\n  \"model\": \"3001\",\n  \"origin_country\": \"Nicaragua\",\n  \"techniques\": [\n    \"DTG\"\n  ],\n  \"title\": \"Unisex Staple T-Shirt | Bella + Canvas 3001\",\n  \"type\": \"T-SHIRT\",\n  \"type_name\": \"Bella + Canvas 3001 | Unisex Jersey Short Sleeve Tee\",\n  \"url\": \"https://api.printful.com/products/71\",\n  \"variant_count\": 628,\n  \"variants\": [\n    {\n      \"availability_regions\": [\n        \"CA\"\n      ],\n      \"color\": \"Aqua\",\n      \"color_code\": \"#008db5\",\n      \"id\": 4025,\n      \"image\": \"https://files.cdn.printful.com/products/71/4021_1752236278.jpg\",\n      \"in_stock\": true,\n      \"name\": \"Bella + Canvas 3001 Unisex Short Sleeve Jersey T-Shirt with Tear Away Label (Aqua / 2XL)\",\n      \"price\": 13.92,\n      \"size\": \"2XL\"\n    }\n  ],\n  \"variants_matched\": 628,\n  \"variants_returned\": 50\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `id` | The unique numerical identifier for the catalog product. |\n| `techniques[]` | Printing and decoration methods supported by the product, such as DTG or EMBROIDERY. |\n| `min_price` | The lowest base fulfillment price among all product variants in the designated currency. |\n| `variants[].id` | The unique numerical identifier for an individual product variant. |\n| `variants[].price` | The base fulfillment price for the specific variant in the specified currency. |\n| `variants[].color_code` | Hexadecimal color code representing the variant color. |\n| `variants[].in_stock` | Boolean indicating whether the variant is currently available for fulfillment. |\n| `variants[].availability_regions[]` | Country or regional fulfillment center codes where the variant can be fulfilled. |\n| `variants_returned` | The number of variants included in the current response array. |\n\n## Notes\n\n- By default, the endpoint returns up to 50 variants unless constrained by the variant_limit parameter.\n- Set in_stock_only to true to exclude variants that cannot currently be fulfilled.\n- Product IDs can be discovered using [printful/search-products](/apis/printful/search-products).\n- Data comes from Printful Print-on-Demand Catalog and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/printful/get-product",
+  "created_at": "2026-12-28T15:15:22.138Z"
+}

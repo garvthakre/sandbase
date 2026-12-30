@@ -1,0 +1,58 @@
+{
+  "name": "cninfo-com-cn/get-shareholders",
+  "display_name": "Cninfo Get Shareholders",
+  "type": "api",
+  "vendor": "Cninfo",
+  "vendor_slug": "cninfo-com-cn",
+  "description": "Ownership evidence at a point in time: who held what at each report date.",
+  "tags": [
+    "api",
+    "cninfo-com-cn",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "cninfo-com-cn",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/cninfo-com-cn/get-shareholders"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "stock_code"
+    ],
+    "properties": {
+      "stock_code": {
+        "type": "string",
+        "example": "600519",
+        "description": "Security code as cninfo uses it: 6-digit A share (600519, 000001, 300750) or 5-digit Hong Kong code (00700). Pattern: ^[0-9A-Za-z]{4,8}$."
+      },
+      "report_dates": {
+        "type": "number",
+        "example": 5,
+        "description": "Report dates."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Cninfo Get Shareholders API\n\nThis API retrieves ownership structure and shareholder tables for Chinese A-share and Hong Kong securities listed on cninfo. It accepts a security code and an optional limit on report dates, returning top overall and circulating shareholders, historical share capital adjustments, total shareholder counts, and institutional fund holdings.\n\n## Use cases\n\n- Track changes in major and controlling shareholder equity stakes across quarterly reporting periods.\n- Monitor institutional ownership trends by analyzing aggregate mutual fund positions and counts.\n- Detect retail sentiment shifts by inspecting percentage changes in total shareholder counts.\n- Audit historical share capital restructuring, corporate buybacks, and total outstanding share counts.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/cninfo-com-cn/get-shareholders\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"stock_code\": \"600519\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `report_dates` | number | No | Report dates. |\n| `stock_code` | string | Yes | Security code as cninfo uses it: 6-digit A share (600519, 000001, 300750) or 5-digit Hong Kong code (00700). Pattern: ^[0-9A-Za-z]{4,8}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"fund_holdings\": [\n    {\n      \"end_date\": \"2026-09-30\",\n      \"fund_count\": 1140,\n      \"shares_held\": 43695191\n    }\n  ],\n  \"holder_counts\": [\n    {\n      \"change_pct\": -6.09,\n      \"end_date\": \"2026-09-30\",\n      \"holders\": 278364\n    }\n  ],\n  \"name\": \"贵州茅台\",\n  \"observed_at_ms\": 1798474751841,\n  \"report_dates\": 5,\n  \"share_structure\": [\n    {\n      \"change_date\": \"2026-06-30\",\n      \"raw\": {\n        \"F002V\": \"定期报告\",\n        \"F003N\": 125008.1601,\n        \"F021N\": 125008.1601,\n        \"F022N\": 125008.1601,\n        \"F023N\": null,\n        \"F024N\": null,\n        \"F028N\": null,\n        \"VARYDATE\": \"2026-06-30\"\n      },\n      \"reason\": \"定期报告\",\n      \"total_shares_wan\": 125008.1601\n    }\n  ],\n  \"shares_unit\": \"万股\",\n  \"source_url\": \"https://www.cninfo.com.cn/new/disclosure/stock?stockCode=600519&tabName=data#stockholder\",\n  \"stock_code\": \"600519\",\n  \"top_circulating_holders\": [\n    {\n      \"change\": \"未变\",\n      \"holder_name\": \"中国贵州茅台酒厂(集团)有限责任公司\",\n      \"holding_pct\": 54.5,\n      \"rank\": 1,\n      \"report_date\": \"2026-09-30\",\n      \"share_class\": \"流通A股\",\n      \"shares_wan\": 68128.29\n    }\n  ],\n  \"top_circulating_holders_report_dates\": [\n    \"2026-09-30\"\n  ],\n  \"top_holders\": [\n    {\n      \"change\": \"未变\",\n      \"holder_name\": \"中国贵州茅台酒厂(集团)有限责任公司\",\n      \"holding_pct\": 54.5,\n      \"rank\": 1,\n      \"report_date\": \"2026-09-30\",\n      \"share_class\": \"流通A股\",\n      \"shares_wan\": 68128.29\n    }\n  ],\n  \"top_holders_report_dates\": [\n    \"2026-09-30\"\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `stock_code` | The security ticker symbol requested, such as a 6-digit A-share or 5-digit Hong Kong code. |\n| `shares_unit` | The unit of measurement used for share quantities across the tables, typically ten thousand shares (万股). |\n| `top_holders[].holder_name` | The legal name of the entity or individual ranked among the top ten overall shareholders. |\n| `top_holders[].holding_pct` | The percentage of total issued shares held by the shareholder on the specified report date. |\n| `top_holders[].shares_wan` | The volume of shares held by the shareholder expressed in ten thousand shares (万股). |\n| `holder_counts[].holders` | The total count of distinct registered shareholders recorded at the close of the reporting date. |\n| `holder_counts[].change_pct` | The percentage change in total shareholder count relative to the previous reporting period. |\n| `fund_holdings[].shares_held` | The total number of individual shares held by reporting mutual funds at the period end. |\n| `share_structure[].total_shares_wan` | The issuer's total outstanding share count following a capital change event, in ten thousand shares (万股). |\n\n## Notes\n\n- The `stock_code` parameter accepts 6-digit mainland A-share codes (e.g., 600519) or 5-digit Hong Kong codes (e.g., 00700).\n- The `report_dates` parameter controls the number of historical disclosure dates returned for top holder tables, defaulting to 5.\n- Company identifiers and stock codes can be looked up beforehand using [cninfo-com-cn/search-securities](/apis/cninfo-com-cn/search-securities).\n- To cross-reference shareholder data with broader issuer background and operational details, use [cninfo-com-cn/get-company-profile](/apis/cninfo-com-cn/get-company-profile).\n- Data comes from Cninfo and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/cninfo-com-cn/get-shareholders",
+  "created_at": "2026-12-28T14:20:49.322Z"
+}

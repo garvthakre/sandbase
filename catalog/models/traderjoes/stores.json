@@ -1,0 +1,63 @@
+{
+  "name": "traderjoes/stores",
+  "display_name": "Trader Joe's Stores",
+  "type": "api",
+  "vendor": "Trader Joe's",
+  "vendor_slug": "traderjoes",
+  "description": "Trader Joe's stores near a US ZIP code: store code (used by search and product), address, coordinates, distance, phone, weekly hours and alcohol availability.",
+  "tags": [
+    "api",
+    "traderjoes",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "traderjoes",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/traderjoes/stores"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "postal_code"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum stores returned, nearest first."
+      },
+      "postal_code": {
+        "type": "string",
+        "example": "94103",
+        "description": "Five-digit US ZIP code to search around. Pattern: ^[0-9]{5}$."
+      },
+      "radius_miles": {
+        "type": "number",
+        "example": 50,
+        "description": "Search radius in miles."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Trader Joe's Stores API\n\nReturns Trader Joe's grocery store locations within a specified radius of a US ZIP code. Each record includes the store identifier, street address, geographic coordinates, operating hours, distance, and alcohol sales availability. The request requires a five-digit US postal code and accepts optional radius and limit constraints.\n\n## Use cases\n\n- Find the nearest Trader Joe's stores and their operating hours for a given postal code.\n- Retrieve unique store codes needed to query location-specific inventory using [traderjoes/search](/apis/traderjoes/search) and [traderjoes/product](/apis/traderjoes/product).\n- Filter local stores that sell beer, wine, or liquor.\n- Calculate distance and display local store coordinates on a map.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/traderjoes/stores\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"postal_code\": \"94103\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Maximum stores returned, nearest first. |\n| `postal_code` | string | Yes | Five-digit US ZIP code to search around. Pattern: ^[0-9]{5}$. |\n| `radius_miles` | number | No | Search radius in miles. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"chain\": \"trader-joes\",\n  \"count\": 10,\n  \"observed_at_ms\": 1798474233941,\n  \"postal_code\": \"94103\",\n  \"radius_miles\": 50,\n  \"resolved_location\": {\n    \"city\": \"San Francisco\",\n    \"latitude\": 37.7726402,\n    \"longitude\": -122.4099154,\n    \"state\": \"CA\"\n  },\n  \"source_url\": \"https://locations.traderjoes.com/\",\n  \"stores\": [\n    {\n      \"address1\": \"555 9th St\",\n      \"address2\": null,\n      \"alcohol\": {\n        \"beer\": true,\n        \"liquor\": true,\n        \"wine\": true\n      },\n      \"city\": \"San Francisco\",\n      \"coming_soon\": false,\n      \"country\": \"US\",\n      \"distance_miles\": 0.17,\n      \"hours\": {\n        \"friday\": {\n          \"close\": \"21:00\",\n          \"open\": \"09:00\"\n        },\n        \"monday\": {\n          \"close\": \"21:00\",\n          \"open\": \"09:00\"\n        },\n        \"saturday\": {\n          \"close\": \"21:00\",\n          \"open\": \"09:00\"\n        },\n        \"sunday\": {\n          \"close\": \"21:00\",\n          \"open\": \"09:00\"\n        },\n        \"thursday\": {\n          \"close\": \"21:00\",\n          \"open\": \"09:00\"\n        },\n        \"tuesday\": {\n          \"close\": \"21:00\",\n          \"open\": \"09:00\"\n        },\n        \"wednesday\": {\n          \"close\": \"21:00\",\n          \"open\": \"09:00\"\n        }\n      },\n      \"latitude\": 37.77111,\n      \"longitude\": -122.40738,\n      \"name\": \"San Francisco - 9th St (78)\",\n      \"phone\": \"415-863-1292\",\n      \"postal_code\": \"94103\",\n      \"state\": \"CA\",\n      \"store_code\": \"78\",\n      \"url\": \"https://locations.traderjoes.com/ca/san-francisco/78/\"\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of store locations returned in the response. |\n| `resolved_location.latitude` | Latitude of the center point for the searched ZIP code in decimal degrees. |\n| `stores[].store_code` | Unique string identifier for the store location, used in search and product APIs. |\n| `stores[].distance_miles` | Straight-line distance from the resolved ZIP code center to the store, measured in miles. |\n| `stores[].address1` | Primary street address line for the store location. |\n| `stores[].alcohol.liquor` | Boolean flag indicating whether the store sells hard liquor. |\n| `stores[].hours.monday.open` | Monday opening time in 24-hour HH:MM format. |\n| `stores[].coming_soon` | Boolean flag indicating if the location is planned but not yet open. |\n| `stores[].url` | Full web URL to the store location page on the official website. |\n\n## Notes\n\n- The `postal_code` parameter must be a 5-digit string matching the pattern `^[0-9]{5}$`.\n- If no stores exist within the requested `radius_miles`, the API returns HTTP 200 with `count` set to 0 and an empty `stores` array.\n- Use the returned `store_code` to localize queries in [traderjoes/search](/apis/traderjoes/search) and [traderjoes/product](/apis/traderjoes/product).\n- Data comes from Trader Joe's and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/traderjoes/stores",
+  "created_at": "2026-12-28T15:34:40.458Z"
+}

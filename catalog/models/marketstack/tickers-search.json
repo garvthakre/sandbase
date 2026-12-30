@@ -1,0 +1,65 @@
+{
+  "name": "marketstack/tickers-search",
+  "display_name": "Marketstack Tickers Search",
+  "type": "api",
+  "vendor": "Marketstack",
+  "vendor_slug": "marketstack",
+  "description": "Resolve a company name or symbol fragment to Marketstack tickers, or list the tickers on one exchange, with flags for end-of-day and intraday coverage.",
+  "tags": [
+    "api",
+    "marketstack",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "marketstack",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/marketstack/tickers-search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Rows per page, from 1 to 100. Default 100. The request costs the same whatever the row count."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Rows to skip for the next page. Default 0."
+      },
+      "search": {
+        "type": "string",
+        "example": "AAPL",
+        "description": "Company name or symbol fragment, such as apple or AAPL."
+      },
+      "exchange": {
+        "type": "string",
+        "description": "Only tickers on this exchange MIC, such as XNAS."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.02)",
+    "formula_variables": [],
+    "reference_price": 0.02
+  },
+  "readme": "# Marketstack Tickers Search API\n\nThis endpoint returns a list of matching stock tickers alongside listing exchange details and data availability flags. It accepts an optional text string to search company names or symbol fragments, as well as an exchange MIC to restrict results. Pagination is controlled through standard limit and offset parameters.\n\n## Use cases\n\n- Resolve a partial company name or symbol fragment to standardized ticker symbols.\n- List all available tickers listed on a specific stock exchange using its MIC.\n- Check whether end-of-day or intraday price coverage is supported for a specific security.\n- Identify the primary exchange code and name where an asset trades.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/marketstack/tickers-search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"search\": \"AAPL\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `search` | string | No | Company name or symbol fragment, such as apple or AAPL. |\n| `exchange` | string | No | Only tickers on this exchange MIC, such as XNAS. |\n| `limit` | number | No | Rows per page, from 1 to 100. Default 100. The request costs the same whatever the row count. |\n| `offset` | number | No | Rows to skip for the next page. Default 0. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"data\": [\n    {\n      \"has_eod\": true,\n      \"has_intraday\": false,\n      \"name\": \"Apple Inc\",\n      \"stock_exchange\": {\n        \"acronym\": \"NASDAQ\",\n        \"mic\": \"XNAS\",\n        \"name\": \"NASDAQ - ALL MARKETS\"\n      },\n      \"ticker\": \"AAPL\"\n    }\n  ],\n  \"pagination\": {\n    \"count\": 42,\n    \"limit\": 100,\n    \"offset\": 0,\n    \"total\": 42\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `data[].ticker` | The stock symbol or ticker identifier. |\n| `data[].name` | The registered company or security name. |\n| `data[].has_eod` | Boolean flag indicating whether end-of-day pricing data is available for this ticker. |\n| `data[].has_intraday` | Boolean flag indicating whether intraday pricing data is available for this ticker. |\n| `data[].stock_exchange.mic` | The four-letter Market Identifier Code (MIC) of the listing exchange, such as XNAS. |\n| `data[].stock_exchange.name` | The full name of the listing exchange. |\n| `pagination.limit` | The maximum number of ticker records returned per page. |\n| `pagination.offset` | The number of records skipped before returning the current set of results. |\n| `pagination.total` | The total count of matching records across all available pages. |\n\n## Notes\n\n- Pagination is controlled using the `limit` parameter (from 1 to 100, default 100) and `offset` (default 0).\n- Valid exchange codes for the `exchange` parameter can be looked up using [marketstack/exchanges-list](/apis/marketstack/exchanges-list).\n- Searches that yield no matching securities return an empty `data` array with pagination counters set to zero.\n- Pass the returned `ticker` value to [marketstack/prices-eod](/apis/marketstack/prices-eod) for historical daily bars or [marketstack/tickers-detail](/apis/marketstack/tickers-detail) for complete profile metadata.\n- Data comes from Marketstack and is returned as the source publishes it.\n\n## Pricing\n\n$0.02 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/marketstack/tickers-search",
+  "created_at": "2026-12-28T14:59:05.759Z"
+}

@@ -1,0 +1,70 @@
+{
+  "name": "vercel/get-page",
+  "display_name": "Vercel Get Page",
+  "type": "api",
+  "vendor": "Vercel",
+  "vendor_slug": "vercel",
+  "description": "To read Vercel documentation, a KB guide, a blog post, a changelog entry or a template's README.",
+  "tags": [
+    "api",
+    "vercel",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "vercel",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/vercel/get-page"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Alternatively a vercel.com page URL, e.g. https://vercel.com/docs/functions#handle-a-request. Pattern: ^https?://."
+      },
+      "path": {
+        "type": "string",
+        "example": "blog/nitro-v3-on-vercel",
+        "description": "Page path such as `functions`, `docs/functions/streaming-functions`, `kb/guide/<slug>`, `blog/<slug>`, `changelog/<slug>` or `templates/next.js/<slug>`. `.md` and a `#anchor` are accepted."
+      },
+      "section": {
+        "type": "string",
+        "example": "Handle a request",
+        "description": "Heading text or anchor of the section to return, e.g. `Handle a request` or `handle-a-request`."
+      },
+      "max_chars": {
+        "type": "number",
+        "example": 200,
+        "description": "Cut `content` to this many characters. The whole page or section is returned when omitted."
+      },
+      "include_tables": {
+        "type": "boolean",
+        "example": false,
+        "description": "Also return every Markdown table in the returned scope as structured rows (`tables`). Defaults to false."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Vercel Get Page API\n\nFetches a Vercel page as Markdown along with metadata, headings, and structured tables. It accepts either an internal page path or a full vercel.com URL, with options to limit characters or target specific heading sections.\n\n## Use cases\n\n- Fetch Markdown content for a specific documentation page or knowledge base guide.\n- Retrieve the outline of a guide or blog post to inspect sections before loading the full text.\n- Extract structured parameter or pricing tables from REST API reference and limits pages.\n- Target a specific section of a long document using heading anchors or text.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/vercel/get-page\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"path\": \"blog/nitro-v3-on-vercel\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `include_tables` | boolean | No | Also return every Markdown table in the returned scope as structured rows (`tables`). Defaults to false. |\n| `max_chars` | number | No | Cut `content` to this many characters. The whole page or section is returned when omitted. |\n| `path` | string | No | Page path such as `functions`, `docs/functions/streaming-functions`, `kb/guide/<slug>`, `blog/<slug>`, `changelog/<slug>` or `templates/next.js/<slug>`. `.md` and a `#anchor` are accepted. |\n| `section` | string | No | Heading text or anchor of the section to return, e.g. `Handle a request` or `handle-a-request`. |\n| `url` | string | No | Alternatively a vercel.com page URL, e.g. https://vercel.com/docs/functions#handle-a-request. Pattern: ^https?://. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"authors\": [\n    \"Pooya Parsa\"\n  ],\n  \"category\": null,\n  \"chars\": 4218,\n  \"content\": \"# Nitro v3 on Vercel\\n\\n**Published:** December 24, 2026 | **Authors:** Pooya Parsa, Rihan Arfan\\n\\n---\\n\\n![nitro-v3-hero-light-satin@2x](//images.ctfassets.net/e...\",\n  \"description\": null,\n  \"endpoint\": null,\n  \"kind\": \"blog\",\n  \"last_updated\": null,\n  \"links\": null,\n  \"markdown_url\": \"https://vercel.com/blog/nitro-v3-on-vercel.md\",\n  \"observed_at_ms\": 1798478026748,\n  \"outline\": [\n    {\n      \"anchor\": \"running-workflow-server-on-nitro\",\n      \"level\": 2,\n      \"text\": \"Running Workflow Server on Nitro\"\n    }\n  ],\n  \"page_type\": null,\n  \"path\": \"blog/nitro-v3-on-vercel\",\n  \"published\": \"2026-12-24\",\n  \"section\": null,\n  \"tables\": [],\n  \"title\": \"Nitro v3 on Vercel\",\n  \"truncated\": false,\n  \"url\": \"https://vercel.com/blog/nitro-v3-on-vercel\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `title` | Page title extracted from the document header. |\n| `content` | Markdown text of the page or requested section. |\n| `authors[]` | Names of individuals credited with writing the post or guide. |\n| `kind` | Category of the page, such as blog, docs, or changelog. |\n| `published` | Publication date formatted as YYYY-MM-DD. |\n| `chars` | Total character count of the returned Markdown content. |\n| `outline[].text` | Heading text for a document section. |\n| `outline[].anchor` | URL slug used to link directly to this heading. |\n| `outline[].level` | Integer indicating the heading level, such as 2 for an H2. |\n| `markdown_url` | Direct URL to the public raw Markdown source. |\n\n## Notes\n\n- Supply either `path` (such as `functions` or `blog/nitro-v3-on-vercel`) or a full vercel.com `url`; paths defaulting without a prefix map to `docs/`.\n- Set `include_tables` to true to parse Markdown tables into structured row arrays.\n- Use `section` with a heading title or anchor to return only that section and its subheadings.\n- To find relevant pages before fetching, search using [vercel/search-docs](/apis/vercel/search-docs) or discover articles via [vercel/list-blog-posts](/apis/vercel/list-blog-posts).\n- Data comes from Vercel and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/vercel/get-page",
+  "created_at": "2026-12-28T15:38:03.66Z"
+}

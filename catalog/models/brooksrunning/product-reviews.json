@@ -1,0 +1,68 @@
+{
+  "name": "brooksrunning/product-reviews",
+  "display_name": "Brooks Running Product Reviews",
+  "type": "api",
+  "vendor": "Brooks Running",
+  "vendor_slug": "brooksrunning",
+  "description": "Customer opinions and fit feedback for a pid.",
+  "tags": [
+    "api",
+    "brooksrunning",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "brooksrunning",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/brooksrunning/product-reviews"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "pid"
+    ],
+    "properties": {
+      "pid": {
+        "type": "string",
+        "example": "110497",
+        "description": "Master product id (style number), six digits; TurnTo aggregates reviews of every color/size variant under it. Pattern: ^[0-9]{6}$."
+      },
+      "sort": {
+        "type": "string",
+        "example": "LOCAL",
+        "description": "LOCAL is the PDP's default ordering; RECENT is newest first."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Limit."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Offset."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Brooks Running Product Reviews API\n\nThis API returns paginated customer reviews for a Brooks Running product, covering all sibling color and size variants under a style. Each review includes user ratings, feedback text, fit metrics, helpfulness votes, and reviewer sizing details. Requests require a six-digit master product identifier.\n\n## Use cases\n\n- Display customer reviews, ratings, and usage contexts on product comparison pages.\n- Evaluate shoe sizing feedback to detect products that run small or narrow.\n- Track the frequency of incentivized reviews across different product styles.\n- Extract customer sentiment regarding shoe durability and comfort over time.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/brooksrunning/product-reviews\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"pid\": \"110497\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Limit. |\n| `offset` | number | No | Offset. |\n| `pid` | string | Yes | Master product id (style number), six digits; TurnTo aggregates reviews of every color/size variant under it. Pattern: ^[0-9]{6}$. |\n| `sort` | string | No | LOCAL is the PDP's default ordering; RECENT is newest first. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 10,\n  \"limit\": 10,\n  \"locale\": \"en_US\",\n  \"next_offset\": 10,\n  \"observed_at_ms\": 1798474498794,\n  \"offset\": 0,\n  \"pid\": \"110497\",\n  \"product_title\": \"Ghost Amp\",\n  \"reviews\": [\n    {\n      \"created_at\": \"Dec 25, 2026\",\n      \"created_at_ms\": 1798201572000,\n      \"dimensions\": [\n        {\n          \"label\": \"Length\",\n          \"labels\": [\n            \"Runs small\"\n          ],\n          \"value\": 2\n        }\n      ],\n      \"down_votes\": 0,\n      \"id\": \"221379\",\n      \"incentivized\": true,\n      \"incentivized_type\": \"SWEEPSTAKES\",\n      \"locale\": \"en_US\",\n      \"media_count\": 0,\n      \"purchase_date\": \"Dec 4, 2026\",\n      \"rating\": 5,\n      \"recommended\": false,\n      \"reviewer_attributes\": [\n        {\n          \"label\": \"Size ordered\",\n          \"value\": \"9\"\n        }\n      ],\n      \"text\": \"Some shoes hurt my feet after a few miles. I’ve found the ghosts to work best for me. Tried the ghost amps and they feel about the same but a little more spr...\",\n      \"title\": \"Comfortable but not too soft\",\n      \"up_votes\": 0,\n      \"variant_sku\": \"1104971D130.090\",\n      \"variant_url\": \"https://www.brooksrunning.com/en_us/mens/shoes/road-running-shoes/ghost-amp/1104971D130.090.html\"\n    }\n  ],\n  \"sort\": \"LOCAL\",\n  \"total\": 168\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | Total count of reviews available for this product style. |\n| `next_offset` | Offset integer to supply in the next query to retrieve the subsequent page of reviews. |\n| `reviews[].id` | Unique string identifier for the individual customer review. |\n| `reviews[].rating` | Numeric rating assigned by the reviewer, typically on a scale from 1 to 5. |\n| `reviews[].text` | Written review content provided by the customer. |\n| `reviews[].dimensions[].label` | Name of the structured evaluation metric, such as Length, Width, or Used For. |\n| `reviews[].dimensions[].value` | Numeric index indicating where the review falls on the metric scale, or null for non-scalar dimensions. |\n| `reviews[].incentivized` | Boolean indicating whether the review was submitted in connection with an incentive or sweepstakes. |\n| `reviews[].reviewer_attributes[].value` | Customer attribute value, such as the ordered shoe size or typical shoe size. |\n| `reviews[].variant_sku` | Specific SKU code for the colorway or size variant purchased by the reviewer. |\n\n## Notes\n\n- The pid parameter must be a six-digit string corresponding to the master product style number.\n- Pagination uses limit and offset, advancing by passing next_offset into subsequent requests.\n- Sorting accepts LOCAL for default store ranking or RECENT for chronological ordering.\n- To fetch aggregate rating histograms and score averages instead of full review texts, use [brooksrunning/review-summary](/apis/brooksrunning/review-summary).\n- Data comes from Brooks Running and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/brooksrunning/product-reviews",
+  "created_at": "2026-12-28T14:12:22.096Z"
+}

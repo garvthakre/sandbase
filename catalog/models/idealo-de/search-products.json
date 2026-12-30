@@ -1,0 +1,99 @@
+{
+  "name": "idealo-de/search-products",
+  "display_name": "idealo Germany Search Products",
+  "type": "api",
+  "vendor": "idealo Germany",
+  "vendor_slug": "idealo-de",
+  "description": "Start here with a query (optionally a category_id from categories or suggest).",
+  "tags": [
+    "api",
+    "idealo-de",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "idealo-de",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/idealo-de/search-products"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A pasted idealo.de search or category URL instead of query/category_id."
+      },
+      "page": {
+        "type": "number",
+        "example": 0,
+        "description": "0-based result page. Pages above 0 need the searchResult module and one extra request."
+      },
+      "sort": {
+        "type": "string",
+        "example": "RELEVANCE_DESC",
+        "description": "Sort order. Anything but RELEVANCE_DESC goes through the searchResult module (one extra request)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Return at most this many tiles of the page."
+      },
+      "query": {
+        "type": "string",
+        "example": "dior sauvage",
+        "description": "Search text, e.g. \"dior sauvage\". Optional when category_id is given (then the category listing is returned)."
+      },
+      "price_to": {
+        "type": "number",
+        "example": 10,
+        "description": "Upper price bound in EUR (searchResult module)."
+      },
+      "filter_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Category filter ids to pre-apply (from promoted_filters or filter_groups), e.g. [\"10219210\"]. Requires category_id."
+      },
+      "price_from": {
+        "type": "number",
+        "example": 10,
+        "description": "Lower price bound in EUR (searchResult module)."
+      },
+      "category_id": {
+        "type": "string",
+        "description": "idealo category id to search within, e.g. 16252 (Unisex Eau de Parfum). From categories, suggest or a previous search's category_id. Pattern: ^[0-9]{1,10}$."
+      },
+      "include_filter_groups": {
+        "type": "boolean",
+        "example": false,
+        "description": "Also return the full filter groups (manufacturer, attributes) with hit counts. Large."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# idealo Germany Search Products API\n\nThis API searches product listings on idealo.de by free-text query, category ID, or page URL. It returns matching product and offer tiles containing the lowest available price, merchant details, shipping costs, and category metadata. Depending on the query, results resolve to a specific category listing or a general cross-category search.\n\n## Use cases\n\n- Find product IDs to fetch detailed pricing using [idealo-de/product-offers](/apis/idealo-de/product-offers).\n- Monitor the lowest available market price and merchant for specific brand queries.\n- Discover relevant category IDs and related search terms for a given product keyword.\n- Browse products within a specific category with optional price filters and sorting.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/idealo-de/search-products\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"dior sauvage\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `category_id` | string | No | idealo category id to search within, e.g. 16252 (Unisex Eau de Parfum). From categories, suggest or a previous search's category_id. Pattern: ^[0-9]{1,10}$. |\n| `filter_ids` | array<string> | No | Category filter ids to pre-apply (from promoted_filters or filter_groups), e.g. [\"10219210\"]. Requires category_id. |\n| `include_filter_groups` | boolean | No | Also return the full filter groups (manufacturer, attributes) with hit counts. Large. |\n| `limit` | number | No | Return at most this many tiles of the page. |\n| `page` | number | No | 0-based result page. Pages above 0 need the searchResult module and one extra request. |\n| `price_from` | number | No | Lower price bound in EUR (searchResult module). |\n| `price_to` | number | No | Upper price bound in EUR (searchResult module). |\n| `query` | string | No | Search text, e.g. \"dior sauvage\". Optional when category_id is given (then the category listing is returned). |\n| `sort` | string | No | Sort order. Anything but RELEVANCE_DESC goes through the searchResult module (one extra request). |\n| `url` | string | No | A pasted idealo.de search or category URL instead of query/category_id. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"category_id\": \"8694\",\n  \"category_title\": \"Herrendüfte\",\n  \"country\": \"DE\",\n  \"currency\": \"EUR\",\n  \"items\": [\n    {\n      \"base_price_formatted\": null,\n      \"category_id\": \"8694\",\n      \"characteristics\": [\n        \"Eau de Parfum für Männer (EdP)\"\n      ],\n      \"delivery_information\": null,\n      \"delivery_status\": null,\n      \"id\": \"6029546\",\n      \"image_url\": \"https://cdn.idealo.com/folder/Product/6029/5/6029546/s1_produktbild_mittelgross/dior-sauvage-eau-de-parfum.jpg\",\n      \"last_updated\": null,\n      \"main_product_id\": null,\n      \"offer_count\": 45,\n      \"offer_key\": \"763667187d6217ebe6701601c13ad09a\",\n      \"price_amount\": 53.29,\n      \"price_formatted\": \"53,29 €\",\n      \"rating_percent\": 90,\n      \"review_count\": 100,\n      \"shipping_costs\": \"0,00 €\",\n      \"shipping_free\": false,\n      \"shop_id\": \"25962\",\n      \"shop_name\": \"parfumdreams.de\",\n      \"shop_url\": null,\n      \"subheading\": null,\n      \"test_rating\": null,\n      \"title\": \"Dior Sauvage Eau de Parfum\",\n      \"type\": \"PRODUCT\",\n      \"url\": \"https://www.idealo.de/preisvergleich/OffersOfProduct/6029546_-sauvage-eau-de-parfum-dior.html\",\n      \"used_only\": false\n    }\n  ],\n  \"observed_at_ms\": 1798477169797,\n  \"offer_count\": 6,\n  \"page\": 0,\n  \"page_size\": 36,\n  \"page_type\": \"category\",\n  \"price_ranges\": [\n    {\n      \"from\": null,\n      \"hits\": 12,\n      \"to\": 68\n    }\n  ],\n  \"product_count\": 42,\n  \"promoted_filters\": [],\n  \"query\": \"dior sauvage\",\n  \"related_queries\": [\n    {\n      \"title\": \"dior sauvage elixir\",\n      \"url\": \"https://www.idealo.de/preisvergleich/ProductCategory/8694.html?q=dior%20sauvage%20elixir\"\n    }\n  ],\n  \"result_count\": 48,\n  \"selected_filters\": [],\n  \"sort\": \"RELEVANCE_DESC\",\n  \"source_url\": \"https://www.idealo.de/preisvergleich/ProductCategory/8694.html?q=dior%20sauvage&qd=dior%20sauvage\",\n  \"total_pages\": 2\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `category_id` | The unique identifier of the idealo category matched by the search. |\n| `items[].id` | The unique product or offer identifier used to query item-level details. |\n| `items[].title` | The full product display title. |\n| `items[].price_amount` | The lowest available price as a numeric float in EUR. |\n| `items[].shop_name` | The name of the merchant currently offering the lowest price. |\n| `items[].shipping_costs` | Formatted shipping fees charged by the cheapest merchant, such as '0,00 €'. |\n| `items[].offer_count` | The total number of store offers aggregated under this product listing. |\n| `page` | The 0-based index of the current results page. |\n| `total_pages` | The total number of available pagination pages for the query. |\n| `result_count` | The total count of matching products and standalone offers found. |\n\n## Notes\n\n- Pagination is 0-based via the `page` parameter; pages above 0 and custom `sort` values invoke secondary module requests.\n- You must provide at least `query`, `category_id`, or `url`; when `category_id` is specified alone, the full category product catalog is returned.\n- You can pass the `items[].id` value of any PRODUCT tile directly into [idealo-de/product](/apis/idealo-de/product) or [idealo-de/product-offers](/apis/idealo-de/product-offers).\n- Data comes from idealo Germany and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/idealo-de/search-products",
+  "created_at": "2026-12-28T14:50:09.121Z"
+}

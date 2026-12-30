@@ -17,7 +17,7 @@ Call 22 ESPN endpoints through SandBase with one API key: no separate account, o
 | [`espn/leagues`](../models/espn/leagues.md) | Start here to discover `sport` and `league` slugs before calling scoreboard, teams, standings or search. | variable (reference: $0.01) |
 | [`espn/news`](../models/espn/news.md) | Get latest news articles and headlines for a specific league. Returns articles with full metadata including categories, images, and links. | $0.03 per call |
 | [`espn/player`](../models/espn/player.md) | Read a player's bio and season-by-season statistics after finding the athlete_id in roster or search. | variable (reference: $0.01) |
-| [`espn/player-season-stats`](../models/espn/player-season-stats.md) | Read a football (soccer) player's season line in one competition (appearances, minutes, goals, assists, shots, cards, saves), e.g. | variable (reference: $0.01) |
+| [`espn/player-season-stats`](../models/espn/player-season-stats.md) | Pull soccer player season metrics across offensive, defensive, and goalkeeping categories by athlete ID, league slug, and season year. | variable (reference: $0.01) |
 | [`espn/power-index`](../models/espn/power-index.md) | Read ESPN's BPI/FPI rating, projected record, projected tournament seed/S-curve position, playoff and title probabilities for a league or… | variable (reference: $0.01) |
 | [`espn/roster`](../models/espn/roster.md) | Get athlete_id values and roster details for a team; feed athlete_id to `player`. | variable (reference: $0.01) |
 | [`espn/scoreboard`](../models/espn/scoreboard.md) | Get live scores, final results, and upcoming fixtures for any supported league. | $0.03 per call |

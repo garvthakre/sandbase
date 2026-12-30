@@ -1,0 +1,101 @@
+{
+  "name": "clinvar-ncbi-nlm-nih/search",
+  "display_name": "ClinVar Search",
+  "type": "api",
+  "vendor": "ClinVar",
+  "vendor_slug": "clinvar-ncbi-nlm-nih",
+  "description": "To find ClinVar variants and how they are classified: the pathogenic variants in a gene, those reviewed by an expert panel, ClinVar's records for an rsID or HGVS name, or the variants reported for a disease.",
+  "tags": [
+    "api",
+    "clinvar-ncbi-nlm-nih",
+    "health"
+  ],
+  "capabilities": [
+    "api",
+    "clinvar-ncbi-nlm-nih",
+    "health"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/clinvar-ncbi-nlm-nih/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "gene": {
+        "type": "string",
+        "example": "BRCA1",
+        "description": "HGNC gene symbol, e.g. `BRCA1`. A symbol ClinVar does not know gives an empty page."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Results per page."
+      },
+      "query": {
+        "type": "string",
+        "example": "BRCA1 c.181T>G",
+        "description": "A variant reference (`BRCA1 c.181T>G`, `NM_007294.4:c.181T>G`, `rs28897672`, `NC_000017.11:43106486:A:C`, `VCV000017661`, `RCV000019229`, `CA001182`) or free text with Entrez ClinVar fields and AND, OR, NOT (`BRCA2[gene] AND founder`). An HGVS name must match ClinVar's transcript version."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Zero-based index of the first result; pass `next_offset` for the next page."
+      },
+      "condition": {
+        "type": "string",
+        "example": "hereditary breast ovarian cancer",
+        "description": "Disease or phenotype name (`hereditary breast ovarian cancer`), or an ID: MedGen CUI (`C2676676`), OMIM (`OMIM:604370`), MONDO (`MONDO:0011450`), Orphanet (`ORPHA:145`) or HPO (`HP:0003002`)."
+      },
+      "min_stars": {
+        "type": "number",
+        "example": 4,
+        "description": "Only variants whose aggregate review status earns at least this many stars (2 = multiple submitters without conflicts or better)."
+      },
+      "variant_type": {
+        "type": "string",
+        "example": "single nucleotide variant",
+        "description": "ClinVar variant type."
+      },
+      "review_status": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"practice guideline\"]"
+        ],
+        "description": "Aggregate review status, any of these. ClinVar's star ratings: practice guideline 4; expert panel 3; multiple submitters, no conflicts 2; single submitter or conflicting 1; the rest 0."
+      },
+      "classification": {
+        "type": "string",
+        "example": "pathogenic",
+        "description": "Aggregate germline classification. `pathogenic` also matches records aggregated as `Pathogenic/Likely pathogenic`; `pathogenic_or_likely_pathogenic` matches either; `conflicting` is `Conflicting classifications of pathogenicity`."
+      },
+      "molecular_consequence": {
+        "type": "string",
+        "example": "missense variant",
+        "description": "Molecular consequence on any transcript."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# ClinVar Search API\n\nThis API searches ClinVar variant records and returns aggregate classifications, genomic coordinates, and associated phenotypes. Requests accept free-text queries, standard variant identifiers like HGVS or rsIDs, or structured filters such as gene symbol, condition, and review status. Each result represents an aggregated ClinVar variation record (VCV).\n\n## Use cases\n\n- Retrieve all pathogenic or likely pathogenic variants reported for a specific gene.\n- Look up the clinical significance and review status of a variant by its HGVS expression or rsID.\n- List genetic variants associated with a specific disease using condition names or ontology IDs such as OMIM, MONDO, or Orphanet.\n- Filter for high-confidence variants that have been evaluated by an expert panel or practice guideline.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/clinvar-ncbi-nlm-nih/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"gene\": \"BRCA1\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `classification` | string | No | Aggregate germline classification. `pathogenic` also matches records aggregated as `Pathogenic/Likely pathogenic`; `pathogenic_or_likely_pathogenic` matches either; `conflicting` is `Conflicting classifications of pathogenicity`. |\n| `condition` | string | No | Disease or phenotype name (`hereditary breast ovarian cancer`), or an ID: MedGen CUI (`C2676676`), OMIM (`OMIM:604370`), MONDO (`MONDO:0011450`), Orphanet (`ORPHA:145`) or HPO (`HP:0003002`). |\n| `gene` | string | No | HGNC gene symbol, e.g. `BRCA1`. A symbol ClinVar does not know gives an empty page. |\n| `limit` | number | No | Results per page. |\n| `min_stars` | number | No | Only variants whose aggregate review status earns at least this many stars (2 = multiple submitters without conflicts or better). |\n| `molecular_consequence` | string | No | Molecular consequence on any transcript. |\n| `offset` | number | No | Zero-based index of the first result; pass `next_offset` for the next page. |\n| `query` | string | No | A variant reference (`BRCA1 c.181T>G`, `NM_007294.4:c.181T>G`, `rs28897672`, `NC_000017.11:43106486:A:C`, `VCV000017661`, `RCV000019229`, `CA001182`) or free text with Entrez ClinVar fields and AND, OR, NOT (`BRCA2[gene] AND founder`). An HGVS name must match ClinVar's transcript version. |\n| `review_status` | array<string> | No | Aggregate review status, any of these. ClinVar's star ratings: practice guideline 4; expert panel 3; multiple submitters, no conflicts 2; single submitter or conflicting 1; the rest 0. |\n| `variant_type` | string | No | ClinVar variant type. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"entrez_query\": \"\\\"BRCA1\\\"[gene]\",\n  \"filters\": {\n    \"classification\": null,\n    \"condition\": null,\n    \"gene\": \"BRCA1\",\n    \"min_stars\": null,\n    \"molecular_consequence\": null,\n    \"review_status\": [],\n    \"variant_type\": null\n  },\n  \"license\": {\n    \"attribution\": \"Data from ClinVar, National Center for Biotechnology Information, U.S. National Library of Medicine (https://www.ncbi.nlm.nih.gov/clinvar/). Cite ClinVar, e....\",\n    \"disclaimer\": \"ClinVar's information is not intended for direct diagnostic use or medical decision-making without review by a genetics professional. NIH does not independen...\",\n    \"name\": \"Public domain (NCBI)\",\n    \"rights\": \"NCBI places no restrictions on the use or distribution of its molecular data; some submitters may claim rights in the data they submitted.\",\n    \"terms_url\": \"https://www.ncbi.nlm.nih.gov/clinvar/docs/maintenance_use/\",\n    \"url\": \"https://www.ncbi.nlm.nih.gov/home/about/policies/\"\n  },\n  \"limit\": 10,\n  \"messages\": [],\n  \"next_offset\": 10,\n  \"observed_at_ms\": 1798478813033,\n  \"offset\": 0,\n  \"query\": null,\n  \"query_translation\": \"\\\"BRCA1\\\"[gene]\",\n  \"query_type\": \"none\",\n  \"results\": [\n    {\n      \"canonical_spdi\": \"NC_000017.11:43094819:TT:T\",\n      \"cdna_change\": \"c.711del\",\n      \"clinical_impact\": null,\n      \"gene_count\": 1,\n      \"genes\": [\n        {\n          \"gene_id\": \"672\",\n          \"hgnc_id\": null,\n          \"symbol\": \"BRCA1\"\n        }\n      ],\n      \"germline_classification\": {\n        \"classification\": \"Pathogenic\",\n        \"conditions\": [\n          {\n            \"ids\": [\n              \"ORPHA:145\"\n            ],\n            \"name\": \"Breast-ovarian cancer, familial, susceptibility to, 1\"\n          }\n        ],\n        \"last_evaluated\": \"2026-09-18\",\n        \"review_status\": \"criteria provided, single submitter\",\n        \"stars\": 1\n      },\n      \"location\": {\n        \"grch37\": {\n          \"chromosome\": \"17\",\n          \"cytoband\": \"17q21.31\",\n          \"start\": 41246837,\n          \"stop\": 41246837\n        },\n        \"grch38\": {\n          \"chromosome\": \"17\",\n          \"cytoband\": \"17q21.31\",\n          \"start\": 43094820,\n          \"stop\": 43094820\n        }\n      },\n      \"molecular_consequences\": [\n        \"frameshift variant\"\n      ],\n      \"name\": \"NM_007294.4(BRCA1):c.711del (p.Glu237fs)\",\n      \"oncogenicity\": null,\n      \"protein_changes\": [\n        \"E109fs\"\n      ],\n      \"record_status\": \"current\",\n      \"rsids\": [],\n      \"source_url\": \"https://www.ncbi.nlm.nih.gov/clinvar/variation/5042465/\",\n      \"submission_count\": 1,\n      \"variant_type\": \"Deletion\",\n      \"variation_id\": \"5042465\",\n      \"vcv_accession\": \"VCV005042465\",\n      \"version\": 1,\n      \"xrefs\": []\n    }\n  ],\n  \"source_url\": \"https://www.ncbi.nlm.nih.gov/clinvar/?term=%22BRCA1%22%5Bgene%5D\",\n  \"total\": 16170\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | The total number of variant records matching the query and filters. |\n| `next_offset` | The zero-based offset value to pass in the next request to retrieve the subsequent page of results. |\n| `results[].vcv_accession` | The ClinVar Variation aggregate accession identifier, prefixed with VCV. |\n| `results[].canonical_spdi` | The canonical SPDI notation representing sequence, position, deletion, and insertion on the genomic reference sequence. |\n| `results[].germline_classification.classification` | The aggregate clinical interpretation of pathogenicity for germline submissions, such as Pathogenic or Benign. |\n| `results[].germline_classification.stars` | ClinVar review status star rating from 0 to 4 based on the level of review and submitter consensus. |\n| `results[].germline_classification.conditions[].ids` | Cross-reference identifiers for the associated phenotype, including MedGen, OMIM, MONDO, Orphanet, or HPO codes. |\n| `results[].location.grch38.start` | One-based genomic start position on the GRCh38 human assembly. |\n| `results[].molecular_consequences` | Sequence Ontology consequence terms describing the molecular impact across overlapping transcripts. |\n\n## Notes\n\n- Results are ordered by newest record first with no relevance ranking; paginate by passing the returned `next_offset` into the `offset` parameter.\n- Unrecognized gene symbols, conditions, or invalid HGVS notations return an empty results list rather than broadened or fuzzy matches.\n- To view individual submitter-level evidence and assertion details for a specific variant, use [clinvar-ncbi-nlm-nih/get](/apis/clinvar-ncbi-nlm-nih/get).\n- Data comes from ClinVar and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/clinvar-ncbi-nlm-nih/search",
+  "created_at": "2026-12-28T14:19:28.957Z"
+}

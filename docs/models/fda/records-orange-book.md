@@ -6,7 +6,7 @@
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 
-Check generic equivalence ratings, patent expiries, patent use codes and exclusivities for a drug, e.g.
+Search FDA Orange Book records for TE codes, RLD status, patents, and exclusivities by drug trade name, active ingredient, or application number.
 
 ## Pricing
 

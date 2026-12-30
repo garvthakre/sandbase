@@ -1,0 +1,96 @@
+{
+  "name": "fhfa/records-list",
+  "display_name": "FHFA House Price Index datasets Records List",
+  "type": "api",
+  "vendor": "FHFA House Price Index datasets",
+  "vendor_slug": "fhfa",
+  "description": "To collect every index row of one dataset; iterate `next_cursor` until null.",
+  "tags": [
+    "api",
+    "fhfa",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "fhfa",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/fhfa/records-list"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "dataset"
+    ],
+    "properties": {
+      "year": {
+        "type": "number",
+        "example": 1975,
+        "description": "Keep rows for this year."
+      },
+      "level": {
+        "type": "string",
+        "example": "USA or Census Division",
+        "description": "master only: keep rows at this level, as the file spells it."
+      },
+      "limit": {
+        "type": "number",
+        "example": 1000,
+        "description": "Records per page."
+      },
+      "dataset": {
+        "type": "string",
+        "example": "master",
+        "description": "Dataset."
+      },
+      "hpi_type": {
+        "type": "string",
+        "example": "traditional",
+        "description": "master only: keep rows with this hpi_type."
+      },
+      "place_id": {
+        "type": "string",
+        "description": "Keep rows for this geography code: master place_id (`CA`, `USA`, `DV_ENC`, `31084`, `PR`), state FIPS (annual_state), CBSA code (annual_cbsa), county FIPS (annual_county), three-digit ZIP (annual_zip3, quarterly_zip3) or 11-digit tract (annual_tract)."
+      },
+      "frequency": {
+        "type": "string",
+        "example": "monthly",
+        "description": "master only: keep rows with this frequency."
+      },
+      "hpi_flavor": {
+        "type": "string",
+        "example": "purchase-only",
+        "description": "master only: keep rows with this hpi_flavor."
+      },
+      "state_abbr": {
+        "type": "string",
+        "description": "annual_state, annual_county and annual_tract: keep rows for this USPS state code. For annual_tract the page scans one 24 MiB window per call and returns the matching rows in it, so a filtered tract listing still walks the whole file. Pattern: ^[A-Za-z]{2}$."
+      },
+      "continuation": {
+        "type": "string",
+        "example": "next_cursor",
+        "description": "Opaque cursor from the previous page's `next_cursor`. Pinned to the publication it was issued for and to the filters; a moved publication fails with issue code `publication_changed`, different filters with `filters_changed`."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FHFA House Price Index datasets Records List API\n\nThis endpoint returns paginated panel records for a single FHFA House Price Index dataset, including standardized index series and file-specific metadata. It requires a target dataset identifier and optionally accepts filter parameters such as geography, frequency, and time period. Iterative pagination through the returned cursor allows consumers to collect the full dataset for a single publication snapshot.\n\n## Use cases\n\n- Retrieve the entire master House Price Index dataset across all geographic levels for offline database loading.\n- Extract historical monthly or quarterly purchase-only home price indices for specific Census divisions or states.\n- Monitor housing price index trends for specific years across local geographies like counties or CBSAs.\n- Build a longitudinal panel of non-seasonally adjusted and seasonally adjusted price series for academic or risk analysis.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/fhfa/records-list\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"dataset\": \"master\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `continuation` | string | No | Opaque cursor from the previous page's `next_cursor`. Pinned to the publication it was issued for and to the filters; a moved publication fails with issue code `publication_changed`, different filters with `filters_changed`. |\n| `dataset` | string | Yes | Dataset. |\n| `frequency` | string | No | master only: keep rows with this frequency. |\n| `hpi_flavor` | string | No | master only: keep rows with this hpi_flavor. |\n| `hpi_type` | string | No | master only: keep rows with this hpi_type. |\n| `level` | string | No | master only: keep rows at this level, as the file spells it. |\n| `limit` | number | No | Records per page. |\n| `place_id` | string | No | Keep rows for this geography code: master place_id (`CA`, `USA`, `DV_ENC`, `31084`, `PR`), state FIPS (annual_state), CBSA code (annual_cbsa), county FIPS (annual_county), three-digit ZIP (annual_zip3, quarterly_zip3) or 11-digit tract (annual_tract). |\n| `state_abbr` | string | No | annual_state, annual_county and annual_tract: keep rows for this USPS state code. For annual_tract the page scans one 24 MiB window per call and returns the matching rows in it, so a filtered tract listing still walks the whole file. Pattern: ^[A-Za-z]{2}$. |\n| `year` | number | No | Keep rows for this year. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 1000,\n  \"dataset\": \"master\",\n  \"developmental\": false,\n  \"next_cursor\": \"r1|a90f6cd7967d|-|1000\",\n  \"observed_at_ms\": 1798473930105,\n  \"offset\": 0,\n  \"publication_id\": \"master:2026M09:a90f6cd7967d\",\n  \"records\": [\n    {\n      \"annual_change_pct\": null,\n      \"dataset\": \"master\",\n      \"developmental\": false,\n      \"frequency\": \"monthly\",\n      \"geo_id\": \"census_division:DV_ENC\",\n      \"geo_level\": \"census_division\",\n      \"hpi_1990_base\": null,\n      \"hpi_2000_base\": null,\n      \"hpi_flavor\": \"purchase-only\",\n      \"hpi_nsa\": 100,\n      \"hpi_sa\": 100,\n      \"hpi_type\": \"traditional\",\n      \"index_type\": \"traditional:purchase-only\",\n      \"note\": null,\n      \"period\": \"1991M01\",\n      \"period_number\": 1,\n      \"place_id\": \"DV_ENC\",\n      \"place_name\": \"East North Central Division\",\n      \"publication_id\": \"master:2026M09:a90f6cd7967d\",\n      \"retrieved_at\": \"2026-12-28T16:05:29Z\",\n      \"rstderr\": null,\n      \"source_record_id\": \"traditional|purchase-only|monthly|DV_ENC|1991|1\",\n      \"source_url\": \"https://www.fhfa.gov/hpi/download/monthly/hpi_master.csv\",\n      \"state_abbr\": null,\n      \"year\": 1991\n    }\n  ],\n  \"retrieved_at\": \"2026-12-28T16:05:29Z\",\n  \"segment_key\": \"row_offset\",\n  \"sha256\": \"a90f6cd7967de3e93b7005ca6fd2dcb7ac289ee18c329db24d4d1e1ea2d662aa\",\n  \"sha256_scope\": \"file\",\n  \"size_bytes\": 17265646,\n  \"source_url\": \"https://www.fhfa.gov/hpi/download/monthly/hpi_master.csv\",\n  \"total\": 187213\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of records returned in the current page. |\n| `next_cursor` | Opaque continuation cursor string passed to subsequent calls, or null when the last page is reached. |\n| `publication_id` | Identifier encoding the dataset name, publication period, and content hash pinned to this cursor. |\n| `total` | Total number of records available across all pages in the targeted publication. |\n| `records[].geo_id` | Standardized geographic identifier formatted as level prefix and code, such as census_division:DV_ENC. |\n| `records[].period` | Time period representation, such as YYYY'M'MM for monthly observations. |\n| `records[].hpi_nsa` | Non-seasonally adjusted House Price Index value for the period, indexed relative to base periods. |\n| `records[].hpi_sa` | Seasonally adjusted House Price Index value for the period. |\n| `records[].source_record_id` | Unique composite identifier constructed from the underlying file's key fields separated by pipes. |\n| `records[].developmental` | Boolean flag indicating whether the published index series is designated as developmental. |\n\n## Notes\n\n- Pagination is strictly pinned to the dataset publication hash and applied filters; modifying filters during pagination or calling a cursor after an upstream update returns an error such as `filters_changed` or `publication_changed`.\n- The `annual_tract` dataset is streamed in HTTP Range windows of up to 24 MiB per page, so filtering by `state_abbr` still traverses the full file by scanning one window per request.\n- The `annual_zip5` dataset cannot be queried through this endpoint and returns an `invalid_input` error with code `hand_off_only`; retrieve its direct file URL and metadata using [fhfa/source-status](/apis/fhfa/source-status).\n- Data comes from FHFA House Price Index datasets and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/fhfa/records-list",
+  "created_at": "2026-12-28T14:36:23.765Z"
+}

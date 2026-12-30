@@ -1,0 +1,74 @@
+{
+  "name": "platformazakupowa-pl/list-buyer-proceedings",
+  "display_name": "Platforma Zakupowa List Buyer Proceedings",
+  "type": "api",
+  "vendor": "Platforma Zakupowa",
+  "vendor_slug": "platformazakupowa-pl",
+  "description": "List what one contracting authority is buying or has bought; slugs come from get_proceeding.buyer.slug or search_tenders.buyer_slug.",
+  "tags": [
+    "api",
+    "platformazakupowa-pl",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "platformazakupowa-pl",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/platformazakupowa-pl/list-buyer-proceedings"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Alternatively a buyer profile URL https://platformazakupowa.pl/pn/{slug}[/...]."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Page."
+      },
+      "sort": {
+        "type": "string",
+        "example": "asc",
+        "description": "Order by end date."
+      },
+      "query": {
+        "type": "string",
+        "description": "Text filter over number and title."
+      },
+      "status": {
+        "type": "string",
+        "example": "active",
+        "description": "`active` (default) or `ended`."
+      },
+      "buyer_slug": {
+        "type": "string",
+        "example": "copernicus",
+        "description": "Buyer profile slug, the `{slug}` of https://platformazakupowa.pl/pn/{slug}. Pattern: ^[A-Za-z0-9_.-]{1,80}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Platforma Zakupowa List Buyer Proceedings API\n\nThis API returns active or ended procurement proceedings published by a specific contracting authority on platformazakupowa.pl. It requires either a buyer profile slug or a profile URL, with optional parameters to filter by text, change status, order by end date, and paginate through results. Responses include proceeding identifiers, titles, formal modes, deadlines, and direct transaction links.\n\n## Use cases\n\n- Monitor all active tenders and requests for quotation released by a specific public buyer.\n- Audit historical purchases and closed procurement procedures for a given contracting entity.\n- Filter a buyer's proceedings by title or case number to find specific equipment or service tenders.\n- Collect proceeding URLs for automated bidding and document extraction pipelines.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/platformazakupowa-pl/list-buyer-proceedings\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"buyer_slug\": \"copernicus\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `buyer_slug` | string | No | Buyer profile slug, the `{slug}` of https://platformazakupowa.pl/pn/{slug}. Pattern: ^[A-Za-z0-9_.-]{1,80}$. |\n| `page` | number | No | Page. |\n| `query` | string | No | Text filter over number and title. |\n| `sort` | string | No | Order by end date. |\n| `status` | string | No | `active` (default) or `ended`. |\n| `url` | string | No | Alternatively a buyer profile URL https://platformazakupowa.pl/pn/{slug}[/...]. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"buyer_slug\": \"copernicus\",\n  \"country\": \"PL\",\n  \"last_page\": 2,\n  \"limit\": 20,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798442687091,\n  \"page\": 1,\n  \"proceedings\": [\n    {\n      \"division\": null,\n      \"ends_at\": \"2026-12-28 08:29\",\n      \"id\": 1430927,\n      \"mode\": \"Zapytanie ofertowe\",\n      \"number\": null,\n      \"title\": \"Wałki rehabilitacyjne, podkładki,półwałki\",\n      \"type\": 1,\n      \"type_source\": \"supply\",\n      \"url\": \"https://platformazakupowa.pl/transakcja/1430927\"\n    }\n  ],\n  \"query\": null,\n  \"source_url\": \"https://platformazakupowa.pl/pn/copernicus/proceedings?tab=active&page=1\",\n  \"status\": \"active\",\n  \"timezone\": \"Europe/Warsaw\",\n  \"total_items\": 28\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `buyer_slug` | The unique URL slug identifying the buyer profile on platformazakupowa.pl. |\n| `total_items` | The total count of proceedings matching the specified status and query criteria. |\n| `page` | The current results page number. |\n| `proceedings[].id` | Unique integer identifier for the proceeding. |\n| `proceedings[].title` | The headline title or subject of the procurement proceeding. |\n| `proceedings[].number` | Internal reference or case number assigned to the proceeding, or null if not set. |\n| `proceedings[].mode` | The procurement legal procedure or mode, such as 'Zapytanie ofertowe'. |\n| `proceedings[].ends_at` | Offer submission deadline formatted as YYYY-MM-DD HH:MM in the Europe/Warsaw timezone. |\n| `proceedings[].type_source` | Broad category of the tender, such as 'supply'. |\n| `proceedings[].url` | Direct link to the proceeding page on platformazakupowa.pl. |\n\n## Notes\n\n- You must supply either `buyer_slug` or a profile `url`; slugs can be retrieved from [platformazakupowa-pl/search-tenders](/apis/platformazakupowa-pl/search-tenders) or [platformazakupowa-pl/get-proceeding](/apis/platformazakupowa-pl/get-proceeding).\n- Results are paginated at 20 items per page; check `next_page` or `last_page` to coordinate further requests.\n- The `status` parameter accepts either `active` (default) for open listings or `ended` for completed tenders.\n- Optional keyword filtering is performed via the `query` parameter against proceeding titles and case numbers.\n- Data comes from Platforma Zakupowa and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/platformazakupowa-pl/list-buyer-proceedings",
+  "created_at": "2026-12-28T05:27:20Z"
+}

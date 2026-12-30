@@ -1,0 +1,65 @@
+{
+  "name": "azure-microsoft/get-vm-sku",
+  "display_name": "Azure retail pricing Get Vm Sku",
+  "type": "api",
+  "vendor": "Azure retail pricing",
+  "vendor_slug": "azure-microsoft",
+  "description": "Compare one VM size across regions, or get the full attribute and price set for an offer_id returned by list_vm_prices.",
+  "tags": [
+    "api",
+    "azure-microsoft",
+    "gen-ai"
+  ],
+  "capabilities": [
+    "api",
+    "azure-microsoft",
+    "gen-ai"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/azure-microsoft/get-vm-sku"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "offer_id",
+      "regions"
+    ],
+    "properties": {
+      "regions": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "europe-west",
+          "us-east"
+        ],
+        "description": "Region slugs from list_regions."
+      },
+      "offer_id": {
+        "type": "string",
+        "example": "linux-d2sv5-standard",
+        "description": "Offer id from list_vm_prices. Pattern: ^(linux|windows)-[a-z0-9-]+-(standard|basic|lowpriority)$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Azure retail pricing Get Vm Sku API\n\nThis endpoint returns hardware specifications, series details, and multi-region hourly pricing for a single Azure virtual machine offer. It requires a valid VM offer identifier and an array of region slugs.\n\n## Use cases\n\n- Compare hourly pay-as-you-go and spot rates for a specific VM SKU across up to five regions.\n- Retrieve core compute specs such as CPU core count and memory in gigabytes for a target VM size.\n- Evaluate discount structures between reserved instance commitments, savings plans, and standard on-demand pricing.\n- Verify regional availability for specific instance families before deployment.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/azure-microsoft/get-vm-sku\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"offer_id\": \"linux-d2sv5-standard\", \"regions\": [\"europe-west\", \"us-east\"]}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `offer_id` | string | Yes | Offer id from list_vm_prices. Pattern: ^(linux/windows)-[a-z0-9-]+-(standard/basic/lowpriority)$. |\n| `regions` | array<string> | Yes | Region slugs from list_regions. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"category\": \"generalpurpose\",\n  \"cores\": 2,\n  \"currency\": \"USD\",\n  \"has_spot\": true,\n  \"instance_name\": \"D2s v5\",\n  \"is_constrained_core\": false,\n  \"is_preview\": false,\n  \"observed_at_ms\": 1798478198100,\n  \"offer_id\": \"linux-d2sv5-standard\",\n  \"os\": \"linux\",\n  \"prices_by_region\": [\n    {\n      \"available\": true,\n      \"prices\": {\n        \"five_year_reserved\": null,\n        \"hybrid_benefit\": null,\n        \"one_year_reserved\": 0.0710045662,\n        \"one_year_savings_plan\": 0.0874,\n        \"pay_as_you_go\": 0.115,\n        \"spot\": 0.021252,\n        \"three_year_reserved\": 0.04543379,\n        \"three_year_savings_plan\": 0.06325\n      },\n      \"region\": \"europe-west\"\n    }\n  ],\n  \"ram_gb\": 8,\n  \"series\": \"dsv5\",\n  \"series_description\": \"The Dsv5 series virtual machines are based on the 3rd Generation Intel® Xeon® Platinum 8370C (Ice Lake) processor in a hyper-threaded configuration. This cus...\",\n  \"series_name\": \"D2s – D96s v5 (without temporary storage)\",\n  \"size_slug\": \"d2sv5\",\n  \"source_url\": \"https://azure.microsoft.com/en-us/pricing/details/virtual-machines/linux/\",\n  \"tier\": \"standard\",\n  \"unit\": \"per hour\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `offer_id` | Unique identifier for the VM offer formatted by operating system, size slug, and service tier. |\n| `cores` | Number of virtual CPU cores allocated to the VM instance. |\n| `ram_gb` | Total random-access memory assigned to the VM instance, in gigabytes. |\n| `series_description` | Text describing the underlying processor family, architecture, and storage configuration of the VM series. |\n| `prices_by_region[].region` | Geographic region slug corresponding to the pricing breakdown. |\n| `prices_by_region[].available` | Boolean flag indicating if the instance size is available in the specified region. |\n| `prices_by_region[].prices.pay_as_you_go` | Hourly rate in USD for standard on-demand execution. |\n| `prices_by_region[].prices.spot` | Hourly rate in USD when using evictable spot capacity. |\n| `prices_by_region[].prices.one_year_reserved` | Effective hourly rate in USD under a one-year reserved instance commitment, or null if unavailable. |\n\n## Notes\n\n- The `offer_id` parameter requires the format `^(linux|windows)-[a-z0-9-]+-(standard|basic|lowpriority)$` and can be retrieved using [azure-microsoft/list-vm-prices](/apis/azure-microsoft/list-vm-prices).\n- Region identifiers in the `regions` array must match valid slugs from [azure-microsoft/list-regions](/apis/azure-microsoft/list-regions).\n- A single request accepts up to five region slugs in the `regions` array.\n- Pricing options that are not offered for the SKU within a specific region return `null`.\n- Data comes from Azure retail pricing and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/azure-microsoft/get-vm-sku",
+  "created_at": "2026-12-28T14:04:35.575Z"
+}

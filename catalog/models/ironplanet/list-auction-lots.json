@@ -1,0 +1,75 @@
+{
+  "name": "ironplanet/list-auction-lots",
+  "display_name": "IronPlanet List Auction Lots",
+  "type": "api",
+  "vendor": "IronPlanet",
+  "vendor_slug": "ironplanet",
+  "description": "List the lots of an auction found with `list_upcoming_auctions`.",
+  "tags": [
+    "api",
+    "ironplanet",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "ironplanet",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/ironplanet/list-auction-lots"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Alternatively a pasted auction URL: https://www.ironplanet.com/jsp/s/auction.ips?msg=117083 or /jsp/auction/auction_info.jsp?groupId=117083."
+      },
+      "sort": {
+        "type": "string",
+        "example": "bm asc",
+        "description": "Sort key as the site encodes it: `bm asc` Best Match, `p asc`/`p desc` price, `d asc` closest to the exit IP (not reproducible), `ad asc`/`ad desc` ending sooner/later, `yr desc` year (newest first)."
+      },
+      "realm_id": {
+        "type": "number",
+        "example": 10,
+        "description": "Alternatively a realm (1 IronPlanet, 21 TruckPlanet, 22 GovPlanet, ...; see `list_upcoming_auctions`): lists the lots of its soonest upcoming auction. Ignored when `sale_group_id` or `url` is given."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 20,
+        "description": "Items per page (`prows`)."
+      },
+      "continuation": {
+        "type": "string",
+        "example": "next_offset",
+        "description": "Continuation cursor: the `next_offset` of the previous page as a decimal string. Pattern: ^[0-9]{1,7}$."
+      },
+      "sale_group_id": {
+        "type": "number",
+        "example": 117340,
+        "description": "Sale group id from `list_upcoming_auctions` (`sale_group_id`)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# IronPlanet List Auction Lots API\n\nReturns a paginated list of equipment lots featured in a specific IronPlanet online auction event. The endpoint requires an auction identifier, which can be provided via a sale group ID, a full auction URL, or a realm ID to target the soonest upcoming event.\n\n## Use cases\n\n- List all lots scheduled for an upcoming auction found via the auction schedule endpoint.\n- Monitor live bids, reserve statuses, and opening prices for equipment in an active sale event.\n- Extract location coordinates and inspection notes for fleet vehicles assigned to a regional auction.\n- Track attendee engagement counts and total inventory volume across specific auction dates.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/ironplanet/list-auction-lots\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"sale_group_id\": 117340}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `continuation` | string | No | Continuation cursor: the `next_offset` of the previous page as a decimal string. Pattern: ^[0-9]{1,7}$. |\n| `page_size` | number | No | Items per page (`prows`). |\n| `realm_id` | number | No | Alternatively a realm (1 IronPlanet, 21 TruckPlanet, 22 GovPlanet, ...; see `list_upcoming_auctions`): lists the lots of its soonest upcoming auction. Ignored when `sale_group_id` or `url` is given. |\n| `sale_group_id` | number | No | Sale group id from `list_upcoming_auctions` (`sale_group_id`). |\n| `sort` | string | No | Sort key as the site encodes it: `bm asc` Best Match, `p asc`/`p desc` price, `d asc` closest to the exit IP (not reproducible), `ad asc`/`ad desc` ending sooner/later, `yr desc` year (newest first). |\n| `url` | string | No | Alternatively a pasted auction URL: https://www.ironplanet.com/jsp/s/auction.ips?msg=117083 or /jsp/auction/auction_info.jsp?groupId=117083. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"attendees\": 48665,\n  \"items\": [\n    {\n      \"bid_count\": null,\n      \"bid_url\": \"https://www.ironplanet.com/jsp/equip/bidPage.jsp?equipId=13462649\",\n      \"buy_it_now\": false,\n      \"buy_it_now_text\": null,\n      \"catalog_notes\": null,\n      \"country_code\": \"USA\",\n      \"currency\": \"USD\",\n      \"equip_id\": \"13462649\",\n      \"features\": [\n        \"Cat C12 11.9 L Diesel 430 hp Engine\"\n      ],\n      \"ironclad_assurance\": false,\n      \"latitude\": 36.9406,\n      \"location\": \"Missouri\",\n      \"longitude\": -89.5948,\n      \"marketplace\": \"T\",\n      \"marketplace_name\": \"TruckPlanet\",\n      \"meter\": \"342,044 mi\",\n      \"photo\": \"https://cdn.ironpla.net/i/19214/830/fdcc29db-9efa-4954-b8c2-6e66ee5b146e-nowater.jpg\",\n      \"photo_large\": \"https://cdn.ironpla.net/i/19214/830/fdcc29db-9efa-4954-b8c2-6e66ee5b146e-full.jpg\",\n      \"photo_thumb\": \"https://cdn.ironpla.net/i/19214/830/fdcc29db-9efa-4954-b8c2-6e66ee5b146e-small.jpg\",\n      \"price_amount\": 21000,\n      \"price_display\": \"US $21,000\",\n      \"realm_id\": 21,\n      \"registration_number\": null,\n      \"sale_date\": \"Dec 28\",\n      \"sale_format\": \"Online Auction\",\n      \"seller_currency\": \"USD\",\n      \"status_code\": 30,\n      \"title\": \"1999 Palfinger PK24001 16310 lb Knuckle Boom on 2000 Kenworth T800 12x4 Flatbed Truck with Crane\",\n      \"url\": \"https://www.ironplanet.com/for-sale/Flatbed-Trucks-1999-Palfinger-PK24001-16310-lb-Knuckle-Boom-on-2000-Kenworth-T800-12x4-Flatbed-Truck-with-Crane-Missouri/...\"\n    }\n  ],\n  \"next_offset\": 20,\n  \"observed_at_ms\": 1798477538590,\n  \"offset\": 0,\n  \"page_size\": 20,\n  \"sale_group_id\": 117340,\n  \"source_url\": \"https://www.ironplanet.com/jsp/s/auction.ips?msg=117340&sm=0&prows=20\",\n  \"title\": \"Equipment & Trucks Auction - Dec 28 2026\",\n  \"total\": 596\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `sale_group_id` | The unique numerical identifier of the auction event. |\n| `title` | The name and scheduled date of the auction event as a descriptive title. |\n| `total` | The total number of equipment lots listed in the entire auction event. |\n| `attendees` | The total number of registered users attending or watching the auction event. |\n| `items[].equip_id` | The unique string identifier for the individual equipment listing. |\n| `items[].title` | The descriptive make, model, and year title of the lot item. |\n| `items[].price_amount` | The current bid or starting price amount as an integer. |\n| `items[].location` | The state or region where the equipment is physically located. |\n| `items[].ironclad_assurance` | A boolean indicating whether the item has been verified by the marketplace's equipment inspection guarantee. |\n| `next_offset` | The integer record index to supply to the continuation parameter for retrieving the next page. |\n\n## Notes\n\n- Use `sale_group_id` values gathered from [ironplanet/list-upcoming-auctions](/apis/ironplanet/list-upcoming-auctions) to target specific auction catalogs.\n- Pagination is handled by passing the `next_offset` value as a string into the `continuation` parameter.\n- Requests for closed auction sale groups or invalid IDs will return a `not_found` error because the platform redirects finished auctions to past results pages.\n- If `sale_group_id` and `url` are omitted, setting `realm_id` will default to loading lots from the earliest upcoming auction for that marketplace category.\n- Data comes from IronPlanet and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/ironplanet/list-auction-lots",
+  "created_at": "2026-12-28T14:51:11.942Z"
+}

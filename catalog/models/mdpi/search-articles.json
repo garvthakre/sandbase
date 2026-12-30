@@ -1,0 +1,78 @@
+{
+  "name": "mdpi/search-articles",
+  "display_name": "MDPI Search Articles",
+  "type": "api",
+  "vendor": "MDPI",
+  "vendor_slug": "mdpi",
+  "description": "To find MDPI papers on a topic or list recent articles in one MDPI journal before reading one with get_article.",
+  "tags": [
+    "api",
+    "mdpi",
+    "search"
+  ],
+  "capabilities": [
+    "api",
+    "mdpi",
+    "search"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/mdpi/search-articles"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "sort": {
+        "type": "string",
+        "example": "relevance",
+        "description": "relevance (default with a query; needs one) or newest."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Articles per page (default 10)."
+      },
+      "query": {
+        "type": "string",
+        "example": "inferior alveolar canal deep learning CBCT",
+        "description": "Keywords matched against title, authors, abstract and other bibliographic fields."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Results to skip (default 0)."
+      },
+      "journal": {
+        "type": "string",
+        "description": "Limit to one journal by electronic ISSN (1424-8220) or MDPI code (sensors)."
+      },
+      "from_date": {
+        "type": "string",
+        "description": "Earliest publication date, YYYY-MM-DD. Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      },
+      "until_date": {
+        "type": "string",
+        "description": "Latest publication date, YYYY-MM-DD. Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# MDPI Search Articles API\n\nThis API searches MDPI journal articles and returns bibliographic metadata, including DOIs, titles, authors, abstracts, publication dates, and journal issue information. Requests can be filtered by keyword query, journal code or ISSN, and publication date range.\n\n## Use cases\n\n- Find recent academic papers matching specific topic keywords across MDPI journals.\n- List articles published in a single journal by specifying its electronic ISSN or MDPI journal code.\n- Filter research papers within a specific publication date window for systematic literature reviews.\n- Collect article DOIs and URLs before fetching full article details with [mdpi/get-article](/apis/mdpi/get-article).\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/mdpi/search-articles\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"inferior alveolar canal deep learning CBCT\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `from_date` | string | No | Earliest publication date, YYYY-MM-DD. Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `journal` | string | No | Limit to one journal by electronic ISSN (1424-8220) or MDPI code (sensors). |\n| `limit` | number | No | Articles per page (default 10). |\n| `offset` | number | No | Results to skip (default 0). |\n| `query` | string | No | Keywords matched against title, authors, abstract and other bibliographic fields. |\n| `sort` | string | No | relevance (default with a query; needs one) or newest. |\n| `until_date` | string | No | Latest publication date, YYYY-MM-DD. Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"articles\": [\n    {\n      \"abstract\": \"Background/Objectives: The inferior alveolar nerve block (IANB) has a high failure rate, and studying the spatial position of the mandibular foramen (MF) may...\",\n      \"article_number\": \"4022\",\n      \"authors\": [\n        \"Ra’fat I. Farah\"\n      ],\n      \"doi\": \"10.3390/diagnostics16234022\",\n      \"doi_url\": \"https://doi.org/10.3390/diagnostics16234022\",\n      \"issn\": \"2075-4418\",\n      \"issue\": \"23\",\n      \"journal\": \"Diagnostics\",\n      \"license_url\": \"https://creativecommons.org/licenses/by/4.0/\",\n      \"published_on\": \"2026-11-30\",\n      \"title\": \"Three-Dimensional Location of the Mandibular Foramen on Deep-Learning-Segmented CBCT Models: Implications for Inferior Alveolar Nerve Block\",\n      \"url\": \"https://www.mdpi.com/2075-4418/16/23/4022\",\n      \"volume\": \"16\"\n    }\n  ],\n  \"count\": 10,\n  \"from_date\": null,\n  \"journal\": null,\n  \"next_offset\": 10,\n  \"observed_at_ms\": 1798442720884,\n  \"offset\": 0,\n  \"query\": \"inferior alveolar canal deep learning CBCT\",\n  \"sort\": \"relevance\",\n  \"total\": 76547,\n  \"until_date\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `articles[]` | List of article metadata records matching the search criteria. |\n| `articles[].title` | The title of the published paper. |\n| `articles[].doi` | The Digital Object Identifier assigned to the article. |\n| `articles[].authors[]` | Full names of the authors who contributed to the article. |\n| `articles[].abstract` | Text summary of the article, provided when deposited. |\n| `articles[].published_on` | The publication date in YYYY-MM-DD format. |\n| `articles[].journal` | The full name of the publishing journal. |\n| `articles[].url` | Direct URL to the article page on mdpi.com. |\n| `total` | The total number of articles matching the query across all pages. |\n| `next_offset` | The offset value to supply in the next request to fetch the following page of results. |\n\n## Notes\n\n- Results can be paginated using `limit` (up to 50 items per page, default 10) and `offset` (supports up to 1000).\n- Filter by dates using the `from_date` and `until_date` parameters formatted as YYYY-MM-DD.\n- Results can be ordered by `relevance` (requires a search query) or `newest`.\n- To view full contents or download assets for an article found in search results, use [mdpi/get-article](/apis/mdpi/get-article) with the article DOI.\n- Data comes from MDPI and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/mdpi/search-articles",
+  "created_at": "2026-12-28T05:18:32.37Z"
+}

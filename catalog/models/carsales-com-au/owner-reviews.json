@@ -1,0 +1,64 @@
+{
+  "name": "carsales-com-au/owner-reviews",
+  "display_name": "carsales.com.au Owner Reviews",
+  "type": "api",
+  "vendor": "carsales.com.au",
+  "vendor_slug": "carsales-com-au",
+  "description": "Owner sentiment and ratings for a vehicle; use `year` to narrow, since the page inlines at most 10 reviews.",
+  "tags": [
+    "api",
+    "carsales-com-au",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "carsales-com-au",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/carsales-com-au/owner-reviews"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "make",
+      "model_param"
+    ],
+    "properties": {
+      "make": {
+        "type": "string",
+        "example": "toyota",
+        "description": "Make slug, e.g. `toyota`."
+      },
+      "year": {
+        "type": "number",
+        "example": 1900,
+        "description": "Year."
+      },
+      "model_param": {
+        "type": "string",
+        "example": "rav4",
+        "description": "Model slug, e.g. `rav4`."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# carsales.com.au Owner Reviews API\n\nThis API retrieves vehicle owner reviews and aggregate ratings from carsales.com.au for a specified make and model, with an optional model year filter. It returns overall model ratings, historical counts by year, and up to 10 inline individual reviews with detailed category breakdowns.\n\n## Use cases\n\n- Displaying real-world driver sentiment and star ratings on car research pages.\n- Evaluating vehicle reliability and driving experience scores across specific model years.\n- Benchmarking customer satisfaction metrics between competing vehicle models.\n- Analyzing historical review counts and score trends over multiple production years.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/carsales-com-au/owner-reviews\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"make\": \"toyota\", \"model_param\": \"rav4\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `make` | string | Yes | Make slug, e.g. `toyota`. |\n| `model_param` | string | Yes | Model slug, e.g. `rav4`. |\n| `year` | number | No | Year. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"category_ratings\": [],\n  \"count\": 124,\n  \"country\": \"AU\",\n  \"image_url\": \"https://carsales.pxcrush.net/carsales/car/spec/S000A5RI.jpg?width=480&height=320&pxc_method=crop\",\n  \"make\": \"toyota\",\n  \"make_name\": \"Toyota\",\n  \"model\": \"rav4\",\n  \"model_name\": \"RAV4\",\n  \"model_rating\": 90.4113,\n  \"model_review_count\": 124,\n  \"observed_at_ms\": 1798474358885,\n  \"rating_distribution\": [],\n  \"reviews\": [\n    {\n      \"average_rating\": 4.8,\n      \"content\": \"Own the 2022 Edge, recently drove the 2026 update.\\nWhat improved, the adaptive cruise control and the infotainment unit ??\\nWhat didn't improve, the looks, Go...\",\n      \"created_at\": \"2026-09-01T09:08:01.85+00:00\",\n      \"id\": \"OWNR-ITM-15372\",\n      \"image_url\": \"https://carsales.pxcrush.net/carsales/car/spec/S000A5A7.jpg?width=480&height=320&pxc_method=crop\",\n      \"likes\": 0,\n      \"rating_breakdown\": [\n        {\n          \"name\": \"How it drives\",\n          \"rating\": 5\n        }\n      ],\n      \"reviewer\": \"Chris\",\n      \"summary\": \"Series 5 V' Series 6\",\n      \"title\": \"2022 Toyota RAV4 Edge AXAH54R\",\n      \"url\": \"https://www.carsales.com.au/owner-reviews/toyota/rav4/2022/?scrollToResult=OWNR-ITM-15372\"\n    }\n  ],\n  \"shown\": 10,\n  \"url\": \"https://www.carsales.com.au/owner-reviews/toyota/rav4/\",\n  \"year\": null,\n  \"years\": [\n    {\n      \"count\": 2,\n      \"rating\": 96,\n      \"year\": 2025\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `model_rating` | Overall model rating score on a 0 to 100 scale. |\n| `count` | Total number of owner reviews available for the vehicle model. |\n| `shown` | Number of individual reviews returned in the current response, capped at 10. |\n| `reviews[].id` | Unique identifier string for the review, starting with the OWNR-ITM prefix. |\n| `reviews[].average_rating` | Reviewer's overall score for the vehicle on a 0 to 5 scale. |\n| `reviews[].rating_breakdown[].name` | Category name for the specific rating dimension, such as Practicality or Reliability. |\n| `reviews[].rating_breakdown[].rating` | Numerical score given for the named category, typically from 1 to 5. |\n| `reviews[].created_at` | ISO 8601 timestamp with UTC offset indicating when the review was submitted. |\n| `years[].year` | Four-digit vehicle manufacturing year. |\n| `years[].rating` | Aggregated satisfaction rating for that specific model year on a 0 to 100 scale. |\n\n## Notes\n\n- The API returns at most 10 inline reviews in the `reviews` array; supply the `year` parameter to retrieve reviews specific to a model year.\n- Make and model slugs can be discovered using [carsales-com-au/list-makes](/apis/carsales-com-au/list-makes) and [carsales-com-au/list-models](/apis/carsales-com-au/list-models).\n- Individual review scores use a 0–5 scale, whereas overall model and annual ratings (`model_rating`, `years[].rating`) are reported on a 0–100 scale.\n- Data comes from carsales.com.au and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/carsales-com-au/owner-reviews",
+  "created_at": "2026-12-28T14:17:52.95Z"
+}

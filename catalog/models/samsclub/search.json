@@ -1,0 +1,78 @@
+{
+  "name": "samsclub/search",
+  "display_name": "Sam's Club Search",
+  "type": "api",
+  "vendor": "Sam's Club",
+  "vendor_slug": "samsclub",
+  "description": "Find Sam's Club products by keyword and pick a `us_item_id` for `product` or `reviews`.",
+  "tags": [
+    "api",
+    "samsclub",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "samsclub",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/samsclub/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Result page (45 primary tiles per page)."
+      },
+      "sort": {
+        "type": "string",
+        "example": "best_match",
+        "description": "Sort order as the site's `sort` parameter spells it. Only these three are honoured by samsclub.com (others fall back to relevance)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 45,
+        "description": "Maximum number of items returned from this page after de-duplication."
+      },
+      "query": {
+        "type": "string",
+        "example": "versace pour homme",
+        "description": "Search keywords, e.g. `versace pour homme`."
+      },
+      "max_price": {
+        "type": "number",
+        "example": 10,
+        "description": "Upper price bound in USD (`max_price`)."
+      },
+      "min_price": {
+        "type": "number",
+        "example": 10,
+        "description": "Lower price bound in USD (`min_price`)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Sam's Club Search API\n\nThis API searches Sam's Club products by keyword with optional price boundaries and sort controls. It returns a page of matching items containing product names, pricing in USD, ratings, fulfillment availability, and item identifiers. Prices and stock availability reflect the default store location reported in the response.\n\n## Use cases\n\n- Find product identifiers like `us_item_id` to fetch detailed item data or reviews.\n- Monitor stock status and fulfillment availability like delivery or club pickup for product keywords.\n- Filter product search results by minimum and maximum price thresholds.\n- Extract current product prices and customer ratings across search result sets.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/samsclub/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"versace pour homme\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Maximum number of items returned from this page after de-duplication. |\n| `max_price` | number | No | Upper price bound in USD (`max_price`). |\n| `min_price` | number | No | Lower price bound in USD (`min_price`). |\n| `page` | number | No | Result page (45 primary tiles per page). |\n| `query` | string | Yes | Search keywords, e.g. `versace pour homme`. |\n| `sort` | string | No | Sort order as the site's `sort` parameter spells it. Only these three are honoured by samsclub.com (others fall back to relevance). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"breadcrumbs\": [],\n  \"category\": null,\n  \"items\": [\n    {\n      \"availability\": \"IN_STOCK\",\n      \"availability_text\": \"In stock\",\n      \"brand\": null,\n      \"class_type\": \"BVSHELL\",\n      \"fulfillment_types\": [\n        \"DELIVERY\"\n      ],\n      \"has_options\": true,\n      \"image_url\": \"https://i5.samsclubimages.com/asr/2d9ffff5-3208-4574-9098-733e94828cca.7fd69b1f5b30efb999a0e3eba53131ea.jpeg\",\n      \"name\": \"Versace Pour Homme Eau de Toilette\",\n      \"price\": {\n        \"currency\": \"USD\",\n        \"current\": 44.98,\n        \"display\": \"$44.98\",\n        \"min\": null,\n        \"range\": null,\n        \"savings\": null,\n        \"unit_price\": null,\n        \"was\": null\n      },\n      \"product_id\": \"3IO0BHAYQJNP\",\n      \"product_type\": \"Colognes\",\n      \"rating\": 4.7,\n      \"review_count\": 85,\n      \"sales_unit\": \"EACH\",\n      \"seller_id\": null,\n      \"seller_name\": null,\n      \"sponsored\": false,\n      \"stack\": \"versace pour homme\",\n      \"url\": \"https://www.samsclub.com/ip/Versace-Pour-Homme-Eau-de-Toilette/13575373496\",\n      \"us_item_id\": \"13575373496\",\n      \"variant_options\": []\n    }\n  ],\n  \"location\": {\n    \"club_id\": \"6434\"\n  },\n  \"max_page\": 1,\n  \"observed_at_ms\": 1798474307608,\n  \"page\": 1,\n  \"page_count\": 20,\n  \"query\": \"versace pour homme\",\n  \"related_searches\": [],\n  \"search_redirect\": null,\n  \"sort\": \"relevance\",\n  \"source_url\": \"https://www.samsclub.com/search?q=versace+pour+homme\",\n  \"spelling_correction\": null,\n  \"title\": \"Results for \\\"versace pour homme\\\"\",\n  \"total_count\": 2\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `items[].us_item_id` | Unique numerical identifier for the item on Sam's Club. |\n| `items[].name` | Title of the product. |\n| `items[].price.current` | Current purchase price in USD as a decimal number. |\n| `items[].availability` | Inventory status code, such as IN_STOCK. |\n| `items[].fulfillment_types[]` | Supported fulfillment methods for the item, such as DELIVERY or PICKUP. |\n| `items[].rating` | Average user rating on a 5-point scale, or null if unrated. |\n| `items[].stack` | Grouping category for the item result, distinguishing direct query matches from recommendation sections like 'You might also like'. |\n| `location.club_id` | Store identifier used to calculate item pricing and inventory availability. |\n| `total_count` | Total number of primary products found matching the search query. |\n\n## Notes\n\n- Each request returns up to 45 primary product tiles along with supplemental recommendation sets.\n- Stock availability and price values are tied directly to the default store specified in `location.club_id`.\n- Item identifiers (`us_item_id`) can be passed to [samsclub/product](/apis/samsclub/product) for full item details or [samsclub/reviews](/apis/samsclub/reviews) for customer reviews.\n- Data comes from Sam's Club and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/samsclub/search",
+  "created_at": "2026-12-28T15:22:25.717Z"
+}

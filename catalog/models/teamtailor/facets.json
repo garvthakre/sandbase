@@ -1,0 +1,75 @@
+{
+  "name": "teamtailor/facets",
+  "display_name": "Teamtailor career sites Facets",
+  "type": "api",
+  "vendor": "Teamtailor career sites",
+  "vendor_slug": "teamtailor",
+  "description": "To discover the exact department, role, country and location values jobs accepts, and the number of openings, before or instead of listing them.",
+  "tags": [
+    "api",
+    "teamtailor",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "teamtailor",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/teamtailor/facets"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A pasted career-site URL on <tenant>.teamtailor.com (any page). Exactly one of tenant or url. Pattern: ^https?://."
+      },
+      "role": {
+        "type": "string",
+        "description": "Role filter, the exact name as facets lists it."
+      },
+      "query": {
+        "type": "string",
+        "description": "Keyword search applied by Teamtailor (the career site's search box). Whitespace-only is rejected."
+      },
+      "tenant": {
+        "type": "string",
+        "example": "cameramatics-1639649453",
+        "description": "The employer's Teamtailor tenant: the subdomain of https://<tenant>.teamtailor.com (e.g. cameramatics-1639649453, career, oatly). Case-insensitive. Career sites served on an employer's own domain are not accepted; use the tenant subdomain. Pattern: ^[A-Za-z0-9][A-Za-z0-9-]{0,62}$."
+      },
+      "country": {
+        "type": "string",
+        "description": "Country filter, the exact name as facets lists it (e.g. Ireland)."
+      },
+      "location": {
+        "type": "string",
+        "description": "Location filter, the exact name as facets lists it (e.g. Dublin, IRL)."
+      },
+      "department": {
+        "type": "string",
+        "description": "Department filter, the exact name as facets lists it (e.g. Development)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Teamtailor career sites Facets API\n\nThis API returns the number of active job openings grouped by country, department, location, and role for a Teamtailor career site, along with the total count. Requests require either a Teamtailor tenant subdomain or a career site URL, and optionally accept filters to narrow down the counts.\n\n## Use cases\n\n- Discover valid department, role, country, and location values before fetching listings from the jobs endpoint.\n- Render search filter sidebars with live opening counts matching the native Teamtailor site interface.\n- Track aggregate hiring volumes across departments or regions without downloading individual job descriptions.\n- Verify whether a specific department or location has active vacancies at a target employer.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/teamtailor/facets\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"tenant\": \"cameramatics-1639649453\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `country` | string | No | Country filter, the exact name as facets lists it (e.g. Ireland). |\n| `department` | string | No | Department filter, the exact name as facets lists it (e.g. Development). |\n| `location` | string | No | Location filter, the exact name as facets lists it (e.g. Dublin, IRL). |\n| `query` | string | No | Keyword search applied by Teamtailor (the career site's search box). Whitespace-only is rejected. |\n| `role` | string | No | Role filter, the exact name as facets lists it. |\n| `tenant` | string | No | The employer's Teamtailor tenant: the subdomain of https://<tenant>.teamtailor.com (e.g. cameramatics-1639649453, career, oatly). Case-insensitive. Career sites served on an employer's own domain are not accepted; use the tenant subdomain. Pattern: ^[A-Za-z0-9][A-Za-z0-9-]{0,62}$. |\n| `url` | string | No | A pasted career-site URL on <tenant>.teamtailor.com (any page). Exactly one of tenant or url. Pattern: ^https?://. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"country\": [\n    {\n      \"count\": 6,\n      \"value\": \"United Kingdom\"\n    }\n  ],\n  \"department\": [\n    {\n      \"count\": 3,\n      \"value\": \"Customer Success\"\n    }\n  ],\n  \"filters\": {\n    \"country\": null,\n    \"department\": null,\n    \"location\": null,\n    \"query\": null,\n    \"role\": null\n  },\n  \"location\": [\n    {\n      \"count\": 5,\n      \"value\": \"Austin, Texas\"\n    }\n  ],\n  \"observed_at_ms\": 1798442064450,\n  \"role\": [\n    {\n      \"count\": 1,\n      \"value\": \"Cloud Data Engineer\"\n    }\n  ],\n  \"source\": \"teamtailor.com\",\n  \"source_url\": \"https://cameramatics-1639649453.teamtailor.com/jobs/faceted_search_data\",\n  \"tenant\": \"cameramatics-1639649453\",\n  \"tenant_url\": \"https://cameramatics-1639649453.teamtailor.com\",\n  \"total\": 15\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | Total count of active job openings matching the requested query and filters. |\n| `country[].value` | Country name as configured in the career site. |\n| `country[].count` | Number of job openings in the country under the currently applied filters. |\n| `department[].value` | Department name as configured in the career site. |\n| `department[].count` | Number of job openings in the department under the currently applied filters. |\n| `location[].value` | City, region, or office location name. |\n| `location[].count` | Number of job openings in the location under the currently applied filters. |\n| `role[].value` | Role category title configured on the career site. |\n| `observed_at_ms` | Unix timestamp in milliseconds when the facet counts were retrieved. |\n\n## Notes\n\n- Provide exactly one identifier: either `tenant` (the subdomain of `<tenant>.teamtailor.com`) or `url`; custom employer domains are not accepted.\n- Facet categories not configured by the tenant (such as `role`) return `null` instead of an array.\n- Each facet category is calculated with every other filter applied except its own, matching the native filter behavior on the career site.\n- Values retrieved from facet lists can be passed directly into the query parameters of [teamtailor/jobs](/apis/teamtailor/jobs).\n- Data comes from Teamtailor career sites and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/teamtailor/facets",
+  "created_at": "2026-12-28T05:26:04.786Z"
+}

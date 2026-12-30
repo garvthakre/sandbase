@@ -1,0 +1,53 @@
+{
+  "name": "govtribe/get-opportunity",
+  "display_name": "GovTribe Get Opportunity",
+  "type": "api",
+  "vendor": "GovTribe",
+  "vendor_slug": "govtribe",
+  "description": "You have a govtribe.com/opportunity/...",
+  "tags": [
+    "api",
+    "govtribe",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "govtribe",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/govtribe/get-opportunity"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "url"
+    ],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "https://govtribe.com/opportunity/federal-contract-opportunity/switch-push-spe7m827t1030",
+        "description": "govtribe.com/opportunity/<type>/<slug> URL, or a federal contract opportunity slug."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# GovTribe Get Opportunity API\n\nThis endpoint returns comprehensive metadata for a single federal contract opportunity, including its solicitation number, contracting agency, deadlines, classifications, full notice text, and attached documents. It requires either a complete GovTribe opportunity URL or an opportunity slug.\n\n## Use cases\n\n- Verify submission deadlines and set-aside requirements for a specific solicitation.\n- Extract source URLs and attached PDF documents for local archiving or document processing.\n- Parse the full notice text and classification codes to categorize incoming contract leads.\n- Fetch detailed contract specifications for items discovered through the list-opportunities endpoint.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/govtribe/get-opportunity\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"url\": \"https://govtribe.com/opportunity/federal-contract-opportunity/switch-push-spe7m827t1030\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `url` | string | Yes | govtribe.com/opportunity/<type>/<slug> URL, or a federal contract opportunity slug. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"agency\": {\n    \"details\": [\n      \"Defense Logistics Agency, Department of Defense\"\n    ],\n    \"name\": \"Land and Maritime\",\n    \"url\": \"https://govtribe.com/agency/federal-agency/defense-logistics-agency-land-and-maritime-13\"\n  },\n  \"facts\": [\n    {\n      \"code\": null,\n      \"date\": null,\n      \"details\": [],\n      \"label\": \"Solicitation number\",\n      \"links\": [],\n      \"share\": null,\n      \"value\": \"SPE7M827T1030\"\n    }\n  ],\n  \"files\": [\n    {\n      \"name\": \"SPE7M827T1030.pdf\",\n      \"posted\": \"2026-12-02\",\n      \"type\": \"PDF\",\n      \"url\": \"https://govtribe.com/file/government-file/spe7m827t1030-dot-pdf\"\n    }\n  ],\n  \"links\": [\n    {\n      \"name\": \"dibbs2.bsm.dla.mil · SPE7M827T1030.pdf\",\n      \"url\": \"https://dibbs2.bsm.dla.mil/Downloads/RFQ/0/SPE7M827T1030.pdf\"\n    }\n  ],\n  \"naics\": null,\n  \"notice_text\": \"DLA request for quotation SPE7M827T1030, issued by DLA office SPE7M8 through DIBBS. Quotes are due by 12/14/2026. Set-aside: No Set-Aside Used. Solicitation ...\",\n  \"notice_type\": \"Solicitation\",\n  \"posted\": \"2026-12-02\",\n  \"psc\": {\n    \"code\": \"5930\",\n    \"name\": \"Switches\",\n    \"url\": \"https://govtribe.com/category/psc/5930-switches\"\n  },\n  \"record_type\": \"Federal Contract Opportunities\",\n  \"responses_due\": \"2026-12-14T23:59:59-05:00\",\n  \"set_aside\": \"No set-aside\",\n  \"similar\": [\n    {\n      \"agency\": \"Land and Maritime\",\n      \"responses_due\": \"2027-01-04\",\n      \"set_aside\": \"No set-aside\",\n      \"title\": \"Switch, push\",\n      \"url\": \"https://govtribe.com/opportunity/federal-contract-opportunity/switch-push-spe7m827t1359\"\n    }\n  ],\n  \"solicitation_number\": \"SPE7M827T1030\",\n  \"status\": \"Closed\",\n  \"summary\": \"The Defense Logistics Agency Land and Maritime seeks quotes for one each of NSN 5930-01-554-5069, a push switch, under Request for Quotation SPE7M827T1030, w...\",\n  \"title\": \"Switch, push\",\n  \"url\": \"https://govtribe.com/opportunity/federal-contract-opportunity/switch-push-spe7m827t1030\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `solicitation_number` | The official solicitation or request for quotation identifier issued by the agency. |\n| `agency.name` | The primary name of the office or sub-agency issuing the procurement. |\n| `status` | The current lifecycle status of the opportunity, such as 'Closed' or 'Open'. |\n| `responses_due` | The response submission deadline as an ISO 8601 timestamp with timezone offset. |\n| `psc.code` | The four-digit Product and Service Code (PSC) classifying the required supplies or services. |\n| `files[].url` | The URL to download an attached solicitation document hosted on GovTribe. |\n| `links[].url` | An external URL to the original procurement notice or external government portal. |\n| `similar[].url` | The GovTribe URL pointing to an opportunity with matching agency or product characteristics. |\n\n## Notes\n\n- The `url` parameter accepts either a full URL starting with `https://govtribe.com/opportunity/` or just the opportunity slug.\n- Fields like `naics` can be `null` if the source solicitation does not specify an industry code.\n- Use [govtribe/list-opportunities](/apis/govtribe/list-opportunities) to retrieve opportunity slugs in bulk before querying this endpoint.\n- Data comes from GovTribe and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/govtribe/get-opportunity",
+  "created_at": "2026-12-28T14:43:38.497Z"
+}

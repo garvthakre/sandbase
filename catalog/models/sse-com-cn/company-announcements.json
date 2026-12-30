@@ -1,0 +1,79 @@
+{
+  "name": "sse-com-cn/company-announcements",
+  "display_name": "Shanghai Stock Exchange Company Announcements",
+  "type": "api",
+  "vendor": "Shanghai Stock Exchange",
+  "vendor_slug": "sse-com-cn",
+  "description": "Regulatory filings and notices of one company; the pdf_url points at the document.",
+  "tags": [
+    "api",
+    "sse-com-cn",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "sse-com-cn",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/sse-com-cn/company-announcements"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "security_code"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Page."
+      },
+      "keyword": {
+        "type": "string",
+        "description": "Title contains this text (the site's TITLE filter)."
+      },
+      "end_date": {
+        "type": "string",
+        "description": "yyyy-MM-dd inclusive."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 10,
+        "description": "Page size."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "yyyy-MM-dd inclusive."
+      },
+      "bulletin_type": {
+        "type": "string",
+        "description": "Announcement type code as the site's filter uses it (BULLETIN_TYPE); leave empty for all types."
+      },
+      "security_code": {
+        "type": "string",
+        "example": "600000",
+        "description": "6-digit security code, e.g. 600000."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Shanghai Stock Exchange Company Announcements API\n\nThis API returns regulatory disclosures and official company announcements filed by a Shanghai Stock Exchange listed security, sorted newest first. It requires a 6-digit security code and supports optional filtering by date range, keyword, and announcement type code. Responses include filing titles, publication dates, filing categories, and direct links to the source PDF documents.\n\n## Use cases\n\n- Downloading official disclosure PDFs for audit, legal, or compliance reviews.\n- Monitoring board meeting resolutions, executive appointments, and shareholder notices for a specific company.\n- Searching past company filings by keyword within a specific date window.\n- Ingesting newly published regulatory announcements into automated document processing pipelines.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/sse-com-cn/company-announcements\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"security_code\": \"600000\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `bulletin_type` | string | No | Announcement type code as the site's filter uses it (BULLETIN_TYPE); leave empty for all types. |\n| `end_date` | string | No | yyyy-MM-dd inclusive. |\n| `keyword` | string | No | Title contains this text (the site's TITLE filter). |\n| `page` | number | No | Page. |\n| `page_size` | number | No | Page size. |\n| `security_code` | string | Yes | 6-digit security code, e.g. 600000. |\n| `start_date` | string | No | yyyy-MM-dd inclusive. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"announcements\": [\n    {\n      \"date\": \"2026-12-25\",\n      \"file_type\": 0,\n      \"id\": \"6760242020204506\",\n      \"path\": \"/disclosure/listedinfo/announcement/c/new/2026-12-25/600000_20261225_R8N1.pdf\",\n      \"pdf_url\": \"https://static.sse.com.cn/disclosure/listedinfo/announcement/c/new/2026-12-25/600000_20261225_R8N1.pdf\",\n      \"security_code\": \"600000\",\n      \"security_name\": \"浦发银行\",\n      \"title\": \"上海浦东发展银行股份有限公司董事会2026年第十三次会议决议公告\",\n      \"type\": \"董事会和监事会\",\n      \"year\": \"2026\"\n    }\n  ],\n  \"count\": 12,\n  \"filters\": {\n    \"bulletin_type\": null,\n    \"end_date\": null,\n    \"keyword\": null,\n    \"start_date\": null\n  },\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798474814739,\n  \"page\": 1,\n  \"page_count\": 177,\n  \"page_size\": 10,\n  \"page_url\": \"https://www.sse.com.cn/disclosure/listedinfo/announcement/\",\n  \"security_code\": \"600000\",\n  \"source_url\": \"https://query.sse.com.cn/security/stock/queryCompanyBulletinNew.do?START_DATE=&END_DATE=&SECURITY_CODE=600000&TITLE=&BULLETIN_TYPE=&isPagination=true&pageHel...\",\n  \"total\": 1768\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `announcements[].title` | Title of the regulatory announcement in Chinese. |\n| `announcements[].date` | Filing release date in yyyy-MM-dd format. |\n| `announcements[].pdf_url` | Direct URL to download the announcement as a PDF file. |\n| `announcements[].type` | Category or classification label of the announcement. |\n| `announcements[].security_code` | Six-digit stock identifier for the filing company, such as 600000. |\n| `page` | Current page number in the paginated result set. |\n| `next_page` | Next page number to request, or null if on the final page. |\n| `total` | Total number of announcements matching the request criteria. |\n\n## Notes\n\n- Queries require a 6-digit `security_code`; a code with no announcements returns a not_found error, while filter criteria that yield no results return an empty list.\n- Date filters `start_date` and `end_date` must use the `yyyy-MM-dd` format and operate inclusively.\n- Results support pagination up to 50 items per page using `page` and `page_size`, navigated via `next_page`.\n- To obtain valid 6-digit codes or entity backgrounds before querying filings, use [sse-com-cn/listed-stocks](/apis/sse-com-cn/listed-stocks) or [sse-com-cn/company-profile](/apis/sse-com-cn/company-profile).\n- Data comes from Shanghai Stock Exchange and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/sse-com-cn/company-announcements",
+  "created_at": "2026-12-28T15:29:00.547Z"
+}

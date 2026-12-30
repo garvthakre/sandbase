@@ -1,0 +1,68 @@
+{
+  "name": "sephora/category-products",
+  "display_name": "Sephora Category Products",
+  "type": "api",
+  "vendor": "Sephora",
+  "vendor_slug": "sephora",
+  "description": "Browse a Sephora category by id from `search_products` categories or a previous listing.",
+  "tags": [
+    "api",
+    "sephora",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "sephora",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/sephora/category-products"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "category_id"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Page."
+      },
+      "sort": {
+        "type": "string",
+        "example": "relevance",
+        "description": "Sort."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 24,
+        "description": "Page size."
+      },
+      "category_id": {
+        "type": "string",
+        "example": "cat60049",
+        "description": "Sephora category id, e.g. `cat60049` (Lipstick). Pattern: ^[cC][aA][tT][0-9]{1,13}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Sephora Category Products API\n\nThis API retrieves a paginated list of products from a specific Sephora category alongside the category breadcrumb hierarchy. It requires a Sephora category identifier, such as `cat60049`, and accepts optional pagination and sorting parameters. Each item includes pricing ranges, customer ratings, product flags, and associated SKU IDs.\n\n## Use cases\n\n- Display category-specific product catalogs with active price ranges and ratings.\n- Construct category navigation breadcrumbs using the returned hierarchical tree.\n- Monitor best-selling or newly released products within a given beauty segment.\n- Retrieve product IDs and SKU IDs to feed into detailed product lookups.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/sephora/category-products\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"category_id\": \"cat60049\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `category_id` | string | Yes | Sephora category id, e.g. `cat60049` (Lipstick). Pattern: ^[cC][aA][tT][0-9]{1,13}$. |\n| `page` | number | No | Page. |\n| `page_size` | number | No | Page size. |\n| `sort` | string | No | Sort. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"categories\": [\n    {\n      \"category_id\": \"cat140006\",\n      \"level\": 0,\n      \"name\": \"Makeup\",\n      \"product_count\": null,\n      \"url\": \"https://www.sephora.com/shop/makeup-cosmetics\"\n    }\n  ],\n  \"category_id\": \"cat60049\",\n  \"category_name\": \"Lipstick\",\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798474375203,\n  \"page\": 1,\n  \"page_size\": 24,\n  \"products\": [\n    {\n      \"brand\": \"MAC Cosmetics\",\n      \"image_url\": \"https://www.sephora.com/productimages/sku/s2764421-main-zoom.jpg?imwidth=270\",\n      \"is_bestseller\": true,\n      \"is_limited_edition\": false,\n      \"is_new\": false,\n      \"is_online_only\": false,\n      \"is_sephora_exclusive\": false,\n      \"list_price\": {\n        \"currency\": \"USD\",\n        \"display\": \"$16.00 - $25.00\",\n        \"max\": 25,\n        \"min\": 16\n      },\n      \"more_colors\": 27,\n      \"name\": \"M·A·Cximal Silky Matte 12HR Wear Lipstick\",\n      \"product_id\": \"P510799\",\n      \"rating\": 4.5842,\n      \"review_count\": 796,\n      \"sale_price\": null,\n      \"sku_id\": \"2764421\",\n      \"sponsored\": false,\n      \"url\": \"https://www.sephora.com/product/mac-cosmetics-m-a-cximal-silky-matte-lipstick-P510799?skuId=2764421\",\n      \"value_price\": null\n    }\n  ],\n  \"related_searches\": [],\n  \"total\": 158\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `category_id` | The unique Sephora category identifier requested, matching the pattern `cat` followed by digits. |\n| `categories[].level` | Zero-indexed integer representing the category's depth in the taxonomy hierarchy. |\n| `total` | The total number of products available within the requested category. |\n| `next_page` | The page index to query next, or null if there are no subsequent pages. |\n| `products[].product_id` | The Sephora product identifier, prefixed with `P`. |\n| `products[].list_price.display` | The formatted list price string in USD, displaying either an exact price or a price range. |\n| `products[].rating` | The average customer review rating on a scale from 1 to 5. |\n| `products[].is_bestseller` | Boolean flag indicating whether the item is designated as a bestseller by Sephora. |\n| `products[].more_colors` | The count of additional color or shade variants available for the product. |\n\n## Notes\n\n- Category identifiers must follow the pattern `^[cC][aA][tT][0-9]{1,13}$` (for example, `cat60049`), which can be obtained via [sephora/search-products](/apis/sephora/search-products).\n- Pagination is controlled using `page` and `page_size`, with the `next_page` field indicating the following page index.\n- Detailed SKU and ingredient information for any returned `products[].product_id` can be retrieved using [sephora/get-product](/apis/sephora/get-product).\n- Data comes from Sephora and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/sephora/category-products",
+  "created_at": "2026-12-28T15:25:16.753Z"
+}

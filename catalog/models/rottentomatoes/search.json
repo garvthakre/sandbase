@@ -1,0 +1,68 @@
+{
+  "name": "rottentomatoes/search",
+  "display_name": "Rotten Tomatoes Search",
+  "type": "api",
+  "vendor": "Rotten Tomatoes",
+  "vendor_slug": "rottentomatoes",
+  "description": "Use to find a title's path when you only have its name, or to compare scores of same-named titles; for full scores, consensus and details pass the path to title.",
+  "tags": [
+    "api",
+    "rottentomatoes",
+    "media"
+  ],
+  "capabilities": [
+    "api",
+    "rottentomatoes",
+    "media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/rottentomatoes/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "1-based page, default 1."
+      },
+      "type": {
+        "type": "string",
+        "example": "all",
+        "description": "all (default), movie or tv (series)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Results per page, default 10."
+      },
+      "query": {
+        "type": "string",
+        "example": "dune",
+        "description": "Title words, as in the site's search box; the index also matches alternate titles."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Rotten Tomatoes Search API\n\nThis API queries the Rotten Tomatoes search index to return matching movies and TV series based on title keywords. It accepts query strings along with optional filters for media type and pagination settings, providing high-level metadata, scores, and site paths for each match.\n\n## Use cases\n\n- Look up a movie or TV show's unique URL path using only its common title.\n- Compare Tomatometer and Popcornmeter scores across reboots, sequels, or same-named titles.\n- Filter title searches specifically to either movies or television series.\n- Retrieve basic title metadata including release year, runtime, directors, and primary cast.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/rottentomatoes/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"dune\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Results per page, default 10. |\n| `page` | number | No | 1-based page, default 1. |\n| `query` | string | Yes | Title words, as in the site's search box; the index also matches alternate titles. |\n| `type` | string | No | all (default), movie or tv (series). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798475432204,\n  \"page\": 1,\n  \"query\": \"dune\",\n  \"results\": [\n    {\n      \"cast\": [\n        \"Timothée Chalamet\"\n      ],\n      \"certified_fresh\": true,\n      \"content_rating\": \"PG-13\",\n      \"description\": \"\\\"Dune: Part Two\\\" will explore the mythic journey of Paul Atreides as he unites with Chani and the Fremen while on a warpath of revenge against the conspirato...\",\n      \"directors\": [\n        \"Denis Villeneuve\"\n      ],\n      \"ems_id\": \"cecd223d-a20d-3268-bbef-9a4c847c673d\",\n      \"genres\": [\n        \"Sci-Fi\"\n      ],\n      \"path\": \"m/dune_part_two\",\n      \"popcornmeter\": 95,\n      \"poster_url\": \"https://resizing.flixster.com/PgHhmCKS3hR6GUsVNlC-vZ9d90I=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzLzZhOTA0OTIzLTEwNDctNDhkNS1iNTc3LTY3MjBmNDc5OGU1Mi5qcGc=\",\n      \"runtime_minutes\": 166,\n      \"title\": \"Dune: Part Two\",\n      \"tomatometer\": 92,\n      \"type\": \"movie\",\n      \"url\": \"https://www.rottentomatoes.com/m/dune_part_two\",\n      \"verified_hot\": true,\n      \"year\": 2024\n    }\n  ],\n  \"total\": 10142,\n  \"type\": \"all\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `query` | The search term submitted in the request. |\n| `page` | The current 1-based page number of the returned results. |\n| `next_page` | The subsequent page number, or null if there are no additional pages. |\n| `total` | The total number of matching entries found across the index. |\n| `results[].title` | The official title of the movie or series. |\n| `results[].type` | The media classification, such as 'movie' or 'tv'. |\n| `results[].path` | The relative Rotten Tomatoes path used to identify the entity in endpoints like [rottentomatoes/title](/apis/rottentomatoes/title). |\n| `results[].tomatometer` | The percentage score representing positive professional critic reviews. |\n| `results[].popcornmeter` | The percentage score representing positive audience reviews. |\n| `results[].runtime_minutes` | The total duration of the title in minutes. |\n\n## Notes\n\n- The `limit` parameter supports between 1 and 50 results per page, with index coverage up to the first 1,000 matches.\n- If a search term yields no matches, the endpoint returns an empty `results` array with a `no_results` warning.\n- TV search entries represent entire series; append season suffixes like `/s01` to `path` when requesting season details via [rottentomatoes/title](/apis/rottentomatoes/title) or [rottentomatoes/reviews](/apis/rottentomatoes/reviews).\n- Data comes from Rotten Tomatoes and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/rottentomatoes/search",
+  "created_at": "2026-12-28T15:21:20.917Z"
+}

@@ -1,0 +1,57 @@
+{
+  "name": "gotracker-ca/station-departures",
+  "display_name": "GO Tracker Station Departures",
+  "type": "api",
+  "vendor": "GO Tracker",
+  "vendor_slug": "gotracker-ca",
+  "description": "When is the next GO train from a station, is it late, and which track.",
+  "tags": [
+    "api",
+    "gotracker-ca",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "gotracker-ca",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/gotracker-ca/station-departures"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "station"
+    ],
+    "properties": {
+      "line": {
+        "type": "string",
+        "description": "Line code or name: BR Barrie, GT Kitchener, LE Lakeshore East, LW Lakeshore West, MI Milton, RH Richmond Hill, ST Stouffville."
+      },
+      "station": {
+        "type": "string",
+        "example": "OA",
+        "description": "Station code such as OA, or a station name such as 'Oakville GO' or 'Oakville'. lines lists every code."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# GO Tracker Station Departures API\n\nThis API provides live GO train departure board data for a specific station over roughly the next two hours, including track numbers, scheduled times, delays, and coach counts. It accepts a station code or name, along with an optional line code filter.\n\n## Use cases\n\n- Displaying upcoming departures and platform track assignments on physical digital signs at a GO station.\n- Alerting commuters when their upcoming train from a local station is delayed or running on an altered platform.\n- Showing remaining downstream stops and express status for trains approaching a passenger's boarding station.\n- Surfacing active station-level and corridor service announcements alongside departure schedules.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/gotracker-ca/station-departures\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"station\": \"OA\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `line` | string | No | Line code or name: BR Barrie, GT Kitchener, LE Lakeshore East, LW Lakeshore West, MI Milton, RH Richmond Hill, ST Stouffville. |\n| `station` | string | Yes | Station code such as OA, or a station name such as 'Oakville GO' or 'Oakville'. lines lists every code. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 8,\n  \"departures\": [\n    {\n      \"coach_count\": 12,\n      \"delay_minutes\": 2,\n      \"destination\": \"Union\",\n      \"direction\": \"Inbound\",\n      \"direction_text\": \"Eastbound towards Union\",\n      \"expected\": \"2026-12-28T11:03:24\",\n      \"is_express\": false,\n      \"line\": \"LW\",\n      \"remarks\": [],\n      \"scheduled\": \"2026-12-28T11:01:00\",\n      \"scheduled_coach_count\": 12,\n      \"status\": null,\n      \"stops\": [\n        {\n          \"code\": \"OA\",\n          \"name\": \"Oakville\",\n          \"status\": null\n        }\n      ],\n      \"track\": \"3\",\n      \"trip_number\": \"1614\"\n    }\n  ],\n  \"lines\": [\n    \"LW\"\n  ],\n  \"messages\": [\n    {\n      \"category\": \"RAILCORRIDOR\",\n      \"sub_category\": \"General\",\n      \"text\": \"We are running on a Saturday schedule today for the statutory holiday.\",\n      \"text_fr\": \"Nous suivons aujourd’hui l’horaire du samedi à l’occasion du jour férié.\"\n    }\n  ],\n  \"observed_at_ms\": 1798473490421,\n  \"source_urls\": [\n    \"https://www.gotracker.ca/gotracker/mobile/proxy/web/Messages/Signage/Rail/LW/OA\"\n  ],\n  \"station\": {\n    \"code\": \"OA\",\n    \"name\": \"Oakville GO\"\n  },\n  \"timezone\": \"America/Toronto\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of upcoming train departures returned for the station. |\n| `departures[].delay_minutes` | The current departure delay relative to the schedule, measured in minutes. |\n| `departures[].expected` | The estimated departure timestamp in ISO 8601 format. |\n| `departures[].is_express` | A boolean indicating whether the trip skips certain standard stops along the route. |\n| `departures[].stops[].code` | The two-letter station identifier code for each upcoming stop on the train's route. |\n| `departures[].track` | The platform or track number assigned for boarding at the station. |\n| `departures[].trip_number` | The unique numerical transit identifier for the specific train trip. |\n| `messages[].text` | The plain-text English service announcement or safety advisory active for the corridor or station. |\n| `observed_at_ms` | The Unix epoch timestamp in milliseconds when the live departure board data was captured. |\n\n## Notes\n\n- Stations can be specified using short two-letter codes (such as 'OA') or full names (such as 'Oakville GO'); use [gotracker-ca/lines](/apis/gotracker-ca/lines) to look up valid codes.\n- An empty departures list indicates that no trains are scheduled to depart from the station within the upcoming two-hour window.\n- For departures specifically departing from Toronto Union Station, use [gotracker-ca/union-departures](/apis/gotracker-ca/union-departures).\n- Data comes from GO Tracker and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/gotracker-ca/station-departures",
+  "created_at": "2026-12-28T14:45:16.238Z"
+}

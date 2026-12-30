@@ -1,0 +1,59 @@
+{
+  "name": "nfl/news",
+  "display_name": "NFL.com News",
+  "type": "api",
+  "vendor": "NFL.com",
+  "vendor_slug": "nfl",
+  "description": "Pull recent NFL.com news articles, web links, and summaries. Filter by content or team tag slug and paginate results with limit and cursor parameters.",
+  "tags": [
+    "api",
+    "nfl",
+    "sports"
+  ],
+  "capabilities": [
+    "api",
+    "nfl",
+    "sports"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/nfl/news"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "tag": {
+        "type": "string",
+        "description": "Content tag slug, e.g. atlanta-falcons (club slugs equal the lowercase hyphenated club name). Pattern: ^[A-Za-z0-9-]+$."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Articles per page, 1-50 (default 20)."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "`next_cursor` from a previous page."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NFL.com News API\n\nReturns recent news articles published on NFL.com, sorted newest first. Requests accept an optional content tag slug, such as a hyphenated team name, along with page size and cursor parameters.\n\n## Use cases\n\n- Displaying a live feed of official NFL news and editorial articles on a sports dashboard.\n- Fetching team-specific articles such as local reports or injury updates by filtering with a club slug.\n- Ingesting fantasy football waiver wire recommendations and transaction roundups.\n- Archiving published article summaries, direct web links, and thumbnail assets for sports media monitoring.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/nfl/news\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | `next_cursor` from a previous page. |\n| `limit` | number | No | Articles per page, 1-50 (default 20). |\n| `tag` | string | No | Content tag slug, e.g. atlanta-falcons (club slugs equal the lowercase hyphenated club name). Pattern: ^[A-Za-z0-9-]+$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"articles\": [\n    {\n      \"author\": null,\n      \"description\": \"Which players should you scoop up to give your fantasy team a boost heading into the championship round in Week 17? Matt Okada spotlights the best waiver-wir...\",\n      \"display_title\": \"Fantasy waiver wire: Top 15 targets for championship week headlined by red-hot RB\",\n      \"id\": \"3cfc8697-fcee-4224-a302-151f9afabde1\",\n      \"last_updated\": \"2026-12-28T16:33:39.376Z\",\n      \"publish_date\": \"2026-12-28T16:22:42.056Z\",\n      \"slug\": \"2026-nfl-fantasy-football-waiver-wire-week-17-rb-audric-estime-headlines-top-15-targets\",\n      \"source\": \"League\",\n      \"summary\": \"Sixteen Sundays of fantasy football are in the books. Time for the Week 17 waiver wire -- with fantasy championships hanging in the balance!\\nSeveral of the n...\",\n      \"tags\": [\n        {\n          \"slug\": \"waiver-wire-news\",\n          \"team_id\": null,\n          \"title\": \"Waiver Wire\"\n        }\n      ],\n      \"thumbnail_url\": \"https://static.www.nfl.com/image/upload/t_q-best/league/ccwnffnpiyvxzvjwrdk5\",\n      \"title\": \"2026 NFL fantasy football waiver wire, Week 17: RB Audric Estimé headlines top 15 targets\",\n      \"type\": \"article\",\n      \"web_url\": \"https://www.nfl.com/news/2026-nfl-fantasy-football-waiver-wire-week-17-rb-audric-estime-headlines-top-15-targets\"\n    }\n  ],\n  \"count\": 20,\n  \"country\": \"US\",\n  \"generated_at\": \"2026-12-28T16:36:28.105Z\",\n  \"language\": \"en\",\n  \"next_cursor\": \"eyJhbGciOiJIUzI1NiJ9.eyJsaW1pdCI6IjIwIiwib2Zmc2V0IjoyMCwicXVlcnkiOnsibGltaXQiOiIyMCJ9fQ.kNkeP0agvjZ1oEr2jqAZZzPOhTOQ6le1jj4HBCGhNS0\",\n  \"observed_at_ms\": 1798475788206,\n  \"source_url\": \"https://www.nfl.com/news/\",\n  \"tag\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `articles[].id` | Unique UUID identifying the news article. |\n| `articles[].title` | Full headline of the published article. |\n| `articles[].publish_date` | ISO 8601 timestamp representing when the article was originally published. |\n| `articles[].summary` | Lead text or opening excerpt of the article body. |\n| `articles[].web_url` | Canonical web URL to read the full article on NFL.com. |\n| `articles[].tags[].slug` | Identifier slug for a content category or team tag associated with the article. |\n| `articles[].thumbnail_url` | Full URL pointing to the article's lead thumbnail image. |\n| `count` | Number of articles returned in the current response page. |\n| `next_cursor` | Opaque base64 string passed to the `cursor` parameter to retrieve the next page of articles. |\n\n## Notes\n\n- Pagination is handled via `next_cursor`, which should be supplied to the `cursor` parameter on subsequent requests.\n- The `limit` parameter accepts values from 1 to 50, defaulting to 20 articles per page.\n- The `tag` parameter expects lowercase alphanumeric hyphenated slugs, matching club names like `atlanta-falcons` or category tags like `fantasy-news`.\n- To access structured player health updates instead of editorial stories, use [nfl/injury-report](/apis/nfl/injury-report).\n- Data comes from NFL.com and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/nfl/news",
+  "created_at": "2026-12-28T15:04:48.162Z"
+}

@@ -1,0 +1,76 @@
+{
+  "name": "ons-gov-uk/observation",
+  "display_name": "ONS Observation",
+  "type": "api",
+  "vendor": "ONS",
+  "vendor_slug": "ons-gov-uk",
+  "description": "\"UK CPI annual inflation rate for August 2026\" -> cdid D7G7, dataset_id MM23, year 2026, month August.",
+  "tags": [
+    "api",
+    "ons-gov-uk",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "ons-gov-uk",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/ons-gov-uk/observation"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "year"
+    ],
+    "properties": {
+      "uri": {
+        "type": "string",
+        "description": "Website path or URL of the series page; skips the lookup."
+      },
+      "cdid": {
+        "type": "string",
+        "example": "D7G7",
+        "description": "Series code, e.g. D7G7. Required unless `uri` is given. Pattern: ^[A-Za-z0-9]{2,8}$."
+      },
+      "year": {
+        "type": "number",
+        "example": 2026,
+        "description": "Year."
+      },
+      "month": {
+        "type": "string",
+        "example": "August",
+        "description": "Month name (\"August\"), abbreviation (\"Aug\") or number 1-12. Omit with `quarter` for a quarterly value; omit both for the annual value."
+      },
+      "quarter": {
+        "type": "string",
+        "description": "\"Q3\" or 3."
+      },
+      "dataset_id": {
+        "type": "string",
+        "example": "MM23",
+        "description": "Dataset code, e.g. MM23. Pattern: ^[A-Za-z0-9]{2,12}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# ONS Observation API\n\nThis API retrieves a single observation value from an Office for National Statistics (ONS) time series for a specified year, quarter, or month. It requires a series code (`cdid`) and dataset code (`dataset_id`), or a direct page `uri`, along with the target `year`. Supplying a `month` or `quarter` targets a sub-annual frequency, while omitting both returns the full-year figure.\n\n## Use cases\n\n- Fetching the UK CPI annual inflation rate for a specific month.\n- Looking up quarterly UK GDP growth figures for a given year.\n- Retrieving the annual unemployment rate for a past calendar year.\n- Checking the next scheduled release date and latest published value for a given economic indicator.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/ons-gov-uk/observation\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"cdid\": \"D7G7\", \"dataset_id\": \"MM23\", \"month\": \"August\", \"year\": 2026}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cdid` | string | No | Series code, e.g. D7G7. Required unless `uri` is given. Pattern: ^[A-Za-z0-9]{2,8}$. |\n| `dataset_id` | string | No | Dataset code, e.g. MM23. Pattern: ^[A-Za-z0-9]{2,12}$. |\n| `month` | string | No | Month name (\"August\"), abbreviation (\"Aug\") or number 1-12. Omit with `quarter` for a quarterly value; omit both for the annual value. |\n| `quarter` | string | No | \"Q3\" or 3. |\n| `uri` | string | No | Website path or URL of the series page; skips the lookup. |\n| `year` | number | Yes | Year. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"cdid\": \"D7G7\",\n  \"dataset_id\": \"MM23\",\n  \"frequency\": \"month\",\n  \"key_note\": \"Change over 12 months\",\n  \"latest\": {\n    \"date\": \"2026 NOV\",\n    \"value\": \"3.6\"\n  },\n  \"next_release\": \"20 January 2027\",\n  \"observed_at_ms\": 1798477831431,\n  \"period\": {\n    \"date\": \"2026 AUG\",\n    \"month\": \"August\",\n    \"quarter\": null,\n    \"year\": 2026\n  },\n  \"pre_unit\": \"\",\n  \"release_date\": \"2026-12-16T00:00:00.000Z\",\n  \"source_url\": \"https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7g7/mm23/data\",\n  \"title\": \"CPI ANNUAL RATE 00: ALL ITEMS 2015=100\",\n  \"unit\": \"%\",\n  \"update_date\": \"2026-09-15T23:00:00.000Z\",\n  \"uri\": \"/economy/inflationandpriceindices/timeseries/d7g7/mm23\",\n  \"url\": \"https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7g7/mm23\",\n  \"value\": \"3.1\",\n  \"value_number\": 3.1\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `cdid` | The series code that uniquely identifies the indicator within the dataset. |\n| `value_number` | The observation's metric value expressed as a numeric float. |\n| `value` | The observation's metric value formatted as a string. |\n| `unit` | The unit of measurement applied to the value, such as %. |\n| `period.date` | The text representation of the requested observation period, such as 2026 AUG. |\n| `latest.value` | The value of the most recently published observation in this time series. |\n| `next_release` | The date when the next update to this time series is scheduled to be published. |\n| `release_date` | ISO 8601 timestamp indicating when the current observation data was released. |\n\n## Notes\n\n- To specify periods, pass `month` as a full name, three-letter abbreviation, or integer (1–12), or pass `quarter` as 'Q1'–'Q4' or integers 1–4; leave both blank for annual data.\n- If the requested period has not yet been published or does not exist in the series, the API returns a not_found response indicating the latest available period.\n- You can discover series codes by using [ons-gov-uk/search](/apis/ons-gov-uk/search) or retrieve multiple observations at once via [ons-gov-uk/timeseries](/apis/ons-gov-uk/timeseries).\n- Data comes from ONS and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/ons-gov-uk/observation",
+  "created_at": "2026-12-28T15:09:25.015Z"
+}

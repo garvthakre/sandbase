@@ -1,0 +1,78 @@
+{
+  "name": "capitoltrades/list-issuers",
+  "display_name": "Capitol Trades List Issuers",
+  "type": "api",
+  "vendor": "Capitol Trades",
+  "vendor_slug": "capitoltrades",
+  "description": "Which issuers Congress trades most, or browsing issuers by sector or market cap.",
+  "tags": [
+    "api",
+    "capitoltrades",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "capitoltrades",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/capitoltrades/list-issuers"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "mcap": {
+        "type": "number",
+        "example": 5,
+        "description": "Market-cap bucket: 1 (>200B), 2 (10B-200B), 3 (2B-10B), 4 (300M-2B), 5 (<300M)."
+      },
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "1-based page; pass the previous call's `next_cursor` (a page number) to continue."
+      },
+      "sort": {
+        "type": "string",
+        "example": "-countTrades",
+        "description": "Default `-countTrades`. Only `-countTrades` is verified live; the others follow the site's sort grammar."
+      },
+      "sector": {
+        "type": "string",
+        "description": "GICS sector slug."
+      },
+      "country": {
+        "type": "string",
+        "description": "ISO-2 country of the issuer."
+      },
+      "tx_date": {
+        "type": "string",
+        "example": "30d",
+        "description": "Transaction-date window: `30d`, `90d`, `180d`, `365d`, `all`, or a range `YYYY-MM-DD,YYYY-MM-DD`."
+      },
+      "issuer_state": {
+        "type": "string",
+        "description": "US state code of the issuer."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Capitol Trades List Issuers API\n\nReturns a paginated list of company issuers ranked by congressional trading activity, including trade counts, politician counts, estimated volume, and recent price metrics. Requests can be filtered by country, US state, GICS sector, market capitalization bucket, and transaction date window.\n\n## Use cases\n\n- Identify the most traded corporate issuers among members of Congress over a given timeframe.\n- Filter congressional trading activity to specific GICS sectors like information technology or health care.\n- Analyze legislative stock trading in specific market capitalization tiers, such as mega-cap or small-cap companies.\n- Inspect trading volume and politician counts for issuers headquartered in a specific US state.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/capitoltrades/list-issuers\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `country` | string | No | ISO-2 country of the issuer. |\n| `issuer_state` | string | No | US state code of the issuer. |\n| `mcap` | number | No | Market-cap bucket: 1 (>200B), 2 (10B-200B), 3 (2B-10B), 4 (300M-2B), 5 (<300M). |\n| `page` | number | No | 1-based page; pass the previous call's `next_cursor` (a page number) to continue. |\n| `sector` | string | No | GICS sector slug. |\n| `sort` | string | No | Default `-countTrades`. Only `-countTrades` is verified live; the others follow the site's sort grammar. |\n| `tx_date` | string | No | Transaction-date window: `30d`, `90d`, `180d`, `365d`, `all`, or a range `YYYY-MM-DD,YYYY-MM-DD`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 12,\n  \"issuers\": [\n    {\n      \"c2iq\": \"B9LVU1B7\",\n      \"country\": \"us\",\n      \"issuer_id\": \"429789\",\n      \"name\": \"Apple Inc\",\n      \"performance\": {\n        \"eod_price_count\": 19,\n        \"latest_eod_price\": {\n          \"close\": 345.67,\n          \"date\": \"2026-12-24\"\n        },\n        \"mcap\": 5026245788300,\n        \"mtd\": null,\n        \"mtd_change\": null,\n        \"qtd\": null,\n        \"qtd_change\": null,\n        \"trailing_1\": null,\n        \"trailing_1_change\": null,\n        \"trailing_30\": null,\n        \"trailing_30_change\": null,\n        \"trailing_365\": null,\n        \"trailing_365_change\": null,\n        \"trailing_7\": null,\n        \"trailing_7_change\": null,\n        \"trailing_90\": null,\n        \"trailing_90_change\": null,\n        \"wtd\": null,\n        \"wtd_change\": null,\n        \"ytd\": null,\n        \"ytd_change\": null\n      },\n      \"sector\": \"information-technology\",\n      \"state\": \"ca\",\n      \"stats\": {\n        \"count_politicians\": 61,\n        \"count_trades\": 312,\n        \"date_first_traded\": \"2024-01-02\",\n        \"date_last_traded\": \"2026-12-11\",\n        \"volume\": 57238860\n      },\n      \"ticker\": \"AAPL:US\",\n      \"url\": \"https://www.capitoltrades.com/issuers/429789\"\n    }\n  ],\n  \"observed_at_ms\": 1798474819110,\n  \"page\": 1,\n  \"total_count\": 3125,\n  \"total_pages\": 261,\n  \"url\": \"https://www.capitoltrades.com/issuers?page=1\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `issuers[].issuer_id` | Unique numeric identifier string for the issuer. |\n| `issuers[].name` | Official company name of the issuer. |\n| `issuers[].ticker` | Stock ticker symbol combined with country code, such as AAPL:US. |\n| `issuers[].sector` | GICS industry sector slug for the company. |\n| `issuers[].performance.mcap` | Market capitalization of the issuer in USD. |\n| `issuers[].performance.latest_eod_price.close` | Most recent end-of-day closing stock price in USD. |\n| `issuers[].stats.count_politicians` | Total count of unique politicians who reported transactions in this issuer. |\n| `issuers[].stats.count_trades` | Total count of reported transactions for this issuer within the query window. |\n| `issuers[].stats.volume` | Total estimated trading volume in USD. |\n| `total_pages` | Total number of available pagination pages for the applied filters. |\n\n## Notes\n\n- Results return 12 issuers per page and are navigated using the 1-based `page` parameter.\n- Market cap filtering via `mcap` requires bucket codes: 1 (>200B), 2 (10B-200B), 3 (2B-10B), 4 (300M-2B), or 5 (<300M).\n- The `tx_date` parameter accepts predefined ranges (`30d`, `90d`, `180d`, `365d`, `all`) or custom date ranges formatted as `YYYY-MM-DD,YYYY-MM-DD`.\n- To view full historical trades or detailed information for an individual company, use [capitoltrades/get-issuer](/apis/capitoltrades/get-issuer) with `issuer_id`.\n- Data comes from Capitol Trades and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/capitoltrades/list-issuers",
+  "created_at": "2026-12-28T14:16:14.064Z"
+}

@@ -1,0 +1,61 @@
+{
+  "name": "commbuys/get-blanket",
+  "display_name": "COMMBUYS Get Blanket",
+  "type": "api",
+  "vendor": "COMMBUYS",
+  "vendor_slug": "commbuys",
+  "description": "After search_bids returns a `blanket_number`, or with a statewide contract number such as `C14597-vCurrent`, to read the awarded contract's summary and attachment URLs.",
+  "tags": [
+    "api",
+    "commbuys",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "commbuys",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/commbuys/get-blanket"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "docId=",
+        "description": "A pasted poSummary.sda URL carrying `docId=` (and optionally `releaseNbr=`); used when `po_number` is absent."
+      },
+      "po_number": {
+        "type": "string",
+        "example": "C14597-vCurrent",
+        "description": "buy order / master blanket number (the site's docId), e.g. `C14597-vCurrent` or `PO-21-1080-OSD03-SRC04-21090`. Pattern: ^[A-Za-z0-9]+(-[A-Za-z0-9]+)+$."
+      },
+      "release_number": {
+        "type": "string",
+        "example": "0",
+        "description": "Release number (`releaseNbr`); 0 is the master blanket. Defaults to the URL's value, else 0. Pattern: ^[0-9]{1,6}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# COMMBUYS Get Blanket API\n\nThe COMMBUYS Get Blanket API retrieves contract headers, validity dates, vendor profiles, line items, and attachment download links for a COMMBUYS master blanket or buy order. It accepts either a purchase order number with an optional release number or a direct COMMBUYS purchase order summary URL. Missing or blank fields from the source page are returned as null.\n\n## Use cases\n\n- Retrieve awarded contract terms and validity windows using a blanket number discovered via commbuys/search-bids.\n- Download official state contract documents and agency attachments using the returned download URLs.\n- Extract vendor contact information, vendor IDs, and profile URLs associated with awarded purchase orders.\n- Review individual line items, unit costs, and units of measure for specific order releases.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/commbuys/get-blanket\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"po_number\": \"C14597-vCurrent\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `po_number` | string | No | buy order / master blanket number (the site's docId), e.g. `C14597-vCurrent` or `PO-21-1080-OSD03-SRC04-21090`. Pattern: ^[A-Za-z0-9]+(-[A-Za-z0-9]+)+$. |\n| `release_number` | string | No | Release number (`releaseNbr`); 0 is the master blanket. Defaults to the URL's value, else 0. Pattern: ^[0-9]{1,6}$. |\n| `url` | string | No | A pasted poSummary.sda URL carrying `docId=` (and optionally `releaseNbr=`); used when `po_number` is absent. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"actual_cost\": \"$0.00\",\n  \"agency_attachments\": [\n    {\n      \"download_url\": \"https://www.commbuys.com/bso/external/purchaseorder/poSummary.sda?docId=C14597-vCurrent&releaseNbr=0&mode=download&downloadFileNbr=928359&external=true&paren...\",\n      \"file_name\": \"0145970001\",\n      \"file_number\": \"928359\"\n    }\n  ],\n  \"alternate_id\": null,\n  \"begin_date\": \"2003-07-01\",\n  \"begin_date_text\": \"07/01/2003\",\n  \"contact_instructions\": \"Eva Beurs, , Address: Dept.of Public Health State Laboratory Institue 305 South Street Jamaica Plain, MA 02130, Phone: (617) 983-6225, Email: eva.beurs@state...\",\n  \"cooperative_purchasing_allowed\": false,\n  \"days_aro\": \"0\",\n  \"department\": \"1031CONVD - Default Data Conversion Department\",\n  \"discount_percent\": \"0.00%\",\n  \"end_date\": \"2112-06-30\",\n  \"end_date_text\": \"06/30/2112\",\n  \"entered_date_local\": \"2003-02-10T14:05:03\",\n  \"entered_date_text\": \"02/10/2003 02:05:03 PM\",\n  \"fiscal_year\": \"2003\",\n  \"freight_terms\": null,\n  \"heading\": \"Master Blanket Purchase Order C14597-vCurrent\",\n  \"items\": [\n    {\n      \"description\": null,\n      \"item_number\": 1,\n      \"quantity\": 1,\n      \"total_cost\": \"$0.00\",\n      \"total_discount_amount\": \"$0.00\",\n      \"unit_cost\": \"$0.00\",\n      \"unit_of_measure\": \"EA - Each\",\n      \"unspsc_code\": null,\n      \"unspsc_codes\": [],\n      \"unspsc_description\": null\n    }\n  ],\n  \"location\": \"1031L - Default Data Conversion Location\",\n  \"minor_status\": null,\n  \"observed_at_ms\": 1798476626340,\n  \"organization\": \"Department of Public Health\",\n  \"payment_terms\": null,\n  \"po_number\": \"C14597-vCurrent\",\n  \"po_type\": \"Blanket\",\n  \"print_format\": null,\n  \"purchaser\": \"Charles Caron\",\n  \"receipt_method\": \"Quantity\",\n  \"release_number\": \"0\",\n  \"release_type\": \"Standard Release\",\n  \"retainage_percent\": \"0.00%\",\n  \"shipping_method\": null,\n  \"shipping_terms\": null,\n  \"short_description\": \"400\",\n  \"source_url\": \"https://www.commbuys.com/bso/external/purchaseorder/poSummary.sda?docId=C14597-vCurrent&releaseNbr=0&external=true&parentUrl=close\",\n  \"special_instructions\": null,\n  \"status\": \"3PS - Sent\",\n  \"time_zone\": \"America/New_York\",\n  \"type_code\": \"Non-Statewide Contract\",\n  \"vendor\": {\n    \"address\": [\n      \"COMMBUYS Notifications\"\n    ],\n    \"name\": \"Conversion Vendor\",\n    \"profile_url\": \"https://www.commbuys.com/bso/external/vendor/vendorProfileOrgInfo.sda?external=true&vendorId=99000000\",\n    \"vendor_id\": \"99000000\"\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `po_number` | Purchase order or master blanket identifier string. |\n| `status` | Current processing or approval status of the order, such as '3PS - Sent'. |\n| `begin_date` | Contract start date formatted as YYYY-MM-DD. |\n| `end_date` | Contract expiration date formatted as YYYY-MM-DD. |\n| `cooperative_purchasing_allowed` | Boolean flag indicating whether cooperative purchasing is permitted under this contract. |\n| `vendor.name` | Name of the awarded vendor organization. |\n| `vendor.vendor_id` | Unique COMMBUYS numeric identifier for the vendor. |\n| `agency_attachments[].download_url` | Direct URL for downloading an agency-uploaded contract attachment. |\n| `items[].unit_of_measure` | Unit of measure designation for the line item, such as 'EA - Each'. |\n\n## Notes\n\n- To access the master blanket record, set `release_number` to '0' or leave it omitted to accept the default.\n- If an invalid or unrecognized purchase order identifier is provided, the endpoint returns a `not_found` error.\n- You can find blanket numbers for awarded contracts by querying [commbuys/search-bids](/apis/commbuys/search-bids).\n- Data comes from COMMBUYS and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/commbuys/get-blanket",
+  "created_at": "2026-12-28T14:21:45.486Z"
+}

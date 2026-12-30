@@ -6,7 +6,7 @@ Call 4 SmartRecruiters endpoints through SandBase with one API key: no separate 
 |---|---|---|
 | [`smartrecruiters/find-companies`](../models/smartrecruiters/find-companies.md) | When you know an employer's name but not its SmartRecruiters identifier. | variable (reference: $0.01) |
 | [`smartrecruiters/get-job`](../models/smartrecruiters/get-job.md) | For a pasted posting URL in any SmartRecruiters shape (jobs.smartrecruiters.com/<company>/<id>-<slug>, /ni/<company>/<uuid>,… | variable (reference: $0.01) |
-| [`smartrecruiters/list-company-jobs`](../models/smartrecruiters/list-company-jobs.md) | To enumerate a company's openings, e.g. | variable (reference: $0.01) |
+| [`smartrecruiters/list-company-jobs`](../models/smartrecruiters/list-company-jobs.md) | List job postings for an employer using a company name or career URL. Filter listings by location or department keywords to gather current… | variable (reference: $0.01) |
 | [`smartrecruiters/search-jobs`](../models/smartrecruiters/search-jobs.md) | Start here for a keyword or cross-company search, or for a company's newest openings. | variable (reference: $0.01) |
 
 ## Quick start

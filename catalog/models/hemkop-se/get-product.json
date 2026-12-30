@@ -1,0 +1,55 @@
+{
+  "name": "hemkop-se/get-product",
+  "display_name": "Hemköp Get Product",
+  "type": "api",
+  "vendor": "Hemköp",
+  "vendor_slug": "hemkop-se",
+  "description": "One known product from search_products, list_category_products, list_store_offers or a pasted hemkop.se/produkt/ URL.",
+  "tags": [
+    "api",
+    "hemkop-se",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "hemkop-se",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/hemkop-se/get-product"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Alternative to product_code: a hemkop.se/produkt/{slug}-{product_code} URL."
+      },
+      "product_code": {
+        "type": "string",
+        "example": "101233933_ST",
+        "description": "Product code such as 101205823_ST (from search results or the product URL tail). Pattern: ^[0-9]{1,20}_[A-Z]{1,4}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Hemköp Get Product API\n\nReturns complete details for a single Hemköp grocery product, including prices, nutritional facts, ingredient declarations, origin, and category taxonomy. You must supply either a Hemköp product code or a hemkop.se product URL. Pricing reflects Hemköp's national online catalog (store ID 4003).\n\n## Use cases\n\n- Look up complete nutritional and ingredient data using a product code found via [hemkop-se/search-products](/apis/hemkop-se/search-products).\n- Resolve a pasted hemkop.se product page URL to extract its structured EAN barcode and current price.\n- Monitor stock availability and active promotional discounts for individual grocery SKUs.\n- Map Hemköp items into external category trees using the structured breadcrumb hierarchy.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/hemkop-se/get-product\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"product_code\": \"101233933_ST\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `product_code` | string | No | Product code such as 101205823_ST (from search results or the product URL tail). Pattern: ^[0-9]{1,20}_[A-Z]{1,4}$. |\n| `url` | string | No | Alternative to product_code: a hemkop.se/produkt/{slug}-{product_code} URL. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"basket_type\": \"ST\",\n  \"breadcrumbs\": [\n    {\n      \"code\": \"N00\",\n      \"name\": \"Alla varor\",\n      \"path\": \"alla-varor/c\"\n    }\n  ],\n  \"category_path\": \"mejeri-ost-och-agg/mjolk/mellanmjolk\",\n  \"code\": \"101233933_ST\",\n  \"compare_price\": \"11,63 kr\",\n  \"compare_price_unit\": \"l\",\n  \"country\": \"SE\",\n  \"country_of_origin\": \"Sweden\",\n  \"country_of_origin_statement\": \"Ursprung mjölk: Sverige\",\n  \"currency\": \"SEK\",\n  \"deposit_price\": null,\n  \"description\": \"Mellanmjölk från våra svenska gårdar. Med lite längre hållbarhet. Fetthalt 1,5%. 1,5 liter.\",\n  \"display_volume\": \"1,5l\",\n  \"ean\": \"7340083443893\",\n  \"extended_labels\": [\n    {\n      \"code\": \"Z64\",\n      \"name\": \"Från Sverige\"\n    }\n  ],\n  \"food_contact_name\": \"Axfood AB\",\n  \"image_url\": \"https://assets.axfood.se/image/upload/f_auto,t_500/07340083443893_C1L1_s06\",\n  \"ingredients\": \"INGREDIENSER Högpastöriserad MJÖLK, vitamin D.\",\n  \"labels\": [\n    \"swedish_flag\"\n  ],\n  \"language\": \"sv\",\n  \"lowest_historical_price\": null,\n  \"manufacturer\": \"Garant\",\n  \"max_storage_temperature\": \"8°C\",\n  \"min_storage_temperature\": \"2°C\",\n  \"name\": \"Mellanmjölk Längre Hållbarhet 1,5%\",\n  \"nutrition\": {\n    \"basis\": \"100 gram\",\n    \"nutrients\": [\n      {\n        \"daily_value_percent\": null,\n        \"quantity\": \"195\",\n        \"type\": \"energi\",\n        \"unit\": \"kilojoule\"\n      }\n    ]\n  },\n  \"nutritional_claim\": null,\n  \"observed_at_ms\": 1798477542629,\n  \"online\": true,\n  \"out_of_stock\": false,\n  \"price\": \"17,45 kr\",\n  \"price_unit\": \"kr/st\",\n  \"price_value\": 17.45,\n  \"promotions\": [],\n  \"salable_online\": true,\n  \"savings_amount\": null,\n  \"storage_instructions\": \"Kylvara, förvaras vid max +8°C. Öppnad förpackning förvaras i kylskåp +8°C, hållbar ca 4–5 dagar. Men titta, lukta, smaka innan du kastar.\",\n  \"url\": \"https://www.hemkop.se/produkt/mellanmjolk-langre-hallbarhet-1-5procent-101233933_ST\",\n  \"usage_instructions\": \"KÄLLSORTERING Sorteras som pappersförpackning.\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `code` | The unique Hemköp identifier for the product, consisting of numeric digits and a unit suffix. |\n| `ean` | The international article number (EAN barcode) as a 13-digit numeric string. |\n| `price_value` | The product's current retail price as a numeric float in SEK. |\n| `compare_price` | The reference comparison price formatted as a string including the currency unit. |\n| `ingredients` | Full ingredients declaration text in Swedish, with allergens capitalized. |\n| `nutrition.nutrients[].type` | The nutrient category (such as energi or fett) measured per basis volume. |\n| `breadcrumbs[].code` | The category identifier code for each node along the navigation path. |\n| `out_of_stock` | Boolean flag indicating whether the item is currently unavailable for order. |\n\n## Notes\n\n- Provide either `product_code` (pattern `^[0-9]{1,20}_[A-Z]{1,4}$`, e.g., `101233933_ST`) or a full `url` string pointing to a hemkop.se product page.\n- Find valid product identifiers by browsing categories via [hemkop-se/list-category-products](/apis/hemkop-se/list-category-products) or running queries against [hemkop-se/search-products](/apis/hemkop-se/search-products).\n- Pricing and stock availability reflect Hemköp's national web store (storeId 4003) and may differ from regional physical stores.\n- Data comes from Hemköp and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/hemkop-se/get-product",
+  "created_at": "2026-12-28T14:46:23.914Z"
+}

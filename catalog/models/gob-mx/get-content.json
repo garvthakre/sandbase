@@ -1,0 +1,65 @@
+{
+  "name": "gob-mx/get-content",
+  "display_name": "gob.mx Get Content",
+  "type": "api",
+  "vendor": "gob.mx",
+  "vendor_slug": "gob-mx",
+  "description": "Pass the `agency` and `slug` of a card from list_archive with section articulos (kind articulo), documentos (documento), videos (video) or acciones_y_programas (accion_programa); `estructura` slugs come from the…",
+  "tags": [
+    "api",
+    "gob-mx",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "gob-mx",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/gob-mx/get-content"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "agency",
+      "kind",
+      "slug"
+    ],
+    "properties": {
+      "kind": {
+        "type": "string",
+        "example": "documento",
+        "description": "Page type: /<agency>/es/articulos/, /documentos/, /videos/, /acciones-y-programas/ or /estructuras/."
+      },
+      "slug": {
+        "type": "string",
+        "example": "anuario-estadistico-del-sector-de-infraestructura-comunicaciones-y-transportes-2025",
+        "description": "Pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$."
+      },
+      "agency": {
+        "type": "string",
+        "example": "sict",
+        "description": "Pattern: ^[a-z0-9][a-z0-9_-]*$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# gob.mx Get Content API\n\nThis API retrieves the full details of a specific content page published by a Mexican government agency on gob.mx. It accepts an agency identifier, a content kind (such as an article, document, video, program sheet, or official directory profile), and the page slug. The endpoint returns structured metadata including the title, publication date, full plain text body, media links, and file attachments.\n\n## Use cases\n\n- Download official PDF reports and annexes referenced in agency publications.\n- Ingest agency blog posts and policy documentation into internal text analysis pipelines.\n- Retrieve embedded YouTube IDs and image assets associated with specific government communications.\n- Extract public servant profiles and structural organizational data from agency directory pages.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/gob-mx/get-content\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"agency\": \"sict\", \"kind\": \"documento\", \"slug\": \"anuario-estadistico-del-sector-de-infraestructura-comunicaciones-y-transportes-2025\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `agency` | string | Yes | Pattern: ^[a-z0-9][a-z0-9_-]*$. |\n| `kind` | string | Yes | Page type: /<agency>/es/articulos/, /documentos/, /videos/, /acciones-y-programas/ or /estructuras/. |\n| `slug` | string | Yes | Pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"agency\": \"sict\",\n  \"attachments\": [\n    {\n      \"attachment_id\": \"1104404\",\n      \"filename\": \"Anuario_SICT_2025_.pdf\",\n      \"url\": \"https://www.gob.mx/cms/uploads/attachment/file/1104404/Anuario_SICT_2025_.pdf\"\n    }\n  ],\n  \"body_image_urls\": [],\n  \"body_text\": \"En alineación con los principios del Humanismo Mexicano y con el Eje General 3. Economía moral y trabajo del PND, la Secretaría de Infraestructura, Comunicac...\",\n  \"image_caption\": null,\n  \"image_url\": null,\n  \"kind\": \"documento\",\n  \"links\": [],\n  \"observed_at_ms\": 1798476724621,\n  \"published_date\": \"2026-09-22\",\n  \"publisher\": \"Secretaría de Infraestructura, Comunicaciones y Transportes\",\n  \"slug\": \"anuario-estadistico-del-sector-de-infraestructura-comunicaciones-y-transportes-2025\",\n  \"summary\": \"El Gobierno de México, mediante el Plan Nacional de Desarrollo 2025-2030 (PND), estableció los objetivos, estrategias y acciones que guiarán la transformació...\",\n  \"title\": \"Anuario Estadístico del Sector de Infraestructura, Comunicaciones y Transportes 2025\",\n  \"url\": \"https://www.gob.mx/sict/documentos/anuario-estadistico-del-sector-de-infraestructura-comunicaciones-y-transportes-2025\",\n  \"youtube_video_id\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `agency` | The unique short identifier of the government agency that published the page. |\n| `kind` | The category of the content page, such as 'documento', 'articulo', or 'video'. |\n| `title` | The full headline or document title in plain text. |\n| `published_date` | The publication date of the entry formatted as YYYY-MM-DD. |\n| `summary` | A brief synopsis or introductory paragraph of the content item. |\n| `body_text` | The complete main text content of the page extracted without HTML markup. |\n| `attachments[].filename` | The original name of the downloadable file attached to the document. |\n| `attachments[].url` | The absolute URL pointing to the hosted attachment file. |\n| `observed_at_ms` | The Unix timestamp in milliseconds indicating when the page data was captured. |\n| `youtube_video_id` | The identifier of the associated YouTube video, or null if no video is embedded. |\n\n## Notes\n\n- To find valid `agency` and `slug` values, query [gob-mx/list-archive](/apis/gob-mx/list-archive) for archive sections or check agency directory pages for structures.\n- Supported values for `kind` correspond to the source URL path segments: 'articulo', 'documento', 'video', 'accion_programa', or 'estructura'.\n- Fields like `image_url`, `image_caption`, and `youtube_video_id` return `null` when the specific content kind does not feature associated multimedia.\n- For photo collections or official statements instead of standalone content pieces, refer to [gob-mx/get-gallery](/apis/gob-mx/get-gallery) or [gob-mx/get-press-release](/apis/gob-mx/get-press-release).\n- Data comes from gob.mx and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/gob-mx/get-content",
+  "created_at": "2026-12-28T14:44:01.825Z"
+}

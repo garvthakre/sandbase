@@ -1,0 +1,76 @@
+{
+  "name": "decisions-fca-caf-gc-ca/search-decisions",
+  "display_name": "Federal Court of Appeal Decisions Search Decisions",
+  "type": "api",
+  "vendor": "Federal Court of Appeal Decisions",
+  "vendor_slug": "decisions-fca-caf-gc-ca",
+  "description": "Find Federal Court of Appeal cases on a legal topic ('procedural fairness', 'Income Tax Act section 231.2') or by party name.",
+  "tags": [
+    "api",
+    "decisions-fca-caf-gc-ca",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "decisions-fca-caf-gc-ca",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/decisions-fca-caf-gc-ca/search-decisions"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "Result page, 25 per page (default 1); the next page number is the continuation cursor."
+      },
+      "sort": {
+        "type": "string",
+        "example": "relevance",
+        "description": "'relevance' (default) or 'date' (newest first)."
+      },
+      "query": {
+        "type": "string",
+        "example": "procedural fairness",
+        "description": "Words to find in the decisions; the site's syntax applies (quotes for a phrase)."
+      },
+      "date_to": {
+        "type": "string",
+        "description": "Latest decision date, YYYY-MM-DD. Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      },
+      "language": {
+        "type": "string",
+        "example": "en",
+        "description": "Page language: 'en' (default) or 'fr'. Most decisions are published in both official languages, some first in one; each result links to the version that exists."
+      },
+      "date_from": {
+        "type": "string",
+        "description": "Earliest decision date, YYYY-MM-DD. Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Federal Court of Appeal Decisions Search Decisions API\n\nThis API performs full-text searches across Federal Court of Appeal decisions and returns matching records with citations, titles, decision dates, text snippets, and document URLs. It requires a text query and supports optional filters for date ranges, language, result sorting, and page number.\n\n## Use cases\n\n- Search for decisions discussing specific legal doctrines, such as procedural fairness or standard of review.\n- Find past judgments involving a specific litigant or corporate party by name.\n- Track appellate rulings published within a specific calendar year or date window.\n- Locate decision IDs and neutral citations to build automated legal research workflows.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/decisions-fca-caf-gc-ca/search-decisions\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"date_from\": \"2020-01-01\", \"date_to\": \"2022-12-31\", \"query\": \"procedural fairness\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `date_from` | string | No | Earliest decision date, YYYY-MM-DD. Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `date_to` | string | No | Latest decision date, YYYY-MM-DD. Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `language` | string | No | Page language: 'en' (default) or 'fr'. Most decisions are published in both official languages, some first in one; each result links to the version that exists. |\n| `page` | number | No | Result page, 25 per page (default 1); the next page number is the continuation cursor. |\n| `query` | string | Yes | Words to find in the decisions; the site's syntax applies (quotes for a phrase). |\n| `sort` | string | No | 'relevance' (default) or 'date' (newest first). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"date_from\": \"2020-01-01\",\n  \"date_to\": \"2022-12-31\",\n  \"language\": \"en\",\n  \"observed_at_ms\": 1798476838340,\n  \"page\": 1,\n  \"query\": \"procedural fairness\",\n  \"results\": [\n    {\n      \"decision_date\": \"2021-12-06\",\n      \"item_id\": 517345,\n      \"language\": \"en\",\n      \"neutral_citation\": \"2021 FCA 236\",\n      \"pdf_url\": \"https://decisions.fca-caf.gc.ca/fca-caf/decisions/en/517345/1/document.do\",\n      \"snippet\": \"[54] A court assessing a procedural fairness argument is required to ask whether the procedure was fair having regard to all of the circumstances, including ...\",\n      \"title\": \"Denso Manufacturing Canada, Inc. v. Canada (National Revenue)\",\n      \"url\": \"https://decisions.fca-caf.gc.ca/fca-caf/decisions/en/item/517345/index.do\"\n    }\n  ],\n  \"sort\": \"relevance\",\n  \"source_url\": \"https://decisions.fca-caf.gc.ca/fca-caf/en/d/s/index.do?cont=procedural+fairness&ref=&d1=2020-01-01&d2=2022-12-31&p=&col=53&su=&or=\",\n  \"total\": 208\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | Total number of decisions matching the query and filter criteria. |\n| `page` | Current page number of the search results. |\n| `results[].item_id` | Unique integer identifier for the court decision. |\n| `results[].title` | Style of cause representing the parties in the case. |\n| `results[].neutral_citation` | Official neutral citation assigned to the decision, such as '2021 FCA 236'. |\n| `results[].decision_date` | Date the decision was issued, formatted as YYYY-MM-DD. |\n| `results[].snippet` | Extracted excerpt from the decision text highlighting matching search terms. |\n| `results[].url` | Web page URL for the decision. |\n| `results[].pdf_url` | Direct URL to download the decision as a PDF file. |\n\n## Notes\n\n- Dates must be formatted as YYYY-MM-DD for both date_from and date_to parameters.\n- Results return up to 25 decisions per page; increment the page parameter to paginate through matches.\n- To retrieve the complete text of a matching record, pass results[].item_id to [decisions-fca-caf-gc-ca/get-decision](/apis/decisions-fca-caf-gc-ca/get-decision).\n- To look up a decision directly by citation or docket number rather than searching text, use [decisions-fca-caf-gc-ca/resolve-citation](/apis/decisions-fca-caf-gc-ca/resolve-citation).\n- Data comes from Federal Court of Appeal Decisions and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/decisions-fca-caf-gc-ca/search-decisions",
+  "created_at": "2026-12-28T14:29:32.853Z"
+}

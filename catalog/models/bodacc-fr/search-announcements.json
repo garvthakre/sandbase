@@ -1,0 +1,112 @@
+{
+  "name": "bodacc-fr/search-announcements",
+  "display_name": "BODACC Search Announcements",
+  "type": "api",
+  "vendor": "BODACC",
+  "vendor_slug": "bodacc-fr",
+  "description": "Search French BODACC commercial legal notices by SIREN, company name, department, or date to retrieve filing metadata, court records, and notice links.",
+  "tags": [
+    "api",
+    "bodacc-fr",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "bodacc-fr",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/bodacc-fr/search-announcements"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "city": {
+        "type": "string",
+        "description": "City name (`ville`), text match."
+      },
+      "sort": {
+        "type": "string",
+        "example": "newest",
+        "description": "Order by publication date."
+      },
+      "type": {
+        "type": "string",
+        "example": "annonce",
+        "description": "Announcement type (`typeavis`): initial notice, correction or cancellation."
+      },
+      "court": {
+        "type": "string",
+        "description": "Registry court (`tribunal`), text match, e.g. 'Annecy' or 'Greffe du Tribunal de Commerce de Paris'."
+      },
+      "limit": {
+        "type": "number",
+        "example": 20,
+        "description": "Items per page (the API caps a page at 100)."
+      },
+      "siren": {
+        "type": "string",
+        "description": "9-digit SIREN of a party (spaces tolerated). Matches the `registre` field, which lists every SIREN on the announcement (buyer and seller for a sale)."
+      },
+      "family": {
+        "type": "string",
+        "example": "vente",
+        "description": "Announcement family (`familleavis`). vente = sales and transfers of businesses (fonds de commerce)."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Zero-based offset of the first item: pass `next_offset` from the previous page. The API refuses offset + limit above 10,000; narrow the filters (dates, department) for larger result sets."
+      },
+      "date_to": {
+        "type": "string",
+        "description": "Latest publication date (inclusive), YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "parution": {
+        "type": "string",
+        "description": "Bulletin issue number YYYYNNNN, e.g. 20260123. Pattern: ^[0-9]{8}$."
+      },
+      "postcode": {
+        "type": "string",
+        "description": "Postcode (`cp`). Pattern: ^[0-9]{5}$."
+      },
+      "date_from": {
+        "type": "string",
+        "description": "Earliest publication date (inclusive), YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "department": {
+        "type": "string",
+        "description": "French department code (`numerodepartement`): 01-95, 2A, 2B, 971-976. Pattern: ^([0-9]{2,3}|2A|2B|2a|2b)$."
+      },
+      "publication": {
+        "type": "string",
+        "example": "A",
+        "description": "Bulletin letter (`publicationavis`)."
+      },
+      "company_name": {
+        "type": "string",
+        "description": "Full-text search on the trader name (`commercant`)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# BODACC Search Announcements API\n\nThis API searches French commercial legal notices published in BODACC (Bulletin officiel des annonces civiles et commerciales). It accepts query parameters such as company SIREN, business name, announcement category, location, and publication date ranges. Each matching record includes decoded company details, filing metadata, court registrations, and links to the official notices.\n\n## Use cases\n\n- Retrieve all legal announcements concerning a specific company using its 9-digit SIREN.\n- Monitor business sales and transfers (fonds de commerce) within a specific French department.\n- Track mandatory annual account filings (dépôts des comptes) published across registry courts.\n- Look up recent insolvency proceedings and corporate modifications by company trade name.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/bodacc-fr/search-announcements\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `city` | string | No | City name (`ville`), text match. |\n| `company_name` | string | No | Full-text search on the trader name (`commercant`). |\n| `court` | string | No | Registry court (`tribunal`), text match, e.g. 'Annecy' or 'Greffe du Tribunal de Commerce de Paris'. |\n| `date_from` | string | No | Earliest publication date (inclusive), YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `date_to` | string | No | Latest publication date (inclusive), YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `department` | string | No | French department code (`numerodepartement`): 01-95, 2A, 2B, 971-976. Pattern: ^([0-9]{2,3}/2A/2B/2a/2b)$. |\n| `family` | string | No | Announcement family (`familleavis`). vente = sales and transfers of businesses (fonds de commerce). |\n| `limit` | number | No | Items per page (the API caps a page at 100). |\n| `offset` | number | No | Zero-based offset of the first item: pass `next_offset` from the previous page. The API refuses offset + limit above 10,000; narrow the filters (dates, department) for larger result sets. |\n| `parution` | string | No | Bulletin issue number YYYYNNNN, e.g. 20260123. Pattern: ^[0-9]{8}$. |\n| `postcode` | string | No | Postcode (`cp`). Pattern: ^[0-9]{5}$. |\n| `publication` | string | No | Bulletin letter (`publicationavis`). |\n| `siren` | string | No | 9-digit SIREN of a party (spaces tolerated). Matches the `registre` field, which lists every SIREN on the announcement (buyer and seller for a sale). |\n| `sort` | string | No | Order by publication date. |\n| `type` | string | No | Announcement type (`typeavis`): initial notice, correction or cancellation. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 20,\n  \"items\": [\n    {\n      \"act\": null,\n      \"announcement_number\": 1391,\n      \"city\": \"Saint-Joseph\",\n      \"court\": \"Greffe du Tribunal Mixte de Commerce de saint-pierre\",\n      \"department_code\": \"974\",\n      \"department_name\": \"La Réunion\",\n      \"establishments\": [],\n      \"family_code\": \"dpc\",\n      \"family_label\": \"Dépôts des comptes\",\n      \"filing\": {\n        \"dateCloture\": \"2025-06-30\",\n        \"descriptif\": \"Les comptes annuels sont accompagnés d'une déclaration de confidentialité en application du premier ou deuxième alinéa de l'article L. 232-25.\",\n        \"typeDepot\": \"Comptes annuels et rapports\"\n      },\n      \"general_modifications\": null,\n      \"id\": \"C202602481391\",\n      \"judgment\": null,\n      \"miscellaneous\": null,\n      \"parution\": \"20260248\",\n      \"pdf_url\": \"https://www.bodacc.fr/telechargements/COMMERCIALES/PDF/C/2026/20260248/0/BODACC_C_PDF_Unitaire_20260248_01391.pdf\",\n      \"persons\": [\n        {\n          \"acronym\": null,\n          \"activity\": null,\n          \"address\": {\n            \"city\": \"Saint-Joseph\",\n            \"complement\": null,\n            \"country\": null,\n            \"postcode\": \"97480\",\n            \"street_name\": \"Henri Payet\",\n            \"street_number\": \"12 bis\",\n            \"street_type\": \"rue\"\n          },\n          \"administration\": null,\n          \"capital\": null,\n          \"denomination\": \"KROMATIC COIFFURE\",\n          \"first_names\": [],\n          \"kind\": \"legal_entity\",\n          \"kind_code\": \"pm\",\n          \"last_name\": null,\n          \"legal_form\": \"Société à responsabilité limitée (à associé unique)\",\n          \"name\": \"KROMATIC COIFFURE\",\n          \"not_registered\": null,\n          \"raw\": {\n            \"adresseSiegeSocial\": {\n              \"codePostal\": \"97480\",\n              \"nomVoie\": \"Henri Payet\",\n              \"numeroVoie\": \"12 bis\",\n              \"typeVoie\": \"rue\",\n              \"ville\": \"Saint-Joseph\"\n            },\n            \"denomination\": \"KROMATIC COIFFURE\",\n            \"formeJuridique\": \"Société à responsabilité limitée (à associé unique)\",\n            \"numeroImmatriculation\": {\n              \"codeRCS\": \"RCS\",\n              \"nomGreffeImmat\": \"Saint-Pierre de la Réunion\",\n              \"numeroIdentification\": \"934 519 836\"\n            },\n            \"typePersonne\": \"pm\"\n          },\n          \"registration\": {\n            \"court\": \"Saint-Pierre de la Réunion\",\n            \"number\": \"934 519 836\",\n            \"registry\": \"RCS\"\n          },\n          \"siren\": \"934519836\",\n          \"usage_name\": null\n        }\n      ],\n      \"postcode\": \"97480\",\n      \"previous_notice\": null,\n      \"previous_operators\": [],\n      \"previous_owners\": [],\n      \"publication\": \"C\",\n      \"publication_date\": \"2026-12-26\",\n      \"rcs_deregistration\": null,\n      \"region_code\": 4,\n      \"region_name\": \"La Réunion\",\n      \"sale\": null,\n      \"sirens\": [\n        \"934519836\"\n      ],\n      \"title\": \"KROMATIC COIFFURE\",\n      \"type_code\": \"annonce\",\n      \"type_label\": \"Avis initial\",\n      \"url\": \"https://www.bodacc.fr/pages/annonces-commerciales-detail/?q.id=id:C202602481391\"\n    }\n  ],\n  \"limit\": 20,\n  \"next_offset\": 20,\n  \"observed_at_ms\": 1798441438479,\n  \"offset\": 0,\n  \"sort\": \"newest\",\n  \"source\": \"bodacc.fr\",\n  \"total_count\": 51896316,\n  \"where\": \"\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `items[].id` | Unique notice identifier consisting of the bulletin letter, issue number, and announcement number. |\n| `items[].publication_date` | Date the notice was published in the bulletin, formatted as YYYY-MM-DD. |\n| `items[].family_code` | Category code of the announcement, such as 'dpc' for account filings or 'vente' for business sales. |\n| `items[].court` | Commercial court registry where the act or filing was processed. |\n| `items[].sirens[]` | Array of 9-digit French business registry (SIREN) numbers associated with the announcement. |\n| `items[].persons[].denomination` | Registered corporate name or commercial trade name of an involved entity. |\n| `items[].pdf_url` | Direct URL to download the individual announcement PDF from bodacc.fr. |\n| `next_offset` | Zero-based index to provide in the offset parameter to retrieve the next page of results. |\n\n## Notes\n\n- Pagination is handled via `offset` and `limit`, with `limit` capped at 100 items per request.\n- The maximum accessible window is 10,000 items; the API rejects requests where `offset` plus `limit` exceeds 10,000, requiring narrower filter criteria for larger datasets.\n- SIREN inputs must be 9 digits (spaces tolerated), and date filters require the `YYYY-MM-DD` format.\n- If the announcement identifier is already known, use [bodacc-fr/get-announcement](/apis/bodacc-fr/get-announcement) directly.\n- Data comes from BODACC and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/bodacc-fr/search-announcements",
+  "created_at": "2026-12-28T04:36:52.102Z"
+}

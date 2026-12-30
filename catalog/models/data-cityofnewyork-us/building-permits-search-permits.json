@@ -1,0 +1,126 @@
+{
+  "name": "data-cityofnewyork-us/building-permits-search-permits",
+  "display_name": "NYC Open Data Building Permits Search Permits",
+  "type": "api",
+  "vendor": "NYC Open Data",
+  "vendor_slug": "data-cityofnewyork-us",
+  "description": "Permits at an NYC address, building (bin) or lot (parcel_id); permits pulled by a contractor; new permits in a ZIP or borough; or polling: pass updated_since (the newest updated_at you saw) with sort updated_desc for…",
+  "tags": [
+    "api",
+    "data-cityofnewyork-us",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "data-cityofnewyork-us",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-cityofnewyork-us/building-permits-search-permits"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "bin": {
+        "type": "string",
+        "description": "Building Identification Number, exact (resolve_address returns it). Pattern: ^[1-5][0-9]{6}$."
+      },
+      "zip": {
+        "type": "string",
+        "description": "5-digit ZIP code of the building. Pattern: ^[0-9]{5}$."
+      },
+      "sort": {
+        "type": "string",
+        "example": "issued_desc",
+        "description": "issued_desc (default): newest issue date first. applied_desc (bis): newest filing first. updated_desc (dob_now): most recently added or changed first. valuation_desc (dob_now): largest estimated job cost first."
+      },
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Rows per page."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page; repeat the same filters with it. Pattern: ^[0-9]+$."
+      },
+      "source": {
+        "type": "string",
+        "example": "dob_now",
+        "description": "dob_now (default): DOB NOW: Build – Approved Permits (rbx6-tga4), every permit issued through DOB NOW since 2016 except electrical, elevator and limited alteration, about 1 million rows. bis: DOB Permit Issuance (ipu4-2q9a), legacy BIS permits since 1989, about 4 million rows, still updated for permits that stay in BIS."
+      },
+      "status": {
+        "type": "string",
+        "description": "Case-insensitive substring of the permit status: issued, signed-off (DOB NOW); issued, re-issued, in process, revoked (BIS)."
+      },
+      "borough": {
+        "type": "string",
+        "description": "Manhattan, Bronx, Brooklyn, Queens or Staten Island, case-insensitive."
+      },
+      "parcel_id": {
+        "type": "string",
+        "description": "Borough-Block-Lot, exact: 10 digits (1008350041) or borough-block-lot (1-835-41). resolve_address returns it as bbl."
+      },
+      "contractor": {
+        "type": "string",
+        "description": "Case-insensitive substring of the permittee's business name or of their first and last name (giron contracting, daniel kaykov)."
+      },
+      "permit_type": {
+        "type": "string",
+        "description": "Case-insensitive substring over the permit type and permit class. DOB NOW: work type and filing reason (plumbing, sidewalk shed, demolition, solar, renewal). BIS: decoded permit type, subtype and job type (plumbing, new building, sidewalk shed, alteration type 1), the codes themselves (EW, A2), or filing status (renewal)."
+      },
+      "issued_since": {
+        "type": "string",
+        "description": "Only permits issued on or after this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "issued_until": {
+        "type": "string",
+        "description": "Only permits issued on or before this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "address_param": {
+        "type": "string",
+        "description": "House number and street words in order, case-insensitive, matched against DOB's text (423 Dean Street, 50 E 76th St). Ordinals match DOB's bare numbers (76th finds 76 STREET) and a leading house number is matched exactly, but spelled-out streets differ (BIS writes FIFTH AVENUE where DOB NOW writes 5 AVENUE). Leave out the borough, city and ZIP (use borough and zip). For an exact building, pass bin from resolve_address."
+      },
+      "applied_since": {
+        "type": "string",
+        "description": "source bis only: permits filed on or after this day, YYYY-MM-DD (DOB NOW posts no application date). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "applied_until": {
+        "type": "string",
+        "description": "source bis only: permits filed on or before this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "min_valuation": {
+        "type": "number",
+        "example": 10,
+        "description": "source dob_now only: estimated job cost of at least this many USD."
+      },
+      "updated_since": {
+        "type": "string",
+        "description": "source dob_now only: rows a daily load added or changed at or after this time (Socrata :updated_at), YYYY-MM-DD (midnight UTC) or RFC 3339. Use it with sort updated_desc to poll for new and changed permits; each record's updated_at is the watermark for the next poll. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}([Tt ][0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?([Zz]|[+-][0-9]{2}:[0-9]{2}))?$."
+      },
+      "contractor_license": {
+        "type": "string",
+        "description": "DOB licence number of the permittee, exact, with or without leading zeros or a type prefix (603349, 0603349, GC-603349); from a record's contractors or from contractor_activity."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NYC Open Data Building Permits Search Permits API\n\nThis API searches New York City building permits issued by the Department of Buildings across modern DOB NOW records and legacy BIS filings. It accepts filters such as property identifiers, contractor names or license numbers, geographic areas, permit classifications, and date ranges. Results are returned sorted chronologically or by job valuation.\n\n## Use cases\n\n- Find all active and historic building permits issued for a specific address, BIN, or tax lot.\n- Track recent construction permits filed or obtained by a specific contractor using their license number.\n- Monitor new building or renovation activity within a target ZIP code or borough.\n- Poll for newly issued or modified DOB NOW permits using an update timestamp watermark.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-cityofnewyork-us/building-permits-search-permits\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `address_param` | string | No | House number and street words in order, case-insensitive, matched against DOB's text (423 Dean Street, 50 E 76th St). Ordinals match DOB's bare numbers (76th finds 76 STREET) and a leading house number is matched exactly, but spelled-out streets differ (BIS writes FIFTH AVENUE where DOB NOW writes 5 AVENUE). Leave out the borough, city and ZIP (use borough and zip). For an exact building, pass bin from resolve_address. |\n| `applied_since` | string | No | source bis only: permits filed on or after this day, YYYY-MM-DD (DOB NOW posts no application date). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `applied_until` | string | No | source bis only: permits filed on or before this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `bin` | string | No | Building Identification Number, exact (resolve_address returns it). Pattern: ^[1-5][0-9]{6}$. |\n| `borough` | string | No | Manhattan, Bronx, Brooklyn, Queens or Staten Island, case-insensitive. |\n| `contractor` | string | No | Case-insensitive substring of the permittee's business name or of their first and last name (giron contracting, daniel kaykov). |\n| `contractor_license` | string | No | DOB licence number of the permittee, exact, with or without leading zeros or a type prefix (603349, 0603349, GC-603349); from a record's contractors or from contractor_activity. |\n| `cursor` | string | No | next_cursor from the previous page; repeat the same filters with it. Pattern: ^[0-9]+$. |\n| `issued_since` | string | No | Only permits issued on or after this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `issued_until` | string | No | Only permits issued on or before this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `limit` | number | No | Rows per page. |\n| `min_valuation` | number | No | source dob_now only: estimated job cost of at least this many USD. |\n| `parcel_id` | string | No | Borough-Block-Lot, exact: 10 digits (1008350041) or borough-block-lot (1-835-41). resolve_address returns it as bbl. |\n| `permit_type` | string | No | Case-insensitive substring over the permit type and permit class. DOB NOW: work type and filing reason (plumbing, sidewalk shed, demolition, solar, renewal). BIS: decoded permit type, subtype and job type (plumbing, new building, sidewalk shed, alteration type 1), the codes themselves (EW, A2), or filing status (renewal). |\n| `sort` | string | No | issued_desc (default): newest issue date first. applied_desc (bis): newest filing first. updated_desc (dob_now): most recently added or changed first. valuation_desc (dob_now): largest estimated job cost first. |\n| `source` | string | No | dob_now (default): DOB NOW: Build – Approved Permits (rbx6-tga4), every permit issued through DOB NOW since 2016 except electrical, elevator and limited alteration, about 1 million rows. bis: DOB Permit Issuance (ipu4-2q9a), legacy BIS permits since 1989, about 4 million rows, still updated for permits that stay in BIS. |\n| `status` | string | No | Case-insensitive substring of the permit status: issued, signed-off (DOB NOW); issued, re-issued, in process, revoked (BIS). |\n| `updated_since` | string | No | source dob_now only: rows a daily load added or changed at or after this time (Socrata :updated_at), YYYY-MM-DD (midnight UTC) or RFC 3339. Use it with sort updated_desc to poll for new and changed permits; each record's updated_at is the watermark for the next poll. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}([Tt ][0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?([Zz]/[+-][0-9]{2}:[0-9]{2}))?$. |\n| `zip` | string | No | 5-digit ZIP code of the building. Pattern: ^[0-9]{5}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 25,\n  \"dataset\": {\n    \"id\": \"rbx6-tga4\",\n    \"name\": \"DOB NOW: Build – Approved Permits\",\n    \"portal\": \"data.cityofnewyork.us\",\n    \"updated_at\": \"2026-12-27T19:49:41Z\",\n    \"url\": \"https://data.cityofnewyork.us/d/rbx6-tga4\"\n  },\n  \"jurisdiction\": {\n    \"county\": null,\n    \"name\": \"New York City\",\n    \"state\": \"NY\"\n  },\n  \"license\": {\n    \"attribution\": \"NYC Department of Buildings (DOB), via NYC Open Data\",\n    \"name\": \"NYC Open Data Terms of Use\",\n    \"url\": \"https://opendata.cityofnewyork.us/overview/#termsofuse\"\n  },\n  \"next_cursor\": \"25\",\n  \"observed_at_ms\": 1798441472753,\n  \"records\": [\n    {\n      \"address\": \"2032 BEDFORD AVENUE\",\n      \"applied_date\": null,\n      \"bin\": \"3115971\",\n      \"city\": \"Brooklyn\",\n      \"completed_date\": null,\n      \"contractors\": [\n        {\n          \"company\": \"AIG DEVELOPERS INC\",\n          \"license_number\": \"619152\",\n          \"name\": \"BERNARD WEINGARTEN\",\n          \"phone\": null,\n          \"role\": \"Permittee (General Contractor)\"\n        }\n      ],\n      \"description\": \"UNDERPINNING WORKTYPE FILED IN CONJUNCTION WITH NB B01363430-I1\",\n      \"expires_date\": \"2027-05-23\",\n      \"housing_units\": null,\n      \"issued_date\": \"2026-12-24\",\n      \"job_number\": \"B01363430-S9\",\n      \"latitude\": 40.655501,\n      \"license\": {\n        \"attribution\": \"NYC Department of Buildings (DOB), via NYC Open Data\",\n        \"name\": \"NYC Open Data Terms of Use\",\n        \"url\": \"https://opendata.cityofnewyork.us/overview/#termsofuse\"\n      },\n      \"longitude\": -73.956359,\n      \"parcel_id\": \"3050550059\",\n      \"permit_class\": \"Initial Permit\",\n      \"permit_number\": \"B01363430-S9-FO\",\n      \"permit_type\": \"Foundation\",\n      \"sequence\": 1,\n      \"source\": \"dob_now\",\n      \"source_url\": \"https://data.cityofnewyork.us/resource/rbx6-tga4.json?work_permit=B01363430-S9-FO&sequence_number=1&work_type=Foundation\",\n      \"square_feet\": null,\n      \"state\": \"NY\",\n      \"status\": \"Permit Issued\",\n      \"updated_at\": \"2026-12-25T19:42:47.349Z\",\n      \"valuation_usd\": 0,\n      \"work_class\": null,\n      \"zip\": \"11226\"\n    }\n  ],\n  \"source_url\": \"https://data.cityofnewyork.us/resource/rbx6-tga4.json?%24select=*%2C+%3Aupdated_at&%24where=issued_date+IS+NOT+NULL+AND+work_permit+IS+NOT+NULL+AND+work_perm...\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of permit records returned in the current response page. |\n| `next_cursor` | The pagination token to supply in the cursor parameter of the subsequent request to fetch the next page of results. |\n| `records[].permit_number` | The unique identifier assigned to the permit filing. |\n| `records[].bin` | The 7-digit Building Identification Number assigned by the NYC Department of City Planning. |\n| `records[].parcel_id` | The 10-digit Borough-Block-Lot (BBL) identifier for the property parcel. |\n| `records[].issued_date` | The date the permit was approved and issued, formatted as YYYY-MM-DD. |\n| `records[].valuation_usd` | The estimated total cost of the permitted work expressed in US dollars. |\n| `records[].contractors[].license_number` | The Department of Buildings license number associated with the permittee or contractor. |\n| `records[].status` | The current processing or operational status of the permit, such as Permit Issued. |\n| `records[].updated_at` | The ISO 8601 UTC timestamp indicating when the permit record was last created or modified in the database. |\n\n## Notes\n\n- When street name spelling is uncertain, resolve the location using [resolve-address](/apis/data-cityofnewyork-us/property-records-resolve-address) to obtain an exact bin or parcel_id.\n- Switch the source parameter to bis to search legacy permits filed between 1989 and 2016 or to filter by applied_since and applied_until dates.\n- To poll for incremental updates in dob_now, supply the newest updated_at timestamp into updated_since and set sort to updated_desc.\n- Pass next_cursor from the response into the cursor parameter to paginate through matching records; an empty records array is a valid result when no matches exist.\n- Data comes from NYC Open Data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-cityofnewyork-us/building-permits-search-permits",
+  "created_at": "2026-12-28T05:05:30.453Z"
+}

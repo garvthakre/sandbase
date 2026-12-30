@@ -1,0 +1,79 @@
+{
+  "name": "idealo-de/product-offers",
+  "display_name": "idealo Germany Product Offers",
+  "type": "api",
+  "vendor": "idealo Germany",
+  "vendor_slug": "idealo-de",
+  "description": "After search_products or product, to see every merchant's price and shipping for a product id, or to find a specific merchant's (shop_id) offer.",
+  "tags": [
+    "api",
+    "idealo-de",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "idealo-de",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/idealo-de/product-offers"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A pasted idealo.de OffersOfProduct URL instead of product_id."
+      },
+      "sort": {
+        "type": "string",
+        "example": "price",
+        "description": "price: by offer price (idealo default); total_price: by price including shipping; base_price: by unit price."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Offer offset (multiples of 20). Use next_offset from the previous page; an offset past the end of the list is refused (idealo would repeat the first page)."
+      },
+      "shop_id": {
+        "type": "string",
+        "description": "Keep only offers of this merchant, e.g. 25962 for parfumdreams.de. Pages from offset on are read until the merchant shows up (within the time budget); not_found when none of the remaining offers is from that shop. Pattern: ^[0-9]{1,10}$."
+      },
+      "condition": {
+        "type": "string",
+        "example": "new",
+        "description": "new: idealo's default list of new offers; used: the \"B-Ware & Gebraucht\" list; any: new offers followed by used ones, one offset space (offsets below the new total read new offers). Each offer carries its condition."
+      },
+      "product_id": {
+        "type": "string",
+        "example": "6086249",
+        "description": "Numeric idealo product id (item.id of a PRODUCT tile), e.g. 6086249. A 32-hex OFFER tile id is an offer key, not a product: it is refused with a pointer to lookup_items offer_keys. Pattern: ^([0-9]{1,12}|[0-9a-fA-F]{32})$."
+      },
+      "only_available": {
+        "type": "boolean",
+        "example": false,
+        "description": "Only offers idealo marks as available (includeFilters=64)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# idealo Germany Product Offers API\n\nThis API retrieves all merchant offers and price comparison data for a specific product on idealo Germany. It requires an idealo numeric product ID or product offer URL and returns itemized listings including shop names, item condition, base prices, shipping costs, and delivery estimates. You can optionally filter results by merchant, availability, condition, or sort criteria.\n\n## Use cases\n\n- Find the lowest total price for a product across all German merchants including shipping.\n- Check stock availability and delivery timelines across different retailers for a specific item.\n- Monitor whether a specific merchant (by shop_id) is currently listing an offer for a product.\n- Compare unit pricing (base price) and carrier options across sellers for consumer goods.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/idealo-de/product-offers\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"product_id\": \"6086249\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `condition` | string | No | new: idealo's default list of new offers; used: the \"B-Ware & Gebraucht\" list; any: new offers followed by used ones, one offset space (offsets below the new total read new offers). Each offer carries its condition. |\n| `offset` | number | No | Offer offset (multiples of 20). Use next_offset from the previous page; an offset past the end of the list is refused (idealo would repeat the first page). |\n| `only_available` | boolean | No | Only offers idealo marks as available (includeFilters=64). |\n| `product_id` | string | No | Numeric idealo product id (item.id of a PRODUCT tile), e.g. 6086249. A 32-hex OFFER tile id is an offer key, not a product: it is refused with a pointer to lookup_items offer_keys. Pattern: ^([0-9]{1,12}/[0-9a-fA-F]{32})$. |\n| `shop_id` | string | No | Keep only offers of this merchant, e.g. 25962 for parfumdreams.de. Pages from offset on are read until the merchant shows up (within the time budget); not_found when none of the remaining offers is from that shop. Pattern: ^[0-9]{1,10}$. |\n| `sort` | string | No | price: by offer price (idealo default); total_price: by price including shipping; base_price: by unit price. |\n| `url` | string | No | A pasted idealo.de OffersOfProduct URL instead of product_id. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"condition\": \"new\",\n  \"country\": \"DE\",\n  \"currency\": \"EUR\",\n  \"next_offset\": null,\n  \"observed_at_ms\": 1798477167756,\n  \"offers\": [\n    {\n      \"base_price_formatted\": \"799,90 €/Liter\",\n      \"carriers\": [\n        \"DHL\"\n      ],\n      \"category_id\": \"8694\",\n      \"condition\": \"new\",\n      \"delivery\": \"bis Do. 31.12.\",\n      \"delivery_time\": \"Mi. 30.12.–Do. 31.12.2026\",\n      \"free_shipping_from\": null,\n      \"leadout_url\": \"https://www.idealo.de/relocator/relocate?categoryId=8694&offerKey=a42480c2675a5a353a39866977c0c75d&pos=1&price=79.99&productid=6086249&sid=335019&type=offer\",\n      \"offer_key\": \"a42480c2675a5a353a39866977c0c75d\",\n      \"position\": 0,\n      \"price_amount\": 79.99,\n      \"price_formatted\": \"79,99 €\",\n      \"shop_id\": \"335019\",\n      \"shop_name\": \"teorant.de\",\n      \"title\": \"Dior Sauvage Eau de Parfum 100 ml\",\n      \"total_price_amount\": 79.99,\n      \"total_price_formatted\": \"79,99 € inkl. Versand\",\n      \"variant_name\": \"Dior Sauvage Eau de Parfum (100ml)\",\n      \"variant_product_id\": \"6086249\"\n    }\n  ],\n  \"offset\": 0,\n  \"only_available\": false,\n  \"page_offer_count\": 11,\n  \"product_id\": \"6086249\",\n  \"shop_id\": null,\n  \"sort\": \"price\",\n  \"source_url\": \"https://www.idealo.de/offerpage/offerlist/product/6086249/start/0/sort/default?includeFilters=0&excludeFilters=0\",\n  \"total_offer_count\": 11\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `offers[].offer_key` | Unique 32-character hexadecimal identifier for the specific merchant offer. |\n| `offers[].shop_name` | The display name of the selling merchant. |\n| `offers[].shop_id` | Numeric identifier representing the merchant on idealo. |\n| `offers[].price_amount` | The item price in EUR excluding shipping fees. |\n| `offers[].total_price_amount` | The final checkout price in EUR including standard shipping. |\n| `offers[].base_price_formatted` | Normalized unit price string, such as price per liter or kilogram. |\n| `offers[].delivery_time` | Estimated delivery window or date string provided by the merchant. |\n| `offers[].carriers[]` | Shipping courier services handling fulfillment, such as DHL or Hermes. |\n| `offers[].leadout_url` | Direct redirection link forwarding to the merchant's checkout page. |\n| `next_offset` | Numeric offset for fetching the next page of 20 offers, or null if no further pages exist. |\n\n## Notes\n\n- Provide a numeric `product_id` obtained from [idealo-de/search-products](/apis/idealo-de/search-products) or [idealo-de/product](/apis/idealo-de/product); 32-character hex offer keys are rejected.\n- Pagination uses `offset` in increments of 20; supply the value returned in `next_offset` to read subsequent pages.\n- Setting `shop_id` automatically scans through paginated results until that merchant's offer is found, returning `not_found` if the merchant does not list the item.\n- If the selected `condition` list has no offers but alternatives exist, the response returns `not_found` along with the count of the other list.\n- Data comes from idealo Germany and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/idealo-de/product-offers",
+  "created_at": "2026-12-28T14:50:06.485Z"
+}

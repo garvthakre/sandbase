@@ -1,0 +1,104 @@
+{
+  "name": "golfnow/courses-near",
+  "display_name": "GolfNow US Courses Near",
+  "type": "api",
+  "vendor": "GolfNow US",
+  "vendor_slug": "golfnow",
+  "description": "Discover courses near a place (coordinates from `suggest_locations`); then call `facility_tee_times` with a `facility_id`.",
+  "tags": [
+    "api",
+    "golfnow",
+    "places"
+  ],
+  "capabilities": [
+    "api",
+    "golfnow",
+    "places"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/golfnow/courses-near"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "latitude",
+      "longitude"
+    ],
+    "properties": {
+      "date": {
+        "type": "string",
+        "example": "YYYY-MM-DD",
+        "description": "Play date, `YYYY-MM-DD`. Defaults to tomorrow (UTC). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "0-based page (default 0)."
+      },
+      "holes": {
+        "type": "string",
+        "example": "Any",
+        "description": "`Any` (default), `9` or `18`."
+      },
+      "players": {
+        "type": "number",
+        "example": 4,
+        "description": "Number of players, 0 = any (default)."
+      },
+      "latitude": {
+        "type": "number",
+        "example": 10,
+        "description": "Latitude."
+      },
+      "time_max": {
+        "type": "number",
+        "example": 10,
+        "description": "Latest tee time as a half-hour slot: 48 = midnight (default 48)."
+      },
+      "time_min": {
+        "type": "number",
+        "example": 10,
+        "description": "Earliest tee time as a half-hour slot: 0 = midnight, 14 = 7:00 AM (default 0)."
+      },
+      "longitude": {
+        "type": "number",
+        "example": 10,
+        "description": "Longitude."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 10,
+        "description": "Courses per page, 1-50 (default 20)."
+      },
+      "radius_miles": {
+        "type": "number",
+        "example": 10,
+        "description": "Search radius in miles, 1-255 (default 25)."
+      },
+      "hot_deals_only": {
+        "type": "boolean",
+        "example": false,
+        "description": "Only tee times the site flags as Hot Deals (default false)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# GolfNow US Courses Near API\n\nThe GolfNow US Courses Near API retrieves golf courses with available tee times around a specified latitude and longitude for a selected date. Results include course-level availability summaries such as price ranges, ratings, distances, and earliest or latest tee times. Requests require geographic coordinates, with optional filters for search radius, player count, time-of-day windows, and number of holes.\n\n## Use cases\n\n- Locating playable golf courses within a specified driving radius of a user's GPS coordinates.\n- Filtering nearby courses by group size and round length (9 or 18 holes) for a specific date.\n- Discovering facility IDs around a city to fetch specific tee times using [golfnow/facility-tee-times](/apis/golfnow/facility-tee-times).\n- Restricting nearby course searches strictly to listings with promotional Hot Deals.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/golfnow/courses-near\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"latitude\": 10, \"longitude\": 10}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `date` | string | No | Play date, `YYYY-MM-DD`. Defaults to tomorrow (UTC). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `holes` | string | No | `Any` (default), `9` or `18`. |\n| `hot_deals_only` | boolean | No | Only tee times the site flags as Hot Deals (default false). |\n| `latitude` | number | Yes | Latitude. |\n| `longitude` | number | Yes | Longitude. |\n| `page` | number | No | 0-based page (default 0). |\n| `page_size` | number | No | Courses per page, 1-50 (default 20). |\n| `players` | number | No | Number of players, 0 = any (default). |\n| `radius_miles` | number | No | Search radius in miles, 1-255 (default 25). |\n| `time_max` | number | No | Latest tee time as a half-hour slot: 48 = midnight (default 48). |\n| `time_min` | number | No | Earliest tee time as a half-hour slot: 0 = midnight, 14 = 7:00 AM (default 0). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 0,\n  \"country\": \"US\",\n  \"courses\": [],\n  \"date\": \"2026-12-29\",\n  \"next_page\": null,\n  \"no_results\": {\n    \"message\": \"No tee times for the next 48 hours\",\n    \"next_available_days_out\": -1,\n    \"type\": \"HasNoTimes\"\n  },\n  \"observed_at_ms\": 1798475834571,\n  \"page\": 0,\n  \"page_size\": 20,\n  \"radius_miles\": 25,\n  \"source\": \"golfnow.com\",\n  \"start_index\": 0,\n  \"total\": 0\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Number of course objects returned in the current page. |\n| `country` | Two-letter country code for the search region, such as US. |\n| `courses` | List of golf course objects containing tee-time summaries and facility details. |\n| `date` | The target play date in YYYY-MM-DD format. |\n| `next_page` | Zero-based index of the next results page, or null if no further pages exist. |\n| `no_results.message` | Human-readable explanation of why no courses or tee times were found. |\n| `no_results.next_available_days_out` | Number of days from the requested date until the next available tee time, or -1 if unavailable. |\n| `observed_at_ms` | Unix timestamp in milliseconds when the query was executed. |\n| `radius_miles` | Search radius applied to the query in miles. |\n| `total` | Total count of matching courses found across all pages. |\n\n## Notes\n\n- Coordinates can be obtained via [golfnow/suggest-locations](/apis/golfnow/suggest-locations), and course listings yield facility IDs to use with [golfnow/facility-tee-times](/apis/golfnow/facility-tee-times).\n- Pagination uses a 0-based `page` parameter with a configurable `page_size` between 1 and 50.\n- Time filters `time_min` and `time_max` accept integer half-hour slots from 0 (midnight) to 48 (end of day), where 14 corresponds to 7:00 AM.\n- When no tee times are available, `courses` returns an empty array and `no_results` contains diagnostic details.\n- Data comes from GolfNow US and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/golfnow/courses-near",
+  "created_at": "2026-12-28T14:43:08.643Z"
+}

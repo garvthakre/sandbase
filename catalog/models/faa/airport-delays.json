@@ -1,0 +1,50 @@
+{
+  "name": "faa/airport-delays",
+  "display_name": "FAA public records Airport Delays",
+  "type": "api",
+  "vendor": "FAA public records",
+  "vendor_slug": "faa",
+  "description": "Check whether an airport has an active delay program or closure right now.",
+  "tags": [
+    "api",
+    "faa",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "faa",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/faa/airport-delays"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "airport": {
+        "type": "string",
+        "description": "FAA/IATA airport identifier, e.g. EWR, BOS, SFO. Omit for every airport with an event."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FAA public records Airport Delays API\n\nThis API returns real-time FAA National Airspace System (NAS) status events, including ground stops, ground delay programs, arrival and departure delays, closures, active NOTAMs, and runway configurations. You can query a single airport by its 3-letter FAA or IATA code, or omit the parameter to retrieve all airports currently experiencing an active event.\n\n## Use cases\n\n- Check whether a specific airport is currently under a ground stop or ground delay program.\n- Monitor active airport closures and operational NOTAM restrictions across the National Airspace System.\n- Inspect current arrival rates and active runway configurations for major transit hubs.\n- Alert dispatch and flight operations teams to airport-level arrival and departure delays.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/faa/airport-delays\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `airport` | string | No | FAA/IATA airport identifier, e.g. EWR, BOS, SFO. Omit for every airport with an event. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"airport\": null,\n  \"airports\": [\n    {\n      \"airport\": \"HNL\",\n      \"arrival_delay\": null,\n      \"closure\": null,\n      \"deicing_reported\": false,\n      \"departure_delay\": null,\n      \"free_form\": {\n        \"end_time\": \"2027-12-29T18:00:00Z\",\n        \"issued_at\": \"2026-11-26T12:49:00Z\",\n        \"notam\": \"!HNL 11/428 HNL AD AP CLSD TO F-35 VTOL 2611261248-2712291800\",\n        \"notam_number\": 428,\n        \"start_time\": \"2026-11-26T12:48:00Z\",\n        \"text\": \"TO F-35 VTOL\",\n        \"updated_at\": \"2026-11-26T12:52:22Z\"\n      },\n      \"ground_delay\": null,\n      \"ground_stop\": null,\n      \"has_delay\": false,\n      \"is_closed\": false,\n      \"latitude\": 21.3325,\n      \"longitude\": -157.9196,\n      \"name\": \"Honolulu International\",\n      \"runway_config\": {\n        \"arrival_rate\": 40,\n        \"arrival_runways\": \"08L/04R\",\n        \"departure_runways\": \"08R/08L/04L\",\n        \"source_timestamp\": \"2026-12-27T20:21:16Z\"\n      }\n    }\n  ],\n  \"count\": 4,\n  \"found\": null,\n  \"observed_at_ms\": 1798441140400,\n  \"source_url\": \"https://nasstatus.faa.gov/api/airport-events\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `airport` | The requested airport identifier passed in the query, or null when requesting all active airport events. |\n| `count` | The total number of airports returned in the current response. |\n| `found` | Indicates whether the requested airport had an active event; null on system-wide queries, or false if the queried airport has no active events. |\n| `observed_at_ms` | Unix epoch timestamp in milliseconds indicating when the status data was recorded. |\n| `airports[].airport` | The three-letter FAA or IATA identifier for the reporting airport, such as HNL or LAX. |\n| `airports[].has_delay` | A boolean indicating whether the airport currently has an active delay program or event. |\n| `airports[].is_closed` | A boolean indicating whether the airport is currently closed. |\n| `airports[].free_form.notam` | The raw text string of the active Notice to Air Missions (NOTAM) associated with the event. |\n| `airports[].runway_config.arrival_rate` | The airport's scheduled arrival acceptance rate as an integer count of aircraft per hour. |\n| `airports[].runway_config.arrival_runways` | The identifiers of the runways currently configured for incoming aircraft arrivals. |\n\n## Notes\n\n- Airports without active events are omitted from system-wide responses; querying a specific airport that has no active delays will return found: false rather than an error.\n- The airport request parameter accepts a 3-letter FAA/IATA code string, or an empty object {} to return all active events.\n- Timestamps within event and runway configuration objects use ISO 8601 UTC format, while observed_at_ms is a millisecond Unix timestamp.\n- To review temporary airspace restrictions alongside airport ground delays, use [faa/tfr-list](/apis/faa/tfr-list).\n- Data comes from FAA public records and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/faa/airport-delays",
+  "created_at": "2026-12-28T05:10:12.885Z"
+}

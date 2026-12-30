@@ -1,0 +1,64 @@
+{
+  "name": "nhtsa/vehicle-recalls",
+  "display_name": "NHTSA Vehicle Recalls",
+  "type": "api",
+  "vendor": "NHTSA",
+  "vendor_slug": "nhtsa",
+  "description": "Dealer service or compliance lookups of recall campaigns for a year/make/model or a vehicle_id from decode_vin or search_vehicles.",
+  "tags": [
+    "api",
+    "nhtsa",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "nhtsa",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/nhtsa/vehicle-recalls"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "make": {
+        "type": "string",
+        "description": "Make as NHTSA lists it (case-insensitive), e.g. 'toyota'."
+      },
+      "model_year": {
+        "type": "number",
+        "example": 1949,
+        "description": "Model year."
+      },
+      "vehicle_id": {
+        "type": "number",
+        "example": 12050,
+        "description": "NHTSA vehicle record id from decode_vin or search_vehicles."
+      },
+      "model_param": {
+        "type": "string",
+        "description": "Model as NHTSA lists it for that year and make (case-insensitive; spaces and punctuation may differ, e.g. 'cr-v' or 'crv'), e.g. 'camry'. vehicle_options with model_year and make lists the names. A name NHTSA does not list, or one that matches several listed names (e.g. 'silverado' for 'SILVERADO 1500' and 'SILVERADO 2500'), is rejected with the listed names."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NHTSA Vehicle Recalls API\n\nThis API returns NHTSA safety recall campaigns for vehicles, including affected components, defect summaries, safety consequences, and manufacturer remedy instructions. Requests require either a numerical NHTSA vehicle identifier or a combination of model year, make, and model name. Results are provided at the model level and do not reflect whether an individual VIN has already completed recall repairs.\n\n## Use cases\n\n- Checking active safety recall campaigns across dealership inventory by vehicle year, make, and model.\n- Retrieving manufacturer campaign codes and required remedy procedures using a vehicle ID from a VIN decode.\n- Auditing fleet safety compliance and identifying required component replacements.\n- Displaying historical recall notices and safety risks to prospective buyers on used-vehicle listing sites.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/nhtsa/vehicle-recalls\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"vehicle_id\": 12050}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `make` | string | No | Make as NHTSA lists it (case-insensitive), e.g. 'toyota'. |\n| `model_param` | string | No | Model as NHTSA lists it for that year and make (case-insensitive; spaces and punctuation may differ, e.g. 'cr-v' or 'crv'), e.g. 'camry'. vehicle_options with model_year and make lists the names. A name NHTSA does not list, or one that matches several listed names (e.g. 'silverado' for 'SILVERADO 1500' and 'SILVERADO 2500'), is rejected with the listed names. |\n| `model_year` | number | No | Model year. |\n| `vehicle_id` | number | No | NHTSA vehicle record id from decode_vin or search_vehicles. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 3,\n  \"observed_at_ms\": 1798442549318,\n  \"recalls\": [\n    {\n      \"associated_documents_count\": 49,\n      \"components\": [\n        \"AIR BAGS\"\n      ],\n      \"consequence\": \"An air bag that does not deploy during a crash increases the risk of injury.\",\n      \"manufacturer\": \"Toyota Motor Engineering & Manufacturing\",\n      \"mfr_campaign_number\": \"23TA15, 23LA03\",\n      \"nhtsa_campaign_number\": \"23V865000\",\n      \"notes\": \"Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.nhtsa....\",\n      \"over_the_air_update\": false,\n      \"park_it\": false,\n      \"park_outside\": false,\n      \"potential_units_affected\": 999901,\n      \"remedy\": \"Dealers will inspect and replace the sensor as necessary, free of charge.  Interim letters notifying owners of the safety risk were mailed in February 2024. ...\",\n      \"report_received_date\": \"2023-12-20\",\n      \"subject\": \"OCS Sensors May Short Circuit\",\n      \"summary\": \"Toyota Motor Engineering & Manufacturing (Toyota) is recalling certain 2020-2021 Avalon, Avalon Hybrid, Corolla, Highlander, Highlander Hybrid, RAV4, RAV4 Hy...\",\n      \"url\": \"https://www.nhtsa.gov/recalls?nhtsaId=23V865000\"\n    }\n  ],\n  \"source\": \"vehicles/details\",\n  \"vehicle\": {\n    \"make\": \"TOYOTA\",\n    \"model\": \"CAMRY\",\n    \"model_year\": 2020,\n    \"series\": \"FWD\",\n    \"trim\": \"4 DR\",\n    \"vehicle_id\": 12050\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Total number of recall campaigns returned for the queried vehicle. |\n| `observed_at_ms` | Unix timestamp in milliseconds indicating when the recall data was captured. |\n| `recalls[].nhtsa_campaign_number` | Unique identification number assigned to the safety recall campaign by NHTSA. |\n| `recalls[].components[]` | Vehicle part or system identified as defective or involved in the recall. |\n| `recalls[].consequence` | Description of the operational hazard or injury risk caused by the defect. |\n| `recalls[].potential_units_affected` | Estimated total number of vehicle units subject to the recall campaign. |\n| `recalls[].remedy` | Corrective action, parts replacement, or inspection procedure provided by the manufacturer. |\n| `recalls[].report_received_date` | Date the manufacturer filed the recall notification with NHTSA, formatted as YYYY-MM-DD. |\n| `vehicle.vehicle_id` | NHTSA vehicle record identifier matching the query. |\n\n## Notes\n\n- You can supply a `vehicle_id` obtained from [nhtsa/decode-vin](/apis/nhtsa/decode-vin) or [nhtsa/search-vehicles](/apis/nhtsa/search-vehicles) to retrieve full campaign details.\n- When querying by year, make, and model, the model name must match the NHTSA registry; ambiguous entries that match multiple variations are rejected. Valid model names can be verified using [nhtsa/vehicle-options](/apis/nhtsa/vehicle-options).\n- Data applies to the overall vehicle model and year; it does not indicate whether a specific VIN has been repaired.\n- Data comes from NHTSA and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/nhtsa/vehicle-recalls",
+  "created_at": "2026-12-28T05:20:31.558Z"
+}

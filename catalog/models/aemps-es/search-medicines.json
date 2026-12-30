@@ -1,0 +1,69 @@
+{
+  "name": "aemps-es/search-medicines",
+  "display_name": "AEMPS Search Medicines",
+  "type": "api",
+  "vendor": "AEMPS",
+  "vendor_slug": "aemps-es",
+  "description": "Searching Spanish authorized medicines, registration numbers (nregistro), marketing authorization holders, prescription status, and leaflet links in CIMA.",
+  "tags": [
+    "api",
+    "aemps-es",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "aemps-es",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/aemps-es/search-medicines"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "1-based page number (default 1)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum number of medicines to return (default 10)."
+      },
+      "query": {
+        "type": "string",
+        "description": "Medicine name search query (e.g. 'ibuprofeno', 'paracetamol')."
+      },
+      "active_ingredient": {
+        "type": "string",
+        "description": "Optional active ingredient filter (CIMA practiv1 parameter)."
+      },
+      "commercialized_only": {
+        "type": "boolean",
+        "example": false,
+        "description": "If true, filter to currently commercialized medicines."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# AEMPS Search Medicines API\n\nThis API searches authorized medicinal products in Spain from the AEMPS CIMA database. It accepts query filters including medicine brand names, active ingredient names, and commercial status. Responses return paginated lists of matching medicines with registration numbers, marketing authorization holders, prescription requirements, and direct links to official leaflets and technical sheets.\n\n## Use cases\n\n- Checking whether a specific drug requires a prescription or is available over the counter in Spain.\n- Looking up the Spanish registration number (nregistro) for an authorized medicine to fetch detailed data.\n- Retrieving direct URLs to official patient information leaflets and summary of product characteristics (SmPC) PDFs.\n- Finding commercialized generic alternatives formulated with a specific active ingredient.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/aemps-es/search-medicines\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `active_ingredient` | string | No | Optional active ingredient filter (CIMA practiv1 parameter). |\n| `commercialized_only` | boolean | No | If true, filter to currently commercialized medicines. |\n| `limit` | number | No | Maximum number of medicines to return (default 10). |\n| `page` | number | No | 1-based page number (default 1). |\n| `query` | string | No | Medicine name search query (e.g. 'ibuprofeno', 'paracetamol'). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"items\": [\n    {\n      \"commercialized\": true,\n      \"detail_url\": \"https://cima.aemps.es/cima/publico/detalle.html?nregistro=42991\",\n      \"generic\": false,\n      \"lab_holder\": \"Laboratorio Stada S.L.\",\n      \"leaflet_pdf_url\": \"https://cima.aemps.es/cima/pdfs/p/42991/P_42991.pdf\",\n      \"name\": \"A.A.S. 100 mg COMPRIMIDOS\",\n      \"nregistro\": \"42991\",\n      \"prescription_condition\": \"Medicamento Sujeto A Prescripción Médica. Tratamiento De Larga Duración\",\n      \"prescription_required\": true,\n      \"supply_issues\": false,\n      \"technical_sheet_pdf_url\": \"https://cima.aemps.es/cima/pdfs/ft/42991/FT_42991.pdf\"\n    }\n  ],\n  \"page\": 1,\n  \"total\": 25601\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `items[].nregistro` | Official Spanish national registration number assigned to the medicine by AEMPS. |\n| `items[].name` | Full registered trade name, dosage, and pharmaceutical form of the medicine. |\n| `items[].lab_holder` | Name of the pharmaceutical laboratory or marketing authorization holder. |\n| `items[].commercialized` | Boolean indicating whether the medicine is currently marketed and commercially available. |\n| `items[].generic` | Boolean indicating whether the medicine is classified as an authorized generic (EFG). |\n| `items[].prescription_required` | Boolean indicating whether dispensing this medicine requires a medical prescription. |\n| `items[].leaflet_pdf_url` | Direct URL to the official patient information leaflet (prospecto) PDF on CIMA. |\n| `items[].technical_sheet_pdf_url` | Direct URL to the official technical summary of product characteristics (ficha técnica) PDF. |\n| `page` | Current 1-based page number returned in the response. |\n| `total` | Total count of authorized medicines matching the query criteria. |\n\n## Notes\n\n- Results are paginated using the 1-based `page` parameter alongside the `limit` parameter, which defaults to 10 items.\n- You can filter specifically for active products using `commercialized_only: true` or filter by active substance using `active_ingredient`.\n- Use the returned `items[].nregistro` values with [aemps-es/get-medicine](/apis/aemps-es/get-medicine) to look up comprehensive technical details for a specific drug.\n- Data comes from AEMPS and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/aemps-es/search-medicines",
+  "created_at": "2026-12-28T13:52:48.468Z"
+}

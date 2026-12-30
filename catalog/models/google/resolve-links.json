@@ -1,0 +1,82 @@
+{
+  "name": "google/resolve-links",
+  "display_name": "Google Redirect Link Resolver",
+  "type": "api",
+  "vendor": "Google",
+  "vendor_slug": "google",
+  "description": "Look up destination web addresses from Google redirect links found in search, video, jobs, or AI Overview results. Submit a list of Google goto URLs to obtain the final target links.",
+  "tags": [
+    "api",
+    "google",
+    "search"
+  ],
+  "capabilities": [
+    "api",
+    "google",
+    "search"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/google/resolve-links"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "urls"
+    ],
+    "properties": {
+      "urls": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "description": "One Google redirect link."
+        },
+        "example": [
+          "https://www.google.com/goto?url=CAESXAHEIkXX-k1JDF6Qm-ZU80RgctK1e1kdU0lHAgJ3GmEYXJNuaDgsSFU8mZVr16FAhiZU72RhtPVNfgRmzgSrpkhv_3XB4FyHiTxWRGeAJxe08-tV3aHUReJ4kC6m",
+          "https://www.google.com/goto?url=CAESWwHEIkXXUR3b8PmwqSp-vpUo7COcGYqs-lcvqN4jG_We2j1tLsoCdGeHmqS3QgYaD-ZgCuRLp_DiuWLobg_oiXpEk7o6rEZVKMB7sLza0I6uWpYgj3_rJwO5POs"
+        ],
+        "description": "Google redirect links to resolve, as Google search, video, jobs or AI Overview results return them: https://www.google.com/goto?url=... or https://google.com/goto?url=...."
+      }
+    },
+    "additionalProperties": false
+  },
+  "response_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "model": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "outputs": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "object",
+              "description": "Normalized result for this request."
+            }
+          }
+        }
+      }
+    }
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "usage_based",
+    "note": "Billed per call from metered usage; the reference price is typical.",
+    "reference_price": 0.0005
+  },
+  "readme": "# Google Redirect Link Resolver API\n\nThis endpoint unwraps Google redirect links into their underlying destination URLs. It accepts a list of up to 100 Google goto links extracted from search, video, job listings, or AI Overviews. Responses return each original link paired with its resolved target address and status.\n\n## Use cases\n\n- Extract original website URLs from Google AI Overview citations.\n- Unmask direct company hiring pages from Google Jobs search results.\n- Track external outbound destinations linked within Google Video search listings.\n- Clean scraped Google search datasets by replacing redirect wrappers with canonical landing addresses.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/google/resolve-links\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"urls\": [\"https://www.google.com/goto?url=CAESXAHEIkXX-k1JDF6Qm-ZU80RgctK1e1kdU0lHAgJ3GmEYXJNuaDgsSFU8mZVr16FAhiZU72RhtPVNfgRmzgSrpkhv_3XB4FyHiTxWRGeAJxe08-tV3aHUReJ4kC6m\", \"https://www.google.com/goto?url=CAESWwHEIkXXUR3b8PmwqSp-vpUo7COcGYqs-lcvqN4jG_We2j1tLsoCdGeHmqS3QgYaD-ZgCuRLp_DiuWLobg_oiXpEk7o6rEZVKMB7sLza0I6uWpYgj3_rJwO5POs\"]}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `urls` | array<string> | Yes | Google redirect links to resolve, as Google search, video, jobs or AI Overview results return them: https://www.google.com/goto?url=... or https://google.com/goto?url=.... |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"data\": {\n    \"results\": [\n      {\n        \"gotoUrl\": \"https://www.google.com/goto?url=CAESXAHEIkXX-k1JDF6Qm-ZU80RgctK1e1kdU0lHAgJ3GmEYXJNuaDgsSFU8mZVr16FAhiZU72RhtPVNfgRmzgSrpkhv_3XB4FyHiTxWRGeAJxe08-tV3aHUReJ4kC6m\",\n        \"resolved\": true,\n        \"url\": \"https://www.abacusplumbing.com/\"\n      }\n    ]\n  },\n  \"found\": true\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `found` | Indicates whether the lookup completed and produced result data. |\n| `data` | Wrapper object holding the array of link resolution results. |\n| `data.results[]` | List of evaluated redirect links and their corresponding destination targets. |\n| `data.results[].gotoUrl` | The original Google redirect link provided in the request. |\n| `data.results[].resolved` | True if the destination URL was successfully retrieved, or false if it remained hidden. |\n| `data.results[].url` | The final destination web address pointing to the external website. |\n\n## Notes\n\n- Accepts up to 100 redirect links per request formatted as https://www.google.com/goto?url=... or https://google.com/goto?url=....\n- Results preserve the exact order of links provided in the request array.\n- If Google withholds the target address, the resolved field returns false.\n\n## Pricing\n\nBilled at the data source's reported cost for the call, at most $0.0005 per call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/google/resolve-links",
+  "created_at": "2026-12-29T00:53:02.199Z"
+}

@@ -1,0 +1,69 @@
+{
+  "name": "letterboxd/lists",
+  "display_name": "Letterboxd Lists",
+  "type": "api",
+  "vendor": "Letterboxd",
+  "vendor_slug": "letterboxd",
+  "description": "Which curated lists a film appears in: pass `film` (slug, Letterboxd URL or boxd.it link), `tmdb_id` or `imdb_id`, pick a `sort` and page through with `page`.",
+  "tags": [
+    "api",
+    "letterboxd",
+    "media"
+  ],
+  "capabilities": [
+    "api",
+    "letterboxd",
+    "media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/letterboxd/lists"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "film": {
+        "type": "string",
+        "example": "interstellar",
+        "description": "Film slug, Letterboxd film URL or boxd.it link."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page of twelve lists."
+      },
+      "sort": {
+        "type": "string",
+        "example": "popular",
+        "description": "popular = list popularity; updated = when updated (the page's default); name; newest/oldest = when published."
+      },
+      "imdb_id": {
+        "type": "string",
+        "description": "IMDb title id; resolved through letterboxd.com/imdb/<id>/. Pattern: ^tt[0-9]+$."
+      },
+      "tmdb_id": {
+        "type": "string",
+        "description": "TMDB movie id; resolved through letterboxd.com/tmdb/<id>/. Pattern: ^[0-9]+$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Letterboxd Lists API\n\nThe Letterboxd Lists API returns public curated lists that include a specified film, delivered twelve lists per page. Requests require a film identifier provided via a Letterboxd slug or URL, IMDb title ID, or TMDB movie ID. Responses include list metadata, descriptions, creator details, total film counts, and engagement metrics.\n\n## Use cases\n\n- Discover thematic collections and recommendation lists that feature a specific movie.\n- Identify which official or highly-followed lists include a newly released or classic title.\n- Analyze community sentiment and list inclusion frequency across different movie genres.\n- Extract list identifiers to inspect other related titles using list retrieval endpoints.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/letterboxd/lists\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"film\": \"interstellar\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `film` | string | No | Film slug, Letterboxd film URL or boxd.it link. |\n| `imdb_id` | string | No | IMDb title id; resolved through letterboxd.com/imdb/<id>/. Pattern: ^tt[0-9]+$. |\n| `page` | number | No | 1-based page of twelve lists. |\n| `sort` | string | No | popular = list popularity; updated = when updated (the page's default); name; newest/oldest = when published. |\n| `tmdb_id` | string | No | TMDB movie id; resolved through letterboxd.com/tmdb/<id>/. Pattern: ^[0-9]+$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"lid\": \"4VZ8\",\n  \"lists\": [\n    {\n      \"comment_count\": 36000,\n      \"comment_count_display\": \"36K\",\n      \"description\": \"As of December 21, 2026. Curated by Dave Vis, extracted from here. This list ranks narrative feature films by average member rating. See all films that have ...\",\n      \"film_count\": 500,\n      \"like_count\": 467000,\n      \"like_count_display\": \"467K\",\n      \"list_id\": \"207314\",\n      \"name\": \"Letterboxd's Top 500 Films\",\n      \"owner\": {\n        \"display_name\": \"Official Lists\",\n        \"handle\": \"official\",\n        \"url\": \"https://letterboxd.com/official/\"\n      },\n      \"slug\": \"letterboxds-top-500-films\",\n      \"url\": \"https://letterboxd.com/official/list/letterboxds-top-500-films/\"\n    }\n  ],\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798478118683,\n  \"page\": 1,\n  \"slug\": \"interstellar\",\n  \"sort\": \"popular\",\n  \"url\": \"https://letterboxd.com/film/interstellar/\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `lists[]` | List of public curated collections that contain the requested film. |\n| `lists[].list_id` | Unique string identifier for the list. |\n| `lists[].name` | Display title of the list. |\n| `lists[].description` | Text preview snippet of the list's description. |\n| `lists[].film_count` | Total integer count of films contained in the list. |\n| `lists[].like_count` | Estimated total number of likes received by the list. |\n| `lists[].like_count_display` | Formatted like count string as displayed on Letterboxd (e.g., '467K'). |\n| `lists[].owner.handle` | Letterboxd username of the list owner. |\n| `next_page` | Integer index of the next page of results, or null if no further pages exist. |\n| `sort` | The sort order applied to the results, such as 'popular', 'updated', or 'newest'. |\n\n## Notes\n\n- Identify the film using `film` (slug or URL), `imdb_id` (format `tt0000000`), or `tmdb_id` (numeric string).\n- Results return 12 lists per page; paginate sequentially using the 1-based `page` parameter or the `next_page` value.\n- Supported `sort` values are `popular`, `updated`, `name`, `newest`, and `oldest`.\n- To retrieve the movies inside a discovered list, pass its slug or URL to [letterboxd/list-entries](/apis/letterboxd/list-entries).\n- Data comes from Letterboxd and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/letterboxd/lists",
+  "created_at": "2026-12-28T14:56:05.797Z"
+}

@@ -1,0 +1,55 @@
+{
+  "name": "slickdeals/get-deal",
+  "display_name": "Slickdeals Get Deal",
+  "type": "api",
+  "vendor": "Slickdeals",
+  "vendor_slug": "slickdeals",
+  "description": "After frontpage_deals or search_deals, or when the user pastes a slickdeals.net/f/ link, to check a deal's price, code, popularity and whether it has expired.",
+  "tags": [
+    "api",
+    "slickdeals",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "slickdeals",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/slickdeals/get-deal"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "id": {
+        "type": "string",
+        "example": "20554563",
+        "description": "Numeric thread id, e.g. 20281851. Pattern: ^\\s*[0-9]{1,12}\\s*$."
+      },
+      "url": {
+        "type": "string",
+        "description": "A slickdeals.net/f/<id>-... deal URL (or the /e/<id>-... form the site uses for threads it has archived as expired)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Slickdeals Get Deal API\n\nThis API retrieves full details for a single Slickdeals deal thread. It accepts either a numeric thread ID or a deal URL and returns pricing, coupon codes, store data, community scores, post text, and expiration status.\n\n## Use cases\n\n- Verify whether a specific deal thread is still active or marked as expired.\n- Extract coupon codes, merchant domains, and additional terms like free pickup from a deal URL.\n- Retrieve complete descriptions and image URLs for deal IDs discovered via listing endpoints.\n- Track community engagement metrics like voting score, comment counts, and view counts over time.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/slickdeals/get-deal\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"id\": \"20554563\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `id` | string | No | Numeric thread id, e.g. 20281851. Pattern: ^\\s*[0-9]{1,12}\\s*$. |\n| `url` | string | No | A slickdeals.net/f/<id>-... deal URL (or the /e/<id>-... form the site uses for threads it has archived as expired). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"additional_info\": \"+ Free Pickup\",\n  \"author\": \"CrazyHorse\",\n  \"brands\": [\n    \"ASUS\"\n  ],\n  \"categories\": [\n    \"Computers\"\n  ],\n  \"comments\": 58,\n  \"coupon_code\": null,\n  \"created_at\": \"2026-12-18T06:35:13-08:00\",\n  \"deal_type\": \"frontpage\",\n  \"description\": \"Micro Center has Intel Core Ultra 5 250K Plus, ASUS B860M LGA 1851 microATX, G.Skill Ripjaws S5 32GB DDR5-6000 Kit, Computer Build Bundle on sale for $499.99...\",\n  \"expired\": false,\n  \"final_price\": 500,\n  \"final_price_text\": \"$500\",\n  \"fire_deal\": true,\n  \"forum\": \"Hot Deals\",\n  \"id\": \"20554563\",\n  \"images\": [\n    \"https://static.slickdealscdn.com/attachment/2/5/4/6/2/4/450x450/22992486.thumb\"\n  ],\n  \"list_price\": 840,\n  \"list_price_text\": \"$840\",\n  \"observed_at_ms\": 1798477274940,\n  \"score\": 148,\n  \"source_url\": \"https://slickdeals.net/f/20554563-b-m-micro-center-intel-core-ultra-5-32gb-ddr5-asus-b860m-499-99-cpu-ram-motherboard-bundle\",\n  \"store_domain\": \"microcenter.com\",\n  \"store_name\": \"Micro Center\",\n  \"store_slug\": \"micro-center\",\n  \"title\": \"Micro Center: Intel Ultra 5 250K Plus + 32GB G.Skill DDR5 6000 + ASUS B860M mATX\",\n  \"url\": \"https://slickdeals.net/f/20554563-b-m-micro-center-intel-core-ultra-5-32gb-ddr5-asus-b860m-499-99-cpu-ram-motherboard-bundle\",\n  \"views\": 33501\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `id` | The unique numeric identifier of the deal thread. |\n| `title` | The headline title of the deal post. |\n| `final_price` | The discounted price in local currency as a numeric value. |\n| `coupon_code` | The promotional code required for the deal, or null if none was specified. |\n| `expired` | Boolean indicating whether the deal has been flagged as expired by the community or moderators. |\n| `score` | The net community vote score of the deal thread. |\n| `store_name` | The merchant or retailer offering the deal. |\n| `created_at` | The creation timestamp formatted as an ISO 8601 string with timezone offset. |\n| `views` | The total number of page views the deal thread has received. |\n| `images[]` | An array of image URLs attached to the deal post. |\n\n## Notes\n\n- You can identify the target thread using either a numeric `id` or a full Slickdeals deal `url` (including active `/f/` and archived `/e/` links).\n- Use this endpoint to fetch complete thread contents after discovering deal IDs through [slickdeals/frontpage-deals](/apis/slickdeals/frontpage-deals) or [slickdeals/search-deals](/apis/slickdeals/search-deals).\n- Fields such as `coupon_code` return `null` when no voucher or promo code is associated with the post.\n- Data comes from Slickdeals and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/slickdeals/get-deal",
+  "created_at": "2026-12-28T15:26:45.257Z"
+}

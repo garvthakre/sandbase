@@ -1,0 +1,63 @@
+{
+  "name": "bcb-gov-br/datasets-search",
+  "display_name": "Banco Central do Brasil open data Datasets Search",
+  "type": "api",
+  "vendor": "Banco Central do Brasil open data",
+  "vendor_slug": "bcb-gov-br",
+  "description": "Find an SGS series code or an Olinda service name before calling `sgs_series` or `olinda_service`.",
+  "tags": [
+    "api",
+    "bcb-gov-br",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "bcb-gov-br",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/bcb-gov-br/datasets-search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "q"
+    ],
+    "properties": {
+      "q": {
+        "type": "string",
+        "example": "codigo_sgs:432",
+        "description": "Free-text query (Solr syntax accepted, e.g. `selic`, `title:IPCA`, `codigo_sgs:433`), or a pasted package_search URL (its `q` is used)."
+      },
+      "rows": {
+        "type": "number",
+        "example": 10,
+        "description": "Rows."
+      },
+      "start": {
+        "type": "number",
+        "example": 0,
+        "description": "Offset of the first result; pass `next_start` from the previous page."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Banco Central do Brasil open data Datasets Search API\n\nSearches the Banco Central do Brasil open data catalogue using free-text queries or Solr search syntax. It returns metadata for matching datasets, including series identifiers, descriptions, periodicities, and direct resource URLs. The endpoint requires a query string and supports optional pagination parameters.\n\n## Use cases\n\n- Look up the SGS series code for macroeconomic indicators like the Selic target rate or IPCA inflation.\n- Discover Olinda OData endpoints and Swagger documentation URLs for specific central bank datasets.\n- Find datasets matching specific organization units, tags, or update intervals.\n- Retrieve dataset identifiers and download URLs before requesting data from [bcb-gov-br/sgs-series](/apis/bcb-gov-br/sgs-series).\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/bcb-gov-br/datasets-search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"q\": \"codigo_sgs:432\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `q` | string | Yes | Free-text query (Solr syntax accepted, e.g. `selic`, `title:IPCA`, `codigo_sgs:433`), or a pasted package_search URL (its `q` is used). |\n| `rows` | number | No | Rows. |\n| `start` | number | No | Offset of the first result; pass `next_start` from the previous page. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 1,\n  \"datasets\": [\n    {\n      \"codigo_sgs\": 432,\n      \"fim_periodo\": null,\n      \"id\": \"63be5d3e-6f6e-4194-8a8f-f40638786911\",\n      \"inicio_periodo\": \"1999-03-05\",\n      \"maintainer\": null,\n      \"metadata_modified\": \"2026-12-19T00:14:29.434026\",\n      \"name\": \"432-taxa-de-juros---meta-selic-definida-pelo-copom\",\n      \"notes\": \"---\\r\\n```Atenção: Os recursos do tipo WSDL (Interface SOAP do Sistema Gerenciador de Séries Temporais - SGS) serão desativados a partir de 15/01/2027. As solu...\",\n      \"organization\": \"BCB/Demab\",\n      \"periodicidade\": \"Diária\",\n      \"resources\": [\n        {\n          \"format\": \"HTML\",\n          \"name\": \"Informações da série no SGS\",\n          \"url\": \"https://www3.bcb.gov.br/sgspub/detalhes?ids=432\"\n        }\n      ],\n      \"tags\": [\n        \"Estatísticas monetárias\"\n      ],\n      \"tipo_serie\": \"Série temporal diária\",\n      \"title\": \"Taxa de juros - Meta Selic definida pelo Copom\",\n      \"unidade_medida\": \"Percentual ao ano\",\n      \"url\": \"https://dadosabertos.bcb.gov.br/dataset/432-taxa-de-juros---meta-selic-definida-pelo-copom\"\n    }\n  ],\n  \"next_start\": null,\n  \"observed_at_ms\": 1798474794613,\n  \"q\": \"codigo_sgs:432\",\n  \"rows\": 10,\n  \"start\": 0,\n  \"url\": \"https://dadosabertos.bcb.gov.br/api/3/action/package_search?q=codigo_sgs:432&rows=10&start=0\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Total number of datasets matching the search query across the catalogue. |\n| `datasets[].codigo_sgs` | Numeric identifier for the time series in the Sistema Gerenciador de Séries Temporais (SGS), or null if not an SGS series. |\n| `datasets[].id` | Unique UUID assigned to the dataset in the open data portal. |\n| `datasets[].periodicidade` | Update frequency of the series, such as 'Diária'. |\n| `datasets[].resources[].format` | Data format or interface type for the resource, such as 'HTML', 'API', or 'OData'. |\n| `datasets[].resources[].url` | Direct URL to access the dataset resource or documentation. |\n| `datasets[].title` | Human-readable title describing the dataset. |\n| `datasets[].unidade_medida` | Unit of measurement for the values in the dataset, such as 'Percentual ao ano'. |\n| `next_start` | Offset index for fetching the next page of results, or null if there are no further results. |\n\n## Notes\n\n- The query parameter `q` supports plain text keywords as well as Solr syntax such as `codigo_sgs:432` or `title:IPCA`.\n- Pagination is controlled via `rows` (maximum 50) and `start`, using `next_start` from previous responses to iterate through results.\n- Use discovered `codigo_sgs` identifiers to fetch actual time series data via [bcb-gov-br/sgs-series](/apis/bcb-gov-br/sgs-series) or Olinda URLs via [bcb-gov-br/olinda-service](/apis/bcb-gov-br/olinda-service).\n- Data comes from Banco Central do Brasil open data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/bcb-gov-br/datasets-search",
+  "created_at": "2026-12-28T14:08:25.363Z"
+}

@@ -1,0 +1,145 @@
+{
+  "name": "streeteasy/rental-search",
+  "display_name": "StreetEasy Rental Search",
+  "type": "api",
+  "vendor": "StreetEasy",
+  "vendor_slug": "streeteasy",
+  "description": "Find or monitor rental units in a NYC area or building with filters; page through every result for a daily unit-level availability snapshot.",
+  "tags": [
+    "api",
+    "streeteasy",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "streeteasy",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/streeteasy/rental-search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A plain area search URL, https://streeteasy.com/for-rent/<area>. Give filters as fields; URLs with filter segments are rejected. Pattern: ^https?://(www\\.)?streeteasy\\.com/for-rent/."
+      },
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "1-based page. Defaults to 1."
+      },
+      "sort": {
+        "type": "string",
+        "example": "newest",
+        "description": "Defaults to newest."
+      },
+      "areas": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "StreetEasy areas by slug (astoria, upper-west-side, uws, hudson-yards, brooklyn), display name (Upper West Side) or numeric id. Defaults to all NYC when no area, url, building or zip_code is given."
+      },
+      "building": {
+        "type": "string",
+        "description": "Restrict to one building by slug (the-eugene) or numeric id."
+      },
+      "keywords": {
+        "type": "string",
+        "description": "Words StreetEasy matches against listing descriptions."
+      },
+      "max_beds": {
+        "type": "number",
+        "example": 10,
+        "description": "Max beds."
+      },
+      "max_sqft": {
+        "type": "number",
+        "example": 10,
+        "description": "Max sqft."
+      },
+      "min_beds": {
+        "type": "number",
+        "example": 10,
+        "description": "0 is a studio."
+      },
+      "min_sqft": {
+        "type": "number",
+        "example": 10,
+        "description": "Min sqft."
+      },
+      "per_page": {
+        "type": "number",
+        "example": 10,
+        "description": "Defaults to 50."
+      },
+      "zip_code": {
+        "type": "string",
+        "description": "Pattern: ^\\d{5}$."
+      },
+      "amenities": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"WASHER_DRYER\"]"
+        ],
+        "description": "Must-have amenities."
+      },
+      "max_price": {
+        "type": "number",
+        "example": 10,
+        "description": "Monthly rent, USD."
+      },
+      "min_baths": {
+        "type": "number",
+        "example": 10,
+        "description": "Min baths."
+      },
+      "min_price": {
+        "type": "number",
+        "example": 10,
+        "description": "Monthly rent, USD."
+      },
+      "available_by": {
+        "type": "string",
+        "description": "Only units available on or before this date (YYYY-MM-DD). Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      },
+      "pets_allowed": {
+        "type": "boolean",
+        "example": false,
+        "description": "Only true filters; false is the same as omitting it."
+      },
+      "available_from": {
+        "type": "string",
+        "description": "Only units available on or after this date (YYYY-MM-DD). Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# StreetEasy Rental Search API\n\nThis API searches active New York City residential rental listings on StreetEasy based on location, price, layout, amenities, and availability windows. Requests accept optional filter parameters such as neighborhood slugs, ZIP codes, building identifiers, bedroom counts, or keywords, defaulting to citywide search when location parameters are omitted.\n\n## Use cases\n\n- Tracking newly posted rental inventory across specific NYC neighborhoods or ZIP codes.\n- Monitoring vacant unit listings and advertised rents within a specific residential building.\n- Extracting daily market-wide rental availability snapshots for valuation and market analytics.\n- Locating no-fee, pet-friendly apartments matching specific bedroom counts and move-in target dates.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/streeteasy/rental-search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `amenities` | array<string> | No | Must-have amenities. |\n| `areas` | array<string> | No | StreetEasy areas by slug (astoria, upper-west-side, uws, hudson-yards, brooklyn), display name (Upper West Side) or numeric id. Defaults to all NYC when no area, url, building or zip_code is given. |\n| `available_by` | string | No | Only units available on or before this date (YYYY-MM-DD). Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `available_from` | string | No | Only units available on or after this date (YYYY-MM-DD). Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `building` | string | No | Restrict to one building by slug (the-eugene) or numeric id. |\n| `keywords` | string | No | Words StreetEasy matches against listing descriptions. |\n| `max_beds` | number | No | Max beds. |\n| `max_price` | number | No | Monthly rent, USD. |\n| `max_sqft` | number | No | Max sqft. |\n| `min_baths` | number | No | Min baths. |\n| `min_beds` | number | No | 0 is a studio. |\n| `min_price` | number | No | Monthly rent, USD. |\n| `min_sqft` | number | No | Min sqft. |\n| `page` | number | No | 1-based page. Defaults to 1. |\n| `per_page` | number | No | Defaults to 50. |\n| `pets_allowed` | boolean | No | Only true filters; false is the same as omitting it. |\n| `sort` | string | No | Defaults to newest. |\n| `url` | string | No | A plain area search URL, https://streeteasy.com/for-rent/<area>. Give filters as fields; URLs with filter segments are rejected. Pattern: ^https?://(www\\.)?streeteasy\\.com/for-rent/. |\n| `zip_code` | string | No | Pattern: ^\\d{5}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"areas\": [\n    {\n      \"borough\": null,\n      \"id\": 1,\n      \"name\": \"All NYC\",\n      \"slug\": \"nyc\"\n    }\n  ],\n  \"currency\": \"USD\",\n  \"has_next_page\": true,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798436893672,\n  \"page\": 1,\n  \"per_page\": 50,\n  \"results\": [\n    {\n      \"area\": \"East Flatbush\",\n      \"available_at\": \"2026-12-28\",\n      \"beds\": 2,\n      \"building_type\": \"TWOFAMILY\",\n      \"full_baths\": 1,\n      \"furnished\": false,\n      \"half_baths\": 0,\n      \"latitude\": 40.65057,\n      \"listed_by\": \"DV Allen Real Estate Services\",\n      \"listing_id\": \"5227361\",\n      \"longitude\": -73.934814,\n      \"months_free\": null,\n      \"net_effective_price\": null,\n      \"no_fee\": false,\n      \"photo_url\": \"https://photos.zillowstatic.com/fp/549b12b31b19a89994b29ee56bc7c32d-se_large_800_400.webp\",\n      \"price\": 2800,\n      \"sqft\": null,\n      \"status\": \"ACTIVE\",\n      \"street\": \"453 East 45th Street\",\n      \"unit\": \"2\",\n      \"url\": \"https://streeteasy.com/building/453-east-45-street-brooklyn/2\"\n    }\n  ],\n  \"total_count\": 14153,\n  \"total_pages\": 22\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `results[].listing_id` | Unique numeric identifier for the rental listing. |\n| `results[].price` | Advertised monthly rent in USD. |\n| `results[].beds` | Number of bedrooms in the unit, where 0 denotes a studio. |\n| `results[].sqft` | Total floor area of the rental unit in square feet, or null when omitted by the broker. |\n| `results[].available_at` | The date the unit becomes available for move-in, formatted as YYYY-MM-DD. |\n| `results[].no_fee` | Boolean flag indicating whether the listing does not require a broker fee. |\n| `results[].listed_by` | Name of the brokerage or property management firm marketing the unit. |\n| `has_next_page` | Boolean flag indicating whether more listings match the search criteria on subsequent pages. |\n| `total_count` | Total number of active listings matching the supplied search criteria. |\n\n## Notes\n\n- Pagination is 1-based using `page` and returns up to 500 listings per page via `per_page` (defaults to 50).\n- Availability window filters `available_from` and `available_by` require dates in `YYYY-MM-DD` format.\n- For detailed fee schedules, unit amenities, and full descriptions of a single unit, use [streeteasy/rental-listing](/apis/streeteasy/rental-listing).\n- For property-level management contacts, building amenities, and past sales or rental records, use [streeteasy/building](/apis/streeteasy/building).\n- Data comes from StreetEasy and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/streeteasy/rental-search",
+  "created_at": "2026-12-28T05:26:35.216Z"
+}

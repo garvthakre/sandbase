@@ -1,0 +1,73 @@
+{
+  "name": "x-ai/list-changelog",
+  "display_name": "xAI List Changelog",
+  "type": "api",
+  "vendor": "xAI",
+  "vendor_slug": "x-ai",
+  "description": "To see what shipped in a Grok Bot or Grok Build release, when a feature landed, or what changed recently.",
+  "tags": [
+    "api",
+    "x-ai",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "x-ai",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/x-ai/list-changelog"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "q": {
+        "type": "string",
+        "description": "Case-insensitive text to match."
+      },
+      "url": {
+        "type": "string",
+        "description": "A grok.com/product/{bot,build}/changelog URL or a legacy x.ai changelog URL; x.ai/changelog itself means Grok Build."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Releases per page (default 10)."
+      },
+      "since": {
+        "type": "string",
+        "description": "Only releases on or after this date. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Matched releases to skip."
+      },
+      "product": {
+        "type": "string",
+        "example": "bot",
+        "description": "`bot` (Grok Bot) or `build` (Grok Build)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# xAI List Changelog API\n\nReturns release changelog entries for Grok Bot or Grok Build in reverse chronological order. You specify the target product using either the `product` parameter (`bot` or `build`) or by passing a direct changelog `url`. The endpoint supports text filtering, date cutoffs, and standard offset-based pagination.\n\n## Use cases\n\n- Audit new features, improvements, and fixes shipped in recent Grok Bot releases.\n- Search the Grok Build changelog for specific keywords to identify when a tool or capability was added.\n- Filter updates released on or after a specified date to generate automated internal digest reports.\n- Track version numbers and direct links to release notes entries for technical documentation.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/x-ai/list-changelog\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"product\": \"bot\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Releases per page (default 10). |\n| `offset` | number | No | Matched releases to skip. |\n| `product` | string | No | `bot` (Grok Bot) or `build` (Grok Build). |\n| `q` | string | No | Case-insensitive text to match. |\n| `since` | string | No | Only releases on or after this date. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `url` | string | No | A grok.com/product/{bot,build}/changelog URL or a legacy x.ai changelog URL; x.ai/changelog itself means Grok Build. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 10,\n  \"entries\": [\n    {\n      \"changes\": [\n        {\n          \"category\": \"New\",\n          \"text\": \"Tag @Bot in any Slack thread and your own Bot replies there with its own name and picture. Requires Grok Bot Desktop 1.14.0 or later.\"\n        }\n      ],\n      \"date\": \"2026-12-20\",\n      \"summary\": null,\n      \"title\": \"Point and Chat, app connecting, and bot computer\",\n      \"url\": \"https://grok.com/product/bot/changelog#2026-12-20\",\n      \"version\": null\n    }\n  ],\n  \"latest_version\": null,\n  \"matched_entries\": 69,\n  \"next_offset\": 10,\n  \"observed_at_ms\": 1798477923921,\n  \"product\": \"bot\",\n  \"query\": {\n    \"limit\": 10,\n    \"offset\": 0,\n    \"q\": null,\n    \"since\": null\n  },\n  \"rss_url\": \"https://grok.com/product/bot/changelog/rss.xml\",\n  \"title\": \"Grok Bot Changelog\",\n  \"total_entries\": 69,\n  \"url\": \"https://grok.com/product/bot/changelog\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of changelog entries returned in the current page. |\n| `matched_entries` | The total number of entries matching the specified filter criteria across all pages. |\n| `next_offset` | The offset value to supply in subsequent requests to retrieve the next page of results, or null if no more entries remain. |\n| `observed_at_ms` | The Unix timestamp in milliseconds when the changelog data was recorded. |\n| `entries[].date` | The release date of the changelog entry in YYYY-MM-DD format. |\n| `entries[].title` | The headline summarizing the release entry. |\n| `entries[].changes[].category` | The classification tag for the specific update, such as 'New'. |\n| `entries[].changes[].text` | A detailed description of the individual feature, fix, or update. |\n| `entries[].url` | The direct URL with an anchor fragment pointing to the release entry on the web. |\n| `rss_url` | The URL of the source RSS feed used for the product's changelog. |\n\n## Notes\n\n- Date filters supplied in `since` must match the `YYYY-MM-DD` pattern.\n- Pagination is controlled using `limit` (defaulting to 10) and `offset`, with `next_offset` indicating the next cursor.\n- Search text in `q` performs case-insensitive matching across entry titles, summaries, and individual change descriptions.\n- For general news announcements or model updates, use [x-ai/list-news](/apis/x-ai/list-news) or [x-ai/release-notes](/apis/x-ai/release-notes).\n- Data comes from xAI and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/x-ai/list-changelog",
+  "created_at": "2026-12-28T15:41:58.331Z"
+}

@@ -1,0 +1,75 @@
+{
+  "name": "courts-ca/opinions-search",
+  "display_name": "California Courts Opinions Search",
+  "type": "api",
+  "vendor": "California Courts",
+  "vendor_slug": "courts-ca",
+  "description": "To list recent opinions or to locate one by case number (the case-number filter returns the row with its filing date, which opinion needs).",
+  "tags": [
+    "api",
+    "courts-ca",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "courts-ca",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/courts-ca/opinions-search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 0,
+        "description": "Page."
+      },
+      "court": {
+        "type": "string",
+        "example": "supreme",
+        "description": "Restrict to one court (the site's Source filter). Omit for all courts."
+      },
+      "title": {
+        "type": "string",
+        "description": "Title words filter (party names)."
+      },
+      "published": {
+        "type": "boolean",
+        "example": false,
+        "description": "true: published/citable list; false: unpublished/non-citable list."
+      },
+      "case_number": {
+        "type": "string",
+        "example": "S126387",
+        "description": "Case number filter, e.g. `S126387` or `A174838`."
+      },
+      "items_per_page": {
+        "type": "number",
+        "example": 50,
+        "description": "Items per page."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# California Courts Opinions Search API\n\nReturns slip opinions filed by the California Supreme Court and Courts of Appeal within the last 120 days. The endpoint accepts optional filters for case number, court, title keywords, publication status, and pagination controls.\n\n## Use cases\n\n- Locate a recent slip opinion's filing date and direct PDF download link by case number.\n- Monitor newly filed published opinions from the California Supreme Court.\n- Search for recent appellate decisions involving specific party names.\n- Retrieve the formats URL needed to fetch full opinion content using courts-ca/opinion.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/courts-ca/opinions-search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `case_number` | string | No | Case number filter, e.g. `S126387` or `A174838`. |\n| `court` | string | No | Restrict to one court (the site's Source filter). Omit for all courts. |\n| `items_per_page` | number | No | Items per page. |\n| `page` | number | No | Page. |\n| `published` | boolean | No | true: published/citable list; false: unpublished/non-citable list. |\n| `title` | string | No | Title words filter (party names). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"case_number\": null,\n  \"court\": null,\n  \"items_per_page\": 50,\n  \"last_page\": 5,\n  \"next_page\": 1,\n  \"observed_at_ms\": 1798473696583,\n  \"opinions\": [\n    {\n      \"case_details_url\": \"https://appellatecases.courtinfo.ca.gov/search/searchResults.cfm?dist=0&search=number&useSession=0&query_caseNumber=S291235\",\n      \"case_number\": \"S291235\",\n      \"citings_archive_url\": null,\n      \"court\": \"Supreme Court\",\n      \"filing_date\": \"2026-12-24\",\n      \"formats_url\": \"https://courts.ca.gov/opinion/published/2026-12-24/s291235\",\n      \"pdf_url\": \"https://www.courts.ca.gov/opinions/documents/S291235.PDF\",\n      \"published\": true,\n      \"title\": \"P. v. Luu 12/24/26 SC\"\n    }\n  ],\n  \"page\": 0,\n  \"published\": true,\n  \"range_end\": 50,\n  \"range_start\": 1,\n  \"title\": null,\n  \"total\": 279,\n  \"url\": \"https://courts.ca.gov/opinions/publishedcitable-opinions?field_opinion_source_target_id=All&field_case_number_plain_value=&title=&items_per_page=50&page=0\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | Total number of opinions matching the filter criteria within the 120-day window. |\n| `page` | Current zero-based page index. |\n| `last_page` | Zero-based index of the final available page. |\n| `opinions[].case_number` | Appellate or Supreme Court case identifier, such as S291235 or B336278. |\n| `opinions[].court` | Name of the issuing court, such as Supreme Court or 2nd District Court of Appeal. |\n| `opinions[].filing_date` | Date the opinion was filed, in YYYY-MM-DD format. |\n| `opinions[].title` | Caption and case title as listed on the court docket. |\n| `opinions[].pdf_url` | Direct URL to download the slip opinion PDF document. |\n| `opinions[].formats_url` | Webpage URL listing available formats for the opinion, used as input for [courts-ca/opinion](/apis/courts-ca/opinion). |\n| `opinions[].case_details_url` | URL to the case details search result on appellatecases.courtinfo.ca.gov. |\n\n## Notes\n\n- Only opinions filed within the last 120 days are indexed; queries for older cases return a total of 0.\n- Pagination uses a zero-based index for `page`, and `items_per_page` accepts values such as 50, 100, or 200.\n- Set `published` to true for citable opinions or false for non-citable unpublished opinions.\n- The `formats_url` and `filing_date` values can be passed to [courts-ca/opinion](/apis/courts-ca/opinion) to retrieve specific opinion text and formats.\n- Data comes from California Courts and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/courts-ca/opinions-search",
+  "created_at": "2026-12-28T14:23:50.385Z"
+}

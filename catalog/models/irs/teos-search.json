@@ -1,0 +1,89 @@
+{
+  "name": "irs/teos-search",
+  "display_name": "IRS Teos Search",
+  "type": "api",
+  "vendor": "IRS",
+  "vendor_slug": "irs",
+  "description": "Find a charity or exempt organization and its EIN, see which TEOS databases list it, or enumerate organizations by name fragment in a state.",
+  "tags": [
+    "api",
+    "irs",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "irs",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/irs/teos-search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "by": {
+        "type": "string",
+        "example": "name",
+        "description": "Default: `ein` when the query is nine digits, else `name`."
+      },
+      "city": {
+        "type": "string",
+        "description": "City."
+      },
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "0-based page; default 0."
+      },
+      "rows": {
+        "type": "number",
+        "example": 25,
+        "description": "Page size; default 25."
+      },
+      "query": {
+        "type": "string",
+        "example": "1040",
+        "description": "Organization name (TEOS matches on words) or an EIN (nine digits, optionally NN-NNNNNNN)."
+      },
+      "state": {
+        "type": "string",
+        "description": "USPS code (incl. AA/AE/AP and territories). Pattern: ^[A-Za-z]{2}$."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Continuation from a previous page (the next page number); overrides `page`."
+      },
+      "country": {
+        "type": "string",
+        "description": "Two-letter TEOS country code; default US for name searches, none for EIN searches. Pattern: ^[A-Za-z]{2}$."
+      },
+      "database": {
+        "type": "string",
+        "example": "all",
+        "description": "Default `all` (searchAll)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# IRS Teos Search API\n\nThis API searches the IRS Tax Exempt Organization Search (TEOS) databases by organization name or Employer Identification Number (EIN). It returns matching tax-exempt entities along with their location, EIN, and the specific TEOS databases that list them. Requests require a search query and accept optional filters for target database, city, state, and country.\n\n## Use cases\n\n- Find an organization's EIN from a full or partial organization name.\n- Verify whether a non-profit is currently listed in Pub 78 deductible organizations or the auto-revocation list.\n- List tax-exempt entities operating within a specific city or state.\n- Collect organization EINs to retrieve filed return PDFs and determination letters using irs/teos-get.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/irs/teos-search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"1040\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `by` | string | No | Default: `ein` when the query is nine digits, else `name`. |\n| `city` | string | No | City. |\n| `country` | string | No | Two-letter TEOS country code; default US for name searches, none for EIN searches. Pattern: ^[A-Za-z]{2}$. |\n| `cursor` | string | No | Continuation from a previous page (the next page number); overrides `page`. |\n| `database` | string | No | Default `all` (searchAll). |\n| `page` | number | No | 0-based page; default 0. |\n| `query` | string | Yes | Organization name (TEOS matches on words) or an EIN (nine digits, optionally NN-NNNNNNN). |\n| `rows` | number | No | Page size; default 25. |\n| `state` | string | No | USPS code (incl. AA/AE/AP and territories). Pattern: ^[A-Za-z]{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"by\": \"name\",\n  \"count\": 56,\n  \"database\": \"all\",\n  \"filters\": {\n    \"city\": null,\n    \"country\": \"US\",\n    \"state\": null\n  },\n  \"items\": [\n    {\n      \"city\": \"Broken Arrow\",\n      \"country\": \"US\",\n      \"databases\": [\n        \"pub78\"\n      ],\n      \"dba\": null,\n      \"detail_url\": \"https://apps.irs.gov/app/eos/details/?ein=850491846\",\n      \"ein\": \"850491846\",\n      \"ein_formatted\": \"85-0491846\",\n      \"name\": \"1040 Africa Missions Inc.\",\n      \"state\": \"OK\"\n    }\n  ],\n  \"next_page\": 1,\n  \"page\": 0,\n  \"query\": \"1040\",\n  \"retrieved_at\": \"2026-12-28T06:58:15Z\",\n  \"returned\": 25,\n  \"rows\": 25,\n  \"source_url\": \"https://apps.irs.gov/teos/searchAll/orgName?orgName=1040&country=US&rows=25&page=0&sortBy=name&flow=asc\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Total number of tax-exempt organizations matching the query. |\n| `items[].name` | Official legal name of the organization. |\n| `items[].ein` | Nine-digit unhyphenated Employer Identification Number. |\n| `items[].ein_formatted` | Employer Identification Number formatted as NN-NNNNNNN. |\n| `items[].databases[]` | Specific TEOS database containing records for this organization, such as pub78, determination_letters, or epostcard. |\n| `items[].city` | City of the organization's registered address. |\n| `items[].state` | Two-letter USPS state or territory code of the organization's address. |\n| `items[].detail_url` | IRS web URL for the organization's TEOS profile page. |\n| `next_page` | Zero-based index of the subsequent page of results, or null if no further pages exist. |\n\n## Notes\n\n- The search type (`by`) defaults automatically to `ein` when the query contains nine digits, and to `name` otherwise.\n- Pagination is zero-based using `page` and configured with `rows` (25, 50, or 100); passing `cursor` overrides `page`.\n- Location filters (`city`, `state`, `country`) are supported only when searching all databases, Pub 78, auto-revocation lists, or e-Postcards.\n- Pass the returned EIN to [irs/teos-get](/apis/irs/teos-get) to download returns and full filing records.\n- Data comes from IRS and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/irs/teos-search",
+  "created_at": "2026-12-28T05:41:36.958Z"
+}

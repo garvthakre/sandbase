@@ -1,0 +1,58 @@
+{
+  "name": "mempool-space/address-transactions",
+  "display_name": "mempool.space Address Transactions",
+  "type": "api",
+  "vendor": "mempool.space",
+  "vendor_slug": "mempool-space",
+  "description": "Listing payments into or out of an address, finding when it first or last moved funds, or paging through its full history.",
+  "tags": [
+    "api",
+    "mempool-space",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "mempool-space",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/mempool-space/address-transactions"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "address_param"
+    ],
+    "properties": {
+      "after_txid": {
+        "type": "string",
+        "example": "next_after_txid",
+        "description": "Return the confirmed transactions older than this one; pass the previous page's `next_after_txid`. Pattern: ^[0-9a-fA-F]{64}$."
+      },
+      "address_param": {
+        "type": "string",
+        "example": "12cbQLTFMXRnSzktFkuoG3eHoMeFtpTu3S",
+        "description": "Bitcoin mainnet address: base58 P2PKH (`1...`) or P2SH (`3...`), bech32 segwit v0 (`bc1q...`) or bech32m taproot (`bc1p...`); or a `https://mempool.space/address/<address>` URL. Checksums are verified; testnet addresses are rejected. Pattern: ^(?:[13][1-9A-HJ-NP-Za-km-z]{25,34}|[bB][cC]1[02-9ac-hj-np-zAC-HJ-NP-Z]{8,87}|https?://(?:www\\.)?mempool\\.space/\\S*)$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# mempool.space Address Transactions API\n\nThis API returns the transaction history for a Bitcoin mainnet address in reverse chronological order, displaying transaction IDs, block confirmations, fees, and balance changes. It requires a valid Bitcoin address or mempool.space address URL, with an optional transaction ID for pagination.\n\n## Use cases\n\n- Audit incoming and outgoing payments for a specific Bitcoin address.\n- Determine the exact block heights and timestamps of an address's recent activity.\n- Track individual net satoshi balance changes caused by past transactions.\n- Paginate through the complete historical transaction log of an active address.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/mempool-space/address-transactions\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"address_param\": \"12cbQLTFMXRnSzktFkuoG3eHoMeFtpTu3S\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `address_param` | string | Yes | Bitcoin mainnet address: base58 P2PKH (`1...`) or P2SH (`3...`), bech32 segwit v0 (`bc1q...`) or bech32m taproot (`bc1p...`); or a `https://mempool.space/address/<address>` URL. Checksums are verified; testnet addresses are rejected. Pattern: ^(?:[13][1-9A-HJ-NP-Za-km-z]{25,34}/[bB][cC]1[02-9ac-hj-np-zAC-HJ-NP-Z]{8,87}/https?://(?:www\\.)?mempool\\.space/\\S*)$. |\n| `after_txid` | string | No | Return the confirmed transactions older than this one; pass the previous page's `next_after_txid`. Pattern: ^[0-9a-fA-F]{64}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"address\": \"12cbQLTFMXRnSzktFkuoG3eHoMeFtpTu3S\",\n  \"after_txid\": null,\n  \"api_url\": \"https://mempool.space/api/address/12cbQLTFMXRnSzktFkuoG3eHoMeFtpTu3S/txs\",\n  \"count\": 50,\n  \"mempool_count\": 0,\n  \"next_after_txid\": \"8f33ad7698c23c1ecaeea0133179d01894e6f6cad264e1c3715379fd9dda4e6a\",\n  \"observed_at_ms\": 1798477786377,\n  \"transactions\": [\n    {\n      \"block_height\": 981831,\n      \"block_time\": 1798374038,\n      \"confirmed\": true,\n      \"fee_sats\": 316,\n      \"input_count\": 1,\n      \"net_btc\": \"0.00408999\",\n      \"net_sats\": 408999,\n      \"output_count\": 2,\n      \"received_sats\": 408999,\n      \"sent_sats\": 0,\n      \"txid\": \"b676575ef56cb7a279292e5a70cf12a30d5a8ad9e882fcf449156c67f71d14c9\",\n      \"vsize\": 257\n    }\n  ],\n  \"url\": \"https://mempool.space/address/12cbQLTFMXRnSzktFkuoG3eHoMeFtpTu3S\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `address` | The normalized Bitcoin mainnet address queried. |\n| `count` | The total number of transactions returned in the current page. |\n| `next_after_txid` | The transaction ID to provide in after_txid to retrieve the next page of older confirmed transactions. |\n| `transactions[].txid` | The 64-character hexadecimal transaction hash. |\n| `transactions[].confirmed` | True if the transaction has been included in a block, or false if it is still in the mempool. |\n| `transactions[].block_height` | The block number that confirmed the transaction. |\n| `transactions[].block_time` | Unix timestamp in seconds recording when the confirming block was mined. |\n| `transactions[].net_sats` | Net satoshi change for this address from the transaction, calculated as received minus sent. |\n\n## Notes\n\n- Accepts standard Bitcoin mainnet addresses (P2PKH, P2SH, SegWit v0, and Taproot) or mempool.space address URLs; testnet formats are rejected.\n- The initial page lists unconfirmed transactions first followed by confirmed transactions up to 50 total rows.\n- Paginate through older history by passing the previous page's next_after_txid value into after_txid.\n- For complete input and output breakdowns of an individual transaction, use [mempool-space/get-transaction](/apis/mempool-space/get-transaction).\n- Data comes from mempool.space and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/mempool-space/address-transactions",
+  "created_at": "2026-12-28T14:58:34.793Z"
+}

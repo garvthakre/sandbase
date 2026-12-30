@@ -1,0 +1,68 @@
+{
+  "name": "rockauto/list-catalog-children",
+  "display_name": "RockAuto parts catalog List Catalog Children",
+  "type": "api",
+  "vendor": "RockAuto parts catalog",
+  "vendor_slug": "rockauto",
+  "description": "Traverse make -> year -> model -> engine (carcode) -> category -> part type; then call list_parts with carcode and parttype.",
+  "tags": [
+    "api",
+    "rockauto",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "rockauto",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/rockauto/list-catalog-children"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "make": {
+        "type": "string",
+        "description": "Make exactly as the site lists it (case-insensitive), e.g. `TOYOTA`."
+      },
+      "year": {
+        "type": "string",
+        "example": "2015",
+        "description": "Model year, e.g. `2015`. Requires `make`. Pattern: ^[0-9]{4}$."
+      },
+      "carcode": {
+        "type": "string",
+        "description": "Vehicle id from suggest_vehicle or an engine child. When present, make/year/model are not needed. Pattern: ^[0-9]{1,10}$."
+      },
+      "category": {
+        "type": "string",
+        "example": "Brake & Wheel Hub",
+        "description": "Part category label as listed, e.g. `Brake & Wheel Hub`. Requires `carcode`."
+      },
+      "model_param": {
+        "type": "string",
+        "description": "Model as listed, e.g. `CAMRY`. Requires `make` and `year`."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# RockAuto parts catalog List Catalog Children API\n\nThis endpoint returns one level of the RockAuto parts catalog tree, descending from vehicle makes down to specific part types. Providing no parameters returns all available vehicle makes, while supplying values such as make, year, model, vehicle carcode, and category returns corresponding child nodes. Each child entry provides the identifiers needed to query the next step in the catalog hierarchy.\n\n## Use cases\n\n- Populating dynamic cascading dropdowns for vehicle make, year, model, and engine selection.\n- Resolving a specific vehicle configuration to its numeric carcode identifier.\n- Browsing available replacement part categories and component types for a selected vehicle.\n- Extracting the parttype ID required to fetch catalog inventory items.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/rockauto/list-catalog-children\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `carcode` | string | No | Vehicle id from suggest_vehicle or an engine child. When present, make/year/model are not needed. Pattern: ^[0-9]{1,10}$. |\n| `category` | string | No | Part category label as listed, e.g. `Brake & Wheel Hub`. Requires `carcode`. |\n| `make` | string | No | Make exactly as the site lists it (case-insensitive), e.g. `TOYOTA`. |\n| `model_param` | string | No | Model as listed, e.g. `CAMRY`. Requires `make` and `year`. |\n| `year` | string | No | Model year, e.g. `2015`. Requires `make`. Pattern: ^[0-9]{4}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"children\": [\n    {\n      \"carcode\": null,\n      \"category\": null,\n      \"engine\": null,\n      \"label\": \"ABARTH\",\n      \"make\": \"ABARTH\",\n      \"markets\": [\n        \"US\"\n      ],\n      \"model\": null,\n      \"nodetype\": \"make\",\n      \"parttype\": null,\n      \"url\": \"https://www.rockauto.com/en/catalog/abarth\",\n      \"year\": null\n    }\n  ],\n  \"count\": 304,\n  \"level\": \"makes\",\n  \"observed_at_ms\": 1798474283711,\n  \"parent\": {\n    \"carcode\": null,\n    \"category\": null,\n    \"engine\": null,\n    \"make\": null,\n    \"model\": null,\n    \"year\": null\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `children[]` | List of catalog nodes available under the queried hierarchy level. |\n| `children[].label` | Display text for the node, such as a manufacturer name, model year, or part category. |\n| `children[].nodetype` | Classification of the node in the catalog hierarchy, such as make, model, or parttype. |\n| `children[].markets[]` | Country codes representing regions where this catalog entry applies, such as US, CA, or MX. |\n| `children[].url` | Direct catalog URL on the RockAuto website for this node. |\n| `count` | Total number of child items returned in the current response. |\n| `level` | Name of the current hierarchy depth being viewed, such as makes. |\n| `observed_at_ms` | Unix epoch timestamp in milliseconds indicating when the catalog data was captured. |\n| `parent` | Object containing the parent parameters and identifiers used to query the current level. |\n\n## Notes\n\n- Traverse the hierarchy step-by-step: empty request returns makes, `make` returns years, `make` plus `year` returns models, adding `model_param` returns engines with their `carcode`, `carcode` returns categories, and `carcode` plus `category` returns part types.\n- Supplying `carcode` bypasses make, year, and model parameters; you can also look up a vehicle ID directly using [rockauto/suggest-vehicle](/apis/rockauto/suggest-vehicle).\n- After traversing to the final level and retrieving a `carcode` and `parttype`, call [rockauto/list-parts](/apis/rockauto/list-parts) to view individual part listings.\n- Data comes from RockAuto parts catalog and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/rockauto/list-catalog-children",
+  "created_at": "2026-12-28T15:21:49.987Z"
+}

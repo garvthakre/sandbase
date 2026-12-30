@@ -1,0 +1,79 @@
+{
+  "name": "flightaware/flights-status",
+  "display_name": "FlightAware Flights Status",
+  "type": "api",
+  "vendor": "FlightAware",
+  "vendor_slug": "flightaware",
+  "description": "Get one flight's status by flight number and date: scheduled, estimated and actual times, delay, gates, cancelled or diverted, and for a diversion the airport it actually landed at.",
+  "tags": [
+    "api",
+    "flightaware",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "flightaware",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/flightaware/flights-status"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "ident"
+    ],
+    "properties": {
+      "end": {
+        "type": "string",
+        "description": "Latest scheduled departure, exclusive. ISO 8601 date or date and time, no more than 10 days back or 2 days ahead. A bare date means 00:00 UTC."
+      },
+      "date": {
+        "type": "string",
+        "description": "UTC calendar date of scheduled departure, such as 2026-11-18. Not with start or end."
+      },
+      "ident": {
+        "type": "string",
+        "example": "UAL1234",
+        "description": "Flight number with its airline code, ICAO preferred (UAL1234, or UA1234), an aircraft registration (N123AB), or an fa_flight_id from an earlier result."
+      },
+      "start": {
+        "type": "string",
+        "description": "Earliest scheduled departure, inclusive. ISO 8601 date or date and time, no more than 10 days back or 2 days ahead. A bare date means 00:00 UTC."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous answer, to continue the same list. Omit it for the first page. It expires a few minutes after it was issued; an expired one is refused with cursor_expired."
+      },
+      "max_pages": {
+        "type": "number",
+        "example": 1,
+        "description": "Result sets to fetch in this call, from 1 to 10. One result set is up to 15 flights and is billed on its own. Defaults to 1."
+      },
+      "ident_type": {
+        "type": "string",
+        "example": "designator",
+        "description": "How to read ident. designator is a flight number. When omitted, an ident shaped like an airline code and flight number (B6615, JBU615, UA1) is looked up as a designator first, upper-cased; if that finds no flight it is looked up again the way FlightAware reads it by default, as a registration when it can, so a tail such as HL7601 or N12345 still resolves. Anything else, such as B-6615 or an fa_flight_id, gets FlightAware's default reading. return ident_type to skip the guess and the second lookup."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.06)",
+    "formula_variables": [],
+    "reference_price": 0.06
+  },
+  "readme": "# FlightAware Flights Status API\n\nReturns scheduled, estimated, and actual times, gate assignments, delays, and cancellation or diversion status for flight legs matching an identifier. It requires an airline flight number, aircraft registration tail number, or internal flight ID. Results are ordered newest scheduled departure first, covering roughly 14 days of history and scheduled departures when no date bounds are passed.\n\n## Use cases\n\n- Track departure and arrival gate changes or delays for a specific flight number.\n- Resolve whether a flight was diverted and determine the actual airport it landed at.\n- Inspect operational progress, actual runway times, and aircraft type for an active tail registration.\n- Follow up on a specific flight record using an `fa_flight_id` obtained from an airport board.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/flightaware/flights-status\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"ident\": \"UAL1234\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `ident` | string | Yes | Flight number with its airline code, ICAO preferred (UAL1234, or UA1234), an aircraft registration (N123AB), or an fa_flight_id from an earlier result. |\n| `ident_type` | string | No | How to read ident. designator is a flight number. When omitted, an ident shaped like an airline code and flight number (B6615, JBU615, UA1) is looked up as a designator first, upper-cased; if that finds no flight it is looked up again the way FlightAware reads it by default, as a registration when it can, so a tail such as HL7601 or N12345 still resolves. Anything else, such as B-6615 or an fa_flight_id, gets FlightAware's default reading. return ident_type to skip the guess and the second lookup. |\n| `date` | string | No | UTC calendar date of scheduled departure, such as 2026-11-18. Not with start or end. |\n| `start` | string | No | Earliest scheduled departure, inclusive. ISO 8601 date or date and time, no more than 10 days back or 2 days ahead. A bare date means 00:00 UTC. |\n| `end` | string | No | Latest scheduled departure, exclusive. ISO 8601 date or date and time, no more than 10 days back or 2 days ahead. A bare date means 00:00 UTC. |\n| `max_pages` | number | No | Result sets to fetch in this call, from 1 to 10. One result set is up to 15 flights and is billed on its own. Defaults to 1. |\n| `cursor` | string | No | next_cursor from the previous answer, to continue the same list. Omit it for the first page. It expires a few minutes after it was issued; an expired one is refused with cursor_expired. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"flights\": [\n    {\n      \"actual_in\": null,\n      \"actual_off\": null,\n      \"actual_on\": null,\n      \"actual_out\": null,\n      \"actual_runway_off\": null,\n      \"actual_runway_on\": null,\n      \"aircraft_type\": \"B39M\",\n      \"arrival_delay\": 0,\n      \"atc_ident\": null,\n      \"baggage_claim\": null,\n      \"blocked\": false,\n      \"cancelled\": false,\n      \"codeshares\": [],\n      \"codeshares_iata\": [],\n      \"departure_delay\": 0,\n      \"destination\": {\n        \"city\": \"Denver\",\n        \"code\": \"KDEN\",\n        \"code_iata\": \"DEN\",\n        \"code_icao\": \"KDEN\",\n        \"code_lid\": \"DEN\",\n        \"name\": \"Denver Intl\",\n        \"timezone\": \"America/Denver\"\n      },\n      \"diverted\": false,\n      \"estimated_in\": \"2026-12-30T15:30:00Z\",\n      \"estimated_off\": \"2026-12-30T13:10:00Z\",\n      \"estimated_on\": \"2026-12-30T15:20:00Z\",\n      \"estimated_out\": \"2026-12-30T13:00:00Z\",\n      \"fa_flight_id\": \"UAL1234-1798422115-fa-16p\",\n      \"filed_airspeed\": 335,\n      \"filed_altitude\": null,\n      \"filed_ete\": 7800,\n      \"flight_number\": \"1234\",\n      \"gate_destination\": null,\n      \"gate_origin\": null,\n      \"ident\": \"UAL1234\",\n      \"ident_iata\": \"UA1234\",\n      \"ident_icao\": \"UAL1234\",\n      \"inbound_fa_flight_id\": \"UAL778-1798358310-airline-586p\",\n      \"operator\": \"UAL\",\n      \"operator_iata\": \"UA\",\n      \"operator_icao\": \"UAL\",\n      \"origin\": {\n        \"city\": \"Spokane\",\n        \"code\": \"KGEG\",\n        \"code_iata\": \"GEG\",\n        \"code_icao\": \"KGEG\",\n        \"code_lid\": \"GEG\",\n        \"name\": \"Spokane Intl\",\n        \"timezone\": \"America/Los_Angeles\"\n      },\n      \"position_only\": false,\n      \"progress_percent\": 0,\n      \"registration\": \"N17461\",\n      \"route\": null\n    }\n  ],\n  \"next_cursor\": \"30902d6edb90ae9\",\n  \"num_pages\": 1\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `flights[].ident` | The airline and flight number identifier submitted or resolved for the leg, such as UAL1234. |\n| `flights[].fa_flight_id` | Unique internal FlightAware identifier assigned to this specific flight leg. |\n| `flights[].status` | Current textual status summary of the flight, such as Scheduled, En Route, or Landed. |\n| `flights[].cancelled` | Boolean indicating whether the scheduled flight leg was cancelled. |\n| `flights[].diverted` | Boolean flag indicating if the flight was diverted from its scheduled destination. |\n| `flights[].scheduled_out` | Scheduled gate departure time as an ISO 8601 UTC timestamp. |\n| `flights[].estimated_in` | Estimated gate arrival time as an ISO 8601 UTC timestamp. |\n| `flights[].origin.code_iata` | IATA three-letter airport code for the origin airport. |\n| `flights[].destination.code_iata` | IATA three-letter airport code for the destination airport. |\n| `next_cursor` | Opaque pagination string to fetch the next set of up to 15 results; expires within minutes. |\n\n## Notes\n\n- Date filtering accepts either `date` (UTC departure date) or a range using `start` and `end` spanning at most 10 days in the past to 2 days in the future, but `date` cannot be combined with range parameters.\n- When a flight is diverted, the original leg is marked diverted and cancelled with no landing time, while a second record sharing the same `fa_flight_id` reflects the leg to the actual diversion airport.\n- Pagination uses `cursor` and returns up to 15 flights per page; cursors expire after a few minutes and will return `cursor_expired` if reused late.\n- Data comes from FlightAware and is returned as the source publishes it.\n\n## Pricing\n\n$0.06 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/flightaware/flights-status",
+  "created_at": "2026-12-28T05:12:43.173Z"
+}

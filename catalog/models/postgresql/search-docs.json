@@ -1,0 +1,67 @@
+{
+  "name": "postgresql/search-docs",
+  "display_name": "PostgreSQL Search Docs",
+  "type": "api",
+  "vendor": "PostgreSQL",
+  "vendor_slug": "postgresql",
+  "description": "To find relevant PostgreSQL SQL reference pages, configuration parameters, or administration docs by keyword.",
+  "tags": [
+    "api",
+    "postgresql",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "postgresql",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/postgresql/search-docs"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "1-based search results page number (default 1)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum results to return from the page (default 20)."
+      },
+      "query": {
+        "type": "string",
+        "example": "vacuum",
+        "description": "Search query string (e.g. 'vacuum', 'make INDEX', 'pg_stat_activity')."
+      },
+      "version": {
+        "type": "string",
+        "description": "PostgreSQL docs version ('current', 'devel', or major version like '17')."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# PostgreSQL Search Docs API\n\nThe PostgreSQL Search Docs API queries the official PostgreSQL documentation for a specific keyword or phrase across designated documentation releases. It requires a search query and accepts optional parameters for release version, page number, and result count limit. It returns matching document titles, URLs, ranked positions, and text snippets.\n\n## Use cases\n\n- Look up syntax and arguments for specific SQL commands like VACUUM or CREATE INDEX.\n- Find configuration parameter descriptions and default values within server administration docs.\n- Retrieve version-specific documentation links to surface inside developer tools or IDE extensions.\n- Resolve database error terms or internal function names to their official reference chapters.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/postgresql/search-docs\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"vacuum\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Maximum results to return from the page (default 20). |\n| `page` | number | No | 1-based search results page number (default 1). |\n| `query` | string | Yes | Search query string (e.g. 'vacuum', 'make INDEX', 'pg_stat_activity'). |\n| `version` | string | No | PostgreSQL docs version ('current', 'devel', or major version like '17'). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 20,\n  \"has_next_page\": true,\n  \"page\": 1,\n  \"query\": \"vacuum\",\n  \"results\": [\n    {\n      \"rank\": 1,\n      \"score\": null,\n      \"snippet\": \"... Vacuuming Prev Up Chapter 24. Routine Database Maintenance Tasks Home Next 24.1. Routine Vacuuming 24.1.1. Vacuuming ...\",\n      \"title\": \"PostgreSQL: Documentation: 19: 24.1. Routine Vacuuming\",\n      \"url\": \"https://www.postgresql.org/docs/current/routine-vacuuming.html\"\n    }\n  ],\n  \"version\": \"current\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of results returned on the current page. |\n| `has_next_page` | Boolean flag indicating whether additional pages of search results are available. |\n| `page` | The current 1-based page number of the returned search results. |\n| `query` | The search keyword or phrase submitted in the request. |\n| `version` | The documentation version searched, such as 'current', 'devel', or a major release number. |\n| `results[].rank` | The 1-based ordinal position of the item within the search results. |\n| `results[].score` | The relevance score assigned to the match, represented as a float or null. |\n| `results[].snippet` | An excerpt from the documentation page displaying matching text context. |\n| `results[].title` | The full title of the matching PostgreSQL documentation page. |\n| `results[].url` | The absolute HTTPS URL to the documentation page on postgresql.org. |\n\n## Notes\n\n- Results are paginated using 1-based indexing via the 'page' parameter, returning up to the number of items set in 'limit' (default is 20).\n- The 'version' parameter accepts release labels such as 'current', 'devel', or specific major version numbers like '17'.\n- URLs retrieved from results can be fetched in full using the [postgresql/get-doc-page](/apis/postgresql/get-doc-page) API.\n- Data comes from PostgreSQL and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/postgresql/search-docs",
+  "created_at": "2026-12-28T15:14:58.597Z"
+}

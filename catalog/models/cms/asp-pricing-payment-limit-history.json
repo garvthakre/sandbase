@@ -1,0 +1,62 @@
+{
+  "name": "cms/asp-pricing-payment-limit-history",
+  "display_name": "CMS Medicare Drug Prices Asp Pricing Payment Limit History",
+  "type": "api",
+  "vendor": "CMS Medicare Drug Prices",
+  "vendor_slug": "cms",
+  "description": "For \"how has Medicare's Part B payment limit for Keytruda (J9271) changed since 2021\", \"track a biosimilar's payment limit quarter by quarter\" or \"when did J9299 first get a payment limit\".",
+  "tags": [
+    "api",
+    "cms",
+    "health"
+  ],
+  "capabilities": [
+    "api",
+    "cms",
+    "health"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/cms/asp-pricing-payment-limit-history"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "hcpcs"
+    ],
+    "properties": {
+      "to": {
+        "type": "string",
+        "description": "Last quarter to read; defaults to the newest. Pattern: ^[0-9]{4}-[Qq][1-4]$."
+      },
+      "from": {
+        "type": "string",
+        "example": "2024-Q1",
+        "description": "First quarter to read, `2024-Q1`; defaults to the oldest CMS links. Pattern: ^[0-9]{4}-[Qq][1-4]$."
+      },
+      "hcpcs": {
+        "type": "string",
+        "example": "J9271",
+        "description": "A HCPCS Level II code, a letter and four digits: `J9271`. CPT codes (five digits) are AMA copyright and not served."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# CMS Medicare Drug Prices Asp Pricing Payment Limit History API\n\nThis API returns the quarterly Medicare Part B payment allowance limit history for a single HCPCS Level II drug code starting from 2021-Q1. It requires a HCPCS Level II code and accepts optional start and end quarters to constrain the range. Each record includes payment limits per billing unit, effective dates, underlying ASP data quarters, and source file metadata.\n\n## Use cases\n\n- Track historical quarterly payment allowance changes for a specific biologic like pembrolizumab (J9271).\n- Determine the exact quarter and file when a newly approved drug or biosimilar first appeared with an established payment limit.\n- Compare payment limits across consecutive quarters to monitor pricing trends for Medicare Part B reimbursement.\n- Verify the specific CMS ASP data quarter and source file underlying a past Medicare Part B payment calculation.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/cms/asp-pricing-payment-limit-history\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"hcpcs\": \"J9271\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `from` | string | No | First quarter to read, `2024-Q1`; defaults to the oldest CMS links. Pattern: ^[0-9]{4}-[Qq][1-4]$. |\n| `hcpcs` | string | Yes | A HCPCS Level II code, a letter and four digits: `J9271`. CPT codes (five digits) are AMA copyright and not served. |\n| `to` | string | No | Last quarter to read; defaults to the newest. Pattern: ^[0-9]{4}-[Qq][1-4]$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"dosage\": \"1 MG\",\n  \"hcpcs_code\": \"J9271\",\n  \"license\": {\n    \"attribution\": \"Source: Centers for Medicare & Medicaid Services (CMS), Medicare Part B Drug Average Sales Price (ASP) payment allowance limits and ASP NDC-HCPCS crosswalk. ...\",\n    \"name\": \"Public domain (U.S. Government work)\",\n    \"url\": \"https://www.cms.gov/about-cms/web-policies-important-links/about-website/link-to-us\"\n  },\n  \"quarters\": [\n    {\n      \"asp_data_quarter\": \"2020-Q3\",\n      \"blood_limit\": null,\n      \"coinsurance_percentage\": null,\n      \"dosage\": \"1 MG\",\n      \"effective_from\": \"2021-01-01\",\n      \"effective_to\": \"2021-03-31\",\n      \"file_name\": \"section 508 version of January 2021 ASP Pricing File updated 112321.csv\",\n      \"file_url\": \"https://www.cms.gov/files/zip/january-2021-asp-pricing-file.zip\",\n      \"notes\": null,\n      \"payment_limit\": 50.648,\n      \"quarter\": \"2021-Q1\",\n      \"vaccine_limit\": null\n    }\n  ],\n  \"quarters_read\": 25,\n  \"quarters_without_code\": [],\n  \"short_description\": \"Inj pembrolizumab\",\n  \"source_url\": \"https://www.cms.gov/medicare/payment/part-b-drugs/asp-pricing-files\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `hcpcs_code` | The HCPCS Level II code requested, consisting of a single letter followed by four digits. |\n| `dosage` | The standard billing unit and strength associated with the drug code, such as '1 MG'. |\n| `short_description` | The CMS short text description for the HCPCS code. |\n| `quarters[].quarter` | The calendar year and quarter format (YYYY-QQ) representing the pricing period. |\n| `quarters[].payment_limit` | The Medicare Part B payment allowance limit in USD per billing unit. |\n| `quarters[].effective_from` | The start date of the quarter's pricing limit in YYYY-MM-DD format. |\n| `quarters[].effective_to` | The end date of the quarter's pricing limit in YYYY-MM-DD format. |\n| `quarters[].asp_data_quarter` | The earlier calendar quarter whose manufacturer-reported Average Sales Price data determined the payment limit. |\n| `quarters[].file_name` | The specific CSV filename from the CMS ASP pricing release that contained the record. |\n| `quarters_without_code` | A list of quarters evaluated in the range where the specified HCPCS code was not present in the CMS file. |\n\n## Notes\n\n- The `hcpcs` parameter accepts HCPCS Level II codes only (one letter and four digits); 5-digit numeric CPT codes are not supported.\n- The optional `from` and `to` parameters must match the `YYYY-Q#` pattern (e.g., `2024-Q1`).\n- To find a drug's HCPCS Level II code before requesting historical data, query [cms/asp-pricing-payment-limits](/apis/cms/asp-pricing-payment-limits).\n- If a code does not appear in any scanned file within the requested range, the API returns a `not_found` result.\n- Data comes from CMS Medicare Drug Prices and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/cms/asp-pricing-payment-limit-history",
+  "created_at": "2026-12-28T14:20:23.333Z"
+}

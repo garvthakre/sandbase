@@ -1,0 +1,78 @@
+{
+  "name": "admin-ch/search-legislation",
+  "display_name": "Fedlex Search Legislation",
+  "type": "api",
+  "vendor": "Fedlex",
+  "vendor_slug": "admin-ch",
+  "description": "Finding Swiss federal acts, ordinances, or treaties by title or SR classification number across German, French, Italian, English, or Romansh.",
+  "tags": [
+    "api",
+    "admin-ch",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "admin-ch",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/admin-ch/search-legislation"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum items per page (default 20, max 100)."
+      },
+      "query": {
+        "type": "string",
+        "description": "Optional case-insensitive title substring filter."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Zero-based result offset (default 0)."
+      },
+      "language": {
+        "type": "string",
+        "example": "de",
+        "description": "Title language code: de, fr, it, en (default), or rm."
+      },
+      "sr_number": {
+        "type": "string",
+        "description": "Optional Swiss Systematic Collection (SR) number prefix filter (e.g. 101, 210)."
+      },
+      "continuation": {
+        "type": "string",
+        "description": "Opaque offset cursor from a previous page."
+      },
+      "in_force_only": {
+        "type": "boolean",
+        "example": false,
+        "description": "When true, return only legislation currently in force."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Fedlex Search Legislation API\n\nThis API searches consolidated Swiss federal legislation from the Classified Compilation (Systematische Rechtssammlung / SR) published on Fedlex. It returns matching legal acts, ordinances, and treaties with their SR numbers, European Legislation Identifier (ELI) metadata, and publication dates. All request parameters—including title keywords, SR number prefixes, language, and in-force status—are optional.\n\n## Use cases\n\n- Find Swiss federal statutes and ordinances matching specific legal or regulatory keywords.\n- Retrieve all bilateral treaties categorized under a specific SR classification prefix.\n- Filter the Swiss legislative corpus to display only acts that are currently in force.\n- Lookup official legislation titles and identifiers in German, French, Italian, Romansh, or English.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/admin-ch/search-legislation\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `continuation` | string | No | Opaque offset cursor from a previous page. |\n| `in_force_only` | boolean | No | When true, return only legislation currently in force. |\n| `language` | string | No | Title language code: de, fr, it, en (default), or rm. |\n| `limit` | number | No | Maximum items per page (default 20, max 100). |\n| `offset` | number | No | Zero-based result offset (default 0). |\n| `query` | string | No | Optional case-insensitive title substring filter. |\n| `sr_number` | string | No | Optional Swiss Systematic Collection (SR) number prefix filter (e.g. 101, 210). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"continuation\": \"20\",\n  \"items\": [\n    {\n      \"date_document\": \"2019-02-25\",\n      \"date_entry_in_force\": \"2021-01-01\",\n      \"eli_path\": \"eli/cc/2020/1059\",\n      \"eli_uri\": \"https://fedlex.data.admin.ch/eli/cc/2020/1059\",\n      \"fedlex_url\": \"https://www.fedlex.admin.ch/eli/cc/2020/1059/en\",\n      \"in_force\": true,\n      \"sr_number\": \"0.142.113.672\",\n      \"title\": \"Agreement of 25 February 2019 between the Swiss Confederation and the United Kingdom of Great Britain and Northern Ireland on Citizens’ Rights following the ...\",\n      \"title_short\": null\n    }\n  ],\n  \"language\": \"en\",\n  \"limit\": 20,\n  \"offset\": 0,\n  \"source_url\": \"https://fedlex.data.admin.ch/sparqlendpoint\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `continuation` | Opaque cursor string used to fetch the subsequent page of results. |\n| `items[].sr_number` | Systematic Collection (SR) classification number assigned to the legislation. |\n| `items[].title` | Full title of the legal act in the selected language. |\n| `items[].eli_uri` | Canonical European Legislation Identifier (ELI) URI for the legal document on Fedlex. |\n| `items[].fedlex_url` | Direct URL to view the consolidated legal text on the Fedlex portal. |\n| `items[].date_entry_in_force` | Effective date when the legislation came into force, formatted as YYYY-MM-DD. |\n| `items[].date_document` | Original adoption or signature date of the legal act, formatted as YYYY-MM-DD. |\n| `items[].in_force` | Boolean indicating whether the legislation is currently in effect, or null if unrecorded. |\n\n## Notes\n\n- Results can be paginated using either `offset` and `limit` (up to 100 items per page, default 20) or by passing the `continuation` token.\n- The `language` parameter accepts `de`, `fr`, `it`, `rm`, or `en` (the default).\n- Use [admin-ch/get-legislation](/apis/admin-ch/get-legislation) with the retrieved ELI path or SR number to fetch full details for a specific act.\n- Data comes from Fedlex and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/admin-ch/search-legislation",
+  "created_at": "2026-12-28T13:52:33.187Z"
+}

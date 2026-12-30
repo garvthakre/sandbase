@@ -1,0 +1,77 @@
+{
+  "name": "firms-modaps-eosdis-nasa/fires-area",
+  "display_name": "NASA FIRMS active fire detections Fires Area",
+  "type": "api",
+  "vendor": "NASA FIRMS active fire detections",
+  "vendor_slug": "firms-modaps-eosdis-nasa",
+  "description": "Current hotspots around one place (an air base, a city, a park) rather than a whole file.",
+  "tags": [
+    "api",
+    "firms-modaps-eosdis-nasa",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "firms-modaps-eosdis-nasa",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/firms-modaps-eosdis-nasa/fires-area"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "area",
+      "source"
+    ],
+    "properties": {
+      "area": {
+        "type": "string",
+        "example": "46.0,29.0,50.0,32.0",
+        "description": "`world` or `west,south,east,north` in decimal degrees (longitude -180..180, latitude -90..90, west < east, south < north). Pattern: ^(world|-?\\d{1,3}(\\.\\d+)?,-?\\d{1,2}(\\.\\d+)?,-?\\d{1,3}(\\.\\d+)?,-?\\d{1,2}(\\.\\d+)?)$."
+      },
+      "date": {
+        "type": "string",
+        "description": "Last day of the range, UTC. Keyed mode passes it to the API; keyless mode only accepts dates covered by the 7-day files. Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      },
+      "limit": {
+        "type": "number",
+        "example": 5000,
+        "description": "Maximum records returned; `truncated` says when more matched."
+      },
+      "source": {
+        "type": "string",
+        "example": "VIIRS_SNPP_NRT",
+        "description": "FIRMS source product name as used by /api/area. Keyless mode maps the NRT products to the file families; the `_SP` archives need `map_key`."
+      },
+      "map_key": {
+        "type": "string",
+        "description": "FIRMS MAP_KEY (32 lowercase hex characters, free by email at /api/map_key/). Omit to use the keyless files. Pattern: ^[0-9a-f]{32}$."
+      },
+      "day_range": {
+        "type": "number",
+        "example": 1,
+        "description": "Days of data ending at `date` (or now). Each day counts as one transaction against the key's 5000 per 10 minutes. 1 is the current UTC date only, so it is empty until that day's first overpass is published; pass 2 to include yesterday."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NASA FIRMS active fire detections Fires Area API\n\nThis API returns active fire detection hotspots within a designated geographical bounding box or globally over a 1- to 5-day window. It requires an `area` coordinate string and a satellite sensor `source` identifier. Optional parameters allow filtering by UTC date, day range, result limits, and MAP_KEY authentication for historical or standard processing archives.\n\n## Use cases\n\n- Monitoring near-real-time wildfire outbreaks within the boundaries of a national park or protected forest.\n- Checking active thermal anomalies in proximity to industrial facilities or transportation corridors.\n- Tracking agricultural burn activity across a specific municipal or agricultural district over the past 48 hours.\n- Assessing active hotspot detections near an airport or air base during ongoing regional fire events.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/firms-modaps-eosdis-nasa/fires-area\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"area\": \"46.0,29.0,50.0,32.0\", \"source\": \"VIIRS_SNPP_NRT\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `area` | string | Yes | `world` or `west,south,east,north` in decimal degrees (longitude -180..180, latitude -90..90, west < east, south < north). Pattern: ^(world/-?\\d{1,3}(\\.\\d+)?,-?\\d{1,2}(\\.\\d+)?,-?\\d{1,3}(\\.\\d+)?,-?\\d{1,2}(\\.\\d+)?)$. |\n| `date` | string | No | Last day of the range, UTC. Keyed mode passes it to the API; keyless mode only accepts dates covered by the 7-day files. Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `day_range` | number | No | Days of data ending at `date` (or now). Each day counts as one transaction against the key's 5000 per 10 minutes. 1 is the current UTC date only, so it is empty until that day's first overpass is published; pass 2 to include yesterday. |\n| `limit` | number | No | Maximum records returned; `truncated` says when more matched. |\n| `map_key` | string | No | FIRMS MAP_KEY (32 lowercase hex characters, free by email at /api/map_key/). Omit to use the keyless files. Pattern: ^[0-9a-f]{32}$. |\n| `source` | string | Yes | FIRMS source product name as used by /api/area. Keyless mode maps the NRT products to the file families; the `_SP` archives need `map_key`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"area\": \"46.0,29.0,50.0,32.0\",\n  \"bbox\": {\n    \"east\": 50,\n    \"north\": 32,\n    \"south\": 29,\n    \"west\": 46\n  },\n  \"count\": 0,\n  \"date\": null,\n  \"day_range\": 1,\n  \"matched\": 0,\n  \"mode\": \"active_fire_file\",\n  \"observed_at_ms\": 1798476184291,\n  \"publication_id\": \"SUOMI_VIIRS_C2_Northern_and_Central_Africa_24h.csv@fe0401e40606fd90dd4cf24dff508a93539089a4aecf701e2a3c85851fe9bf40\",\n  \"published_at\": \"2026-11-12T15:50:09Z\",\n  \"records\": [],\n  \"retrieved_at\": \"2026-12-28T16:43:04Z\",\n  \"source\": \"VIIRS_SNPP_NRT\",\n  \"source_url\": \"https://firms.modaps.eosdis.nasa.gov/data/active_fire/suomi-npp-viirs-c2/csv/SUOMI_VIIRS_C2_Northern_and_Central_Africa_24h.csv\",\n  \"truncated\": false\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `area` | The requested bounding coordinates in decimal degrees formatted as west,south,east,north, or the string world. |\n| `bbox.east` | Eastern boundary longitude of the bounding box in decimal degrees. |\n| `bbox.north` | Northern boundary latitude of the bounding box in decimal degrees. |\n| `count` | Number of fire detection records included in the current response. |\n| `matched` | Total number of fire detections matching the area and date criteria before truncation. |\n| `mode` | Execution method used to retrieve the data, indicating whether it was pulled from an active fire file or directly from the keyed API. |\n| `published_at` | ISO 8601 UTC timestamp indicating when the underlying active fire source file was published. |\n| `records` | Array containing individual fire detection record objects. |\n| `source` | The satellite product identifier queried, such as VIIRS_SNPP_NRT. |\n| `truncated` | Boolean flag indicating true if the matching records exceeded the requested limit. |\n\n## Notes\n\n- The `area` parameter requires coordinates formatted as `west,south,east,north` in decimal degrees, where west is strictly less than east and south is strictly less than north.\n- A `day_range` of 1 queries only the current UTC day and will return empty results until the first satellite overpass of the day is processed and published.\n- Standard processing archives (`_SP` sources) and dates older than the 7-day rolling window require a 32-character hexadecimal `map_key`.\n- Check satellite update schedules and processing latency across platforms using [firms-modaps-eosdis-nasa/source-status](/apis/firms-modaps-eosdis-nasa/source-status).\n- Data comes from NASA FIRMS active fire detections and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/firms-modaps-eosdis-nasa/fires-area",
+  "created_at": "2026-12-28T14:38:11.924Z"
+}

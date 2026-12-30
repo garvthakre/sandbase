@@ -1,0 +1,168 @@
+{
+  "name": "federalregister/facet-counts",
+  "display_name": "Federal Register Facet Counts",
+  "type": "api",
+  "vendor": "Federal Register",
+  "vendor_slug": "federalregister",
+  "description": "Sizing a query before paging, splitting a large result set into date windows (the search caps at 50 pages) or seeing which agencies post on a subject.",
+  "tags": [
+    "api",
+    "federalregister",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "federalregister",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/federalregister/facet-counts"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "facet"
+    ],
+    "properties": {
+      "rin": {
+        "type": "string",
+        "example": "1653-AB01",
+        "description": "Regulation Identifier Number (e.g. `1653-AB01`). Pattern: ^[0-9]{4}-[A-Z0-9]{4}$."
+      },
+      "term": {
+        "type": "string",
+        "example": "|",
+        "description": "Full-text search term; the site's boolean grammar (`|`, `-`, quotes) is passed through."
+      },
+      "facet": {
+        "type": "string",
+        "example": "daily",
+        "description": "Grouping. `daily`/`weekly` need a publication date window (`publication_date_from`/`_to`)."
+      },
+      "types": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"RULE\"]"
+        ],
+        "description": "RULE (final rule), PRORULE (proposed rule), NOTICE, PRESDOCU."
+      },
+      "agencies": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"federal-aviation-administration\"]"
+        ],
+        "description": "Agency slugs (`federal-aviation-administration`); see `agencies`."
+      },
+      "cfr_part": {
+        "type": "string",
+        "example": "107",
+        "description": "CFR part or part range (`107`, `1-50`). Pattern: ^[0-9]+(-[0-9]+)?$."
+      },
+      "sections": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "federalregister.gov sections: business-and-industry, environment, health-and-public-welfare, money, science-and-technology, world."
+      },
+      "cfr_title": {
+        "type": "number",
+        "example": 10,
+        "description": "CFR title affected; required when `cfr_part` is set."
+      },
+      "docket_id": {
+        "type": "string",
+        "example": "ICEB-2026-0100",
+        "description": "Agency docket number (e.g. `ICEB-2026-0100`)."
+      },
+      "presidents": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"donald-trump\"]"
+        ],
+        "description": "Signing president slugs (`donald-trump`, `joe-biden`, `barack-obama`, ...)."
+      },
+      "near_within": {
+        "type": "number",
+        "example": 10,
+        "description": "Miles from `near_location` (default 25 on the site)."
+      },
+      "significant": {
+        "type": "boolean",
+        "example": false,
+        "description": "Deemed significant under EO 12866 (true) or not (false)."
+      },
+      "near_location": {
+        "type": "string",
+        "example": "City, ST",
+        "description": "Location search: ZIP code or `City, ST`."
+      },
+      "effective_date_to": {
+        "type": "string",
+        "description": "Effective on or before (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "effective_date_from": {
+        "type": "string",
+        "description": "Effective on or after (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "publication_date_on": {
+        "type": "string",
+        "description": "Exact publication date (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "publication_date_to": {
+        "type": "string",
+        "description": "Published on or before (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "publication_date_from": {
+        "type": "string",
+        "description": "Published on or after (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "publication_date_year": {
+        "type": "number",
+        "example": 2026,
+        "description": "Published in this year."
+      },
+      "presidential_document_types": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"determination\"]"
+        ],
+        "description": "Presidential document subtype; only meaningful with `types: [\"PRESDOCU\"]`."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Federal Register Facet Counts API\n\nThe Federal Register Facet Counts API returns document counts grouped by categories such as agency, topic, section, document type, or time intervals. It requires a target `facet` parameter and accepts standard search filters like dates, keywords, CFR references, and agency slugs to define the document pool. Use it to analyze posting patterns or measure result set sizes before executing document queries.\n\n## Use cases\n\n- Check total matching records before paginating queries in the search API to avoid hitting the 50-page retrieval limit.\n- Divide high-volume searches into balanced date windows using daily, weekly, or monthly document counts.\n- Identify which federal agencies publish the most rules or notices on a specific topic or keyword.\n- Track the volume of final rules, proposed rules, or presidential determinations issued over a calendar year.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/federalregister/facet-counts\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"facet\": \"daily\", \"publication_date_year\": 2026}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `agencies` | array<string> | No | Agency slugs (`federal-aviation-administration`); see `agencies`. |\n| `cfr_part` | string | No | CFR part or part range (`107`, `1-50`). Pattern: ^[0-9]+(-[0-9]+)?$. |\n| `cfr_title` | number | No | CFR title affected; required when `cfr_part` is set. |\n| `docket_id` | string | No | Agency docket number (e.g. `ICEB-2026-0100`). |\n| `effective_date_from` | string | No | Effective on or after (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `effective_date_to` | string | No | Effective on or before (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `facet` | string | Yes | Grouping. `daily`/`weekly` need a publication date window (`publication_date_from`/`_to`). |\n| `near_location` | string | No | Location search: ZIP code or `City, ST`. |\n| `near_within` | number | No | Miles from `near_location` (default 25 on the site). |\n| `presidential_document_types` | array<string> | No | Presidential document subtype; only meaningful with `types: [\"PRESDOCU\"]`. |\n| `presidents` | array<string> | No | Signing president slugs (`donald-trump`, `joe-biden`, `barack-obama`, ...). |\n| `publication_date_from` | string | No | Published on or after (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `publication_date_on` | string | No | Exact publication date (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `publication_date_to` | string | No | Published on or before (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `publication_date_year` | number | No | Published in this year. |\n| `rin` | string | No | Regulation Identifier Number (e.g. `1653-AB01`). Pattern: ^[0-9]{4}-[A-Z0-9]{4}$. |\n| `sections` | array<string> | No | federalregister.gov sections: business-and-industry, environment, health-and-public-welfare, money, science-and-technology, world. |\n| `significant` | boolean | No | Deemed significant under EO 12866 (true) or not (false). |\n| `term` | string | No | Full-text search term; the site's boolean grammar (`/`, `-`, quotes) is passed through. |\n| `types` | array<string> | No | RULE (final rule), PRORULE (proposed rule), NOTICE, PRESDOCU. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"buckets\": [\n    {\n      \"count\": 0,\n      \"key\": \"2026-01-01\",\n      \"name\": \"01/01/2026\"\n    }\n  ],\n  \"facet\": \"daily\",\n  \"observed_at_ms\": 1798442585476,\n  \"source_url\": \"https://www.federalregister.gov/api/v1/documents/facets/daily?conditions%5Bpublication_date%5D%5Byear%5D=2026\",\n  \"total\": 25678\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `buckets` | An array of grouping objects containing document counts for each facet partition. |\n| `buckets[].count` | The total number of Federal Register documents matching the query within this bucket. |\n| `buckets[].key` | The machine-readable identifier for the bucket, such as an ISO 8601 date string (YYYY-MM-DD) or an agency slug. |\n| `buckets[].name` | The display label for the bucket, such as a formatted date (MM/DD/YYYY) or human-readable title. |\n| `facet` | The grouping dimension requested for the aggregation, such as daily, weekly, or agency. |\n| `observed_at_ms` | Unix timestamp in milliseconds indicating when the facet data was generated. |\n| `source_url` | The canonical URL on federalregister.gov representing the upstream faceted query. |\n| `total` | The cumulative count of all matching documents across all returned buckets. |\n\n## Notes\n\n- Setting `facet` to `daily` or `weekly` requires providing a publication date range using parameters such as `publication_date_from` and `publication_date_to`, or `publication_date_year`.\n- If you specify `cfr_part`, the `cfr_title` parameter is mandatory.\n- Use this endpoint to plan result windows before fetching full document lists with [federalregister/search-documents](/apis/federalregister/search-documents), which caps results at 50 pages.\n- Data comes from Federal Register and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/federalregister/facet-counts",
+  "created_at": "2026-12-28T05:10:14.241Z"
+}

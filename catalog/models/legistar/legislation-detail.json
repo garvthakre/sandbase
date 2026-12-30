@@ -1,0 +1,69 @@
+{
+  "name": "legistar/legislation-detail",
+  "display_name": "Legistar Legislation Detail",
+  "type": "api",
+  "vendor": "Legistar",
+  "vendor_slug": "legistar",
+  "description": "One legislative file by its numeric Legistar MatterId (matter_id from legislation_search, or the ID= parameter of a LegislationDetail.aspx URL): the matter summary plus, by default, its sponsors, action history (each…",
+  "tags": [
+    "api",
+    "legistar",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "legistar",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/legistar/legislation-detail"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "client",
+      "matter_id"
+    ],
+    "properties": {
+      "client": {
+        "type": "string",
+        "example": "seattle",
+        "description": "Legistar client slug: the subdomain of the city's or county's legistar.com portal (seattle for seattle.legistar.com). Open clients verified 2026-10-27 include seattle, denver, pittsburgh, baltimore, oakland, milwaukee, mecklenburg, sanjose, cabq, boston, metro, nashville, columbus, kingcounty, louisville, stpaul, pima, phoenix, alexandria, sonoma-county and madison. nyc and phila need a Legistar token (upstream_blocked); an unknown slug is not_found. Pattern: ^[a-z0-9][a-z0-9-]{1,39}$."
+      },
+      "include": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"sponsors\"]"
+        ],
+        "description": "Sections to fetch (one extra request each). Defaults to all three; sections not requested are null."
+      },
+      "matter_id": {
+        "type": "number",
+        "example": 17797,
+        "description": "Legistar MatterId."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Legistar Legislation Detail API\n\nThis API retrieves full details for a single legislative file from a municipality's Legistar portal using its numeric matter ID. It requires the client subdomain and the matter ID, returning the record's summary attributes along with optional sections for sponsors, legislative action history, and attached files.\n\n## Use cases\n\n- Track the progress and outcome of a specific municipal ordinance through committee votes and floor actions.\n- Download attached staff reports, fiscal notes, and presentation slides associated with a council resolution.\n- Display detailed bill metadata and official sponsor lists within a civic dashboard.\n- Deep-link users directly to official public portal pages using the generated source URL and unique matter GUID.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/legistar/legislation-detail\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"client\": \"seattle\", \"matter_id\": 17797}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `client` | string | Yes | Legistar client slug: the subdomain of the city's or county's legistar.com portal (seattle for seattle.legistar.com). Open clients verified 2026-10-27 include seattle, denver, pittsburgh, baltimore, oakland, milwaukee, mecklenburg, sanjose, cabq, boston, metro, nashville, columbus, kingcounty, louisville, stpaul, pima, phoenix, alexandria, sonoma-county and madison. nyc and phila need a Legistar token (upstream_blocked); an unknown slug is not_found. Pattern: ^[a-z0-9][a-z0-9-]{1,39}$. |\n| `include` | array<string> | No | Sections to fetch (one extra request each). Defaults to all three; sections not requested are null. |\n| `matter_id` | number | Yes | Legistar MatterId. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"client\": \"seattle\",\n  \"included\": [\n    \"sponsors\"\n  ],\n  \"license\": {\n    \"attribution\": \"seattle legislative records, published through the Legistar Web API (Granicus)\",\n    \"name\": \"Public record\",\n    \"url\": \"https://seattle.legistar.com\"\n  },\n  \"observed_at_ms\": 1798442315737,\n  \"operation\": \"legislation_detail\",\n  \"record\": {\n    \"agenda_date\": \"2026-12-15\",\n    \"api_url\": \"https://webapi.legistar.com/v1/seattle/matters/17797\",\n    \"attachments\": [\n      {\n        \"attachment_id\": 50372,\n        \"file_name\": \"439f307d-77f1-47fc-9679-88205fd8b838.pdf\",\n        \"is_hyperlink\": false,\n        \"is_supporting_document\": false,\n        \"last_modified_utc\": \"2026-12-14T18:38:15.297Z\",\n        \"matter_version\": \"0\",\n        \"name\": \"Minutes\",\n        \"url\": \"https://legistar2.granicus.com/seattle/attachments/439f307d-77f1-47fc-9679-88205fd8b838.pdf\"\n      }\n    ],\n    \"body_id\": 169,\n    \"body_name\": \"City Clerk\",\n    \"enactment_date\": null,\n    \"enactment_number\": null,\n    \"file_number\": \"Min 590\",\n    \"guid\": \"B8920F05-CD0F-4D5E-A7DB-DE14AD080143\",\n    \"history\": [\n      {\n        \"action\": \"adopted\",\n        \"action_date\": \"2026-12-15T14:00:00\",\n        \"action_text\": \"The Minutes were adopted on the Consent Calendar by the following vote, and the President signed the Minutes (Min):\",\n        \"agenda_note\": null,\n        \"body_id\": 138,\n        \"body_name\": \"City Council\",\n        \"event_id\": 6960,\n        \"history_id\": 127808,\n        \"matter_version\": \"1\",\n        \"minutes_note\": null,\n        \"mover\": null,\n        \"passed\": true,\n        \"passed_label\": \"Pass\",\n        \"seconder\": null,\n        \"tally\": null\n      }\n    ],\n    \"intro_date\": \"2026-12-14\",\n    \"last_modified_utc\": \"2026-12-17T17:44:03.987Z\",\n    \"license\": {\n      \"attribution\": \"seattle legislative records, published through the Legistar Web API (Granicus)\",\n      \"name\": \"Public record\",\n      \"url\": \"https://seattle.legistar.com\"\n    },\n    \"matter_id\": 17797,\n    \"name\": null,\n    \"notes\": null,\n    \"passed_date\": \"2026-12-15\",\n    \"requester\": null,\n    \"source_url\": \"https://seattle.legistar.com/LegislationDetail.aspx?ID=17797&GUID=B8920F05-CD0F-4D5E-A7DB-DE14AD080143\",\n    \"sponsors\": [],\n    \"status\": \"Adopted\",\n    \"status_id\": 95,\n    \"title\": \"December 8, 2026\",\n    \"type\": \"Minutes (Min)\",\n    \"type_id\": 66,\n    \"version\": \"1\"\n  },\n  \"schema_version\": \"1.1.0\",\n  \"source_url\": \"https://webapi.legistar.com/v1/seattle/matters/17797\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `record.matter_id` | The numeric unique identifier for the legislative file in Legistar. |\n| `record.file_number` | The official municipal legislative file or bill number, such as 'Min 590'. |\n| `record.title` | The title or subject summary of the legislative item. |\n| `record.status` | The current disposition of the item, such as 'Adopted' or 'In Committee'. |\n| `record.body_name` | The municipal body currently assigned or acting on the legislation. |\n| `record.history[].action` | The specific legislative step or vote taken, such as 'adopted' or 'referred'. |\n| `record.history[].passed` | Boolean indicator of whether the recorded legislative action or vote passed. |\n| `record.attachments[].url` | Direct HTTPS URL to the attached file, typically pointing to a hosted PDF. |\n| `record.source_url` | Direct link to view the file on the municipality's public Legistar web portal. |\n\n## Notes\n\n- You can find candidate `matter_id` values by querying the [legistar/legislation-search](/apis/legistar/legislation-search) endpoint or from the `ID=` parameter in Legistar URLs.\n- By default, the response includes `sponsors`, `history`, and `attachments`; supply specific keys in the `include` array to limit which nested sections are fetched.\n- The `client` parameter must match the municipal subdomain (e.g., 'seattle' for seattle.legistar.com); unknown clients return a 404 error, while restricted portals like 'nyc' return an upstream blocked status.\n- Data comes from Legistar and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/legistar/legislation-detail",
+  "created_at": "2026-12-28T05:21:27.027Z"
+}

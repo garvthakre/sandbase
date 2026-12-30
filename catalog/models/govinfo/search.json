@@ -1,0 +1,82 @@
+{
+  "name": "govinfo/search",
+  "display_name": "GovInfo Search",
+  "type": "api",
+  "vendor": "GovInfo",
+  "vendor_slug": "govinfo",
+  "description": "Find documents when you do not have an identifier yet.",
+  "tags": [
+    "api",
+    "govinfo",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "govinfo",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/govinfo/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 0,
+        "description": "0-based page index; pass `next_page` from the previous result."
+      },
+      "year": {
+        "type": "string",
+        "description": "Publication year facet (`publishdatehier`). Pattern: ^[0-9]{4}$."
+      },
+      "query": {
+        "type": "string",
+        "example": "collection:USCODE usctitlenum:18 uscsectionnum:2256",
+        "description": "GovInfo query: plain words, quoted phrases and field operators, e.g. `collection:USCODE usctitlenum:18 uscsectionnum:2256`."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 10,
+        "description": "Page size."
+      },
+      "historical": {
+        "type": "boolean",
+        "example": false,
+        "description": "Include superseded (historical) editions. The site default is true; false keeps only current documents."
+      },
+      "collections": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Collection codes to restrict to (the `accodenav` facet), e.g. `USCODE`, `CFR`, `FR`, `BILLS`, `PLAW`. See `collections`."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# GovInfo Search API\n\nThis API executes full-text searches across GovInfo collections and returns matching documents, direct content URLs, and aggregation facets. It requires a query string supporting plain text, phrases, and field operators, with optional filters for collection codes, publication year, superseded editions, and pagination.\n\n## Use cases\n\n- Locate congressional bills, hearings, or public laws matching specific keywords when document identifiers are unknown.\n- Search historical editions of the U.S. Code or Code of Federal Regulations published in a specific year.\n- Retrieve direct PDF and HTML download links for government publications matching phrase queries.\n- Discover package and granule identifiers needed to request complete text from document-specific endpoints.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/govinfo/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"collection:USCODE usctitlenum:18 uscsectionnum:2256\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `collections` | array<string> | No | Collection codes to restrict to (the `accodenav` facet), e.g. `USCODE`, `CFR`, `FR`, `BILLS`, `PLAW`. See `collections`. |\n| `historical` | boolean | No | Include superseded (historical) editions. The site default is true; false keeps only current documents. |\n| `page` | number | No | 0-based page index; pass `next_page` from the previous result. |\n| `page_size` | number | No | Page size. |\n| `query` | string | Yes | GovInfo query: plain words, quoted phrases and field operators, e.g. `collection:USCODE usctitlenum:18 uscsectionnum:2256`. |\n| `year` | string | No | Publication year facet (`publishdatehier`). Pattern: ^[0-9]{4}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"effective_query\": \"usctitlenum:18 uscsectionnum:2256 AND collection:USCODE\",\n  \"facets\": [\n    {\n      \"buckets\": [\n        {\n          \"count\": 30,\n          \"display_value\": \"United States Code\",\n          \"value\": \"USCODE\"\n        }\n      ],\n      \"display_name\": \"Collection\",\n      \"name\": \"accodenav\"\n    }\n  ],\n  \"next_page\": 1,\n  \"observed_at_ms\": 1798441770315,\n  \"page\": 0,\n  \"page_size\": 10,\n  \"query\": \"collection:USCODE usctitlenum:18 uscsectionnum:2256\",\n  \"results\": [\n    {\n      \"collection_code\": \"USCODE\",\n      \"details_url\": \"https://www.govinfo.gov/app/details/USCODE-2005-title18/USCODE-2005-title18-partI-chap110-sec2256\",\n      \"granule_id\": \"USCODE-2005-title18-partI-chap110-sec2256\",\n      \"historical\": true,\n      \"html_size\": \"10.9 KB\",\n      \"html_url\": \"https://www.govinfo.gov/content/pkg/USCODE-2005-title18/html/USCODE-2005-title18-partI-chap110-sec2256.htm\",\n      \"index\": 1,\n      \"line1\": \"18 U.S.C. 2256 - Definitions for chapter\",\n      \"line2\": \"United States Code. Title 18: CRIMES AND CRIMINAL PROCEDURE. CHAPTER 110: SEXUAL EXPLOITATION AND OTHER ABUSE OF CHILDREN. Edition 2005.\",\n      \"package_id\": \"USCODE-2005-title18\",\n      \"pdf_size\": \"30.7 KB\",\n      \"pdf_url\": \"https://www.govinfo.gov/content/pkg/USCODE-2005-title18/pdf/USCODE-2005-title18-partI-chap110-sec2256.pdf\",\n      \"teaser\": \"... OF CHILDREN Sec. 2256 - Definitions for chapter §2256. Definitions for chapter For the purposes of this chapter, the term— (1) “minor” means any person u...\",\n      \"title\": \"Definitions for chapter\",\n      \"url\": \"https://www.govinfo.gov/content/pkg/USCODE-2005-title18/html/USCODE-2005-title18-partI-chap110-sec2256.htm\"\n    }\n  ],\n  \"total_count\": 30\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total_count` | Total number of documents matching the query across all available pages. |\n| `effective_query` | The finalized search query string processed by the search index, including combined field filters. |\n| `next_page` | The 0-based page index to submit in subsequent requests to retrieve the next page of results, or null if on the last page. |\n| `results[].package_id` | Identifier of the parent document collection or volume, such as a full U.S. Code title edition. |\n| `results[].granule_id` | Unique identifier for the specific document, section, or granule within the package. |\n| `results[].teaser` | A text excerpt showing search query matches in their surrounding document context. |\n| `results[].pdf_url` | Direct URL to download the document as a PDF file. |\n| `results[].historical` | Boolean flag indicating whether the document is an older, superseded edition. |\n| `facets[].buckets[].count` | The number of matching documents associated with this specific facet bucket value. |\n\n## Notes\n\n- Pagination uses a 0-based `page` index, and `page_size` accepts values up to 50.\n- The `year` filter requires a four-digit string format (`YYYY`), while setting `historical` to `false` filters out superseded editions.\n- If you already have a target citation for federal statutes, prefer [govinfo/uscode-section](/apis/govinfo/uscode-section) for current text or [govinfo/uscode-section-versions](/apis/govinfo/uscode-section-versions) for all historical versions.\n- Data comes from GovInfo and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/govinfo/search",
+  "created_at": "2026-12-28T05:13:36.403Z"
+}

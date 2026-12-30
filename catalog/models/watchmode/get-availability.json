@@ -1,0 +1,57 @@
+{
+  "name": "watchmode/get-availability",
+  "display_name": "Watchmode streaming availability Get Availability",
+  "type": "api",
+  "vendor": "Watchmode streaming availability",
+  "vendor_slug": "watchmode",
+  "description": "When the question is only 'where can I watch X (in country Y)'; lighter than get_title.",
+  "tags": [
+    "api",
+    "watchmode",
+    "media"
+  ],
+  "capabilities": [
+    "api",
+    "watchmode",
+    "media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/watchmode/get-availability"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "combined_title_id"
+    ],
+    "properties": {
+      "region": {
+        "type": "string",
+        "description": "Optional ISO 3166-1 alpha-2 filter (`GB`, `DE` ...) applied to `providers`. The site decides the current region from the exit IP (US here); this does not change `groups`. Pattern: ^[A-Z]{2}$."
+      },
+      "combined_title_id": {
+        "type": "string",
+        "example": "03230017",
+        "description": "Watchmode combined title id: a two-digit type prefix (01 movie, 02 short film, 03 tv series/miniseries, 05 older tv) followed by the numeric title id, e.g. `03230017` (East of Eden, 2026) or `01114299` (East of Eden, 1955). Returned by search_titles and list_titles; also the poster filename prefix on cdn.watchmode.com. Pattern: ^[0-9]{3,12}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Watchmode streaming availability Get Availability API\n\nThis API returns streaming, rental, and purchase availability across global regions for a specific movie or television title. It requires a Watchmode combined title ID and accepts an optional two-letter country code to filter global offers. Responses include platform names, direct deep links, stream quality formats, and series episode coverage.\n\n## Use cases\n\n- Checking which streaming services offer a specific movie or TV series in a given country.\n- Displaying direct outbound deep links to titles on platforms like Netflix, Prime Video, or Disney+.\n- Obtaining provider IDs to query platform-specific catalogs in watchmode/list-titles.\n- Verifying whether a streaming service offers full or partial season coverage for a television show.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/watchmode/get-availability\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"combined_title_id\": \"03230017\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `combined_title_id` | string | Yes | Watchmode combined title id: a two-digit type prefix (01 movie, 02 short film, 03 tv series/miniseries, 05 older tv) followed by the numeric title id, e.g. `03230017` (East of Eden, 2026) or `01114299` (East of Eden, 1955). Returned by search_titles and list_titles; also the poster filename prefix on cdn.watchmode.com. Pattern: ^[0-9]{3,12}$. |\n| `region` | string | No | Optional ISO 3166-1 alpha-2 filter (`GB`, `DE` ...) applied to `providers`. The site decides the current region from the exit IP (US here); this does not change `groups`. Pattern: ^[A-Z]{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"combined_title_id\": \"03230017\",\n  \"current_region\": \"US\",\n  \"groups\": [\n    {\n      \"providers\": [\n        {\n          \"available_episode_count\": 7,\n          \"format\": \"4K\",\n          \"name\": \"Netflix\",\n          \"price\": null,\n          \"provider_id\": 203,\n          \"region\": \"US\",\n          \"season_coverage\": {\n            \"available_episode_count\": 7,\n            \"available_seasons\": [\n              1\n            ],\n            \"status\": \"full\",\n            \"total_episode_count\": 7\n          },\n          \"type\": \"sub\",\n          \"web_link\": \"https://www.netflix.com/title/81611854\"\n        }\n      ],\n      \"title\": \"Subscription\",\n      \"type\": \"subscription\"\n    }\n  ],\n  \"no_providers_message\": null,\n  \"observed_at_ms\": 1798475576819,\n  \"provider_count\": 53,\n  \"providers\": [\n    {\n      \"available_episode_count\": 7,\n      \"format\": \"HD\",\n      \"name\": \"Netflix\",\n      \"price\": null,\n      \"provider_id\": 203,\n      \"region\": \"AU\",\n      \"season_coverage\": {\n        \"available_episode_count\": 7,\n        \"available_seasons\": [\n          1\n        ],\n        \"status\": \"full\",\n        \"total_episode_count\": 7\n      },\n      \"type\": \"sub\",\n      \"web_link\": \"https://www.netflix.com/title/81611854\"\n    }\n  ],\n  \"region_filter\": null,\n  \"regions\": [\n    \"AE\"\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `combined_title_id` | The Watchmode combined title identifier, consisting of a two-digit media type prefix and a numeric title ID. |\n| `current_region` | The default two-letter ISO 3166-1 alpha-2 country code used to group offers by access type. |\n| `groups[].type` | The access model classification for the group, such as subscription, rent, or buy. |\n| `groups[].providers[].format` | The stream resolution format available on the platform, such as HD or 4K. |\n| `groups[].providers[].web_link` | Direct URL deep link to the title's listing on the provider's platform. |\n| `groups[].providers[].season_coverage.status` | Coverage status indicator for episodic content, such as 'full' when all episodes are available. |\n| `no_providers_message` | Informational text returned when the title exists but currently has no active offers in any region. |\n| `observed_at_ms` | Unix timestamp in milliseconds indicating when the availability data was recorded. |\n| `provider_count` | Total count of individual regional provider offers returned in the providers array. |\n| `providers[].region` | Two-letter ISO 3166-1 alpha-2 country code where the specific offer is valid. |\n\n## Notes\n\n- The required `combined_title_id` uses a prefix denoting media type ('01' movie, '02' short, '03' TV series, '05' older TV) followed by the numeric ID, which can be found using [watchmode/search-titles](/apis/watchmode/search-titles).\n- Passing the optional `region` parameter filters items in `providers[]` to that country, but does not alter the default region groupings in `groups[]`.\n- If a title has no active offers anywhere, the request returns a 200 OK status with empty lists and a descriptive string in `no_providers_message`.\n- For comprehensive title metadata like synopsis, cast, and ratings rather than just streaming links, use [watchmode/get-title](/apis/watchmode/get-title).\n- Data comes from Watchmode streaming availability and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/watchmode/get-availability",
+  "created_at": "2026-12-28T15:38:17.378Z"
+}

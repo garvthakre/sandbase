@@ -1,0 +1,115 @@
+{
+  "name": "hub-docker/search-images",
+  "display_name": "Docker Hub Search Images",
+  "type": "api",
+  "vendor": "Docker Hub",
+  "vendor_slug": "hub-docker",
+  "description": "Find container images by name or words before reading a repository or its tags; filter to official images, a CPU architecture or a category.",
+  "tags": [
+    "api",
+    "hub-docker",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "hub-docker",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/hub-docker/search-images"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "sort": {
+        "type": "string",
+        "example": "pull_count",
+        "description": "Sort key; omit for Docker Hub's relevance order."
+      },
+      "type": {
+        "type": "string",
+        "example": "image",
+        "description": "Catalog type filter as the Hub UI sends it: `image`, `extension`, `plugin`, `dhi`, `model`, `sbx_kit`, `compose`, `helm`. Observed with results: `image`, `extension`, `dhi`."
+      },
+      "order": {
+        "type": "string",
+        "example": "asc",
+        "description": "Sort direction (used with `sort`); Docker Hub defaults to `desc`."
+      },
+      "query": {
+        "type": "string",
+        "example": "nginx",
+        "description": "Search text. May be empty when at least one filter is given."
+      },
+      "badges": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"official\"]"
+        ],
+        "description": "Badge filter; several values are OR-ed."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "`next_cursor` from a previous page (the `from` offset). Pattern: ^[0-9]+$."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 25,
+        "description": "Hits per page."
+      },
+      "categories": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"list_categories\"]"
+        ],
+        "description": "Category slugs from `list_categories` (e.g. `databases-and-storage`)."
+      },
+      "architectures": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"amd64\"]"
+        ],
+        "description": "CPU architecture filter: `amd64`, `arm64`, `arm`, `386`, `ppc64le`, `s390x`, `riscv64`, `mips64le`."
+      },
+      "operating_systems": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"linux\"]"
+        ],
+        "description": "Operating system filter."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Docker Hub Search Images API\n\nThis API searches Docker Hub's public catalog of container images, Docker Hardened Images, and desktop extensions. It returns matching records with publisher information, repository slugs, pull and star metrics, and platform support details. Requests require a search query or at least one filter such as badge, architecture, operating system, or category.\n\n## Use cases\n\n- Find official or verified publisher images for a specific technology prior to fetching tags.\n- Discover container images that support non-x86 CPU architectures like ARM64 or s390x.\n- Search specifically for Docker Hardened Images meeting compliance criteria.\n- Identify popular repositories in a category sorted by cumulative pull counts or star counts.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/hub-docker/search-images\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"nginx\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `architectures` | array<string> | No | CPU architecture filter: `amd64`, `arm64`, `arm`, `386`, `ppc64le`, `s390x`, `riscv64`, `mips64le`. |\n| `badges` | array<string> | No | Badge filter; several values are OR-ed. |\n| `categories` | array<string> | No | Category slugs from `list_categories` (e.g. `databases-and-storage`). |\n| `cursor` | string | No | `next_cursor` from a previous page (the `from` offset). Pattern: ^[0-9]+$. |\n| `operating_systems` | array<string> | No | Operating system filter. |\n| `order` | string | No | Sort direction (used with `sort`); Docker Hub defaults to `desc`. |\n| `page_size` | number | No | Hits per page. |\n| `query` | string | No | Search text. May be empty when at least one filter is given. |\n| `sort` | string | No | Sort key; omit for Docker Hub's relevance order. |\n| `type` | string | No | Catalog type filter as the Hub UI sends it: `image`, `extension`, `plugin`, `dhi`, `model`, `sbx_kit`, `compose`, `helm`. Observed with results: `image`, `extension`, `dhi`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 25,\n  \"from\": 0,\n  \"next_cursor\": \"25\",\n  \"observed_at_ms\": 1798478089992,\n  \"page_size\": 25,\n  \"query\": \"nginx\",\n  \"results\": [\n    {\n      \"additional_metadata\": {\n        \"els_available\": true,\n        \"fips_compliant\": true,\n        \"has_security_attestations\": false,\n        \"stig_certified\": true,\n        \"tools\": [],\n        \"url\": \"https://nginx.org/\"\n      },\n      \"architectures\": [\n        {\n          \"label\": \"x86-64\",\n          \"name\": \"amd64\"\n        }\n      ],\n      \"archived\": false,\n      \"badge\": \"hardened\",\n      \"categories\": [\n        {\n          \"name\": \"Web servers\",\n          \"slug\": \"Web servers\"\n        }\n      ],\n      \"content_types\": [\n        \"image\"\n      ],\n      \"created_at\": \"2025-03-13T08:09:23.111065Z\",\n      \"extension_reviewed\": false,\n      \"id\": \"dhi/nginx\",\n      \"logo_url\": \"https://djeqr6to3dedg.cloudfront.net/repo-logos/dhi/nginx/live/logo-1798460517897\",\n      \"media_types\": [\n        \"application/vnd.oci.image.index.v1+json\"\n      ],\n      \"name\": \"Nginx\",\n      \"namespace\": null,\n      \"operating_systems\": [\n        {\n          \"label\": \"Linux\",\n          \"name\": \"linux\"\n        }\n      ],\n      \"publisher\": {\n        \"id\": \"b3ca4e261ea244c3a662a24602a90a2a\",\n        \"name\": \"dhi\"\n      },\n      \"pull_count\": 11040218,\n      \"pull_count_display\": \"10M+\",\n      \"repository\": null,\n      \"short_description\": \"nginx (\\\"engine x\\\") is an HTTP web server, reverse proxy, content cache, load balancer, TCP/UDP proxy server, and mail proxy server.\",\n      \"slug\": \"dhi/nginx\",\n      \"star_count\": 0,\n      \"type\": \"dhi\",\n      \"updated_at\": \"2026-12-28T06:16:44.00486203Z\",\n      \"url\": \"https://hub.docker.com/hardened-images/catalog/dhi/nginx\"\n    }\n  ],\n  \"source_url\": \"https://hub.docker.com/api/search/v4?query=nginx&from=0&size=25\",\n  \"total\": 298228\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | Total number of catalog items matching the search query and filters. |\n| `next_cursor` | String offset integer to pass as the `cursor` parameter on the next page request. |\n| `results[].id` | Unique catalog item identifier, often formatted as `namespace/repository` or `type/name`. |\n| `results[].namespace` | Account or organization namespace for standard images, or null for certain hardened/catalog types. |\n| `results[].repository` | Repository name within the namespace, or null for non-standard catalog types. |\n| `results[].badge` | Catalog badge classification, such as `official`, `verified_publisher`, or `hardened`. |\n| `results[].pull_count` | Exact lifetime download count recorded for the repository or image. |\n| `results[].architectures[].name` | System architecture identifier, such as `amd64`, `arm64`, or `ppc64le`. |\n| `results[].operating_systems[].name` | Target operating system identifier, such as `linux`. |\n| `results[].updated_at` | ISO 8601 UTC timestamp indicating when the repository or catalog listing was last updated. |\n\n## Notes\n\n- Pagination uses numeric offset indexing; set `cursor` to the `next_cursor` value from the preceding response to fetch the next set of results.\n- The `query` parameter is optional only if at least one filter parameter (such as `badges`, `architectures`, or `categories`) is supplied.\n- Returned `namespace` and `repository` strings can be used as inputs for [hub-docker/get-repository](/apis/hub-docker/get-repository) and [hub-docker/list-tags](/apis/hub-docker/list-tags).\n- Valid category values for the `categories` filter array can be found using [hub-docker/list-categories](/apis/hub-docker/list-categories).\n- Data comes from Docker Hub and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/hub-docker/search-images",
+  "created_at": "2026-12-28T14:49:54.714Z"
+}

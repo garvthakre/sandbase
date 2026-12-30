@@ -1,6 +1,6 @@
-# Hacker News API: 7 endpoints with pricing and code examples
+# Hacker News API: 14 endpoints with pricing and code examples
 
-Call 7 Hacker News endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
+Call 14 Hacker News endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
 
 | Endpoint | What it does | Price |
 |---|---|---|
@@ -11,6 +11,13 @@ Call 7 Hacker News endpoints through SandBase with one API key: no separate acco
 | [`hacker-news/show-stories`](../models/hacker-news/show-stories.md) | List the newest Show HN posts on Hacker News with ranks, vote counts, links, and submission details using cursor-based pagination. | $0.00625 per run in this example (actual price may vary) |
 | [`hacker-news/story`](../models/hacker-news/story.md) | Get a Hacker News story by id - title, link, author, points, and comment count as clean JSON. | variable (reference: $0.0015) |
 | [`hacker-news/story-comments`](../models/hacker-news/story-comments.md) | List the comments on a Hacker News story by id - text, author, and timestamp as clean JSON. | variable (reference: $0.0015) |
+| [`news-ycombinator/get-comments`](../models/news-ycombinator/get-comments.md) | Read a discussion. | variable (reference: $0.01) |
+| [`news-ycombinator/get-item`](../models/news-ycombinator/get-item.md) | Details or freshest score/flags of one known item; follow `kids` or `parent` for thread navigation. | variable (reference: $0.01) |
+| [`news-ycombinator/get-user`](../models/news-ycombinator/get-user.md) | Who a username is and what they submitted; pass ids to get_item, or use search with `author` for their stories/comments with text. | variable (reference: $0.01) |
+| [`news-ycombinator/hiring-jobs`](../models/news-ycombinator/hiring-jobs.md) | Find jobs posted on Hacker News for a month, filter them by keyword (stack, city, company) or remote. | variable (reference: $0.01) |
+| [`news-ycombinator/hiring-threads`](../models/news-ycombinator/hiring-threads.md) | Find the thread id for a month, or list past hiring threads. | variable (reference: $0.01) |
+| [`news-ycombinator/list-feed`](../models/news-ycombinator/list-feed.md) | What is on Hacker News right now. | variable (reference: $0.01) |
+| [`news-ycombinator/search`](../models/news-ycombinator/search.md) | Find stories or comments by keyword, author, story or date. | variable (reference: $0.01) |
 
 ## Quick start
 

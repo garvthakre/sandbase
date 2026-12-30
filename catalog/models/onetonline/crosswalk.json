@@ -1,0 +1,69 @@
+{
+  "name": "onetonline/crosswalk",
+  "display_name": "O*NET OnLine Crosswalk",
+  "type": "api",
+  "vendor": "O*NET OnLine",
+  "vendor_slug": "onetonline",
+  "description": "Translate a military code (25B, 3D0X2), a SOC or DOT code, a degree program (CIP) or an apprenticeship or ESCO title into the civilian O*NET occupations it maps to.",
+  "tags": [
+    "api",
+    "onetonline",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "onetonline",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/onetonline/crosswalk"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query",
+      "system"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum source titles returned (default 100); broad title searches such as 'pilot' match thousands of military titles."
+      },
+      "query": {
+        "type": "string",
+        "example": "25B",
+        "description": "Code or title keyword in that classification, e.g. 25B, 15-1252, 030.162-010, 11.0701, nurse."
+      },
+      "system": {
+        "type": "string",
+        "example": "military",
+        "description": "Source classification."
+      },
+      "military_branch": {
+        "type": "string",
+        "example": "air_force",
+        "description": "Military crosswalk only: restrict to one branch."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# O*NET OnLine Crosswalk API\n\nThe O*NET OnLine Crosswalk API maps codes or job titles from external classifications to civilian O*NET-SOC occupations. It requires a search query and a target classification system, such as military MOS/ratings, 2018 SOC, DOT, or CIP education programs. The response returns matched source classifications alongside the corresponding O*NET-SOC codes and titles.\n\n## Use cases\n\n- Translate veteran military occupational codes (MOC) into equivalent civilian job roles for veteran hiring platforms.\n- Map higher education program codes (CIP) to civilian career paths for university career counseling tools.\n- Convert legacy Dictionary of Occupational Titles (DOT) codes into modern O*NET-SOC occupation identifiers.\n- Link registered apprenticeship program codes (RAPIDS) to standard labor market occupation categories.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/onetonline/crosswalk\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"25B\", \"system\": \"military\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Maximum source titles returned (default 100); broad title searches such as 'pilot' match thousands of military titles. |\n| `military_branch` | string | No | Military crosswalk only: restrict to one branch. |\n| `query` | string | Yes | Code or title keyword in that classification, e.g. 25B, 15-1252, 030.162-010, 11.0701, nurse. |\n| `system` | string | Yes | Source classification. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"attribution\": \"This includes information from O*NET OnLine by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA). Used under the CC BY 4.0 lic...\",\n  \"classification\": \"Military Occupational Classification (MOC)\",\n  \"count\": 2,\n  \"license_url\": \"https://www.onetonline.org/help/license\",\n  \"matches\": [\n    {\n      \"active\": true,\n      \"code\": \"25B\",\n      \"detail\": \"Army — Enlisted\",\n      \"occupations\": [\n        {\n          \"bright_outlook\": true,\n          \"code\": \"11-3021.00\",\n          \"title\": \"Computer and Information Systems Managers\",\n          \"url\": \"https://www.onetonline.org/link/summary/11-3021.00\"\n        }\n      ],\n      \"title\": \"Information Technology Specialist\"\n    }\n  ],\n  \"observed_at_ms\": 1798441418640,\n  \"query\": \"25B\",\n  \"source_url\": \"https://www.onetonline.org/crosswalk/MOC?s=25B\",\n  \"system\": \"military\",\n  \"total_matches\": 2\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `classification` | The full display name of the source classification system being crosswalked. |\n| `count` | The number of matching source items returned in the current response. |\n| `total_matches` | The total number of matches found in the system for the query. |\n| `matches[].code` | The identifier code of the match in the external source classification system. |\n| `matches[].title` | The title or role name associated with the source code. |\n| `matches[].active` | Boolean flag indicating whether the source code is currently active or historical. |\n| `matches[].detail` | Contextual branch or category details, such as military branch and rank group. |\n| `matches[].occupations[].code` | The standard O*NET-SOC occupation code mapped to this source role. |\n| `matches[].occupations[].title` | The standard O*NET-SOC occupation title. |\n| `matches[].occupations[].bright_outlook` | Boolean flag indicating if O*NET designates this occupation as having rapid growth or numerous openings. |\n\n## Notes\n\n- The 'system' parameter accepts classification identifiers such as 'military', and military queries can optionally be filtered by branch via 'military_branch'.\n- Results default to a maximum of 100 entries, but can be adjusted using the 'limit' parameter.\n- You can fetch full task, skill, and credential data for returned O*NET-SOC codes using [onetonline/get-occupation-details](/apis/onetonline/get-occupation-details).\n- Data comes from O*NET OnLine and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/onetonline/crosswalk",
+  "created_at": "2026-12-28T05:25:24.247Z"
+}

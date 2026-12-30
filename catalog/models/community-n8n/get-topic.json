@@ -1,0 +1,66 @@
+{
+  "name": "community-n8n/get-topic",
+  "display_name": "n8n community forum Get Topic",
+  "type": "api",
+  "vendor": "n8n community forum",
+  "vendor_slug": "community-n8n",
+  "description": "Read a job thread found by list_topics or search: the full posting text and the replies.",
+  "tags": [
+    "api",
+    "community-n8n",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "community-n8n",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/community-n8n/get-topic"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "topic_id",
+        "description": "Topic URL, https://community.n8n.io/t/{slug}/{id}[/{post}]. Mutually exclusive with `topic_id`."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based chunk of posts (20 per chunk)."
+      },
+      "topic_id": {
+        "type": "number",
+        "example": 7,
+        "description": "Discourse topic id."
+      },
+      "include_html": {
+        "type": "boolean",
+        "example": false,
+        "description": "Also return each post's cooked HTML as `html`."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# n8n community forum Get Topic API\n\nThis API retrieves a single discussion topic from the n8n community forum along with its metadata and a paginated batch of posts. It accepts either a numeric topic ID or a full topic URL, with options to paginate through replies and toggle HTML content rendering.\n\n## Use cases\n\n- Read the full problem description and accepted solution for a solved support thread.\n- Ingest job board posts and candidate responses discovered via search queries.\n- Track engagement metrics like views, likes, and reply counts for community feature requests.\n- Back up thread conversations into external support ticketing systems or knowledge bases.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/community-n8n/get-topic\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"topic_id\": 7}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `include_html` | boolean | No | Also return each post's cooked HTML as `html`. |\n| `page` | number | No | 1-based chunk of posts (20 per chunk). |\n| `topic_id` | number | No | Discourse topic id. |\n| `url` | string | No | Topic URL, https://community.n8n.io/t/{slug}/{id}[/{post}]. Mutually exclusive with `topic_id`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"archived\": false,\n  \"author\": {\n    \"id\": -1,\n    \"name\": \"system\",\n    \"username\": \"system\"\n  },\n  \"category_id\": 1,\n  \"chunk_size\": 20,\n  \"closed\": true,\n  \"created_at\": \"2019-09-07T20:42:57.795Z\",\n  \"has_accepted_answer\": false,\n  \"id\": 7,\n  \"last_posted_at\": \"2019-09-07T20:42:57.949Z\",\n  \"like_count\": 151,\n  \"next_page\": null,\n  \"observed_at_ms\": 1798442696767,\n  \"page\": 1,\n  \"participant_count\": 1,\n  \"pinned\": true,\n  \"post_ids\": [\n    10\n  ],\n  \"posts\": [\n    {\n      \"accepted_answer\": false,\n      \"created_at\": \"2019-09-07T20:42:57.949Z\",\n      \"id\": 10,\n      \"like_count\": 151,\n      \"name\": \"system\",\n      \"post_number\": 1,\n      \"post_type\": 1,\n      \"reads\": 4462,\n      \"reply_count\": 0,\n      \"reply_to_post_number\": null,\n      \"score\": 12802.6,\n      \"text\": \"Welcome to the community! Here we talk about everything related to n8n.\\n\\nIn case you are new to n8n here some links to get you started:\\n\\n- Discord Channel\\n- ...\",\n      \"topic_id\": 7,\n      \"updated_at\": \"2022-12-29T01:48:50.139Z\",\n      \"url\": \"https://community.n8n.io/t/welcome-to-the-n8n-community/7/1\",\n      \"user_id\": -1,\n      \"username\": \"system\"\n    }\n  ],\n  \"posts_count\": 1,\n  \"reply_count\": 0,\n  \"slug\": \"welcome-to-the-n8n-community\",\n  \"tags\": [],\n  \"title\": \"Welcome to the n8n Community!\",\n  \"url\": \"https://community.n8n.io/t/welcome-to-the-n8n-community/7\",\n  \"views\": 22992,\n  \"visible\": true,\n  \"word_count\": 118\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `id` | Unique integer identifier for the forum topic. |\n| `title` | Headline title of the forum thread. |\n| `author.username` | Discourse username of the user who started the topic. |\n| `category_id` | Numeric ID of the forum category the topic belongs to. |\n| `views` | Total count of times this topic has been viewed. |\n| `next_page` | Page number for the next batch of posts, or null if on the final page. |\n| `posts[].id` | Unique integer identifier for an individual post within the topic. |\n| `posts[].post_number` | Sequential position of the post inside the thread, starting at 1 for the original post. |\n| `posts[].text` | Plain text content of the post. |\n| `posts[].accepted_answer` | Boolean flag indicating whether the post was marked as the accepted solution. |\n\n## Notes\n\n- The parameters `topic_id` and `url` are mutually exclusive; provide one or the other to identify the thread.\n- Posts are returned in chunks of 20; use the integer value from `next_page` as the `page` parameter to load subsequent replies.\n- Set `include_html` to true if you need the rendered HTML markup for each post rather than plain text.\n- To discover thread IDs to inspect with this endpoint, use [community-n8n/list-topics](/apis/community-n8n/list-topics) or [community-n8n/search](/apis/community-n8n/search).\n- Data comes from n8n community forum and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/community-n8n/get-topic",
+  "created_at": "2026-12-28T05:03:10.714Z"
+}

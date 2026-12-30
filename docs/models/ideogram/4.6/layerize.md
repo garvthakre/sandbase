@@ -19,14 +19,12 @@ Ideogram 4.6 Layerize splits a flat image into a rebuilt background and separate
 
 Modes: async (default `async`). Only pass `mode` values listed here. The SDKs' `run()` waits for async results; `submit()` + `wait()` split the two steps.
 
-Replace `<image>` with your own values before running any example. Keep the surrounding JSON structure.
-
 **curl**
 
 ```bash
 curl https://api.sandbase.ai/v1/run \
   -H "Authorization: Bearer $SANDBASE_API_KEY" -H 'Content-Type: application/json' \
-  -d '{"model": "ideogram/4.6/layerize", "image": "<image>"}'
+  -d '{"model": "ideogram/4.6/layerize", "image": "https://static.sandbase.ai/examples/e026ae4c-ee12-4c94-b86a-71f909031208/input/fa7fdffd-d599-402d-814c-579fe82a5b93.png", "prompt": "Separate the headline, the tagline, the lemonade bottle, the lemon slices and the mint leaves from the background"}'
 ```
 
 **Python** ([sdk/python](../../../../sdk/python))
@@ -34,7 +32,7 @@ curl https://api.sandbase.ai/v1/run \
 ```python
 from sandbase import SandBase
 
-result = SandBase().run('ideogram/4.6/layerize', {'image': '<image>'})
+result = SandBase().run('ideogram/4.6/layerize', {'image': 'https://static.sandbase.ai/examples/e026ae4c-ee12-4c94-b86a-71f909031208/input/fa7fdffd-d599-402d-814c-579fe82a5b93.png', 'prompt': 'Separate the headline, the tagline, the lemonade bottle, the lemon slices and the mint leaves from the background'})
 print(result["output"] if result.get("output") is not None else result.get("outputs", result))
 ```
 
@@ -44,7 +42,8 @@ print(result["output"] if result.get("output") is not None else result.get("outp
 import { SandBase } from "./dist/index.js";
 
 const result = await new SandBase().run("ideogram/4.6/layerize", {
-  "image": "<image>"
+  "image": "https://static.sandbase.ai/examples/e026ae4c-ee12-4c94-b86a-71f909031208/input/fa7fdffd-d599-402d-814c-579fe82a5b93.png",
+  "prompt": "Separate the headline, the tagline, the lemonade bottle, the lemon slices and the mint leaves from the background"
 });
 console.log(result.output ?? result.outputs ?? result);
 ```
@@ -72,7 +71,8 @@ func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Minute)
 	defer cancel()
 	result, err := c.Run(ctx, "ideogram/4.6/layerize", sandbase.Params{
-		"image": "<image>",
+		"image": "https://static.sandbase.ai/examples/e026ae4c-ee12-4c94-b86a-71f909031208/input/fa7fdffd-d599-402d-814c-579fe82a5b93.png",
+		"prompt": "Separate the headline, the tagline, the lemonade bottle, the lemon slices and the mint leaves from the background",
 	})
 	if err != nil {
 		log.Fatal(err)
@@ -111,7 +111,15 @@ Ideogram 4.6 Layerize splits a flat image into a rebuilt background plus separat
 
 ### Output
 
-`outputs` is a list of PNG URLs in drawing order. The first item is the background; each later layer is transparent outside its object and is drawn on top of the previous ones.
+`outputs` lists the layers in drawing order. The first item is the full-canvas background; each later layer is drawn on top of the previous ones.
+
+| Field | Notes |
+|---|---|
+| `url` | PNG of the layer, transparent outside the object and cropped to its box. |
+| `box` | `{x, y, width, height}` in canvas pixels: where to draw the layer. |
+| `rotation` | Clockwise rotation of the layer, in degrees. |
+
+To rebuild the picture, draw the background, then paste each layer at `box.x`, `box.y`, scaled to `box.width` × `box.height` and rotated by `rotation`.
 
 ### Billing
 

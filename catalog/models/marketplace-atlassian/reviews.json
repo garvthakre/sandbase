@@ -1,0 +1,70 @@
+{
+  "name": "marketplace-atlassian/reviews",
+  "display_name": "Atlassian Marketplace Reviews",
+  "type": "api",
+  "vendor": "Atlassian Marketplace",
+  "vendor_slug": "marketplace-atlassian",
+  "description": "Review counts and review text for a known app_key (or app_id).",
+  "tags": [
+    "api",
+    "marketplace-atlassian",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "marketplace-atlassian",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/marketplace-atlassian/reviews"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Reviews per page, 1-50; default 10."
+      },
+      "app_id": {
+        "type": "string",
+        "description": "Numeric app id, e.g. 1223326 (addonId in search results). Pattern: ^[0-9]{1,12}$."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "0-based offset; default 0."
+      },
+      "app_key": {
+        "type": "string",
+        "example": "com.mxgraph.confluence.plugins.diagramly",
+        "description": "App key, e.g. appsplus-broken-links-confluence. Pattern: ^[A-Za-z0-9][A-Za-z0-9._-]{0,200}$."
+      },
+      "hosting": {
+        "type": "string",
+        "example": "cloud",
+        "description": "cloud (default), server or data_center."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Atlassian Marketplace Reviews API\n\nThis API retrieves user reviews for an Atlassian Marketplace app filtered by a specific hosting type, sorted with the most recent entries first. Requests require either an `app_key` or numeric `app_id`, with optional parameters for hosting environment, page limit, and pagination offset. Each response includes the total review count, overall average star rating, and a list of individual reviews with author details, text, and vote metrics.\n\n## Use cases\n\n- Monitor user feedback and sentiment over time for your own Atlassian apps.\n- Track customer satisfaction and feature requests across competing apps in the same category.\n- Audit vendor responsiveness by checking whether developers post replies to user reviews.\n- Display recent customer reviews and average star ratings on external product dashboards.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/marketplace-atlassian/reviews\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"app_key\": \"com.mxgraph.confluence.plugins.diagramly\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `app_id` | string | No | Numeric app id, e.g. 1223326 (addonId in search results). Pattern: ^[0-9]{1,12}$. |\n| `app_key` | string | No | App key, e.g. appsplus-broken-links-confluence. Pattern: ^[A-Za-z0-9][A-Za-z0-9._-]{0,200}$. |\n| `hosting` | string | No | cloud (default), server or data_center. |\n| `limit` | number | No | Reviews per page, 1-50; default 10. |\n| `offset` | number | No | 0-based offset; default 0. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"app_key\": \"com.mxgraph.confluence.plugins.diagramly\",\n  \"average_stars\": 4.820520581113802,\n  \"hosting\": \"cloud\",\n  \"limit\": 10,\n  \"next_offset\": 10,\n  \"observed_at_ms\": 1798477940087,\n  \"offset\": 0,\n  \"reviews\": [\n    {\n      \"author\": {\n        \"id\": \"712020%3Ac0123d1f-d706-43a1-8962-a9d00912463b\",\n        \"name\": \"Matt Geltch\",\n        \"profile_url\": \"https://marketplace.atlassian.com/users/712020%3Ac0123d1f-d706-43a1-8962-a9d00912463b\"\n      },\n      \"date\": \"2026-12-02T02:18:15.916537425Z\",\n      \"helpful_votes\": 0,\n      \"hosting\": \"CLOUD\",\n      \"id\": \"712020:c0123d1f-d706-43a1-8962-a9d00912463b\",\n      \"response\": null,\n      \"stars\": 5,\n      \"text\": \"Very useful flowcharting tool. We use this to map processes within the business. Great to use!\",\n      \"total_votes\": 0,\n      \"transitioned_to_five_star_rating\": true\n    }\n  ],\n  \"sort\": \"RECENT\",\n  \"source_url\": \"https://marketplace.atlassian.com/apps/1210933/draw-io-diagrams-uml-bpmn-aws-erd-flowcharts?hosting=cloud&tab=reviews\",\n  \"total_count\": 826\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `average_stars` | The average rating of the app for the selected hosting option on a scale from 1 to 5. |\n| `total_count` | The total number of published reviews available for the app on the specified hosting option. |\n| `next_offset` | The numeric offset to use in the subsequent request to fetch the next page of reviews, or null if no more exist. |\n| `reviews[].id` | The unique identifier string for the individual review. |\n| `reviews[].date` | The timestamp when the review was posted, formatted as an ISO 8601 UTC string. |\n| `reviews[].stars` | The star rating given by the reviewer, expressed as an integer between 1 and 5. |\n| `reviews[].text` | The main body text of the review submitted by the user. |\n| `reviews[].author.name` | The display name of the user who submitted the review. |\n| `reviews[].author.profile_url` | The full URL to the author's public profile on the Atlassian Marketplace. |\n| `reviews[].response` | The vendor's public reply to the review, or null if no reply has been provided. |\n\n## Notes\n\n- Identify the target listing using either `app_key` (such as `com.mxgraph.confluence.plugins.diagramly`) or `app_id` (the numeric identifier from [marketplace-atlassian/search](/apis/marketplace-atlassian/search) or [marketplace-atlassian/app](/apis/marketplace-atlassian/app)).\n- Pagination uses 0-based offset indexing; set `offset` to the value returned in `next_offset` to retrieve subsequent pages, with `limit` accepting values between 1 and 50 (default 10).\n- The `hosting` parameter defaults to `cloud`, but can be set to `server` or `data_center` to view platform-specific reviews.\n- Data comes from Atlassian Marketplace and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/marketplace-atlassian/reviews",
+  "created_at": "2026-12-28T14:57:42.5Z"
+}

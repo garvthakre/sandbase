@@ -1,0 +1,63 @@
+{
+  "name": "us-forums-blizzard/get-post",
+  "display_name": "Blizzard US Forums Get Post",
+  "type": "api",
+  "vendor": "Blizzard US Forums",
+  "vendor_slug": "us-forums-blizzard",
+  "description": "Fetch a single post found through search_posts, latest_posts or a user's activity.",
+  "tags": [
+    "api",
+    "us-forums-blizzard",
+    "social-media"
+  ],
+  "capabilities": [
+    "api",
+    "us-forums-blizzard",
+    "social-media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/us-forums-blizzard/get-post"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "post_id"
+    ],
+    "properties": {
+      "site": {
+        "type": "string",
+        "example": "wow",
+        "description": "Forum site prefix on us.forums.blizzard.com. Known prefixes (robots.txt, 2026-09-22): wow, blizzard, blizzcon, d2r, d3, d4, diablo-immortal, hearthstone, heroes, overwatch, sc2, starcraft, warcraft3, warcraftrumble (en); d3, hearthstone, heroes, overwatch, sc2, warcraftrumble, wow (es); blizzard, d3, hearthstone, heroes, overwatch, sc2, warcraftrumble, wow (pt). Each locale/site pair is a separate Discourse forum with its own category, topic, post and user ids. Default `wow`. Pattern: ^[a-z0-9-]{1,32}$."
+      },
+      "locale": {
+        "type": "string",
+        "example": "en",
+        "description": "Locale path prefix: en, es or pt. Default `en`. Locales are separate forums, not translations."
+      },
+      "post_id": {
+        "type": "number",
+        "example": 31473183,
+        "description": "Post id, site-scoped."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Blizzard US Forums Get Post API\n\nThis API retrieves a single forum post from the Blizzard US forums by its numeric ID. It returns the post content in raw Markdown, cooked HTML, and plain text formats, along with author profile information, engagement statistics, and parent topic metadata. Requests require a post ID and can optionally specify a target game site and language locale.\n\n## Use cases\n\n- Retrieve the full message body of a post discovered through the search API.\n- Display author metadata such as character names, display names, and staff badges alongside message text.\n- Inspect post engagement metrics including read counts, likes, reply counts, and algorithmic scores.\n- Resolve a post ID back to its parent topic ID, topic slug, and direct forum URL.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/us-forums-blizzard/get-post\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"post_id\": 31473183}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `locale` | string | No | Locale path prefix: en, es or pt. Default `en`. Locales are separate forums, not translations. |\n| `post_id` | number | Yes | Post id, site-scoped. |\n| `site` | string | No | Forum site prefix on us.forums.blizzard.com. Known prefixes (robots.txt, 2026-09-22): wow, blizzard, blizzcon, d2r, d3, d4, diablo-immortal, hearthstone, heroes, overwatch, sc2, starcraft, warcraft3, warcraftrumble (en); d3, hearthstone, heroes, overwatch, sc2, warcraftrumble, wow (es); blizzard, d3, hearthstone, heroes, overwatch, sc2, warcraftrumble, wow (pt). Each locale/site pair is a separate Discourse forum with its own category, topic, post and user ids. Default `wow`. Pattern: ^[a-z0-9-]{1,32}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"admin\": false,\n  \"character\": \"Silamon Taiyun\",\n  \"cooked_html\": \"<p>Enchant glows should provide light. Fiery weapon should be bright light.</p>\\n<p>I literally cannot see where the ramp is in AV towers so I don’t bother tr...\",\n  \"created_at\": \"2026-12-28T07:09:10.142Z\",\n  \"display_name\": \"Silamon\",\n  \"hidden\": false,\n  \"id\": 31473183,\n  \"like_count\": 0,\n  \"locale\": \"en\",\n  \"moderator\": false,\n  \"observed_at_ms\": 1798442931338,\n  \"post_number\": 6,\n  \"raw\": \"Enchant glows should provide light. Fiery weapon should be bright light.\\n\\nI literally cannot see where the ramp is in AV towers so I don't bother trying to a...\",\n  \"reads\": 7,\n  \"reply_count\": 0,\n  \"reply_to_post_number\": null,\n  \"score\": 1.2,\n  \"site\": \"wow\",\n  \"staff\": false,\n  \"text\": \"Enchant glows should provide light. Fiery weapon should be bright light.\\n\\nI literally cannot see where the ramp is in AV towers so I don’t bother trying to a...\",\n  \"topic_id\": 2426017,\n  \"topic_slug\": \"characters-need-to-emit-light\",\n  \"updated_at\": \"2026-12-28T07:09:54.491Z\",\n  \"url\": \"https://us.forums.blizzard.com/en/wow/t/characters-need-to-emit-light/2426017/6\",\n  \"username\": \"Silamon-676903\",\n  \"version\": 1\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `id` | Unique numeric identifier for the post within the specified site and locale. |\n| `topic_id` | Numeric identifier of the thread or topic that contains this post. |\n| `post_number` | Sequential position number of the post within its parent topic, starting at 1 for the original post. |\n| `raw` | Unrendered Markdown source text as submitted by the author. |\n| `cooked_html` | Rendered HTML string of the post body. |\n| `text` | Normalized plain text version of the post content with markup removed. |\n| `username` | Unique account identifier handle of the post author. |\n| `character` | In-game character alias and realm associated with the forum profile. |\n| `like_count` | Total number of likes received by the post. |\n| `url` | Direct canonical web URL to the post on us.forums.blizzard.com. |\n\n## Notes\n\n- Post IDs are scoped to specific `site` and `locale` pairs; each pair operates as an independent forum with its own ID sequence.\n- If not specified, `site` defaults to `wow` and `locale` defaults to `en`.\n- To view surrounding context or full conversation threads, use [us-forums-blizzard/get-topic](/apis/us-forums-blizzard/get-topic) with the returned `topic_id`.\n- Discover new post IDs to query using [us-forums-blizzard/search-posts](/apis/us-forums-blizzard/search-posts) or [us-forums-blizzard/latest-posts](/apis/us-forums-blizzard/latest-posts).\n- Data comes from Blizzard US Forums and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/us-forums-blizzard/get-post",
+  "created_at": "2026-12-28T05:28:30.252Z"
+}

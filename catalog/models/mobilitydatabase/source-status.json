@@ -1,0 +1,53 @@
+{
+  "name": "mobilitydatabase/source-status",
+  "display_name": "MobilityData Mobility Database Source Status",
+  "type": "api",
+  "vendor": "MobilityData Mobility Database",
+  "vendor_slug": "mobilitydatabase",
+  "description": "Decide whether a feed has a new dataset since the last collection, and whether records_list can read it or must hand the producer URL off.",
+  "tags": [
+    "api",
+    "mobilitydatabase",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "mobilitydatabase",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/mobilitydatabase/source-status"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "feed_id"
+    ],
+    "properties": {
+      "feed_id": {
+        "type": "string",
+        "example": "mdb-292",
+        "description": "Catalog feed id such as mdb-292 or tld-5893, or a pasted mobilitydatabase.org/feeds/gtfs/{id} URL."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# MobilityData Mobility Database Source Status API\n\nThis API returns version, metadata, and validation details for a single GTFS feed's latest published dataset. It requires a feed identifier or a Mobility Database feed URL to check update status, file hashes, and downstream processing compatibility.\n\n## Use cases\n\n- Check whether a feed has published a new dataset release since your last collection run.\n- Determine whether a feed archive can be directly ingested with [mobilitydatabase/records-list](/apis/mobilitydatabase/records-list) or requires external downloading due to file size or authentication limits.\n- Verify data integrity by comparing local zip files against posted SHA-256 and MD5 hashes.\n- Inspect feed validation metrics, geographic bounding boxes, and active service date ranges before scheduling data imports.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/mobilitydatabase/source-status\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"feed_id\": \"mdb-292\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `feed_id` | string | Yes | Catalog feed id such as mdb-292 or tld-5893, or a pasted mobilitydatabase.org/feeds/gtfs/{id} URL. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"agency_timezone\": \"America/Denver\",\n  \"authentication_type\": 0,\n  \"bounding_box\": {\n    \"maximum_latitude\": 46.924218,\n    \"maximum_longitude\": -113.865247,\n    \"minimum_latitude\": 46.819761,\n    \"minimum_longitude\": -114.08799\n  },\n  \"content_hash\": \"0fee0b84cb8ef94d3320ae679f592648625efd3d2a412b53bceb48ab696d6a93\",\n  \"feed_id\": \"mdb-292\",\n  \"feed_name\": \"\",\n  \"file_url\": \"https://www.mountainline.com/files/MUTD_GTFS.zip\",\n  \"handoff_reason\": null,\n  \"has_dataset\": true,\n  \"hash_md5\": \"1603c929f1b79420cffe3df634dcdaa3\",\n  \"hosted_url\": \"https://files.mobilitydatabase.org/mdb-292/mdb-292-202607090048/mdb-292-202607090048.zip\",\n  \"is_official\": true,\n  \"license_url\": \"\",\n  \"observed_at_ms\": 1798473259021,\n  \"provider\": \"Mountain Line\",\n  \"publication_id\": \"mdb-292-202607090048\",\n  \"published_at\": \"2026-07-09T00:48:39.851260Z\",\n  \"readable\": true,\n  \"record_count\": null,\n  \"retrieved_at\": \"2026-12-28T15:54:18Z\",\n  \"service_date_range_end\": \"2027-02-16T06:59:00Z\",\n  \"service_date_range_start\": \"2026-07-03T06:00:00Z\",\n  \"source_record_id\": \"mdb-292\",\n  \"source_url\": \"https://mobilitydatabase.org/feeds/gtfs/mdb-292\",\n  \"status\": \"active\",\n  \"unzipped_folder_size_mb\": 2.64,\n  \"validation_report\": {\n    \"features\": [\n      \"Route Colors\"\n    ],\n    \"report_html_url\": \"https://files.mobilitydatabase.org/mdb-292/mdb-292-202607090048/report_9.0.1.html\",\n    \"report_json_url\": \"https://files.mobilitydatabase.org/mdb-292/mdb-292-202607090048/report_9.0.1.json\",\n    \"total_error\": 0,\n    \"total_info\": 0,\n    \"total_warning\": 1,\n    \"validated_at\": \"2026-12-02T16:31:58Z\",\n    \"validator_version\": \"9.0.1\"\n  },\n  \"zipped_folder_size_mb\": 0.45\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `feed_id` | The unique catalog identifier for the GTFS feed, such as mdb-292. |\n| `publication_id` | Identifier for the specific versioned dataset release, typically combining the feed ID and timestamp. |\n| `content_hash` | The SHA-256 hash of the mirrored dataset zip archive. |\n| `hash_md5` | The MD5 checksum string for the mirrored dataset zip archive. |\n| `readable` | Boolean indicating whether dataset rows can be directly read and parsed by catalog processing endpoints. |\n| `handoff_reason` | Explanation string if the file cannot be directly processed, such as exceeding 32 MiB or requiring an API key, otherwise null. |\n| `service_date_range_start` | The ISO 8601 UTC timestamp marking the beginning of transit service defined in the feed. |\n| `service_date_range_end` | The ISO 8601 UTC timestamp marking the end of transit service defined in the feed. |\n| `validation_report.total_error` | The total count of fatal errors reported during automated validation of the GTFS dataset. |\n| `zipped_folder_size_mb` | The size of the compressed dataset archive measured in megabytes. |\n\n## Notes\n\n- Accepts either an internal catalog identifier (such as `mdb-292` or `tld-5893`) or a complete `mobilitydatabase.org/feeds/gtfs/{id}` URL as the `feed_id` parameter.\n- When `readable` is false, `handoff_reason` details why automated processing cannot continue, such as archives over 32 MiB or feeds requiring private credentials.\n- Use [mobilitydatabase/records-list](/apis/mobilitydatabase/records-list) to fetch table rows from readable datasets, or [mobilitydatabase/feeds-search](/apis/mobilitydatabase/feeds-search) to locate feed identifiers by agency or location.\n- Data comes from MobilityData Mobility Database and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/mobilitydatabase/source-status",
+  "created_at": "2026-12-28T15:00:41.71Z"
+}

@@ -1,10 +1,11 @@
-# Taobao API: 11 endpoints with pricing and code examples
+# Taobao API: 12 endpoints with pricing and code examples
 
-Call 11 Taobao endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
+Call 12 Taobao endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
 
 | Endpoint | What it does | Price |
 |---|---|---|
 | [`taobao/category-products`](../models/taobao/category-products.md) | List the top 20 items featured on a Taobao category page using a category identifier or page link. | $0.028791 per run in this example (actual price may vary) |
+| [`taobao/item-sales`](../models/taobao/item-sales.md) | Get the 30-day sales count for a specific Taobao item using its product ID. | $0.028571 per call |
 | [`taobao/item/description-images`](../models/taobao/item/description-images.md) | Get the description HTML and the list of description images for a Taobao or Tmall product by item ID, for catalog preparation and listing… | $0.021429 per call |
 | [`taobao/item/detail`](../models/taobao/item/detail.md) | Get a Taobao or Tmall product by item ID: title, images, price, SKU options, delivery and seller details. | $0.021429 per call |
 | [`taobao/item/detail-v2`](../models/taobao/item/detail-v2.md) | Get a Taobao or Tmall product by item ID: title, images, video, prices, attributes, SKU options with stock, shop and shipping origin.… | $0.02 per call |

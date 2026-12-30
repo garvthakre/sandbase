@@ -1,0 +1,73 @@
+{
+  "name": "data-medicaid/prices-search",
+  "display_name": "Medicaid open data: SDUD and NADAC Prices Search",
+  "type": "api",
+  "vendor": "Medicaid open data: SDUD and NADAC",
+  "vendor_slug": "data-medicaid",
+  "description": "Start here for a price question about a drug: \"what does a pharmacy salary for Eliquis 5 mg\" or \"which atorvastatin NDCs changed price this month\".",
+  "tags": [
+    "api",
+    "data-medicaid",
+    "health"
+  ],
+  "capabilities": [
+    "api",
+    "data-medicaid",
+    "health"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-medicaid/prices-search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "ndc": {
+        "type": "string",
+        "description": "One NDC: 11 digits (`00003089421`) or hyphenated 5-4-2, 4-4-2, 5-3-2 or 5-4-1 (`0003-0894-21`). A bare 10-digit NDC is ambiguous and rejected. Pattern: ^[0-9]+(-[0-9]+-[0-9]+)?$."
+      },
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Results per page."
+      },
+      "query": {
+        "type": "string",
+        "example": "eliquis 5 mg",
+        "description": "Drug name, optionally with strength and form, matched word by word against the NADAC description: `eliquis`, `eliquis 5 mg`, `atorvastatin 10mg tablet`. A strength matches as written after a space, so `10 mg` does not match `110 MG`."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "`next_offset` from the previous page; repeat the same input with it."
+      },
+      "effective_to": {
+        "type": "string",
+        "description": "List rates that took effect on or before this date (YYYY-MM-DD) instead of reading the newest file. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "effective_from": {
+        "type": "string",
+        "description": "List rates that took effect on or after this date (YYYY-MM-DD) instead of reading the newest file. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Medicaid open data: SDUD and NADAC Prices Search API\n\nThis API returns National Average Drug Acquisition Cost (NADAC) per-unit pricing records for pharmaceuticals. It accepts a text search query for drug name, strength, and form, or an exact National Drug Code (NDC). Omitting date filters returns the latest weekly pricing file, while adding effective date bounds searches historical rate changes.\n\n## Use cases\n\n- Look up the current benchmark pharmacy acquisition cost for a specific brand or generic medication.\n- Retrieve all active package NDCs and unit prices matching a drug name, strength, and dosage form.\n- Find NDC rate updates that took effect within a specific calendar date range.\n- Verify the official pricing unit and over-the-counter status for a targeted drug package.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-medicaid/prices-search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"eliquis 5 mg\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `effective_from` | string | No | List rates that took effect on or after this date (YYYY-MM-DD) instead of reading the newest file. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `effective_to` | string | No | List rates that took effect on or before this date (YYYY-MM-DD) instead of reading the newest file. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `limit` | number | No | Results per page. |\n| `ndc` | string | No | One NDC: 11 digits (`00003089421`) or hyphenated 5-4-2, 4-4-2, 5-3-2 or 5-4-1 (`0003-0894-21`). A bare 10-digit NDC is ambiguous and rejected. Pattern: ^[0-9]+(-[0-9]+-[0-9]+)?$. |\n| `offset` | number | No | `next_offset` from the previous page; repeat the same input with it. |\n| `query` | string | No | Drug name, optionally with strength and form, matched word by word against the NADAC description: `eliquis`, `eliquis 5 mg`, `atorvastatin 10mg tablet`. A strength matches as written after a space, so `10 mg` does not match `110 MG`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"effective_from\": null,\n  \"effective_to\": null,\n  \"license\": {\n    \"attribution\": \"Source: Centers for Medicare & Medicaid Services (CMS), National Average Drug Acquisition Cost (NADAC), data.medicaid.gov. Use does not imply CMS endorsement.\",\n    \"name\": \"Public domain (U.S. Government work)\",\n    \"url\": \"https://www.usa.gov/publicdomain/label/1.0/\"\n  },\n  \"limit\": 25,\n  \"mode\": \"latest_file\",\n  \"ndc\": null,\n  \"next_offset\": null,\n  \"observed_at_ms\": 1798478806526,\n  \"offset\": 0,\n  \"query\": \"eliquis 5 mg\",\n  \"results\": [\n    {\n      \"classification\": \"B\",\n      \"classification_label\": \"brand\",\n      \"description\": \"ELIQUIS 5 MG TABLET\",\n      \"effective_date\": \"2026-12-23\",\n      \"explanation\": [\n        \"Calculated from the most recently completed pharmacy survey\"\n      ],\n      \"explanation_codes\": [\n        1\n      ],\n      \"generic_effective_date\": null,\n      \"generic_nadac_per_unit\": null,\n      \"in_latest_file\": true,\n      \"last_published\": \"2026-12-23\",\n      \"nadac_per_unit\": 5.52095,\n      \"ndc\": \"00003089421\",\n      \"ndc_5_4_2\": \"00003-0894-21\",\n      \"otc\": false,\n      \"pricing_unit\": \"EA\",\n      \"source_url\": \"https://data.medicaid.gov/dataset/fbb83258-11c7-47f5-8b18-5f8e79f7e704\"\n    }\n  ],\n  \"source_updated_at\": \"2026-12-23\",\n  \"source_url\": \"https://data.medicaid.gov/dataset/fbb83258-11c7-47f5-8b18-5f8e79f7e704\",\n  \"total_count\": 4\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `results[].ndc` | The unhyphenated 11-digit National Drug Code identifier for the drug package. |\n| `results[].ndc_5_4_2` | The National Drug Code formatted with hyphens in the standard 5-4-2 layout. |\n| `results[].description` | The drug description, including brand or generic name, strength, and dosage form. |\n| `results[].nadac_per_unit` | The calculated national average drug acquisition cost per pricing unit in US dollars. |\n| `results[].pricing_unit` | The unit of measurement used for the unit price, such as EA for each. |\n| `results[].effective_date` | The date in YYYY-MM-DD format when this specific NADAC rate took effect. |\n| `results[].classification_label` | The drug classification indicator, such as brand or generic. |\n| `results[].otc` | A boolean indicating true if the drug is sold over-the-counter or false if prescription only. |\n| `total_count` | The total number of records matching the query and date filters across all pages. |\n\n## Notes\n\n- NDC inputs must be either an 11-digit numeric string or hyphenated into 5-4-2, 4-4-2, 5-3-2, or 5-4-1 segments; 10-digit unhyphenated NDCs are rejected.\n- Paginate through matching records by supplying the returned `next_offset` value into the `offset` parameter of your next request.\n- Omitting `effective_from` and `effective_to` limits results to the latest published weekly file, whereas providing either date returns chronological rate adjustments across past files.\n- To view full historical price revisions for an NDC since 2013, use [data-medicaid/prices-history](/apis/data-medicaid/prices-history).\n- Data comes from Medicaid open data: SDUD and NADAC and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-medicaid/prices-search",
+  "created_at": "2026-12-28T14:27:24.032Z"
+}

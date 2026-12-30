@@ -1,0 +1,155 @@
+{
+  "name": "stackexchange/search",
+  "display_name": "Stack Exchange Search",
+  "type": "api",
+  "vendor": "Stack Exchange",
+  "vendor_slug": "stackexchange",
+  "description": "Questions on one Stack Exchange site matching free text (`q`: one term or up to 5 searched together), tags, or title/body text, optionally inside a creation-date window (`fromdate`/`todate`) and score/date bounds…",
+  "tags": [
+    "api",
+    "stackexchange",
+    "social-media"
+  ],
+  "capabilities": [
+    "api",
+    "stackexchange",
+    "social-media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/stackexchange/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "q": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "git"
+        ],
+        "description": "Free-text query matched against title and body, or up to 5 such terms searched in one call (one upstream request per term; `questions` is the merged, de-duplicated union and `terms` reports each term's own count and total). The site's search syntax applies: `[tag]` matches a tag, quotes match an exact phrase."
+      },
+      "key": {
+        "type": "string",
+        "description": "Optional Stack Exchange application key. Raises the per-IP quota from 300 to 10,000 requests per day and unlocks pages above 25, which the API refuses anonymously. Keys are public identifiers, not secrets."
+      },
+      "max": {
+        "type": "number",
+        "example": 10,
+        "description": "Upper bound on the sort field: score for `sort: votes`, Unix seconds for `activity` or `creation`. Not accepted with `relevance`."
+      },
+      "min": {
+        "type": "number",
+        "example": 10,
+        "description": "Lower bound on the sort field: score for `sort: votes`, Unix seconds for `activity` or `creation`. Not accepted with `relevance`."
+      },
+      "url": {
+        "type": "string",
+        "description": "A pasted site search URL (https://stackoverflow.com/search?q=..., any Stack Exchange host) or tag listing URL (https://superuser.com/questions/tagged/windows+powershell). The site comes from the host, `q` from the search URL and `tagged` from the listing path; `tab` maps to `sort` (a tag listing defaults to `creation`, like the site). Not combinable with `q` or `tagged`; an explicit `site` must match the host."
+      },
+      "body": {
+        "type": "string",
+        "description": "Text that must appear in the body."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Pages above 25 need `key`: Stack Exchange serves deeper pages only with an application key (`access_denied` otherwise). Without one the last page reports partial coverage."
+      },
+      "site": {
+        "type": "string",
+        "example": "stackoverflow",
+        "description": "Stack Exchange site API parameter, e.g. stackoverflow, superuser, math, askubuntu, english, physics. Use `sites` to list them. Pattern: ^[a-z0-9]+(\\.[a-z0-9]+)*$."
+      },
+      "sort": {
+        "type": "string",
+        "example": "relevance",
+        "description": "Defaults to `relevance`, or to `creation` when `fromdate` or `todate` is given so a date window reads as a timeline."
+      },
+      "order": {
+        "type": "string",
+        "example": "desc",
+        "description": "Order."
+      },
+      "title": {
+        "type": "string",
+        "description": "Text that must appear in the title."
+      },
+      "closed": {
+        "type": "boolean",
+        "example": false,
+        "description": "Closed."
+      },
+      "tagged": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Every tag must be present on the question."
+      },
+      "todate": {
+        "type": "string",
+        "description": "Upper bound on the question's creation time, inclusive: Unix seconds, `YYYY-MM-DD` or an RFC 3339 date-time (UTC). A date-only value covers that whole day."
+      },
+      "accepted": {
+        "type": "boolean",
+        "example": false,
+        "description": "true: only questions with an accepted answer; false: only without."
+      },
+      "fromdate": {
+        "type": "string",
+        "description": "Lower bound on the question's creation time, inclusive: Unix seconds, `YYYY-MM-DD` or an RFC 3339 date-time (UTC)."
+      },
+      "pagesize": {
+        "type": "number",
+        "example": 10,
+        "description": "Pagesize."
+      },
+      "nottagged": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "None of these tags may be present."
+      },
+      "min_answers": {
+        "type": "number",
+        "example": 10,
+        "description": "Min answers."
+      },
+      "include_body": {
+        "type": "boolean",
+        "example": false,
+        "description": "true adds body_html/body_markdown to every question; off by default because bodies dominate the response size."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Stack Exchange Search API\n\nThis API searches questions across a designated Stack Exchange site using free-text keywords, tags, or specific title and body criteria. It requires a target site identifier or URL alongside search parameters like query terms or tags. The endpoint returns matching question summaries, author details, answer metrics, and remaining quota information.\n\n## Use cases\n\n- Find top-voted troubleshooting solutions on Stack Overflow matching a specific error message.\n- Retrieve answered questions within a specific date window for developer documentation research.\n- Filter community discussions to only those containing an accepted answer.\n- Collect question identifiers to fetch full discussion threads via downstream question endpoints.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/stackexchange/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"q\": [\"git\"], \"site\": \"stackoverflow\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `accepted` | boolean | No | true: only questions with an accepted answer; false: only without. |\n| `body` | string | No | Text that must appear in the body. |\n| `closed` | boolean | No | Closed. |\n| `fromdate` | string | No | Lower bound on the question's creation time, inclusive: Unix seconds, `YYYY-MM-DD` or an RFC 3339 date-time (UTC). |\n| `include_body` | boolean | No | true adds body_html/body_markdown to every question; off by default because bodies dominate the response size. |\n| `key` | string | No | Optional Stack Exchange application key. Raises the per-IP quota from 300 to 10,000 requests per day and unlocks pages above 25, which the API refuses anonymously. Keys are public identifiers, not secrets. |\n| `max` | number | No | Upper bound on the sort field: score for `sort: votes`, Unix seconds for `activity` or `creation`. Not accepted with `relevance`. |\n| `min` | number | No | Lower bound on the sort field: score for `sort: votes`, Unix seconds for `activity` or `creation`. Not accepted with `relevance`. |\n| `min_answers` | number | No | Min answers. |\n| `nottagged` | array<string> | No | None of these tags may be present. |\n| `order` | string | No | Order. |\n| `page` | number | No | Pages above 25 need `key`: Stack Exchange serves deeper pages only with an application key (`access_denied` otherwise). Without one the last page reports partial coverage. |\n| `pagesize` | number | No | Pagesize. |\n| `q` | array<string> | No | Free-text query matched against title and body, or up to 5 such terms searched in one call (one upstream request per term; `questions` is the merged, de-duplicated union and `terms` reports each term's own count and total). The site's search syntax applies: `[tag]` matches a tag, quotes match an exact phrase. |\n| `site` | string | No | Stack Exchange site API parameter, e.g. stackoverflow, superuser, math, askubuntu, english, physics. Use `sites` to list them. Pattern: ^[a-z0-9]+(\\.[a-z0-9]+)*$. |\n| `sort` | string | No | Defaults to `relevance`, or to `creation` when `fromdate` or `todate` is given so a date window reads as a timeline. |\n| `tagged` | array<string> | No | Every tag must be present on the question. |\n| `title` | string | No | Text that must appear in the title. |\n| `todate` | string | No | Upper bound on the question's creation time, inclusive: Unix seconds, `YYYY-MM-DD` or an RFC 3339 date-time (UTC). A date-only value covers that whole day. |\n| `url` | string | No | A pasted site search URL (https://stackoverflow.com/search?q=..., any Stack Exchange host) or tag listing URL (https://superuser.com/questions/tagged/windows+powershell). The site comes from the host, `q` from the search URL and `tagged` from the listing path; `tab` maps to `sort` (a tag listing defaults to `creation`, like the site). Not combinable with `q` or `tagged`; an explicit `site` must match the host. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 10,\n  \"has_more\": true,\n  \"observed_at_ms\": 1798442961423,\n  \"page\": 1,\n  \"query\": {\n    \"accepted\": null,\n    \"body\": null,\n    \"closed\": null,\n    \"fromdate\": null,\n    \"max\": null,\n    \"min\": null,\n    \"min_answers\": null,\n    \"nottagged\": null,\n    \"order\": \"desc\",\n    \"pagesize\": 10,\n    \"q\": \"git\",\n    \"sort\": \"relevance\",\n    \"tagged\": null,\n    \"title\": null,\n    \"todate\": null\n  },\n  \"questions\": [\n    {\n      \"accepted_answer_id\": 927386,\n      \"answer_count\": 105,\n      \"body_html\": null,\n      \"body_markdown\": null,\n      \"closed_at_ms\": null,\n      \"closed_reason\": null,\n      \"comment_count\": 13,\n      \"content_license\": null,\n      \"created_at_ms\": 1243620554000,\n      \"is_answered\": true,\n      \"last_activity_at_ms\": 1784052552000,\n      \"last_edit_at_ms\": 1784052552000,\n      \"owner\": {\n        \"display_name\": \"Hamza Yerlikaya\",\n        \"link\": \"https://stackoverflow.com/users/89904/hamza-yerlikaya\",\n        \"reputation\": 49510,\n        \"user_id\": 89904,\n        \"user_type\": \"registered\"\n      },\n      \"question_id\": 927358,\n      \"score\": 27255,\n      \"site\": \"stackoverflow\",\n      \"source_url\": \"https://stackoverflow.com/questions/927358/how-do-i-undo-the-most-recent-local-commits-in-git\",\n      \"tags\": [\n        \"git\"\n      ],\n      \"title\": \"How do I undo the most recent local commits in Git?\",\n      \"view_count\": 16848203\n    }\n  ],\n  \"quota\": {\n    \"backoff_seconds\": null,\n    \"max\": 300,\n    \"remaining\": 299\n  },\n  \"site\": \"stackoverflow\",\n  \"source_url\": \"https://api.stackexchange.com/2.3/search/advanced?site=stackoverflow&sort=relevance&order=desc&page=1&pagesize=10&q=git&filter=%217ry9ouLWcQWrdWSzrv7eT0TX0kx...\",\n  \"source_urls\": [\n    \"https://api.stackexchange.com/2.3/search/advanced?site=stackoverflow&sort=relevance&order=desc&page=1&pagesize=10&q=git&filter=%217ry9ouLWcQWrdWSzrv7eT0TX0kx...\"\n  ],\n  \"terms\": [\n    {\n      \"count\": 10,\n      \"has_more\": true,\n      \"q\": \"git\",\n      \"total\": 153602\n    }\n  ],\n  \"total\": 153602\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of question objects returned in the current page. |\n| `has_more` | Boolean indicating whether additional pages of results exist. |\n| `total` | The total number of questions matching the search query across the site. |\n| `questions[].question_id` | The unique integer identifier for the Stack Exchange question. |\n| `questions[].accepted_answer_id` | The integer ID of the accepted answer, or null if no accepted answer exists. |\n| `questions[].score` | The net score of the question calculated as upvotes minus downvotes. |\n| `questions[].created_at_ms` | The creation timestamp of the question in milliseconds since Unix epoch. |\n| `questions[].owner.reputation` | The total reputation points earned by the user who posted the question. |\n| `quota.remaining` | The remaining daily request quota for the calling IP or application key. |\n| `terms[].total` | The total number of matching questions found specifically for an individual search term. |\n\n## Notes\n\n- You can pass up to 5 terms in `q` to receive a merged, de-duplicated set of questions alongside individual term metrics.\n- Accessing pagination past page 25 requires a registered `key`; anonymous requests reaching beyond page 25 are rejected with an access error.\n- Question bodies (`body_html` and `body_markdown`) are omitted by default to reduce payload size, but can be included by setting `include_body` to true.\n- Returned `question_id` and `accepted_answer_id` values can be used to query full post details in [stackexchange/question](/apis/stackexchange/question) and [stackexchange/answer](/apis/stackexchange/answer).\n- Data comes from Stack Exchange and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/stackexchange/search",
+  "created_at": "2026-12-28T05:25:31.017Z"
+}

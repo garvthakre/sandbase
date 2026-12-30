@@ -12,7 +12,7 @@ Call 19 Firecrawl endpoints through SandBase with one API key: no separate accou
 | [`firecrawl/map`](../models/firecrawl/map.md) | Discovers and returns URLs found across a target website. Provide an HTTPS target address and define the maximum link count to map site… | $0.0075 per call |
 | [`firecrawl/maps-directions`](../models/firecrawl/maps-directions.md) | Routes between two addresses, place names, or coordinate pairs. | variable (reference: $0.01) |
 | [`firecrawl/maps-rating-trend`](../models/firecrawl/maps-rating-trend.md) | Monthly rating trend for one business from its newest 60 reviews (one request): per calendar month the review count, average rating and… | variable (reference: $0.01) |
-| [`firecrawl/maps-reviews`](../models/firecrawl/maps-reviews.md) | Public reviews (e.g. | variable (reference: $0.02) |
+| [`firecrawl/maps-reviews`](../models/firecrawl/maps-reviews.md) | Get Maps user reviews, star ratings, and owner responses for any business by feature ID. Retrieve paginated review text with sort and… | variable (reference: $0.02) |
 | [`firecrawl/maps-search`](../models/firecrawl/maps-search.md) | Find businesses such as restaurants, cafes, hotels and shops on Maps by free-text query (name and/or 'category in city'). | variable (reference: $0.02) |
 | [`firecrawl/research-inspect`](../models/firecrawl/research-inspect.md) | Read a paper's metadata and abstract without retrieving full text. | variable (reference: $0.001) |
 | [`firecrawl/research-read`](../models/firecrawl/research-read.md) | Retrieve paper passages relevant to a question. | variable (reference: $0.001) |

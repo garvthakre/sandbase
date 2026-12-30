@@ -1,0 +1,107 @@
+{
+  "name": "store-supermicro/price-configuration",
+  "display_name": "Supermicro eStore Price Configuration",
+  "type": "api",
+  "vendor": "Supermicro eStore",
+  "vendor_slug": "store-supermicro",
+  "description": "\"How much is SYS-112H-TN with a Xeon 6515P, 8x 64GB and two 3.84TB NVMe drives?\" Take SKUs from configurator_options.",
+  "tags": [
+    "api",
+    "store-supermicro",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "store-supermicro",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/store-supermicro/price-configuration"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "sku"
+    ],
+    "properties": {
+      "cpu": {
+        "type": "object",
+        "description": "CPU and how many sockets to fill."
+      },
+      "sku": {
+        "type": "string",
+        "example": "SYS-112H-TN",
+        "description": "Supermicro part or system SKU, as the store shows it (e.g. SYS-112H-TN, AS -1115CS-TNR; AS- is read as AS -)."
+      },
+      "aiom": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "description": "AIOM cards, each {sku, slot?, quantity?}; an empty list removes the default AIOM."
+      },
+      "drives": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "description": "Drives; replaces the default drives of each controller named here."
+      },
+      "memory": {
+        "type": "object",
+        "description": "DIMM and how many."
+      },
+      "quantity": {
+        "type": "number",
+        "example": 1,
+        "description": "Systems ordered."
+      },
+      "software": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "description": "Software licences; replaces the defaults."
+      },
+      "warranty": {
+        "type": "object",
+        "description": "Warranty."
+      },
+      "config_num": {
+        "type": "number",
+        "example": 10,
+        "description": "Configuration from product.configurations; defaults to the first configurable one."
+      },
+      "add_on_cards": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "description": "PCIe network and GPU cards, each {sku, slot?, quantity?}; replaces the default cards."
+      },
+      "power_supply": {
+        "type": "object",
+        "description": "Power supply model."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Supermicro eStore Price Configuration API\n\nThis API calculates official Supermicro eStore pricing and component breakdowns for custom system configurations. It requires a system base SKU and accepts overrides for components like CPUs, memory, drives, add-on cards, and warranties to replace default selections. The response returns unit and total prices in USD, price differences from the base model, power draw estimates, and a validated bill of materials.\n\n## Use cases\n\n- Calculate the exact price difference when upgrading CPUs and expanding RAM on a base server model.\n- Retrieve a validated bill of materials including auto-selected accessory parts for custom hardware orders.\n- Check estimated operational power draw in watts for a customized server specification.\n- Estimate total purchase costs for bulk hardware deployments across custom quantities.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/store-supermicro/price-configuration\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"sku\": \"SYS-112H-TN\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `add_on_cards` | array<object> | No | PCIe network and GPU cards, each {sku, slot?, quantity?}; replaces the default cards. |\n| `aiom` | array<object> | No | AIOM cards, each {sku, slot?, quantity?}; an empty list removes the default AIOM. |\n| `config_num` | number | No | Configuration from product.configurations; defaults to the first configurable one. |\n| `cpu` | object | No | CPU and how many sockets to fill. |\n| `drives` | array<object> | No | Drives; replaces the default drives of each controller named here. |\n| `memory` | object | No | DIMM and how many. |\n| `power_supply` | object | No | Power supply model. |\n| `quantity` | number | No | Systems ordered. |\n| `sku` | string | Yes | Supermicro part or system SKU, as the store shows it (e.g. SYS-112H-TN, AS -1115CS-TNR; AS- is read as AS -). |\n| `software` | array<object> | No | Software licences; replaces the defaults. |\n| `warranty` | object | No | Warranty. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"available\": true,\n  \"build\": [\n    {\n      \"group\": \"cpu\",\n      \"name\": \"Intel® Xeon® 6505P Processor 12-Core 2.20GHz 48MB Cache (150W)\",\n      \"quantity\": 1,\n      \"sku\": \"P4X-GNR6505P-SRVU7-LCC\"\n    }\n  ],\n  \"changes\": [],\n  \"config_num\": 1,\n  \"currency\": \"USD\",\n  \"default_unit_price\": 9386.98,\n  \"difference_from_default\": 0,\n  \"items\": [\n    {\n      \"name\": \"Intel® Xeon® 6505P Processor 12-Core 2.20GHz 48MB Cache (150W)\",\n      \"quantity\": 1,\n      \"required_accessory\": false,\n      \"sku\": \"P4X-GNR6505P-SRVU7-LCC\",\n      \"type\": \"CPU\"\n    }\n  ],\n  \"observed_at_ms\": 1798477571980,\n  \"quantity\": 1,\n  \"region\": \"US\",\n  \"saleable\": true,\n  \"sku\": \"SYS-112H-TN\",\n  \"total_power_watts\": 458.4,\n  \"total_price\": 9386.98,\n  \"unit_price\": 9386.98\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `unit_price` | The per-system price for the calculated configuration in USD. |\n| `total_price` | The total cost for the specified quantity of configured systems in USD. |\n| `difference_from_default` | The cost variance in USD between the configured system and the default baseline build. |\n| `total_power_watts` | Estimated total power consumption of the configured build in watts. |\n| `build[].group` | The component category of the selected part, such as cpu, memory, or drives. |\n| `items[].required_accessory` | Boolean indicating whether the line item is an automatically required accessory rather than a primary selectable part. |\n| `saleable` | Boolean indicating whether the final configuration is currently available for purchase. |\n| `observed_at_ms` | Unix timestamp in milliseconds when the configuration pricing and availability were recorded. |\n\n## Notes\n\n- Component SKUs must match valid parts available for that system, which can be looked up using [store-supermicro/configurator-options](/apis/store-supermicro/configurator-options).\n- Omitted component groups retain their default configuration selections, while provided groups replace the defaults entirely (except for drives, which only replace matching controllers).\n- Base system configurations correspond to numbers found via [store-supermicro/product](/apis/store-supermicro/product), defaulting to the first configurable option when config_num is omitted.\n- System SKUs must match Supermicro store naming conventions, such as using 'AS -' instead of 'AS-' for AMD systems.\n- Data comes from Supermicro eStore and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/store-supermicro/price-configuration",
+  "created_at": "2026-12-28T15:29:35.569Z"
+}

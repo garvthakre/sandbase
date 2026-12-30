@@ -1,6 +1,6 @@
-# Product Hunt API: 7 endpoints with pricing and code examples
+# Product Hunt API: 10 endpoints with pricing and code examples
 
-Call 7 Product Hunt endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
+Call 10 Product Hunt endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
 
 | Endpoint | What it does | Price |
 |---|---|---|
@@ -11,6 +11,9 @@ Call 7 Product Hunt endpoints through SandBase with one API key: no separate acc
 | [`product-hunt/profile`](../models/product-hunt/profile.md) | Get profile metadata, launch details, and community ratings for a Product Hunt listing using its page URL. | $0.004167 per run in this example (actual price may vary) |
 | [`product-hunt/reviews`](../models/product-hunt/reviews.md) | Retrieve star ratings, user feedback, pros, and cons for products on Product Hunt using a product URL. | $0.002084–$0.006252 per run in these examples (actual price may fall outside this range) |
 | [`product-hunt/trending`](../models/product-hunt/trending.md) | List trending products from Product Hunt over a selectable lookback window up to 30 days. Results include product names, taglines, URLs,… | $0.002084–$0.004168 per run in these examples (actual price may fall outside this range) |
+| [`producthunt/get-leaderboard`](../models/producthunt/get-leaderboard.md) | Pull ranked Product Hunt launches, upvote totals, comment counts, and maker profiles filtered by date, time period, and topic slug. | variable (reference: $0.01) |
+| [`producthunt/list-category-products`](../models/producthunt/list-category-products.md) | List products, review counts, and category metadata from Product Hunt by category slug or URL with optional sorting and pagination… | variable (reference: $0.01) |
+| [`producthunt/search-products`](../models/producthunt/search-products.md) | Search Product Hunt products by keyword query. Get names, taglines, website URLs, review metrics, and follower counts across paginated… | variable (reference: $0.01) |
 
 ## Quick start
 

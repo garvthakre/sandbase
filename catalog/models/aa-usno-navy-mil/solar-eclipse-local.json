@@ -1,0 +1,69 @@
+{
+  "name": "aa-usno-navy-mil/solar-eclipse-local",
+  "display_name": "USNO astronomical data Solar Eclipse Local",
+  "type": "api",
+  "vendor": "USNO astronomical data",
+  "vendor_slug": "aa-usno-navy-mil",
+  "description": "Will I see the eclipse from my city, how much of the Sun was covered in Dallas on 2024-04-08, when did totality start.",
+  "tags": [
+    "api",
+    "aa-usno-navy-mil",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "aa-usno-navy-mil",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/aa-usno-navy-mil/solar-eclipse-local"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "date",
+      "latitude",
+      "longitude"
+    ],
+    "properties": {
+      "date": {
+        "type": "string",
+        "description": "Date of the eclipse, YYYY-MM-DD (1996 to 2026); the UT date or the local date one day either side both work."
+      },
+      "height_m": {
+        "type": "number",
+        "example": 10,
+        "description": "Height above the ellipsoid in meters, -90 to 10999. Defaults to 0."
+      },
+      "latitude": {
+        "type": "number",
+        "example": 32.78,
+        "description": "Decimal degrees, north positive."
+      },
+      "longitude": {
+        "type": "number",
+        "example": -96.8,
+        "description": "Decimal degrees, east positive."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# USNO astronomical data Solar Eclipse Local API\n\nThis API calculates the local circumstances of a solar eclipse for a specified geographic position. It returns visibility status, local eclipse type, coverage percentage, phase durations, and exact contact times along with solar altitude and azimuth. Requests require a date between 1996 and 2026, decimal latitude and longitude coordinates, and an optional elevation in meters.\n\n## Use cases\n\n- Determine whether a solar eclipse is visible as total, annular, or partial from a specific city.\n- Calculate the exact start time and duration of totality to plan photography or observation sessions.\n- Check the percentage of solar disk obscuration and maximum eclipse timing for educational demonstrations.\n- Find the Sun's altitude and azimuth during each eclipse contact to evaluate local terrain obstructions.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/aa-usno-navy-mil/solar-eclipse-local\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"date\": \"2024-04-08\", \"latitude\": 32.78, \"longitude\": -96.8}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `date` | string | Yes | Date of the eclipse, YYYY-MM-DD (1996 to 2026); the UT date or the local date one day either side both work. |\n| `height_m` | number | No | Height above the ellipsoid in meters, -90 to 10999. Defaults to 0. |\n| `latitude` | number | Yes | Decimal degrees, north positive. |\n| `longitude` | number | Yes | Decimal degrees, east positive. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"annularity_seconds\": null,\n  \"delta_t_seconds\": 72.8,\n  \"duration_seconds\": 9560.8,\n  \"eclipse_date\": \"2024-04-08\",\n  \"event\": \"Solar Eclipse of 2024 April 08\",\n  \"height_m\": 0,\n  \"latitude\": 32.78,\n  \"local_type\": \"total\",\n  \"longitude\": -96.8,\n  \"magnitude\": 1.015,\n  \"obscuration_percent\": 100,\n  \"observed_at_ms\": 1798476767832,\n  \"phases\": [\n    {\n      \"altitude_deg\": 60.6,\n      \"azimuth_deg\": 145.3,\n      \"date\": \"2024-04-08\",\n      \"phenomenon\": \"Eclipse Begins\",\n      \"position_angle_deg\": 226.2,\n      \"time_ut\": \"17:23:14.7\",\n      \"vertex_angle_deg\": 255.4\n    }\n  ],\n  \"requested_date\": \"2024-04-08\",\n  \"source_url\": \"https://aa.usno.navy.mil/api/eclipses/solar/date?date=2024-04-08&coords=32.78,-96.8&height=0\",\n  \"totality_seconds\": 231.9,\n  \"visible\": true\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `visible` | Boolean flag indicating whether any part of the eclipse is visible from the specified location. |\n| `local_type` | The local character of the eclipse at the given coordinates, such as \"total\", \"annular\", or \"partial\". |\n| `magnitude` | Fraction of the Sun's diameter covered by the Moon at maximum eclipse. |\n| `obscuration_percent` | Percentage of the Sun's visible surface area covered by the Moon at maximum eclipse. |\n| `totality_seconds` | Duration of the total phase in seconds, or null if totality does not occur at the location. |\n| `phases[].phenomenon` | Name of the eclipse event contact stage, such as \"Eclipse Begins\" or \"Totality Begins\". |\n| `phases[].time_ut` | Universal Time (UT) of the contact phenomenon in HH:MM:SS.S format. |\n| `phases[].altitude_deg` | Elevation angle of the Sun above the horizon in degrees at the contact time. |\n| `phases[].azimuth_deg` | Horizontal direction of the Sun in degrees measured eastward from true north at the contact time. |\n\n## Notes\n\n- Date queries are strictly limited to the years 1996 through 2026; use [aa-usno-navy-mil/solar-eclipses-in-year](/apis/aa-usno-navy-mil/solar-eclipses-in-year) to identify target eclipse dates.\n- Coordinates must use decimal degrees with positive values for north latitude and east longitude.\n- When an eclipse does not reach the specified location, \"visible\" returns false and duration values return as null.\n- Data comes from USNO astronomical data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/aa-usno-navy-mil/solar-eclipse-local",
+  "created_at": "2026-12-28T13:51:43.886Z"
+}

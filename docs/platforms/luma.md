@@ -1,6 +1,22 @@
-# Luma models API: 2 endpoints with pricing and code examples
+# Luma models and data APIs on SandBase · Pricing and examples
 
-Call 2 Luma models through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
+2 models · 3 data APIs
+
+Choose a category, then open an ID for pricing, inputs and code examples.
+
+- [Data APIs (3)](#data-apis)
+- [Video models (2)](#video-models)
+- [Quick start](#quick-start)
+
+## Data APIs
+
+| Endpoint | What it does | Price |
+|---|---|---|
+| [`luma/discover-events`](../models/luma/discover-events.md) | Find upcoming tech, AI, crypto, or local city events listed on Luma Discover. | variable (reference: $0.002) |
+| [`luma/list-discover-places`](../models/luma/list-discover-places.md) | Look up valid place_api_id or category_slug values before calling discover_events. | variable (reference: $0.002) |
+| [`luma/resolve-url`](../models/luma/resolve-url.md) | Look up any Luma URL or slug to retrieve its underlying entity type, internal API ID, title, and description for events, calendars, or… | variable (reference: $0.001) |
+
+## Video models
 
 | Endpoint | What it does | Price |
 |---|---|---|
@@ -9,14 +25,14 @@ Call 2 Luma models through SandBase with one API key: no separate account, one b
 
 ## Quick start
 
-[Preview `luma/ray/3.2/image-to-video` and its catalog price](https://sandbaseai.github.io/cli/catalog/#filters=q=luma%2Fray%2F3.2%2Fimage-to-video) without an API key or a model call.
+[Preview `luma/discover-events` and its catalog price](https://sandbaseai.github.io/cli/catalog/#filters=q=luma%2Fdiscover-events) without an API key or a model call.
 
 The curl command below sends a live request and may incur charges.
 
 ```bash
 curl https://api.sandbase.ai/v1/run \
   -H "Authorization: Bearer $SANDBASE_API_KEY" -H 'Content-Type: application/json' \
-  -d '{"model": "luma/ray/3.2/image-to-video", "aspect_ratio": "1:1", "duration": 5, "image": "https://static.sandbase.ai/examples/e00fa4a9-e7da-4eb0-aa13-edbc8559060c/input/09e76607-3ee1-4bc9-89de-d9aa535d6043.jpg", "loop": true, "prompt": "Gentle looping motion: the windmill turns, chimney smoke curls, the river sparkles and a glow pulses at the top of the tower", "resolution": "720p"}'
+  -d '{"model": "luma/discover-events"}'
 ```
 
 Get a key at [sandbase.ai](https://www.sandbase.ai/console). Back to [all platforms](README.md).

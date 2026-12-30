@@ -2,7 +2,7 @@
 
 Choose a category, then open an ID for pricing, inputs and code examples.
 
-- [Audio models (24)](#audio-models)
+- [Audio models (26)](#audio-models)
 - [Video models (1)](#video-models)
 - [Quick start](#quick-start)
 
@@ -22,6 +22,8 @@ Choose a category, then open an ID for pricing, inputs and code examples.
 | [`mureka/9.5/song`](../models/mureka/9.5/song.md) | Mureka 9.5 Song generates a complete song with vocals from your lyrics or from a text description, with genre, vocal gender, reference… | $0.5 per run in this example (actual price may vary) |
 | [`mureka/9.5/song/remix`](../models/mureka/9.5/song/remix.md) | Mureka 9.5 Song Remix re-arranges a Mureka song or uploaded audio into a new style using complete lyrics and a prompt for genre, mood,… | $0.5 per run |
 | [`mureka/9.5/soundtrack`](../models/mureka/9.5/soundtrack.md) | Mureka 9.5 Soundtrack composes a soundtrack that fits an uploaded video or image, with optional style guidance and audio range control. | $0.1 per run |
+| [`mureka/9.6/instrumental`](../models/mureka/9.6/instrumental.md) | Mureka 9.6 Instrumental generates instrumental music without vocals from a text description or from an uploaded instrumental reference. | $0.15 per run |
+| [`mureka/9.6/song`](../models/mureka/9.6/song.md) | Mureka 9.6 Song generates a complete song with vocals from your lyrics or from a text description, with genre, vocal gender, reference… | $0.5 per run in this example (actual price may vary) |
 | [`mureka/9/instrumental`](../models/mureka/9/instrumental.md) | Mureka 9 Instrumental generates instrumental music without vocals from a text description or from an uploaded instrumental reference. | $0.045 per run |
 | [`mureka/9/song`](../models/mureka/9/song.md) | Mureka 9 Song generates a complete song with vocals from your lyrics or from a text description, with genre, vocal gender, reference… | $0.3 per run in this example (actual price may vary) |
 | [`mureka/9/soundtrack`](../models/mureka/9/soundtrack.md) | Mureka 9 Soundtrack composes a soundtrack that fits an uploaded video or image, with optional style guidance and audio range control. | $0.1 per run |

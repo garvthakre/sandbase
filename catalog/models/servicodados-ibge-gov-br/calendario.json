@@ -1,0 +1,68 @@
+{
+  "name": "servicodados-ibge-gov-br/calendario",
+  "display_name": "IBGE service data API Calendario",
+  "type": "api",
+  "vendor": "IBGE service data API",
+  "vendor_slug": "servicodados-ibge-gov-br",
+  "description": "When the next IPCA / PNAD / PIB release is scheduled, or the release history of a product.",
+  "tags": [
+    "api",
+    "servicodados-ibge-gov-br",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "servicodados-ibge-gov-br",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/servicodados-ibge-gov-br/calendario"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "de": {
+        "type": "string",
+        "description": "Release date on or after, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "ate": {
+        "type": "string",
+        "description": "Release date on or before, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "qtd": {
+        "type": "number",
+        "example": 10,
+        "description": "Items per page (default 10)."
+      },
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "Page."
+      },
+      "produto": {
+        "type": "string",
+        "description": "Product id or alias; omit for every product. Pattern: ^[a-z0-9-]{1,120}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# IBGE service data API Calendario API\n\nThis API returns scheduled and historical publication dates for official IBGE surveys, reports, and economic indicators. It accepts optional filters for a specific product ID or alias, as well as date bounds defining the release window. All results are paginated.\n\n## Use cases\n\n- Tracking upcoming release dates for major economic indicators such as IPCA, PNAD, and GDP.\n- Scheduling automated data ingestion jobs to run immediately after a survey publication.\n- Auditing the historical publication schedule and release cadences for a specific statistical series.\n- Displaying a calendar of upcoming official government data releases on a financial dashboard.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/servicodados-ibge-gov-br/calendario\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `ate` | string | No | Release date on or before, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `de` | string | No | Release date on or after, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `page` | number | No | Page. |\n| `produto` | string | No | Product id or alias; omit for every product. Pattern: ^[a-z0-9-]{1,120}$. |\n| `qtd` | number | No | Items per page (default 10). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 2454,\n  \"items\": [\n    {\n      \"alias_produto\": \"pesquisas-trimestrais-do-abate-de-animais-do-leite-do-couro-e-da-producao-de-ovos-de-galinha\",\n      \"ano_referencia_fim\": 2026,\n      \"ano_referencia_inicio\": 2026,\n      \"data_divulgacao\": \"23/03/2027 12:00:00\",\n      \"descricao\": \"\",\n      \"descricao_produto\": \"\",\n      \"id\": 4365,\n      \"link\": \"\",\n      \"mes_referencia_fim\": 12,\n      \"mes_referencia_inicio\": 10,\n      \"nome_produto\": \"Pesquisas Trimestrais do Abate de Animais, do Leite, do Couro e da Produção de Ovos de Galinha\",\n      \"produto_id\": 19111,\n      \"tipo\": \"Divulgação de Indicadores\",\n      \"tipo_id\": 1,\n      \"titulo\": \"Pesquisas Trimestrais do Abate de Animais, do Leite, do Couro e da Produção de Ovos de Galinha\"\n    }\n  ],\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798474953420,\n  \"page\": 1,\n  \"source_url\": \"https://servicodados.ibge.gov.br/api/v3/calendario/?qtd=10&page=1\",\n  \"total_pages\": 246\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Total number of calendar release events matching the request parameters. |\n| `total_pages` | Total number of available pages based on the selected items-per-page limit. |\n| `items[].produto_id` | Numeric identifier of the statistical product or survey. |\n| `items[].alias_produto` | URL-friendly text slug identifying the product. |\n| `items[].titulo` | Title or headline of the scheduled release. |\n| `items[].data_divulgacao` | Scheduled date and time of the release formatted as DD/MM/YYYY HH:MM:SS. |\n| `items[].mes_referencia_inicio` | Starting calendar month (1 to 12) of the survey reference period. |\n| `items[].ano_referencia_inicio` | Starting four-digit calendar year of the survey reference period. |\n| `items[].tipo` | Classification of the release event, such as indicator dissemination. |\n\n## Notes\n\n- Date filters 'de' (start) and 'ate' (end) must follow the YYYY-MM-DD format.\n- Filter releases for a specific report using either its numeric ID or string slug in the 'produto' query parameter.\n- Pagination is controlled using 'page' and 'qtd' (number of records per page, which defaults to 10).\n- To fetch the statistical datasets released on these dates, refer to [servicodados-ibge-gov-br/agregados](/apis/servicodados-ibge-gov-br/agregados).\n- Data comes from IBGE service data API and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/servicodados-ibge-gov-br/calendario",
+  "created_at": "2026-12-28T15:25:16.875Z"
+}

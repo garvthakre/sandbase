@@ -1,0 +1,81 @@
+{
+  "name": "comptroller-texas/list-sales-tax-locations",
+  "display_name": "Texas Comptroller List Sales Tax Locations",
+  "type": "api",
+  "vendor": "Texas Comptroller",
+  "vendor_slug": "comptroller-texas",
+  "description": "After search_sales_tax_permits or get_sales_tax_permit_holder, to list every store, office or outlet a business holds a Texas sales tax permit for.",
+  "tags": [
+    "api",
+    "comptroller-texas",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "comptroller-texas",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/comptroller-texas/list-sales-tax-locations"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "taxpayer_id"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Page."
+      },
+      "filter": {
+        "type": "string",
+        "description": "Free-text filter over the location columns (the site's globalFilter)."
+      },
+      "status": {
+        "type": "string",
+        "example": "ACTIVE",
+        "description": "Status."
+      },
+      "sort_by": {
+        "type": "string",
+        "example": "taxpayer_id",
+        "description": "Sort column (the site's default is location_number)."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 25,
+        "description": "Page size."
+      },
+      "sort_order": {
+        "type": "string",
+        "example": "ASC",
+        "description": "Sort order."
+      },
+      "taxpayer_id": {
+        "type": "string",
+        "description": "Texas 11-digit taxpayer number, with or without the 1-8-2 dashes. Pattern: ^[0-9]{11}$|^[0-9]-[0-9]{8}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Texas Comptroller List Sales Tax Locations API\n\nThis API returns the permitted sales tax locations registered to a specific Texas taxpayer. Each result includes the outlet name, location number, physical address, and permit active/inactive date ranges. Requests require an 11-digit Texas taxpayer number and accept optional parameters for status filtering, text searching, and pagination.\n\n## Use cases\n\n- Audit all retail stores, distribution centers, or offices operated by a taxpayer in Texas.\n- Verify whether a specific branch location holds an active sales tax permit.\n- Track historical location opening and closure dates using permit effective ranges.\n- Fetch complete outlet rosters after identifying a business with the permit holder search.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/comptroller-texas/list-sales-tax-locations\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"taxpayer_id\": \"19121977292\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `filter` | string | No | Free-text filter over the location columns (the site's globalFilter). |\n| `page` | number | No | Page. |\n| `page_size` | number | No | Page size. |\n| `sort_by` | string | No | Sort column (the site's default is location_number). |\n| `sort_order` | string | No | Sort order. |\n| `status` | string | No | Status. |\n| `taxpayer_id` | string | Yes | Texas 11-digit taxpayer number, with or without the 1-8-2 dashes. Pattern: ^[0-9]{11}$/^[0-9]-[0-9]{8}-[0-9]{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"has_more\": false,\n  \"locations\": [\n    {\n      \"city\": \"HOUSTON\",\n      \"location_name\": \"TESLA MOTORS INC\",\n      \"location_number\": \"00001\",\n      \"permit_end_date\": \"2011-10-31\",\n      \"permit_start_date\": \"2011-10-22\",\n      \"state\": \"TX\",\n      \"status\": \"INACTIVE\",\n      \"street\": \"5085 WESTHEIMER RD STE 5250A\",\n      \"taxpayer_id\": \"19121977292\",\n      \"zip\": \"77056\"\n    }\n  ],\n  \"next_page\": null,\n  \"observed_at_ms\": 1798442610290,\n  \"page\": 1,\n  \"page_size\": 25,\n  \"query\": {},\n  \"returned\": 15,\n  \"source_url\": \"https://comptroller.texas.gov/taxes/sales/taxpayer-search.php\",\n  \"taxpayer_id\": \"19121977292\",\n  \"total_count\": 15\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `locations[].location_number` | Zero-padded sequential identifier assigned to the outlet location under the taxpayer account. |\n| `locations[].location_name` | Business or trade name listed for the specific outlet. |\n| `locations[].status` | Current permit status for the location, such as ACTIVE or INACTIVE. |\n| `locations[].permit_start_date` | Date the permit became effective at this location in YYYY-MM-DD format. |\n| `locations[].permit_end_date` | Date the location permit closed or expired in YYYY-MM-DD format, or null if still active. |\n| `locations[].street` | Physical street address of the outlet. |\n| `locations[].city` | City where the outlet is physically located. |\n| `total_count` | Total number of locations associated with the taxpayer that match the query. |\n| `has_more` | Boolean flag indicating whether more pages of results exist beyond the current page. |\n\n## Notes\n\n- The taxpayer_id parameter accepts an 11-digit string, formatted either as numbers only (19121977292) or with standard dashes (1-91219772-92).\n- Pagination is controlled using page and page_size, with page_size supporting up to 100 records per request.\n- To look up a business's 11-digit identifier before querying locations, use [comptroller-texas/search-sales-tax-permits](/apis/comptroller-texas/search-sales-tax-permits) or [comptroller-texas/get-sales-tax-permit-holder](/apis/comptroller-texas/get-sales-tax-permit-holder).\n- Data comes from Texas Comptroller and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/comptroller-texas/list-sales-tax-locations",
+  "created_at": "2026-12-28T05:04:16.944Z"
+}

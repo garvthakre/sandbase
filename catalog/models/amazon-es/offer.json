@@ -1,0 +1,64 @@
+{
+  "name": "amazon-es/offer",
+  "display_name": "Amazon Spain Offer",
+  "type": "api",
+  "vendor": "Amazon Spain",
+  "vendor_slug": "amazon-es",
+  "description": "Get the featured buy-box offer for one Amazon.es ASIN or product URL: EUR price, list price and discount, stock state and text, seller and shipper, delivery promise and the other-offers summary.",
+  "tags": [
+    "api",
+    "amazon-es",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "amazon-es",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/amazon-es/offer"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "HTTPS amazon.es /dp/ASIN or /gp/product/ASIN URL. Supply this or asin. Pattern: ^https://(?:www\\.)?amazon\\.es/(?:[^?#]*/)?(?:dp|gp/product)/[A-Za-z0-9]{10}(?:[/?#]|$)."
+      },
+      "asin": {
+        "type": "string",
+        "example": "B08G9B22QS",
+        "description": "Amazon.es ASIN, or ISBN-10 for books. Pattern: ^[A-Za-z0-9]{10}$."
+      },
+      "postcode": {
+        "type": "string",
+        "description": "Spanish postcode to deliver to (e.g. 28001). Without it, a session Amazon places outside Spain is moved to 28001, because Amazon.es hides the price of items that do not ship to the session's country. Pattern: ^[0-9]{5}$."
+      },
+      "include_other_offers": {
+        "type": "boolean",
+        "example": false,
+        "description": "Also fetch the first page (up to 10) of other sellers' offers. One extra request."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Amazon Spain Offer API\n\nThis API returns the featured Buy Box offer for a product on Amazon.es, including current and list prices, stock status, delivery promises, and merchant details. Requests require either a 10-character ASIN or an Amazon.es product URL, with optional parameters for destination postal code and secondary seller offers.\n\n## Use cases\n\n- Tracking Buy Box price changes and active discounts on Amazon.es over time.\n- Verifying stock availability and estimated delivery dates for specific Spanish postal codes.\n- Identifying whether Amazon Retail or a third-party seller holds the featured offer.\n- Monitoring competitor pricing by retrieving secondary seller offers via the all-offers drawer.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/amazon-es/offer\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"asin\": \"B08G9B22QS\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `asin` | string | No | Amazon.es ASIN, or ISBN-10 for books. Pattern: ^[A-Za-z0-9]{10}$. |\n| `include_other_offers` | boolean | No | Also fetch the first page (up to 10) of other sellers' offers. One extra request. |\n| `postcode` | string | No | Spanish postcode to deliver to (e.g. 28001). Without it, a session Amazon places outside Spain is moved to 28001, because Amazon.es hides the price of items that do not ship to the session's country. Pattern: ^[0-9]{5}$. |\n| `url` | string | No | HTTPS amazon.es /dp/ASIN or /gp/product/ASIN URL. Supply this or asin. Pattern: ^https://(?:www\\.)?amazon\\.es/(?:[^?#]*/)?(?:dp/gp/product)/[A-Za-z0-9]{10}(?:[/?#]/$). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"asin\": \"B08G9B22QS\",\n  \"asin_redirected\": false,\n  \"availability_text\": \"En stock\",\n  \"country\": \"ES\",\n  \"delivery_date_text\": \"el sábado, 2 de enero\",\n  \"delivery_postcode\": \"28001\",\n  \"delivery_price_text\": \"GRATIS\",\n  \"delivery_text\": \"Entrega GRATIS el sábado, 2 de enero\",\n  \"fulfilled_by_amazon\": true,\n  \"in_stock\": true,\n  \"list_price\": {\n    \"amount\": 239,\n    \"currency\": \"EUR\",\n    \"display\": \"239,00 €\"\n  },\n  \"observed_at_ms\": 1798477154159,\n  \"offer_state\": \"featured_offer\",\n  \"other_offers\": null,\n  \"other_offers_text\": \"Nueva & De segunda mano (4) desde 102,30€ Envío GRATIS.\",\n  \"price\": {\n    \"amount\": 123.5,\n    \"currency\": \"EUR\",\n    \"display\": \"123,50 €\"\n  },\n  \"requested_asin\": \"B08G9B22QS\",\n  \"savings_percent\": 48,\n  \"secondary_delivery_text\": \"Entrega más rápida el miércoles, 30 de diciembre. Haz el pedido en 6 horas\",\n  \"seller\": \"Amazon\",\n  \"seller_id\": null,\n  \"ships_from\": \"Amazon\",\n  \"sold_by_amazon\": true,\n  \"title\": \"FOREO BEAR mini Masajeador facial eléctrico de microcorrientes - Define el contorno de la mandíbula - Lifting facial no invasivo - Lavender\",\n  \"url\": \"https://www.amazon.es/dp/B08G9B22QS\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `price.amount` | Current Buy Box purchase price as a numeric value in EUR. |\n| `list_price.amount` | Reference list price as a numeric value in EUR prior to discounts. |\n| `savings_percent` | Integer percentage discount calculated between the list price and the current price. |\n| `in_stock` | Boolean indicator showing whether the product is currently available to order. |\n| `seller` | Name of the merchant selling the featured offer, such as Amazon or a third-party vendor. |\n| `ships_from` | Name of the entity fulfilling and dispatching the product. |\n| `fulfilled_by_amazon` | Boolean flag indicating whether the order is handled through Amazon fulfillment logistics. |\n| `delivery_text` | Complete localized delivery estimate string, including cost and promised arrival date. |\n| `observed_at_ms` | Unix epoch timestamp in milliseconds when the offer data was recorded. |\n\n## Notes\n\n- You must supply either an `asin` (10-character alphanumeric string) or a canonical Amazon.es `url`.\n- If no `postcode` is supplied, the session defaults to 28001 (Madrid) to ensure pricing is visible for items restricted to Spanish addresses.\n- Setting `include_other_offers` to true fetches the first page of up to 10 additional merchant listings into `other_offers`.\n- For general catalog metadata, specifications, and images, use [amazon-es/product](/apis/amazon-es/product).\n- Data comes from Amazon Spain and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/amazon-es/offer",
+  "created_at": "2026-12-28T13:56:32.664Z"
+}

@@ -1,0 +1,130 @@
+{
+  "name": "who-int/data",
+  "display_name": "WHO Global Health Observatory Data",
+  "type": "api",
+  "vendor": "WHO Global Health Observatory",
+  "vendor_slug": "who-int",
+  "description": "Fetch one page of observations for a GHO indicator, filtered by spatial type (COUNTRY, REGION, WORLDBANKINCOMEGROUP, GLOBAL), ISO3/region codes, year range and Dim1/Dim2/Dim3 codes (sex, age group, ...).",
+  "tags": [
+    "api",
+    "who-int",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "who-int",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/who-int/data"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "indicator_code"
+    ],
+    "properties": {
+      "dim1": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Dim1 value codes, e.g. SEX_FMLE or AGEGROUP_YEARS0-4."
+      },
+      "dim2": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Dim2."
+      },
+      "dim3": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Dim3."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page of the same filters and page_size."
+      },
+      "time_to": {
+        "type": "number",
+        "example": 1000,
+        "description": "Inclusive last year."
+      },
+      "year_to": {
+        "type": "number",
+        "example": 1000,
+        "description": "Alias of time_to. When both are set they must be the same year."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 100,
+        "description": "Rows per page; the GHO server caps $top at 1000."
+      },
+      "time_from": {
+        "type": "number",
+        "example": 1000,
+        "description": "Inclusive first year."
+      },
+      "year_from": {
+        "type": "number",
+        "example": 1000,
+        "description": "Alias of time_from. When both are set they must be the same year."
+      },
+      "spatial_dims": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "ISO3 country codes (BRA), WHO region codes (AFR), income-group codes (WB_HI) or GLOBAL."
+      },
+      "spatial_type": {
+        "type": "string",
+        "description": "Alias of spatial_dim_type. When both are set they must be the same value."
+      },
+      "indicator_code": {
+        "type": "string",
+        "example": "WHOSIS_000001",
+        "description": "GHO indicator code, e.g. WHOSIS_000001 (life expectancy at birth) or MDG_0000000001 (infant mortality rate). Pattern: ^[A-Za-z0-9_.+-]{1,64}$."
+      },
+      "spatial_dim_type": {
+        "type": "string",
+        "description": "Restrict to one spatial level: COUNTRY, REGION, WORLDBANKINCOMEGROUP or GLOBAL (any case). Omit for all levels; spatial_dim_type on each record says which."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# WHO Global Health Observatory Data API\n\nThis API returns paginated observation records for a specified World Health Organization (WHO) Global Health Observatory indicator. Requests require an indicator code and can optionally be filtered by spatial level, location codes, year ranges, and categorical dimension codes such as sex or age group.\n\n## Use cases\n\n- Retrieve historical life expectancy observations for specific countries across a range of years.\n- Compare health indicators across global aggregates, WHO regions, or World Bank income groups.\n- Extract sex-disaggregated or age-disaggregated health metrics for epidemiological analysis.\n- Ingest indicator values along with low and high uncertainty bounds for analytical reporting.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/who-int/data\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"indicator_code\": \"WHOSIS_000001\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | next_cursor from the previous page of the same filters and page_size. |\n| `dim1` | array<string> | No | Dim1 value codes, e.g. SEX_FMLE or AGEGROUP_YEARS0-4. |\n| `dim2` | array<string> | No | Dim2. |\n| `dim3` | array<string> | No | Dim3. |\n| `indicator_code` | string | Yes | GHO indicator code, e.g. WHOSIS_000001 (life expectancy at birth) or MDG_0000000001 (infant mortality rate). Pattern: ^[A-Za-z0-9_.+-]{1,64}$. |\n| `page_size` | number | No | Rows per page; the GHO server caps $top at 1000. |\n| `spatial_dim_type` | string | No | Restrict to one spatial level: COUNTRY, REGION, WORLDBANKINCOMEGROUP or GLOBAL (any case). Omit for all levels; spatial_dim_type on each record says which. |\n| `spatial_dims` | array<string> | No | ISO3 country codes (BRA), WHO region codes (AFR), income-group codes (WB_HI) or GLOBAL. |\n| `spatial_type` | string | No | Alias of spatial_dim_type. When both are set they must be the same value. |\n| `time_from` | number | No | Inclusive first year. |\n| `time_to` | number | No | Inclusive last year. |\n| `year_from` | number | No | Alias of time_from. When both are set they must be the same year. |\n| `year_to` | number | No | Alias of time_to. When both are set they must be the same year. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"complete\": true,\n  \"indicator\": {\n    \"indicator_code\": \"WHOSIS_000001\",\n    \"name\": \"Life expectancy at birth (years)\",\n    \"unit_from_name\": \"years\"\n  },\n  \"license\": {\n    \"attribution\": \"Source: World Health Organization, Global Health Observatory (https://www.who.int/data/gho). Licence: CC BY-NC-SA 3.0 IGO.\",\n    \"name\": \"CC BY-NC-SA 3.0 IGO\",\n    \"restrictions\": [\n      \"non-commercial\"\n    ],\n    \"terms_url\": \"https://www.who.int/about/policies/publishing/data-policy/terms-and-conditions\",\n    \"url\": \"https://creativecommons.org/licenses/by-nc-sa/3.0/igo/\"\n  },\n  \"next_cursor\": \"g1:100:0ad07277d3ec8be9\",\n  \"odata_filter\": \"INDICATOR_CODE eq 'WHOSIS_000001'\",\n  \"page\": {\n    \"max_skip\": 5000000,\n    \"size\": 100,\n    \"skip\": 0\n  },\n  \"records\": [\n    {\n      \"comments\": null,\n      \"data_source\": null,\n      \"date_modified\": \"2026-10-01T16:04:56Z\",\n      \"date_modified_source\": \"2026-10-01T18:04:56.913+02:00\",\n      \"dims\": {\n        \"dim1\": {\n          \"code\": \"SEX_FMLE\",\n          \"type\": \"SEX\"\n        },\n        \"dim2\": null,\n        \"dim3\": null\n      },\n      \"display_value\": \"84.6 [84.4-84.8]\",\n      \"high\": \"84.8\",\n      \"id\": -2133503153,\n      \"indicator_code\": \"WHOSIS_000001\",\n      \"indicator_name\": \"Life expectancy at birth (years)\",\n      \"low\": \"84.4\",\n      \"numeric_value\": \"84.6\",\n      \"observed_at_ms\": 1798474978076,\n      \"parent_location\": \"Western Pacific\",\n      \"parent_location_code\": \"WPR\",\n      \"source_url\": \"https://xmart-api-public.who.int/GHO/FACT?$filter=Sys_PK%20eq%20-2133503153\",\n      \"spatial_dim\": \"AUS\",\n      \"spatial_dim_type\": \"COUNTRY\",\n      \"time_dim\": 2019,\n      \"time_dim_type\": \"YEAR\",\n      \"time_dimension_begin\": null,\n      \"time_dimension_end\": null,\n      \"time_dimension_value\": \"2019\",\n      \"unit_from_name\": \"years\"\n    }\n  ],\n  \"retrieved_at\": \"2026-12-28T16:22:58Z\",\n  \"schema_version\": \"1.0.0\",\n  \"source_updated_at\": \"2026-10-01T16:04:56Z\",\n  \"source_url\": \"https://xmart-api-public.who.int/GHO/FACT?$filter=INDICATOR_CODE%20eq%20'WHOSIS_000001'&$orderby=Sys_PK&$top=100&$skip=0&$count=true\",\n  \"total_count\": 14112,\n  \"upstream_requests\": 4,\n  \"warnings\": []\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `indicator.indicator_code` | The unique GHO indicator identifier string, such as WHOSIS_000001. |\n| `next_cursor` | Pagination token to provide in the cursor parameter of the next request to fetch the next page. |\n| `records[].id` | Unique integer identifier for the specific observation record. |\n| `records[].spatial_dim` | Location code for the observation, such as a three-letter ISO country code or regional identifier. |\n| `records[].spatial_dim_type` | Spatial level of the record, such as COUNTRY, REGION, WORLDBANKINCOMEGROUP, or GLOBAL. |\n| `records[].time_dim` | Measurement year as an integer. |\n| `records[].numeric_value` | Primary metric value for the observation represented as a decimal string. |\n| `records[].low` | Lower bound of the estimate interval as a decimal string, or null if unavailable. |\n| `records[].high` | Upper bound of the estimate interval as a decimal string, or null if unavailable. |\n| `records[].dims.dim1.code` | Category code for the first dimension breakdown, such as SEX_FMLE or SEX_BTSX. |\n\n## Notes\n\n- To find valid indicator codes, consult [who-int/indicators](/apis/who-int/indicators); for dimension values, use [who-int/dimensions](/apis/who-int/dimensions).\n- Pagination is managed via the cursor parameter using the next_cursor string from the previous page response; page_size is capped at 1000 rows.\n- The API accepts spatial_type as an alias for spatial_dim_type, and year_from/year_to as aliases for time_from/time_to (aliases must match their counterparts if both are supplied).\n- Queries with invalid or non-existent indicator codes return a not_found error.\n- Data comes from WHO Global Health Observatory and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/who-int/data",
+  "created_at": "2026-12-28T15:39:25.076Z"
+}

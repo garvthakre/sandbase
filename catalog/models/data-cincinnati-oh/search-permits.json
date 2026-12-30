@@ -1,0 +1,109 @@
+{
+  "name": "data-cincinnati-oh/search-permits",
+  "display_name": "City of Cincinnati Open Data Search Permits",
+  "type": "api",
+  "vendor": "City of Cincinnati Open Data",
+  "vendor_slug": "data-cincinnati-oh",
+  "description": "Permit history at a Cincinnati address or parcel, a contractor's jobs, new applications or issued permits since a date, large projects above a value.",
+  "tags": [
+    "api",
+    "data-cincinnati-oh",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "data-cincinnati-oh",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-cincinnati-oh/search-permits"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "zip": {
+        "type": "string",
+        "description": "Five-digit site ZIP code, for example 45202. Pattern: ^[0-9]{5}$."
+      },
+      "sort": {
+        "type": "string",
+        "example": "issued_desc",
+        "description": "Order, newest or largest first, missing values last. Defaults to issued_desc, or applied_desc when only application dates are filtered."
+      },
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Records per page."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "The next_cursor of the previous page. Pattern: ^[0-9]{1,7}$."
+      },
+      "status": {
+        "type": "string",
+        "description": "Words matched against the status and its code, for example Issued, In Review, Finaled, Withdrawn, Expired."
+      },
+      "parcel_id": {
+        "type": "string",
+        "description": "Hamilton County parcel number as CAGIS posts it, 12 digits (006800020317); dashes and spaces are ignored."
+      },
+      "contractor": {
+        "type": "string",
+        "description": "Contractor company words, case-insensitive, matched in order against the permit's companyname, for example Apollo Heating. Contacts-only names (2012-2019) are not searched."
+      },
+      "permit_type": {
+        "type": "string",
+        "description": "Words matched against the work type, permit type, code book and new/existing class, for example New Building, HVAC, Wrecking, Signs, RCO, OBC. Commercial means the OBC code book (Ohio Building Code: commercial and 4+ unit buildings) and Residential the RCO code book (1-3 family homes), the only commercial/residential split the city posts; other words in the same value still match the type columns (Commercial New Building)."
+      },
+      "issued_since": {
+        "type": "string",
+        "description": "First issue date, inclusive (YYYY-MM-DD). Poll for newly issued permits with this. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "issued_until": {
+        "type": "string",
+        "description": "Last issue date, inclusive (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "neighborhood": {
+        "type": "string",
+        "description": "Cincinnati neighborhood words, case-insensitive, for example Over-the-Rhine, Hyde Park, Westwood."
+      },
+      "address_param": {
+        "type": "string",
+        "description": "Site street address, case-insensitive, words matched in order: 609 Walnut St, 2421 May. Only the part before a comma is used; spelled-out directions and street types become the city's abbreviations (West -> W, Avenue -> AV) and a leading house number is matched exactly, so 609 does not match 1609."
+      },
+      "applied_since": {
+        "type": "string",
+        "description": "First application date, inclusive (YYYY-MM-DD). Poll for new applications with this; without issue-date filters the default sort becomes applied_desc. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "applied_until": {
+        "type": "string",
+        "description": "Last application date, inclusive (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "min_valuation": {
+        "type": "number",
+        "example": 10,
+        "description": "Only permit rows whose estimated project cost is at least this many US dollars."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# City of Cincinnati Open Data Search Permits API\n\nSearches City of Cincinnati building permits ordered by default by newest issue date. All query parameters are optional, allowing filtering by street address, parcel identifier, neighborhood, contractor name, permit category, status, project valuation, and application or issue date ranges. Combination permits are represented as separate records for each work item.\n\n## Use cases\n\n- Look up historical building permits and inspections associated with a specific street address or parcel number.\n- Monitor newly issued permits across Cincinnati by polling with an issue date threshold.\n- Identify active or historical construction projects handled by a specific contractor company.\n- Track high-value commercial or residential construction activity within a designated neighborhood or ZIP code.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-cincinnati-oh/search-permits\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `address_param` | string | No | Site street address, case-insensitive, words matched in order: 609 Walnut St, 2421 May. Only the part before a comma is used; spelled-out directions and street types become the city's abbreviations (West -> W, Avenue -> AV) and a leading house number is matched exactly, so 609 does not match 1609. |\n| `applied_since` | string | No | First application date, inclusive (YYYY-MM-DD). Poll for new applications with this; without issue-date filters the default sort becomes applied_desc. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `applied_until` | string | No | Last application date, inclusive (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `contractor` | string | No | Contractor company words, case-insensitive, matched in order against the permit's companyname, for example Apollo Heating. Contacts-only names (2012-2019) are not searched. |\n| `cursor` | string | No | The next_cursor of the previous page. Pattern: ^[0-9]{1,7}$. |\n| `issued_since` | string | No | First issue date, inclusive (YYYY-MM-DD). Poll for newly issued permits with this. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `issued_until` | string | No | Last issue date, inclusive (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `limit` | number | No | Records per page. |\n| `min_valuation` | number | No | Only permit rows whose estimated project cost is at least this many US dollars. |\n| `neighborhood` | string | No | Cincinnati neighborhood words, case-insensitive, for example Over-the-Rhine, Hyde Park, Westwood. |\n| `parcel_id` | string | No | Hamilton County parcel number as CAGIS posts it, 12 digits (006800020317); dashes and spaces are ignored. |\n| `permit_type` | string | No | Words matched against the work type, permit type, code book and new/existing class, for example New Building, HVAC, Wrecking, Signs, RCO, OBC. Commercial means the OBC code book (Ohio Building Code: commercial and 4+ unit buildings) and Residential the RCO code book (1-3 family homes), the only commercial/residential split the city posts; other words in the same value still match the type columns (Commercial New Building). |\n| `sort` | string | No | Order, newest or largest first, missing values last. Defaults to issued_desc, or applied_desc when only application dates are filtered. |\n| `status` | string | No | Words matched against the status and its code, for example Issued, In Review, Finaled, Withdrawn, Expired. |\n| `zip` | string | No | Five-digit site ZIP code, for example 45202. Pattern: ^[0-9]{5}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 25,\n  \"dataset\": {\n    \"id\": \"uhjb-xac9\",\n    \"name\": \"Cincinnati Building Permits\",\n    \"portal\": \"data.cincinnati-oh.gov\",\n    \"updated_at\": \"2026-12-28T13:02:20Z\",\n    \"url\": \"https://data.cincinnati-oh.gov/d/uhjb-xac9\"\n  },\n  \"jurisdiction\": {\n    \"county\": \"Hamilton County\",\n    \"name\": \"City of Cincinnati\",\n    \"state\": \"OH\"\n  },\n  \"license\": {\n    \"attribution\": \"City of Cincinnati: Cincinnati Building Permits (https://data.cincinnati-oh.gov/d/uhjb-xac9)\",\n    \"name\": \"Public Domain\",\n    \"url\": \"https://data.cincinnati-oh.gov/d/uhjb-xac9\"\n  },\n  \"next_cursor\": \"25\",\n  \"observed_at_ms\": 1798473619685,\n  \"records\": [\n    {\n      \"address\": \"1255 IDA ST\",\n      \"applied_date\": \"2026-12-24\",\n      \"city\": \"CINCINNATI\",\n      \"completed_date\": null,\n      \"contractors\": [\n        {\n          \"company\": \"WILLIS ONE HOUR HEATING & AIR\",\n          \"license_number\": null,\n          \"name\": null,\n          \"phone\": null,\n          \"role\": \"contractor\"\n        }\n      ],\n      \"description\": \"HVAC\",\n      \"expires_date\": \"2027-12-24\",\n      \"housing_units\": 1,\n      \"issued_date\": \"2026-12-24\",\n      \"latitude\": null,\n      \"license\": {\n        \"attribution\": \"City of Cincinnati: Cincinnati Building Permits (https://data.cincinnati-oh.gov/d/uhjb-xac9)\",\n        \"name\": \"Public Domain\",\n        \"url\": \"https://data.cincinnati-oh.gov/d/uhjb-xac9\"\n      },\n      \"longitude\": null,\n      \"neighborhood\": null,\n      \"parcel_id\": \"007300030228\",\n      \"permit_class\": \"RCO\",\n      \"permit_number\": \"2026P11342\",\n      \"permit_type\": \"HVAC\",\n      \"source_url\": \"http://cagis.hamilton-co.org/opal/apd.aspx?QSPerm=2026P11342\",\n      \"square_feet\": null,\n      \"state\": \"OH\",\n      \"status\": \"Permit Issued\",\n      \"valuation_usd\": 24000,\n      \"work_class\": \"Existing\",\n      \"zip\": \"45202\"\n    }\n  ],\n  \"source_url\": \"https://data.cincinnati-oh.gov/resource/uhjb-xac9.json?%24order=issueddate+DESC+NULL+LAST%2C+permitnum+DESC%2C+%3Aid&%24limit=25\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of permit records returned in the current response page. |\n| `next_cursor` | The pagination token to provide in subsequent requests to retrieve the next page of records. |\n| `dataset.updated_at` | The ISO 8601 timestamp indicating when the underlying municipal dataset was last refreshed. |\n| `records[].permit_number` | The identifier assigned to the permit, which may recur across multiple rows for combination permits. |\n| `records[].permit_class` | The applicable building code classification, such as OBC for commercial/multi-family or RCO for 1-3 family residential. |\n| `records[].permit_type` | The category of work authorized by this specific permit row, such as HVAC or Plumbing Permits. |\n| `records[].status` | The current processing or lifecycle status of the permit item, such as Permit Issued or In Review. |\n| `records[].valuation_usd` | The estimated project cost associated with this work item, expressed in US dollars. |\n| `records[].parcel_id` | The 12-digit Hamilton County parcel number where the permitted work takes place. |\n| `records[].contractors[].company` | The registered business name of the contractor tied to the permit. |\n\n## Notes\n\n- Pagination is handled using `limit` and `cursor`, with an empty page returning a `count` of 0.\n- Date parameters `applied_since`, `applied_until`, `issued_since`, and `issued_until` must follow the `YYYY-MM-DD` format.\n- Addresses match the portion before a comma and standardize common street suffixes and directional words to municipal abbreviations.\n- To view all work items and contact records combined under a single permit identifier, use [data-cincinnati-oh/get-permit](/apis/data-cincinnati-oh/get-permit), or analyze company volumes with [data-cincinnati-oh/contractor-activity](/apis/data-cincinnati-oh/contractor-activity).\n- Data comes from City of Cincinnati Open Data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-cincinnati-oh/search-permits",
+  "created_at": "2026-12-28T14:25:24.247Z"
+}

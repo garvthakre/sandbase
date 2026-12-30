@@ -1,0 +1,127 @@
+{
+  "name": "hirebase/insights-salary-benchmark",
+  "display_name": "Hirebase Insights Salary Benchmark",
+  "type": "api",
+  "vendor": "Hirebase",
+  "vendor_slug": "hirebase",
+  "description": "Benchmark a role's posted salary against comparable postings: percentiles, sample size, trend and where a proposed range sits.",
+  "tags": [
+    "api",
+    "hirebase",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "hirebase",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/hirebase/insights-salary-benchmark"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "days_ago": {
+        "type": "number",
+        "example": 10,
+        "description": "Lookback window in days, 1 to 365. Defaults to 90."
+      },
+      "industry": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Hirebase industries."
+      },
+      "job_title": {
+        "type": "string",
+        "example": "Software Engineer",
+        "description": "Role title, when no URL is given."
+      },
+      "yoe_range": {
+        "type": "object",
+        "description": "Years of experience, {\"min\": 5, \"max\": 8}."
+      },
+      "job_titles": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "More titles in the same area, to widen the comparison."
+      },
+      "public_url": {
+        "type": "string",
+        "description": "Public job posting URL to benchmark; its role is read from the posting and it wins over the fields below."
+      },
+      "description": {
+        "type": "string",
+        "description": "Job description or notes to refine the comparison."
+      },
+      "salary_range": {
+        "type": "object",
+        "description": "A proposed range to rank against the market, {\"min\": 160000, \"max\": 190000, \"currency\": \"USD\", \"period\": \"yearly\"}."
+      },
+      "sub_industry": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Hirebase sub-industries; replaces industry when set."
+      },
+      "geo_locations": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Locations to compare within, as {city, region, country} objects, such as [{\"city\": \"Austin\", \"region\": \"Texas\", \"country\": \"United States\"}]. Plain-text locations are refused."
+      },
+      "location_types": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"Remote\"]"
+        ],
+        "description": "Remote, Hybrid and/or In-Person. On-site jobs are In-Person."
+      },
+      "include_expired": {
+        "type": "boolean",
+        "example": false,
+        "description": "Include jobs that closed inside the window. Defaults to true."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.336)",
+    "formula_variables": [],
+    "reference_price": 0.336
+  },
+  "readme": "# Hirebase Insights Salary Benchmark API\n\nThe Hirebase Insights Salary Benchmark API generates a compensation report comparing a target role against active and expired job postings. It accepts either a direct job posting URL or parameters such as job title, experience range, location, and an optional proposed salary range. The response provides percentile distributions, salary histograms, confidence scores, and individual matching job listings.\n\n## Use cases\n\n- Evaluate whether a planned compensation package for a new role is competitive against the current market.\n- Benchmark an active job posting URL to analyze how its posted pay compares with competing employer ranges.\n- Examine market pay distributions across seniority levels and work modes for compensation band planning.\n- Review excluded and included job postings to audit the data sample used to calculate salary percentiles.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/hirebase/insights-salary-benchmark\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"job_title\": \"Software Engineer\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `public_url` | string | No | Public job posting URL to benchmark; its role is read from the posting and it wins over the fields below. |\n| `job_title` | string | No | Role title, when no URL is given. |\n| `job_titles` | array<string> | No | More titles in the same area, to widen the comparison. |\n| `yoe_range` | object | No | Years of experience, {\"min\": 5, \"max\": 8}. |\n| `description` | string | No | Job description or notes to refine the comparison. |\n| `salary_range` | object | No | A proposed range to rank against the market, {\"min\": 160000, \"max\": 190000, \"currency\": \"USD\", \"period\": \"yearly\"}. |\n| `geo_locations` | array<string> | No | Locations to compare within, as {city, region, country} objects, such as [{\"city\": \"Austin\", \"region\": \"Texas\", \"country\": \"United States\"}]. Plain-text locations are refused. |\n| `location_types` | array<string> | No | Remote, Hybrid and/or In-Person. On-site jobs are In-Person. |\n| `industry` | array<string> | No | Hirebase industries. |\n| `sub_industry` | array<string> | No | Hirebase sub-industries; replaces industry when set. |\n| `days_ago` | number | No | Lookback window in days, 1 to 365. Defaults to 90. |\n| `include_expired` | boolean | No | Include jobs that closed inside the window. Defaults to true. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"audited_salary\": {\n    \"count\": 691,\n    \"fitted_normal\": {\n      \"mu\": 158910.09,\n      \"sigma\": 50816.24\n    },\n    \"histogram\": [\n      {\n        \"count\": 1,\n        \"lower\": 0,\n        \"upper\": 50000\n      }\n    ],\n    \"max\": 515000,\n    \"min\": 48880,\n    \"p25\": 123625,\n    \"p5\": 88048.8,\n    \"p50\": 152000,\n    \"p75\": 195150,\n    \"p90\": 242100,\n    \"p95\": 269635\n  },\n  \"confidence\": {\n    \"grade\": \"high\",\n    \"label\": \"High — defensible for a posted-range decision\",\n    \"reasons\": [],\n    \"salary_n\": 691,\n    \"sample_size\": 800,\n    \"widen_axes\": []\n  },\n  \"excluded\": [\n    {\n      \"city\": null,\n      \"company_logo\": null,\n      \"company_name\": \"True Talent Solutions Partners\",\n      \"company_size_bucket\": null,\n      \"company_slug\": \"true-talent-solutions-partners-5c1a0b\",\n      \"country\": \"United States\",\n      \"currency\": \"USD\",\n      \"cut\": \"area\",\n      \"date_expired\": null,\n      \"date_posted\": \"2026-12-28\",\n      \"exclude_reasons\": [\n        \"non_us_location\"\n      ],\n      \"experience_level\": \"Senior\",\n      \"experience_level_source\": \"api\",\n      \"expired\": false,\n      \"id\": \"6b31c92cff51b352b0f139a6\",\n      \"job_title\": \"Software Engineer, AI Agents\",\n      \"location\": \"Remote; Canada (Remote); United States (Remote)\",\n      \"location_type\": \"Remote\",\n      \"locations\": [\n        {\n          \"city\": null,\n          \"country\": \"United States\",\n          \"region\": null\n        }\n      ],\n      \"region\": null,\n      \"salary_annual_max\": null,\n      \"salary_annual_min\": null,\n      \"salary_basis\": \"year\",\n      \"salary_max\": 320000,\n      \"salary_mid\": null,\n      \"salary_min\": 200000,\n      \"salary_period\": \"yearly\",\n      \"yoe_max\": 12,\n      \"yoe_min\": 5\n    }\n  ],\n  \"excluded_total\": 109,\n  \"expanded\": null,\n  \"fallbacks\": {\n    \"applied\": [],\n    \"probes\": {},\n    \"requested_geo\": [\n      {\n        \"country\": \"United States\"\n      }\n    ],\n    \"requested_yoe\": null\n  },\n  \"generated_at\": \"2026-12-28T07:13:54.809577+00:00\",\n  \"listings\": [\n    {\n      \"city\": null,\n      \"company_logo\": null,\n      \"company_name\": \"EngineeRD Solutions\",\n      \"company_size_bucket\": null,\n      \"company_slug\": \"engineerd-solutions\",\n      \"country\": \"United States\",\n      \"currency\": \"USD\",\n      \"cut\": \"area\",\n      \"date_expired\": null,\n      \"date_posted\": \"2026-12-26\",\n      \"exclude_reasons\": [],\n      \"experience_level\": \"Junior / Associate\",\n      \"experience_level_source\": \"api\",\n      \"expired\": false,\n      \"id\": \"6b2f177be850b27257d7e0da\",\n      \"job_title\": \"Internship - Compliance Software Engineer\",\n      \"location\": \"Remote\",\n      \"location_type\": \"Remote\",\n      \"locations\": [\n        {\n          \"city\": null,\n          \"country\": \"United States\",\n          \"region\": null\n        }\n      ],\n      \"region\": null,\n      \"salary_annual_max\": 52000,\n      \"salary_annual_min\": 45760,\n      \"salary_basis\": \"hour\",\n      \"salary_max\": 25,\n      \"salary_mid\": 48880,\n      \"salary_min\": 22,\n      \"salary_period\": \"hourly\",\n      \"yoe_max\": null,\n      \"yoe_min\": 1\n    }\n  ],\n  \"listings_total\": 691,\n  \"market\": {\n    \"company_count\": 322,\n    \"company_size_split\": [],\n    \"cuts\": [\n      {\n        \"cut\": \"area\",\n        \"fetched\": 400,\n        \"label\": \"United States, all work modes\",\n        \"pages\": 4,\n        \"searchmeta_count\": 35311,\n        \"source\": \"live\",\n        \"unique\": 400\n      }\n    ],\n    \"dominant_experience_level\": \"Entry-Level\",\n    \"expired_count\": 360,\n    \"industry_split\": [],\n    \"live_count\": 331,\n    \"new_this_week\": null,\n    \"pay_basis_split\": [\n      {\n        \"count\": 668,\n        \"key\": \"year\"\n      }\n    ],\n    \"pct_disclosing_salary\": 86.4,\n    \"pct_remote\": 15.5,\n    \"posted_range\": {\n      \"max\": {\n        \"count\": 679,\n        \"p25\": 145600,\n        \"p50\": 184700,\n        \"p75\": 227400\n      },\n      \"min\": {\n        \"count\": 679,\n        \"p25\": 95900,\n        \"p50\": 124000,\n        \"p75\": 160000\n      }\n    },\n    \"salary\": {\n      \"count\": 691,\n      \"currency\": \"USD\",\n      \"fitted_normal\": {\n        \"mu\": 158910.09,\n        \"sigma\": 50816.24\n      },\n      \"histogram\": [\n        {\n          \"count\": 1,\n          \"lower\": 0,\n          \"upper\": 50000\n        }\n      ],\n      \"max\": 515000,\n      \"min\": 48880,\n      \"p25\": 123625,\n      \"p5\": 88048.8,\n      \"p50\": 152000,\n      \"p75\": 195150,\n      \"p90\": 242100,\n      \"p95\": 269635\n    },\n    \"salary_by_level\": [\n      {\n        \"count\": 21,\n        \"key\": \"Entry-Level\",\n        \"max\": 200000,\n        \"min\": 52000,\n        \"p25\": 72500,\n        \"p5\": 55000,\n        \"p50\": 93800,\n        \"p75\": 129000,\n        \"p90\": 147500,\n        \"p95\": 151050\n      }\n    ],\n    \"salary_by_location_type\": [\n      {\n        \"count\": 464,\n        \"key\": \"In-Person\",\n        \"max\": 370500,\n        \"min\": 52000,\n        \"p25\": 123962.5,\n        \"p5\": 87664.64,\n        \"p50\": 155000,\n        \"p75\": 197750,\n        \"p90\": 240510,\n        \"p95\": 262417.5\n      }\n    ],\n    \"salary_by_month\": [\n      {\n        \"count\": 2,\n        \"key\": \"2024-05\",\n        \"max\": 145000,\n        \"min\": 125000,\n        \"p25\": 130000,\n        \"p5\": 126000,\n        \"p50\": 135000,\n        \"p75\": 140000,\n        \"p90\": 143000,\n        \"p95\": 144000\n      }\n    ],\n    \"salary_by_source\": [\n      {\n        \"count\": 331,\n        \"key\": \"live\",\n        \"max\": 515000,\n        \"min\": 48880,\n        \"p25\": 123925,\n        \"p5\": 88700,\n        \"p50\": 156450,\n        \"p75\": 200000,\n        \"p90\": 260000,\n        \"p95\": 287850\n      }\n    ],\n    \"sample_size\": 691,\n    \"top_companies\": [\n      {\n        \"count\": 32,\n        \"key\": \"Amazon\"\n      }\n    ],\n    \"top_company\": \"Amazon\",\n    \"top_locations\": [\n      {\n        \"count\": 59,\n        \"key\": \"Remote\"\n      }\n    ],\n    \"top_technologies\": [],\n    \"top_technology\": null,\n    \"total_count\": 800,\n    \"widened\": false\n  },\n  \"markets\": [\n    {\n      \"count\": 691,\n      \"fitted_normal\": {\n        \"mu\": 158910.09,\n        \"sigma\": 50816.24\n      },\n      \"histogram\": [\n        {\n          \"count\": 1,\n          \"lower\": 0,\n          \"upper\": 50000\n        }\n      ],\n      \"key\": \"all\",\n      \"label\": \"All\",\n      \"max\": 515000,\n      \"min\": 48880,\n      \"p25\": 123625,\n      \"p5\": 88048.8,\n      \"p50\": 152000,\n      \"p75\": 195150,\n      \"p90\": 242100,\n      \"p95\": 269635,\n      \"type\": \"all\"\n    }\n  ],\n  \"methodology\": {\n    \"currency\": \"the benchmark country's currency (US → USD, UK → GBP, …); otherwise the currency most matching postings use\",\n    \"insights_sample\": \"none — size, level, location, and peer slices are computed from the audited listings pulled in Step 1\",\n    \"listings\": \"jolby_dsde.get_jobs_v2 with the same kwargs as /v2/jobs/search (no Hirebase HTTP client). Each labeled cut runs on live `jobs` and, unless include_expired=fa...\",\n    \"primary_cut\": \"requested filters are always recorded; if the requested YOE or location is too thin, charts use a labeled fallback (YOE lowered 2–4 years, or city→state→coun...\",\n    \"query_expansion\": \"DeepSeek Flash expands 24–48 same-area titles that would sit in the same posted-salary band, plus a YOE band (years, not experience_levels). Two searches: ci...\",\n    \"similar_companies\": \"joby_db.companies via company_index (same Atlas index as the API). Talent-market industries (Tech when the seed is dual-industry), exact employee-count bucke...\",\n    \"unit\": \"posted annual midpoints in the market currency (not accepted offers or equity); hourly, daily, weekly, and monthly pay is annualized at 2,080 h / 260 d / 52 ...\"\n  },\n  \"mos_slices\": [],\n  \"params\": {\n    \"applied_geo\": [\n      {\n        \"country\": \"United States\"\n      }\n    ],\n    \"applied_yoe\": {\n      \"max\": null,\n      \"min\": null\n    },\n    \"days_ago\": 90,\n    \"description\": null,\n    \"include_expired\": true,\n    \"industry\": null,\n    \"job_titles\": [\n      \"Software Engineer\"\n    ],\n    \"location_types\": null,\n    \"public_url\": null,\n    \"requested_geo\": [\n      {\n        \"country\": \"United States\"\n      }\n    ],\n    \"requested_yoe\": null,\n    \"salary_range\": null,\n    \"sub_industry\": null,\n    \"title\": \"Software Engineer\"\n  },\n  \"peer_insights\": null,\n  \"peers\": [],\n  \"proposed\": null,\n  \"proposed_vs_peers\": null,\n  \"query_expansion\": {\n    \"adjacent_experience\": [],\n    \"axes\": [\n      {\n        \"field\": \"job_titles\",\n        \"from_value\": [\n          \"Software Engineer\"\n        ],\n        \"reason\": \"same-family title aliases\",\n        \"to_value\": [\n          \"Software Engineer\"\n        ]\n      }\n    ],\n    \"experience_levels\": [],\n    \"family\": null,\n    \"geo\": {\n      \"city\": null,\n      \"coordinates\": null,\n      \"country\": \"United States\",\n      \"radius_miles\": 35,\n      \"region\": null\n    },\n    \"job_titles\": [\n      \"Software Engineer\"\n    ],\n    \"keywords\": [\n      \"software development\"\n    ],\n    \"local_query\": {\n      \"currency\": \"USD\",\n      \"cut\": \"area\",\n      \"days_ago\": 90,\n      \"geo_locations\": [\n        {\n          \"country\": \"United States\"\n        }\n      ],\n      \"geofilter_params\": null,\n      \"industry\": null,\n      \"job_titles\": [\n        \"Software Engineer\"\n      ],\n      \"keywords\": [],\n      \"label\": \"United States, all work modes\",\n      \"location_types\": [],\n      \"yoe\": null\n    },\n    \"model\": \"deepseek/deepseek-v4-flash-0731\",\n    \"posting_excerpt\": null,\n    \"queries\": [\n      {\n        \"currency\": \"USD\",\n        \"cut\": \"area\",\n        \"days_ago\": 90,\n        \"geo_locations\": [\n          {\n            \"country\": \"United States\"\n          }\n        ],\n        \"geofilter_params\": null,\n        \"industry\": null,\n        \"job_titles\": [\n          \"Software Engineer\"\n        ],\n        \"keywords\": [],\n        \"label\": \"United States, all work modes\",\n        \"location_types\": [],\n        \"yoe\": null\n      }\n    ],\n    \"rationale\": [\n      \"Software engineering is a broad labor market; included backend, frontend, full stack, and platform roles.\"\n    ],\n    \"remote\": {\n      \"eligibility\": \"state_locked\",\n      \"exclude_international\": true,\n      \"include\": false,\n      \"locked_regions\": [],\n      \"notes\": \"No state in seed; remote not included\",\n      \"office_radius_miles\": 35\n    },\n    \"remote_query\": null,\n    \"seed_titles\": [\n      \"Software Engineer\"\n    ],\n    \"source\": \"llm\",\n    \"yoe\": {\n      \"max\": null,\n      \"min\": null\n    }\n  },\n  \"salary_by_location\": [\n    {\n      \"count\": 59,\n      \"fitted_normal\": {\n        \"mu\": 140900.29,\n        \"sigma\": 34651.36\n      },\n      \"histogram\": [\n        {\n          \"count\": 1,\n          \"lower\": 0,\n          \"upper\": 50000\n        }\n      ],\n      \"key\": \"Remote\",\n      \"max\": 473000,\n      \"min\": 48880,\n      \"p25\": 122800,\n      \"p5\": 95531.6,\n      \"p50\": 139950,\n      \"p75\": 173750,\n      \"p90\": 195000,\n      \"p95\": 220500\n    }\n  ],\n  \"sample_plan\": {\n    \"applied_geo\": [\n      {\n        \"country\": \"United States\"\n      }\n    ],\n    \"applied_yoe\": {\n      \"max\": null,\n      \"min\": null\n    },\n    \"cuts\": [\n      {\n        \"cut\": \"area\",\n        \"fetched\": 400,\n        \"label\": \"United States, all work modes\",\n        \"pages\": 4,\n        \"searchmeta_count\": 35311,\n        \"source\": \"live\",\n        \"unique\": 400\n      }\n    ],\n    \"fetched\": 800,\n    \"pages\": 8,\n    \"rule\": \"N cuts × live jobs + jobs_expired (date_expired last 90d), stop on short page, cap 400/cut\",\n    \"salary_matches\": 691,\n    \"target\": 400,\n    \"total_matches\": 800\n  },\n  \"seeds\": [],\n  \"size_slices\": [\n    {\n      \"count\": 54,\n      \"label\": \"Seed (1-50)\",\n      \"p25\": 145625,\n      \"p50\": 174275,\n      \"p75\": 223125\n    }\n  ],\n  \"version\": 2\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `audited_salary.p50` | Median annual salary across the filtered benchmark sample, expressed in the local currency. |\n| `audited_salary.histogram[]` | Distribution buckets indicating listing counts between lower and upper salary thresholds. |\n| `confidence.grade` | Qualitative assessment of data reliability based on available salary sample size, such as 'high'. |\n| `listings[].salary_annual_min` | Normalized minimum annual salary for an included job posting. |\n| `listings[].salary_annual_max` | Normalized maximum annual salary for an included job posting. |\n| `listings[].experience_level` | Classified seniority category of the posting, such as 'Junior / Associate' or 'Senior'. |\n| `excluded[].exclude_reasons[]` | List of triggers explaining why a matched listing was omitted from the benchmark calculation, such as 'duplicate' or 'non_us_location'. |\n| `market.pct_disclosing_salary` | Percentage of postings in the analyzed market slice that published compensation details. |\n| `market.salary_by_level[]` | Salary percentile statistics and counts broken down by specific experience levels. |\n\n## Notes\n\n- Providing `public_url` overrides all other query filters such as `job_title`, `description`, and `yoe_range`.\n- `geo_locations` requires structured objects containing `city`, `region`, and `country` keys; unstructured plain-text locations are rejected.\n- Benchmark generation can take up to one minute to complete.\n- For broader role discovery or inspecting specific company listings, use [hirebase/jobs-search](/apis/hirebase/jobs-search) or [hirebase/companies-jobs](/apis/hirebase/companies-jobs).\n- Data comes from Hirebase and is returned as the source publishes it.\n\n## Pricing\n\n$0.336 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/hirebase/insights-salary-benchmark",
+  "created_at": "2026-12-28T05:13:12.671Z"
+}

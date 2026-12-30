@@ -1,0 +1,70 @@
+{
+  "name": "rs-online/search-products",
+  "display_name": "RS Components products Search Products",
+  "type": "api",
+  "vendor": "RS Components products",
+  "vendor_slug": "rs-online",
+  "description": "Start here to find RS products or map a manufacturer part number to an RS stock number.",
+  "tags": [
+    "api",
+    "rs-online",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "rs-online",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/rs-online/search-products"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A pasted https://<country>.rs-online.com/web/c/?searchTerm=... URL; its searchTerm and storefront are used."
+      },
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "Page number, from 1. Default 1."
+      },
+      "query": {
+        "type": "string",
+        "example": "arduino uno",
+        "description": "Keywords, a manufacturer part number or an RS stock number, e.g. 'arduino uno', 'A000066', '715-4081'."
+      },
+      "country": {
+        "type": "string",
+        "example": "GB",
+        "description": "RS storefront country (ISO code; UK is accepted for GB). Default GB. Prices, currency, stock and language follow the storefront."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 20,
+        "description": "Results per page. Default 20."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# RS Components products Search Products API\n\nThis API searches an RS Components storefront by keyword, manufacturer part number, or RS stock number and returns a paginated list of matching items. Each record includes product identifiers, brand, category, unit price, stock status, and image links. Queries accept either raw search text or an existing RS search URL, alongside optional parameters for country storefront, page number, and page size.\n\n## Use cases\n\n- Map manufacturer part numbers (MPNs) to corresponding RS stock numbers for catalog indexing.\n- Locate electronic components and industrial hardware by keyword to compare basic pricing.\n- Check general item availability and stock status across different localized RS storefronts.\n- Retrieve product IDs to fetch technical specifications, volume price breaks, and datasheets from detailed product endpoints.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/rs-online/search-products\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"arduino uno\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `country` | string | No | RS storefront country (ISO code; UK is accepted for GB). Default GB. Prices, currency, stock and language follow the storefront. |\n| `page` | number | No | Page number, from 1. Default 1. |\n| `page_size` | number | No | Results per page. Default 20. |\n| `query` | string | No | Keywords, a manufacturer part number or an RS stock number, e.g. 'arduino uno', 'A000066', '715-4081'. |\n| `url` | string | No | A pasted https://<country>.rs-online.com/web/c/?searchTerm=... URL; its searchTerm and storefront are used. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 20,\n  \"country\": \"GB\",\n  \"currency\": \"GBP\",\n  \"items\": [\n    {\n      \"brand\": \"Arduino\",\n      \"category\": \"Arduino\",\n      \"display_price\": \"£20.73\",\n      \"id\": \"7154081\",\n      \"image_url\": \"https://media.rs-online.com/t_large/F7154081-01.jpg\",\n      \"minimum_quantity\": 1,\n      \"mpn\": \"A000066\",\n      \"pack_size\": 1,\n      \"price\": 20.73,\n      \"stock_number\": \"715-4081\",\n      \"stock_status\": \"IN_STOCK\",\n      \"title\": \"Arduino UNO Rev 3\",\n      \"unit_priced\": false,\n      \"url\": \"https://uk.rs-online.com/web/p/arduino/7154081\"\n    }\n  ],\n  \"last_page\": 15,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798477396712,\n  \"page\": 1,\n  \"page_size\": 20,\n  \"query\": \"arduino uno\",\n  \"spell_corrected_query\": null,\n  \"total\": 281\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `items[].id` | Internal product identifier used to look up full specifications and stock quantity. |\n| `items[].stock_number` | Standard hyphenated RS stock number assigned to the product. |\n| `items[].mpn` | Manufacturer part number designated by the product brand. |\n| `items[].price` | Base unit price of the item as a float, denominated in the storefront currency. |\n| `currency` | Three-letter ISO currency code used for all pricing in the response. |\n| `items[].stock_status` | Current product availability status, such as IN_STOCK. |\n| `next_page` | Integer page number to request for the next batch of results, or null if on the last page. |\n| `total` | Total number of products matching the search criteria across all pages. |\n\n## Notes\n\n- Search using either the `query` string (keyword, MPN, or stock number) or a full RS search `url`.\n- Results paginate via `page` and `page_size`, with page sizes typically accepting 20, 50, or 100 items.\n- Setting the `country` parameter (default GB) determines the storefront language, currency, and local stock indicators.\n- Pass `items[].id` to [rs-online/get-product](/apis/rs-online/get-product) to obtain exact stock quantities, tiered price breaks, and datasheet links.\n- Data comes from RS Components products and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/rs-online/search-products",
+  "created_at": "2026-12-28T15:21:54.151Z"
+}

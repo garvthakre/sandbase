@@ -1,0 +1,101 @@
+{
+  "name": "mobilitydatabase/feeds-search",
+  "display_name": "MobilityData Mobility Database Feeds Search",
+  "type": "api",
+  "vendor": "MobilityData Mobility Database",
+  "vendor_slug": "mobilitydatabase",
+  "description": "Find the feed ids for an area or an agency before calling source_status, records_list or records_changes.",
+  "tags": [
+    "api",
+    "mobilitydatabase",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "mobilitydatabase",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/mobilitydatabase/feeds-search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "q": {
+        "type": "string",
+        "example": "/v1/search",
+        "description": "Full-text query over provider, feed name and location (`/v1/search`, GTFS schedule feeds only). Cannot be combined with the geographic or provider filters, which that endpoint ignores."
+      },
+      "bbox": {
+        "type": "object",
+        "description": "Filter by the latest dataset's bounding box (dataset_latitudes / dataset_longitudes)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Page size; default 20."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Items to skip; default 0."
+      },
+      "status": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"active\"]"
+        ],
+        "description": "With `q` only: restrict the full-text search to these feed statuses; default active."
+      },
+      "provider": {
+        "type": "string",
+        "description": "Provider (agency) name, matched by the catalog as a substring."
+      },
+      "is_official": {
+        "type": "boolean",
+        "example": false,
+        "description": "Only feeds the catalog marks as official (published by the agency itself)."
+      },
+      "country_code": {
+        "type": "string",
+        "description": "ISO 3166-1 alpha-2 country code, e.g. US. Pattern: ^[A-Za-z]{2}$."
+      },
+      "municipality": {
+        "type": "string",
+        "description": "City or county name as the catalog spells it, e.g. Billings."
+      },
+      "subdivision_name": {
+        "type": "string",
+        "description": "State, province or region name as the catalog spells it, e.g. Montana."
+      },
+      "bounding_filter_method": {
+        "type": "string",
+        "example": "completely_enclosed",
+        "description": "How a feed's bounding box must relate to `bbox`; default partially_enclosed."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# MobilityData Mobility Database Feeds Search API\n\nThis API searches the GTFS schedule feed catalog and returns feed metadata, including agency provider names, geographic coverage, source download URLs, and validation summaries of the latest mirrored dataset. It accepts geographic filters such as country code, municipality, subdivision name, and bounding boxes, or a standalone full-text search string. All results are delivered in pages controlled by limit and offset parameters.\n\n## Use cases\n\n- Look up feed identifiers for transit providers operating within a specific municipality or region.\n- Discover official GTFS feeds published directly by verified transit agencies.\n- Retrieve download links and hash checksums for the latest mirrored transit schedule datasets.\n- Locate active public transit feeds operating within a geographic bounding box.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/mobilitydatabase/feeds-search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `bbox` | object | No | Filter by the latest dataset's bounding box (dataset_latitudes / dataset_longitudes). |\n| `bounding_filter_method` | string | No | How a feed's bounding box must relate to `bbox`; default partially_enclosed. |\n| `country_code` | string | No | ISO 3166-1 alpha-2 country code, e.g. US. Pattern: ^[A-Za-z]{2}$. |\n| `is_official` | boolean | No | Only feeds the catalog marks as official (published by the agency itself). |\n| `limit` | number | No | Page size; default 20. |\n| `municipality` | string | No | City or county name as the catalog spells it, e.g. Billings. |\n| `offset` | number | No | Items to skip; default 0. |\n| `provider` | string | No | Provider (agency) name, matched by the catalog as a substring. |\n| `q` | string | No | Full-text query over provider, feed name and location (`/v1/search`, GTFS schedule feeds only). Cannot be combined with the geographic or provider filters, which that endpoint ignores. |\n| `status` | array<string> | No | With `q` only: restrict the full-text search to these feed statuses; default active. |\n| `subdivision_name` | string | No | State, province or region name as the catalog spells it, e.g. Montana. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"feed_count\": 20,\n  \"feeds\": [\n    {\n      \"bounding_box\": {\n        \"maximum_latitude\": 41.312688620846,\n        \"maximum_longitude\": -92.374030358351,\n        \"minimum_latitude\": 40.993499836155,\n        \"minimum_longitude\": -92.669851610855\n      },\n      \"data_type\": \"gtfs\",\n      \"external_ids\": [\n        {\n          \"external_id\": \"10-15-transit/936\",\n          \"source\": \"transitfeeds\"\n        }\n      ],\n      \"feed_name\": \"\",\n      \"id\": \"mdb-195\",\n      \"is_official\": true,\n      \"latest_dataset\": {\n        \"agency_timezone\": \"America/Chicago\",\n        \"downloaded_at\": \"2026-08-21T00:00:47.858940Z\",\n        \"hash\": \"09672a824f19b80eead0c3c71aaad1c58dbad9ef4a7f17cbf200f2f751a03d06\",\n        \"hash_md5\": \"8de2687f4e8dca446a6b3173449e5bde\",\n        \"hosted_url\": \"https://files.mobilitydatabase.org/mdb-195/mdb-195-202608210000/mdb-195-202608210000.zip\",\n        \"id\": \"mdb-195-202608210000\",\n        \"service_date_range_end\": \"2027-03-02T05:59:00Z\",\n        \"service_date_range_start\": \"2026-08-20T05:00:00Z\",\n        \"unzipped_folder_size_mb\": 0.38,\n        \"validation_report\": {\n          \"features\": [\n            \"Continuous Stops\"\n          ],\n          \"total_error\": 0,\n          \"total_info\": 0,\n          \"total_warning\": 63,\n          \"validated_at\": null,\n          \"validator_version\": null\n        },\n        \"zipped_folder_size_mb\": 0.07\n      },\n      \"locations\": [\n        {\n          \"country\": \"United States\",\n          \"country_code\": \"US\",\n          \"municipality\": \"Wapello County\",\n          \"subdivision_name\": \"Iowa\"\n        }\n      ],\n      \"provider\": \"10-15 Transit\",\n      \"publication_id\": \"mdb-195-202608210000\",\n      \"reliability_seal\": {\n        \"earned_at\": \"2026-08-27T04:00:08.316899Z\",\n        \"evaluated_at\": \"2026-12-28T09:00:16.618044Z\",\n        \"has_seal\": true,\n        \"lost_at\": null\n      },\n      \"retrieved_at\": \"2026-12-28T15:54:17Z\",\n      \"source_info\": {\n        \"authentication_info_url\": \"\",\n        \"authentication_type\": 0,\n        \"license_id\": null,\n        \"license_url\": \"\",\n        \"producer_url\": \"https://data.trilliumtransit.com/gtfs/10-15transit-ia-us/10-15transit-ia-us.zip\"\n      },\n      \"source_record_id\": \"mdb-195\",\n      \"source_url\": \"https://mobilitydatabase.org/feeds/gtfs/mdb-195\",\n      \"status\": \"active\"\n    }\n  ],\n  \"next_offset\": 20,\n  \"observed_at_ms\": 1798473257545,\n  \"retrieved_at\": \"2026-12-28T15:54:17Z\",\n  \"source_url\": \"https://api.mobilitydatabase.org/v1/gtfs_feeds?limit=20&offset=0\",\n  \"total\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `feed_count` | Number of feed records returned in the current response page. |\n| `feeds[].id` | Unique catalog identifier for the feed, such as mdb-195. |\n| `feeds[].provider` | Name of the transit agency or organization that operates or supplies the feed. |\n| `feeds[].status` | Operational state of the feed, such as active or inactive. |\n| `feeds[].is_official` | Boolean flag indicating whether the feed is published directly by the agency. |\n| `feeds[].locations[].country_code` | Two-letter ISO 3166-1 alpha-2 country code representing the service area. |\n| `feeds[].source_info.producer_url` | Original direct URL where the producer publishes the raw GTFS schedule archive. |\n| `feeds[].latest_dataset.hosted_url` | Download URL for the mirrored GTFS schedule ZIP file cached by the database. |\n| `feeds[].latest_dataset.service_date_range_start` | ISO 8601 UTC timestamp marking the beginning of the active service schedule. |\n| `next_offset` | Offset value to pass in subsequent requests to fetch the next page of results. |\n\n## Notes\n\n- The full-text query parameter q overrides and ignores geographic and provider filters.\n- Results use offset-based pagination configured with limit (default 20) and offset (default 0).\n- Feed identifiers returned in feeds[].id can be used to query dataset availability in [mobilitydatabase/source-status](/apis/mobilitydatabase/source-status) and inspect feed contents in [mobilitydatabase/records-list](/apis/mobilitydatabase/records-list).\n- Data comes from MobilityData Mobility Database and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/mobilitydatabase/feeds-search",
+  "created_at": "2026-12-28T15:00:30.761Z"
+}

@@ -1,0 +1,87 @@
+{
+  "name": "hkexnews-hk/search-fulltext",
+  "display_name": "HKEXnews Search Fulltext",
+  "type": "api",
+  "vendor": "HKEXnews",
+  "vendor_slug": "hkexnews-hk",
+  "description": "Search HKEXnews filing text using keywords or exact phrases. Get document URLs, match summaries, file sizes, and relevance rankings across disclosures.",
+  "tags": [
+    "api",
+    "hkexnews-hk",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "hkexnews-hk",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/hkexnews-hk/search-fulltext"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "1-based page; default 1."
+      },
+      "sort": {
+        "type": "string",
+        "example": "relevance",
+        "description": "relevance (default; the site's rank) or date (last modified, newest first)."
+      },
+      "keyword": {
+        "type": "string",
+        "description": "Keyword search (KeySearch). Mutually exclusive with the advanced fields."
+      },
+      "all_words": {
+        "type": "string",
+        "description": "All words."
+      },
+      "any_words": {
+        "type": "string",
+        "description": "Any words."
+      },
+      "file_type": {
+        "type": "string",
+        "example": "pdf",
+        "description": "Restrict to PDF (default), HTML documents, or all."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 10,
+        "description": "Results per page; default 10."
+      },
+      "none_words": {
+        "type": "string",
+        "description": "None words."
+      },
+      "exact_phrase": {
+        "type": "string",
+        "example": "cornerstone investors",
+        "description": "Exact phrase."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# HKEXnews Search Fulltext API\n\nThis API performs full-text searches across HKEXnews disclosures, including prospectuses, financial reports, and regulatory announcements. It accepts either a general search keyword or advanced text matching filters like exact phrases and excluded terms. Responses return matching document URLs, text match summaries, file sizes, and relevance rankings.\n\n## Use cases\n\n- Locating IPO prospectuses that disclose specific cornerstone investors or underwriting agreements.\n- Searching corporate filings for references to specific legal disputes or regulatory inquiries.\n- Tracking company mentions of proprietary technology terms or specific supplier names across annual reports.\n- Finding historical announcements containing exact contract termination phrases.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/hkexnews-hk/search-fulltext\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"exact_phrase\": \"cornerstone investors\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `all_words` | string | No | All words. |\n| `any_words` | string | No | Any words. |\n| `exact_phrase` | string | No | Exact phrase. |\n| `file_type` | string | No | Restrict to PDF (default), HTML documents, or all. |\n| `keyword` | string | No | Keyword search (KeySearch). Mutually exclusive with the advanced fields. |\n| `none_words` | string | No | None words. |\n| `page` | number | No | 1-based page; default 1. |\n| `page_size` | number | No | Results per page; default 10. |\n| `sort` | string | No | relevance (default; the site's rank) or date (last modified, newest first). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"all_words\": null,\n  \"any_words\": null,\n  \"count\": 10,\n  \"exact_phrase\": \"cornerstone investors\",\n  \"file_type\": \"pdf\",\n  \"keyword\": null,\n  \"mode\": \"advanced\",\n  \"next_page\": 2,\n  \"none_words\": null,\n  \"observed_at_ms\": 1798477723080,\n  \"page\": 1,\n  \"page_size\": 10,\n  \"results\": [\n    {\n      \"file_size\": \"49.78KB\",\n      \"file_type\": \"pdf\",\n      \"last_modified\": \"16 May 2024\",\n      \"rank\": 27.7005195617676,\n      \"row\": 1,\n      \"summary\": \"Investment Agreements”) with the cornerstone investors set out below (the “ Cornerstone Investors ”), pursuant to which the Cornerstone Investors have\",\n      \"title\": \"2024051900065.pdf\",\n      \"url\": \"https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0519/11214160/2024051900065.pdf\"\n    }\n  ],\n  \"sort\": \"relevance\",\n  \"source_url\": \"https://www3.hkexnews.hk/Search/ServiceWCF/Searchservice.svc/AdvSearch?category=EPSSearch&allWord=&anyWord=&exactPhrase=cornerstone+investors&noneWord=&fileT...\",\n  \"total\": 2884\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | Total count of documents matching the query across the HKEXnews archive. |\n| `next_page` | The 1-based index of the next page of results, or null if there are no further pages. |\n| `results[].title` | The document's file name or title as listed on HKEXnews. |\n| `results[].url` | Direct HTTPS link to the hosted PDF or HTML document. |\n| `results[].summary` | A text excerpt from the document showing the search terms in context. |\n| `results[].file_size` | Document file size as a formatted string with units, such as '49.78KB'. |\n| `results[].file_type` | File extension and document format, such as 'pdf' or 'html'. |\n| `results[].last_modified` | Date the document was last updated, formatted as day, month, and year. |\n| `results[].rank` | Float relevance score assigned to the match by the search index. |\n\n## Notes\n\n- The basic `keyword` parameter is mutually exclusive with the advanced query parameters (`all_words`, `any_words`, `exact_phrase`, and `none_words`).\n- Pagination is handled via 1-based `page` and `page_size` numbers, with sorting supported by `relevance` (default) or `date` (newest first).\n- To search document metadata like stock codes and announcement categories instead of full document text, use [hkexnews-hk/search-announcements](/apis/hkexnews-hk/search-announcements).\n- Data comes from HKEXnews and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/hkexnews-hk/search-fulltext",
+  "created_at": "2026-12-28T14:48:22.366Z"
+}

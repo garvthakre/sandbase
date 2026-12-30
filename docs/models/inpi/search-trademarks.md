@@ -6,7 +6,7 @@
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 
-Find trademarks by name, owner or Nice class, e.g.
+Search French, EU, and WIPO trademarks by mark name or keyword with filters for Nice classes, offices, and statuses to retrieve matching brand records.
 
 ## Pricing
 

@@ -1,0 +1,56 @@
+{
+  "name": "regulations/comment",
+  "display_name": "Regulations.gov Comment",
+  "type": "api",
+  "vendor": "Regulations.gov",
+  "vendor_slug": "regulations",
+  "description": "Read a comment found through `comments`.",
+  "tags": [
+    "api",
+    "regulations",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "regulations",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/regulations/comment"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "comment_id",
+        "description": "A pasted https://www.regulations.gov/comment/{commentId} URL; alternative to `comment_id`."
+      },
+      "comment_id": {
+        "type": "string",
+        "example": "EPA-HQ-OAR-2024-0358-0082",
+        "description": "Regulations.gov comment id, e.g. `EPA-HQ-OAR-2024-0358-0082`. Pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]{1,79}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Regulations.gov Comment API\n\nThis API retrieves detailed metadata, full text, and file attachments for a single public submission filed on Regulations.gov. It requires either a Regulations.gov comment ID or a full comment URL. Responses include the target docket, parent document IDs, duplicate counts, posting dates, and attachment download links.\n\n## Use cases\n\n- Reading the full text and metadata of a comment discovered through the comments search endpoint.\n- Retrieving direct download links and file sizes for PDF or document attachments submitted with a comment.\n- Mapping public submissions back to their target agency document ID and parent docket.\n- Verifying submission tracking numbers, postmark dates, and mass-mailing duplicate counts for regulatory audits.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/regulations/comment\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"comment_id\": \"EPA-HQ-OAR-2024-0358-0082\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `comment_id` | string | No | Regulations.gov comment id, e.g. `EPA-HQ-OAR-2024-0358-0082`. Pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]{1,79}$. |\n| `url` | string | No | A pasted https://www.regulations.gov/comment/{commentId} URL; alternative to `comment_id`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"agency_id\": \"EPA\",\n  \"attachments\": [\n    {\n      \"abstract\": \"EPA Oil and Natural Gas Sector Climate Review Correction Proposed Rule Comments\",\n      \"attachment_id\": \"090000648699927b\",\n      \"doc_order\": 1,\n      \"file_formats\": [\n        {\n          \"format\": \"pdf\",\n          \"size\": 295463,\n          \"url\": \"https://downloads.regulations.gov/EPA-HQ-OAR-2024-0358-0082/attachment_1.pdf\"\n        }\n      ],\n      \"modify_date\": \"2025-02-28T13:28:34Z\",\n      \"restrict_reason\": null,\n      \"restrict_reason_type\": null,\n      \"title\": \"Comment\"\n    }\n  ],\n  \"category\": null,\n  \"city\": null,\n  \"comment_id\": \"EPA-HQ-OAR-2024-0358-0082\",\n  \"comment_on_document_id\": \"EPA-HQ-OAR-2024-0358-0001\",\n  \"comment_on_object_id\": \"09000064868c0258\",\n  \"comment_text\": \"Please accept and consider the following comments from the State of Utah (&ldquo;the State&rdquo;), through its Public Lands Policy Coordinating Office (&ldq...\",\n  \"country\": null,\n  \"docket_id\": \"EPA-HQ-OAR-2024-0358\",\n  \"document_type\": \"Public Submission\",\n  \"duplicate_comments\": 1,\n  \"file_formats\": [],\n  \"government_agency\": null,\n  \"government_agency_type\": null,\n  \"modify_date\": \"2025-03-04T14:23:41Z\",\n  \"object_id\": \"090000648699927a\",\n  \"observed_at_ms\": 1798476738524,\n  \"organization\": null,\n  \"page_count\": 1,\n  \"posted_date\": \"2025-03-04T05:00:00Z\",\n  \"postmark_date\": \"2025-02-28T05:00:00Z\",\n  \"reason_withdrawn\": null,\n  \"receive_date\": \"2025-02-28T05:00:00Z\",\n  \"state_province_region\": null,\n  \"subtype\": \"Government State\",\n  \"title\": \"Comment submitted by Public Lands Policy Coordinating Office (PLPCO), State of Utah\",\n  \"tracking_number\": \"m7o-zfrv-l79d\",\n  \"url\": \"https://www.regulations.gov/comment/EPA-HQ-OAR-2024-0358-0082\",\n  \"withdrawn\": false\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `comment_id` | The unique Regulations.gov identifier for the comment. |\n| `comment_text` | The raw comment text as stored by Regulations.gov, containing HTML entities and formatting tags like <br/>. |\n| `docket_id` | Identifier of the agency docket to which the comment was submitted. |\n| `comment_on_document_id` | The document identifier of the proposed rule, notice, or document being commented on. |\n| `duplicate_comments` | The count of duplicate or mass-campaign submissions consolidated under this comment record. |\n| `tracking_number` | The alphanumeric receipt tracking number issued upon submission. |\n| `posted_date` | ISO 8601 timestamp indicating when the agency publicly published the comment. |\n| `attachments[].file_formats[].url` | Direct download URL for the attached file on downloads.regulations.gov. |\n| `attachments[].file_formats[].size` | File size of the attachment in bytes. |\n\n## Notes\n\n- Provide either `comment_id` or `url`; submitting an unknown or invalid identifier returns a `not_found` error.\n- Personal names of individual submitters are not returned; only organization, agency, or regional metadata is populated.\n- Comment text preserves original HTML entities and `<br/>` tags rather than stripped plain text.\n- To search and discover comment IDs for a specific docket or document, use [regulations/comments](/apis/regulations/comments).\n- Data comes from Regulations.gov and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/regulations/comment",
+  "created_at": "2026-12-28T15:20:10.889Z"
+}

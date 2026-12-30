@@ -1,0 +1,74 @@
+{
+  "name": "uniprot/map-ids",
+  "display_name": "UniProt Map Ids",
+  "type": "api",
+  "vendor": "UniProt",
+  "vendor_slug": "uniprot",
+  "description": "Look up UniProtKB accessions from external database IDs or gene symbols. Pass source types, organism filters, and ID lists to receive matched entries.",
+  "tags": [
+    "api",
+    "uniprot",
+    "health"
+  ],
+  "capabilities": [
+    "api",
+    "uniprot",
+    "health"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/uniprot/map-ids"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "ids"
+    ],
+    "properties": {
+      "ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "TP53",
+          "CD52"
+        ],
+        "description": "Identifiers of one kind, e.g. `[\"TP53\", \"CD52\"]` or `[\"ENSG00000141510\"]`."
+      },
+      "from": {
+        "type": "string",
+        "example": "gene",
+        "description": "Kind of the identifiers: `gene` (gene symbols and synonyms), `ensembl` (ENSG/ENST/ENSP IDs), `ncbi_gene` (Entrez Gene IDs such as `7157`), `pdb` (4-character PDB IDs), `chembl` (ChEMBL target IDs)."
+      },
+      "organism": {
+        "type": "string",
+        "example": "9606",
+        "description": "Restrict to an organism: NCBI taxonomy ID (`9606` human, `10090` mouse) or name. Strongly recommended for gene symbols."
+      },
+      "reviewed_only": {
+        "type": "boolean",
+        "example": false,
+        "description": "Only reviewed Swiss-Prot entries (default). false also returns unreviewed TrEMBL entries, which can be many per gene."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# UniProt Map Ids API\n\nThis API maps up to 50 gene symbols or external database identifiers to their corresponding UniProtKB accessions. It accepts a list of identifiers, the identifier source type, and an optional organism filter. It returns matching UniProt entries, details on which attribute matched, and a list of any unmatched input values.\n\n## Use cases\n\n- Translate gene symbols from expression matrices into UniProtKB accessions for downstream analysis.\n- Map Ensembl gene, transcript, or protein IDs to canonical protein records.\n- Resolve PDB structure identifiers or ChEMBL target IDs to their primary protein accessions.\n- Convert Entrez Gene identifiers from NCBI datasets into UniProt accessions filtered by taxon.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/uniprot/map-ids\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"from\": \"gene\", \"ids\": [\"TP53\", \"CD52\"], \"organism\": \"9606\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `from` | string | No | Kind of the identifiers: `gene` (gene symbols and synonyms), `ensembl` (ENSG/ENST/ENSP IDs), `ncbi_gene` (Entrez Gene IDs such as `7157`), `pdb` (4-character PDB IDs), `chembl` (ChEMBL target IDs). |\n| `ids` | array<string> | Yes | Identifiers of one kind, e.g. `[\"TP53\", \"CD52\"]` or `[\"ENSG00000141510\"]`. |\n| `organism` | string | No | Restrict to an organism: NCBI taxonomy ID (`9606` human, `10090` mouse) or name. Strongly recommended for gene symbols. |\n| `reviewed_only` | boolean | No | Only reviewed Swiss-Prot entries (default). false also returns unreviewed TrEMBL entries, which can be many per gene. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"from\": \"gene\",\n  \"license\": {\n    \"attribution\": \"UniProt Consortium, UniProtKB release 2026_04 (https://www.uniprot.org), licensed under CC BY 4.0\",\n    \"name\": \"CC BY 4.0\",\n    \"url\": \"https://creativecommons.org/licenses/by/4.0/\"\n  },\n  \"mappings\": [\n    {\n      \"input\": \"TP53\",\n      \"matches\": [\n        {\n          \"accession\": \"P04637\",\n          \"entry_name\": \"P53_HUMAN\",\n          \"gene_name\": \"TP53\",\n          \"license\": \"CC BY 4.0\",\n          \"matched_on\": \"gene_name\",\n          \"organism\": {\n            \"common_name\": \"Human\",\n            \"scientific_name\": \"Homo sapiens\",\n            \"taxon_id\": 9606\n          },\n          \"protein_name\": \"Cellular tumor antigen p53\",\n          \"reviewed\": true,\n          \"source_url\": \"https://www.uniprot.org/uniprotkb/P04637/entry\"\n        }\n      ]\n    }\n  ],\n  \"matched_count\": 2,\n  \"observed_at_ms\": 1798478820600,\n  \"organism\": \"9606\",\n  \"release\": \"2026_04\",\n  \"release_date\": \"04-November-2026\",\n  \"reviewed_only\": true,\n  \"total_count\": 2,\n  \"uniprot_query\": \"(gene_exact:\\\"TP53\\\" OR gene_exact:\\\"CD52\\\") AND taxonomy_id:9606 AND reviewed:true\",\n  \"unmatched\": []\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `from` | The type of input identifier supplied in the request, such as `gene`, `ensembl`, `ncbi_gene`, `pdb`, or `chembl`. |\n| `mappings[].input` | The exact input identifier string that was queried. |\n| `mappings[].matches[].accession` | The primary UniProtKB accession assigned to the matching entry. |\n| `mappings[].matches[].entry_name` | The unique mnemonic entry identifier in UniProtKB, such as P53_HUMAN. |\n| `mappings[].matches[].matched_on` | The specific field or cross-reference type that matched the query, such as primary gene name or synonym. |\n| `mappings[].matches[].reviewed` | Boolean flag indicating whether the entry belongs to reviewed Swiss-Prot (true) or unreviewed TrEMBL (false). |\n| `mappings[].matches[].organism.taxon_id` | NCBI taxonomy ID of the organism associated with the matched protein. |\n| `matched_count` | The number of submitted identifiers that successfully resolved to at least one UniProtKB entry. |\n| `unmatched` | An array containing any input identifiers that failed to match any UniProtKB record. |\n\n## Notes\n\n- Accepts a maximum of 50 identifiers per call in the `ids` array.\n- Specifying an `organism` parameter (like `9606` for human) is strongly recommended when querying gene symbols because symbols often repeat across species.\n- By default, `reviewed_only` is true to return only Swiss-Prot entries; set it to false to include unreviewed TrEMBL records.\n- Use resolved accessions to fetch full protein records with [uniprot/get](/apis/uniprot/get).\n- Data comes from UniProt and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/uniprot/map-ids",
+  "created_at": "2026-12-28T15:36:02.05Z"
+}

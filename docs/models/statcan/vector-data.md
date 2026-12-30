@@ -6,7 +6,7 @@
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 
-When a vector id is already known (from table_data, a StatCan page or a citation), e.g.
+Pull time series observations and metadata for up to 50 Statistics Canada vectors using vector IDs, date ranges, or recent period counts.
 
 ## Pricing
 

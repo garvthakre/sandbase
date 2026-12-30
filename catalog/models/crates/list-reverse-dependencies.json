@@ -1,0 +1,62 @@
+{
+  "name": "crates/list-reverse-dependencies",
+  "display_name": "crates.io List Reverse Dependencies",
+  "type": "api",
+  "vendor": "crates.io",
+  "vendor_slug": "crates",
+  "description": "See who uses a crate and how (optional, dev-only, pinned requirement).",
+  "tags": [
+    "api",
+    "crates",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "crates",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/crates/list-reverse-dependencies"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "name"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "example": "syn",
+        "description": "Crate name exactly as published on crates.io (case-sensitive; `-` and `_` are distinct). Pattern: ^[A-Za-z0-9_-]+$."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "`next_cursor` from a previous page (the page number). Pattern: ^[0-9]+$."
+      },
+      "per_page": {
+        "type": "number",
+        "example": 10,
+        "description": "Per page."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# crates.io List Reverse Dependencies API\n\nThis API retrieves a paginated list of crates that depend on a specified Rust crate, ordered by the dependent's total download count. It requires the target crate's exact name and accepts optional pagination settings for page number and page size. Each entry details the dependent version, dependency requirement, dependency kind, and enabled features.\n\n## Use cases\n\n- Analyze the downstream adoption and impact of an open-source Rust library.\n- Check what version ranges downstream packages specify before releasing breaking changes.\n- Audit whether dependents use a package as a normal, dev, or optional dependency.\n- Identify which specific crate feature flags are most frequently enabled by dependents.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/crates/list-reverse-dependencies\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\": \"syn\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | `next_cursor` from a previous page (the page number). Pattern: ^[0-9]+$. |\n| `name` | string | Yes | Crate name exactly as published on crates.io (case-sensitive; `-` and `_` are distinct). Pattern: ^[A-Za-z0-9_-]+$. |\n| `per_page` | number | No | Per page. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"crate\": \"syn\",\n  \"dependents\": [\n    {\n      \"crate\": \"thiserror-impl\",\n      \"crate_url\": \"https://crates.io/crates/thiserror-impl\",\n      \"default_features\": true,\n      \"downloads\": 2250203323,\n      \"features\": [],\n      \"kind\": \"normal\",\n      \"optional\": false,\n      \"published_by\": \"dtolnay\",\n      \"req\": \"^3\",\n      \"target\": null,\n      \"version\": \"2.0.27\",\n      \"version_id\": 4419794,\n      \"version_published_at\": \"2026-12-28T04:19:43.138316Z\",\n      \"version_yanked\": false\n    }\n  ],\n  \"observed_at_ms\": 1798477969751,\n  \"page\": 1,\n  \"per_page\": 10,\n  \"source_url\": \"https://crates.io/api/v1/crates/syn/reverse_dependencies?page=1&per_page=10\",\n  \"total\": 20894\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `crate` | The name of the target crate whose reverse dependencies are being listed. |\n| `dependents[].crate` | The name of the dependent crate that relies on the target crate. |\n| `dependents[].downloads` | The total lifetime download count of the dependent crate. |\n| `dependents[].kind` | The dependency type, such as 'normal', 'dev', or 'build'. |\n| `dependents[].req` | The SemVer version requirement string specified by the dependent crate, such as '^3'. |\n| `dependents[].features[]` | List of explicit crate features enabled by the dependent crate. |\n| `dependents[].version` | The version string of the dependent crate that declares this dependency. |\n| `dependents[].version_yanked` | A boolean indicating whether the dependent crate's version has been yanked. |\n| `page` | The current page number of the paginated results. |\n| `total` | The total number of reverse dependencies recorded for the crate. |\n\n## Notes\n\n- The crate `name` is case-sensitive and must match the exact published identifier, where hyphens and underscores are treated as distinct.\n- Pagination uses page numbers; pass the next page integer into `cursor` or specify `per_page` to adjust the number of returned records.\n- To inspect metadata or downloads for a specific dependent, use [crates/get-crate](/apis/crates/get-crate) or [crates/get-version](/apis/crates/get-version).\n- Data comes from crates.io and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/crates/list-reverse-dependencies",
+  "created_at": "2026-12-28T14:23:56.334Z"
+}

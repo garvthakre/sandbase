@@ -1,0 +1,76 @@
+{
+  "name": "gov-kr/benefit-search",
+  "display_name": "gov.kr benefit catalogue and Benefit Search",
+  "type": "api",
+  "vendor": "gov.kr benefit catalogue and",
+  "vendor_slug": "gov-kr",
+  "description": "Search South Korean public benefit programs by keyword, province, district, or category code to retrieve service IDs and basic application details.",
+  "tags": [
+    "api",
+    "gov-kr",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "gov-kr",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/gov-kr/benefit-search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "1-based page index; pass the previous result's `next_page` to continue."
+      },
+      "sort": {
+        "type": "string",
+        "example": "KO",
+        "description": "KO: Korean name order (default). RE: most recently registered first."
+      },
+      "query": {
+        "type": "string",
+        "description": "Keyword matched against service names and summaries (Korean), e.g. 출산. Optional."
+      },
+      "district": {
+        "type": "string",
+        "description": "District display name under `province`, e.g. 구로구. Requires `province`."
+      },
+      "province": {
+        "type": "string",
+        "description": "Province/metropolitan city display name exactly as benefit_filters returns it, e.g. 서울특별시. Optional; omit for nationwide."
+      },
+      "field_code": {
+        "type": "string",
+        "description": "Benefit field code from benefit_filters.fields (NB0301 생활안정 .. NB0310 농림축산어업; NB0307 임신·출산, NB0303 보육·교육, NB0308 보호·돌봄). ALL or omitted = every field. Pattern: ^(ALL|NB03[0-9]{2})$."
+      },
+      "situation_code": {
+        "type": "string",
+        "description": "Life-situation code from benefit_filters.situations, e.g. SC120002 임신 중이에요, SC120004 아기가 태어났어요. ALL or omitted = any. Pattern: ^(ALL|SC1[0-9]{5})$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# gov.kr benefit catalogue and Benefit Search API\n\nThis API searches and lists South Korean public benefit programs from the gov.kr catalogue. It supports filtering by Korean keyword, province, district, field category code, and life-situation code. Results include basic application details and service identifiers that can be used to retrieve full benefit records.\n\n## Use cases\n\n- Search for pregnancy and childbirth cash support programs available in a specific district.\n- Filter local government benefits aimed at senior citizens using life-situation codes.\n- Look up public benefits by keyword to locate their service sequence ID for full detail lookups.\n- Browse catalogued social welfare benefits sorted by registration recency or Korean alphabetical order.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/gov-kr/benefit-search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `district` | string | No | District display name under `province`, e.g. 구로구. Requires `province`. |\n| `field_code` | string | No | Benefit field code from benefit_filters.fields (NB0301 생활안정 .. NB0310 농림축산어업; NB0307 임신·출산, NB0303 보육·교육, NB0308 보호·돌봄). ALL or omitted = every field. Pattern: ^(ALL/NB03[0-9]{2})$. |\n| `page` | number | No | 1-based page index; pass the previous result's `next_page` to continue. |\n| `province` | string | No | Province/metropolitan city display name exactly as benefit_filters returns it, e.g. 서울특별시. Optional; omit for nationwide. |\n| `query` | string | No | Keyword matched against service names and summaries (Korean), e.g. 출산. Optional. |\n| `situation_code` | string | No | Life-situation code from benefit_filters.situations, e.g. SC120002 임신 중이에요, SC120004 아기가 태어났어요. ALL or omitted = any. Pattern: ^(ALL/SC1[0-9]{5})$. |\n| `sort` | string | No | KO: Korean name order (default). RE: most recently registered first. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"country\": \"KR\",\n  \"field_code\": null,\n  \"items\": [\n    {\n      \"application_method\": \"gov24_online\",\n      \"application_method_code\": \"01\",\n      \"application_period\": \"병원 진료 후 2개월 이내 신청\",\n      \"external_site_url\": null,\n      \"name\": \"0세아 의료비 지원\",\n      \"summary\": \"0세아를 위해 의료비 본인부담금 지원(원외약제비 지원불가)\",\n      \"svc_id\": \"316000000102\",\n      \"svc_seq\": \"1000040\",\n      \"url\": \"https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1000040&bnefType=all&svcId=316000000102\"\n    }\n  ],\n  \"language\": \"ko\",\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798473343453,\n  \"page\": 1,\n  \"page_size\": 10,\n  \"query\": null,\n  \"region\": null,\n  \"situation_code\": null,\n  \"sort\": \"KO\",\n  \"total_count\": 11342,\n  \"total_pages\": 1135\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `items[].svc_seq` | Unique service sequence identifier used to retrieve full details for the benefit. |\n| `items[].svc_id` | Administrative service identifier assigned to the benefit program. |\n| `items[].name` | Official Korean name of the public benefit program. |\n| `items[].summary` | Short Korean description of the benefit coverage and eligibility terms. |\n| `items[].application_method` | Submission channel for the application, such as online via gov24 or offline. |\n| `items[].application_period` | Text describing when eligible applicants must submit their application. |\n| `items[].url` | Direct link to the benefit's official informational web page on plus.gov.kr. |\n| `next_page` | Page index for the subsequent set of records, or null if no further results exist. |\n| `total_count` | Total number of benefit programs matching the specified filter criteria. |\n\n## Notes\n\n- Valid values for `province`, `district`, `field_code`, and `situation_code` can be retrieved from [gov-kr/benefit-filters](/apis/gov-kr/benefit-filters).\n- The page size is fixed by the server at 10 items per page; advance through results by passing the `next_page` value to the `page` parameter.\n- Use the `svc_seq` field from any returned item with [gov-kr/benefit-detail](/apis/gov-kr/benefit-detail) to retrieve the complete program requirements and application instructions.\n- The `district` parameter requires a matching `province` name to be provided in the request.\n- Data comes from gov.kr benefit catalogue and and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/gov-kr/benefit-search",
+  "created_at": "2026-12-28T14:45:38.577Z"
+}

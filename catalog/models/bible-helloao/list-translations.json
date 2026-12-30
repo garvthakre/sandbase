@@ -1,0 +1,69 @@
+{
+  "name": "bible-helloao/list-translations",
+  "display_name": "Free Use Bible API List Translations",
+  "type": "api",
+  "vendor": "Free Use Bible API",
+  "vendor_slug": "bible-helloao",
+  "description": "Find the translation id for a language or a named version before get_passage, or check which public-domain Bibles exist in a language.",
+  "tags": [
+    "api",
+    "bible-helloao",
+    "search"
+  ],
+  "capabilities": [
+    "api",
+    "bible-helloao",
+    "search"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/bible-helloao/list-translations"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Translations per page, default 50."
+      },
+      "query": {
+        "type": "string",
+        "example": "KJV",
+        "description": "Case-insensitive text in the id, name, English name or short name (KJV, King James, Berean)."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page."
+      },
+      "language": {
+        "type": "string",
+        "description": "ISO 639-3 code (eng, spa), two-letter code (en, es) or language name in English or as the language writes it (Spanish, English)."
+      },
+      "include_noncommercial": {
+        "type": "boolean",
+        "example": false,
+        "description": "Also list translations licensed for non-commercial use only (get_passage still refuses them)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Free Use Bible API List Translations API\n\nThis API returns a list of available Bible translations, including version identifiers, structural counts, and license permissions. It accepts optional filters for language, search keywords, pagination limits, and an option to include non-commercial versions.\n\n## Use cases\n\n- Find the translation identifier required to fetch scripture via the get-passage endpoint.\n- Check whether a specific language has public-domain or commercially usable Bible translations available.\n- Display a searchable dropdown menu of supported Bible versions in an application.\n- Verify licensing terms, attribution requirements, and derivative use rules before serving text.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/bible-helloao/list-translations\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"KJV\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | next_cursor from the previous page. |\n| `include_noncommercial` | boolean | No | Also list translations licensed for non-commercial use only (get_passage still refuses them). |\n| `language` | string | No | ISO 639-3 code (eng, spa), two-letter code (en, es) or language name in English or as the language writes it (Spanish, English). |\n| `limit` | number | No | Translations per page, default 50. |\n| `query` | string | No | Case-insensitive text in the id, name, English name or short name (KJV, King James, Berean). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 3,\n  \"next_cursor\": null,\n  \"observed_at_ms\": 1798442361646,\n  \"source_url\": \"https://bible.helloao.org/api/available_translations.json\",\n  \"translations\": [\n    {\n      \"english_name\": \"KJV Cambridge Paragraph\",\n      \"id\": \"eng_cpb\",\n      \"language\": \"eng\",\n      \"language_english_name\": \"English\",\n      \"language_name\": \"English\",\n      \"license\": {\n        \"attribution_required\": false,\n        \"commercial_use_allowed\": true,\n        \"copyleft\": false,\n        \"derivatives_allowed\": true,\n        \"notice\": null,\n        \"public_domain\": true,\n        \"url\": \"https://ebible.org/Scriptures/details.php?id=engkjvcpb\"\n      },\n      \"name\": \"KJV Cambridge Paragraph Bible\",\n      \"number_of_books\": 66,\n      \"short_name\": \"KJVCP\",\n      \"text_direction\": \"ltr\",\n      \"total_chapters\": 1189,\n      \"total_verses\": 31102,\n      \"website\": \"https://ebible.org/Scriptures/details.php?id=engkjvcpb\"\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of translation records returned in the current page. |\n| `next_cursor` | The cursor string to pass into subsequent requests to retrieve the next page of results, or null if no further pages exist. |\n| `translations[].id` | The unique identifier of the translation, used as an input parameter for endpoints like get-passage. |\n| `translations[].name` | The full name of the Bible translation in its native script or primary title format. |\n| `translations[].language` | The three-letter ISO 639-3 language code for the translation. |\n| `translations[].license.commercial_use_allowed` | A boolean indicating whether the translation license permits commercial use. |\n| `translations[].license.public_domain` | A boolean indicating whether the translation is in the public domain. |\n| `translations[].number_of_books` | The total count of distinct biblical books included in this version. |\n| `translations[].total_verses` | The total number of verses contained across all books in this translation. |\n| `translations[].text_direction` | The reading direction of the text, such as 'ltr' (left-to-right) or 'rtl' (right-to-left). |\n\n## Notes\n\n- The language filter accepts ISO 639-3 three-letter codes (e.g., 'eng'), two-letter codes (e.g., 'en'), or localized language names.\n- Translations filtered out for non-commercial licensing can be viewed by setting include_noncommercial to true, though [bible-helloao/get-passage](/apis/bible-helloao/get-passage) will not serve text for them.\n- Pagination uses cursor-based navigation with next_cursor and supports configuring the page size using the limit parameter (default 50).\n- Data comes from Free Use Bible API and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/bible-helloao/list-translations",
+  "created_at": "2026-12-28T04:19:49.293Z"
+}

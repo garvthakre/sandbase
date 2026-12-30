@@ -1,0 +1,72 @@
+{
+  "name": "cloudbilling-googleapis/records-list",
+  "display_name": "Google Cloud SKU list prices Records List",
+  "type": "api",
+  "vendor": "Google Cloud SKU list prices",
+  "vendor_slug": "cloudbilling-googleapis",
+  "description": "Collect every SKU of a service (`Compute Engine`, `Cloud Storage`, `BigQuery`) for a price panel.",
+  "tags": [
+    "api",
+    "cloudbilling-googleapis",
+    "gen-ai"
+  ],
+  "capabilities": [
+    "api",
+    "cloudbilling-googleapis",
+    "gen-ai"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/cloudbilling-googleapis/records-list"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "service_name"
+    ],
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "`next_cursor` of the previous page for the same service and currency (tag.offset.publisher-token)."
+      },
+      "currency": {
+        "type": "string",
+        "example": "USD",
+        "description": "Pattern: ^[A-Za-z]{3}$."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 500,
+        "description": "Records per answer. The publisher page (hint 200) holds a few thousand SKUs; the cursor carries an offset into it so answers stay bounded."
+      },
+      "service_id": {
+        "type": "string",
+        "example": "6F81-5844-456A",
+        "description": "Optional service id (e.g. `6F81-5844-456A` for Compute Engine); when given it is the filter instead of the name. Pattern: ^[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}$."
+      },
+      "service_name": {
+        "type": "string",
+        "example": "Compute Engine",
+        "description": "Service display name as the publisher shows it, e.g. `Compute Engine`; matched case-insensitively against each answer group's service name."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Google Cloud SKU list prices Records List API\n\nThis API returns a paginated list of SKUs and tiered rates for a single Google Cloud service in a specified currency. Requests require either a service display name such as `Compute Engine` or a formatted service ID. Each record contains parsed and raw price metrics, regional availability, and SKU identifiers.\n\n## Use cases\n\n- Populate an internal cost database with all pricing tiers for a specific Google Cloud service.\n- Build a regional rate card comparing virtual machine memory or storage costs across cloud regions.\n- Ingest standardized SKU rates into cloud cost estimation and budgeting software.\n- Audit active price points and usage metrics for services like Cloud Storage or BigQuery.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/cloudbilling-googleapis/records-list\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"service_name\": \"Compute Engine\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `currency` | string | No | Pattern: ^[A-Za-z]{3}$. |\n| `cursor` | string | No | `next_cursor` of the previous page for the same service and currency (tag.offset.publisher-token). |\n| `page_size` | number | No | Records per answer. The publisher page (hint 200) holds a few thousand SKUs; the cursor carries an offset into it so answers stay bounded. |\n| `service_id` | string | No | Optional service id (e.g. `6F81-5844-456A` for Compute Engine); when given it is the filter instead of the name. Pattern: ^[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}$. |\n| `service_name` | string | Yes | Service display name as the publisher shows it, e.g. `Compute Engine`; matched case-insensitively against each answer group's service name. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"currency\": \"USD\",\n  \"next_cursor\": \"851bc0c2.500.\",\n  \"observed_at_ms\": 1798475644985,\n  \"other_services_dropped\": 53,\n  \"record_count\": 500,\n  \"records\": [\n    {\n      \"currency\": \"USD\",\n      \"description\": \"C4D Instance Ram running in Alabama\",\n      \"prices\": [\n        {\n          \"parsed\": {\n            \"aggregation\": null,\n            \"amount\": 0.003495578,\n            \"currency\": \"USD\",\n            \"free\": false,\n            \"tier_end\": null,\n            \"tier_start\": null,\n            \"unit\": \"gigabyte hour\",\n            \"unit_quantity\": 1\n          },\n          \"raw\": \"0.003495578 USD per 1 gigabyte hour\"\n        }\n      ],\n      \"publication_id\": \"2026-12-28\",\n      \"retrieved_at\": \"2026-12-28T16:34:04Z\",\n      \"service_id\": \"6F81-5844-456A\",\n      \"service_name\": \"Compute Engine\",\n      \"service_regions\": [\n        \"us-east7\"\n      ],\n      \"sku_id\": \"9063-977B-3CA6\",\n      \"source_record_id\": \"gcp:9063-977B-3CA6\",\n      \"source_url\": \"https://cloud.google.com/skus/?currency=USD&filter=9063-977B-3CA6\"\n    }\n  ],\n  \"service_id\": \"6F81-5844-456A\",\n  \"service_name\": \"Compute Engine\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `records[].sku_id` | Unique alphanumeric identifier for the SKU formatted as three 4-character blocks separated by hyphens. |\n| `records[].description` | Human-readable description of the SKU, including the resource category and target location. |\n| `records[].service_regions[]` | Array of Google Cloud region codes where this SKU is deployed, such as us-east7. |\n| `records[].prices[].parsed.amount` | Numeric billing rate charged per unit of consumption for the pricing tier. |\n| `records[].prices[].parsed.unit` | Measurement unit applied to the price tier, such as gigabyte hour. |\n| `records[].prices[].raw` | Full unmodified price string showing the amount, currency, and unit expression. |\n| `next_cursor` | Pagination token required in the cursor parameter of the subsequent request to fetch the next batch. |\n| `other_services_dropped` | Count of records returned by the underlying index that were excluded because their service did not match. |\n\n## Notes\n\n- Pagination uses cursor tokens that are strictly tied to the requested service and currency combination.\n- Currency input must be a three-letter ISO code such as USD.\n- The service_id parameter requires a 12-character hex string formatted as ^[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}$; if omitted, filtering matches against service_name.\n- To retrieve an individual SKU by its ID, use [cloudbilling-googleapis/records-get](/apis/cloudbilling-googleapis/records-get), or use [cloudbilling-googleapis/search](/apis/cloudbilling-googleapis/search) for freeform text queries.\n- Data comes from Google Cloud SKU list prices and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/cloudbilling-googleapis/records-list",
+  "created_at": "2026-12-28T14:20:07.623Z"
+}

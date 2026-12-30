@@ -1,0 +1,99 @@
+{
+  "name": "zenodo/search-records",
+  "display_name": "Zenodo Search Records",
+  "type": "api",
+  "vendor": "Zenodo",
+  "vendor_slug": "zenodo",
+  "description": "Find datasets, software releases, preprints or posters on Zenodo: \"COVID-19 datasets published in 2024\", \"software in the inspire community\", \"most downloaded climate model outputs\".",
+  "tags": [
+    "api",
+    "zenodo",
+    "search"
+  ],
+  "capabilities": [
+    "api",
+    "zenodo",
+    "search"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/zenodo/search-records"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A zenodo.org/search?q=..., zenodo.org/communities/<slug>/records or zenodo.org/api/records?q=... URL; its q, resource type facet, sort, page and size fill anything not given."
+      },
+      "sort": {
+        "type": "string",
+        "example": "bestmatch",
+        "description": "Default bestmatch with a query, newest without. newest/oldest order by deposit date; mostrecent is an alias for newest."
+      },
+      "type": {
+        "type": "string",
+        "example": "publication",
+        "description": "Resource type."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Results per page; default 10. Anonymous access allows at most 25."
+      },
+      "query": {
+        "type": "string",
+        "description": "Words or Elasticsearch query syntax, e.g. pyhf, or title:\"ocean temperature\" AND keywords:argo."
+      },
+      "subtype": {
+        "type": "string",
+        "description": "Resource subtype, e.g. preprint, article, conferencepaper, thesis, report (publication) or figure, photo (image). Pattern: ^[A-Za-z0-9_-]+$."
+      },
+      "community": {
+        "type": "string",
+        "description": "Community id (slug), e.g. inspire, zenodo, biosyslit. An unknown community returns no results. Pattern: ^[A-Za-z0-9_-]+$."
+      },
+      "access_right": {
+        "type": "string",
+        "example": "open",
+        "description": "Keep only records with this access right."
+      },
+      "all_versions": {
+        "type": "boolean",
+        "example": false,
+        "description": "true returns every version as its own result; default false returns the latest version of each record."
+      },
+      "continuation": {
+        "type": "string",
+        "description": "Cursor from a previous call."
+      },
+      "published_to": {
+        "type": "string",
+        "description": "Latest publication date, YYYY-MM-DD (inclusive). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "published_from": {
+        "type": "string",
+        "description": "Earliest publication date, YYYY-MM-DD (inclusive). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Zenodo Search Records API\n\nThis API searches Zenodo records using keywords, Elasticsearch query syntax, or full Zenodo search URLs. It returns matched records with metadata including DOIs, creators, publication dates, licenses, and download statistics. All input parameters are optional, with sorting defaulting to best match for text queries and newest for unbounded searches.\n\n## Use cases\n\n- Find open-access COVID-19 datasets published within a specific date range.\n- Retrieve software packages and repositories deposited in the inspire community.\n- Search for preprints and journal articles authored by specific researchers using their names or ORCID identifiers.\n- List the most downloaded climate model outputs across Zenodo.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/zenodo/search-records\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `access_right` | string | No | Keep only records with this access right. |\n| `all_versions` | boolean | No | true returns every version as its own result; default false returns the latest version of each record. |\n| `community` | string | No | Community id (slug), e.g. inspire, zenodo, biosyslit. An unknown community returns no results. Pattern: ^[A-Za-z0-9_-]+$. |\n| `continuation` | string | No | Cursor from a previous call. |\n| `limit` | number | No | Results per page; default 10. Anonymous access allows at most 25. |\n| `published_from` | string | No | Earliest publication date, YYYY-MM-DD (inclusive). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `published_to` | string | No | Latest publication date, YYYY-MM-DD (inclusive). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `query` | string | No | Words or Elasticsearch query syntax, e.g. pyhf, or title:\"ocean temperature\" AND keywords:argo. |\n| `sort` | string | No | Default bestmatch with a query, newest without. newest/oldest order by deposit date; mostrecent is an alias for newest. |\n| `subtype` | string | No | Resource subtype, e.g. preprint, article, conferencepaper, thesis, report (publication) or figure, photo (image). Pattern: ^[A-Za-z0-9_-]+$. |\n| `type` | string | No | Resource type. |\n| `url` | string | No | A zenodo.org/search?q=..., zenodo.org/communities/<slug>/records or zenodo.org/api/records?q=... URL; its q, resource type facet, sort, page and size fill anything not given. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"attribution\": \"Metadata from Zenodo (zenodo.org, operated by CERN), CC0 except email addresses. Files carry each record's own licence; cite the record's DOI.\",\n  \"count\": 10,\n  \"filters\": {\n    \"access_right\": null,\n    \"all_versions\": false,\n    \"community\": null,\n    \"published_from\": null,\n    \"published_to\": null,\n    \"sort\": \"newest\",\n    \"subtype\": null,\n    \"type\": null\n  },\n  \"observed_at_ms\": 1798437328488,\n  \"page\": 1,\n  \"page_size\": 10,\n  \"query\": null,\n  \"results\": [\n    {\n      \"access_right\": \"open\",\n      \"communities\": [],\n      \"concept_doi\": \"10.5281/zenodo.25706819\",\n      \"concept_id\": \"25706819\",\n      \"created_at\": \"2026-12-28T05:55:18Z\",\n      \"creators\": [\n        {\n          \"affiliation\": null,\n          \"name\": \"Davis, Joshua W\",\n          \"orcid\": \"0009-0001-5394-0886\"\n        }\n      ],\n      \"description_excerpt\": \"A paper of 26 pages with seven drawings, the list of its claims, and an archive with the programs, the sealed guesses and the logs. Preprint, version 1. Not ...\",\n      \"doi\": \"10.5281/zenodo.25706820\",\n      \"file_count\": 3,\n      \"id\": 25706820,\n      \"keywords\": [\n        \"fireballs\"\n      ],\n      \"license\": \"cc-by-4.0\",\n      \"publication_date\": \"2026-12-28\",\n      \"record_url\": \"https://zenodo.org/records/25706820\",\n      \"resource_type\": {\n        \"subtype\": \"preprint\",\n        \"title\": \"Preprint\",\n        \"type\": \"publication\"\n      },\n      \"stats\": {\n        \"downloads\": 0,\n        \"unique_downloads\": 0,\n        \"unique_views\": 0,\n        \"version_downloads\": 0,\n        \"version_unique_downloads\": 0,\n        \"version_unique_views\": 0,\n        \"version_views\": 0,\n        \"views\": 0\n      },\n      \"title\": \"Fireballs that fly upward: what one wrong sign shows and what it hides in the public fireball table\",\n      \"total_size_bytes\": 2255775,\n      \"version\": null\n    }\n  ],\n  \"source_url\": \"https://zenodo.org/api/records?sort=newest&size=10&page=1\",\n  \"total\": 8217266\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | Total number of records matching the search query and filters. |\n| `results[].id` | Unique integer identifier for the specific record version. |\n| `results[].doi` | Digital Object Identifier assigned to this specific record version. |\n| `results[].concept_doi` | Shared Digital Object Identifier representing all versions of this record. |\n| `results[].creators[].name` | Full name of the creator or author in Lastname, Firstname format. |\n| `results[].creators[].orcid` | Creator's 16-character ORCID identifier, or null if unprovided. |\n| `results[].resource_type.type` | Broad category of the resource, such as publication, dataset, or software. |\n| `results[].publication_date` | Date the record was published, formatted as YYYY-MM-DD. |\n| `results[].stats.downloads` | Total count of file downloads recorded for this specific version. |\n| `results[].total_size_bytes` | Cumulative file size of all files in the record in bytes. |\n\n## Notes\n\n- Results are paginated up to 25 items per request using the limit and continuation parameters, with deep pagination supported up to 10,000 records.\n- Date filter parameters published_from and published_to require inclusive dates formatted as YYYY-MM-DD.\n- To retrieve full metadata and file download URLs for a single record, use [zenodo/record](/apis/zenodo/record).\n- To inspect all historical releases and version lineages for a record, use [zenodo/record-versions](/apis/zenodo/record-versions).\n- Data comes from Zenodo and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/zenodo/search-records",
+  "created_at": "2026-12-28T05:31:06.233Z"
+}

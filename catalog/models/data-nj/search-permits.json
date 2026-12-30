@@ -1,0 +1,113 @@
+{
+  "name": "data-nj/search-permits",
+  "display_name": "NJ Construction Permit Data Search Permits",
+  "type": "api",
+  "vendor": "NJ Construction Permit Data",
+  "vendor_slug": "data-nj",
+  "description": "Use for permits in a New Jersey town or on a parcel, new construction or demolition activity, or to poll for what changed: pass updated_since (the last day you checked) with sort updated_desc, since DCA adds and…",
+  "tags": [
+    "api",
+    "data-nj",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "data-nj",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-nj/search-permits"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "lot": {
+        "type": "string",
+        "description": "Tax lot (16.01) in any spelling the town reports (16.01, 16  01, 00016.01, 0001601); combine with block."
+      },
+      "comu": {
+        "type": "string",
+        "description": "DCA municipality code (0905 is Hoboken), from municipalities or a record's jurisdiction.comu. Pattern: ^[0-9]{4}$."
+      },
+      "sort": {
+        "type": "string",
+        "example": "issued_desc",
+        "description": "issued_desc: newest permit date first; updated_desc: most recently processed by DCA first; valuation_desc: largest construction cost first."
+      },
+      "block": {
+        "type": "string",
+        "description": "Tax block (123, 285.11) in any spelling the town reports (285.11, 285  11, 00285.11); combine with municipality or comu."
+      },
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Rows per page."
+      },
+      "county": {
+        "type": "string",
+        "description": "One of the 21 NJ counties, with or without County (Hudson, Cape May County)."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page; repeat the same filters with it. Pattern: ^[0-9]+$."
+      },
+      "status": {
+        "type": "string",
+        "description": "Case-insensitive substring over status: permit (open permits), certificate (any certificate issued), occupancy (CO, TCO, CCO), approval."
+      },
+      "parcel_id": {
+        "type": "string",
+        "description": "NJ PAMS_PIN <treasury code>_<block>_<lot> as in records' parcel_id (0905_123_16.01); a trailing qualifier is ignored. Block and lot match every spelling towns report (16.01, 16  01, 00016.01, 0001601). Pattern: ^[0-9]{4}_[^_]+_[^_]+(_[^_]+)?$."
+      },
+      "use_group": {
+        "type": "string",
+        "description": "IBC use group code (R-2, R-5, B, M) or a substring of its description (multiple family, mercantile)."
+      },
+      "permit_type": {
+        "type": "string",
+        "description": "Case-insensitive substring over permit type (New, Addition, Alteration, Demolition), use group description and Census item description: new, demolition, single-family, 5+ family."
+      },
+      "issued_since": {
+        "type": "string",
+        "description": "Only permits dated on or after this day (permitdate), YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "issued_until": {
+        "type": "string",
+        "description": "Only permits dated on or before this day (permitdate), YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "municipality": {
+        "type": "string",
+        "description": "Case-insensitive substring of the municipality name as DCA writes it (Hoboken, Washington Twp). Names repeat across counties; add county or use comu."
+      },
+      "min_valuation": {
+        "type": "number",
+        "example": 10,
+        "description": "Only permits whose construction cost (constcost) is at least this many USD."
+      },
+      "updated_since": {
+        "type": "string",
+        "description": "YYYY-MM-DD or RFC 3339 timestamp: only records DCA processed on or after that day (processdate, the date a monthly load added or updated the record). Socrata's :updated_at is not used because the portal reloads the whole dataset and stamps every row alike. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}([Tt ][0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?([Zz]|[+-][0-9]{2}:[0-9]{2}))?$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NJ Construction Permit Data Search Permits API\n\nThis API searches New Jersey Department of Community Affairs construction permit records by municipality, county, tax parcel identifier, permit type, status, or date range. It returns permit details including valuation, classification, issue date, and local jurisdiction codes, but does not provide street addresses or contractor names. Queries can be filtered by tax block and lot, minimum construction valuation, or state processing dates.\n\n## Use cases\n\n- Track new construction and demolition activity across specific New Jersey municipalities or counties.\n- Monitor building permit filings and property alterations on a specific tax parcel using block and lot numbers.\n- Poll monthly updates for newly processed permits by filtering with updated_since and sorting by updated_desc.\n- Identify high-value commercial or residential construction projects exceeding a designated minimum valuation.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-nj/search-permits\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `block` | string | No | Tax block (123, 285.11) in any spelling the town reports (285.11, 285  11, 00285.11); combine with municipality or comu. |\n| `comu` | string | No | DCA municipality code (0905 is Hoboken), from municipalities or a record's jurisdiction.comu. Pattern: ^[0-9]{4}$. |\n| `county` | string | No | One of the 21 NJ counties, with or without County (Hudson, Cape May County). |\n| `cursor` | string | No | next_cursor from the previous page; repeat the same filters with it. Pattern: ^[0-9]+$. |\n| `issued_since` | string | No | Only permits dated on or after this day (permitdate), YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `issued_until` | string | No | Only permits dated on or before this day (permitdate), YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `limit` | number | No | Rows per page. |\n| `lot` | string | No | Tax lot (16.01) in any spelling the town reports (16.01, 16  01, 00016.01, 0001601); combine with block. |\n| `min_valuation` | number | No | Only permits whose construction cost (constcost) is at least this many USD. |\n| `municipality` | string | No | Case-insensitive substring of the municipality name as DCA writes it (Hoboken, Washington Twp). Names repeat across counties; add county or use comu. |\n| `parcel_id` | string | No | NJ PAMS_PIN <treasury code>_<block>_<lot> as in records' parcel_id (0905_123_16.01); a trailing qualifier is ignored. Block and lot match every spelling towns report (16.01, 16  01, 00016.01, 0001601). Pattern: ^[0-9]{4}_[^_]+_[^_]+(_[^_]+)?$. |\n| `permit_type` | string | No | Case-insensitive substring over permit type (New, Addition, Alteration, Demolition), use group description and Census item description: new, demolition, single-family, 5+ family. |\n| `sort` | string | No | issued_desc: newest permit date first; updated_desc: most recently processed by DCA first; valuation_desc: largest construction cost first. |\n| `status` | string | No | Case-insensitive substring over status: permit (open permits), certificate (any certificate issued), occupancy (CO, TCO, CCO), approval. |\n| `updated_since` | string | No | YYYY-MM-DD or RFC 3339 timestamp: only records DCA processed on or after that day (processdate, the date a monthly load added or updated the record). Socrata's :updated_at is not used because the portal reloads the whole dataset and stamps every row alike. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}([Tt ][0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?([Zz]/[+-][0-9]{2}:[0-9]{2}))?$. |\n| `use_group` | string | No | IBC use group code (R-2, R-5, B, M) or a substring of its description (multiple family, mercantile). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 25,\n  \"dataset\": {\n    \"id\": \"w9se-dmra\",\n    \"name\": \"NJ Construction Permit Data\",\n    \"portal\": \"data.nj.gov\",\n    \"updated_at\": \"2026-12-16T02:59:24Z\",\n    \"url\": \"https://data.nj.gov/d/w9se-dmra\"\n  },\n  \"jurisdiction\": {\n    \"county\": null,\n    \"name\": \"New Jersey\",\n    \"state\": \"NJ\"\n  },\n  \"license\": {\n    \"attribution\": \"New Jersey Department of Community Affairs - Division of Codes & Standards\",\n    \"name\": \"Public Domain\",\n    \"url\": \"https://data.nj.gov/d/w9se-dmra\"\n  },\n  \"next_cursor\": \"25\",\n  \"observed_at_ms\": 1798473776299,\n  \"records\": [\n    {\n      \"address\": null,\n      \"applied_date\": null,\n      \"city\": \"GLEN ROCK\",\n      \"completed_date\": null,\n      \"contractors\": [],\n      \"description\": null,\n      \"expires_date\": null,\n      \"housing_units\": 0,\n      \"issued_date\": \"2026-12-07\",\n      \"jurisdiction\": {\n        \"comu\": \"0222\",\n        \"county\": \"BERGEN\",\n        \"name\": \"GLEN ROCK\",\n        \"state\": \"NJ\",\n        \"treasury_code\": \"0222\",\n        \"type\": \"BOROUGH\"\n      },\n      \"latitude\": null,\n      \"license\": {\n        \"attribution\": \"New Jersey Department of Community Affairs - Division of Codes & Standards\",\n        \"name\": \"Public Domain\",\n        \"url\": \"https://data.nj.gov/d/w9se-dmra\"\n      },\n      \"longitude\": null,\n      \"parcel_id\": \"0222_162_2\",\n      \"permit_class\": \"R-5 International Residential Code\",\n      \"permit_number\": \"26-1015\",\n      \"permit_type\": \"Alteration\",\n      \"record_key\": \"022210006579\",\n      \"source_url\": \"https://data.nj.gov/resource/w9se-dmra.json?pk=022210006579\",\n      \"square_feet\": 0,\n      \"state\": \"NJ\",\n      \"status\": \"Permit\",\n      \"valuation_usd\": 500,\n      \"work_class\": \"Out of Scope OTHER\",\n      \"zip\": null\n    }\n  ],\n  \"source_url\": \"https://data.nj.gov/resource/w9se-dmra.json?%24where=permitdate+%3C%3D+processdate&%24order=permitdate+DESC%2C+pk&%24limit=25\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of permit records returned in the current page. |\n| `next_cursor` | An integer token to supply as the cursor parameter to fetch the next page of results. |\n| `records[].record_key` | The unique primary key identifying the permit record, usable with the get-permit endpoint. |\n| `records[].permit_number` | The local permit identifier assigned by the municipality. |\n| `records[].issued_date` | The date the permit was issued in YYYY-MM-DD format. |\n| `records[].parcel_id` | The NJ PAMS_PIN formatted as treasurycode_block_lot. |\n| `records[].valuation_usd` | The estimated construction cost declared on the permit in US dollars. |\n| `records[].permit_type` | The category of work authorized, such as New, Addition, Alteration, or Demolition. |\n| `records[].jurisdiction.comu` | The four-digit New Jersey Department of Community Affairs municipality code. |\n\n## Notes\n\n- Because street address searching is unavailable, queries for specific properties must use parcel_id or block combined with lot and comu.\n- Town names can be repeated across different counties; use [data-nj/municipalities](/apis/data-nj/municipalities) to look up the unique four-digit comu code first.\n- Pagination is handled using cursor, passing the value received in next_cursor alongside the original query filters.\n- Individual permit records can be retrieved by their record_key using [data-nj/get-permit](/apis/data-nj/get-permit).\n- Data comes from NJ Construction Permit Data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-nj/search-permits",
+  "created_at": "2026-12-28T14:27:23.883Z"
+}

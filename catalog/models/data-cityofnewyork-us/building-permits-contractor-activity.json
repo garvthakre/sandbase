@@ -1,0 +1,89 @@
+{
+  "name": "data-cityofnewyork-us/building-permits-contractor-activity",
+  "display_name": "NYC Open Data Building Permits Contractor Activity",
+  "type": "api",
+  "vendor": "NYC Open Data",
+  "vendor_slug": "data-cityofnewyork-us",
+  "description": "Which contractors pull the most permits (or the largest jobs) in a borough, ZIP or trade over a period; or one contractor's permit totals (contractor filter).",
+  "tags": [
+    "api",
+    "data-cityofnewyork-us",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "data-cityofnewyork-us",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-cityofnewyork-us/building-permits-contractor-activity"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "zip": {
+        "type": "string",
+        "description": "5-digit ZIP code of the building. Pattern: ^[0-9]{5}$."
+      },
+      "sort": {
+        "type": "string",
+        "example": "permits_desc",
+        "description": "permits_desc (default): most permits first. valuation_desc (dob_now only): largest total estimated job cost first."
+      },
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Rows per page."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page; repeat the same filters with it. Pattern: ^[0-9]+$."
+      },
+      "source": {
+        "type": "string",
+        "example": "dob_now",
+        "description": "dob_now (default): DOB NOW: Build – Approved Permits (rbx6-tga4), every permit issued through DOB NOW since 2016 except electrical, elevator and limited alteration, about 1 million rows. bis: DOB Permit Issuance (ipu4-2q9a), legacy BIS permits since 1989, about 4 million rows, still updated for permits that stay in BIS."
+      },
+      "borough": {
+        "type": "string",
+        "description": "Manhattan, Bronx, Brooklyn, Queens or Staten Island, case-insensitive."
+      },
+      "contractor": {
+        "type": "string",
+        "description": "Case-insensitive substring of the business name or the licensee's first and last name, to look up one contractor's totals."
+      },
+      "permit_type": {
+        "type": "string",
+        "description": "Case-insensitive substring over permit type and class, as in search_permits (plumbing, sidewalk shed, new building)."
+      },
+      "issued_since": {
+        "type": "string",
+        "description": "Count only permits issued on or after this day, YYYY-MM-DD. Omit for the whole dataset. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "issued_until": {
+        "type": "string",
+        "description": "Count only permits issued on or before this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NYC Open Data Building Permits Contractor Activity API\n\nThis endpoint ranks New York City Department of Buildings (DOB) licensed contractors by permit volume or estimated project cost within a specified date window. Users can filter results by borough, 5-digit ZIP code, permit type, contractor name, or data source (DOB NOW or legacy BIS). It returns contractor identification details, permit counts, job filing counts, total valuation, and active date ranges.\n\n## Use cases\n\n- Identify the most active general contractors or scaffolding companies in a specific borough over the past year.\n- Rank contractors across New York City by total estimated job valuation in DOB NOW records.\n- Look up an individual contractor's permit counts and filing volume using a name substring search.\n- Analyze contractor market share for specific permit types, such as plumbing or new buildings, within a targeted ZIP code.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-cityofnewyork-us/building-permits-contractor-activity\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `borough` | string | No | Manhattan, Bronx, Brooklyn, Queens or Staten Island, case-insensitive. |\n| `contractor` | string | No | Case-insensitive substring of the business name or the licensee's first and last name, to look up one contractor's totals. |\n| `cursor` | string | No | next_cursor from the previous page; repeat the same filters with it. Pattern: ^[0-9]+$. |\n| `issued_since` | string | No | Count only permits issued on or after this day, YYYY-MM-DD. Omit for the whole dataset. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `issued_until` | string | No | Count only permits issued on or before this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `limit` | number | No | Rows per page. |\n| `permit_type` | string | No | Case-insensitive substring over permit type and class, as in search_permits (plumbing, sidewalk shed, new building). |\n| `sort` | string | No | permits_desc (default): most permits first. valuation_desc (dob_now only): largest total estimated job cost first. |\n| `source` | string | No | dob_now (default): DOB NOW: Build – Approved Permits (rbx6-tga4), every permit issued through DOB NOW since 2016 except electrical, elevator and limited alteration, about 1 million rows. bis: DOB Permit Issuance (ipu4-2q9a), legacy BIS permits since 1989, about 4 million rows, still updated for permits that stay in BIS. |\n| `zip` | string | No | 5-digit ZIP code of the building. Pattern: ^[0-9]{5}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"contractors\": [\n    {\n      \"company\": \"SUNRUN INSTALLATION SVC\",\n      \"first_issued\": \"2023-11-27\",\n      \"job_filings\": 4036,\n      \"last_issued\": \"2026-12-24\",\n      \"license\": {\n        \"attribution\": \"NYC Department of Buildings (DOB), via NYC Open Data\",\n        \"name\": \"NYC Open Data Terms of Use\",\n        \"url\": \"https://opendata.cityofnewyork.us/overview/#termsofuse\"\n      },\n      \"license_number\": \"613329\",\n      \"license_type\": \"GC\",\n      \"name\": \"PAUL JOYCE\",\n      \"permits\": 4036,\n      \"role\": \"Permittee (General Contractor)\",\n      \"source_url\": \"https://data.cityofnewyork.us/resource/rbx6-tga4.json?applicant_license=613329\",\n      \"valuation_usd\": 145389792\n    }\n  ],\n  \"count\": 25,\n  \"dataset\": {\n    \"id\": \"rbx6-tga4\",\n    \"name\": \"DOB NOW: Build – Approved Permits\",\n    \"portal\": \"data.cityofnewyork.us\",\n    \"updated_at\": \"2026-12-27T19:49:41Z\",\n    \"url\": \"https://data.cityofnewyork.us/d/rbx6-tga4\"\n  },\n  \"jurisdiction\": {\n    \"county\": null,\n    \"name\": \"New York City\",\n    \"state\": \"NY\"\n  },\n  \"license\": {\n    \"attribution\": \"NYC Department of Buildings (DOB), via NYC Open Data\",\n    \"name\": \"NYC Open Data Terms of Use\",\n    \"url\": \"https://opendata.cityofnewyork.us/overview/#termsofuse\"\n  },\n  \"next_cursor\": \"25\",\n  \"observed_at_ms\": 1798441473367,\n  \"source_url\": \"https://data.cityofnewyork.us/resource/rbx6-tga4.json?%24query=SELECT+applicant_license+AS+license_number%2C+permittee_s_license_type+AS+license_type%2C+appl...\",\n  \"window\": {\n    \"issued_since\": null,\n    \"issued_until\": null\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `contractors[].company` | Business name associated with the contractor license. |\n| `contractors[].name` | Full name of the individual licensee. |\n| `contractors[].license_number` | Department of Buildings license identification number. |\n| `contractors[].license_type` | Code representing the contractor license classification, such as GC for general contractor. |\n| `contractors[].permits` | Total count of distinct permits issued to the contractor under the selected criteria. |\n| `contractors[].job_filings` | Total number of distinct job filings associated with the issued permits. |\n| `contractors[].valuation_usd` | Sum of estimated initial job costs in US dollars across all counted filings, populated only for DOB NOW data. |\n| `contractors[].first_issued` | Earliest permit issue date for the contractor in the query window, in YYYY-MM-DD format. |\n| `contractors[].last_issued` | Most recent permit issue date for the contractor in the query window, in YYYY-MM-DD format. |\n| `next_cursor` | Pagination token to provide in the cursor parameter of the next request to fetch the following page. |\n\n## Notes\n\n- Date filters issued_since and issued_until require the YYYY-MM-DD format.\n- The valuation_usd metric and valuation_desc sort option are only supported when source is set to dob_now.\n- Pagination is handled via next_cursor, which should be passed into the cursor parameter alongside identical filter values.\n- To look up the underlying individual permit records for a contractor, use [data-cityofnewyork-us/building-permits-search-permits](/apis/data-cityofnewyork-us/building-permits-search-permits).\n- Data comes from NYC Open Data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-cityofnewyork-us/building-permits-contractor-activity",
+  "created_at": "2026-12-28T05:05:25.016Z"
+}

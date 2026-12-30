@@ -1,0 +1,79 @@
+{
+  "name": "data-cms/clinician-procedure-volume-dialysis-facilities",
+  "display_name": "CMS data.cms.gov Clinician Procedure Volume Dialysis Facilities",
+  "type": "api",
+  "vendor": "CMS data.cms.gov",
+  "vendor_slug": "data-cms",
+  "description": "Find Medicare-certified dialysis facilities and their CMS star ratings and modalities.",
+  "tags": [
+    "api",
+    "data-cms",
+    "health"
+  ],
+  "capabilities": [
+    "api",
+    "data-cms",
+    "health"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-cms/clinician-procedure-volume-dialysis-facilities"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "city": {
+        "type": "string",
+        "example": "ROCHESTER",
+        "description": "City name, exact match, case-insensitive."
+      },
+      "name": {
+        "type": "string",
+        "description": "Case-insensitive substring of the dialysis facility name."
+      },
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Results per page."
+      },
+      "state": {
+        "type": "string",
+        "example": "MN",
+        "description": "Two-letter USPS state or territory code. Pattern: ^[A-Za-z]{2}$."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Results to skip; pass next_offset from the previous page."
+      },
+      "zip_code": {
+        "type": "string",
+        "description": "Five-digit ZIP code, exact match. Pattern: ^[0-9]{5}$."
+      },
+      "star_rating": {
+        "type": "number",
+        "example": 1,
+        "description": "Only facilities with exactly this star rating."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# CMS data.cms.gov Clinician Procedure Volume Dialysis Facilities API\n\nThis API searches CMS Dialysis Facility Care Compare records and returns provider profiles including CMS Certification Numbers (CCN), addresses, station counts, chain affiliations, and star ratings. It also details specific dialysis modalities supported, such as home hemodialysis training, in-center hemodialysis, and peritoneal dialysis. Requests require at least one geographic or identifying filter: state, city, zip_code, or name.\n\n## Use cases\n\n- Locate Medicare-certified dialysis facilities within a specific city or ZIP code.\n- Filter local dialysis centers by their official CMS five-star quality rating.\n- Identify facilities that offer specific services such as home hemodialysis training or peritoneal dialysis.\n- Map dialysis center availability across chain organizations, ownership types, and ESRD networks.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-cms/clinician-procedure-volume-dialysis-facilities\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"city\": \"ROCHESTER\", \"state\": \"MN\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `city` | string | No | City name, exact match, case-insensitive. |\n| `limit` | number | No | Results per page. |\n| `name` | string | No | Case-insensitive substring of the dialysis facility name. |\n| `offset` | number | No | Results to skip; pass next_offset from the previous page. |\n| `star_rating` | number | No | Only facilities with exactly this star rating. |\n| `state` | string | No | Two-letter USPS state or territory code. Pattern: ^[A-Za-z]{2}$. |\n| `zip_code` | string | No | Five-digit ZIP code, exact match. Pattern: ^[0-9]{5}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"limit\": 25,\n  \"next_offset\": null,\n  \"offset\": 0,\n  \"results\": [\n    {\n      \"address\": \"201 W CENTER ST, EI-1G\",\n      \"address_line_2\": null,\n      \"ccn\": \"242309\",\n      \"chain_organization\": \"Mayo Clinic Dialysis\",\n      \"city\": \"ROCHESTER\",\n      \"county\": \"Olmsted\",\n      \"late_shift\": false,\n      \"name\": \"MAYO DIALYSIS ROCHESTER METHODIST HOSP\",\n      \"network\": 11,\n      \"offers_home_hemodialysis_training\": true,\n      \"offers_in_center_hemodialysis\": true,\n      \"offers_peritoneal_dialysis\": true,\n      \"ownership\": \"Non-profit\",\n      \"phone\": \"(507) 266-8733\",\n      \"star_rating\": 2,\n      \"state\": \"MN\",\n      \"stations\": 39,\n      \"zip_code\": \"55905\"\n    }\n  ],\n  \"source_url\": \"https://data.cms.gov/provider-data/api/1/datastore/query/23ew-n7w9/0?conditions%5B0%5D%5Bproperty%5D=state&conditions%5B0%5D%5Bvalue%5D=MN&conditions%5B1%5D%...\",\n  \"total\": 4\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `results[].ccn` | The facility's unique 6-digit CMS Certification Number. |\n| `results[].name` | The legal or operating name of the dialysis facility. |\n| `results[].chain_organization` | The dialysis corporate chain or health system network managing the facility. |\n| `results[].star_rating` | The overall CMS quality star rating from 1 to 5, or null if unrated. |\n| `results[].stations` | The total number of operational dialysis treatment stations at the location. |\n| `results[].offers_home_hemodialysis_training` | A boolean indicating whether the facility provides training for home hemodialysis. |\n| `results[].offers_in_center_hemodialysis` | A boolean indicating whether standard in-center hemodialysis treatments are provided. |\n| `results[].offers_peritoneal_dialysis` | A boolean indicating whether peritoneal dialysis care is offered. |\n| `results[].ownership` | The operating business structure, such as Profit or Non-profit. |\n| `total` | The total number of facilities matching the search criteria across all pages. |\n\n## Notes\n\n- Queries require at least one of the following parameters: state (two-letter code), city, zip_code (5 digits), or name.\n- Pagination is managed through limit and offset parameters; pass next_offset from the response to fetch the next page.\n- When a search query finds no matching facilities, the API returns an empty results array rather than an error.\n- To retrieve standardized clinical outcomes and measures for a specific center using its CCN, use the [data-cms/clinician-procedure-volume-dialysis-facility](/apis/data-cms/clinician-procedure-volume-dialysis-facility) API.\n- Data comes from CMS data.cms.gov and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-cms/clinician-procedure-volume-dialysis-facilities",
+  "created_at": "2026-12-28T14:25:35.204Z"
+}

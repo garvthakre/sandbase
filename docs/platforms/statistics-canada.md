@@ -10,7 +10,7 @@ Call 7 Statistics Canada endpoints through SandBase with one API key: no separat
 | [`statcan/search-tables`](../models/statcan/search-tables.md) | Start here to find the table for a topic (CPI, population estimates, labour force, farm cash receipts) or to resolve a table number; then… | variable (reference: $0.01) |
 | [`statcan/table-data`](../models/statcan/table-data.md) | To get numbers from a table: CPI for Edmonton, Alberta population, labour force by province, farm cash receipts. | variable (reference: $0.01) |
 | [`statcan/table-metadata`](../models/statcan/table-metadata.md) | After search_tables, to see a table's dimensions and member names before calling table_data; or to resolve a table number pasted from a… | variable (reference: $0.01) |
-| [`statcan/vector-data`](../models/statcan/vector-data.md) | When a vector id is already known (from table_data, a StatCan page or a citation), e.g. | variable (reference: $0.01) |
+| [`statcan/vector-data`](../models/statcan/vector-data.md) | Pull time series observations and metadata for up to 50 Statistics Canada vectors using vector IDs, date ranges, or recent period counts. | variable (reference: $0.01) |
 
 ## Quick start
 

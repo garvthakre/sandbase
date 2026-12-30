@@ -1,0 +1,78 @@
+{
+  "name": "data-seattle/contractor-activity",
+  "display_name": "City of Seattle Open Data Contractor Activity",
+  "type": "api",
+  "vendor": "City of Seattle Open Data",
+  "vendor_slug": "data-seattle",
+  "description": "Who is most active in Seattle for a permit type, area or period; market share of contractors.",
+  "tags": [
+    "api",
+    "data-seattle",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "data-seattle",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-seattle/contractor-activity"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "issued_since"
+    ],
+    "properties": {
+      "zip": {
+        "type": "string",
+        "description": "Only permits at sites in this ZIP code. Pattern: ^[0-9]{5}$."
+      },
+      "kind": {
+        "type": "string",
+        "example": "building",
+        "description": "Which dataset to rank: building (Building Permits; contractor named on about a sixth of permits), trade or electrical (contractor named on most permits)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Records per page."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "The next_cursor of the previous page. Pattern: ^[0-9]{1,7}$."
+      },
+      "permit_type": {
+        "type": "string",
+        "description": "Only permits whose type, class or work type matches these words, for example New, Roof, Furnace, Commercial."
+      },
+      "issued_since": {
+        "type": "string",
+        "description": "First issue date, inclusive (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "issued_until": {
+        "type": "string",
+        "description": "Last issue date, inclusive (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# City of Seattle Open Data Contractor Activity API\n\nThis API ranks contractors named on City of Seattle permits issued during a specified date range. Results are ordered by total permit count and then by aggregate estimated project valuation. It accepts optional filters for permit category, work type keywords, and ZIP code.\n\n## Use cases\n\n- Identify the highest-volume general or trade contractors operating in Seattle over a specific time window.\n- Analyze contractor market share and permit volume within a target ZIP code.\n- Benchmark contractor activity levels across specific project classifications such as roofing or commercial HVAC.\n- Track the aggregate valuation and activity timelines of top-ranked builders in the municipality.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-seattle/contractor-activity\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"issued_since\": \"2025-01-01\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | The next_cursor of the previous page. Pattern: ^[0-9]{1,7}$. |\n| `issued_since` | string | Yes | First issue date, inclusive (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `issued_until` | string | No | Last issue date, inclusive (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `kind` | string | No | Which dataset to rank: building (Building Permits; contractor named on about a sixth of permits), trade or electrical (contractor named on most permits). |\n| `limit` | number | No | Records per page. |\n| `permit_type` | string | No | Only permits whose type, class or work type matches these words, for example New, Roof, Furnace, Commercial. |\n| `zip` | string | No | Only permits at sites in this ZIP code. Pattern: ^[0-9]{5}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 25,\n  \"dataset\": {\n    \"id\": \"76t5-zqzr\",\n    \"name\": \"Building Permits\",\n    \"portal\": \"data.seattle.gov\",\n    \"updated_at\": \"2026-12-28T02:07:09Z\",\n    \"url\": \"https://data.seattle.gov/d/76t5-zqzr\"\n  },\n  \"issued_since\": \"2025-01-01\",\n  \"issued_until\": null,\n  \"jurisdiction\": {\n    \"county\": \"King County\",\n    \"name\": \"City of Seattle\",\n    \"state\": \"WA\"\n  },\n  \"license\": {\n    \"attribution\": \"City of Seattle, Seattle Department of Construction and Inspections: Building Permits (https://data.seattle.gov/d/76t5-zqzr)\",\n    \"name\": \"Public Domain\",\n    \"url\": \"https://data.seattle.gov/stories/s/Terms-of-Use/6ukr-wvup\"\n  },\n  \"next_cursor\": \"25\",\n  \"observed_at_ms\": 1798473524386,\n  \"records\": [\n    {\n      \"first_issued_date\": \"2025-01-02\",\n      \"last_issued_date\": \"2026-10-09\",\n      \"license\": {\n        \"attribution\": \"City of Seattle, Seattle Department of Construction and Inspections: Building Permits (https://data.seattle.gov/d/76t5-zqzr)\",\n        \"name\": \"Public Domain\",\n        \"url\": \"https://data.seattle.gov/stories/s/Terms-of-Use/6ukr-wvup\"\n      },\n      \"name\": \"VALENTINE ROOFING\",\n      \"permits\": 332,\n      \"source_url\": \"https://data.seattle.gov/resource/76t5-zqzr.json?%24where=upper%28trim%28contractorcompanyname%29%29+%3D+%27VALENTINE+ROOFING%27+AND+issueddate+%3E%3D+%27202...\",\n      \"total_valuation_usd\": 6728430.23\n    }\n  ],\n  \"source_url\": \"https://data.seattle.gov/resource/76t5-zqzr.json?%24select=upper%28trim%28contractorcompanyname%29%29+AS+contractor%2C+count%28*%29+AS+permits%2C+sum%28estpr...\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of contractor ranking records returned in the current page. |\n| `next_cursor` | The cursor token to pass in the subsequent request to fetch the next page of results. |\n| `dataset.name` | The name of the underlying City of Seattle permit dataset queried. |\n| `records[].name` | The standardized contractor or company name extracted from the permit records. |\n| `records[].permits` | The total number of permits issued to this contractor within the specified parameters. |\n| `records[].total_valuation_usd` | The sum of estimated project valuations for this contractor's permits, in US dollars. |\n| `records[].first_issued_date` | The earliest permit issuance date recorded for this contractor in the query window (YYYY-MM-DD). |\n| `records[].last_issued_date` | The most recent permit issuance date recorded for this contractor in the query window (YYYY-MM-DD). |\n| `records[].source_url` | The SODA endpoint URL to retrieve the individual underlying permits for this specific contractor. |\n\n## Notes\n\n- Dates for `issued_since` and `issued_until` must be formatted as YYYY-MM-DD, and the optional `zip` filter requires a 5-digit postal code.\n- Pagination is managed via `cursor`, passing the `next_cursor` value from the previous page alongside an optional `limit`.\n- Query windows with no matching contractor activity return an HTTP 200 response with a `count` of 0 and an empty `records` array.\n- To view individual permit records directly, query [data-seattle/search-permits](/apis/data-seattle/search-permits) or [data-seattle/get-permit](/apis/data-seattle/get-permit).\n- Data comes from City of Seattle Open Data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-seattle/contractor-activity",
+  "created_at": "2026-12-28T14:27:43.096Z"
+}

@@ -1,0 +1,55 @@
+{
+  "name": "finra/bond-detail",
+  "display_name": "FINRA bond, equity short Bond Detail",
+  "type": "api",
+  "vendor": "FINRA bond, equity short",
+  "vendor_slug": "finra",
+  "description": "The CUSIP-matched quote: identity, coupon, maturity, ratings, callability and the last sale price/yield.",
+  "tags": [
+    "api",
+    "finra",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "finra",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/finra/bond-detail"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A finra.org fixed-income bond or trade-history page URL carrying ?cusip= or ?symbol=."
+      },
+      "cusip_or_symbol": {
+        "type": "string",
+        "example": "594918BB9",
+        "description": "A 9-character CUSIP (e.g. 594918BB9) or a FINRA TRACE symbol (e.g. MSFT4211185). Pattern: ^[A-Za-z0-9.]+$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FINRA bond, equity short Bond Detail API\n\nReturns security master metadata and the most recent TRACE transaction details for an individual corporate or agency bond. Looks up records using either a 9-character CUSIP, a FINRA TRACE symbol, or a FINRA fixed-income page URL.\n\n## Use cases\n\n- Look up contract terms such as coupon rate, coupon type, maturity date, and callability for a known CUSIP.\n- Retrieve the most recent reported TRACE execution price and calculated yield for valuation checks.\n- Verify agency credit ratings and rating effective dates from Moody's and S&P.\n- Resolve a FINRA TRACE symbol into its corresponding CUSIP and issuer details.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/finra/bond-detail\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"cusip_or_symbol\": \"594918BB9\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cusip_or_symbol` | string | No | A 9-character CUSIP (e.g. 594918BB9) or a FINRA TRACE symbol (e.g. MSFT4211185). Pattern: ^[A-Za-z0-9.]+$. |\n| `url` | string | No | A finra.org fixed-income bond or trade-history page URL carrying ?cusip= or ?symbol=. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"bond_type\": \"CA\",\n  \"callable\": true,\n  \"convertible\": false,\n  \"coupon_rate\": 2.7,\n  \"coupon_type\": \"FXPV\",\n  \"cusip\": \"594918BB9\",\n  \"finra_security_id\": 4211185,\n  \"industry_group\": \"INFO\",\n  \"is_144a\": false,\n  \"issuer_name\": \"MICROSOFT CORP\",\n  \"last_sale_price\": 100,\n  \"last_sale_yield\": 2.664233,\n  \"last_trade_date\": \"2025-02-11\",\n  \"maturity_date\": \"2025-02-12\",\n  \"moodys_rating\": \"NR\",\n  \"moodys_rating_date\": \"2025-02-12\",\n  \"next_call_date\": null,\n  \"observed_at_ms\": 1798477685665,\n  \"perpetual\": false,\n  \"price_change\": 0.044,\n  \"price_change_percent\": 0.00044,\n  \"product_sub_type\": \"CORP\",\n  \"source\": \"FixedIncomeMarket/CorporateAndAgencySecurities\",\n  \"sp_rating\": \"NR\",\n  \"sp_rating_date\": \"2025-02-13\",\n  \"symbol\": \"MSFT4211185\",\n  \"trace_grade\": \"H\",\n  \"trade_history_url\": \"https://www.finra.org/finra-data/fixed-income/trade-history?symbol=MSFT4211185&bondType=CA\",\n  \"url\": \"https://www.finra.org/finra-data/fixed-income/bond?cusip=594918BB9&bondType=CA\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `cusip` | The 9-character alphanumeric CUSIP identifier for the bond. |\n| `symbol` | The FINRA TRACE trading symbol associated with the bond issue. |\n| `coupon_rate` | The annual interest rate of the bond expressed as a percentage. |\n| `maturity_date` | The date when the principal amount of the bond is due to be repaid, formatted as YYYY-MM-DD. |\n| `callable` | A boolean indicating whether the issuer can redeem the bond prior to its scheduled maturity date. |\n| `last_sale_price` | The execution price of the most recent reported trade, quoted as a percentage of par value. |\n| `last_sale_yield` | The calculated annual yield to maturity of the last sale, expressed as a percentage. |\n| `last_trade_date` | The date on which the last sale occurred, formatted as YYYY-MM-DD. |\n| `moodys_rating` | The credit rating assigned to the bond issue by Moody's, or 'NR' if not rated. |\n| `observed_at_ms` | The Unix epoch timestamp in milliseconds when the record was retrieved. |\n\n## Notes\n\n- Supply either `cusip_or_symbol` (matching standard alphanumeric characters) or a full FINRA bond page `url` carrying the query parameter.\n- This endpoint provides only the latest trade quote; for time-series pricing or transaction-level records, refer to [finra/bond-price-history](/apis/finra/bond-price-history) or [finra/bond-trades](/apis/finra/bond-trades).\n- Fields like `next_call_date` return `null` if the bond has no upcoming call dates or is non-callable.\n- Data comes from FINRA bond, equity short and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/finra/bond-detail",
+  "created_at": "2026-12-28T14:37:21.191Z"
+}

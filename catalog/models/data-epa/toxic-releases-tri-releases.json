@@ -1,0 +1,77 @@
+{
+  "name": "data-epa/toxic-releases-tri-releases",
+  "display_name": "EPA Envirofacts Toxic Releases Tri Releases",
+  "type": "api",
+  "vendor": "EPA Envirofacts",
+  "vendor_slug": "data-epa",
+  "description": "For what a known TRI facility released, chemical by chemical and year by year: \"toluene emissions at Honda's Marysville plant 2020 to 2023\", \"everything Kraton's Belpre plant reported for 2023\".",
+  "tags": [
+    "api",
+    "data-epa",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "data-epa",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-epa/toxic-releases-tri-releases"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "tri_facility_id"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 100,
+        "description": "Results per page, 1 to 200."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Results to skip; pass the previous page's `next_offset`."
+      },
+      "year_to": {
+        "type": "number",
+        "example": 1987,
+        "description": "Last reporting year."
+      },
+      "chemical": {
+        "type": "string",
+        "description": "CAS number (7439-92-1), TRI category code (N420 for lead compounds) or words of the chemical name (\"toluene\"; \"lead\" matches Lead and Lead compounds)."
+      },
+      "year_from": {
+        "type": "number",
+        "example": 1987,
+        "description": "First reporting year."
+      },
+      "tri_facility_id": {
+        "type": "string",
+        "example": "4540WMNCRX18LEN",
+        "description": "TRI facility id, such as 43040HNDFM2400A. Pattern: ^[A-Za-z0-9]{15}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# EPA Envirofacts Toxic Releases Tri Releases API\n\nThis endpoint returns historical Toxics Release Inventory (TRI) reporting forms for a specific facility, ordered from newest to oldest reporting year. It details chemical quantities released on-site, transfers made off-site, and production-related waste alongside facility metadata. A 15-character TRI facility ID is required, with optional filters for reporting year ranges and specific chemicals.\n\n## Use cases\n\n- Review annual toxic chemical releases and waste generation for a manufacturing plant across multiple years.\n- Track fugitive and stack air emissions of specific volatile organic compounds like toluene for a single facility.\n- Determine whether a site transfers toxic waste off-site for recycling, public sewage treatment, or energy recovery.\n- Verify whether a facility reports releases of regulated metals, carcinogens, PBTs, or PFAS substances.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-epa/toxic-releases-tri-releases\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"tri_facility_id\": \"4540WMNCRX18LEN\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `chemical` | string | No | CAS number (7439-92-1), TRI category code (N420 for lead compounds) or words of the chemical name (\"toluene\"; \"lead\" matches Lead and Lead compounds). |\n| `limit` | number | No | Results per page, 1 to 200. |\n| `offset` | number | No | Results to skip; pass the previous page's `next_offset`. |\n| `tri_facility_id` | string | Yes | TRI facility id, such as 43040HNDFM2400A. Pattern: ^[A-Za-z0-9]{15}$. |\n| `year_from` | number | No | First reporting year. |\n| `year_to` | number | No | Last reporting year. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"facility\": {\n    \"city\": \"DAYTON\",\n    \"closed\": false,\n    \"county\": \"MONTGOMERY\",\n    \"county_fips\": \"39113\",\n    \"epa_region\": 5,\n    \"foreign_parent_company\": null,\n    \"frs_registry_id\": \"110070244801\",\n    \"latitude\": null,\n    \"longitude\": null,\n    \"name\": \"MANCOR\",\n    \"parent_company\": null,\n    \"primary_naics\": \"336120\",\n    \"standardized_foreign_parent_company\": null,\n    \"standardized_parent_company\": null,\n    \"state\": \"OH\",\n    \"street_address\": \"1008 LEONHARD ST\",\n    \"tri_facility_id\": \"4540WMNCRX18LEN\",\n    \"zip\": \"45404\"\n  },\n  \"forms\": [\n    {\n      \"chemical\": {\n        \"carcinogen\": false,\n        \"cas_number\": \"7429-90-5\",\n        \"metal\": false,\n        \"name\": \"Aluminum (fume or dust)\",\n        \"pbt\": false,\n        \"pfas\": false,\n        \"tri_chem_id\": \"0007429905\",\n        \"unit\": \"Pounds\"\n      },\n      \"document_control_number\": \"1323221996972\",\n      \"form_type\": \"R\",\n      \"off_site\": {\n        \"energy_recovery_transfers\": 0,\n        \"potw_transfers\": 0,\n        \"recycling_transfers\": 0,\n        \"releases\": 0,\n        \"total_transfers\": 822,\n        \"treatment_transfers\": 822\n      },\n      \"on_site\": {\n        \"air\": 1089,\n        \"fugitive_air\": 1089,\n        \"land\": 0,\n        \"stack_air\": 0,\n        \"total\": 1089,\n        \"underground_injection\": 0,\n        \"water\": 0\n      },\n      \"production_related_waste\": 1911,\n      \"reporting_year\": 2023,\n      \"total_releases\": 1089\n    }\n  ],\n  \"next_offset\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `facility.tri_facility_id` | The unique 15-character identifier assigned to the facility by the EPA TRI program. |\n| `facility.frs_registry_id` | The EPA Facility Registry Service (FRS) identifier linking this site across different regulatory programs. |\n| `forms[].reporting_year` | The calendar year for which the toxic release and waste data were reported. |\n| `forms[].form_type` | The submitted TRI form type, such as 'R' for detailed chemical quantity reporting or 'A' for certification. |\n| `forms[].chemical.name` | The reported chemical substance or category name. |\n| `forms[].chemical.cas_number` | The Chemical Abstracts Service (CAS) registry number for the substance. |\n| `forms[].chemical.unit` | The unit of measurement for reported quantities, such as 'Pounds'. |\n| `forms[].on_site.air` | Total on-site air emissions in the chemical's reporting unit, combining fugitive and stack releases. |\n| `forms[].off_site.total_transfers` | Total quantity of the chemical transferred off-site for treatment, POTW discharge, recycling, or recovery. |\n| `forms[].total_releases` | Sum of all on-site releases and off-site disposal transfers for the chemical during the reporting year. |\n\n## Notes\n\n- You can obtain the required 15-character TRI facility ID using [data-epa/toxic-releases-search-tri-facilities](/apis/data-epa/toxic-releases-search-tri-facilities) or [data-epa/facility-registry-frs-facility](/apis/data-epa/facility-registry-frs-facility).\n- Filter by chemical using a CAS number (e.g., '7439-92-1'), a TRI category code (e.g., 'N420'), or text keywords matching the chemical name.\n- Pagination is controlled using `limit` (between 1 and 200) and `offset`; supply the returned `next_offset` value to fetch subsequent pages.\n- Supplying an unknown facility ID results in a `not_found` error, while a valid facility with no matching records returns an empty `forms` array with a warning.\n- Data comes from EPA Envirofacts and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-epa/toxic-releases-tri-releases",
+  "created_at": "2026-12-28T14:26:14.519Z"
+}

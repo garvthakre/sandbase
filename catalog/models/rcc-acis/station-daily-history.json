@@ -1,0 +1,64 @@
+{
+  "name": "rcc-acis/station-daily-history",
+  "display_name": "ACIS Station Daily History",
+  "type": "api",
+  "vendor": "ACIS",
+  "vendor_slug": "rcc-acis",
+  "description": "Actual gauge readings near a field rather than the gridded estimate; a rain total from the nearest CoCoRaHS or airport station.",
+  "tags": [
+    "api",
+    "rcc-acis",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "rcc-acis",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/rcc-acis/station-daily-history"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "end": {
+        "type": "string",
+        "description": "Last day, YYYY-MM-DD, not in the future. Defaults to yesterday (UTC). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "sid": {
+        "type": "string",
+        "example": "USC00403280 6",
+        "description": "Station id with its network code, e.g. `USC00403280 6` or `US1TNWL0099 6`; a bare ICAO/FAA id like `KBNA` also resolves."
+      },
+      "uid": {
+        "type": "number",
+        "example": 29871,
+        "description": "ACIS unified station id, as returned by nearby_stations."
+      },
+      "start": {
+        "type": "string",
+        "description": "First day, YYYY-MM-DD. Defaults to 30 days before `end`. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# ACIS Station Daily History API\n\nThis API returns daily observed weather records and aggregated summary statistics for a single ACIS station. Requests accept either an ACIS unified station identifier (`uid`) or a station network code string (`sid`), with optional start and end dates. The response includes daily precipitation, temperature limits, station metadata, and window metrics such as longest dry spell and cumulative precipitation.\n\n## Use cases\n\n- Retrieving physical rain gauge measurements near an agricultural plot instead of modeled gridded estimates.\n- Auditing freeze events by inspecting daily minimum temperatures at an airport weather station.\n- Analyzing historical drought patterns by tracking consecutive dry days over a season.\n- Collecting daily rainfall observations from community networks such as CoCoRaHS for local flood analysis.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/rcc-acis/station-daily-history\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"uid\": 29871}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `end` | string | No | Last day, YYYY-MM-DD, not in the future. Defaults to yesterday (UTC). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `sid` | string | No | Station id with its network code, e.g. `USC00403280 6` or `US1TNWL0099 6`; a bare ICAO/FAA id like `KBNA` also resolves. |\n| `start` | string | No | First day, YYYY-MM-DD. Defaults to 30 days before `end`. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `uid` | number | No | ACIS unified station id, as returned by nearby_stations. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"dataset\": \"ACIS daily station observations\",\n  \"days\": [\n    {\n      \"date\": \"2026-11-28\",\n      \"precip_flag\": null,\n      \"precip_mm\": 0,\n      \"tavg_c\": 9.2,\n      \"tmax_c\": 17.8,\n      \"tmin_c\": 0.6\n    }\n  ],\n  \"end\": \"2026-12-27\",\n  \"location\": {\n    \"area_m2\": 0,\n    \"bbox\": [\n      -86.68815\n    ],\n    \"centroid\": [\n      -86.68815\n    ],\n    \"kind\": \"Point\",\n    \"vertex_count\": 1\n  },\n  \"missing\": [],\n  \"observed_at_ms\": 1798478752128,\n  \"sources\": [\n    {\n      \"name\": \"ACIS StnData (NOAA Regional Climate Centers)\",\n      \"observed_at\": \"2026-12-28T17:25:52Z\",\n      \"url\": \"https://data.rcc-acis.org/StnData\"\n    }\n  ],\n  \"spatial_precision\": \"point\",\n  \"start\": \"2026-11-28\",\n  \"station\": {\n    \"county_fips\": \"47037\",\n    \"elevation_ft\": 587,\n    \"lat\": 36.11054,\n    \"lon\": -86.68815,\n    \"name\": \"NASHVILLE INTL AP\",\n    \"sids\": [\n      {\n        \"id\": \"13897\",\n        \"network\": \"WBAN\",\n        \"network_code\": \"1\",\n        \"sid\": \"13897 1\"\n      }\n    ],\n    \"state\": \"TN\",\n    \"uid\": 29871,\n    \"valid_daterange\": {\n      \"avgt\": {\n        \"end\": \"2026-12-27\",\n        \"start\": \"1940-01-01\"\n      },\n      \"maxt\": {\n        \"end\": \"2026-12-27\",\n        \"start\": \"1940-01-01\"\n      },\n      \"mint\": {\n        \"end\": \"2026-12-27\",\n        \"start\": \"1940-01-01\"\n      },\n      \"pcpn\": {\n        \"end\": \"2026-12-27\",\n        \"start\": \"1940-01-01\"\n      }\n    }\n  },\n  \"summary\": {\n    \"coldest_night\": {\n      \"date\": \"2026-12-16\",\n      \"value\": -4.4\n    },\n    \"days_in_window\": 30,\n    \"days_missing\": 0,\n    \"days_with_precip_data\": 30,\n    \"dry_days\": 21,\n    \"dry_spell_at_end\": null,\n    \"hottest_day\": {\n      \"date\": \"2026-12-05\",\n      \"value\": 23.9\n    },\n    \"longest_dry_spell\": {\n      \"days\": 6,\n      \"end\": \"2026-12-12\",\n      \"start\": \"2026-12-07\"\n    },\n    \"mean_tmax_c\": 14,\n    \"mean_tmin_c\": 2.7,\n    \"precip_total_mm\": 161.03,\n    \"wet_day_threshold_mm\": 1,\n    \"wet_days\": 9,\n    \"wettest_day\": {\n      \"date\": \"2026-12-06\",\n      \"value\": 56.39\n    }\n  },\n  \"units\": {\n    \"elevation\": \"ft\",\n    \"precip\": \"mm\",\n    \"temperature\": \"degC\"\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `days[].date` | Observation date formatted as YYYY-MM-DD. |\n| `days[].precip_mm` | Total precipitation recorded for the day in millimeters. |\n| `days[].tmax_c` | Maximum observed air temperature for the day in degrees Celsius. |\n| `days[].tmin_c` | Minimum observed air temperature for the day in degrees Celsius. |\n| `station.name` | Official station name string. |\n| `station.elevation_ft` | Station elevation above sea level in feet. |\n| `summary.precip_total_mm` | Cumulative precipitation recorded over the query window in millimeters. |\n| `summary.longest_dry_spell.days` | Length in days of the longest sequence without precipitation meeting the wet-day threshold. |\n\n## Notes\n\n- Date queries support windows up to 366 days; when omitted, `end` defaults to yesterday (UTC) and `start` defaults to 30 days before `end`.\n- Stations can be queried either by numeric `uid` or by `sid` using station IDs with network codes (e.g., `USC00403280 6`) or standalone airport identifiers (e.g., `KBNA`).\n- Missing observer readings are converted to `null` in the daily records and tracked under the `missing` array.\n- Data comes from ACIS and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/rcc-acis/station-daily-history",
+  "created_at": "2026-12-28T15:19:01.704Z"
+}

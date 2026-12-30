@@ -9,7 +9,7 @@ Call 8 Namecheap endpoints through SandBase with one API key: no separate accoun
 | [`namecheap/check-domains`](../models/namecheap/check-domains.md) | You already know the exact names to check. | variable (reference: $0.01) |
 | [`namecheap/market-overview`](../models/namecheap/market-overview.md) | Get per-collection match counts and a preview for a keyword, or the Market home without a keyword. | variable (reference: $0.01) |
 | [`namecheap/marketplace-listings`](../models/namecheap/marketplace-listings.md) | See which registered names on a keyword are for sale and at what asking price. | variable (reference: $0.01) |
-| [`namecheap/search-auctions`](../models/namecheap/search-auctions.md) | Find current expired-domain auctions or buy-now domains matching keywords (e.g. | variable (reference: $0.01) |
+| [`namecheap/search-auctions`](../models/namecheap/search-auctions.md) | Search Namecheap domain auction and buy-now listings by keyword patterns, character rules, price limits, bid counts, and specific TLD… | variable (reference: $0.01) |
 | [`namecheap/search-domains`](../models/namecheap/search-domains.md) | Start here with a brand or keyword to see which extensions are free and what Namecheap displays for them. | variable (reference: $0.01) |
 | [`namecheap/tld-pricing`](../models/namecheap/tld-pricing.md) | Compare extension prices or look up renewal/transfer cost for a TLD. | variable (reference: $0.01) |
 

@@ -1,0 +1,74 @@
+{
+  "name": "servicodados-ibge-gov-br/paises",
+  "display_name": "IBGE service data API Paises",
+  "type": "api",
+  "vendor": "IBGE service data API",
+  "vendor_slug": "servicodados-ibge-gov-br",
+  "description": "A country fact sheet or a UN-sourced indicator series (GDP per capita, population, life expectancy...) as IBGE republishes them, for Brazil or any of 193 countries.",
+  "tags": [
+    "api",
+    "servicodados-ibge-gov-br",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "servicodados-ibge-gov-br",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/servicodados-ibge-gov-br/paises"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "paises"
+    ],
+    "properties": {
+      "lang": {
+        "type": "string",
+        "example": "EN",
+        "description": "EN or ES for translated names; default PT."
+      },
+      "paises": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "BR"
+        ],
+        "description": "ISO 3166-1 alpha-2 codes (BR, AR, US)."
+      },
+      "periodo": {
+        "type": "string",
+        "description": "Restrict the series to one period (year). Pattern: ^[0-9]{4}$."
+      },
+      "indicadores": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "description": "Indicator ids (77819.. 77862; 77823 = GDP per capita). When given, `indicadores` in the output carries the series."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# IBGE service data API Paises API\n\nThis API returns country profiles from IBGE containing identifiers, multilingual names, geographic area, capital, currency, languages, regional hierarchy, and historical overview. It accepts an array of ISO 3166-1 alpha-2 country codes, an optional language code, and optional indicator IDs with year filters to include socioeconomic time series. If none of the requested country codes resolve, the query returns no matching items.\n\n## Use cases\n\n- Build country overview cards displaying capitals, languages, currencies, and total geographic area.\n- Map regional groupings using UN M49 codes across macro-regions, intermediate regions, and sub-regions.\n- Fetch multilingual translations of country names in Portuguese, English, and Spanish.\n- Retrieve annual macroeconomic indicators like GDP per capita for cross-country comparisons.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/servicodados-ibge-gov-br/paises\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"paises\": [\"BR\"]}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `indicadores` | array<number> | No | Indicator ids (77819.. 77862; 77823 = GDP per capita). When given, `indicadores` in the output carries the series. |\n| `lang` | string | No | EN or ES for translated names; default PT. |\n| `paises` | array<string> | Yes | ISO 3166-1 alpha-2 codes (BR, AR, US). |\n| `periodo` | string | No | Restrict the series to one period (year). Pattern: ^[0-9]{4}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 1,\n  \"indicadores\": null,\n  \"items\": [\n    {\n      \"area\": {\n        \"total\": \"8509360,850\",\n        \"unidade\": {\n          \"multiplicador\": 1,\n          \"nome\": \"quilômetros quadrados\",\n          \"símbolo\": \"km2\"\n        }\n      },\n      \"governo\": {\n        \"capital\": {\n          \"nome\": \"Brasília\"\n        }\n      },\n      \"historico\": \"Maior país da América do Sul, com vasta área de litoral banhada pelo oceano Atlântico. Tem fronteiras com Venezuela, Guiana, Suriname, Guiana Francesa, Colôm...\",\n      \"id\": {\n        \"ISO-3166-1-ALPHA-2\": \"BR\",\n        \"ISO-3166-1-ALPHA-3\": \"BRA\",\n        \"M49\": 76\n      },\n      \"linguas\": [\n        {\n          \"id\": {\n            \"ISO-639-1\": \"pt\",\n            \"ISO-639-2\": \"por\"\n          },\n          \"nome\": \"português\"\n        }\n      ],\n      \"localizacao\": {\n        \"regiao\": {\n          \"id\": {\n            \"M49\": 19\n          },\n          \"nome\": \"América\"\n        },\n        \"regiao-intermediaria\": {\n          \"id\": {\n            \"M49\": 5\n          },\n          \"nome\": \"América do sul\"\n        },\n        \"sub-regiao\": {\n          \"id\": {\n            \"M49\": 419\n          },\n          \"nome\": \"América Latina e Caribe\"\n        }\n      },\n      \"nome\": {\n        \"abreviado\": \"Brasil\",\n        \"abreviado-EN\": \"Brazil\",\n        \"abreviado-ES\": \"Brasil\"\n      },\n      \"unidades-monetarias\": [\n        {\n          \"id\": {\n            \"ISO-4217-ALPHA\": \"BRL\",\n            \"ISO-4217-NUMERICO\": \"986\"\n          },\n          \"nome\": \"Real brasileiro\"\n        }\n      ]\n    }\n  ],\n  \"missing\": [],\n  \"observed_at_ms\": 1798477817449,\n  \"source_url\": \"https://servicodados.ibge.gov.br/api/v1/paises/BR\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of country profiles returned in the items array. |\n| `items[].id.ISO-3166-1-ALPHA-2` | The two-letter ISO 3166-1 alpha-2 country code. |\n| `items[].id.M49` | The United Nations M49 numerical country code. |\n| `items[].nome.abreviado` | The standard abbreviated country name in Portuguese. |\n| `items[].area.total` | Total surface area formatted as a decimal string using comma notation, measured in square kilometers. |\n| `items[].governo.capital.nome` | The name of the nation's capital city. |\n| `items[].linguas[].nome` | The name of an official language spoken in the country. |\n| `items[].localizacao.regiao.nome` | The primary macro-region name containing the country according to UN M49 classifications. |\n| `items[].unidades-monetarias[].id.ISO-4217-ALPHA` | The standard three-letter ISO 4217 alphabetic currency code. |\n| `missing` | An array of requested country codes that could not be resolved by the source. |\n\n## Notes\n\n- Country codes passed to 'paises' must be uppercase ISO 3166-1 alpha-2 strings (such as 'BR', 'AR', or 'US').\n- The 'periodo' parameter restricts indicator series to a single 4-digit year conforming to '^[0-9]{4}$'.\n- Unrecognized country codes are placed into the 'missing' array; when no valid codes exist, the request resolves to not found.\n- For Brazilian domestic regional subdivisions and municipality codes, see [servicodados-ibge-gov-br/localidades](/apis/servicodados-ibge-gov-br/localidades).\n- Data comes from IBGE service data API and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/servicodados-ibge-gov-br/paises",
+  "created_at": "2026-12-28T15:25:43.588Z"
+}

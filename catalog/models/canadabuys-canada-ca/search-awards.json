@@ -1,0 +1,114 @@
+{
+  "name": "canadabuys-canada-ca/search-awards",
+  "display_name": "CanadaBuys open data Search Awards",
+  "type": "api",
+  "vendor": "CanadaBuys open data",
+  "vendor_slug": "canadabuys-canada-ca",
+  "description": "Who won federal contracts, for how much, from which department: competitive intelligence, supplier due diligence, spend by category.",
+  "tags": [
+    "api",
+    "canadabuys-canada-ca",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "canadabuys-canada-ca",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/canadabuys-canada-ca/search-awards"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "gsin": {
+        "type": "string",
+        "example": "N7030",
+        "description": "Legacy GSIN code or prefix, e.g. `N7030`. Pattern: ^\\*?[A-Za-z0-9]{1,16}$."
+      },
+      "sort": {
+        "type": "string",
+        "example": "award_date_desc",
+        "description": "Order; ties break on reference number."
+      },
+      "buyer": {
+        "type": "string",
+        "example": "Defence Construction",
+        "description": "Substring of the contracting entity or end-user entity name, English or French, e.g. `Defence Construction`, `Shared Services Canada`, `Parks Canada`."
+      },
+      "limit": {
+        "type": "number",
+        "example": 20,
+        "description": "Rows per page."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "`next_cursor` from the previous page (a row offset into the filtered, sorted file). Pattern: ^[0-9]+$."
+      },
+      "unspsc": {
+        "type": "string",
+        "example": "72",
+        "description": "UNSPSC code or prefix, e.g. `72` (construction services) or `43211500`. Pattern: ^\\*?[0-9]{1,8}$."
+      },
+      "keyword": {
+        "type": "string",
+        "description": "Words matched (all of them, case- and accent-insensitive) against English and French title and description plus reference and solicitation numbers."
+      },
+      "category": {
+        "type": "string",
+        "example": "goods",
+        "description": "Procurement category (file codes GD, SRV, CNST, SRVTGD)."
+      },
+      "supplier": {
+        "type": "string",
+        "description": "Substring of the supplier's legal name, case- and accent-insensitive."
+      },
+      "awarded_to": {
+        "type": "string",
+        "description": "Latest contract award date, YYYY-MM-DD (inclusive). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "fiscal_year": {
+        "type": "string",
+        "example": "YYYY-YYYY",
+        "description": "Fiscal year of publication, `YYYY-YYYY` (April 1 to March 31), from `2022-2023` to the current year. Default: the current fiscal year. Pattern: ^20[0-9]{2}-20[0-9]{2}$."
+      },
+      "awarded_from": {
+        "type": "string",
+        "description": "Earliest contract award date, YYYY-MM-DD (inclusive). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "min_total_value": {
+        "type": "number",
+        "example": 10,
+        "description": "Only awards whose total contract value is at least this amount (in the award's own currency, almost always CAD)."
+      },
+      "trade_agreement": {
+        "type": "string",
+        "description": "Substring of an applicable trade agreement, e.g. `CFTA`, `CETA`, `WTO`, `NAFTA`."
+      },
+      "region_of_delivery": {
+        "type": "string",
+        "description": "Substring of a region of delivery, English or French, accent-insensitive: `Ontario`, `Québec`, `National Capital Region`, `Canada`."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# CanadaBuys open data Search Awards API\n\nThis API searches Government of Canada federal contract award notices published in a specified fiscal year from 2022-2023 onward. It accepts optional query parameters to filter by keyword, supplier legal name, buyer department, award dates, commodity classifications, and minimum contract value. Responses include contract amounts, supplier and buyer locations, procurement methods, and direct links to the official notices.\n\n## Use cases\n\n- Track historical contract awards and total contract values won by specific suppliers.\n- Analyze federal department spending across procurement categories and geographic delivery regions.\n- Evaluate typical contract sizes and procurement methods for specific UNSPSC or GSIN commodity codes.\n- Perform competitive intelligence on past winners of tenders across specific trade agreements.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/canadabuys-canada-ca/search-awards\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `awarded_from` | string | No | Earliest contract award date, YYYY-MM-DD (inclusive). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `awarded_to` | string | No | Latest contract award date, YYYY-MM-DD (inclusive). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `buyer` | string | No | Substring of the contracting entity or end-user entity name, English or French, e.g. `Defence Construction`, `Shared Services Canada`, `Parks Canada`. |\n| `category` | string | No | Procurement category (file codes GD, SRV, CNST, SRVTGD). |\n| `cursor` | string | No | `next_cursor` from the previous page (a row offset into the filtered, sorted file). Pattern: ^[0-9]+$. |\n| `fiscal_year` | string | No | Fiscal year of publication, `YYYY-YYYY` (April 1 to March 31), from `2022-2023` to the current year. Default: the current fiscal year. Pattern: ^20[0-9]{2}-20[0-9]{2}$. |\n| `gsin` | string | No | Legacy GSIN code or prefix, e.g. `N7030`. Pattern: ^\\*?[A-Za-z0-9]{1,16}$. |\n| `keyword` | string | No | Words matched (all of them, case- and accent-insensitive) against English and French title and description plus reference and solicitation numbers. |\n| `limit` | number | No | Rows per page. |\n| `min_total_value` | number | No | Only awards whose total contract value is at least this amount (in the award's own currency, almost always CAD). |\n| `region_of_delivery` | string | No | Substring of a region of delivery, English or French, accent-insensitive: `Ontario`, `Québec`, `National Capital Region`, `Canada`. |\n| `sort` | string | No | Order; ties break on reference number. |\n| `supplier` | string | No | Substring of the supplier's legal name, case- and accent-insensitive. |\n| `trade_agreement` | string | No | Substring of an applicable trade agreement, e.g. `CFTA`, `CETA`, `WTO`, `NAFTA`. |\n| `unspsc` | string | No | UNSPSC code or prefix, e.g. `72` (construction services) or `43211500`. Pattern: ^\\*?[0-9]{1,8}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"award_notices_in_file\": 5987,\n  \"count\": 20,\n  \"next_cursor\": \"20\",\n  \"observed_at_ms\": 1798437950504,\n  \"query\": {\n    \"awarded_from\": null,\n    \"awarded_to\": null,\n    \"buyer\": null,\n    \"category\": null,\n    \"fiscal_year\": \"2026-2027\",\n    \"gsin\": null,\n    \"keyword\": null,\n    \"limit\": 20,\n    \"min_total_value\": null,\n    \"offset\": 0,\n    \"region_of_delivery\": null,\n    \"sort\": \"award_date_desc\",\n    \"supplier\": null,\n    \"trade_agreement\": null,\n    \"unspsc\": null\n  },\n  \"records\": [\n    {\n      \"amendment_date\": null,\n      \"amendment_number\": \"000\",\n      \"amendment_type\": null,\n      \"award_date\": \"2031-03-31\",\n      \"buyer\": {\n        \"city\": \"Ottawa\",\n        \"name\": \"National Research Council of Canada (NRC)\",\n        \"province\": \"ON\"\n      },\n      \"categories\": [\n        {\n          \"code\": \"GD\",\n          \"label\": \"Goods\",\n          \"name\": \"goods\"\n        }\n      ],\n      \"contract_amount\": 0,\n      \"contract_end_date\": \"2031-03-31\",\n      \"contract_number\": \"2000584\",\n      \"contract_start_date\": \"2026-12-21\",\n      \"currency\": \"CAD\",\n      \"description\": \"The Department of National Research Council Canada (NRC), Human Health Therapeutics Research Centre, requires the supply and delivery of Specific Pathogen-Fr...\",\n      \"end_user_entity\": null,\n      \"gsin\": [],\n      \"instrument_type\": null,\n      \"limited_tendering_reason\": null,\n      \"notice_type\": \"Advance Contract Award Notice\",\n      \"notice_url\": \"https://canadabuys.canada.ca/en/tender-opportunities/award-notice/cb-433-91683905\",\n      \"procurement_method\": \"Advance contract award notice\",\n      \"publication_date\": \"2026-12-21\",\n      \"reference_number\": \"cb-433-91683905\",\n      \"regions_of_delivery\": [\n        \"National Capital Region (NCR)\"\n      ],\n      \"selection_criteria\": \"Variations or combinations of the above methods\",\n      \"solicitation_number\": \"26-58014\",\n      \"status\": \"Active\",\n      \"supplier\": {\n        \"city\": \"Saint-Constant\",\n        \"country\": \"Canada\",\n        \"legal_name\": \"Charles River Laboratories\",\n        \"province\": \"Quebec\"\n      },\n      \"title\": \"Acquisition of Specific Pathogen Free Live Animals\",\n      \"total_contract_value\": 1250000,\n      \"trade_agreements\": [\n        \"Canada-Colombia Free Trade Agreement\"\n      ],\n      \"unspsc\": [\n        {\n          \"code\": \"10100000\",\n          \"description\": \"Live animals\"\n        }\n      ]\n    }\n  ],\n  \"source\": {\n    \"attribution\": \"Contains information licensed under the Open Government Licence – Canada (CanadaBuys open data, Public Services and Procurement Canada).\",\n    \"file_url\": \"https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv\",\n    \"last_modified\": \"Sun, 27 Dec 2026 10:30:15 GMT\",\n    \"licence\": \"Open Government Licence - Canada\",\n    \"licence_url\": \"https://open.canada.ca/en/open-government-licence-canada\"\n  },\n  \"total_count\": 5987\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `records[].reference_number` | Unique reference identifier assigned to the award notice. |\n| `records[].supplier.legal_name` | Registered legal name of the vendor awarded the contract. |\n| `records[].buyer.name` | Name of the government department or agency issuing the contract. |\n| `records[].total_contract_value` | Total value of the contract over its duration in the award currency. |\n| `records[].currency` | Three-letter currency code for all monetary figures, usually CAD. |\n| `records[].award_date` | Date the contract was awarded, in YYYY-MM-DD format. |\n| `records[].unspsc[].code` | UNSPSC commodity classification code for the procured goods or services. |\n| `records[].notice_url` | Direct URL to the full award notice on the CanadaBuys portal. |\n| `next_cursor` | Pagination cursor offset string to supply in the next request, or null when on the last page. |\n\n## Notes\n\n- Searches default to the current fiscal year; set `fiscal_year` to a string formatted as `YYYY-YYYY` (such as `2024-2025`) to search historical files back to `2022-2023`.\n- Pagination is handled via row offsets; pass the returned `next_cursor` value into the `cursor` query parameter to fetch subsequent pages.\n- To search active or upcoming procurement opportunities instead of completed awards, use [canadabuys-canada-ca/search-open-tenders](/apis/canadabuys-canada-ca/search-open-tenders).\n- Data comes from CanadaBuys open data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/canadabuys-canada-ca/search-awards",
+  "created_at": "2026-12-28T04:37:35.296Z"
+}

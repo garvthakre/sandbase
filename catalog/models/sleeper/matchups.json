@@ -1,0 +1,58 @@
+{
+  "name": "sleeper/matchups",
+  "display_name": "Sleeper Matchups",
+  "type": "api",
+  "vendor": "Sleeper",
+  "vendor_slug": "sleeper",
+  "description": "Scores, opponents and start/sit checks on a week's starting lineups.",
+  "tags": [
+    "api",
+    "sleeper",
+    "sports"
+  ],
+  "capabilities": [
+    "api",
+    "sleeper",
+    "sports"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/sleeper/matchups"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "league_id",
+      "week"
+    ],
+    "properties": {
+      "week": {
+        "type": "number",
+        "example": 10,
+        "description": "League week (leg)."
+      },
+      "league_id": {
+        "type": "string",
+        "description": "Sleeper league id (digits), from a sleeper.com/leagues/<id> URL or the Sleeper app. Pattern: ^[0-9]{6,20}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Sleeper Matchups API\n\nThis API returns weekly head-to-head matchup data and scores for a specific Sleeper fantasy league. It requires a numeric league ID and the target week number. The response provides matchup pairings, roster point totals, scoring breakdowns for all players, and detailed metadata for every starter.\n\n## Use cases\n\n- Displaying live head-to-head weekly fantasy scoreboards and opponent pairings.\n- Evaluating lineup legality by checking whether active starters are ruled out, on bye, or locked.\n- Tracking individual scoring outputs for both active starters and bench players across all rosters.\n- Powering start and sit recommendation tools that verify player game locks before proposing roster moves.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/sleeper/matchups\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"league_id\": \"1383225688680583168\", \"week\": 10}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `league_id` | string | Yes | Sleeper league id (digits), from a sleeper.com/leagues/<id> URL or the Sleeper app. Pattern: ^[0-9]{6,20}$. |\n| `week` | number | Yes | League week (leg). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"league_id\": \"1383225688680583168\",\n  \"matchups\": [\n    {\n      \"matchup_id\": 4,\n      \"players_points\": {\n        \"10232\": 0,\n        \"11575\": 0.8,\n        \"11579\": 2.1,\n        \"11583\": 0,\n        \"11647\": 2.9,\n        \"11783\": 27.1,\n        \"13272\": 4.42,\n        \"13279\": 0,\n        \"13330\": 1.8,\n        \"13425\": 0,\n        \"4217\": 32.4,\n        \"5045\": 0,\n        \"5850\": 0,\n        \"6804\": 14.8,\n        \"7594\": 65.7,\n        \"8138\": 43.7,\n        \"8148\": 8,\n        \"9221\": 85.2,\n        \"9501\": 0.9,\n        \"9753\": 11.9\n      },\n      \"points\": 291.8,\n      \"roster_id\": 1,\n      \"starters\": [\n        {\n          \"bye_week\": 6,\n          \"depth_chart_order\": 1,\n          \"depth_chart_position\": \"RB\",\n          \"fantasy_positions\": [\n            \"RB\"\n          ],\n          \"flags\": [\n            \"locked\"\n          ],\n          \"game\": {\n            \"date\": \"2026-11-15\",\n            \"game_id\": \"202611011\",\n            \"home\": true,\n            \"opponent\": \"NE\",\n            \"status\": \"complete\"\n          },\n          \"injury_body_part\": null,\n          \"injury_start_date\": null,\n          \"injury_status\": null,\n          \"locked\": true,\n          \"name\": \"Jahmyr Gibbs\",\n          \"on_bye\": false,\n          \"player_id\": \"9221\",\n          \"points\": 85.2,\n          \"position\": \"RB\",\n          \"practice_participation\": null,\n          \"status\": \"Active\",\n          \"team\": \"DET\",\n          \"week\": 10,\n          \"years_exp\": 3\n        }\n      ]\n    }\n  ],\n  \"observed_at_ms\": 1798475953320,\n  \"season\": \"2026\",\n  \"week\": 10\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `matchups[].matchup_id` | Identifier linking head-to-head opponents; rosters that share the same matchup ID are playing each other. |\n| `matchups[].roster_id` | Numeric identifier of the fantasy roster within the league. |\n| `matchups[].points` | Total fantasy points accumulated by the roster's starting lineup for the week. |\n| `matchups[].players_points` | Key-value map of player IDs to their individual fantasy points scored in the given week. |\n| `matchups[].starters[].player_id` | String identifier for the starting player. |\n| `matchups[].starters[].points` | Fantasy points scored by this individual starter. |\n| `matchups[].starters[].locked` | Boolean flag indicating if the player's NFL game has started or finished, freezing them in place. |\n| `matchups[].starters[].flags[]` | Status tags applied to the starter for the week, such as 'locked', 'injured', or 'out'. |\n| `matchups[].starters[].game.status` | Current progress status of the starter's NFL game, such as 'complete'. |\n| `observed_at_ms` | Unix epoch timestamp in milliseconds indicating when the matchup data was recorded. |\n\n## Notes\n\n- The league_id parameter must be a string of 6 to 20 digits, and week must be provided as a number.\n- Weeks with no scheduled games return an empty matchups list, while an unassigned or invalid league_id returns a not_found error.\n- Players with the 'locked' flag can no longer be added, dropped, started, or benched because their NFL game is underway or completed.\n- To map roster IDs to user profiles or review overall league standings, use [sleeper/league-rosters](/apis/sleeper/league-rosters).\n- Data comes from Sleeper and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/sleeper/matchups",
+  "created_at": "2026-12-28T15:26:39.692Z"
+}

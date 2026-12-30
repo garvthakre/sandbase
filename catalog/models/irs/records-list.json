@@ -1,0 +1,67 @@
+{
+  "name": "irs/records-list",
+  "display_name": "IRS Records List",
+  "type": "api",
+  "vendor": "IRS",
+  "vendor_slug": "irs",
+  "description": "Bulk collection of a table.",
+  "tags": [
+    "api",
+    "irs",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "irs",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/irs/records-list"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "table"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 500,
+        "description": "Rows per page."
+      },
+      "table": {
+        "type": "string",
+        "example": "state",
+        "description": "Table."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque `next_cursor` from the previous page. Pins the publication and the row offset; table and tax_year must match the page it came from."
+      },
+      "tax_year": {
+        "type": "number",
+        "example": 1989,
+        "description": "Four-digit tax year. Omitted: the latest year linked for the table."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# IRS Records List API\n\nReturns rows of an IRS Statistics of Income (SOI) table for a specified tax year as a cursor-paginated list. Requests take a target table name, an optional four-digit tax year, and a cursor to advance through pages pinned to a single publication release. All financial amounts across standard fields and the measures map are reported in thousands of USD.\n\n## Use cases\n\n- Export aggregate state-level or county-level Adjusted Gross Income and tax liability figures for historical economic analysis.\n- Ingest standardized tax filing volume counts, such as electronic filings or paid preparer usage, across geographic jurisdictions.\n- Track deductions, credits, and refund allocations broken down by income brackets using AGI stubs.\n- Synchronize complete bulk SOI tables into an internal data warehouse by following pagination cursors.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/irs/records-list\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"table\": \"state\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | Opaque `next_cursor` from the previous page. Pins the publication and the row offset; table and tax_year must match the page it came from. |\n| `limit` | number | No | Rows per page. |\n| `table` | string | Yes | Table. |\n| `tax_year` | number | No | Four-digit tax year. Omitted: the latest year linked for the table. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"amount_unit\": \"thousands_usd\",\n  \"count\": 500,\n  \"next_cursor\": \"{\\\"v\\\":1,\\\"p\\\":\\\"state:2023:c9eca3d2\\\",\\\"o\\\":500,\\\"l\\\":{\\\"table\\\":\\\"state\\\",\\\"tax_year\\\":2023,\\\"latest_tax_year\\\":2023,\\\"index_url\\\":\\\"https://www.irs.gov/statistics/soi-tax-stat...\",\n  \"offset\": 0,\n  \"publication_id\": \"state:2023:c9eca3d2\",\n  \"published_at\": \"2026-08-21T14:12:00Z\",\n  \"records\": [\n    {\n      \"agi\": 15234086106,\n      \"agi_stub\": 0,\n      \"business_income\": 389534282,\n      \"capital_gains\": 943479996,\n      \"dividends\": 497802404,\n      \"income_tax_after_credits\": 2115085827,\n      \"interest\": 311468789,\n      \"jurisdiction_id\": \"US\",\n      \"keys\": {\n        \"state\": \"US\"\n      },\n      \"mars1\": 79879620,\n      \"mars2\": 54480420,\n      \"mars4\": 21382000,\n      \"measures\": {\n        \"A00100\": 15234086106,\n        \"A00200\": 10171094747,\n        \"A00300\": 311468789,\n        \"A00400\": 64471481,\n        \"A00600\": 497802404,\n        \"A00650\": 330511932,\n        \"A00700\": 4285242,\n        \"A00900\": 389534282,\n        \"A01000\": 943479996,\n        \"A01400\": 434589540,\n        \"A01700\": 928820112,\n        \"A02300\": 30455671,\n        \"A02500\": 523454692,\n        \"A02650\": 15378445114,\n        \"A02900\": 144359008,\n        \"A03150\": 13326565,\n        \"A03210\": 5204444,\n        \"A03220\": 1139337,\n        \"A03270\": 31114668,\n        \"A03300\": 29493030,\n        \"A04100\": 2727942703,\n        \"A04200\": 62414214,\n        \"A04450\": 2790356888,\n        \"A04470\": 678049857,\n        \"A04475\": 213733168,\n        \"A04800\": 11904975416,\n        \"A05780\": 7565805,\n        \"A05800\": 2266127876,\n        \"A06500\": 2115085827,\n        \"A07100\": 151043533,\n        \"A07180\": 3533047,\n        \"A07225\": 83769784,\n        \"A07230\": 7517401,\n        \"A07240\": 2018110,\n        \"A07262\": 7791024,\n        \"A07265\": 2324249,\n        \"A07300\": 31186906,\n        \"A09400\": 80746376,\n        \"A09600\": 2775547,\n        \"A10300\": 2259884586\n      },\n      \"n2\": 293957500,\n      \"overpayments_refunded\": 349346343,\n      \"period\": 2023,\n      \"publication_id\": \"state:2023:c9eca3d2\",\n      \"retrieved_at\": \"2026-12-28T06:58:06Z\",\n      \"returns\": 159949000,\n      \"source_record_id\": \"state:2023:US:0\",\n      \"source_url\": \"https://www.irs.gov/pub/irs-soi/23in55cmcsv.csv\",\n      \"table\": \"state\",\n      \"tax_due\": 264455501,\n      \"tax_year\": 2023,\n      \"taxable_income_base\": 11904975416,\n      \"total_tax_liability\": 2259884586,\n      \"wages\": 10171094747\n    }\n  ],\n  \"retrieved_at\": \"2026-12-28T06:58:06Z\",\n  \"source_release_id\": \"2026-08-21T14:12:00Z crc32:c9eca3d2\",\n  \"source_url\": \"https://www.irs.gov/pub/irs-soi/23in55cmcsv.csv\",\n  \"table\": \"state\",\n  \"tax_year\": 2023\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `amount_unit` | Unit of measurement for monetary values in the response, indicating values are in thousands of USD. |\n| `count` | Number of record objects returned in the current page. |\n| `next_cursor` | Opaque pagination string required to fetch the next page of results, or null when all rows are retrieved. |\n| `publication_id` | Identifier encoding the table, year, and file checksum to pin pagination to an exact release. |\n| `records[].jurisdiction_id` | Code identifying the geographic entity represented by the row, such as a state abbreviation or 'US'. |\n| `records[].agi_stub` | Numeric bracket identifier classifying the row into an Adjusted Gross Income size category. |\n| `records[].returns` | Total count of tax returns filed for the specified jurisdiction and AGI bracket. |\n| `records[].agi` | Total Adjusted Gross Income for the cohort, expressed in thousands of USD. |\n| `records[].measures` | Key-value dictionary mapping raw SOI column identifiers (such as N-prefixed counts and A-prefixed amounts) to their numeric values. |\n| `records[].source_url` | Direct URL to the IRS source CSV file used to generate the record. |\n\n## Notes\n\n- Page through complete datasets by passing the returned `next_cursor` into the `cursor` parameter of subsequent requests until `next_cursor` is null.\n- When `cursor` is provided, `table` and `tax_year` must match the values from the initial request; if the underlying IRS release changes mid-pagination, the request fails with `publication_changed`.\n- If `tax_year` is omitted, the API defaults to the latest available publication year for the requested table.\n- For inspecting individual records or table metadata, see [irs/records-get](/apis/irs/records-get).\n- Data comes from IRS and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/irs/records-list",
+  "created_at": "2026-12-28T05:41:29.269Z"
+}

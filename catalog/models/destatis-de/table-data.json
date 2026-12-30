@@ -1,0 +1,71 @@
+{
+  "name": "destatis-de/table-data",
+  "display_name": "Destatis GENESIS-Online Table Data",
+  "type": "api",
+  "vendor": "Destatis GENESIS-Online",
+  "vendor_slug": "destatis-de",
+  "description": "Pull statistical data cells, variable definitions, and quality status symbols by table code with optional dimension filters and pagination offsets.",
+  "tags": [
+    "api",
+    "destatis-de",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "destatis-de",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/destatis-de/table-data"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "table_code"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 500,
+        "description": "Maximum cells to return."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Skip this many matching cells (row-major cube order: last variable in `dimension_order` varies fastest)."
+      },
+      "filters": {
+        "type": "object",
+        "description": "Value codes to keep, per variable code of the table (including `content`), e.g. {\"DLAND\": [\"09\", \"11\"], \"JAHR\": [\"2025\", \"2026\"]}. Unknown variables or value codes are invalid_input."
+      },
+      "table_code": {
+        "type": "string",
+        "description": "GENESIS table code {statistic}-{nnnn}, e.g. 61111-0011. Pattern: ^[0-9]{5}-[0-9]{4}$."
+      },
+      "omit_missing": {
+        "type": "boolean",
+        "example": false,
+        "description": "Drop cells whose value is replaced by a sign (not yet available, none, unknown, ...)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Destatis GENESIS-Online Table Data API\n\nReturns data cells and metadata for a specific GENESIS-Online table. Each response includes the requested statistical values, dimensional breakdowns, variable definitions, and quality-status symbols. It requires a valid table code and accepts optional dimension filters and pagination offsets.\n\n## Use cases\n\n- Fetching monthly regional consumer price index figures by German state and year.\n- Reading national inflation metrics alongside monthly and annual rate changes.\n- Mapping raw numeric data cells to their corresponding variable names and dimension labels.\n- Inspecting statistical quality status codes to determine whether values are estimated, final, or suppressed.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/destatis-de/table-data\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"table_code\": \"61111-0011\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `filters` | object | No | Value codes to keep, per variable code of the table (including `content`), e.g. {\"DLAND\": [\"09\", \"11\"], \"JAHR\": [\"2025\", \"2026\"]}. Unknown variables or value codes are invalid_input. |\n| `limit` | number | No | Maximum cells to return. |\n| `offset` | number | No | Skip this many matching cells (row-major cube order: last variable in `dimension_order` varies fastest). |\n| `omit_missing` | boolean | No | Drop cells whose value is replaced by a sign (not yet available, none, unknown, ...). |\n| `table_code` | string | Yes | GENESIS table code {statistic}-{nnnn}, e.g. 61111-0011. Pattern: ^[0-9]{5}-[0-9]{4}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"cells\": [\n    {\n      \"content\": \"PREIS1$QMU\",\n      \"dims\": {\n        \"DLAND\": \"08\",\n        \"JAHR\": \"1995\",\n        \"MONAT\": \"MONAT01\"\n      },\n      \"statistic\": \"61111\",\n      \"status\": \"e\",\n      \"value\": 69.9\n    }\n  ],\n  \"contents\": [\n    {\n      \"code\": \"PREIS1\",\n      \"functions\": [\n        {\n          \"code\": \"QMU\",\n          \"label\": {\n            \"de\": \"2020=100\",\n            \"en\": \"2020=100\"\n          }\n        }\n      ],\n      \"label\": {\n        \"de\": \"Verbraucherpreisindex\",\n        \"en\": \"Consumer price index\"\n      }\n    }\n  ],\n  \"count\": 500,\n  \"dimension_order\": [\n    \"statistic\"\n  ],\n  \"filters\": {},\n  \"next_offset\": 500,\n  \"observed_at_ms\": 1798474806980,\n  \"offset\": 0,\n  \"quality_signs\": [\n    {\n      \"description\": {\n        \"de\": \"nichts vorhanden, genau Null oder ggf. zur Sicherstellung der statistischen Geheimhaltung auf Null geändert\",\n        \"en\": \"no figures, numerical value exactly zero or, if necessary, changed to zero to ensure statistical confidentiality\"\n      },\n      \"replaces_value\": true,\n      \"sign\": \"-\"\n    }\n  ],\n  \"statistics\": [\n    {\n      \"code\": \"61111\",\n      \"name\": {\n        \"de\": \"Verbraucherpreisindex für Deutschland\",\n        \"en\": \"Consumer price index for Germany\"\n      }\n    }\n  ],\n  \"table\": {\n    \"code\": \"61111-0011\",\n    \"copyright\": {\n      \"de\": \"© Statistisches Bundesamt (Destatis), 2026\",\n      \"en\": \"© Federal Statistical Office, Wiesbaden 2026\"\n    },\n    \"label\": {\n      \"de\": \"Verbraucherpreisindex: Bundesländer, Monate\",\n      \"en\": \"Consumer price index: Länder, months\"\n    },\n    \"last_change\": \"2026-12-10T07:00:35.378Z\",\n    \"note\": {\n      \"de\": \"Dezember 2024: \\nAufgrund des Umstiegs auf den Erhebungskatalog 2025 mit\\nerheblichen klassifikationsbedingten Strukturveränderungen\\nsind die Werte für Dezembe...\",\n      \"en\": \"December 2024: \\nDue to the changeover to the 2025 survey catalog with \\nsignificant classification-related structural changes, \\nthe results for December 2024 ...\"\n    },\n    \"url\": \"https://genesis.destatis.de/datenbank/online/statistic/61111/table/61111-0011\"\n  },\n  \"total_cells\": 6144,\n  \"variables\": [\n    {\n      \"code\": \"MONAT\",\n      \"label\": {\n        \"de\": \"Monate\",\n        \"en\": \"Months\"\n      },\n      \"type\": \"TIME_CLASSIFYING\",\n      \"values\": [\n        {\n          \"code\": \"MONAT01\",\n          \"label\": {\n            \"de\": \"Januar\",\n            \"en\": \"January\"\n          }\n        }\n      ]\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `cells[].value` | The numeric value recorded for the specific data cell, which may be null or omitted depending on status. |\n| `cells[].status` | Quality sign flag associated with the cell, defined in the quality_signs array. |\n| `cells[].dims` | Map of dimension variable codes to their active value codes for this data point. |\n| `cells[].content` | Identifier combining the measure code and its active calculation function (for example, PREIS1$QMU). |\n| `table.last_change` | ISO 8601 timestamp representing the last modification time of the table. |\n| `variables[].values[].code` | Categorical code representing a specific value within a dimension variable, such as a region or month. |\n| `quality_signs[].replaces_value` | Boolean indicating whether the statistical status symbol replaces the numeric cell value entirely. |\n| `total_cells` | Total number of cells contained in the entire table cube before pagination. |\n\n## Notes\n\n- Table codes must match the format `^[0-9]{5}-[0-9]{4}$` (for example, `61111-0011`).\n- Pagination is controlled using `limit` and `offset`, where `next_offset` indicates the starting index for the subsequent page.\n- Filter keys correspond to variable codes (such as `DLAND` or `JAHR`), and passing an unrecognized variable or code returns an `invalid_input` error.\n- To look up tables for an overall statistical domain first, consult [destatis-de/statistic](/apis/destatis-de/statistic) or discover topics using [destatis-de/search-statistics](/apis/destatis-de/search-statistics).\n- Data comes from Destatis GENESIS-Online and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/destatis-de/table-data",
+  "created_at": "2026-12-28T14:30:05.822Z"
+}

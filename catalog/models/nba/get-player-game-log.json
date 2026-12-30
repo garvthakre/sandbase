@@ -1,0 +1,62 @@
+{
+  "name": "nba/get-player-game-log",
+  "display_name": "NBA.com Get Player Game Log",
+  "type": "api",
+  "vendor": "NBA.com",
+  "vendor_slug": "nba",
+  "description": "For one player's season log; chain the game ids into get_game_box_score.",
+  "tags": [
+    "api",
+    "nba",
+    "sports"
+  ],
+  "capabilities": [
+    "api",
+    "nba",
+    "sports"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/nba/get-player-game-log"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "player_id"
+    ],
+    "properties": {
+      "season": {
+        "type": "string",
+        "description": "NBA season as nba.com writes it, YYYY-YY (2026-27). Default: the season in progress today. Pattern: ^[0-9]{4}-[0-9]{2}$."
+      },
+      "player_id": {
+        "type": "string",
+        "example": "201935",
+        "description": "Numeric nba.com person id (201935), as returned by search_players, list_player_box_scores and get_game_box_score. Pattern: ^[0-9]{1,12}$."
+      },
+      "season_type": {
+        "type": "string",
+        "example": "Regular Season",
+        "description": "stats.nba.com SeasonType. Default Regular Season."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NBA.com Get Player Game Log API\n\nReturns game-by-game box score lines for a single NBA player across a specified season and season type. It requires a numeric player ID and accepts optional parameters for the season format and competition stage. Output fields include game dates, matchups, minutes played, shooting splits, box score statistics, and outcome indicators.\n\n## Use cases\n\n- Track an individual player's game-by-game statistical trends across a regular season or playoff run.\n- Identify recent scoring streaks, shooting slumps, or minute fluctuations over recent matchups.\n- Collect game IDs across a player's season to pull complete team box scores.\n- Audit single-game performances like double-doubles, high plus-minus marks, or turnover counts.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/nba/get-player-game-log\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"player_id\": \"201935\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `player_id` | string | Yes | Numeric nba.com person id (201935), as returned by search_players, list_player_box_scores and get_game_box_score. Pattern: ^[0-9]{1,12}$. |\n| `season` | string | No | NBA season as nba.com writes it, YYYY-YY (2026-27). Default: the season in progress today. Pattern: ^[0-9]{4}-[0-9]{2}$. |\n| `season_type` | string | No | stats.nba.com SeasonType. Default Regular Season. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 30,\n  \"games\": [\n    {\n      \"assists\": 7,\n      \"blocks\": 0,\n      \"field_goal_pct\": 0.6,\n      \"field_goals_attempted\": 15,\n      \"field_goals_made\": 9,\n      \"fouls_personal\": 2,\n      \"free_throw_pct\": 1,\n      \"free_throws_attempted\": 9,\n      \"free_throws_made\": 9,\n      \"game_date\": \"2026-12-27\",\n      \"game_id\": \"0022600447\",\n      \"game_url\": \"https://www.nba.com/game/0022600447\",\n      \"matchup\": \"CLE vs. WAS\",\n      \"minutes\": 36,\n      \"player_id\": 201935,\n      \"plus_minus\": 24,\n      \"points\": 29,\n      \"rebounds_defensive\": 4,\n      \"rebounds_offensive\": 1,\n      \"rebounds_total\": 5,\n      \"season_id\": \"22026\",\n      \"steals\": 2,\n      \"three_point_pct\": 0.25,\n      \"three_pointers_attempted\": 8,\n      \"three_pointers_made\": 2,\n      \"turnovers\": 4,\n      \"win_loss\": \"W\"\n    }\n  ],\n  \"observed_at_ms\": 1798475882424,\n  \"player_id\": 201935,\n  \"season\": \"2026-27\",\n  \"season_type\": \"Regular Season\",\n  \"source_url\": \"https://stats.nba.com/stats/playergamelog?PlayerID=201935&Season=2026-27&SeasonType=Regular%20Season&LeagueID=00\",\n  \"url\": \"https://www.nba.com/player/201935\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Total number of games returned in the player's log for the specified season. |\n| `games[].game_id` | Ten-digit numeric string uniquely identifying the game. |\n| `games[].game_date` | Date the game was played, formatted as YYYY-MM-DD. |\n| `games[].matchup` | Matchup string indicating the player's team and opponent, with 'vs.' for home games and '@' for away games. |\n| `games[].win_loss` | Game outcome for the player's team, represented as 'W' for a win or 'L' for a loss. |\n| `games[].minutes` | Number of minutes the player played during the game. |\n| `games[].field_goal_pct` | Field goal conversion rate expressed as a decimal between 0 and 1. |\n| `games[].plus_minus` | Net point differential for the team while the player was on the court. |\n| `games[].points` | Total points scored by the player in the game. |\n| `season` | The NBA season label for the log, formatted as YYYY-YY. |\n\n## Notes\n\n- The `player_id` must be a numeric string up to 12 digits, such as IDs obtained from [nba/search-players](/apis/nba/search-players).\n- The `season` parameter defaults to the current season and requires the `YYYY-YY` format (e.g., '2026-27').\n- If a valid player has no logged appearances in the requested season, `games` returns an empty array, while an unrecognized `player_id` returns a not found error.\n- Individual `games[].game_id` values can be passed into [nba/get-game-box-score](/apis/nba/get-game-box-score) to retrieve complete box score details for all participants.\n- Data comes from NBA.com and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/nba/get-player-game-log",
+  "created_at": "2026-12-28T15:03:29.056Z"
+}

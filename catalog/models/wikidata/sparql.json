@@ -1,0 +1,53 @@
+{
+  "name": "wikidata/sparql",
+  "display_name": "Wikidata Sparql",
+  "type": "api",
+  "vendor": "Wikidata",
+  "vendor_slug": "wikidata",
+  "description": "Graph questions no other function answers: all companies headquartered in a city, every item with a given identifier value, label lookups for many ids at once (`SERVICE wikibase:label`).",
+  "tags": [
+    "api",
+    "wikidata",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "wikidata",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/wikidata/sparql"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "query": {
+        "type": "string",
+        "example": "SELECT ?item ?itemLabel WHERE { ?item wdt:P345 \"tt0111161\". SERVICE wikibase:label { bd:serviceParam wikibase:language \"en\". } } LIMIT 1",
+        "description": "A SPARQL SELECT or ASK query using the standard Wikidata prefixes (`wd:`, `wdt:`, `p:`, `ps:`, `pq:`, `wikibase:`, `bd:`, `rdfs:`, `schema:`), e.g. `SELECT ?item ?itemLabel WHERE { ?item wdt:P31 wd:Q4830453; rdfs:label \"Anthropic\"@en. SERVICE wikibase:label { bd:serviceParam wikibase:language \"en\". } } LIMIT 10`."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Wikidata Sparql API\n\nRuns a read-only SPARQL SELECT or ASK query against the Wikidata Query Service and returns the resulting graph records and projected variables. It requires a single `query` string parameter using standard Wikidata prefixes like `wd:` and `wdt:`. The response contains the matched rows, where each bound variable includes its RDF term type and string value.\n\n## Use cases\n\n- Find all organizations or companies headquartered in a specified city.\n- Retrieve all items associated with a particular external identifier value.\n- Perform bulk label translations for multiple entity IDs at once using the Wikidata label service.\n- Traverse complex multi-hop relationships, such as finding all films directed by winners of a specific award.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/wikidata/sparql\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"SELECT ?item ?itemLabel WHERE { ?item wdt:P345 \\\"tt0111161\\\". SERVICE wikibase:label { bd:serviceParam wikibase:language \\\"en\\\". } } LIMIT 1\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `query` | string | Yes | A SPARQL SELECT or ASK query using the standard Wikidata prefixes (`wd:`, `wdt:`, `p:`, `ps:`, `pq:`, `wikibase:`, `bd:`, `rdfs:`, `schema:`), e.g. `SELECT ?item ?itemLabel WHERE { ?item wdt:P31 wd:Q4830453; rdfs:label \"Anthropic\"@en. SERVICE wikibase:label { bd:serviceParam wikibase:language \"en\". } } LIMIT 10`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"boolean\": null,\n  \"count\": 1,\n  \"observed_at_ms\": 1798442325611,\n  \"rows\": [\n    {\n      \"item\": {\n        \"datatype\": null,\n        \"language\": null,\n        \"type\": \"uri\",\n        \"value\": \"http://www.wikidata.org/entity/Q172241\"\n      },\n      \"itemLabel\": {\n        \"datatype\": null,\n        \"language\": null,\n        \"type\": \"literal\",\n        \"value\": \"Q172241\"\n      }\n    }\n  ],\n  \"source_url\": \"https://query.wikidata.org/sparql?format=json&query=SELECT+%3Fitem+%3FitemLabel+WHERE+%7B+%3Fitem+wdt%3AP345+%22tt0111161%22.+SERVICE+wikibase%3Alabel+%7B+bd...\",\n  \"variables\": [\n    \"item\"\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `boolean` | Boolean outcome for SPARQL ASK queries, or null when running a SELECT query. |\n| `count` | Total number of result rows returned by the query. |\n| `observed_at_ms` | Unix timestamp in milliseconds recording when the query response was observed. |\n| `source_url` | The encoded Wikidata Query Service URL used to execute the query. |\n| `variables[]` | Variable names projected by the SPARQL query statement. |\n| `rows[]` | List of matching result rows, with each object mapping bound variable names to their value metadata. |\n| `rows[].item.type` | The RDF term type of the variable, such as 'uri' or 'literal'. |\n| `rows[].item.value` | The resolved string value or URI assigned to the variable. |\n| `rows[].itemLabel.value` | The resolved label string or identifier fallback for the projected label variable. |\n\n## Notes\n\n- Queries have a strict 60-second execution time limit; always append a `LIMIT` clause to keep queries within this threshold.\n- Unbound variables from optional patterns are omitted from the row object rather than represented with null values.\n- For simple property or claim lookups on a single entity, use [wikidata/get-claims](/apis/wikidata/get-claims) or [wikidata/get-entity](/apis/wikidata/get-entity) instead of SPARQL.\n- Data comes from Wikidata and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/wikidata/sparql",
+  "created_at": "2026-12-28T05:30:19.877Z"
+}

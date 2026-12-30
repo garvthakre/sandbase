@@ -1,0 +1,65 @@
+{
+  "name": "data-bis/search",
+  "display_name": "BIS Data Portal bulk statistics Search",
+  "type": "api",
+  "vendor": "BIS Data Portal bulk statistics",
+  "vendor_slug": "data-bis",
+  "description": "Find series keys by words ('commercial property prices Switzerland') or browse a topic's series (query '*' with topic CPP).",
+  "tags": [
+    "api",
+    "data-bis",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "data-bis",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-bis/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 0,
+        "description": "0-based page."
+      },
+      "query": {
+        "type": "string",
+        "example": "*",
+        "description": "Search words; '*' matches everything."
+      },
+      "topic": {
+        "type": "string",
+        "description": "Topic (category) id filter, e.g. RPP or CPP. Pattern: ^[A-Za-z0-9_]{1,32}$."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 20,
+        "description": "Items per page, 1 to 100. The portal's own minimum is 3; smaller pages are cut from a larger portal page."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# BIS Data Portal bulk statistics Search API\n\nThis API searches Bank for International Settlements (BIS) Data Portal series titles using free-text queries and an optional topic filter. It accepts a JSON body with search terms, a topic identifier, and pagination arguments, returning a list of series with their identifiers, coverage dates, reporting frequencies, and latest values. It is used to discover specific dataflow and series keys before retrieving observation data.\n\n## Use cases\n\n- Locate series keys for specific macroeconomic indicators using keyword searches such as 'commercial property prices Switzerland'.\n- List all indexed statistical series under a specific category by passing a wildcard query with a topic filter like 'CPP' or 'CBPOL'.\n- Check the latest recorded value and observation period for a country's policy rates or property indices.\n- Verify the start and end date ranges for statistical time series before extracting full observation histories.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-bis/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `page` | number | No | 0-based page. |\n| `page_size` | number | No | Items per page, 1 to 100. The portal's own minimum is 3; smaller pages are cut from a larger portal page. |\n| `query` | string | No | Search words; '*' matches everything. |\n| `topic` | string | No | Topic (category) id filter, e.g. RPP or CPP. Pattern: ^[A-Za-z0-9_]{1,32}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"items\": [\n    {\n      \"country\": \"Brazil\",\n      \"country_code\": \"BR\",\n      \"dataflow_id\": \"WS_CBPOL\",\n      \"end_date\": \"2026-12-21\",\n      \"end_value\": \"13.75\",\n      \"frequency\": \"D\",\n      \"last_updated\": \"2026-12-22T08:48:33.149Z\",\n      \"portal_dataflow_id\": \"BIS,WS_CBPOL,1.0\",\n      \"series_key\": \"D.BR\",\n      \"source_url\": \"https://data.bis.org/topics/CBPOL/BIS,WS_CBPOL,1.0/D.BR\",\n      \"start_date\": \"1986-06-04\",\n      \"title\": \"Central bank policy rates, Brazil\",\n      \"topic_id\": \"CBPOL\",\n      \"topic_name\": \"Central bank policy rates\",\n      \"unit\": \"Per cent per year\",\n      \"unit_code\": \"368\"\n    }\n  ],\n  \"observed_at_ms\": 1798474773713,\n  \"page\": 0,\n  \"page_size\": 20,\n  \"query\": \"*\",\n  \"retrieved_at\": \"2026-12-28T16:19:31Z\",\n  \"source_url\": \"https://data.bis.org/search?q=*\",\n  \"topic\": null,\n  \"total_items\": 1317215\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `items[].series_key` | Unique series key within the dataflow, combining dimensions such as frequency and country code. |\n| `items[].dataflow_id` | Identifier of the dataflow containing the series, such as 'WS_CBPOL'. |\n| `items[].title` | Human-readable title describing the statistical indicator and geographic entity. |\n| `items[].country_code` | Two-letter country code for the entity tracked by the series, such as 'BR' or 'BE'. |\n| `items[].frequency` | Data collection frequency, represented as a code such as 'D' for daily or 'M' for monthly. |\n| `items[].end_value` | Latest recorded value for the series, expressed as a string representation of a number. |\n| `items[].last_updated` | ISO 8601 timestamp of when the series entry was last updated in the portal index. |\n| `total_items` | Total count of indexed series matching the provided search query and topic filter. |\n\n## Notes\n\n- The 'query' field accepts text terms or '*' to match everything, and 'topic' restricts results to alphanumeric topic codes up to 32 characters.\n- Pagination is 0-based via the 'page' parameter, and 'page_size' accepts values from 1 to 100.\n- The search index contains a subset of series compared to full bulk data files for certain topics.\n- Identified series keys and dataflow identifiers can be retrieved in detail using [data-bis/records-get](/apis/data-bis/records-get) or [data-bis/records-list](/apis/data-bis/records-list).\n- Data comes from BIS Data Portal bulk statistics and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-bis/search",
+  "created_at": "2026-12-28T14:24:55.019Z"
+}

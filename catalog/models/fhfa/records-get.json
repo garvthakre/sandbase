@@ -1,0 +1,59 @@
+{
+  "name": "fhfa/records-get",
+  "display_name": "FHFA House Price Index datasets Records Get",
+  "type": "api",
+  "vendor": "FHFA House Price Index datasets",
+  "vendor_slug": "fhfa",
+  "description": "Pull a single FHFA House Price Index record by dataset name and source record ID. Access index values, geography details, and period metadata.",
+  "tags": [
+    "api",
+    "fhfa",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "fhfa",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/fhfa/records-get"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "dataset",
+      "source_record_id"
+    ],
+    "properties": {
+      "dataset": {
+        "type": "string",
+        "example": "master",
+        "description": "Dataset."
+      },
+      "source_record_id": {
+        "type": "string",
+        "example": "traditional|purchase-only|quarterly|CA|2026|2",
+        "description": "master `hpi_type|hpi_flavor|frequency|place_id|yr|period`; annual_* `{dataset}|{geo code}|{year}`; quarterly_zip3 `quarterly_zip3|{zip3}|{year}|{quarter}`; annual_tract `annual_tract|{tract}|{year}`."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FHFA House Price Index datasets Records Get API\n\nThis API retrieves a single House Price Index (HPI) record from an FHFA dataset by its unique source record identifier. It requires the dataset name and a structured composite ID that specifies the series attributes, geography, and time period.\n\n## Use cases\n\n- Fetch quarterly purchase-only house price index values for a specific state and period.\n- Retrieve annual index values for an individual census tract for a designated year.\n- Compare seasonally adjusted and non-seasonally adjusted index values for a specific housing market.\n- Look up full record metadata for an identifier obtained from [fhfa/records-list](/apis/fhfa/records-list).\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/fhfa/records-get\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"dataset\": \"master\", \"source_record_id\": \"traditional|purchase-only|quarterly|CA|2026|2\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `dataset` | string | Yes | Dataset. |\n| `source_record_id` | string | Yes | master `hpi_type/hpi_flavor/frequency/place_id/yr/period`; annual_* `{dataset}/{geo code}/{year}`; quarterly_zip3 `quarterly_zip3/{zip3}/{year}/{quarter}`; annual_tract `annual_tract/{tract}/{year}`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"dataset\": \"master\",\n  \"observed_at_ms\": 1798477130435,\n  \"publication_id\": \"master:2026M09:a90f6cd7967d\",\n  \"record\": {\n    \"annual_change_pct\": null,\n    \"dataset\": \"master\",\n    \"developmental\": false,\n    \"frequency\": \"quarterly\",\n    \"geo_id\": \"state:CA\",\n    \"geo_level\": \"state\",\n    \"hpi_1990_base\": null,\n    \"hpi_2000_base\": null,\n    \"hpi_flavor\": \"purchase-only\",\n    \"hpi_nsa\": 423.49,\n    \"hpi_sa\": 417.94,\n    \"hpi_type\": \"traditional\",\n    \"index_type\": \"traditional:purchase-only\",\n    \"note\": null,\n    \"period\": \"2026Q2\",\n    \"period_number\": 2,\n    \"place_id\": \"CA\",\n    \"place_name\": \"California\",\n    \"publication_id\": \"master:2026M09:a90f6cd7967d\",\n    \"retrieved_at\": \"2026-12-28T16:58:49Z\",\n    \"rstderr\": null,\n    \"source_record_id\": \"traditional|purchase-only|quarterly|CA|2026|2\",\n    \"source_url\": \"https://www.fhfa.gov/hpi/download/monthly/hpi_master.csv\",\n    \"state_abbr\": \"CA\",\n    \"year\": 2026\n  },\n  \"retrieved_at\": \"2026-12-28T16:58:49Z\",\n  \"source_url\": \"https://www.fhfa.gov/hpi/download/monthly/hpi_master.csv\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `dataset` | The name of the queried dataset, such as master or annual_tract. |\n| `publication_id` | Identifier representing the publication version and release batch of the source dataset. |\n| `record.source_record_id` | Pipe-delimited string identifying the index type, flavor, frequency, location, year, and period. |\n| `record.hpi_nsa` | The non-seasonally adjusted house price index value as a decimal. |\n| `record.hpi_sa` | The seasonally adjusted house price index value as a decimal. |\n| `record.period` | The formatted period label of the record, such as 2026Q2. |\n| `record.place_name` | The geographic location name associated with the record, such as California. |\n| `record.geo_id` | Prefixed geographic identifier specifying the level and code, such as state:CA. |\n| `retrieved_at` | ISO 8601 timestamp indicating when the underlying file was accessed. |\n\n## Notes\n\n- The source_record_id must follow the format required by the dataset, such as hpi_type|hpi_flavor|frequency|place_id|yr|period for master or annual_tract|{tract}|{year} for tract datasets.\n- Queries against the annual_zip5 dataset are not supported and return an error with the issue code hand_off_only.\n- An identifier that does not match any row in the dataset returns a not_found error.\n- Record identifiers can be discovered or generated in bulk using [fhfa/records-list](/apis/fhfa/records-list).\n- Data comes from FHFA House Price Index datasets and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/fhfa/records-get",
+  "created_at": "2026-12-28T14:36:20.454Z"
+}

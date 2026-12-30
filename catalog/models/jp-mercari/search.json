@@ -1,0 +1,113 @@
+{
+  "name": "jp-mercari/search",
+  "display_name": "Mercari Japan Search",
+  "type": "api",
+  "vendor": "Mercari Japan",
+  "vendor_slug": "jp-mercari",
+  "description": "Discovery and price research on Mercari Japan, including sold listings for realised prices.",
+  "tags": [
+    "api",
+    "jp-mercari",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "jp-mercari",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/jp-mercari/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "sort": {
+        "type": "string",
+        "example": "score",
+        "description": "score (relevance), price or created_time (listing time)."
+      },
+      "order": {
+        "type": "string",
+        "example": "desc",
+        "description": "Sort direction."
+      },
+      "status": {
+        "type": "string",
+        "example": "on_sale",
+        "description": "Restrict to one sale status. Omitted: the site's default (on sale and in-trade listings)."
+      },
+      "keyword": {
+        "type": "string",
+        "example": "ロードバイク",
+        "description": "Search words as typed into the site's search box (Japanese or English). At least one of keyword, category_id, brand_id or seller_id is required."
+      },
+      "brand_id": {
+        "type": "number",
+        "example": 10,
+        "description": "Mercari brand id (e.g. 15487 任天堂)."
+      },
+      "condition": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"new\"]"
+        ],
+        "description": "Item conditions to include: new 新品、未使用, like_new 未使用に近い, good 目立った傷や汚れなし, fair やや傷や汚れあり, poor 傷や汚れあり, bad 全体的に状態が悪い. Omitted: all."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 120,
+        "description": "Rows per page; the site's own page is 120."
+      },
+      "price_max": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum price in yen (0 or omitted: no ceiling)."
+      },
+      "price_min": {
+        "type": "number",
+        "example": 10,
+        "description": "Minimum price in yen."
+      },
+      "seller_id": {
+        "type": "string",
+        "description": "Only this seller's listings (numeric user id). Pattern: ^[0-9]{1,12}$."
+      },
+      "category_id": {
+        "type": "number",
+        "example": 10,
+        "description": "Mercari category id (e.g. 7002 Nintendo Switch); ids come from search rows, `item` category_path and `suggest`."
+      },
+      "continuation": {
+        "type": "string",
+        "description": "`continuation` from the previous page of the same search (v1:<page>)."
+      },
+      "exclude_keyword": {
+        "type": "string",
+        "description": "Words to exclude."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Mercari Japan Search API\n\nThis API searches Mercari Japan consumer listings and Mercari Shops stores using keywords, categories, brands, or seller IDs. It returns matching listings with item IDs, titles, prices in JPY, item conditions, photo URLs, and timestamps. Requests require at least one filter among keyword, category_id, brand_id, or seller_id.\n\n## Use cases\n\n- Track market prices and historical sales volumes for specific second-hand products in Japan.\n- Discover newly listed items in target categories using creation time sorting.\n- Monitor active and sold listings for a specific seller ID.\n- Filter product availability by condition and price ceilings to find bargain inventory.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/jp-mercari/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"keyword\": \"ロードバイク\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `brand_id` | number | No | Mercari brand id (e.g. 15487 任天堂). |\n| `category_id` | number | No | Mercari category id (e.g. 7002 Nintendo Switch); ids come from search rows, `item` category_path and `suggest`. |\n| `condition` | array<string> | No | Item conditions to include: new 新品、未使用, like_new 未使用に近い, good 目立った傷や汚れなし, fair やや傷や汚れあり, poor 傷や汚れあり, bad 全体的に状態が悪い. Omitted: all. |\n| `continuation` | string | No | `continuation` from the previous page of the same search (v1:<page>). |\n| `exclude_keyword` | string | No | Words to exclude. |\n| `keyword` | string | No | Search words as typed into the site's search box (Japanese or English). At least one of keyword, category_id, brand_id or seller_id is required. |\n| `order` | string | No | Sort direction. |\n| `page_size` | number | No | Rows per page; the site's own page is 120. |\n| `price_max` | number | No | Maximum price in yen (0 or omitted: no ceiling). |\n| `price_min` | number | No | Minimum price in yen. |\n| `seller_id` | string | No | Only this seller's listings (numeric user id). Pattern: ^[0-9]{1,12}$. |\n| `sort` | string | No | score (relevance), price or created_time (listing time). |\n| `status` | string | No | Restrict to one sale status. Omitted: the site's default (on sale and in-trade listings). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"continuation\": \"v1:1\",\n  \"count\": 120,\n  \"country\": \"JP\",\n  \"currency\": \"JPY\",\n  \"filters\": {\n    \"brand_id\": null,\n    \"category_id\": null,\n    \"condition\": [],\n    \"exclude_keyword\": null,\n    \"order\": \"desc\",\n    \"price_max\": null,\n    \"price_min\": null,\n    \"seller_id\": null,\n    \"sort\": \"score\",\n    \"status\": null\n  },\n  \"items\": [\n    {\n      \"auction\": null,\n      \"brand\": {\n        \"id\": \"3381\",\n        \"name\": \"GT\"\n      },\n      \"category_id\": 9644,\n      \"condition\": {\n        \"code\": \"bad\",\n        \"id\": 6\n      },\n      \"created_at\": \"2026-12-28T12:52:29Z\",\n      \"is_no_price\": false,\n      \"item_id\": \"m66897530380\",\n      \"marketplace\": \"mercari\",\n      \"photos\": [\n        \"https://static.mercdn.net/item/detail/webp/photos/m66897530380_1.jpg?1798462349\"\n      ],\n      \"price\": 8000,\n      \"seller_id\": \"751478475\",\n      \"shipping_payer\": \"buyer\",\n      \"shop_id\": null,\n      \"status\": \"on_sale\",\n      \"thumbnails\": [\n        \"https://static.mercdn.net/thumb/item/webp/m66897530380_1.jpg?1798462349\"\n      ],\n      \"title\": \"【引き取り限定】GTロードバイク　GTR シリーズ4 ／ XSサイズ\",\n      \"updated_at\": \"2026-12-28T15:51:58Z\",\n      \"url\": \"https://jp.mercari.com/item/m66897530380\"\n    }\n  ],\n  \"keyword\": \"ロードバイク\",\n  \"observed_at_ms\": 1798476430922,\n  \"total_capped\": true,\n  \"total_found\": 15000\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `items[].item_id` | Unique Mercari item identifier, prefixed with 'm' for individual listings. |\n| `items[].title` | Product title as listed by the seller on Mercari Japan. |\n| `items[].price` | Listing price expressed as an integer in Japanese Yen (JPY). |\n| `items[].status` | Current transaction state of the listing, such as 'on_sale' or sold. |\n| `items[].condition.code` | Item wear classification, ranging from 'new' to 'bad'. |\n| `items[].shipping_payer` | Indicates whether the buyer or the seller pays for shipping. |\n| `items[].created_at` | Timestamp when the listing was published, in ISO 8601 UTC format. |\n| `items[].photos[]` | Full-size image URLs for the listing hosted on Mercari's CDN. |\n| `continuation` | Pagination token to provide in the next request's continuation parameter to retrieve the next page. |\n| `total_found` | Total estimated count of matching listings found for the query. |\n\n## Notes\n\n- At least one of keyword, category_id, brand_id, or seller_id must be provided in the request.\n- Pagination is handled via the continuation token returned in the response rather than standard offset numbers.\n- Category IDs can be discovered using [jp-mercari/suggest](/apis/jp-mercari/suggest), and full listing details can be retrieved with [jp-mercari/item](/apis/jp-mercari/item).\n- Data comes from Mercari Japan and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/jp-mercari/search",
+  "created_at": "2026-12-28T14:52:24.575Z"
+}

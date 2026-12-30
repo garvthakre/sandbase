@@ -1,0 +1,64 @@
+{
+  "name": "iea/datasets",
+  "display_name": "IEA Datasets",
+  "type": "api",
+  "vendor": "IEA",
+  "vendor_slug": "iea",
+  "description": "Catalog of IEA datasets: every free CC BY 4.0 dataset served by api.iea.org (energy balances, electricity and heat, oil, gas, CO2 from fuel combustion, monthly electricity statistics, energy prices, monthly oil prices)…",
+  "tags": [
+    "api",
+    "iea",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "iea",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/iea/datasets"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Case-insensitive substring over dataset_id, title and description."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page; null or omitted for the first page."
+      },
+      "license": {
+        "type": "string",
+        "example": "any",
+        "description": "cc_by: retrievable CC BY 4.0 datasets; paid: commercial and non-CC account-gated products (refused by `data`); any: both."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 20,
+        "description": "Page size."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# IEA Datasets API\n\nThis API returns a catalog of International Energy Agency (IEA) datasets, covering open CC BY 4.0 data series as well as commercial and account-restricted products. Requests accept optional parameters for license type, keyword search across titles and descriptions, page size, and a pagination cursor.\n\n## Use cases\n\n- Discovering dataset identifiers to query energy data via other IEA endpoints.\n- Searching the catalog for specific energy topics such as electricity generation, oil, or CO2 emissions.\n- Verifying license types to identify which datasets are freely accessible under CC BY 4.0.\n- Inspecting metadata including country coverage counts, reporting frequencies, and default measurement units.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/iea/datasets\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | next_cursor from the previous page; null or omitted for the first page. |\n| `license` | string | No | cc_by: retrievable CC BY 4.0 datasets; paid: commercial and non-CC account-gated products (refused by `data`); any: both. |\n| `page_size` | number | No | Page size. |\n| `query` | string | No | Case-insensitive substring over dataset_id, title and description. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"complete\": true,\n  \"count\": 20,\n  \"next_cursor\": null,\n  \"observed_at_ms\": 1798476193347,\n  \"records\": [\n    {\n      \"access\": \"api\",\n      \"api_endpoint\": \"https://api.iea.org/stats?series=BALANCES\",\n      \"attribution\": \"IEA (2026), <dataset title>, IEA, Paris, <source_url>, Licence: CC BY 4.0\",\n      \"cadence\": \"Annual; highlights refreshed once a year around the World Energy Balances release (July/August) with a preliminary latest year.\",\n      \"coverage\": {\n        \"countries\": 165,\n        \"year_max\": null,\n        \"year_min\": null\n      },\n      \"dataset_id\": \"world-energy-balances-highlights\",\n      \"description\": \"Free highlights of the IEA World Energy Balances: indigenous production, imports, exports, total energy supply, transformation and total final consumption by...\",\n      \"download_url\": \"https://www.iea.org/data-and-statistics/data-product/world-energy-balances-highlights\",\n      \"frequency\": \"A\",\n      \"indicators\": [\n        \"TESbySource\"\n      ],\n      \"last_updated\": null,\n      \"license\": {\n        \"spdx\": \"CC-BY-4.0\",\n        \"url\": \"https://www.iea.org/terms/creative-commons-cc-licenses\"\n      },\n      \"source_updated_at\": null,\n      \"source_url\": \"https://www.iea.org/data-and-statistics/data-product/world-energy-balances-highlights\",\n      \"title\": \"World Energy Balances Highlights\",\n      \"unit\": \"TJ\"\n    }\n  ],\n  \"retrieved_at\": \"2026-12-28T16:43:13Z\",\n  \"schema_version\": \"1.0.0\",\n  \"source_updated_at\": null,\n  \"source_url\": \"https://www.iea.org/data-and-statistics/data-sets?filter=free\",\n  \"vintage\": null,\n  \"warnings\": [\n    \"`last_updated` is null in the static catalog; call `dataset` for a live probe.\"\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `records[].dataset_id` | Unique slug identifier for the dataset. |\n| `records[].title` | Display title of the dataset or statistical series. |\n| `records[].access` | Access classification for the dataset, such as api. |\n| `records[].license.spdx` | SPDX license identifier for the dataset, such as CC-BY-4.0. |\n| `records[].frequency` | Reporting frequency code for the series, such as A for annual. |\n| `records[].unit` | Standard unit of measurement used in the dataset, such as TJ or GWh. |\n| `records[].coverage.countries` | Total number of countries included in the dataset. |\n| `records[].indicators` | List of indicator codes available within the dataset. |\n| `next_cursor` | Cursor string for fetching the next page of results, or null on the final page. |\n\n## Notes\n\n- Filter records using the license parameter set to cc_by for open datasets, paid for restricted products, or any for both.\n- The last_updated field is null in this catalog; use [iea/dataset](/apis/iea/dataset) to check live timestamps for a specific dataset.\n- To extract raw time series for datasets marked as CC BY 4.0, pass the dataset_id to [iea/data](/apis/iea/data).\n- Data comes from IEA and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/iea/datasets",
+  "created_at": "2026-12-28T14:50:07.258Z"
+}

@@ -1,0 +1,53 @@
+{
+  "name": "nhtsa/recall-campaign",
+  "display_name": "NHTSA Recall Campaign",
+  "type": "api",
+  "vendor": "NHTSA",
+  "vendor_slug": "nhtsa",
+  "description": "Look up recall campaign details by campaign number to get safety consequences, remedy instructions, affected vehicle models, and PDF filing links.",
+  "tags": [
+    "api",
+    "nhtsa",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "nhtsa",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/nhtsa/recall-campaign"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "nhtsa_campaign_number"
+    ],
+    "properties": {
+      "nhtsa_campaign_number": {
+        "type": "string",
+        "example": "23V865000",
+        "description": "NHTSA campaign number such as 23V865000. Pattern: ^[0-9]{2}[A-Za-z][0-9]{6}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NHTSA Recall Campaign API\n\nThis API retrieves detailed information for a single NHTSA recall campaign using its unique campaign number. It returns full recall descriptions, safety consequences, remedy instructions, every affected vehicle year, make, and model, and links to public PDF filings.\n\n## Use cases\n\n- Downloading official recall filings such as defect notices, manufacturer letters, and remedy instructions.\n- Checking if a specific year, make, and model combination is included in a broader recall campaign.\n- Evaluating fleet risk by tracking potential units affected and critical flags like park-outside advisories.\n- Populating customer-facing vehicle management portals with official remedy actions and manufacturer campaign codes.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/nhtsa/recall-campaign\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"nhtsa_campaign_number\": \"23V865000\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `nhtsa_campaign_number` | string | Yes | NHTSA campaign number such as 23V865000. Pattern: ^[0-9]{2}[A-Za-z][0-9]{6}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"associated_documents\": [\n    {\n      \"file_name\": \"RCAK-23V865-8826.pdf\",\n      \"file_size\": 698387,\n      \"id\": 671145,\n      \"load_date\": \"2023-12-27T13:00:13Z\",\n      \"mime_type\": \"application/pdf\",\n      \"summary\": \"Recall Acknowledgement\",\n      \"url\": \"https://static.nhtsa.gov/odi/rcl/2023/RCAK-23V865-8826.pdf\"\n    }\n  ],\n  \"associated_documents_count\": 49,\n  \"associated_products\": [\n    {\n      \"make\": \"LEXUS\",\n      \"manufacturer\": \"Toyota Motor Corporation\",\n      \"model\": \"RX HYBRID\",\n      \"model_year\": \"2021\",\n      \"type\": \"Vehicle\"\n    }\n  ],\n  \"associated_products_count\": 30,\n  \"components\": [\n    \"AIR BAGS\"\n  ],\n  \"consequence\": \"An air bag that does not deploy during a crash increases the risk of injury.\",\n  \"manufacturer\": \"Toyota Motor Engineering & Manufacturing\",\n  \"mfr_campaign_number\": \"23TA15, 23LA03\",\n  \"nhtsa_campaign_number\": \"23V865000\",\n  \"notes\": \"Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.nhtsa....\",\n  \"observed_at_ms\": 1798437495594,\n  \"over_the_air_update\": false,\n  \"park_it\": false,\n  \"park_outside\": false,\n  \"potential_units_affected\": 999901,\n  \"remedy\": \"Dealers will inspect and replace the sensor as necessary, free of charge.  Interim letters notifying owners of the safety risk were mailed in February 2024. ...\",\n  \"report_received_date\": \"2023-12-20\",\n  \"subject\": \"OCS Sensors May Short Circuit\",\n  \"summary\": \"Toyota Motor Engineering & Manufacturing (Toyota) is recalling certain 2020-2021 Avalon, Avalon Hybrid, Corolla, Highlander, Highlander Hybrid, RAV4, RAV4 Hy...\",\n  \"url\": \"https://www.nhtsa.gov/recalls?nhtsaId=23V865000\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `nhtsa_campaign_number` | The standard 9-character NHTSA identifier assigned to the safety recall campaign. |\n| `potential_units_affected` | The total estimated number of vehicles or equipment items impacted by this recall. |\n| `components[]` | Automotive systems or component categories implicated in the safety defect. |\n| `consequence` | A description of the safety hazard, malfunction, or injury risk caused by the defect. |\n| `remedy` | The manufacturer's planned corrective repair procedure and notification schedule for owners and dealers. |\n| `park_outside` | Boolean indicating whether the manufacturer or NHTSA advises owners to park the vehicle outdoors due to fire hazard. |\n| `associated_products[].model_year` | Four-digit vehicle model year for an affected product. |\n| `associated_products[].model` | Specific vehicle model name affected by the recall. |\n| `associated_documents[].url` | Direct HTTPS link to the publicly accessible PDF file hosted on static.nhtsa.gov. |\n| `associated_documents[].summary` | Category or title of the document, such as 'Defect Notice 573 Report' or 'Recall Acknowledgement'. |\n\n## Notes\n\n- The `nhtsa_campaign_number` parameter must be a 9-character string matching the pattern `^[0-9]{2}[A-Za-z][0-9]{6}$`.\n- To look up campaign numbers by vehicle year, make, and model, query the [nhtsa/vehicle-recalls](/apis/nhtsa/vehicle-recalls) endpoint first.\n- Document links in `associated_documents[].url` point to public static PDF files and can be accessed without additional authentication.\n- Data comes from NHTSA and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/nhtsa/recall-campaign",
+  "created_at": "2026-12-28T05:20:23.449Z"
+}

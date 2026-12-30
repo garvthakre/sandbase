@@ -1,0 +1,102 @@
+{
+  "name": "banks-data-fdic/failures",
+  "display_name": "FDIC BankFind Suite Failures",
+  "type": "api",
+  "vendor": "FDIC BankFind Suite",
+  "vendor_slug": "banks-data-fdic",
+  "description": "Which banks failed in a period or state, who acquired them, how large they were and what they cost the Deposit Insurance Fund.",
+  "tags": [
+    "api",
+    "banks-data-fdic",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "banks-data-fdic",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/banks-data-fdic/failures"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "to": {
+        "type": "string",
+        "description": "Latest failure date to include, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "cert": {
+        "type": "number",
+        "example": 10,
+        "description": "FDIC certificate number, the institution id shared by every BankFind dataset (3511 = Wells Fargo Bank, N.A.; 628 = JPMorgan Chase Bank, N.A.). Find it with `institutions`. A number no institution has ever held is not_found."
+      },
+      "from": {
+        "type": "string",
+        "description": "Earliest failure date to include, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "state": {
+        "type": "string",
+        "description": "Two-letter state or territory code, matched against `PSTALP`. Pattern: ^[A-Za-z]{2,3}$."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page of the same query (the record offset)."
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Projection: column names to return instead of the default set, e.g. [\"NAME\", \"FAILDATE\", \"COST\", \"BIDNAME\"]. The identity columns are always added and every record carries `ID`. An unknown name is ignored. The FDIC's column definitions are at https://api.fdic.gov/banks/docs/."
+      },
+      "filters": {
+        "type": "string",
+        "example": "FIELD:value",
+        "description": "Raw BankFind filter, ANDed with the other inputs. Lucene-style: `FIELD:value`, `FIELD:\"two words\"`, `FIELD:(\"A\",\"B\")` for any of several, `FIELD:[low TO high]` for an inclusive range (`*` open), `!(FIELD:value)` to exclude, `AND`/`OR` between terms. Column names are upper case and values match exactly as stored, case included. An unknown column matches nothing (an empty result, not an error); a syntax error is invalid_input."
+      },
+      "sort_by": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Columns to sort by, in priority order, e.g. [\"COST\"] or [\"QBFASSET\"]. Defaults to `FAILDATE` descending (most recent first). Unique tiebreak columns are always appended so offset paging is stable. An unsortable or unknown column is invalid_input."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 25,
+        "description": "Records per page."
+      },
+      "sort_order": {
+        "type": "string",
+        "example": "asc",
+        "description": "Direction for every sort column. Defaults to the direction of the default sort."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FDIC BankFind Suite Failures API\n\nReturns records of all FDIC-insured bank failures and assistance transactions dating back to 1934. Each record contains details on the failed institution, resolution type, acquiring entity, total assets, total deposits, and estimated losses to the insurance fund. Queries can run without parameters to fetch the latest events or be filtered by certificate number, state, date range, or custom BankFind queries.\n\n## Use cases\n\n- Track all bank failures occurring within a specific state or date range.\n- Look up the resolution details, acquiring bank, and transaction structure for a known failed institution.\n- Calculate historical estimated losses to the Deposit Insurance Fund across bank failures.\n- Analyze the total assets and deposits held by failed banks over various economic cycles.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/banks-data-fdic/failures\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cert` | number | No | FDIC certificate number, the institution id shared by every BankFind dataset (3511 = Wells Fargo Bank, N.A.; 628 = JPMorgan Chase Bank, N.A.). Find it with `institutions`. A number no institution has ever held is not_found. |\n| `cursor` | string | No | next_cursor from the previous page of the same query (the record offset). |\n| `fields` | array<string> | No | Projection: column names to return instead of the default set, e.g. [\"NAME\", \"FAILDATE\", \"COST\", \"BIDNAME\"]. The identity columns are always added and every record carries `ID`. An unknown name is ignored. The FDIC's column definitions are at https://api.fdic.gov/banks/docs/. |\n| `filters` | string | No | Raw BankFind filter, ANDed with the other inputs. Lucene-style: `FIELD:value`, `FIELD:\"two words\"`, `FIELD:(\"A\",\"B\")` for any of several, `FIELD:[low TO high]` for an inclusive range (`*` open), `!(FIELD:value)` to exclude, `AND`/`OR` between terms. Column names are upper case and values match exactly as stored, case included. An unknown column matches nothing (an empty result, not an error); a syntax error is invalid_input. |\n| `from` | string | No | Earliest failure date to include, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `page_size` | number | No | Records per page. |\n| `sort_by` | array<string> | No | Columns to sort by, in priority order, e.g. [\"COST\"] or [\"QBFASSET\"]. Defaults to `FAILDATE` descending (most recent first). Unique tiebreak columns are always appended so offset paging is stable. An unsortable or unknown column is invalid_input. |\n| `sort_order` | string | No | Direction for every sort column. Defaults to the direction of the default sort. |\n| `state` | string | No | Two-letter state or territory code, matched against `PSTALP`. Pattern: ^[A-Za-z]{2,3}$. |\n| `to` | string | No | Latest failure date to include, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 25,\n  \"dataset\": \"failures\",\n  \"filters\": null,\n  \"index_created_at\": \"2026-12-07T19:29:29Z\",\n  \"next_cursor\": \"25\",\n  \"observed_at_ms\": 1798474950015,\n  \"offset\": 0,\n  \"records\": [\n    {\n      \"BANKNO\": \"\",\n      \"BIDCITY\": \"RALEIGH\",\n      \"BIDNAME\": \"FIRST-CITIZENS BANK&TRUST CO\",\n      \"BIDSTATE\": \"NC\",\n      \"BRDATE\": \"\",\n      \"BSTATUS\": \"\",\n      \"CERT\": 29566,\n      \"CHCLASS\": \"SB\",\n      \"CHCLASS1\": \"SB\",\n      \"CITY\": \"EVANSVILLE\",\n      \"CITYST\": \"EVANSVILLE, IN\",\n      \"CLOSCD\": \"\",\n      \"COMMENTS\": \"\",\n      \"COST\": null,\n      \"COSTMOSTRECENTASOF\": \"\",\n      \"FAILDATE\": \"11/27/2026\",\n      \"FAILYR\": \"2026\",\n      \"FIN\": \"10556\",\n      \"FSL_PROG\": \"\",\n      \"FUND\": \"5\",\n      \"ID\": \"4120\",\n      \"NAME\": \"UNITED FIDELITY BANK FSB\",\n      \"PSTALP\": \"IN\",\n      \"PTRDATE\": \"0\",\n      \"QBFASSET\": 5915451,\n      \"QBFDEP\": 5369687,\n      \"RESDATE\": \"11/27/2026\",\n      \"RESTYPE\": \"FAILURE\",\n      \"RESTYPE1\": \"PA\",\n      \"SAVR\": \"DIF\",\n      \"TERMI\": \"\",\n      \"UNINSDEP\": \"\",\n      \"URL\": \"\"\n    }\n  ],\n  \"search\": null,\n  \"sort_by\": [\n    \"FAILDATE\"\n  ],\n  \"sort_order\": \"desc\",\n  \"source_url\": \"https://api.fdic.gov/banks/failures?sort_by=FAILDATE%2CFIN%2CNAME&sort_order=DESC&limit=25&offset=0\",\n  \"total_count\": 4120\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total_count` | Total number of failure and assistance records matching the query. |\n| `next_cursor` | The offset value to supply as the cursor parameter on the next request to fetch the subsequent page of records. |\n| `records[].NAME` | Legal name of the failed or assisted financial institution. |\n| `records[].CERT` | FDIC certificate number identifying the institution, which may be null for some historical failures. |\n| `records[].FAILDATE` | Date the bank failed or received assistance, formatted as M/D/YYYY. |\n| `records[].RESTYPE` | Resolution category, such as FAILURE or ASSISTANCE. |\n| `records[].BIDNAME` | Name of the acquiring institution that assumed deposits or purchased assets. |\n| `records[].QBFASSET` | Total assets of the institution at the time of failure, reported in thousands of dollars. |\n| `records[].QBFDEP` | Total deposits of the institution at the time of failure, reported in thousands of dollars. |\n| `records[].COST` | Estimated loss to the Deposit Insurance Fund in thousands of dollars, or null if uncalculated. |\n\n## Notes\n\n- Date filters `from` and `to` expect YYYY-MM-DD format, while returned record fields like `FAILDATE` and `RESDATE` are formatted as M/D/YYYY.\n- Pagination uses offset tracking via `next_cursor` passed into the `cursor` query parameter alongside a customizable `page_size`.\n- Values for financial figures such as `QBFASSET`, `QBFDEP`, and `COST` are expressed in thousands of dollars.\n- You can find active institution certificate numbers (`CERT`) to filter this endpoint using [banks-data-fdic/institutions](/apis/banks-data-fdic/institutions).\n- Data comes from FDIC BankFind Suite and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/banks-data-fdic/failures",
+  "created_at": "2026-12-28T14:06:58.749Z"
+}

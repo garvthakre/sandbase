@@ -1,0 +1,55 @@
+{
+  "name": "mediamarkt-nl/product",
+  "display_name": "MediaMarkt Netherlands Product",
+  "type": "api",
+  "vendor": "MediaMarkt Netherlands",
+  "vendor_slug": "mediamarkt-nl",
+  "description": "Details, specs and EAN for an article number from `search` or a pasted mediamarkt.nl product URL.",
+  "tags": [
+    "api",
+    "mediamarkt-nl",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "mediamarkt-nl",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/mediamarkt-nl/product"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Alternatively a mediamarkt.nl product page URL, e.g. https://www.mediamarkt.nl/nl/product/_sony-wh-ch720n-hoofdtelefoon-zwart-1751313.html."
+      },
+      "product_id": {
+        "type": "string",
+        "example": "1751313",
+        "description": "MediaMarkt article number, e.g. `1751313` (the number at the end of the product URL). Pattern: ^\\s*[0-9]{1,12}\\s*$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# MediaMarkt Netherlands Product API\n\nThe MediaMarkt Netherlands Product API retrieves structured product details from a single mediamarkt.nl product page. It accepts either a MediaMarkt article number or a full product URL as input. The returned data includes pricing in EUR, brand, EAN, availability statuses, full technical specifications, and image URLs.\n\n## Use cases\n\n- Look up complete technical specifications and EAN codes for product IDs discovered through [mediamarkt-nl/search](/apis/mediamarkt-nl/search).\n- Monitor current retail prices and strike-through discount prices for specific electronics on MediaMarkt Netherlands.\n- Verify online delivery windows and in-store pickup availability for inventory tracking.\n- Extract customer review ratings and review counts to track consumer sentiment.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/mediamarkt-nl/product\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"product_id\": \"1751313\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `product_id` | string | No | MediaMarkt article number, e.g. `1751313` (the number at the end of the product URL). Pattern: ^\\s*[0-9]{1,12}\\s*$. |\n| `url` | string | No | Alternatively a mediamarkt.nl product page URL, e.g. https://www.mediamarkt.nl/nl/product/_sony-wh-ch720n-hoofdtelefoon-zwart-1751313.html. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"badges\": [\n    \"Gratis Storytel Unlimited + winactie\"\n  ],\n  \"brand\": \"SONY\",\n  \"category_path\": [\n    {\n      \"id\": \"CAT_NL_MM_1815\",\n      \"name\": \"Audio\"\n    }\n  ],\n  \"country\": \"NL\",\n  \"currency\": \"EUR\",\n  \"delivery\": {\n    \"available\": true,\n    \"display_status\": \"AVAILABLE\",\n    \"earliest\": \"2026-12-29T07:00:00.000Z\",\n    \"latest\": \"2026-12-29T19:00:00.000Z\",\n    \"status\": \"AVAILABLE_ON_NEXT_DAY\"\n  },\n  \"ean\": \"4548736142428\",\n  \"image\": \"https://assets.mmsrg.com/isr/166325/c1/-/ASSET_MMS_102476726\",\n  \"images\": [\n    \"https://assets.mmsrg.com/isr/166325/c1/-/ASSET_MMS_102476726\"\n  ],\n  \"kind_of_product\": \"HEADPHONES\",\n  \"marketplace\": false,\n  \"marketplace_seller\": null,\n  \"name\": \"SONY WH-CH720N Over-ear Bedrade hoofdtelefoon Met Noise-cancelling Zwart\",\n  \"observed_at_ms\": 1798477470373,\n  \"online_status\": \"AVAILABLE\",\n  \"pickup\": {\n    \"available\": true,\n    \"display_status\": \"PARTIALLY_AVAILABLE\",\n    \"status\": \"NO_STORE_SELECTED\"\n  },\n  \"price\": 67.99,\n  \"product_id\": \"1751313\",\n  \"rating\": {\n    \"count\": 972,\n    \"scale\": 5,\n    \"score\": 4.57\n  },\n  \"specs\": [\n    {\n      \"group\": \"Technische eigenschappen\",\n      \"id\": \"PROD_FEAT_10990\",\n      \"name\": \"Producttype\",\n      \"unit\": null,\n      \"value\": \"Bedrade hoofdtelefoon\"\n    }\n  ],\n  \"strike_price\": null,\n  \"strike_price_type\": null,\n  \"url\": \"https://www.mediamarkt.nl/nl/product/_sony-wh-ch720n-hoofdtelefoon-zwart-1751313.html\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `product_id` | The internal MediaMarkt article number, consisting of up to 12 digits. |\n| `ean` | The European Article Number barcode for the item as a string. |\n| `price` | The current selling price of the product denominated in EUR. |\n| `strike_price` | The previous or recommended retail price before discounts, or null if no discount applies. |\n| `delivery.available` | Boolean flag indicating whether the item can be delivered to an address. |\n| `rating.score` | The average user review score, evaluated on a scale up to the number defined in rating.scale. |\n| `marketplace` | Boolean flag indicating whether the product is sold by a third-party marketplace seller. |\n| `specs[].name` | The label or attribute name of a specific technical feature. |\n| `specs[].value` | The recorded attribute value corresponding to the specification feature name. |\n| `category_path[].name` | The name of a taxonomy node showing the hierarchical category breadcrumb. |\n\n## Notes\n\n- Requests require either a numeric `product_id` (1 to 12 digits) or a full mediamarkt.nl `url`.\n- To obtain article numbers across product categories or search queries, query [mediamarkt-nl/search](/apis/mediamarkt-nl/search).\n- The `marketplace_seller` field will evaluate to null when the item is fulfilled directly by MediaMarkt rather than a third-party vendor.\n- Data comes from MediaMarkt Netherlands and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/mediamarkt-nl/product",
+  "created_at": "2026-12-28T14:57:36.366Z"
+}

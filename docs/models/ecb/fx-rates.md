@@ -6,7 +6,7 @@
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 
-Official ECB EUR exchange rates (e.g.
+Get official European Central Bank reference exchange rates and derived cross rates by currency codes, single dates, or historical date ranges.
 
 ## Pricing
 

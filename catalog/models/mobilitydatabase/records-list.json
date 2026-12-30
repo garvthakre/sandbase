@@ -1,0 +1,68 @@
+{
+  "name": "mobilitydatabase/records-list",
+  "display_name": "MobilityData Mobility Database Records List",
+  "type": "api",
+  "vendor": "MobilityData Mobility Database",
+  "vendor_slug": "mobilitydatabase",
+  "description": "Collect stops, routes, trips, stop_times, shapes or calendars for a feed found with feeds_search; follow next_cursor until null.",
+  "tags": [
+    "api",
+    "mobilitydatabase",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "mobilitydatabase",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/mobilitydatabase/records-list"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "feed_id",
+      "table"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Rows per page; default 100."
+      },
+      "table": {
+        "type": "string",
+        "example": "agency",
+        "description": "Table."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "`next_cursor` from the previous page. Carries feed, table, dataset id, zip SHA-256 and row offset; a cursor for another feed or table is invalid_input."
+      },
+      "feed_id": {
+        "type": "string",
+        "example": "mdb-292",
+        "description": "Catalog feed id such as mdb-292."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# MobilityData Mobility Database Records List API\n\nThis endpoint returns rows from a specific GTFS table extracted from a transit feed's published zip archive. It requires a catalog feed identifier and table name, with optional cursor and limit parameters for pagination. All cell values are delivered as plain text strings, preserving non-standard time representations such as hours past 24:00.\n\n## Use cases\n\n- Retrieve all transit stops and their coordinates for a feed found using feeds search.\n- Extract agency metadata including contact emails, timezones, and URLs from the agency table.\n- Collect route definitions and service patterns for a public transit system.\n- Page through shape and trip records to reconstruct geographic transit paths.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/mobilitydatabase/records-list\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"feed_id\": \"mdb-292\", \"table\": \"agency\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | `next_cursor` from the previous page. Carries feed, table, dataset id, zip SHA-256 and row offset; a cursor for another feed or table is invalid_input. |\n| `feed_id` | string | Yes | Catalog feed id such as mdb-292. |\n| `limit` | number | No | Rows per page; default 100. |\n| `table` | string | Yes | Table. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"catalog_hash\": \"0fee0b84cb8ef94d3320ae679f592648625efd3d2a412b53bceb48ab696d6a93\",\n  \"columns\": [\n    \"agency_id\"\n  ],\n  \"content_hash\": \"0fee0b84cb8ef94d3320ae679f592648625efd3d2a412b53bceb48ab696d6a93\",\n  \"dataset_id\": \"mdb-292-202607090048\",\n  \"feed_id\": \"mdb-292\",\n  \"handoff\": null,\n  \"next_cursor\": null,\n  \"observed_at_ms\": 1798473257626,\n  \"offset\": 0,\n  \"producer_url\": \"https://www.mountainline.com/files/MUTD_GTFS.zip\",\n  \"publication_id\": \"mdb-292-202607090048\",\n  \"record_count\": 1,\n  \"records\": [\n    {\n      \"fields\": {\n        \"agency_email\": \"info@mountainline.com\",\n        \"agency_fare_url\": \"\",\n        \"agency_id\": \"1\",\n        \"agency_lang\": \"en\",\n        \"agency_name\": \"Missoula Urban Transportation District\",\n        \"agency_phone\": \"(406) 721-3333\",\n        \"agency_timezone\": \"America/Denver\",\n        \"agency_url\": \"https://mountainline.com\"\n      },\n      \"key\": \"1\",\n      \"publication_id\": \"mdb-292-202607090048\",\n      \"retrieved_at\": \"2026-12-28T15:54:17Z\",\n      \"row_number\": 1,\n      \"source_record_id\": \"mdb-292:mdb-292-202607090048:agency:1\",\n      \"source_url\": \"https://www.mountainline.com/files/MUTD_GTFS.zip\"\n    }\n  ],\n  \"retrieved_at\": \"2026-12-28T15:54:17Z\",\n  \"source_url\": \"https://www.mountainline.com/files/MUTD_GTFS.zip\",\n  \"table\": \"agency\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `columns[]` | Column header names present in the requested GTFS table. |\n| `content_hash` | SHA-256 checksum of the source GTFS zip archive. |\n| `dataset_id` | Unique snapshot identifier combining the feed ID and publication timestamp. |\n| `handoff` | Object with direct download details if the archive exceeds 32 MiB or requires authentication, otherwise null. |\n| `next_cursor` | Opaque pagination string containing the dataset ID, SHA-256 hash, and row offset, or null if on the last page. |\n| `record_count` | Number of row records included in the current response page. |\n| `records[].fields` | Key-value map of column names to raw text values for the row. |\n| `records[].key` | Primary key identifier for the row within the table. |\n| `records[].row_number` | One-based sequential row index within the source GTFS file. |\n\n## Notes\n\n- Locate valid `feed_id` values using [mobilitydatabase/feeds-search](/apis/mobilitydatabase/feeds-search) before querying specific tables.\n- Paginate by providing the `next_cursor` value into the `cursor` request parameter; cursors are pinned to the archive hash and will fail if the upstream file changes between requests.\n- Archives over 32 MiB, feeds requiring API keys, or feeds without direct producer URLs return an empty `records` array and provide archive details in `handoff`.\n- Table data values are always returned as strings, including timestamps that extend beyond 24:00.\n- Data comes from MobilityData Mobility Database and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/mobilitydatabase/records-list",
+  "created_at": "2026-12-28T15:00:39.755Z"
+}

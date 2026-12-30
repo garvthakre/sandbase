@@ -1,0 +1,65 @@
+{
+  "name": "visor/specs-year",
+  "display_name": "Visor Specs Year",
+  "type": "api",
+  "vendor": "Visor",
+  "vendor_slug": "visor",
+  "description": "Read one model year's trims, configurations, options, and colors.",
+  "tags": [
+    "api",
+    "visor",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "visor",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/visor/specs-year"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "make",
+      "model_param",
+      "year"
+    ],
+    "properties": {
+      "make": {
+        "type": "string",
+        "example": "audi",
+        "description": "Make slug, such as ford."
+      },
+      "year": {
+        "type": "string",
+        "example": "2023",
+        "description": "Four-digit model year."
+      },
+      "model_param": {
+        "type": "string",
+        "example": "q5",
+        "description": "Model slug, such as f_150."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.001)",
+    "formula_variables": [],
+    "reference_price": 0.001
+  },
+  "readme": "# Visor Specs Year API\n\nThe Visor Specs Year API returns vehicle specification data for a single model year, including available trims, configurations, paint colors, and optional equipment. It requires a vehicle make slug, model slug, and a four-digit year string. In the response hierarchy, missing or unknown values are represented as null rather than unequipped or zero.\n\n## Use cases\n\n- Display all available trims and base MSRPs for a specific vehicle model year.\n- Present exterior color swatches and their associated upgrade costs for vehicle configuration tools.\n- List factory options and packages alongside their standard or optional availability across trim tiers.\n- Traverse down the specification tree to fetch individual trim and engine configurations.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/visor/specs-year\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"make\": \"audi\", \"model_param\": \"q5\", \"year\": \"2023\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `make` | string | Yes | Make slug, such as ford. |\n| `model_param` | string | Yes | Model slug, such as f_150. |\n| `year` | string | Yes | Four-digit model year. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"data\": {\n    \"children\": [\n      {\n        \"name\": \"Premium\",\n        \"spec_ref\": \"us/audi/q5/2023/premium\"\n      }\n    ],\n    \"colors\": [\n      {\n        \"availability\": {\n          \"premium\": \"optional\",\n          \"premium_plus\": \"optional\",\n          \"prestige\": \"optional\"\n        },\n        \"base_color\": \"white\",\n        \"category\": \"exterior_color\",\n        \"code\": null,\n        \"excludes\": [],\n        \"includes\": [],\n        \"msrp\": null,\n        \"name\": \"Arkona White\",\n        \"paint_finish\": \"solid\",\n        \"requires\": [],\n        \"slug\": \"arkona_white\"\n      }\n    ],\n    \"configurations\": [\n      {\n        \"code\": \"FYGBZY\",\n        \"destination_charge\": 1195,\n        \"msrp\": 44200,\n        \"name\": \"Premium 40 TFSI\",\n        \"spec_ref\": \"us/audi/q5/2023/premium/2_0l_40_tfsi\",\n        \"trim\": \"us/audi/q5/2023/premium\"\n      }\n    ],\n    \"level\": \"year\",\n    \"name\": \"2023\",\n    \"options\": [\n      {\n        \"availability\": {\n          \"premium\": \"optional\",\n          \"premium_plus\": \"standard\",\n          \"prestige\": \"standard\"\n        },\n        \"category\": \"audio\",\n        \"code\": null,\n        \"excludes\": [],\n        \"includes\": [],\n        \"msrp\": 950,\n        \"name\": \"Bang and Olufsen sound system with 3D sound\",\n        \"requires\": [],\n        \"slug\": \"bang_olufsen_3d_sound\"\n      }\n    ],\n    \"parent\": {\n      \"name\": \"Q5\",\n      \"spec_ref\": \"us/audi/q5\"\n    },\n    \"spec_ref\": \"us/audi/q5/2023\",\n    \"trims\": [\n      {\n        \"configuration_count\": 3,\n        \"name\": \"Premium\",\n        \"spec_ref\": \"us/audi/q5/2023/premium\",\n        \"starting_msrp\": 44200\n      }\n    ]\n  },\n  \"meta\": {\n    \"attribution\": \"Contains information from OpenSpec (https://openspec.visor.vin), made available under the Open Database License (ODbL) v1.0. License terms: https://openspec....\",\n    \"explorer_url\": \"https://openspec.visor.vin/us/audi/q5/2023\",\n    \"release\": \"04a6b5d\"\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `data.spec_ref` | Canonical spec reference path identifying this specific vehicle year node. |\n| `data.parent.spec_ref` | Canonical spec reference path pointing to the parent model node. |\n| `data.trims[].name` | Name of the trim level available for the vehicle year. |\n| `data.trims[].starting_msrp` | Base manufacturer suggested retail price for the trim level in whole US dollars. |\n| `data.configurations[].code` | Manufacturer order or package code identifying the specific vehicle configuration. |\n| `data.configurations[].destination_charge` | Factory destination and delivery fee in whole US dollars. |\n| `data.colors[].availability` | Map of trim slugs to availability statuses, such as 'optional' or 'standard'. |\n| `data.colors[].msrp` | Additional cost in whole US dollars for the paint option, or null if included or unknown. |\n| `data.options[].category` | Functional categorization of the option, such as 'audio' or 'exterior_accessory'. |\n| `meta.explorer_url` | Direct URL to view this vehicle year node on the OpenSpec web explorer. |\n\n## Notes\n\n- The `year` parameter must be a four-digit string matching the spec reference, or include a half-year (such as '.5') when present in the reference.\n- A value of `null` indicates that the data point is unknown, not that an option is missing, unequipped, or zero dollars.\n- Invalid or unrecognized make, model, or year combinations return an HTTP 404 status code.\n- To retrieve granular details for specific child items returned in `trims[]` or `configurations[]`, query [visor/specs-trim](/apis/visor/specs-trim) or [visor/specs-configuration](/apis/visor/specs-configuration).\n- Data comes from Visor and is returned as the source publishes it.\n\n## Pricing\n\n$0.001 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/visor/specs-year",
+  "created_at": "2026-12-28T15:38:41.664Z"
+}

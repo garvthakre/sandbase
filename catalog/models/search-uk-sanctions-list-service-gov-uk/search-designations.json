@@ -1,0 +1,118 @@
+{
+  "name": "search-uk-sanctions-list-service-gov-uk/search-designations",
+  "display_name": "UK Sanctions List Search Designations",
+  "type": "api",
+  "vendor": "UK Sanctions List Search",
+  "vendor_slug": "search-uk-sanctions-list-service-gov-uk",
+  "description": "To find designations by name, alias or identifier, or to enumerate designations under a regime or filter.",
+  "tags": [
+    "api",
+    "search-uk-sanctions-list-service-gov-uk",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "search-uk-sanctions-list-service-gov-uk",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/search-uk-sanctions-list-service-gov-uk/search-designations"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "exact": {
+        "type": "boolean",
+        "example": false,
+        "description": "Exact phrase matching (what the site does for a quoted query). Default false."
+      },
+      "fuzzy": {
+        "type": "boolean",
+        "example": false,
+        "description": "Fuzzy matching (the site's 'Include similar spellings' option). Default false."
+      },
+      "query": {
+        "type": "string",
+        "description": "Free text: a name, alias, OFSI Group ID (e.g. 17169), Unique ID (e.g. RUS3064), IMO number (e.g. IMO9368223) or words from the statement of reasons. Omit or leave empty to list every designation matching the filters (the whole register when there are none)."
+      },
+      "regimes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Regime short names as listed by list_filters().regimes[].value, e.g. [\"Russia\"] or [\"Iran\", \"Syria\"]. Unknown values are rejected as invalid_input."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 50,
+        "description": "Hits per page. The site's own UI uses 50; up to 1000 was accepted during reconnaissance."
+      },
+      "continuation": {
+        "type": "string",
+        "example": "next_continuation",
+        "description": "The `next_continuation` of a previous page (the 0-based page number to fetch). return the same query and filters. Pattern: ^\\d{1,6}$."
+      },
+      "designated_to": {
+        "type": "string",
+        "description": "Latest designation date, inclusive, YYYY-MM-DD. Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      },
+      "designated_from": {
+        "type": "string",
+        "description": "Earliest designation date, inclusive, YYYY-MM-DD. Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      },
+      "designation_types": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"Entity\"]"
+        ],
+        "description": "Designation types to include."
+      },
+      "sanctions_imposed": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Measures as listed by list_filters().sanctions_imposed[].value, e.g. [\"Travel Ban\", \"Asset freeze\"]. The API needs each measure as its full option object, so the program looks them up in the live vocabulary; unknown values are rejected as invalid_input."
+      },
+      "designation_sources": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"UK\"]"
+        ],
+        "description": "Designation sources to include: UK autonomous, UN, or designations made under both."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# UK Sanctions List Search Designations API\n\nThis API searches the UK Sanctions List across names, aliases, OFSI Group IDs, document keys, IMO numbers, and statements of reasons. It accepts free-text queries, exact or fuzzy matching flags, date ranges, and categorical filters such as regime and entity type. An empty query returns paginated records for the entire sanctions register.\n\n## Use cases\n\n- Screen counterparty names or business aliases against the active UK sanctions register.\n- Look up specific records directly using identifiers like an OFSI Group ID, IMO vessel number, or document key.\n- Filter sanctions records by specific jurisdictional regimes such as Russia or Afghanistan.\n- Export lists of newly designated individuals and entities within a specific date range.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/search-uk-sanctions-list-service-gov-uk/search-designations\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `continuation` | string | No | The `next_continuation` of a previous page (the 0-based page number to fetch). return the same query and filters. Pattern: ^\\d{1,6}$. |\n| `designated_from` | string | No | Earliest designation date, inclusive, YYYY-MM-DD. Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `designated_to` | string | No | Latest designation date, inclusive, YYYY-MM-DD. Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `designation_sources` | array<string> | No | Designation sources to include: UK autonomous, UN, or designations made under both. |\n| `designation_types` | array<string> | No | Designation types to include. |\n| `exact` | boolean | No | Exact phrase matching (what the site does for a quoted query). Default false. |\n| `fuzzy` | boolean | No | Fuzzy matching (the site's 'Include similar spellings' option). Default false. |\n| `page_size` | number | No | Hits per page. The site's own UI uses 50; up to 1000 was accepted during reconnaissance. |\n| `query` | string | No | Free text: a name, alias, OFSI Group ID (e.g. 17169), Unique ID (e.g. RUS3064), IMO number (e.g. IMO9368223) or words from the statement of reasons. Omit or leave empty to list every designation matching the filters (the whole register when there are none). |\n| `regimes` | array<string> | No | Regime short names as listed by list_filters().regimes[].value, e.g. [\"Russia\"] or [\"Iran\", \"Syria\"]. Unknown values are rejected as invalid_input. |\n| `sanctions_imposed` | array<string> | No | Measures as listed by list_filters().sanctions_imposed[].value, e.g. [\"Travel Ban\", \"Asset freeze\"]. The API needs each measure as its full option object, so the program looks them up in the live vocabulary; unknown values are rejected as invalid_input. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"exact\": false,\n  \"fuzzy\": false,\n  \"hits\": [\n    {\n      \"date_designated\": \"2001-02-23\",\n      \"designation_source\": \"UN\",\n      \"document_key\": \"AFG0012\",\n      \"entity_type\": \"Individual\",\n      \"highlights\": [],\n      \"ofsi_group_id\": \"7532\",\n      \"primary_name\": \"ABDUL ZAHIR Shams  Ur-Rahman\",\n      \"regime\": \"Afghanistan\",\n      \"sanctions_imposed\": \"Asset freeze, Travel Ban\",\n      \"score\": 1,\n      \"url\": \"https://search-uk-sanctions-list.service.gov.uk/designations/AFG0012/Individual\"\n    }\n  ],\n  \"next_continuation\": \"1\",\n  \"observed_at_ms\": 1798473574635,\n  \"page\": 0,\n  \"page_size\": 50,\n  \"query\": \"\",\n  \"total_count\": 6478\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `hits[].document_key` | The unique identifier assigned to the designation record, such as AFG0012 or RUS2106. |\n| `hits[].primary_name` | The primary recorded name of the sanctioned individual, entity, or ship. |\n| `hits[].entity_type` | The category of the subject, such as Individual, Entity, or Ship. |\n| `hits[].regime` | The specific UK sanctions regime under which the designation was enacted. |\n| `hits[].date_designated` | The date the sanction was imposed, formatted as an ISO 8601 date (YYYY-MM-DD). |\n| `hits[].sanctions_imposed` | A comma-separated string listing the specific legal measures applied, such as asset freezes or travel bans. |\n| `hits[].ofsi_group_id` | The numerical Office of Financial Sanctions Implementation group identifier, or null if unassigned. |\n| `hits[].score` | The numeric relevance score generated by the search query engine. |\n| `next_continuation` | The token (representing the next 0-based page index) to supply in the continuation request parameter to fetch subsequent results. |\n| `total_count` | The total number of designation records matching the search query and applied filters. |\n\n## Notes\n\n- To retrieve the complete designation profile, use the `hits[].document_key` value with the [search-uk-sanctions-list-service-gov-uk/get-designation](/apis/search-uk-sanctions-list-service-gov-uk/get-designation) endpoint.\n- Pagination is handled by passing the returned `next_continuation` value into the `continuation` field on subsequent requests while keeping other parameters identical.\n- Valid values for `regimes` and `sanctions_imposed` filters must match known entries, which can be retrieved via [search-uk-sanctions-list-service-gov-uk/list-filters](/apis/search-uk-sanctions-list-service-gov-uk/list-filters).\n- Data comes from UK Sanctions List Search and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/search-uk-sanctions-list-service-gov-uk/search-designations",
+  "created_at": "2026-12-28T15:24:26.053Z"
+}

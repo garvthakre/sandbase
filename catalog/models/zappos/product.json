@@ -1,0 +1,55 @@
+{
+  "name": "zappos/product",
+  "display_name": "Zappos Product",
+  "type": "api",
+  "vendor": "Zappos",
+  "vendor_slug": "zappos",
+  "description": "Check sizes, widths or colors in stock, prices per color, or the return policy for a Zappos product.",
+  "tags": [
+    "api",
+    "zappos",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "zappos",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/zappos/product"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A zappos.com product URL containing /product/<id>, e.g. https://www.zappos.com/p/womens-brooks-ghost-18/product/10041250/color/1141850."
+      },
+      "product_id": {
+        "type": "string",
+        "example": "10073436",
+        "description": "Zappos product id, e.g. 10041250. Give either this or url. Pattern: ^[0-9]{1,12}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Zappos Product API\n\nThe Zappos Product API retrieves product details, current pricing, color options, size and width availability, and return policies for an item on Zappos. It requires either a numeric Zappos product ID or a valid product page URL. The returned data includes SKU-level stock status across each size, width, and color variation.\n\n## Use cases\n\n- Verify the real-time stock availability for a specific shoe size and width.\n- Track color-specific markdowns, sale flags, and percentage discounts.\n- Extract product descriptions, feature bullet points, and high-resolution image links for catalog synchronization.\n- Display return policy details and shipping terms alongside product specifications.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/zappos/product\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"product_id\": \"10073436\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `product_id` | string | No | Zappos product id, e.g. 10041250. Give either this or url. Pattern: ^[0-9]{1,12}$. |\n| `url` | string | No | A zappos.com product URL containing /product/<id>, e.g. https://www.zappos.com/p/womens-brooks-ghost-18/product/10041250/color/1141850. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"brand\": \"Brooks\",\n  \"bullets\": [\n    \"Round-toe shape.\"\n  ],\n  \"category\": \"sneakers & athletic shoes\",\n  \"colors\": [\n    {\n      \"color\": \"Black/Silver Cloud/Cornflower\",\n      \"color_id\": \"1148200\",\n      \"final_sale\": false,\n      \"image\": \"https://m.media-amazon.com/images/I/81E8j7fRy-L._AC_SR768,1024_.jpg\",\n      \"in_stock\": true,\n      \"on_sale\": false,\n      \"original_price\": 149.95,\n      \"percent_off\": 0,\n      \"price\": 149.95,\n      \"sizes\": [\n        {\n          \"in_stock\": true,\n          \"size\": \"5\",\n          \"size_label\": \"5\",\n          \"width\": \"B - Medium\"\n        }\n      ],\n      \"style_id\": \"6746772\",\n      \"url\": \"https://www.zappos.com/p/womens-brooks-ghost-trail-2-black-silver-cloud-cornflower/product/10073436/color/1148200\",\n      \"width_dimension\": \"Width\",\n      \"widths\": [\n        \"B - Medium\"\n      ]\n    }\n  ],\n  \"currency\": \"USD\",\n  \"default_color_id\": \"1148200\",\n  \"description\": \"Designed for lightweight performance, breathable feel, and long-lasting comfort, the Brooks® Ghost Trail 2 Sneaker is the perfect addition to your footwear c...\",\n  \"gender\": \"women\",\n  \"name\": \"Ghost Trail 2\",\n  \"observed_at_ms\": 1798477329241,\n  \"on_sale\": false,\n  \"original_price\": 149.95,\n  \"percent_off\": 0,\n  \"price\": 149.95,\n  \"product_id\": \"10073436\",\n  \"product_type\": \"shoes\",\n  \"rating\": null,\n  \"review_count\": 0,\n  \"shipping_returns\": {\n    \"heading\": \"Free Shipping and Free Returns\",\n    \"policy_url\": \"https://www.zappos.com/c/shipping-and-returns\",\n    \"text\": \"If you are unsatisfied with your purchase from Zappos you may return it in its original condition for a full refund to your original form of payment within 6...\"\n  },\n  \"source_url\": \"https://www.zappos.com/p/womens-brooks-ghost-trail-2/product/10073436\",\n  \"url\": \"https://www.zappos.com/p/womens-brooks-ghost-trail-2/product/10073436\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `product_id` | The unique numerical identifier assigned to the product by Zappos. |\n| `price` | The current base selling price of the item as a float in the listed currency. |\n| `colors[].color_id` | The unique numeric identifier for a specific color variation. |\n| `colors[].price` | The specific selling price for this color variant as a float. |\n| `colors[].sizes[].size` | The shoe or apparel size measurement string for the variant item. |\n| `colors[].sizes[].width` | The designated width classification string, such as 'B - Medium'. |\n| `colors[].sizes[].in_stock` | Boolean indicating whether this specific size and width combination is currently available to purchase. |\n| `shipping_returns.text` | The plain text explanation of the shipping and return policy associated with the product. |\n| `observed_at_ms` | Unix timestamp in milliseconds indicating when the product data was retrieved. |\n\n## Notes\n\n- Requests require either a numeric `product_id` (1 to 12 digits) or a canonical Zappos `url` containing `/product/<id>`.\n- Product IDs can be discovered by querying [zappos/search](/apis/zappos/search).\n- Customer review ratings evaluate to `null` and `review_count` to `0` when a product has not yet received customer reviews.\n- Data comes from Zappos and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/zappos/product",
+  "created_at": "2026-12-28T15:42:16.691Z"
+}

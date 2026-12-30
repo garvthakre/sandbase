@@ -1,0 +1,62 @@
+{
+  "name": "safer-fmcsa-dot/get-sms-safety-records",
+  "display_name": "FMCSA SAFER and SMS carrier registry Get Sms Safety Records",
+  "type": "api",
+  "vendor": "FMCSA SAFER and SMS carrier registry",
+  "vendor_slug": "safer-fmcsa-dot",
+  "description": "You need the individual inspections, violations or crashes behind a carrier's SMS totals.",
+  "tags": [
+    "api",
+    "safer-fmcsa-dot",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "safer-fmcsa-dot",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/safer-fmcsa-dot/get-sms-safety-records"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "usdot_number"
+    ],
+    "properties": {
+      "basic": {
+        "type": "string",
+        "example": "all",
+        "description": "Restrict the export to one BASIC (the site's Download focus). Default all. crash_indicator exports crashes only."
+      },
+      "continuation": {
+        "type": "string",
+        "description": "Opaque cursor from a previous call's meta.page.next_cursor (the record offset); omit for the first page."
+      },
+      "usdot_number": {
+        "type": "string",
+        "example": "53467",
+        "description": "USDOT number (digits) or an SMS /SMS/Carrier/{dot}/ URL."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FMCSA SAFER and SMS carrier registry Get Sms Safety Records API\n\nThis endpoint returns the detailed safety records for a motor carrier from the FMCSA Safety Measurement System (SMS) over a 24-month period. It breaks down individual roadside inspections, recorded violations, involved vehicles, crashes, and serious violations. To retrieve records, provide a valid USDOT number and optionally filter by a specific Behavior Analysis and Safety Improvement Category (BASIC).\n\n## Use cases\n\n- Audit a carrier's historical roadside inspection reports and violation patterns before onboarding.\n- Inspect individual vehicle VINs and license plates involved in past safety incidents.\n- Review crash reports and serious violation logs behind a carrier's aggregate safety percentiles.\n- Track citation histories and out-of-service violations assigned to specific driver or vehicle units.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/safer-fmcsa-dot/get-sms-safety-records\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"usdot_number\": \"53467\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `basic` | string | No | Restrict the export to one BASIC (the site's Download focus). Default all. crash_indicator exports crashes only. |\n| `continuation` | string | No | Opaque cursor from a previous call's meta.page.next_cursor (the record offset); omit for the first page. |\n| `usdot_number` | string | Yes | USDOT number (digits) or an SMS /SMS/Carrier/{dot}/ URL. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"basic\": {\n    \"code\": 0,\n    \"name\": \"All\"\n  },\n  \"count\": 50,\n  \"crashes\": [],\n  \"inspections\": [\n    {\n      \"hazmat_inspection\": false,\n      \"inspection_date\": \"2026-06-26\",\n      \"level\": 3,\n      \"placardable_hazmat_vehicle_inspection\": false,\n      \"report_number\": \"AR5430001097\",\n      \"report_state\": \"AR\",\n      \"time_weight\": 3,\n      \"vehicles\": [\n        {\n          \"license_number\": \"W40840\",\n          \"license_state\": \"NE\",\n          \"unit\": 1,\n          \"unit_type\": \"Truck Tractor\",\n          \"vin\": \"3HSDZAPR2RN275835\"\n        }\n      ],\n      \"violations\": [\n        {\n          \"basic\": \"Unsafe Driving\",\n          \"code\": \"392.2-SLLLR\",\n          \"convicted_of_different_charge\": false,\n          \"description\": \"State/Local Laws - Lane restriction violation\",\n          \"out_of_service\": false,\n          \"time_severity_weight\": 3,\n          \"unit\": \"D\"\n        }\n      ]\n    }\n  ],\n  \"observed_at_ms\": 1798437117324,\n  \"offset\": 0,\n  \"page_size\": 50,\n  \"serious_violations\": [],\n  \"snapshot_date\": \"2026-11-27\",\n  \"source_url\": \"https://ai.fmcsa.dot.gov/SMS/Carrier/53467/Download.aspx?BASIC=0&FileType=XML\",\n  \"total_crashes\": 701,\n  \"total_inspections\": 12035,\n  \"total_records\": 12736,\n  \"total_serious_violations\": 0,\n  \"usdot_number\": \"53467\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total_records` | The total count of all records combined across inspections, crashes, and serious violations for the 24-month window. |\n| `snapshot_date` | The effective date of the FMCSA SMS monthly data snapshot in YYYY-MM-DD format. |\n| `inspections[].report_number` | The unique state-assigned identifier for the roadside inspection report. |\n| `inspections[].inspection_date` | The date the roadside inspection was performed in YYYY-MM-DD format. |\n| `inspections[].time_weight` | The FMCSA time weight multiplier applied to the inspection, ranging from 1 to 3 based on recency. |\n| `inspections[].vehicles[].vin` | The vehicle identification number (VIN) for the unit involved in the inspection. |\n| `inspections[].violations[].code` | The specific federal or state regulation section cited for the violation. |\n| `inspections[].violations[].out_of_service` | Indicates whether the cited violation resulted in an immediate out-of-service order. |\n| `total_crashes` | The total number of DOT-reportable crashes on the carrier's record over the 24-month timeframe. |\n\n## Notes\n\n- Results return up to 50 records per response; retrieve subsequent batches by passing the continuation cursor from the prior response.\n- Records are ordered sequentially through inspections, followed by crashes, and finally serious violations.\n- Filter by a single category such as 'crash_indicator' or specific BASICs using the 'basic' parameter, or retrieve higher-level metric percentiles via [safer-fmcsa-dot/get-sms-overview](/apis/safer-fmcsa-dot/get-sms-overview).\n- Data comes from FMCSA SAFER and SMS carrier registry and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/safer-fmcsa-dot/get-sms-safety-records",
+  "created_at": "2026-12-28T05:29:04.168Z"
+}

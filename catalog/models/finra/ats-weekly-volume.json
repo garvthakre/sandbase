@@ -1,0 +1,79 @@
+{
+  "name": "finra/ats-weekly-volume",
+  "display_name": "FINRA bond, equity short Ats Weekly Volume",
+  "type": "api",
+  "vendor": "FINRA bond, equity short",
+  "vendor_slug": "finra",
+  "description": "Which dark pools (ATS) or wholesalers (non_ats) traded a ticker most, or which stocks one ATS traded most.",
+  "tags": [
+    "api",
+    "finra",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "finra",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/finra/ats-weekly-volume"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "mpid": {
+        "type": "string",
+        "description": "4-character ATS MPID, e.g. JPBX or UBSA. ATS venue only. Pattern: ^[A-Za-z0-9]{4}$."
+      },
+      "tier": {
+        "type": "string",
+        "example": "T1",
+        "description": "Restrict to one tier: T1 (NMS Tier 1), T2 (other NMS) or OTCE (OTC equities)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Limit."
+      },
+      "venue": {
+        "type": "string",
+        "example": "ats",
+        "description": "ats for alternative trading systems, non_ats for other OTC (e.g. wholesaler) volume."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Offset."
+      },
+      "symbol": {
+        "type": "string",
+        "example": "AAPL",
+        "description": "Equity ticker, e.g. AAPL. Class shares may be written BRK.B, BRK/B or BRK-B. Pattern: ^[A-Za-z0-9][A-Za-z0-9./ -]*$."
+      },
+      "week_start": {
+        "type": "string",
+        "description": "YYYY-MM-DD of any day in the week (normalized to its Monday). Default: newest published week with data among the last 6. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FINRA bond, equity short Ats Weekly Volume API\n\nThis API returns weekly aggregate trading statistics—including share volume, trade counts, and dollar notional—broken down by alternative trading system (ATS) or non-ATS OTC participant. Requests accept an equity symbol, a specific ATS identifier (MPID), a target trading tier, a venue type, and a target week start date.\n\n## Use cases\n\n- Identify which dark pool venues executed the highest share volume for a specific stock in a given week.\n- Track the distribution of off-exchange wholesaler trading compared to alternative trading systems.\n- Inspect the most active equity symbols traded within a single dark pool operator by filtering on its MPID.\n- Analyze off-exchange market share and average trade size across Tier 1, Tier 2, or OTC equities.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/finra/ats-weekly-volume\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"symbol\": \"AAPL\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Limit. |\n| `mpid` | string | No | 4-character ATS MPID, e.g. JPBX or UBSA. ATS venue only. Pattern: ^[A-Za-z0-9]{4}$. |\n| `offset` | number | No | Offset. |\n| `symbol` | string | No | Equity ticker, e.g. AAPL. Class shares may be written BRK.B, BRK/B or BRK-B. Pattern: ^[A-Za-z0-9][A-Za-z0-9./ -]*$. |\n| `tier` | string | No | Restrict to one tier: T1 (NMS Tier 1), T2 (other NMS) or OTCE (OTC equities). |\n| `venue` | string | No | ats for alternative trading systems, non_ats for other OTC (e.g. wholesaler) volume. |\n| `week_start` | string | No | YYYY-MM-DD of any day in the week (normalized to its Monday). Default: newest published week with data among the last 6. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"limit\": 25,\n  \"mpid\": null,\n  \"next_offset\": 25,\n  \"observed_at_ms\": 1798477684672,\n  \"offset\": 0,\n  \"rows\": [\n    {\n      \"firm_crd\": null,\n      \"issue_name\": \"Apple Inc. Common Stock\",\n      \"last_updated\": \"2026-12-28\",\n      \"mpid\": \"UBSA\",\n      \"notional_usd\": 1464561809.26,\n      \"participant_name\": \"UBSA UBS ATS\",\n      \"rank\": 1,\n      \"share_of_total_pct\": 14.88,\n      \"shares\": 4218881,\n      \"symbol\": \"AAPL\",\n      \"tier\": \"T1\",\n      \"trades\": 86329,\n      \"week_start\": \"2026-12-07\"\n    }\n  ],\n  \"source\": \"otcMarket/weeklySummary\",\n  \"symbol\": \"AAPL\",\n  \"tier\": null,\n  \"tiers\": [\n    \"T1\"\n  ],\n  \"total\": 32,\n  \"total_shares\": 28357891,\n  \"total_trades\": 533636,\n  \"url\": \"https://otctransparency.finra.org/otctransparency/\",\n  \"venue\": \"ats\",\n  \"week_start\": \"2026-12-07\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `week_start` | The Monday start date of the reported trading week in YYYY-MM-DD format. |\n| `total_shares` | Total number of shares traded across all reporting participants for the specified criteria. |\n| `total_trades` | Total trade count reported across all reporting participants for the specified criteria. |\n| `rows[].mpid` | The 4-character Market Participant Identifier representing the executing ATS or firm. |\n| `rows[].participant_name` | The full commercial name of the executing venue or market participant. |\n| `rows[].shares` | Total number of shares executed by the participant during the target week. |\n| `rows[].trades` | Total number of distinct trade executions handled by the participant during the target week. |\n| `rows[].notional_usd` | Total dollar value traded through the venue for the ticker during the week, in US dollars. |\n| `rows[].share_of_total_pct` | Percentage of the ticker's total reported off-exchange volume captured by this specific participant. |\n| `rows[].tier` | Regulatory equity tier classification for the security, such as T1 for NMS Tier 1, T2, or OTCE. |\n\n## Notes\n\n- Dates passed to `week_start` are automatically normalized to the Monday of that week; if omitted, the API defaults to the newest published week with available data.\n- Data publication follows a standard lag: Tier 1 NMS equities are published 2 weeks after week end, while Tier 2 and OTC equities are published 4 weeks after.\n- Pagination is controlled using `limit` and `offset`, with `next_offset` indicating the offset value to request the next page.\n- For daily off-exchange short selling metrics rather than weekly participant breakdown, use [finra/short-volume-daily](/apis/finra/short-volume-daily).\n- Data comes from FINRA bond, equity short and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/finra/ats-weekly-volume",
+  "created_at": "2026-12-28T14:37:18.158Z"
+}

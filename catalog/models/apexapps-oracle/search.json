@@ -1,0 +1,68 @@
+{
+  "name": "apexapps-oracle/search",
+  "display_name": "Oracle Cloud Infrastructure price list Search",
+  "type": "api",
+  "vendor": "Oracle Cloud Infrastructure price list",
+  "vendor_slug": "apexapps-oracle",
+  "description": "Search Oracle Cloud Infrastructure price lists by keyword and currency to retrieve matching part details, metric units, tiers, and unit prices.",
+  "tags": [
+    "api",
+    "apexapps-oracle",
+    "gen-ai"
+  ],
+  "capabilities": [
+    "api",
+    "apexapps-oracle",
+    "gen-ai"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/apexapps-oracle/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "q"
+    ],
+    "properties": {
+      "q": {
+        "type": "string",
+        "example": "exascale storage",
+        "description": "Search terms, all of which must occur in the part's display name or service category."
+      },
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Matching parts per page (default 25)."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Matching parts to skip; pass the previous `next_cursor`."
+      },
+      "currency": {
+        "type": "string",
+        "example": "USD",
+        "description": "ISO 4217 currency of the price slice, e.g. `USD`, `EUR`, `JPY` (case-insensitive; default `USD`). Oracle published 50 currencies on 2026-10-17; a code it does not post fails with `not_found`. Pattern: ^[A-Za-z]{3}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Oracle Cloud Infrastructure price list Search API\n\nThis API searches Oracle Cloud Infrastructure price lists for parts whose display name or service category matches all specified query terms. It accepts search keywords, an optional three-letter currency code, and pagination parameters. The response includes matching part details, metric units, tiering structures, and unit prices.\n\n## Use cases\n\n- Look up part numbers and unit pricing for specific hardware shapes like GPU H100 instances.\n- Retrieve all billing line items associated with storage products such as block volumes or Exascale storage.\n- Find pricing metrics and rates for database services using keywords like autonomous.\n- Verify product availability and billing models across different regional price lists.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/apexapps-oracle/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"q\": \"exascale storage\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `currency` | string | No | ISO 4217 currency of the price slice, e.g. `USD`, `EUR`, `JPY` (case-insensitive; default `USD`). Oracle published 50 currencies on 2026-10-17; a code it does not post fails with `not_found`. Pattern: ^[A-Za-z]{3}$. |\n| `limit` | number | No | Matching parts per page (default 25). |\n| `offset` | number | No | Matching parts to skip; pass the previous `next_cursor`. |\n| `q` | string | Yes | Search terms, all of which must occur in the part's display name or service category. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"currency\": \"USD\",\n  \"limit\": 25,\n  \"match_count\": 2,\n  \"next_cursor\": null,\n  \"observed_at_ms\": 1798475699829,\n  \"offset\": 0,\n  \"parts_returned\": 2,\n  \"publication_id\": \"2026-12-10T17:15:23.037Z\",\n  \"q\": \"exascale storage\",\n  \"record_count\": 2,\n  \"records\": [\n    {\n      \"currency\": \"USD\",\n      \"derived_fields\": [\n        \"region\"\n      ],\n      \"description\": null,\n      \"display_name\": \"Oracle Exadata Exascale VM Filesystem Storage\",\n      \"effective_at\": \"2026-12-10T17:15:23.037Z\",\n      \"memory_gb\": null,\n      \"metric_name\": \"Gigabyte (GB) Storage Capacity Per Month\",\n      \"operating_system\": null,\n      \"part_number\": \"B107951\",\n      \"price_model\": \"PAY_AS_YOU_GO\",\n      \"publication_id\": \"2026-12-10T17:15:23.037Z\",\n      \"range_max\": null,\n      \"range_min\": null,\n      \"region\": \"global\",\n      \"retrieved_at\": \"2026-12-28T16:34:59Z\",\n      \"service_category\": \"Exadata Exascale Infrastructure\",\n      \"shape\": null,\n      \"source_record_id\": \"oracle:B107951:USD:0\",\n      \"source_url\": \"https://apexapps.oracle.com/pls/apex/cetools/api/v1/products/?partNumber=B107951&currencyCode=USD\",\n      \"tenancy\": null,\n      \"term_type\": \"on_demand\",\n      \"tier_count\": 1,\n      \"tier_index\": 0,\n      \"unit_price\": 0.0999,\n      \"vcpu\": null\n    }\n  ],\n  \"retrieved_at\": \"2026-12-28T16:34:59Z\",\n  \"source_url\": \"https://apexapps.oracle.com/pls/apex/cetools/api/v1/products/?currencyCode=USD\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `currency` | The three-letter ISO 4217 currency code used for the returned pricing records. |\n| `match_count` | The total number of unique parts matching the search query across all pages. |\n| `next_cursor` | The offset value to pass into subsequent requests to fetch the next page of parts, or null if on the last page. |\n| `records[].part_number` | The unique Oracle part identifier code for the product or service. |\n| `records[].display_name` | The human-readable title of the Oracle Cloud Infrastructure product. |\n| `records[].service_category` | The broader service taxonomy or product grouping to which the part belongs. |\n| `records[].metric_name` | The measurement unit and billing interval applied to the rate, such as Gigabyte Storage Capacity Per Month. |\n| `records[].unit_price` | The rate charged per billing unit in the designated currency. |\n| `records[].price_model` | The billing structure applied to the part, such as PAY_AS_YOU_GO. |\n\n## Notes\n\n- The search query in `q` is split by whitespace and requires every term to appear case-insensitively within either the display name or service category.\n- Pagination uses `limit` and `offset`; supply the `next_cursor` value to `offset` to navigate to the subsequent page.\n- The `currency` parameter expects a 3-character ISO 4217 string (defaults to USD); invalid or unsupported currencies result in a not_found error.\n- Queries with no matching parts return an empty `records` list with a `match_count` of 0, but full price sheets can be browsed sequentially using [apexapps-oracle/records-list](/apis/apexapps-oracle/records-list).\n- Data comes from Oracle Cloud Infrastructure price list and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/apexapps-oracle/search",
+  "created_at": "2026-12-28T13:57:45.857Z"
+}

@@ -1,0 +1,90 @@
+{
+  "name": "amazon-jobs/search-jobs",
+  "display_name": "Amazon Jobs Search Jobs",
+  "type": "api",
+  "vendor": "Amazon Jobs",
+  "vendor_slug": "amazon-jobs",
+  "description": "Finding open roles at Amazon or AWS by keyword, country, city, or job category.",
+  "tags": [
+    "api",
+    "amazon-jobs",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "amazon-jobs",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/amazon-jobs/search-jobs"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "city": {
+        "type": "string",
+        "description": "Filter by city name (e.g. Seattle, Redmond)."
+      },
+      "sort": {
+        "type": "string",
+        "example": "relevant",
+        "description": "Sort order (default relevant)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Results per page (default 10, max 100)."
+      },
+      "query": {
+        "type": "string",
+        "description": "Search query string (e.g. software, machine learning)."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Zero-based result offset (default 0)."
+      },
+      "country": {
+        "type": "string",
+        "description": "ISO 3-letter country code (e.g. USA, GBR, IND, DEU, CAN). Pattern: ^[A-Za-z]{2,3}$."
+      },
+      "category": {
+        "type": "string",
+        "description": "Filter by job category slug (e.g. software-development)."
+      },
+      "continuation": {
+        "type": "string",
+        "description": "Opaque offset cursor returned by a previous page."
+      },
+      "schedule_type": {
+        "type": "string",
+        "example": "Full-Time",
+        "description": "Filter by schedule type."
+      },
+      "business_category": {
+        "type": "string",
+        "description": "Filter by Amazon business category slug (e.g. aws, alexa)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Amazon Jobs Search Jobs API\n\nThis API returns a paginated list of open positions from Amazon Jobs, including job titles, locations, organizational categories, and application URLs. All request parameters are optional, allowing searches to be filtered by text query, country, city, business category, job category, or schedule type.\n\n## Use cases\n\n- Monitoring software development vacancies across specific Amazon hub cities.\n- Tracking hiring volume across specific business units like AWS or Alexa.\n- Aggregating full-time Amazon job listings into a localized career portal.\n- Filtering open roles by job category and ISO country code.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/amazon-jobs/search-jobs\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `business_category` | string | No | Filter by Amazon business category slug (e.g. aws, alexa). |\n| `category` | string | No | Filter by job category slug (e.g. software-development). |\n| `city` | string | No | Filter by city name (e.g. Seattle, Redmond). |\n| `continuation` | string | No | Opaque offset cursor returned by a previous page. |\n| `country` | string | No | ISO 3-letter country code (e.g. USA, GBR, IND, DEU, CAN). Pattern: ^[A-Za-z]{2,3}$. |\n| `limit` | number | No | Results per page (default 10, max 100). |\n| `offset` | number | No | Zero-based result offset (default 0). |\n| `query` | string | No | Search query string (e.g. software, machine learning). |\n| `schedule_type` | string | No | Filter by schedule type. |\n| `sort` | string | No | Sort order (default relevant). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"items\": [\n    {\n      \"business_category\": \"kindlecontent\",\n      \"city\": \"Dubai\",\n      \"company_name\": \"Souq.com FZ LLC\",\n      \"country_code\": \"ARE\",\n      \"description_short\": \"Are you passionate about helping businesses grow and thrive? Amazon is looking for a motivated and customer-focused Account Representative to join our Sales ...\",\n      \"id\": \"a9987713-0f3f-4199-816e-8184ebf3a28d\",\n      \"id_icims\": \"10602081\",\n      \"job_category\": \"Sales, Advertising, & Account Management\",\n      \"job_family\": \"Sales/Account Management\",\n      \"location\": \"AE, Dubai\",\n      \"normalized_location\": \"Dubai, ARE\",\n      \"posted_date\": \"November 11, 2026\",\n      \"schedule_type\": \"full-time\",\n      \"state\": null,\n      \"team\": null,\n      \"title\": \"Account Manager\",\n      \"updated_time\": \"20 minutes\",\n      \"url\": \"https://www.amazon.jobs/en/jobs/10602081/account-manager\"\n    }\n  ],\n  \"limit\": 10,\n  \"offset\": 0,\n  \"query\": null,\n  \"source_url\": \"https://www.amazon.jobs/en/search.json?offset=0&result_limit=10\",\n  \"total\": 10000\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `items[].id` | Unique UUID assigned to the job listing. |\n| `items[].id_icims` | Internal requisition identifier for the job post. |\n| `items[].title` | Official job title of the position. |\n| `items[].business_category` | Slug identifier for the Amazon business unit or division. |\n| `items[].normalized_location` | Standardized location string formatted with city, province or state (when available), and 3-letter ISO country code. |\n| `items[].posted_date` | Date the listing was posted, formatted as a human-readable date string. |\n| `items[].url` | Direct link to the job posting page on amazon.jobs. |\n| `total` | Total count of job openings matching the search criteria. |\n\n## Notes\n\n- Pagination is controlled using the 'limit' (default 10, max 100) and 'offset' parameters, or by passing the 'continuation' token returned from a previous page.\n- The 'country' filter accepts 2- or 3-letter ISO country codes such as USA, GBR, or IND.\n- Detailed descriptions and requirements for a specific listing can be retrieved using [amazon-jobs/get-job](/apis/amazon-jobs/get-job).\n- Data comes from Amazon Jobs and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/amazon-jobs/search-jobs",
+  "created_at": "2026-12-28T04:10:33.201Z"
+}

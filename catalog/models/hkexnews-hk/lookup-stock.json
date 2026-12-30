@@ -1,0 +1,63 @@
+{
+  "name": "hkexnews-hk/lookup-stock",
+  "display_name": "HKEXnews Lookup Stock",
+  "type": "api",
+  "vendor": "HKEXnews",
+  "vendor_slug": "hkexnews-hk",
+  "description": "Before search_announcements when you know a stock code or company name but not the HKEXnews stock_id.",
+  "tags": [
+    "api",
+    "hkexnews-hk",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "hkexnews-hk",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/hkexnews-hk/lookup-stock"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "query": {
+        "type": "string",
+        "example": "700",
+        "description": "Stock code (digits, e.g. 700 or 00700) or a company name fragment (e.g. Tencent)."
+      },
+      "status": {
+        "type": "string",
+        "example": "active",
+        "description": "Which securities to search: active (default, currently listed) or inactive (delisted)."
+      },
+      "language": {
+        "type": "string",
+        "example": "en",
+        "description": "Language of the returned names: en (default) or zh (Traditional Chinese)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# HKEXnews Lookup Stock API\n\nThis API resolves a stock code prefix or company name fragment into matching HKEXnews securities, returning their internal stock identifier, normalized five-digit code, and short name. It requires a search query and optionally accepts language preference and listing status filters.\n\n## Use cases\n\n- Look up the internal stock_id needed to search corporate filings in the announcement search endpoint.\n- Normalize short stock tickers into padded five-digit HKEX stock codes.\n- Power autocomplete search bars for listed Hong Kong equities by company name fragment.\n- Locate historical identifiers for delisted securities by filtering for inactive status.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/hkexnews-hk/lookup-stock\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"700\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `language` | string | No | Language of the returned names: en (default) or zh (Traditional Chinese). |\n| `query` | string | Yes | Stock code (digits, e.g. 700 or 00700) or a company name fragment (e.g. Tencent). |\n| `status` | string | No | Which securities to search: active (default, currently listed) or inactive (delisted). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 1,\n  \"language\": \"en\",\n  \"market\": \"SEHK\",\n  \"observed_at_ms\": 1798474724459,\n  \"query\": \"700\",\n  \"results\": [\n    {\n      \"name\": \"TENCENT\",\n      \"stock_code\": \"00700\",\n      \"stock_id\": 7609\n    }\n  ],\n  \"source_url\": \"https://www1.hkexnews.hk/search/prefix.do?callback=callback&lang=EN&type=A&name=700&market=SEHK\",\n  \"status\": \"active\",\n  \"truncated\": true\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of security matches returned in the results array. |\n| `query` | The search term supplied in the request, such as a partial stock code or name. |\n| `status` | The listing status filter applied to the search, either \"active\" or \"inactive\". |\n| `observed_at_ms` | Unix timestamp in milliseconds recording when the lookup was executed. |\n| `results[].stock_id` | Internal HKEXnews numeric identifier for the security, used as a filter in subsequent API requests. |\n| `results[].stock_code` | Five-digit Hong Kong stock exchange security code formatted as a zero-padded string. |\n| `results[].name` | Company or security short name displayed in the requested language. |\n| `truncated` | Boolean flag indicating whether the result set was capped because matching securities exceeded the maximum limit. |\n\n## Notes\n\n- A numeric `query` evaluates as a stock code prefix, while any non-digit characters trigger a company name partial match.\n- Pass the returned `results[].stock_id` to [hkexnews-hk/search-announcements](/apis/hkexnews-hk/search-announcements) to retrieve corporate filings for that entity.\n- Set `status` to `inactive` to look up delisted or suspended securities; omitted or `active` only returns current listings.\n- Data comes from HKEXnews and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/hkexnews-hk/lookup-stock",
+  "created_at": "2026-12-28T14:48:17.56Z"
+}

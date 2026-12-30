@@ -1,0 +1,53 @@
+{
+  "name": "carbon-arc/analysis-text-to-insight",
+  "display_name": "Carbon Arc Analysis Text to Insight",
+  "type": "api",
+  "vendor": "Carbon Arc",
+  "vendor_slug": "carbon-arc",
+  "description": "Answer a natural-language analytical question against Carbon Arc's hosted data panels and internal document archive (1000 credits per successful call).",
+  "tags": [
+    "api",
+    "carbon-arc",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "carbon-arc",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/carbon-arc/analysis-text-to-insight"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "question"
+    ],
+    "properties": {
+      "question": {
+        "type": "string",
+        "example": "Show Walmart monthly card spend in 2024",
+        "description": "Natural-language analytical question naming both an entity/scope and a specific metric or archive document topic (alias: 'query'). Do not pass entity_id, insight_id, or filters here. Use only geographic/dimensional breakdowns supported by the dataset (for example US, State, DMA, CBSA or Zip Code for US card spend, not City). Examples: 'Show Walmart monthly card spend in 2024', 'Top 10 retailers by card spend in 2024', 'What did Walmart management say about margin pressure on the last earnings call?'"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (2 * Math.max(1.0, Math.min(1.0, (output.data?.metadata?.frameworks != nil ? len(output.data.metadata.frameworks) : 1) * 1.0)))",
+    "formula_variables": [],
+    "reference_price": 2
+  },
+  "readme": "# Carbon Arc Analysis Text to Insight API\n\nThe MCP tool result: content blocks, and structuredContent when the server sends it.\n\n## When to use\n\nAnswer a natural-language analytical question against Carbon Arc's hosted data panels and internal document archive (1000 credits per successful call).\n\nPass a single `question` string (alias: `query`). Do not pass `entity_id`, `insight_id`, `filters`, or `limit` to this tool; put the company/entity, metric, date range, and breakdown directly in `question`.\n\nReturns markdown tables for quantitative metrics (card spend, foot traffic, app downloads, web traffic, rankings, trends) or cited narrative analysis from Carbon Arc's ingested archive (SEC 10-K/10-Q filings, earnings transcripts, company/market news, bull/bear theses). Does not browse the live web.\n\nSupported query shapes and examples:\n- timeseries (default): { question: \"Show Walmart monthly card spend in 2024\" }\n- summary: { question: \"Total card spend for Walmart and Target in Q1 2024\" }\n- ranking: { question: \"Top 10 retailers by card spend in 2024\" }\n- ranking_timeseries: { question: \"Show monthly card spend trends for the top 5 retailers in 2024\" }\n- list: { question: \"What platforms had advertising spend for Walmart in 2024?\" }\n- archive docs: { question: \"What did Walmart management say about margin pressure on the last earnings call?\" }\n\nSupported and unsupported breakdowns (check before calling):\nBreakdowns vary by metric, and a request for an unsupported one fails. `discovery/discover_frameworks` (0 credits) lists the geographies, date grains, filters and date range for an entity and metric. `discovery/data_library` returns dataset-level `geographic_availability`, which can differ from what one metric supports.\n- US card spend (insight 626, 2019-Present): US national, State, DMA, CBSA and Zip Code. No City (city-level card spend requests fail).\n- EU card spend: Country only (no city, state, or zip).\n- Foot traffic (insight 45862, 2019-Present): US national, State, DMA and CBSA, plus Zip Code for some brands. No City or Venue.\n- App downloads and users: Country and US only.\n- Web traffic (insight 379): Worldwide, Country, US, State, DMA, CBSA and Zip Code.\n\nFor an exact state, metro or date range, use `analysis/framework_to_insight`: it takes them as fields instead of reading them from the question.\n\nWhen to use another Carbon Arc tool first (0 credits):\n- Check available entities, metrics, and breakdowns: `discovery/search_entities`, `discovery/search_insights`, then `discovery/discover_frameworks`.\n- Check dataset coverage, history, and `geographic_availability`: `discovery/data_library` or `discovery/ontology`.\n- Look up named events (earnings, macro, calendar) before referencing them in `question`: `events/search_events`.\n\nTo avoid validation errors: always include both a named entity/scope and a specific metric or document topic (bare entity names like \"Walmart\" are rejected), use only geographic and dimensional breakdowns supported by the target dataset, and bound date ranges/granularity (for example monthly over 1 year rather than multi-year daily) so results stay within size limits.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/carbon-arc/analysis-text-to-insight\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"question\": \"Show Walmart monthly card spend in 2024\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `question` | string | Yes | Natural-language analytical question naming both an entity/scope and a specific metric or archive document topic (alias: 'query'). Do not pass entity_id, insight_id, or filters here. Use only geographic/dimensional breakdowns supported by the dataset (for example US, State, DMA, CBSA or Zip Code for US card spend, not City). Examples: 'Show Walmart monthly card spend in 2024', 'Top 10 retailers by card spend in 2024', 'What did Walmart management say about margin pressure on the last earnings call?' |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"data\": \"\\n            ### Detailed Results\\n            - **Entities:** Walmart (retailer)\\n            - **Insights:** Credit Card Spend\\n            - **Data Asset:** ...\",\n  \"metadata\": {\n    \"frameworks\": [\n      {\n        \"available_aggregate_options\": [\n          \"sum\"\n        ],\n        \"available_date_resolutions\": [\n          \"day\"\n        ],\n        \"available_location_resolutions\": [\n          \"us\"\n        ],\n        \"data_cutoff_constraint_implemented\": \"False\",\n        \"data_cutoff_implemented_end_date\": \"2024-12-31\",\n        \"default_date_range_applied\": \"False\",\n        \"entities\": [\n          {\n            \"entity_domain\": null,\n            \"entity_domain_label\": null,\n            \"entity_id\": 28368,\n            \"entity_label\": \"Walmart\",\n            \"entity_representation\": \"retailer\"\n          }\n        ],\n        \"framework_request\": {\n          \"aggregate\": \"sum\",\n          \"entities\": [\n            {\n              \"carc_id\": 28368,\n              \"representation\": \"retailer\"\n            }\n          ],\n          \"filters\": {\n            \"date_range\": {\n              \"end_date\": \"2024-12-31\",\n              \"start_date\": \"2024-01-01\"\n            },\n            \"date_resolution\": \"month\",\n            \"filters\": {},\n            \"location_resolution\": \"us\"\n          },\n          \"insight\": {\n            \"insight_id\": 626\n          }\n        },\n        \"insights\": [\n          {\n            \"insight_id\": 626,\n            \"insight_label\": \"Credit Card Spend\",\n            \"insight_type\": null,\n            \"insight_type_label\": null,\n            \"last_data_refresh\": \"2026-12-28T18:34:02\",\n            \"subject_id\": null,\n            \"subject_key\": null,\n            \"subject_label\": null,\n            \"topic_id\": null,\n            \"topic_key\": null,\n            \"topic_label\": null\n          }\n        ],\n        \"last_data_refresh\": \"2026-12-28T18:34:02\",\n        \"table_max_date_constraint_implemented\": \"False\"\n      }\n    ],\n    \"queue_wait_seconds\": 0\n  },\n  \"system_instructions\": \"CRITICAL: When presenting these results to the user, you MUST display the complete response starting from the '### Detailed Results' header. This includes th...\"\n}\n```\n\n## Notes\n\n- Data comes from Carbon Arc and is returned as the source publishes it.\n\n## Pricing\n\n$2 per analysis call returned, up to 1 per call ($2). Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/carbon-arc/analysis-text-to-insight",
+  "created_at": "2026-12-28T14:16:02.964Z"
+}

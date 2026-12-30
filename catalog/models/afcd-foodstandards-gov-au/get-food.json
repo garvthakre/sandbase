@@ -1,0 +1,55 @@
+{
+  "name": "afcd-foodstandards-gov-au/get-food",
+  "display_name": "Australian Food Composition Database Get Food",
+  "type": "api",
+  "vendor": "Australian Food Composition Database",
+  "vendor_slug": "afcd-foodstandards-gov-au",
+  "description": "After search_foods, list_foods_in_group or foods_by_nutrient returned a pfk, or when the user pastes an AFCD food URL.",
+  "tags": [
+    "api",
+    "afcd-foodstandards-gov-au",
+    "places"
+  ],
+  "capabilities": [
+    "api",
+    "afcd-foodstandards-gov-au",
+    "places"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/afcd-foodstandards-gov-au/get-food"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "pfk": {
+        "type": "string",
+        "example": "F008785",
+        "description": "Public Food Key such as F008785 (Vegemite); case-insensitive. Give either pfk or url. Pattern: ^[Ff][0-9]{6}$."
+      },
+      "url": {
+        "type": "string",
+        "description": "An AFCD food page URL (https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd/search/food/F008785) or legacy link (https://afcd.foodstandards.gov.au/foodDetails.aspx?PFKID=F008785)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Australian Food Composition Database Get Food API\n\nThis API retrieves the complete Australian Food Composition Database (AFCD) record for an individual food item. It returns identity details, AUSNUT classifications, derivation notes, sampling information, and full nutrient breakdowns per 100 g. Requests require either a case-insensitive Public Food Key (PFK) or an AFCD food page URL.\n\n## Use cases\n\n- Look up the complete nutrient profile of a food item identified via search_foods.\n- Retrieve official Australian nutrient reference values for specific branded or generic foods.\n- Parse legacy AFCD URLs directly to extract structured food composition data.\n- Audit the derivation methods, nitrogen factors, and scientific references used for food analysis.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/afcd-foodstandards-gov-au/get-food\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"pfk\": \"F008785\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `pfk` | string | No | Public Food Key such as F008785 (Vegemite); case-insensitive. Give either pfk or url. Pattern: ^[Ff][0-9]{6}$. |\n| `url` | string | No | An AFCD food page URL (https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd/search/food/F008785) or legacy link (https://afcd.foodstandards.gov.au/foodDetails.aspx?PFKID=F008785). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"analysed_portion\": \"100%\",\n  \"classification_id\": 31102,\n  \"classification_name\": \"Yeast extracts\",\n  \"derivation\": \"Analysed\",\n  \"description\": \"Commercial, thick dark brown, salty concentrated yeast extract spread made by treating yeast with acid. Contains added salt, and vitamins B1, B2 and B3.\",\n  \"fat_factor\": 0.8,\n  \"food_group\": \"Miscellaneous\",\n  \"food_group_id\": 2,\n  \"inclusions\": null,\n  \"measurements\": [\n    {\n      \"amount\": 100,\n      \"measurement\": \"100 g\"\n    }\n  ],\n  \"name\": \"Spread, yeast, vegemite\",\n  \"nitrogen_factor\": 5.7,\n  \"nutrient_count\": 131,\n  \"nutrients\": [\n    {\n      \"category\": \"Proximates\",\n      \"decimal_places\": 0,\n      \"name\": \"Energy, without dietary fibre\",\n      \"nutrient_id\": \"ENERGY-04\",\n      \"units\": \"kJ\",\n      \"value_per_100\": 631\n    }\n  ],\n  \"observed_at_ms\": 1798478225498,\n  \"pfk\": \"F008785\",\n  \"references\": [\n    {\n      \"reference_desc\": \"Australian Government Analytical Laboratory. (1991) Analysis of Breakfast Cereals. Unpublished, commissioned laboratory report to National Food Authority.\",\n      \"reference_id\": 46,\n      \"reference_key\": \"1990 Cereals and cereal products\"\n    }\n  ],\n  \"sampling_details\": \"The majority of nutrient data were derived from individual and composite samples of 8 purchases of Kraft Vegemite purchased nationally in each state and terr...\",\n  \"scientific_name\": null,\n  \"source_url\": \"https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd/search/api/foods/F008785\",\n  \"specific_gravity\": 0,\n  \"sub_food_group\": \"Yeast, and yeast vegetable or meat extracts\",\n  \"sub_food_group_id\": 11,\n  \"unanalysed_portion\": \"0%\",\n  \"url\": \"https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd/search/food/F008785\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `pfk` | The unique Public Food Key identifying the food item, formatted as an F followed by six digits. |\n| `name` | The standard common name of the food item in the database. |\n| `description` | A detailed description of the food, including processing methods and added ingredients. |\n| `food_group` | The broad food classification category name, such as Miscellaneous. |\n| `nutrient_count` | Total count of individual nutrient measurements available for this food item. |\n| `nutrients[].category` | The broad grouping for the nutrient, such as Proximates, Minerals, or Vitamins. |\n| `nutrients[].units` | The specific unit of measurement for the nutrient value, such as kJ or g. |\n| `nutrients[].value_per_100` | The quantity of the nutrient per 100 grams of the food item. |\n| `sampling_details` | Text describing the laboratory sampling methods, sample sources, and geographical coverage. |\n| `references[].reference_desc` | The citation or derivation description for the underlying nutrient determination. |\n\n## Notes\n\n- You must supply either `pfk` (matching the pattern `^[Ff][0-9]{6}$`) or a valid AFCD `url` in the request.\n- If the provided key or URL does not match an existing database entry, the API returns `not_found`.\n- Public Food Keys can be discovered using [afcd-foodstandards-gov-au/search-foods](/apis/afcd-foodstandards-gov-au/search-foods) or [afcd-foodstandards-gov-au/list-foods-in-group](/apis/afcd-foodstandards-gov-au/list-foods-in-group).\n- Data comes from Australian Food Composition Database and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/afcd-foodstandards-gov-au/get-food",
+  "created_at": "2026-12-28T13:53:55.725Z"
+}

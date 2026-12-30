@@ -1,10 +1,10 @@
 # Google models and data APIs on SandBase · Pricing and examples
 
-70 models · 42 data APIs
+70 models · 46 data APIs
 
 Choose a category, then open an ID for pricing, inputs and code examples.
 
-- [Data APIs (42)](#data-apis)
+- [Data APIs (46)](#data-apis)
 - [Language models (24)](#language-models)
 - [Audio models (9)](#audio-models)
 - [Video models (26)](#video-models)
@@ -39,14 +39,18 @@ Choose a category, then open an ID for pricing, inputs and code examples.
 | [`google/forums`](../models/google/forums.md) | Get Google's Forums results for a query: discussion threads from Reddit, Quora and other forums with title, snippet, source and answer… | $0.01 per call |
 | [`google/gemini-answer`](../models/google/gemini-answer.md) | Get the answer Google Gemini gives for a question in the Gemini web app, with answer text, cited sources and a token for follow-up… | $0.01 per call |
 | [`google/images`](../models/google/images.md) | Run a Google Images search and get structured results: image URLs, dimensions, titles, and source pages. | variable (reference: $0.00085) |
+| [`google/job`](../models/google/job.md) | Fetch detailed information for a single job opening using a listing token from a search result. Returns full job descriptions, direct… | variable (reference: $0.00085) |
 | [`google/jobs`](../models/google/jobs.md) | Search job listings aggregated by Google Jobs with title, company, location, posting date, salary and apply links, filtered by location… | $0.01 per call |
 | [`google/lens`](../models/google/lens.md) | Reverse image search: find web pages and visual matches for an image URL. | variable (reference: $0.00085) |
 | [`google/local`](../models/google/local.md) | Search local businesses on Google by keyword and location, with name, rating, reviews, address, hours, phone and place ID. | $0.01 per call |
+| [`google/local-services`](../models/google/local-services.md) | Search local service advertisements, business ratings, contact phone numbers, and operating hours by trade query and location identifier. | $0.01 per call |
 | [`google/news`](../models/google/news.md) | Search Google News by keyword, topic or publication and get headlines with source, date, thumbnail and story clusters, localized by… | $0.01 per call |
 | [`google/patent-details`](../models/google/patent-details.md) | Get a Google Patents record by patent ID with title, abstract, claims, inventors, assignees, dates, classifications, citations and family… | $0.01 per call |
 | [`google/patents`](../models/google/patents.md) | Search Google Patents with title, patent number, inventor, assignee, key dates, and PDF link. | variable (reference: $0.00085) |
 | [`google/places-sites`](../models/google/places-sites.md) | Retrieve directories, guides, and place comparison results from the Google Places sites tab for a target search query. | $0.01 per call |
 | [`google/related-questions`](../models/google/related-questions.md) | Retrieve additional People Also Ask questions from Google search results using a continuation token. | $0.01 per call |
+| [`google/resolve-links`](../models/google/resolve-links.md) | Look up destination web addresses from Google redirect links found in search, video, jobs, or AI Overview results. Submit a list of Google… | variable (reference: $0.0005) |
+| [`google/reverse-image`](../models/google/reverse-image.md) | Search Google using an image link to retrieve matching web pages and related visual search results. Accepts an image URL alongside… | $0.01 per call |
 | [`google/scholar`](../models/google/scholar.md) | Search Google Scholar for academic papers with title, authors, citation count, and PDF link. | variable (reference: $0.00085) |
 | [`google/scholar-author`](../models/google/scholar-author.md) | Get a Google Scholar author profile by author ID with affiliation, interests, citation counts, h-index, co-authors and article list. | $0.01 per call |
 | [`google/scholar-case-law`](../models/google/scholar-case-law.md) | Retrieve legal case details from Google Scholar using a case identifier. The response contains court data, citations, dates, and query… | $0.01 per call |

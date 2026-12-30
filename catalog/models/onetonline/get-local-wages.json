@@ -1,0 +1,62 @@
+{
+  "name": "onetonline/get-local-wages",
+  "display_name": "O*NET OnLine Get Local Wages",
+  "type": "api",
+  "vendor": "O*NET OnLine",
+  "vendor_slug": "onetonline",
+  "description": "'How much does a software developer make in California / near 94105?': state, metro and national salary ranges for an O*NET-SOC code.",
+  "tags": [
+    "api",
+    "onetonline",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "onetonline",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/onetonline/get-local-wages"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "code"
+    ],
+    "properties": {
+      "zip": {
+        "type": "string",
+        "description": "Five-digit US ZIP code; adds the ZIP's area and its state."
+      },
+      "code": {
+        "type": "string",
+        "example": "15-1252.00",
+        "description": "O*NET-SOC code such as 15-1252.00 (or SOC 15-1252)."
+      },
+      "state": {
+        "type": "string",
+        "example": "CA",
+        "description": "US state or territory postal code (CA, NY, PR). At most one of state and zip; neither gives the national row only."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# O*NET OnLine Get Local Wages API\n\nThis API returns annual and hourly wage distributions—including 10th, 25th, median, 75th, and 90th percentiles—for an occupation across national, state, and metropolitan areas. It requires an O*NET-SOC code and optionally accepts a US state code or a five-digit ZIP code to localize the results.\n\n## Use cases\n\n- Benchmarking salary ranges for job postings based on regional market rates.\n- Comparing cost-of-labor and wage variations across different metropolitan areas within a state.\n- Displaying expected hourly and annual pay bands on career exploration portals.\n- Evaluating entry-level (10th percentile) to senior (90th percentile) compensation tiers for workforce compensation planning.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/onetonline/get-local-wages\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"code\": \"15-1252.00\", \"state\": \"CA\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `code` | string | Yes | O*NET-SOC code such as 15-1252.00 (or SOC 15-1252). |\n| `state` | string | No | US state or territory postal code (CA, NY, PR). At most one of state and zip; neither gives the national row only. |\n| `zip` | string | No | Five-digit US ZIP code; adds the ZIP's area and its state. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"attribution\": \"This includes information from O*NET OnLine by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA). Used under the CC BY 4.0 lic...\",\n  \"code\": \"15-1252.00\",\n  \"count\": 29,\n  \"license_url\": \"https://www.onetonline.org/help/license\",\n  \"locations\": [\n    {\n      \"annual\": {\n        \"median\": 135980,\n        \"p10\": 82460,\n        \"p25\": 105210,\n        \"p75\": 171980,\n        \"p90\": 214670\n      },\n      \"hourly\": {\n        \"median\": 65.38,\n        \"p10\": 39.64,\n        \"p25\": 50.58,\n        \"p75\": 82.68,\n        \"p90\": 103.21\n      },\n      \"location\": \"United States\"\n    }\n  ],\n  \"observed_at_ms\": 1798442824835,\n  \"source_url\": \"https://www.onetonline.org/link/localwagestable/15-1252.00/LocalWages_15-1252.00.csv?fmt=csv&st=CA\",\n  \"state\": \"CA\",\n  \"wage_source\": \"Bureau of Labor Statistics Occupational Employment and Wage Statistics, as published by O*NET OnLine\",\n  \"zip\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `code` | The O*NET-SOC occupation code matching the query, such as 15-1252.00. |\n| `count` | The total number of geographic location entries returned in the locations array. |\n| `locations[].location` | The name of the geographic area, representing the nation, a state, or a metropolitan/nonmetropolitan area. |\n| `locations[].annual.median` | The median annual wage in US dollars for the occupation in the specified location. |\n| `locations[].annual.p10` | The 10th percentile annual wage in US dollars. |\n| `locations[].annual.p90` | The 90th percentile annual wage in US dollars. |\n| `locations[].hourly.median` | The median hourly wage in US dollars for the occupation in the specified location. |\n| `locations[].hourly.p10` | The 10th percentile hourly wage in US dollars. |\n| `observed_at_ms` | Unix epoch timestamp in milliseconds when the wage data was retrieved. |\n| `source_url` | The direct URL to the source data table export provided by O*NET OnLine. |\n\n## Notes\n\n- Provide at most one geographic filter: passing neither state nor zip returns only the national summary row, while passing a state returns the nation, the state, and all its metro areas.\n- Occupations must be identified by O*NET-SOC code; codes can be discovered using [onetonline/search-occupations](/apis/onetonline/search-occupations) or [onetonline/list-occupations](/apis/onetonline/list-occupations).\n- Hourly and annual wage figures are reported across fixed percentiles: p10, p25, median, p75, and p90.\n- Data comes from O*NET OnLine and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/onetonline/get-local-wages",
+  "created_at": "2026-12-28T05:25:28.964Z"
+}

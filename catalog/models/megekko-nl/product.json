@@ -1,0 +1,55 @@
+{
+  "name": "megekko-nl/product",
+  "display_name": "Megekko Product",
+  "type": "api",
+  "vendor": "Megekko",
+  "vendor_slug": "megekko-nl",
+  "description": "Reading one Megekko product after search, or from a pasted megekko.nl/product/ URL.",
+  "tags": [
+    "api",
+    "megekko-nl",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "megekko-nl",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/megekko-nl/product"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "megekko.nl product URL, e.g. https://www.megekko.nl/product/5093/293095/SSD-M-2/Samsung-990-PRO-1TB-M-2-SSD. Supply this or product_id. Pattern: ^https?://(?:www\\.)?megekko\\.nl/product/(?:[0-9]+/)?[0-9]+(?:[/?#]|$)."
+      },
+      "product_id": {
+        "type": "string",
+        "example": "293095",
+        "description": "Megekko article number, e.g. 293095 (the product_id from search). Pattern: ^[0-9]{1,10}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Megekko Product API\n\nThis API retrieves comprehensive product information from Megekko, including item names, identifiers, full technical specifications, and current stock status. It requires either a numeric Megekko article number or a complete Megekko product page URL.\n\n## Use cases\n\n- Fetching full technical specifications and EAN codes to enrich an e-commerce catalog.\n- Checking current stock availability and delivery lead times for specific hardware components.\n- Retrieving detailed product data for items found via the megekko-nl/search API.\n- Monitoring item selling prices and reference prices over time.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/megekko-nl/product\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"product_id\": \"293095\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `product_id` | string | No | Megekko article number, e.g. 293095 (the product_id from search). Pattern: ^[0-9]{1,10}$. |\n| `url` | string | No | megekko.nl product URL, e.g. https://www.megekko.nl/product/5093/293095/SSD-M-2/Samsung-990-PRO-1TB-M-2-SSD. Supply this or product_id. Pattern: ^https?://(?:www\\.)?megekko\\.nl/product/(?:[0-9]+/)?[0-9]+(?:[/?#]/$). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"availability\": \"InStock\",\n  \"brand\": \"Samsung\",\n  \"category_path\": [\n    \"Computer\"\n  ],\n  \"country\": \"NL\",\n  \"currency\": \"EUR\",\n  \"delivery_text\": \"1 dag (dinsdag)\",\n  \"description\": \"De Samsung 990 PRO 1TB M.2 SSD is een krachtige en snelle SSD die gebruik maakt van NVMe PCIe 4.0 technologie. Met een maximale leessnelheid van 7450 MB/s en...\",\n  \"ean\": \"8806094215021\",\n  \"for_sale\": true,\n  \"images\": [\n    \"https://www.megekko.nl/productimg/293095/nw/1_Samsung-990-PRO-1TB-M-2-SSD.jpg\"\n  ],\n  \"in_stock\": true,\n  \"language\": \"nl\",\n  \"manufacturer_part_number\": \"MZ-V9P1T0BW\",\n  \"name\": \"Samsung 990 PRO 1TB M.2 SSD\",\n  \"observed_at_ms\": 1798477451696,\n  \"price\": {\n    \"amount\": 239.9,\n    \"currency\": \"EUR\"\n  },\n  \"product_id\": \"293095\",\n  \"rating\": {\n    \"average\": 4.9,\n    \"review_count\": 5,\n    \"reviews_shown\": 5,\n    \"scale\": 5\n  },\n  \"reference_price\": null,\n  \"specs\": [\n    {\n      \"group\": \"Beveiliging\",\n      \"name\": \"Ondersteunde beveiligingsalgoritmen\",\n      \"value\": \"256-bit AES\"\n    }\n  ],\n  \"stock_text\": \"Uit eigen voorraad leverbaar. Levertijd: 1 dag (dinsdag)\",\n  \"url\": \"https://www.megekko.nl/product/5093/293095/SSD-M-2/Samsung-990-PRO-1TB-M-2-SSD\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `product_id` | The Megekko article identifier as a numeric string. |\n| `ean` | The 13-digit European Article Number barcode for the item. |\n| `price.amount` | The current selling price of the item in EUR. |\n| `in_stock` | Boolean indicating whether the item is currently available in stock. |\n| `category_path[]` | List of category names representing the site hierarchy from top-level to specific department. |\n| `specs[].group` | The specification category or grouping header. |\n| `specs[].name` | The label of the individual technical specification property. |\n| `specs[].value` | The value corresponding to the specification property. |\n| `rating.average` | The average customer review rating on a scale of 1 to 5. |\n| `observed_at_ms` | Unix epoch timestamp in milliseconds when the product data was retrieved. |\n\n## Notes\n\n- You must provide either `product_id` (a 1 to 10 digit string) or a valid `url` starting with megekko.nl/product/.\n- To look up product identifiers or URLs using text queries, use the [megekko-nl/search](/apis/megekko-nl/search) API.\n- The `reference_price` field may be null if no previous or suggested retail price is displayed on the product page.\n- Data comes from Megekko and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/megekko-nl/product",
+  "created_at": "2026-12-28T14:57:46.758Z"
+}

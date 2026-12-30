@@ -1,0 +1,45 @@
+{
+  "name": "sanctionslist-fcdo-gov-uk/source-status",
+  "display_name": "UK Sanctions List full list file Source Status",
+  "type": "api",
+  "vendor": "UK Sanctions List full list file",
+  "vendor_slug": "sanctionslist-fcdo-gov-uk",
+  "description": "Before a collection run, to decide whether the list changed since the last publication_id, or to get the file URLs and size for a hand-off.",
+  "tags": [
+    "api",
+    "sanctionslist-fcdo-gov-uk",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "sanctionslist-fcdo-gov-uk",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/sanctionslist-fcdo-gov-uk/source-status"
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {},
+    "required": []
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# UK Sanctions List full list file Source Status API\n\nReturns publication metadata, version hashes, file links, and the latest gov.uk release notes for the official UK Sanctions List. It inspects the source file header and metadata without downloading the full dataset. The endpoint requires no request parameters.\n\n## Use cases\n\n- Check publication_id against your local database before starting an ingestion pipeline to skip redundant downloads.\n- Retrieve direct download URLs for the published XML, CSV, and TXT editions of the UK Sanctions List.\n- Audit recent publication changes using the gov.uk change note and public update timestamp.\n- Locate the current XML schema XSD file URL to validate incoming XML records.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/sanctionslist-fcdo-gov-uk/source-status\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"content_hash\": {\n    \"algorithm\": \"md5\",\n    \"covers\": \"UK-Sanctions-List.xml\",\n    \"value\": \"85fdfa6ad903658679c3b660289ae4d0\"\n  },\n  \"date_generated\": \"23/12/2026\",\n  \"date_generated_iso\": \"2026-12-23\",\n  \"etag\": \"85fdfa6ad903658679c3b660289ae4d0\",\n  \"files\": [\n    {\n      \"bytes\": 22310514,\n      \"content_type\": \"text/xml\",\n      \"etag\": \"85fdfa6ad903658679c3b660289ae4d0\",\n      \"format\": \"xml\",\n      \"listed_on_govuk\": true,\n      \"url\": \"https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml\"\n    }\n  ],\n  \"govuk\": {\n    \"api_url\": \"https://www.gov.uk/api/content/government/publications/the-uk-sanctions-list\",\n    \"change_history_count\": 512,\n    \"content_id\": \"0f379d0c-0a9c-4ac4-918c-5248e1facb85\",\n    \"first_published_at\": \"2020-07-06T00:00:00+01:00\",\n    \"latest_change\": {\n      \"note\": \"Made 1 variation under the Democratic Republic of the Congo sanctions regime.\",\n      \"public_timestamp\": \"2026-12-23T16:32:16Z\"\n    },\n    \"page_url\": \"https://www.gov.uk/government/publications/the-uk-sanctions-list\",\n    \"public_updated_at\": \"2026-12-23T16:32:16+00:00\",\n    \"title\": \"The UK Sanctions List\",\n    \"updated_at\": \"2026-12-23T16:32:17+00:00\"\n  },\n  \"last_modified\": \"Wed, 23 Dec 2026 16:38:04 GMT\",\n  \"observed_at_ms\": 1798473378910,\n  \"publication_id\": \"85fdfa6ad903658679c3b660289ae4d0\",\n  \"published_at\": \"2026-12-23T16:38:04Z\",\n  \"retrieved_at\": \"2026-12-28T15:56:18Z\",\n  \"schema\": {\n    \"content_type\": \"application/xml\",\n    \"file_size\": 16418,\n    \"title\": \"UK Sanctions List schema\",\n    \"url\": \"https://assets.publishing.service.gov.uk/media/6916e72cdb01ecfcf96fc96b/SanctionsListSchema-4.33.3.xsd\"\n  },\n  \"source_url\": \"https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `publication_id` | Unique version identifier for the current publication, derived from the XML file ETag. |\n| `content_hash.value` | MD5 checksum of the UK-Sanctions-List.xml file as reported by its HTTP header. |\n| `date_generated_iso` | Date the sanctions file was generated internally, in ISO 8601 YYYY-MM-DD format. |\n| `published_at` | Timestamp indicating when the file was posted to the hosting server, in ISO 8601 UTC format. |\n| `files[].url` | Direct HTTPS download URL for a specific list format (XML, CSV, or TXT). |\n| `files[].bytes` | Size of the specific download file in bytes, or null if the file header was not queried. |\n| `govuk.latest_change.note` | Summary text from the gov.uk Content API describing what was added, varied, or revoked in this release. |\n| `schema.url` | Direct URL to the official XSD schema file corresponding to the published XML structure. |\n\n## Notes\n\n- No parameters are accepted; send an empty JSON object in the request body.\n- This endpoint does not return the count of sanction targets; use [sanctionslist-fcdo-gov-uk/records-list](/apis/sanctionslist-fcdo-gov-uk/records-list) to check the total record count.\n- File size and ETag are only measured for the XML source file; other format entries in files[] contain null for those attributes.\n- To review specific item modifications after a version change, query [sanctionslist-fcdo-gov-uk/records-changes](/apis/sanctionslist-fcdo-gov-uk/records-changes).\n- Data comes from UK Sanctions List full list file and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/sanctionslist-fcdo-gov-uk/source-status",
+  "created_at": "2026-12-28T15:22:28.054Z"
+}

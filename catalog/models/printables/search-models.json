@@ -1,0 +1,63 @@
+{
+  "name": "printables/search-models",
+  "display_name": "Printables Search Models",
+  "type": "api",
+  "vendor": "Printables",
+  "vendor_slug": "printables",
+  "description": "Start here when you have a topic or keyword (for example ashtray, Prusa MINI spool holder).",
+  "tags": [
+    "api",
+    "printables",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "printables",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/printables/search-models"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 20,
+        "description": "Page size (1-50). The site throttles oversized requests, so larger pages are refused."
+      },
+      "query": {
+        "type": "string",
+        "example": "ashtray",
+        "description": "Search text; must contain a non-whitespace character."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Number of hits to skip; use next_offset from the previous page."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Printables Search Models API\n\nExecutes a full-text search across Printables 3D models and returns matching items ordered by best match. It requires a text query and accepts pagination parameters to control the offset and page size. Results include model metadata, creator profiles, download metrics, cover images, and the total match count.\n\n## Use cases\n\n- Find models matching a specific object keyword like 'ashtray' or printer accessory.\n- Retrieve unique model IDs to feed into detail endpoints like [printables/get-model](/apis/printables/get-model).\n- Display a paginated gallery of 3D print cards with cover photos and creator handles.\n- Sort and filter search results locally by likes, makes, or average ratings.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/printables/search-models\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"ashtray\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Page size (1-50). The site throttles oversized requests, so larger pages are refused. |\n| `offset` | number | No | Number of hits to skip; use next_offset from the previous page. |\n| `query` | string | Yes | Search text; must contain a non-whitespace character. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"limit\": 20,\n  \"models\": [\n    {\n      \"category\": {\n        \"id\": \"44\",\n        \"name\": \"Home Decor\"\n      },\n      \"comment_count\": 28,\n      \"date_published\": \"2023-11-30T00:49:48.387153+00:00\",\n      \"download_count\": 3213,\n      \"files_count\": 4,\n      \"first_published\": \"2021-03-15T21:31:33.922319+00:00\",\n      \"has_model\": true,\n      \"id\": \"60046\",\n      \"image\": {\n        \"height\": 2013,\n        \"url\": \"https://media.printables.com/media/prints/60046/images/629848_8b10dee2-fca9-4417-b604-02691662b997/dsc01993.jpg\",\n        \"width\": 3020\n      },\n      \"likes_count\": 197,\n      \"maker\": {\n        \"avatar_url\": \"https://media.printables.com/media/auth/avatars/7f/7f879268-c43b-47cb-b763-8a73206f9d3a.jpg\",\n        \"handle\": \"majkjanu_62112\",\n        \"id\": \"62112\",\n        \"url\": \"https://www.printables.com/@majkjanu_62112\",\n        \"username\": \"majkjanu\"\n      },\n      \"makes_count\": 18,\n      \"name\": \"IQOS HEETS ashtray\",\n      \"nsfw\": false,\n      \"premium\": false,\n      \"price\": null,\n      \"rating_avg\": 4.8235294118,\n      \"rating_count\": 17,\n      \"slug\": \"iqos-heets-ashtray\",\n      \"summary\": \"Ashtray for heated cigarettes. 100×120mm\",\n      \"url\": \"https://www.printables.com/model/60046-iqos-heets-ashtray\"\n    }\n  ],\n  \"next_offset\": 20,\n  \"observed_at_ms\": 1798474070949,\n  \"offset\": 0,\n  \"ordering\": \"best_match\",\n  \"query\": \"ashtray\",\n  \"total_count\": 584\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total_count` | Total number of models on Printables matching the search query. |\n| `next_offset` | The offset value to pass into the next request to fetch the subsequent page of results. |\n| `models[].id` | Unique string identifier for the model, used in model-specific endpoints. |\n| `models[].name` | The public title of the 3D model. |\n| `models[].category.name` | The display name of the primary category assigned to the model. |\n| `models[].download_count` | Total count of file downloads recorded for this model. |\n| `models[].rating_avg` | Average user rating score, on a scale up to 5.0. |\n| `models[].maker.handle` | The unique username handle of the user who published the model. |\n| `models[].image.url` | Full HTTPS URL to the model's primary preview or cover image. |\n| `models[].date_published` | ISO 8601 timestamp with UTC offset indicating when the current model version was published. |\n\n## Notes\n\n- The query parameter must contain at least one non-whitespace character.\n- Pagination is controlled using limit (maximum 50) and offset; pass next_offset from the response into offset for subsequent pages.\n- Use the returned models[].id with [printables/get-model](/apis/printables/get-model) or [printables/get-download-link](/apis/printables/get-download-link) to access complete model details and file assets.\n- Data comes from Printables and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/printables/search-models",
+  "created_at": "2026-12-28T15:17:00.65Z"
+}

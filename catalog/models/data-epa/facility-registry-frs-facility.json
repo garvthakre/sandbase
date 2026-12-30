@@ -1,0 +1,58 @@
+{
+  "name": "data-epa/facility-registry-frs-facility",
+  "display_name": "EPA Envirofacts Facility Registry Frs Facility",
+  "type": "api",
+  "vendor": "EPA Envirofacts",
+  "vendor_slug": "data-epa",
+  "description": "To cross-walk one plant between EPA programs: from a TRI facility id to its GHGRP facility id or back, from a registry id to everything EPA tracks at the site, or to read a plant's industry codes.",
+  "tags": [
+    "api",
+    "data-epa",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "data-epa",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-epa/facility-registry-frs-facility"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "program": {
+        "type": "string",
+        "description": "Program acronym: TRIS (TRI), E-GGRT (GHGRP), ICIS, RCRAINFO, NPDES, EIS or a state system. Pattern: ^[A-Za-z0-9-]{1,20}$."
+      },
+      "program_id": {
+        "type": "string",
+        "description": "The facility's id in `program`. Pattern: ^[A-Za-z0-9 -]{1,40}$."
+      },
+      "registry_id": {
+        "type": "string",
+        "description": "FRS registry id, such as 110030900997. Pass this, or `program` with `program_id`. Pattern: ^[0-9]{12}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# EPA Envirofacts Facility Registry Frs Facility API\n\nThis API retrieves details for a single facility from the EPA Facility Registry Service (FRS), including location attributes, industry classifications, and linked environmental program IDs. It accepts either a 12-digit FRS registry ID or a program acronym paired with a program-specific facility ID. The response cross-references identifiers across programs such as TRI, GHGRP, RCRAInfo, and ICIS.\n\n## Use cases\n\n- Map a Toxics Release Inventory (TRI) facility ID to its corresponding Greenhouse Gas Reporting Program (GHGRP) facility ID.\n- Look up an FRS registry ID to correlate compliance records found in EPA ECHO datasets.\n- Retrieve all primary and secondary NAICS or SIC industry codes assigned to a plant across different state and federal programs.\n- Identify all regulatory program permits and reporting IDs tied to a single physical location.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-epa/facility-registry-frs-facility\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"registry_id\": \"110030900997\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `program` | string | No | Program acronym: TRIS (TRI), E-GGRT (GHGRP), ICIS, RCRAINFO, NPDES, EIS or a state system. Pattern: ^[A-Za-z0-9-]{1,20}$. |\n| `program_id` | string | No | The facility's id in `program`. Pattern: ^[A-Za-z0-9 -]{1,40}$. |\n| `registry_id` | string | No | FRS registry id, such as 110030900997. Pass this, or `program` with `program_id`. Pattern: ^[0-9]{12}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"address\": \"2419 STATE ROUTE 618\",\n  \"city\": \"BELPRE\",\n  \"country\": \"USA\",\n  \"county\": \"WASHINGTON\",\n  \"county_fips\": \"39167\",\n  \"epa_region\": 5,\n  \"ghg_facility_ids\": [\n    1000032\n  ],\n  \"latitude\": 39.281072,\n  \"longitude\": -81.637901,\n  \"matched_program\": null,\n  \"naics\": [\n    {\n      \"code\": \"325211\",\n      \"description\": \"PLASTICS MATERIAL AND RESIN MANUFACTURING\",\n      \"primary\": \"unknown\",\n      \"program\": \"TRIS\",\n      \"program_id\": \"45714SHLLC2982W\"\n    }\n  ],\n  \"name\": \"KRATON POLYMERS U.S. LLC\",\n  \"programs\": [\n    {\n      \"address\": \"2419 STATE ROUTE 618\",\n      \"city\": \"BELPRE\",\n      \"name\": \"KRATON CORPORATION\",\n      \"program\": \"AIR\",\n      \"program_id\": \"OH0000000684010011\",\n      \"state\": \"OH\",\n      \"zip\": \"457140235\"\n    }\n  ],\n  \"registry_id\": \"110030900997\",\n  \"sic\": [\n    {\n      \"code\": \"2822\",\n      \"description\": \"SYNTHETIC RUBBER (VULCANIZABLE ELASTOMERS)\",\n      \"primary\": \"primary\",\n      \"program\": \"AIR\",\n      \"program_id\": \"OH0000000684010011\"\n    }\n  ],\n  \"site_type\": \"STATIONARY\",\n  \"state\": \"OH\",\n  \"supplemental_location\": null,\n  \"tri_facility_ids\": [\n    \"45714SHLLC2982W\"\n  ],\n  \"zip\": \"45714\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `registry_id` | The 12-digit unique identifier assigned to the facility in the EPA Facility Registry Service. |\n| `name` | The primary reported business or operating name of the facility in the FRS registry. |\n| `county_fips` | The 5-digit Federal Information Processing Standard (FIPS) county code for the facility's location. |\n| `latitude` | The facility's geographic latitude coordinate in decimal degrees. |\n| `longitude` | The facility's geographic longitude coordinate in decimal degrees. |\n| `ghg_facility_ids[]` | List of numeric Greenhouse Gas Reporting Program (GHGRP/E-GGRT) facility IDs linked to this site. |\n| `tri_facility_ids[]` | List of alphanumeric Toxics Release Inventory (TRI/TRIS) facility IDs linked to this site. |\n| `programs[].program` | The acronym of the EPA or state environmental regulatory program (such as AIR, BR, or ICIS) tracking the facility. |\n| `programs[].program_id` | The identifier assigned to the facility within that specific regulatory program. |\n| `naics[].code` | The 6-digit North American Industry Classification System (NAICS) industry code reported under a specific program. |\n\n## Notes\n\n- You must provide either `registry_id` (a 12-digit string) or both `program` and `program_id`.\n- Program acronyms containing slashes (such as `AIRS/AFS`) are not supported in the query input; look up those records using `registry_id` instead.\n- If a queried program ID is associated with multiple registry entries, the API returns the first matched registry record.\n- Extracted IDs can be used directly in related endpoints like [data-epa/toxic-releases-tri-releases](/apis/data-epa/toxic-releases-tri-releases) or [data-epa/greenhouse-gas-emissions-ghg-emissions](/apis/data-epa/greenhouse-gas-emissions-ghg-emissions).\n- Data comes from EPA Envirofacts and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-epa/facility-registry-frs-facility",
+  "created_at": "2026-12-28T14:26:02.254Z"
+}

@@ -1,0 +1,80 @@
+{
+  "name": "spothero/search-airport-parking",
+  "display_name": "SpotHero parking Search Airport Parking",
+  "type": "api",
+  "vendor": "SpotHero parking",
+  "vendor_slug": "spothero",
+  "description": "Compare off-airport and on-airport parking prices for a trip; airports and their codes come from `airports`.",
+  "tags": [
+    "api",
+    "spothero",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "spothero",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/spothero/search-airport-parking"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "ends": {
+        "type": "string",
+        "example": "2027-01-18T10:00",
+        "description": "Local wall-clock time at the parking location, `YYYY-MM-DDTHH:mm` or `YYYY-MM-DDTHH:mm:ss`, no offset (SpotHero interprets it in the facility's time zone). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?$."
+      },
+      "iata": {
+        "type": "string",
+        "example": "ORD",
+        "description": "Airport IATA code, e.g. ORD, LAX, YYZ. Pattern: ^[A-Za-z]{3}$."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "`next_cursor` from a previous page of this function. When given, the other search inputs must be omitted."
+      },
+      "starts": {
+        "type": "string",
+        "example": "2027-01-15T10:00",
+        "description": "Local wall-clock time at the parking location, `YYYY-MM-DDTHH:mm` or `YYYY-MM-DDTHH:mm:ss`, no offset (SpotHero interprets it in the facility's time zone). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?$."
+      },
+      "oversize": {
+        "type": "boolean",
+        "example": false,
+        "description": "Oversize."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 10,
+        "description": "Results per page (default 10, at most 25)."
+      },
+      "show_unavailable": {
+        "type": "boolean",
+        "example": false,
+        "description": "Include facilities that cannot be booked for the window (sold out, blacked out), with their `unavailable_reasons` (default false)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# SpotHero parking Search Airport Parking API\n\nReturns airport parking facilities near a specified airport along with pricing quotes, availability, and facility metadata for a drop-off and pick-up window. Searches require an airport IATA code and ISO 8601 start and end timestamps in the facility's local time zone. Each result provides itemized fees, distance from the airport, operator details, and booking restrictions.\n\n## Use cases\n\n- Compare off-airport and hotel parking rates against terminal lots for upcoming travel itineraries.\n- Display parking availability and shuttle amenity options for a specific departure and arrival time window.\n- Filter for accessible or self-park options close to an airport terminal using linear distance measurements.\n- Audit all potential parking inventory at an airport by querying unavailable facilities and their lockout reasons.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/spothero/search-airport-parking\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"ends\": \"2027-01-18T10:00\", \"iata\": \"ORD\", \"starts\": \"2027-01-15T10:00\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | `next_cursor` from a previous page of this function. When given, the other search inputs must be omitted. |\n| `ends` | string | No | Local wall-clock time at the parking location, `YYYY-MM-DDTHH:mm` or `YYYY-MM-DDTHH:mm:ss`, no offset (SpotHero interprets it in the facility's time zone). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?$. |\n| `iata` | string | No | Airport IATA code, e.g. ORD, LAX, YYZ. Pattern: ^[A-Za-z]{3}$. |\n| `oversize` | boolean | No | Oversize. |\n| `page_size` | number | No | Results per page (default 10, at most 25). |\n| `show_unavailable` | boolean | No | Include facilities that cannot be booked for the window (sold out, blacked out), with their `unavailable_reasons` (default false). |\n| `starts` | string | No | Local wall-clock time at the parking location, `YYYY-MM-DDTHH:mm` or `YYYY-MM-DDTHH:mm:ss`, no offset (SpotHero interprets it in the facility's time zone). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"airport\": {\n    \"code\": \"ORD\",\n    \"latitude\": 41.97671486983269,\n    \"longitude\": -87.8842329447998,\n    \"name\": \"O'Hare International Airport\",\n    \"short_name\": \"O'Hare\"\n  },\n  \"next_cursor\": \"https://api.spothero.com/v2/search/airport?after=686&oversize=false&show_unavailable=false&page_size=10&iata=ORD&starts=2027-01-15T10:00:00&ends=2027-01-18T1...\",\n  \"observed_at_ms\": 1798476575744,\n  \"pricing_note\": \"Prices are in the currency's minor unit (cents). total_price is what SpotHero charges for the priced window, including its service fee item; advertised_price...\",\n  \"result_count\": 10,\n  \"results\": [\n    {\n      \"address\": {\n        \"city\": \"Rosemont\",\n        \"country\": \"US\",\n        \"latitude\": 41.9776028,\n        \"longitude\": -87.864367,\n        \"postal_code\": \"60018\",\n        \"state\": \"IL\",\n        \"street\": \"5440 North River Road\",\n        \"time_zone\": \"America/Chicago\"\n      },\n      \"availability\": {\n        \"available\": true,\n        \"available_spaces\": 62,\n        \"unavailable_reasons\": []\n      },\n      \"cancellation\": {\n        \"allowed_by_customer\": true,\n        \"minutes_before_start\": 0\n      },\n      \"distance\": {\n        \"linear_meters\": 1645.1579604858755,\n        \"walking_meters\": null,\n        \"walking_seconds\": null\n      },\n      \"facility_id\": \"3609\",\n      \"facility_type\": \"lot\",\n      \"hours_of_operation\": {\n        \"always_open\": true,\n        \"text\": [\n          \"This facility is open 24/7.\"\n        ]\n      },\n      \"images\": [\n        \"https://res.cloudinary.com/spothero/image/upload/w_4000,h_1868,q_50,x_2000,y_934,c_fill,g_xy_center,f_auto/c_scale,fl_relative,g_south_east,l_logos:spothero_...\"\n      ],\n      \"operator\": \"F and F Realty Parking\",\n      \"quotes\": [\n        {\n          \"advertised_price\": {\n            \"amount_minor\": 1165,\n            \"currency\": \"USD\"\n          },\n          \"airport\": {\n            \"lowest_daily_rate\": {\n              \"amount_minor\": 0,\n              \"currency\": \"USD\"\n            },\n            \"tag\": \"Best Value\"\n          },\n          \"amenities\": [\n            {\n              \"name\": \"Self Park\",\n              \"type\": \"self_park\"\n            }\n          ],\n          \"ends\": \"2027-01-18T10:00:00-06:00\",\n          \"items\": [\n            {\n              \"label\": \"$11.65 x 3 days\",\n              \"price\": {\n                \"amount_minor\": 3497,\n                \"currency\": \"USD\"\n              },\n              \"type\": \"rental\"\n            }\n          ],\n          \"monthly\": null,\n          \"parking_pass\": {\n            \"name\": \"Self Park / See Attendant\",\n            \"type\": \"self_park_see_attendant\"\n          },\n          \"quote_valid_until\": \"2027-01-18T10:00:00-06:00\",\n          \"rate_id\": \"1100166372\",\n          \"rate_kind\": \"airport\",\n          \"rate_type\": null,\n          \"redemption_type\": \"self\",\n          \"starts\": \"2027-01-15T10:00:00-06:00\",\n          \"title\": \"Best Value\",\n          \"total_price\": {\n            \"amount_minor\": 4307,\n            \"currency\": \"USD\"\n          }\n        }\n      ],\n      \"rating\": {\n        \"average\": 4.7,\n        \"count\": 1212\n      },\n      \"requirements\": {\n        \"license_plate\": false,\n        \"phone_number\": true,\n        \"printout\": false\n      },\n      \"restrictions\": [\n        \"Due to size constraints, this location is unable to accommodate passenger vans and large SUVs (Suburban, Escalade, etc).\"\n      ],\n      \"slug\": \"5440-n-e-river-rd\",\n      \"spot_url\": \"https://spothero.com/search?kind=airport&id=ord&airport=true&starts=2027-01-15T10:00&ends=2027-01-18T10:00&view=dl&spot-id=3609\",\n      \"status\": \"on_sales_allowed\",\n      \"title\": \"Crowne Plaza O'Hare - Uncovered Self Park\",\n      \"vehicle_limits\": {\n        \"clearance_inches\": 76,\n        \"max_height_inches\": 76,\n        \"max_length_inches\": 230,\n        \"max_width_inches\": 84\n      }\n    }\n  ],\n  \"search\": {\n    \"ends\": \"2027-01-18T10:00:00\",\n    \"iata\": \"ORD\",\n    \"kind\": \"airport\",\n    \"oversize\": false,\n    \"page_size\": 10,\n    \"show_unavailable\": false,\n    \"starts\": \"2027-01-15T10:00:00\"\n  },\n  \"source_url\": \"https://api.spothero.com/v2/search/airport?iata=ORD&starts=2027-01-15T10%3A00%3A00&ends=2027-01-18T10%3A00%3A00&oversize=false&show_unavailable=false&page_si...\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `airport.code` | The 3-letter IATA code corresponding to the requested airport. |\n| `results[].facility_id` | Unique string identifier for the parking facility. |\n| `results[].distance.linear_meters` | Straight-line distance from the airport coordinates to the parking facility, measured in meters. |\n| `results[].availability.available_spaces` | Number of reservable parking spots remaining for the given time window. |\n| `results[].quotes[].total_price.amount_minor` | Total cost for the stay including rental rates, facility fees, and service fees, in the currency's minor unit (cents). |\n| `results[].quotes[].advertised_price.amount_minor` | Headline daily parking rate charged by the facility, formatted in minor currency units (cents). |\n| `results[].quotes[].items[].type` | Classification of the line-item charge, such as rental, reservation_fee, or blanket_fee. |\n| `results[].rating.average` | Average customer review score for the parking facility on a 5-point scale. |\n| `results[].vehicle_limits.max_height_inches` | Maximum allowable vehicle clearance height in inches. |\n\n## Notes\n\n- IATA codes can be discovered using [spothero/airports](/apis/spothero/airports); passing an invalid code returns a not_found error.\n- The `starts` and `ends` timestamps must use the `YYYY-MM-DDTHH:mm` format without a UTC offset, as they are interpreted in the parking facility's local time zone.\n- Results omit sold-out or blacked-out locations by default unless `show_unavailable` is set to `true`.\n- Pagination is handled using `cursor`; when providing a cursor token to fetch the next page, all other search parameters must be omitted.\n- Data comes from SpotHero parking and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/spothero/search-airport-parking",
+  "created_at": "2026-12-28T15:28:00.796Z"
+}

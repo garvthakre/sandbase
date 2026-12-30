@@ -1,0 +1,85 @@
+{
+  "name": "legistar/officials",
+  "display_name": "Legistar Officials",
+  "type": "api",
+  "vendor": "Legistar",
+  "vendor_slug": "legistar",
+  "description": "Who holds office in a city's bodies: council members, committee and commission members and department heads from Legistar office records, with name, title, member type, email when published, body and term dates.",
+  "tags": [
+    "api",
+    "legistar",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "legistar",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/legistar/officials"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "client"
+    ],
+    "properties": {
+      "body": {
+        "type": "string",
+        "description": "Substring of the body name (City Council, Planning Commission)."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page; has_more says whether the next page exists."
+      },
+      "query": {
+        "type": "string",
+        "description": "Substring of the person's full name."
+      },
+      "client": {
+        "type": "string",
+        "example": "seattle",
+        "description": "Legistar client slug: the subdomain of the city's or county's legistar.com portal (seattle for seattle.legistar.com). Open clients verified 2026-10-27 include seattle, denver, pittsburgh, baltimore, oakland, milwaukee, mecklenburg, sanjose, cabq, boston, metro, nashville, columbus, kingcounty, louisville, stpaul, pima, phoenix, alexandria, sonoma-county and madison. nyc and phila need a Legistar token (upstream_blocked); an unknown slug is not_found. Pattern: ^[a-z0-9][a-z0-9-]{1,39}$."
+      },
+      "body_id": {
+        "type": "number",
+        "example": 10,
+        "description": "Only office records of this body (BodyId from bodies)."
+      },
+      "active_on": {
+        "type": "string",
+        "description": "Date the office must be held on. Defaults to today (UTC). Ignored when active_only is false. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 20,
+        "description": "Records per page, 1 to 100."
+      },
+      "active_only": {
+        "type": "boolean",
+        "example": false,
+        "description": "false returns historical office records too."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Legistar Officials API\n\nThis API returns municipal officeholders, including council members, commissioners, and department heads, sourced from city Legistar portals. Requests require a client identifier representing the jurisdiction's portal subdomain, and by default return records active as of the query date. Users can filter by body identifier, body name substring, person name, or historical term dates.\n\n## Use cases\n\n- Identify current members and leadership of a specific municipal committee or council.\n- Look up published government email addresses and profile links for elected officials.\n- Retrieve historical term start and end dates for past council members.\n- Match a city official's Legistar person ID across legislative records and voting histories.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/legistar/officials\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"client\": \"seattle\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `active_on` | string | No | Date the office must be held on. Defaults to today (UTC). Ignored when active_only is false. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `active_only` | boolean | No | false returns historical office records too. |\n| `body` | string | No | Substring of the body name (City Council, Planning Commission). |\n| `body_id` | number | No | Only office records of this body (BodyId from bodies). |\n| `client` | string | Yes | Legistar client slug: the subdomain of the city's or county's legistar.com portal (seattle for seattle.legistar.com). Open clients verified 2026-10-27 include seattle, denver, pittsburgh, baltimore, oakland, milwaukee, mecklenburg, sanjose, cabq, boston, metro, nashville, columbus, kingcounty, louisville, stpaul, pima, phoenix, alexandria, sonoma-county and madison. nyc and phila need a Legistar token (upstream_blocked); an unknown slug is not_found. Pattern: ^[a-z0-9][a-z0-9-]{1,39}$. |\n| `page` | number | No | 1-based page; has_more says whether the next page exists. |\n| `page_size` | number | No | Records per page, 1 to 100. |\n| `query` | string | No | Substring of the person's full name. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"active_on\": \"2026-12-28\",\n  \"client\": \"seattle\",\n  \"count\": 20,\n  \"has_more\": true,\n  \"license\": {\n    \"attribution\": \"seattle legislative records, published through the Legistar Web API (Granicus)\",\n    \"name\": \"Public record\",\n    \"url\": \"https://seattle.legistar.com\"\n  },\n  \"observed_at_ms\": 1798437255701,\n  \"operation\": \"officials\",\n  \"page\": 1,\n  \"page_size\": 20,\n  \"records\": [\n    {\n      \"api_url\": \"https://webapi.legistar.com/v1/seattle/officerecords/772\",\n      \"body_id\": 169,\n      \"body_name\": \"City Clerk\",\n      \"email\": null,\n      \"end_date\": \"2030-01-08\",\n      \"first_name\": null,\n      \"full_name\": \"No Sponsor Required\",\n      \"last_modified_utc\": \"2015-02-13T17:12:48.033Z\",\n      \"last_name\": \"No Sponsor Required\",\n      \"license\": {\n        \"attribution\": \"seattle legislative records, published through the Legistar Web API (Granicus)\",\n        \"name\": \"Public record\",\n        \"url\": \"https://seattle.legistar.com\"\n      },\n      \"member_type\": \"Member\",\n      \"office_record_id\": 772,\n      \"person_id\": 488,\n      \"sort\": 435,\n      \"source_url\": \"https://seattle.legistar.com/PersonDetail.aspx?ID=488\",\n      \"start_date\": \"2015-02-13\",\n      \"title\": null\n    }\n  ],\n  \"schema_version\": \"1.1.0\",\n  \"source_url\": \"https://webapi.legistar.com/v1/seattle/officerecords?%24filter=OfficeRecordStartDate+le+datetime%272026-12-28T23%3A59%3A59%27+and+OfficeRecordEndDate+ge+date...\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `active_on` | The reference date used to evaluate active office records, formatted as YYYY-MM-DD. |\n| `has_more` | Boolean indicator of whether another page of results exists beyond the current page. |\n| `records[].office_record_id` | Unique integer identifier for the specific office term record. |\n| `records[].person_id` | Unique integer identifier for the individual holding the office. |\n| `records[].full_name` | Full name of the official or placeholder entity. |\n| `records[].body_id` | Unique integer identifier for the government body or department. |\n| `records[].body_name` | Name of the government body, such as City Council or City Clerk. |\n| `records[].member_type` | Role category held within the body, such as Member or Chair. |\n| `records[].start_date` | Term start date formatted as YYYY-MM-DD. |\n| `records[].end_date` | Term end date formatted as YYYY-MM-DD. |\n\n## Notes\n\n- The `client` parameter must be the subdomain of the city's Legistar portal (such as `seattle` for seattle.legistar.com).\n- Results are active on the current date by default; set `active_only` to `false` to include expired historical terms, or provide `active_on` as YYYY-MM-DD to check a past date.\n- Pagination uses 1-based `page` numbers with `page_size` between 1 and 100, and `has_more` indicates if additional records exist.\n- Use body identifiers obtained from [legistar/bodies](/apis/legistar/bodies) in the `body_id` parameter to scope results to a single agency or committee.\n- Data comes from Legistar and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/legistar/officials",
+  "created_at": "2026-12-28T05:21:36.637Z"
+}

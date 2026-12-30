@@ -1,0 +1,62 @@
+{
+  "name": "news-ycombinator/list-feed",
+  "display_name": "Hacker News List Feed",
+  "type": "api",
+  "vendor": "Hacker News",
+  "vendor_slug": "news-ycombinator",
+  "description": "What is on Hacker News right now.",
+  "tags": [
+    "api",
+    "news-ycombinator",
+    "search"
+  ],
+  "capabilities": [
+    "api",
+    "news-ycombinator",
+    "search"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/news-ycombinator/list-feed"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "feed"
+    ],
+    "properties": {
+      "feed": {
+        "type": "string",
+        "example": "top",
+        "description": "Which feed: top (front page order), new, best, ask, show, job"
+      },
+      "limit": {
+        "type": "number",
+        "example": 20,
+        "description": "Stories per page (1-50, default 20); each story costs one upstream item request"
+      },
+      "cursor": {
+        "type": "string",
+        "description": "`next_cursor` from a previous page (an offset into the feed id list). Omit for the first page. Pattern: ^[0-9]{1,4}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Hacker News List Feed API\n\nThis API returns stories from a specified Hacker News feed in their current site ranking order, populated with titles, scores, author names, comment counts, and submission timestamps. It requires selecting a target feed—such as top, new, best, ask, show, or job—and accepts optional parameters for page size and cursor-based pagination.\n\n## Use cases\n\n- Displaying the current Hacker News front page on an external developer dashboard or news aggregator.\n- Monitoring newly submitted posts by polling the new feed for fresh URLs or topics.\n- Tracking community discussions and project launches via the ask and show feeds.\n- Extracting recent tech job listings directly from the job feed.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/news-ycombinator/list-feed\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"feed\": \"top\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | `next_cursor` from a previous page (an offset into the feed id list). Omit for the first page. Pattern: ^[0-9]{1,4}$. |\n| `feed` | string | Yes | Which feed: top (front page order), new, best, ask, show, job |\n| `limit` | number | No | Stories per page (1-50, default 20); each story costs one upstream item request |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 20,\n  \"feed\": \"top\",\n  \"next_cursor\": \"20\",\n  \"observed_at_ms\": 1798472887886,\n  \"offset\": 0,\n  \"source_url\": \"https://hacker-news.firebaseio.com/v0/topstories.json\",\n  \"stories\": [\n    {\n      \"api_url\": \"https://hacker-news.firebaseio.com/v0/item/51087429.json\",\n      \"by\": \"hellcow\",\n      \"dead\": false,\n      \"deleted\": false,\n      \"descendants\": 34,\n      \"hn_url\": \"https://news.ycombinator.com/item?id=51087429\",\n      \"id\": 51087429,\n      \"kids\": [\n        51087508\n      ],\n      \"parent\": null,\n      \"parts\": [],\n      \"poll\": null,\n      \"rank\": 1,\n      \"score\": 206,\n      \"text\": null,\n      \"time\": 1798465303,\n      \"time_iso\": \"2026-12-28T13:41:43Z\",\n      \"title\": \"OpenSSH 10.7 Released\",\n      \"type\": \"story\",\n      \"url\": \"https://www.openssh.org/releasenotes.html\"\n    }\n  ],\n  \"total_ids\": 500\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of stories returned in the current response. |\n| `next_cursor` | The string cursor representing the offset to pass in the next request to retrieve the following page. |\n| `total_ids` | The total number of story IDs currently tracked in the specified feed. |\n| `stories[].id` | The unique numeric identifier for the Hacker News item. |\n| `stories[].rank` | The 1-based position of the story in the feed at the time of observation. |\n| `stories[].score` | The net upvote score of the story. |\n| `stories[].descendants` | The total count of comments posted under the story. |\n| `stories[].time_iso` | The creation time of the post formatted as an ISO 8601 UTC string. |\n| `stories[].url` | The external target link of the submission, or null for text-only submissions. |\n\n## Notes\n\n- The feed parameter accepts top, new, best, ask, show, or job.\n- Page size is controlled by limit (integer between 1 and 50, defaulting to 20), and pagination is achieved by passing the returned next_cursor value as the cursor parameter on subsequent requests.\n- To retrieve conversation trees and comments for a specific post, use [news-ycombinator/get-comments](/apis/news-ycombinator/get-comments).\n- For text searches, author lookups, or historical date ranges rather than live feed rankings, use [news-ycombinator/search](/apis/news-ycombinator/search).\n- Data comes from Hacker News and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/news-ycombinator/list-feed",
+  "created_at": "2026-12-28T15:04:51.063Z"
+}

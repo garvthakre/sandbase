@@ -1,0 +1,70 @@
+{
+  "name": "data-bis/records-list",
+  "display_name": "BIS Data Portal bulk statistics Records List",
+  "type": "api",
+  "vendor": "BIS Data Portal bulk statistics",
+  "vendor_slug": "data-bis",
+  "description": "Full collection of a dataflow (WS_SPP, WS_DPP, WS_CPP, ...).",
+  "tags": [
+    "api",
+    "data-bis",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "data-bis",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-bis/records-list"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "dataflow"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 500,
+        "description": "Records per page."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page. Pins the publication; filters must be repeated unchanged."
+      },
+      "dataflow": {
+        "type": "string",
+        "example": "WS_SPP",
+        "description": "Dataflow id, e.g. WS_SPP. Pattern: ^[A-Za-z0-9_]{2,40}(,[0-9.]+)?$|^BIS,[A-Za-z0-9_]{2,40},[0-9.]+$."
+      },
+      "ref_area": {
+        "type": "string",
+        "description": "Keep only observations whose REF_AREA code equals this (ISO2 country or aggregate code, e.g. US, 4T). The segment key for dataflows too large to inflate when series_key is not a full key; that segment comes from the BIS SDMX API. Pattern: ^[A-Za-z0-9_]{1,10}$."
+      },
+      "series_key": {
+        "type": "string",
+        "description": "Keep only observations of this series key (dot-joined dimension codes, e.g. Q.US.R.628). For dataflows too large to inflate (e.g. WS_CBPOL, WS_CBTA, WS_XRU), a full key is served from the portal observations API without ref_area. Pattern: ^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]*)*$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# BIS Data Portal bulk statistics Records List API\n\nThis API returns paginated statistical observation records from a specified Bank for International Settlements (BIS) dataflow. Each record includes dimension codes with human-readable labels, observation values, timestamps, and series attributes. Requests require a dataflow identifier and accept optional filters for reference area and series key.\n\n## Use cases\n\n- Downloading complete historical data for an entire BIS dataflow, such as residential property prices.\n- Extracting observations for a specific country or economic area across a dataflow using the ref_area filter.\n- Retrieving the full historical timeline for a single time series using its dot-separated series key.\n- Maintaining an synchronized local copy of BIS statistical datasets with version-change detection.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-bis/records-list\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"dataflow\": \"WS_SPP\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | next_cursor from the previous page. Pins the publication; filters must be repeated unchanged. |\n| `dataflow` | string | Yes | Dataflow id, e.g. WS_SPP. Pattern: ^[A-Za-z0-9_]{2,40}(,[0-9.]+)?$/^BIS,[A-Za-z0-9_]{2,40},[0-9.]+$. |\n| `limit` | number | No | Records per page. |\n| `ref_area` | string | No | Keep only observations whose REF_AREA code equals this (ISO2 country or aggregate code, e.g. US, 4T). The segment key for dataflows too large to inflate when series_key is not a full key; that segment comes from the BIS SDMX API. Pattern: ^[A-Za-z0-9_]{1,10}$. |\n| `series_key` | string | No | Keep only observations of this series key (dot-joined dimension codes, e.g. Q.US.R.628). For dataflows too large to inflate (e.g. WS_CBPOL, WS_CBTA, WS_XRU), a full key is served from the portal observations API without ref_area. Pattern: ^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]*)*$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"dataflow\": \"WS_SPP\",\n  \"file_url\": \"https://data.bis.org/static/bulk/WS_SPP_csv_flat.zip\",\n  \"next_cursor\": \"bulk:15d19a26b7f5b6b10ed557aa955e1879e0ab151a12c9598dea246574119147b1:500\",\n  \"observed_at_ms\": 1798474772546,\n  \"offset\": 0,\n  \"publication_id\": \"sha256:15d19a26b7f5b6b10ed557aa955e1879e0ab151a12c9598dea246574119147b1\",\n  \"records\": [\n    {\n      \"attributes\": [\n        {\n          \"code\": \"0\",\n          \"id\": \"UNIT_MULT\",\n          \"label\": \"Units\"\n        }\n      ],\n      \"dataflow\": \"WS_SPP\",\n      \"dimensions\": [\n        {\n          \"code\": \"Q\",\n          \"id\": \"FREQ\",\n          \"label\": \"Quarterly\"\n        }\n      ],\n      \"obs_conf\": {\n        \"code\": \"F\",\n        \"id\": \"OBS_CONF\",\n        \"label\": \"Free\"\n      },\n      \"obs_pre_break\": null,\n      \"obs_status\": {\n        \"code\": \"A\",\n        \"id\": \"OBS_STATUS\",\n        \"label\": \"Normal value\"\n      },\n      \"obs_value\": 6.2259,\n      \"publication_id\": \"sha256:15d19a26b7f5b6b10ed557aa955e1879e0ab151a12c9598dea246574119147b1\",\n      \"retrieved_at\": \"2026-12-28T16:19:31Z\",\n      \"series_key\": \"Q.4T.N.771\",\n      \"source_record_id\": \"bis:WS_SPP:Q.4T.N.771:2008-Q4\",\n      \"source_url\": \"https://stats.bis.org/api/v2/data/dataflow/BIS/WS_SPP/1.0/Q.4T.N.771\",\n      \"time_period\": \"2008-Q4\"\n    }\n  ],\n  \"retrieved_at\": \"2026-12-28T16:19:31Z\",\n  \"segment\": {\n    \"ref_area\": null,\n    \"route\": \"bulk_csv_flat\",\n    \"series_key\": null\n  },\n  \"total_records\": 36012\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `dataflow` | The dataflow identifier requested, such as WS_SPP. |\n| `next_cursor` | Pagination token to provide in the cursor field of the next request to fetch the next page. |\n| `publication_id` | SHA-256 hash identifying the specific file version of the dataflow release. |\n| `records[].series_key` | Dot-separated dimension codes uniquely identifying the time series, such as Q.4T.N.771. |\n| `records[].time_period` | The reporting date or interval for the observation, such as 2008-Q4. |\n| `records[].obs_value` | The numeric value recorded for the observation. |\n| `records[].dimensions[]` | List of structural dimensions defining the series, containing the dimension id, code, and text label. |\n| `records[].attributes[]` | List of metadata attributes attached to the observation or series, including id, code, and text label. |\n| `total_records` | The total number of observation records available in the file or selected segment. |\n\n## Notes\n\n- To paginate, pass next_cursor into the cursor parameter of the next request while keeping all filter parameters identical.\n- If the upstream dataset updates mid-crawl, subsequent cursor requests return a publication_changed error, indicating that you must restart the extraction from the beginning.\n- Dataflows whose uncompressed CSV exceeds 48 MiB cannot be processed in bulk; they require either ref_area or a complete series_key and return codes without labels.\n- To look up valid dataflow identifiers, query [data-bis/dataflows-list](/apis/data-bis/dataflows-list).\n- Data comes from BIS Data Portal bulk statistics and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-bis/records-list",
+  "created_at": "2026-12-28T14:24:51.256Z"
+}

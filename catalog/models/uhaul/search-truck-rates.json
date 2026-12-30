@@ -1,0 +1,62 @@
+{
+  "name": "uhaul/search-truck-rates",
+  "display_name": "U-Haul Search Truck Rates",
+  "type": "api",
+  "vendor": "U-Haul",
+  "vendor_slug": "uhaul",
+  "description": "The caller wants truck sizes, prices or availability for a move between two places or around one place on a date.",
+  "tags": [
+    "api",
+    "uhaul",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "uhaul",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/uhaul/search-truck-rates"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "pickup_location"
+    ],
+    "properties": {
+      "pickup_date": {
+        "type": "string",
+        "example": "YYYY-MM-DD",
+        "description": "Pickup date, `YYYY-MM-DD`, from today to about eleven months out. Defaults to 30 days from today when omitted. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "pickup_location": {
+        "type": "string",
+        "example": "Phoenix, AZ",
+        "description": "`City, ST`, a US zip / Canadian postal code, or a street address, as U-Haul's form accepts."
+      },
+      "dropoff_location": {
+        "type": "string",
+        "description": "Drop-off place for a one-way move. Omit for an in-town rental returned to the pickup location."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# U-Haul Search Truck Rates API\n\nThis API retrieves rental rates, availability flags, and pricing rules for U-Haul trucks based on a pickup location and date. It supports both in-town rentals returning to the origin and one-way moves with an optional drop-off location. Quotes represent a point-in-time snapshot excluding local taxes and optional insurance coverages.\n\n## Use cases\n\n- Check rental truck model availability and pricing for a local move within a specific city.\n- Calculate estimated moving equipment costs including standard mileage and environmental fees.\n- Compare rental rates across different truck sizes for a planned move date.\n- Price one-way equipment rentals between two distinct geographic locations.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/uhaul/search-truck-rates\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"pickup_location\": \"Phoenix, AZ\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `dropoff_location` | string | No | Drop-off place for a one-way move. Omit for an in-town rental returned to the pickup location. |\n| `pickup_date` | string | No | Pickup date, `YYYY-MM-DD`, from today to about eleven months out. Defaults to 30 days from today when omitted. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `pickup_location` | string | Yes | `City, ST`, a US zip / Canadian postal code, or a street address, as U-Haul's form accepts. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"add_ons\": [\n    {\n      \"code\": \"KO\",\n      \"description\": \"Appliance Dolly\",\n      \"rate\": 10\n    }\n  ],\n  \"allowed_days\": null,\n  \"allowed_distance\": null,\n  \"available_count\": 8,\n  \"currency\": \"USD\",\n  \"destination\": null,\n  \"distance_unit\": \"mile\",\n  \"dropoff_location\": null,\n  \"environmental_fee_in_town_per_rental_period\": 1,\n  \"environmental_fee_one_way\": 5,\n  \"expected_arrival_date\": null,\n  \"model_count\": 8,\n  \"models\": [\n    {\n      \"availability_text\": null,\n      \"availability_type\": 0,\n      \"best_rate\": 19.95,\n      \"description\": \"8' Pickup Truck\",\n      \"fees\": [\n        {\n          \"amount\": 1,\n          \"description\": \"Environmental\",\n          \"taxable\": null,\n          \"type_code\": 5\n        }\n      ],\n      \"has_better_rate\": false,\n      \"hours_available\": 0,\n      \"is_available\": true,\n      \"model_code\": \"BP\",\n      \"model_type\": 1,\n      \"rate\": 19.95,\n      \"rate_basis\": {\n        \"discount_description\": null,\n        \"distance_unit\": \"mile\",\n        \"extra_day_rate\": 0,\n        \"extra_mile_rate\": 0,\n        \"has_discount\": false,\n        \"mileage_rate\": 0.99,\n        \"rate_before_discount\": 0,\n        \"rate_type\": 0,\n        \"rental_period_hours\": 24,\n        \"rental_rate\": 19.95,\n        \"weekend_mileage_rate\": 1.29\n      },\n      \"savings\": 0\n    }\n  ],\n  \"observed_at_ms\": 1798476611721,\n  \"origin\": {\n    \"city\": \"Phoenix\",\n    \"district\": \"37\",\n    \"mco\": \"858\",\n    \"region\": \"AZ\"\n  },\n  \"pickup_date\": \"2027-01-27\",\n  \"pickup_location\": \"Phoenix, AZ\",\n  \"quote_created_at\": \"2026-12-28T09:50:10.4877292-07:00\",\n  \"rental_type\": \"in_town\",\n  \"source_url\": \"https://www.uhaul.com/Reservations/RatesTrucks/\",\n  \"taxes\": \"not_stated\",\n  \"use_weekend_mileage_rate\": false\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `rental_type` | Indicates whether the quote is an 'in_town' return-to-origin rental or a one-way trip. |\n| `currency` | Three-letter currency code for all quoted amounts, determined by the origin market. |\n| `models[].description` | Name and nominal size of the truck equipment model. |\n| `models[].is_available` | Boolean flag indicating whether the vehicle model is currently available for reservation. |\n| `models[].rate` | Base rental fee for the model over the primary rental period. |\n| `models[].rate_basis.mileage_rate` | Standard distance charge per unit driven during standard rental hours. |\n| `models[].rate_basis.rental_period_hours` | Number of hours included in the base rental rate. |\n| `add_ons[].description` | Name of optional accessory equipment such as dollies or furniture pads. |\n| `add_ons[].rate` | Rental cost for the corresponding add-on item. |\n| `origin.city` | Resolved municipality of the origin rental location. |\n\n## Notes\n\n- `pickup_date` requires a `YYYY-MM-DD` date up to roughly 11 months in advance and defaults to 30 days from today when omitted.\n- Omit `dropoff_location` to quote an in-town round-trip move; providing it returns rates and allowances for a one-way move.\n- If the pickup address or city name is ambiguous, resolve it first using [uhaul/suggest-locations](/apis/uhaul/suggest-locations).\n- Data comes from U-Haul and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/uhaul/search-truck-rates",
+  "created_at": "2026-12-28T15:35:54.567Z"
+}

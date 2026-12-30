@@ -1,0 +1,83 @@
+{
+  "name": "cbssports/stats",
+  "display_name": "CBS Sports fantasy football Stats",
+  "type": "api",
+  "vendor": "CBS Sports fantasy football",
+  "vendor_slug": "cbssports",
+  "description": "Actual fantasy production: last week's football scores, this season to date, a past season's totals, or recent NBA fantasy basketball form.",
+  "tags": [
+    "api",
+    "cbssports",
+    "sports"
+  ],
+  "capabilities": [
+    "api",
+    "cbssports",
+    "sports"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/cbssports/stats"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "position"
+    ],
+    "properties": {
+      "week": {
+        "type": "number",
+        "example": 10,
+        "description": "Current season only; omit for season totals. Football: a single NFL week 1-18; the site posts only the last completed week. Basketball: a scoring period; the site posts only the current one (\"This Period\"). Others are not_found."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Return only the top N rows. Omit for the whole table."
+      },
+      "sport": {
+        "type": "string",
+        "example": "football",
+        "description": "football (default, NFL) or basketball (NBA). Positions, scoring and periods differ by sport; an option of the other sport is invalid_input."
+      },
+      "period": {
+        "type": "string",
+        "example": "yesterday",
+        "description": "Basketball only, current season, without week: yesterday, the last 7/14/21/28 days, or the three-year averages (published before the season starts). Periods the site is not showing are not_found."
+      },
+      "season": {
+        "type": "number",
+        "example": 2000,
+        "description": "Season year; an NBA season is labelled by the year it starts (2025 is 2025-26). Omit for the current season. The site posts the current and the two previous seasons (three before an NBA season starts); others are not_found."
+      },
+      "scoring": {
+        "type": "string",
+        "example": "PPR",
+        "description": "Football only: PPR (a point per reception, the default) or STD (non-PPR). The site posts no half-PPR tables. Omit for basketball, whose tables use CBS points scoring."
+      },
+      "position": {
+        "type": "string",
+        "example": "QB",
+        "description": "Football: QB, RB, WR, TE, K or DST (team defense and special teams). Basketball: PG, SG, SF, PF, C, or G (guards) and F (forwards)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# CBS Sports fantasy football Stats API\n\nThis API returns actual fantasy scoring totals, points-per-game averages, and detailed box score stat lines for top-performing players by position in NFL football or NBA basketball. Queries require a target position and can be configured with parameters for season year, scoring type, single weeks, or time periods.\n\n## Use cases\n\n- Checking season-to-date fantasy point totals and points-per-game averages for NFL positions.\n- Reviewing box score and fantasy output from the most recently completed NFL week.\n- Evaluating NBA player fantasy form over rolling windows such as the last 7, 14, or 28 days.\n- Comparing historical player production and raw statistical totals across previous seasons.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/cbssports/stats\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"position\": \"QB\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Return only the top N rows. Omit for the whole table. |\n| `period` | string | No | Basketball only, current season, without week: yesterday, the last 7/14/21/28 days, or the three-year averages (published before the season starts). Periods the site is not showing are not_found. |\n| `position` | string | Yes | Football: QB, RB, WR, TE, K or DST (team defense and special teams). Basketball: PG, SG, SF, PF, C, or G (guards) and F (forwards). |\n| `scoring` | string | No | Football only: PPR (a point per reception, the default) or STD (non-PPR). The site posts no half-PPR tables. Omit for basketball, whose tables use CBS points scoring. |\n| `season` | number | No | Season year; an NBA season is labelled by the year it starts (2025 is 2025-26). Omit for the current season. The site posts the current and the two previous seasons (three before an NBA season starts); others are not_found. |\n| `sport` | string | No | football (default, NFL) or basketball (NBA). Positions, scoring and periods differ by sport; an option of the other sport is invalid_input. |\n| `week` | number | No | Current season only; omit for season totals. Football: a single NFL week 1-18; the site posts only the last completed week. Basketball: a scoring period; the site posts only the current one (\"This Period\"). Others are not_found. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 83,\n  \"observed_at_ms\": 1798475805871,\n  \"period_label\": \"2026 (YTD)\",\n  \"players\": [\n    {\n      \"fantasy_points\": 407.6,\n      \"fantasy_points_per_game\": 27.2,\n      \"name\": \"Josh Allen\",\n      \"player_id\": 2181054,\n      \"player_url\": \"https://www.cbssports.com/nfl/players/2181054/josh-allen/fantasy/\",\n      \"position\": \"QB\",\n      \"stats\": {\n        \"gp\": 15,\n        \"misc_fl\": 1,\n        \"passing_att\": 455,\n        \"passing_cmp\": 293,\n        \"passing_int\": 14,\n        \"passing_rate\": 96.3,\n        \"passing_td\": 27,\n        \"passing_yds\": 3668,\n        \"passing_yds_per_g\": 244.5,\n        \"rushing_att\": 102,\n        \"rushing_avg\": 5.1,\n        \"rushing_td\": 12,\n        \"rushing_yds\": 524\n      },\n      \"team\": \"BUF\"\n    }\n  ],\n  \"position\": \"QB\",\n  \"scoring\": \"PPR\",\n  \"season\": 2026,\n  \"source_url\": \"https://www.cbssports.com/fantasy/football/stats/QB/2026/ytd/stats/ppr/\",\n  \"sport\": \"NFL\",\n  \"total_count\": 83,\n  \"week\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of player records returned in the current response. |\n| `period_label` | The human-readable time span for the data, such as '2026 (YTD)' or a specific week. |\n| `players[].name` | The full name of the player. |\n| `players[].player_id` | Unique CBS Sports numerical identifier for the player. |\n| `players[].team` | Standard three-letter abbreviation of the player's team, such as 'BUF' or 'CIN'. |\n| `players[].fantasy_points` | Total fantasy points accumulated during the period under the specified scoring system. |\n| `players[].fantasy_points_per_game` | Average fantasy points scored per contest played. |\n| `players[].stats.passing_yds` | Total passing yards accumulated over the selected period. |\n| `scoring` | The scoring rule applied to calculate fantasy points, such as 'PPR' or 'STD'. |\n| `season` | Four-digit year representing the season; NBA seasons use the start year. |\n\n## Notes\n\n- Omit week or period parameters to retrieve year-to-date season totals; weekly football stats are only available for the most recently completed week.\n- Available historical data covers only the active season and the two preceding seasons; unposted weeks or invalid historical years return not_found errors.\n- Sport-specific parameters cannot be mixed; for example, basketball does not support scoring or football positions, and football does not accept multi-day period strings.\n- For forward-looking player values instead of realized production, consult [cbssports/projections](/apis/cbssports/projections) and [cbssports/rankings](/apis/cbssports/rankings).\n- Data comes from CBS Sports fantasy football and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/cbssports/stats",
+  "created_at": "2026-12-28T14:15:17.624Z"
+}

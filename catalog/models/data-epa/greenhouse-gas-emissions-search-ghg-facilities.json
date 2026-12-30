@@ -1,0 +1,90 @@
+{
+  "name": "data-epa/greenhouse-gas-emissions-search-ghg-facilities",
+  "display_name": "EPA Envirofacts Greenhouse Gas Emissions Search Ghg Facilities",
+  "type": "api",
+  "vendor": "EPA Envirofacts",
+  "vendor_slug": "data-epa",
+  "description": "To find a company's or an area's large greenhouse gas emitters and suppliers with their GHGRP ids: \"Cleveland-Cliffs facilities reporting greenhouse gases in 2023\", \"auto plants in Ohio in the GHGRP\".",
+  "tags": [
+    "api",
+    "data-epa",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "data-epa",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-epa/greenhouse-gas-emissions-search-ghg-facilities"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "zip": {
+        "type": "string",
+        "description": "ZIP code, or its first 3 or 4 digits. Pattern: ^[0-9]{3,5}$."
+      },
+      "city": {
+        "type": "string",
+        "description": "Words of the city name, matched in order."
+      },
+      "name": {
+        "type": "string",
+        "description": "Words of the facility name."
+      },
+      "year": {
+        "type": "number",
+        "example": 2010,
+        "description": "Reporting year; defaults to the newest year EPA has published."
+      },
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Results per page, 1 to 100."
+      },
+      "naics": {
+        "type": "string",
+        "description": "NAICS code or prefix the facility reported (3361 motor vehicles, 331110 steel mills). Pattern: ^[0-9]{2,6}$."
+      },
+      "state": {
+        "type": "string",
+        "description": "Two-letter code of a state, DC or territory (PR, GU, VI, AS, MP). Pattern: ^[A-Za-z]{2}$."
+      },
+      "county": {
+        "type": "string",
+        "description": "Words of the county name, matched in order (\"harris\")."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Results to skip; pass the previous page's `next_offset`."
+      },
+      "parent_company": {
+        "type": "string",
+        "example": "KRATON CORP",
+        "description": "Words of a parent company name (\"cleveland-cliffs\")."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# EPA Envirofacts Greenhouse Gas Emissions Search Ghg Facilities API\n\nThis endpoint searches facilities reporting to the EPA Greenhouse Gas Reporting Program (GHGRP) for a given reporting year. Searches require at least one filter, such as facility name, parent company, state, county, city, ZIP prefix, or NAICS code prefix. It returns facility identifiers, physical locations, parent company ownership shares, and reported 40 CFR Part 98 subparts.\n\n## Use cases\n\n- Locate all active direct emitters and suppliers owned by a specific corporate parent.\n- Find major industrial greenhouse gas reporting facilities within a specific county or ZIP code prefix.\n- Identify facilities operating under a specific NAICS industry sector code, such as chemical manufacturing or steel mills.\n- Retrieve GHGRP facility IDs to query detailed emission volumes using the greenhouse gas emissions endpoint.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-epa/greenhouse-gas-emissions-search-ghg-facilities\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"parent_company\": \"KRATON CORP\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `city` | string | No | Words of the city name, matched in order. |\n| `county` | string | No | Words of the county name, matched in order (\"harris\"). |\n| `limit` | number | No | Results per page, 1 to 100. |\n| `naics` | string | No | NAICS code or prefix the facility reported (3361 motor vehicles, 331110 steel mills). Pattern: ^[0-9]{2,6}$. |\n| `name` | string | No | Words of the facility name. |\n| `offset` | number | No | Results to skip; pass the previous page's `next_offset`. |\n| `parent_company` | string | No | Words of a parent company name (\"cleveland-cliffs\"). |\n| `state` | string | No | Two-letter code of a state, DC or territory (PR, GU, VI, AS, MP). Pattern: ^[A-Za-z]{2}$. |\n| `year` | number | No | Reporting year; defaults to the newest year EPA has published. |\n| `zip` | string | No | ZIP code, or its first 3 or 4 digits. Pattern: ^[0-9]{3,5}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"next_offset\": null,\n  \"results\": [\n    {\n      \"address\": \"2 EVERITT AVE., S. END\",\n      \"city\": \"PANAMA CITY\",\n      \"county\": \"BAY COUNTY\",\n      \"facility_types\": \"Direct Emitter\",\n      \"frs_registry_id\": \"110071161743\",\n      \"ghg_facility_id\": 1002442,\n      \"latitude\": 30.1676,\n      \"longitude\": -85.62089,\n      \"naics_code\": \"325211\",\n      \"name\": \"KRATON CHEMICAL\",\n      \"parent_companies\": [\n        {\n          \"name\": \"KRATON CORP\",\n          \"share_percent\": 100\n        }\n      ],\n      \"parent_company\": \"KRATON CORP (100%)\",\n      \"reported_subparts\": [\n        \"C\"\n      ],\n      \"state\": \"FL\",\n      \"year\": 2023,\n      \"zip\": \"32401\"\n    }\n  ],\n  \"year\": 2023\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `year` | The greenhouse gas reporting year queried, matching the requested year or defaulting to the most recent published year. |\n| `next_offset` | The integer offset to pass into the next page request, or null if there are no further records. |\n| `results[].ghg_facility_id` | The unique numerical identifier assigned to the facility under the EPA Greenhouse Gas Reporting Program. |\n| `results[].frs_registry_id` | The 12-digit Facility Registry Service identifier used to cross-reference the site across other EPA programs. |\n| `results[].name` | The reported operational name of the facility. |\n| `results[].naics_code` | The 6-digit North American Industry Classification System code reported by the facility. |\n| `results[].facility_types` | The classification of the reporter under the program, such as Direct Emitter or Supplier. |\n| `results[].parent_companies[].name` | The legal name of a parent company holding an ownership stake in the facility. |\n| `results[].parent_companies[].share_percent` | The percentage of facility ownership held by the parent company, from 0 to 100. |\n| `results[].reported_subparts[]` | The 40 CFR Part 98 regulatory subpart codes the facility reported under (such as 'C' for general stationary fuel combustion). |\n\n## Notes\n\n- At least one search filter (such as `parent_company`, `name`, `state`, or `naics`) is required; text filters match terms in order.\n- Paging is handled via `limit` (1 to 100, default 25) and `offset`; pass `next_offset` from the response to fetch the next page.\n- Use the returned `ghg_facility_id` with [data-epa/greenhouse-gas-emissions-ghg-emissions](/apis/data-epa/greenhouse-gas-emissions-ghg-emissions) to inspect reported gas quantities, or link `frs_registry_id` to [data-epa/facility-registry-frs-facility](/apis/data-epa/facility-registry-frs-facility).\n- Data comes from EPA Envirofacts and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-epa/greenhouse-gas-emissions-search-ghg-facilities",
+  "created_at": "2026-12-28T14:26:08.013Z"
+}

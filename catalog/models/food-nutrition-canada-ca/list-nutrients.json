@@ -1,0 +1,60 @@
+{
+  "name": "food-nutrition-canada-ca/list-nutrients",
+  "display_name": "Canadian Nutrient File, Health Canada List Nutrients",
+  "type": "api",
+  "vendor": "Canadian Nutrient File, Health Canada",
+  "vendor_slug": "food-nutrition-canada-ca",
+  "description": "To pick `nutrient_ids` for `get_food` or the `nutrient_id` for `search_foods_by_nutrient`, or to decode unit, group and source codes.",
+  "tags": [
+    "api",
+    "food-nutrition-canada-ca",
+    "places"
+  ],
+  "capabilities": [
+    "api",
+    "food-nutrition-canada-ca",
+    "places"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/food-nutrition-canada-ca/list-nutrients"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "lang": {
+        "type": "string",
+        "example": "en",
+        "description": "Lang."
+      },
+      "query": {
+        "type": "string",
+        "description": "Substring to find in the nutrient name, display name, symbol or tagname (e.g. 'vitamin d', 'PROT', 'folate'). Omitted or empty returns all 152 nutrients (~40 KB)."
+      },
+      "group_id": {
+        "type": "number",
+        "example": 10,
+        "description": "Keep only nutrients of this CNF nutrient group (1 Proximates, 2 Other Carbohydrates, 3 Minerals, 4 Vitamins, 5 Amino Acids, 6 Lipids, 7 Other components)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Canadian Nutrient File, Health Canada List Nutrients API\n\nThis API returns reference data from the Canadian Nutrient File, including the dictionary of 152 nutrients, high-level nutrient groups, and data source provenance codes. It takes optional parameters to filter nutrients by keyword or nutrient group, as well as a language code.\n\n## Use cases\n\n- Find the specific nutrient ID or code for a given nutrient name, symbol, or INFOODS tagname.\n- Look up measurement units and standard decimal display rules for rendering nutrient values.\n- Retrieve valid nutrient IDs to use as inputs for searching foods with search-foods-by-nutrient.\n- Decode numeric source and provenance codes returned in food nutrient analysis reports.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/food-nutrition-canada-ca/list-nutrients\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `group_id` | number | No | Keep only nutrients of this CNF nutrient group (1 Proximates, 2 Other Carbohydrates, 3 Minerals, 4 Vitamins, 5 Amino Acids, 6 Lipids, 7 Other components). |\n| `lang` | string | No | Lang. |\n| `query` | string | No | Substring to find in the nutrient name, display name, symbol or tagname (e.g. 'vitamin d', 'PROT', 'folate'). Omitted or empty returns all 152 nutrients (~40 KB). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"attribution\": \"Canadian Nutrient File, Health Canada. Open Government Licence - Canada.\",\n  \"count\": 152,\n  \"group_id\": null,\n  \"groups\": [\n    {\n      \"name\": \"Proximates\",\n      \"nutrient_group_id\": 1,\n      \"order\": 1\n    }\n  ],\n  \"lang\": \"en\",\n  \"nutrients\": [\n    {\n      \"decimals\": 0,\n      \"group_id\": 7,\n      \"group_name\": \"Other components\",\n      \"name\": \"ASPARTAME\",\n      \"nutrient_code\": 550,\n      \"nutrient_name_id\": 550,\n      \"symbol\": \"ASPA\",\n      \"tagname\": null,\n      \"unit\": \"mg\",\n      \"web_name\": \"Aspartame\",\n      \"web_order\": 15\n    }\n  ],\n  \"observed_at_ms\": 1798475767150,\n  \"query\": null,\n  \"source_url\": \"https://food-nutrition.canada.ca/api/canadian-nutrient-file/nutrientname/?lang=en&type=json\",\n  \"sources\": [\n    {\n      \"description\": \"Imputed data that USDA has deleted\",\n      \"nutrient_source_code\": 18,\n      \"nutrient_source_id\": 108\n    }\n  ],\n  \"total\": 152\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Total number of nutrient records returned in the current response matching any filters. |\n| `groups[].nutrient_group_id` | Numeric identifier for the nutrient category, ranging from 1 to 7. |\n| `groups[].name` | Descriptive name of the nutrient category, such as Proximates or Minerals. |\n| `nutrients[].nutrient_name_id` | Unique numeric identifier for the specific nutrient definition. |\n| `nutrients[].name` | Official uppercase name of the nutrient. |\n| `nutrients[].web_name` | Formatted display name for public-facing web presentations. |\n| `nutrients[].unit` | Standard measurement unit for the nutrient quantity, such as g, mg, or µg. |\n| `nutrients[].symbol` | Short standardized text abbreviation for the nutrient. |\n| `nutrients[].tagname` | INFOODS international component identifier tagname, or null if not assigned. |\n| `sources[].description` | Explanation of how the nutrient value was derived, measured, or adjusted. |\n\n## Notes\n\n- Omitting both `query` and `group_id` returns the full dictionary of all 152 nutrients.\n- The `groups` and `sources` reference arrays are always included in full regardless of filters applied to `nutrients`.\n- Use the `nutrient_name_id` values from this endpoint when calling [search-foods-by-nutrient](/apis/food-nutrition-canada-ca/search-foods-by-nutrient) or decoding values in [get-food](/apis/food-nutrition-canada-ca/get-food).\n- Data comes from Canadian Nutrient File, Health Canada and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/food-nutrition-canada-ca/list-nutrients",
+  "created_at": "2026-12-28T14:37:37.878Z"
+}

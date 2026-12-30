@@ -1,0 +1,70 @@
+{
+  "name": "hetzner/cloud-servers",
+  "display_name": "Hetzner pricing Cloud Servers",
+  "type": "api",
+  "vendor": "Hetzner pricing",
+  "vendor_slug": "hetzner",
+  "description": "Compare Hetzner Cloud VM prices across locations or find the cheapest type with a given vCPU count.",
+  "tags": [
+    "api",
+    "hetzner",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "hetzner",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/hetzner/cloud-servers"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "category": {
+        "type": "string",
+        "example": "dedicated",
+        "description": "dedicated = `Dedicated - General Purpose` (CCX), shared = `Shared - Regular Performance` (CPX)."
+      },
+      "currency": {
+        "type": "string",
+        "example": "EUR",
+        "description": "Currency."
+      },
+      "location": {
+        "type": "string",
+        "description": "Keep only types offered at this location and return only that location's price: FSN1, NBG1, HEL1, ASH1, HIL1, SIN (a 3-letter prefix matches). Pattern: ^[A-Za-z]{3}[0-9]?$."
+      },
+      "min_vcpus": {
+        "type": "number",
+        "example": 10,
+        "description": "Min vcpus."
+      },
+      "max_monthly_price": {
+        "type": "number",
+        "example": 10,
+        "description": "Keep types with at least one returned location at or under this monthly price."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Hetzner pricing Cloud Servers API\n\nThis API returns pricing tables for Hetzner Cloud virtual server models, covering shared AMD (CPX) and dedicated vCPU (CCX) instances. It details hourly, monthly, setup, and traffic tier costs per data center location, along with primary IPv4 address pricing. All request parameters—such as category, location, currency, maximum monthly cost, and minimum vCPUs—are optional filters.\n\n## Use cases\n\n- Compare cloud server hourly and monthly rates across different data center locations.\n- Filter for the most cost-effective server configuration meeting a target minimum vCPU count.\n- Calculate projected bandwidth costs using location-specific baseline traffic allowances and per-terabyte overage tiers.\n- Identify available server plans that fit under a strict monthly infrastructure spending cap.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/hetzner/cloud-servers\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `category` | string | No | dedicated = `Dedicated - General Purpose` (CCX), shared = `Shared - Regular Performance` (CPX). |\n| `currency` | string | No | Currency. |\n| `location` | string | No | Keep only types offered at this location and return only that location's price: FSN1, NBG1, HEL1, ASH1, HIL1, SIN (a 3-letter prefix matches). Pattern: ^[A-Za-z]{3}[0-9]?$. |\n| `max_monthly_price` | number | No | Keep types with at least one returned location at or under this monthly price. |\n| `min_vcpus` | number | No | Min vcpus. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"catalog_count\": 18,\n  \"count\": 18,\n  \"currency\": \"EUR\",\n  \"observed_at_ms\": 1798474197047,\n  \"primary_ipv4\": {\n    \"hourly\": 0.0008,\n    \"monthly\": 0.5,\n    \"setup\": 0\n  },\n  \"server_types\": [\n    {\n      \"category\": \"Shared - Regular Performance\",\n      \"cpu_vendor\": \"amd\",\n      \"locations\": [\n        {\n          \"hourly\": 0.008,\n          \"location\": \"HEL1\",\n          \"monthly\": 4.99,\n          \"setup\": 0,\n          \"traffic_tiers\": [\n            {\n              \"from_tb\": 0,\n              \"price_per_tb\": 0\n            }\n          ]\n        }\n      ],\n      \"name\": \"CPX02\",\n      \"vcpus\": 1\n    }\n  ],\n  \"source_last_modified\": \"Mon, 07 Dec 2026 11:49:04 GMT\",\n  \"source_url\": \"https://www.hetzner.com/_resources/app/data/bench/cloud_data.json\",\n  \"vat_included\": false\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `currency` | Three-letter currency code applied to all price figures in the response. |\n| `primary_ipv4.monthly` | Monthly cost for an assigned primary IPv4 address. |\n| `server_types[].name` | Identifier code of the server model, such as CPX02 or CCX13. |\n| `server_types[].category` | Classification of the instance type, indicating shared or dedicated vCPU performance. |\n| `server_types[].vcpus` | Count of virtual CPU cores allocated to the server type. |\n| `server_types[].locations[].location` | Data center location identifier where the server plan is offered, such as HEL1, FSN1, or ASH. |\n| `server_types[].locations[].monthly` | Recurring base monthly cost for running the server in the specified location. |\n| `server_types[].locations[].hourly` | Hourly rate billed for the instance in the specified location. |\n| `server_types[].locations[].traffic_tiers[].price_per_tb` | Cost per terabyte of outbound bandwidth once consumption exceeds the tier threshold. |\n| `vat_included` | Boolean flag indicating whether the returned price values include value-added tax. |\n\n## Notes\n\n- Shared Intel CX server types are not covered in this dataset; it only includes CPX (shared AMD) and CCX (dedicated vCPU) models.\n- The location filter accepts either full site codes like FSN1 or 3-letter site prefixes like FSN.\n- Reported prices are net figures; refer to [hetzner/tax-rates](/apis/hetzner/tax-rates) to look up country-specific value-added tax rates.\n- Data comes from Hetzner pricing and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/hetzner/cloud-servers",
+  "created_at": "2026-12-28T14:46:29.262Z"
+}

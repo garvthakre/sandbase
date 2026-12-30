@@ -1,0 +1,85 @@
+{
+  "name": "bls/qcew-list",
+  "display_name": "BLS labor statistics Qcew List",
+  "type": "api",
+  "vendor": "BLS labor statistics",
+  "vendor_slug": "bls",
+  "description": "To collect a county, state, MSA or national employment and wage table (area slice), one industry across every area (industry slice), or size-class detail (size slice, Q1), or to fetch the code books for joins.",
+  "tags": [
+    "api",
+    "bls",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "bls",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/bls/qcew-list"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "qtr": {
+        "type": "string",
+        "example": "1",
+        "description": "1-4 for a quarter, a for annual averages. Size slices exist for qtr 1 only. Pattern: ^([1-4]|[aA])$."
+      },
+      "code": {
+        "type": "string",
+        "example": "30031",
+        "description": "The key: area_fips (30031, US000, C1074), industry_code (10, 236, 31-33 or 31_33), or size_code 1-9."
+      },
+      "year": {
+        "type": "string",
+        "example": "2026",
+        "description": "4-digit year (slices answer from 2014; BLS documents the latest five years). Pattern: ^[0-9]{4}$."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Rows per page, default 250."
+      },
+      "slice": {
+        "type": "string",
+        "example": "area",
+        "description": "Which dimension the file is keyed on."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque `next_cursor` from the previous page (`<offset>@<etag>`). Pass the same year/qtr/slice/code (or titles) with it. A cursor whose slice has since been re-published fails with invalid_input, issue code publication_changed: restart without a cursor."
+      },
+      "titles": {
+        "type": "string",
+        "example": "area",
+        "description": "Alternative mode: list a title file instead of a slice. Exclusive with year/qtr/slice/code."
+      },
+      "include_titles": {
+        "type": "boolean",
+        "example": false,
+        "description": "Join area/industry/ownership/agglevel/size titles onto every row (default true; false saves two upstream fetches)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# BLS labor statistics Qcew List API\n\nReturns paginated Quarterly Census of Employment and Wages (QCEW) records sliced by geographic area, industry, or establishment size class. Requests require a four-digit year, a quarter identifier (or 'a' for annual), the slice dimension, and the corresponding area, industry, or size code. Alternatively, it can return complete title reference tables when querying with the titles parameter alone.\n\n## Use cases\n\n- Retrieve county-level employment counts and total quarterly wages across all ownership sectors and industry breakdowns.\n- Compare establishment counts and average weekly wages for a single NAICS industry across every US area.\n- Analyze private sector employment distribution by establishment size class during the first quarter of a given year.\n- Fetch canonical area or industry code lookups to map FIPS and NAICS keys to human-readable names.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/bls/qcew-list\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"code\": \"30031\", \"qtr\": \"1\", \"slice\": \"area\", \"year\": \"2026\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `code` | string | No | The key: area_fips (30031, US000, C1074), industry_code (10, 236, 31-33 or 31_33), or size_code 1-9. |\n| `cursor` | string | No | Opaque `next_cursor` from the previous page (`<offset>@<etag>`). Pass the same year/qtr/slice/code (or titles) with it. A cursor whose slice has since been re-published fails with invalid_input, issue code publication_changed: restart without a cursor. |\n| `include_titles` | boolean | No | Join area/industry/ownership/agglevel/size titles onto every row (default true; false saves two upstream fetches). |\n| `limit` | number | No | Rows per page, default 250. |\n| `qtr` | string | No | 1-4 for a quarter, a for annual averages. Size slices exist for qtr 1 only. Pattern: ^([1-4]/[aA])$. |\n| `slice` | string | No | Which dimension the file is keyed on. |\n| `titles` | string | No | Alternative mode: list a title file instead of a slice. Exclusive with year/qtr/slice/code. |\n| `year` | string | No | 4-digit year (slices answer from 2014; BLS documents the latest five years). Pattern: ^[0-9]{4}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"code\": \"30031\",\n  \"count\": 250,\n  \"etag\": \"479bd-6608f5f98900b\",\n  \"kind\": \"quarterly\",\n  \"last_modified\": \"Wed, 18 Nov 2026 16:19:20 GMT\",\n  \"mode\": \"slice\",\n  \"observed_at_ms\": 1798477738532,\n  \"offset\": 0,\n  \"publication_id\": \"2026:1:479bd-6608f5f98900b\",\n  \"qtr\": \"1\",\n  \"records\": [\n    {\n      \"agglvl_code\": \"70\",\n      \"agglvl_title\": \"County, Total Covered\",\n      \"area_fips\": \"30031\",\n      \"area_title\": \"Gallatin County, Montana\",\n      \"avg_wkly_wage\": 1353,\n      \"disclosure_code\": null,\n      \"industry_code\": \"10\",\n      \"industry_title\": \"10 Total, all industries\",\n      \"kind\": \"quarterly\",\n      \"lq_avg_wkly_wage\": 1,\n      \"lq_disclosure_code\": null,\n      \"lq_month1_emplvl\": 1,\n      \"lq_month2_emplvl\": 1,\n      \"lq_month3_emplvl\": 1,\n      \"lq_qtrly_contributions\": 1,\n      \"lq_qtrly_estabs\": 1,\n      \"lq_taxable_qtrly_wages\": 1,\n      \"lq_total_qtrly_wages\": 1,\n      \"month1_emplvl\": 75382,\n      \"month2_emplvl\": 75462,\n      \"month3_emplvl\": 75114,\n      \"oty_avg_wkly_wage_chg\": 1,\n      \"oty_avg_wkly_wage_pct_chg\": 0.1,\n      \"oty_disclosure_code\": null,\n      \"oty_month1_emplvl_chg\": 1921,\n      \"oty_month1_emplvl_pct_chg\": 2.6,\n      \"oty_month2_emplvl_chg\": 2066,\n      \"oty_month2_emplvl_pct_chg\": 2.8,\n      \"oty_month3_emplvl_chg\": 1601,\n      \"oty_month3_emplvl_pct_chg\": 2.2,\n      \"oty_qtrly_contributions_chg\": -607595,\n      \"oty_qtrly_contributions_pct_chg\": -5.5,\n      \"oty_qtrly_estabs_chg\": 698,\n      \"oty_qtrly_estabs_pct_chg\": 7.4,\n      \"oty_taxable_qtrly_wages_chg\": 69348270,\n      \"oty_taxable_qtrly_wages_pct_chg\": 7.2,\n      \"oty_total_qtrly_wages_chg\": 34163938,\n      \"oty_total_qtrly_wages_pct_chg\": 2.6,\n      \"own_code\": \"0\",\n      \"own_title\": \"Total Covered\"\n    }\n  ],\n  \"retrieved_at\": \"2026-12-28T17:08:58Z\",\n  \"size_bytes\": 293309,\n  \"slice\": \"area\",\n  \"source_url\": \"https://data.bls.gov/cew/data/api/2026/1/area/30031.csv\",\n  \"total_rows\": 1751,\n  \"year\": \"2026\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `publication_id` | Identifier linking the year, quarter, and data release version tag. |\n| `total_rows` | Total count of records present in the full queried data slice. |\n| `records[].area_fips` | Five-character FIPS code representing the geographic county, MSA, or state area. |\n| `records[].industry_code` | NAICS industry code or high-level domain code associated with the row. |\n| `records[].avg_wkly_wage` | Average weekly wage paid per employee in US dollars. |\n| `records[].month1_emplvl` | Total monthly employment count recorded during the first month of the quarter. |\n| `records[].qtrly_estabs` | Number of reporting establishments operating during the quarter. |\n| `records[].total_qtrly_wages` | Total gross wages paid across the quarter expressed in US dollars. |\n| `records[].disclosure_code` | Data non-disclosure flag; when set to 'N', employment and wage amounts are null to protect establishment confidentiality while establishment counts remain visible. |\n\n## Notes\n\n- Establishment size slices are only available for quarter 1 (`qtr: '1'`), and annual averages are requested by setting `qtr: 'a'`.\n- Pagination cursors lock to the slice's specific ETag; if the BLS re-publishes a revised slice, the cursor will fail with `publication_changed` and require restarting without a cursor.\n- Industry codes with hyphens can be submitted using either hyphens or underscores (for example, `31-33` or `31_33`).\n- To check data availability or retrieve specific individual record cuts, refer to [qcew-status](/apis/bls/qcew-status) and [qcew-get](/apis/bls/qcew-get).\n- Data comes from BLS labor statistics and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/bls/qcew-list",
+  "created_at": "2026-12-28T14:09:45.411Z"
+}

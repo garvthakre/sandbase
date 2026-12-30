@@ -1,0 +1,58 @@
+{
+  "name": "irs/source-status",
+  "display_name": "IRS Source Status",
+  "type": "api",
+  "vendor": "IRS",
+  "vendor_slug": "irs",
+  "description": "Before or between records_list runs, to learn the latest tax year per table and whether the publication changed.",
+  "tags": [
+    "api",
+    "irs",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "irs",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/irs/source-status"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "table"
+    ],
+    "properties": {
+      "table": {
+        "type": "string",
+        "example": "state",
+        "description": "state: Historic Table 2 by state and AGI stub; county / county_noagi: county income data with and without AGI stubs; zip / zip_noagi: ZIP code data with and without AGI stubs; cbsa: metropolitan and micropolitan statistical areas by AGI stub."
+      },
+      "tax_year": {
+        "type": "number",
+        "example": 1989,
+        "description": "Four-digit tax year. Omitted: the latest year the IRS index page links for that table."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# IRS Source Status API\n\nThis API returns metadata and change-detection details for IRS Statistics of Income (SOI) data files, including the resolved source file URL, file size, publication timestamp, record counts, and CRC32 checksums. It requires an SOI table name and optionally accepts a specific four-digit tax year.\n\n## Use cases\n\n- Check for new or revised SOI publications before scheduling batch data ingestion jobs.\n- Identify the most recent available tax year published by the IRS for a given geographic table.\n- Verify file integrity and detect upstream content modifications using the CRC32 checksum.\n- Obtain the direct CSV or ZIP source download URL resolved from IRS index pages.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/irs/source-status\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"table\": \"state\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `table` | string | Yes | state: Historic Table 2 by state and AGI stub; county / county_noagi: county income data with and without AGI stubs; zip / zip_noagi: ZIP code data with and without AGI stubs; cbsa: metropolitan and micropolitan statistical areas by AGI stub. |\n| `tax_year` | number | No | Four-digit tax year. Omitted: the latest year the IRS index page links for that table. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"amount_unit\": \"thousands_usd\",\n  \"content_hash\": \"crc32:c9eca3d2\",\n  \"file_url\": \"https://www.irs.gov/pub/irs-soi/23in55cmcsv.csv\",\n  \"index_url\": \"https://www.irs.gov/statistics/soi-tax-stats-historic-table-2\",\n  \"latest_tax_year\": 2023,\n  \"member\": null,\n  \"publication_id\": \"state:2023:c9eca3d2\",\n  \"published_at\": \"2026-08-21T14:12:00Z\",\n  \"record_count\": 594,\n  \"retrieved_at\": \"2026-12-28T06:58:11Z\",\n  \"size_bytes\": 757078,\n  \"source_release_id\": \"2026-08-21T14:12:00Z crc32:c9eca3d2\",\n  \"table\": \"state\",\n  \"tax_year\": 2023\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `table` | The SOI dataset identifier requested, such as state, county, or zip. |\n| `tax_year` | The four-digit tax year corresponding to the resolved file. |\n| `latest_tax_year` | The most recent four-digit tax year linked on the IRS index page for this table. |\n| `file_url` | The direct IRS download URL for the data file. |\n| `content_hash` | The CRC32 checksum of the file prefixed by 'crc32:'. |\n| `published_at` | The Last-Modified timestamp of the source file in ISO 8601 format. |\n| `size_bytes` | The size of the source file in bytes. |\n| `record_count` | The total number of rows in the CSV file, or null for archive-backed tables. |\n| `publication_id` | A compound identifier constructed from the table name, tax year, and file checksum. |\n| `amount_unit` | The currency scale applied to monetary fields in the table, such as thousands_usd. |\n\n## Notes\n\n- If tax_year is omitted, the endpoint automatically defaults to the latest year available on the IRS index page.\n- For ZIP-backed tables like county and zip, member file entries, offsets, and individual CRC32 values are inspected via HTTP Range requests without downloading the entire archive.\n- Use this endpoint prior to querying [irs/records-list](/apis/irs/records-list) to ensure your local pipeline is working against the current publication.\n- Data comes from IRS and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/irs/source-status",
+  "created_at": "2026-12-28T05:41:32.22Z"
+}

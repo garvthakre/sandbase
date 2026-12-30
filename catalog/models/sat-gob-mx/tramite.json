@@ -1,0 +1,60 @@
+{
+  "name": "sat-gob-mx/tramite",
+  "display_name": "SAT Mexico Tramite",
+  "type": "api",
+  "vendor": "SAT Mexico",
+  "vendor_slug": "sat-gob-mx",
+  "description": "Read the official requirements and legal basis for a procedure such as factura electronica, complemento de recepcion de pagos or CFDI cancellation.",
+  "tags": [
+    "api",
+    "sat-gob-mx",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "sat-gob-mx",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/sat-gob-mx/tramite"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Portal URL such as https://www.sat.gob.mx/portal/public/tramites/factura-electronica. Pattern: ^https?://(www\\.)?sat\\.gob\\.mx/portal/public/tramites/[a-z0-9-]+/?([?#].*)?$."
+      },
+      "slug": {
+        "type": "string",
+        "example": "complemento-recepcion-de-pagos",
+        "description": "Portal page slug (the `uri` the portal and GraphQL use), e.g. `complemento-recepcion-de-pagos`. Pattern: ^[a-z0-9]+(-[a-z0-9]+)*$."
+      },
+      "entity": {
+        "type": "string",
+        "example": "3040AGRCRP",
+        "description": "CMS entity code naming the static JSON file, e.g. `3040AGRCRP` or `RPFAE612`. Returned by search, list_* and detail functions. Pattern: ^[A-Z0-9]{4,40}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# SAT Mexico Tramite API\n\nThis API retrieves detailed official documentation, operational guidelines, and legal frameworks for a specific Mexican Tax Administration Service (SAT) procedure. It accepts a portal page slug, CMS entity code, or full portal URL as an identifier. The returned payload includes plain-text procedural summaries, legal articles, and step-by-step process requirements.\n\n## Use cases\n\n- Extract official legal basis references (such as CFF articles and RMF rules) for tax compliance audits.\n- Display prerequisite documentation and filing steps directly inside accounting and tax filing software.\n- Verify operational rules and requirements for CFDI complementos and electronic invoice cancellations.\n- Track procedural guidelines and updates for tax registration and administrative formalities.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/sat-gob-mx/tramite\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"slug\": \"complemento-recepcion-de-pagos\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `entity` | string | No | CMS entity code naming the static JSON file, e.g. `3040AGRCRP` or `RPFAE612`. Returned by search, list_* and detail functions. Pattern: ^[A-Z0-9]{4,40}$. |\n| `slug` | string | No | Portal page slug (the `uri` the portal and GraphQL use), e.g. `complemento-recepcion-de-pagos`. Pattern: ^[a-z0-9]+(-[a-z0-9]+)*$. |\n| `url` | string | No | Portal URL such as https://www.sat.gob.mx/portal/public/tramites/factura-electronica. Pattern: ^https?://(www\\.)?sat\\.gob\\.mx/portal/public/tramites/[a-z0-9-]+/?([?#].*)?$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"country\": \"MX\",\n  \"entity\": \"3040AGRCRP\",\n  \"id\": \"15\",\n  \"information\": \"Consideraciones:\\n- Los documentos relacionados deben ser de ingreso y contener la clave 99 (Por definir) en el campo forma de pago y para método de pago se d...\",\n  \"language\": \"es\",\n  \"legal_basis\": \"- Código Fiscal de la Federación\\n- Artículos 29 y 29-A.\\n- Resolución Miscelánea Fiscal vigente\\n- Regla 2.7.1.32\",\n  \"observed_at_ms\": 1798476780465,\n  \"page_type\": \"TRSTA001\",\n  \"processes\": [\n    {\n      \"id\": \"65\",\n      \"information\": \"Requisitos:\\n- Folio fiscal (UUID) del CFDI original de la operación.\\n- Información del pago recibido, como la fecha de pago, el método de pago utilizado (tra...\",\n      \"modalities\": [],\n      \"title\": \"Incorpora el complemento\"\n    }\n  ],\n  \"published\": true,\n  \"slug\": \"complemento-recepcion-de-pagos\",\n  \"source_url\": \"https://www.sat.gob.mx/public/data/tramites/3040AGRCRP.json\",\n  \"summary\": \"Complemento para el Comprobante Fiscal Digital por Internet (CFDI) para registrar información sobre la recepción de pagos. El emisor de este complemento para...\",\n  \"title\": \"Complemento Recepción de pagos\",\n  \"url\": \"https://www.sat.gob.mx/portal/public/tramites/complemento-recepcion-de-pagos\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `entity` | CMS entity code identifier associated with the procedure, matching the pattern `^[A-Z0-9]{4,40}$`. |\n| `summary` | A brief overview outlining the scope, purpose, and affected taxpayers for the procedure. |\n| `information` | General procedural rules, validations, and administrative considerations formatted as plain text. |\n| `legal_basis` | Citations of applicable laws, fiscal codes (CFF, LISR, LIVA), and annual tax resolution (RMF) rules. |\n| `processes[].id` | Unique numeric string identifier for a specific stage or step block in the procedure. |\n| `processes[].title` | Title describing the process stage, requirement group, or implementation step. |\n| `processes[].information` | Specific instructions, prerequisites, or technical details required to complete that process stage. |\n| `processes[].modalities` | List of distinct submission channels or variant conditions available for that process stage. |\n| `observed_at_ms` | Epoch timestamp in milliseconds indicating when the procedure data was captured. |\n| `source_url` | The SAT portal URL for the underlying raw JSON data file. |\n\n## Notes\n\n- Requests require one lookup parameter: `entity` code, portal `slug`, or the full SAT `url`.\n- Procedure identifiers and slugs can be discovered using [sat-gob-mx/list-tramites](/apis/sat-gob-mx/list-tramites) or [sat-gob-mx/search](/apis/sat-gob-mx/search).\n- HTML elements from the official portal are converted to clean plain text while maintaining inline link targets.\n- The `modalities` array will be empty when a process step does not branch into alternative filing options.\n- Data comes from SAT Mexico and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/sat-gob-mx/tramite",
+  "created_at": "2026-12-28T15:23:31.264Z"
+}

@@ -1,0 +1,63 @@
+{
+  "name": "vivino/search",
+  "display_name": "Vivino Search",
+  "type": "api",
+  "vendor": "Vivino",
+  "vendor_slug": "vivino",
+  "description": "Finding a specific wine or producer by name and getting its `wine_id` for `wine` and `reviews`.",
+  "tags": [
+    "api",
+    "vivino",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "vivino",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/vivino/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page of 24 wines; the index serves at most 42 pages."
+      },
+      "query": {
+        "type": "string",
+        "example": "chateau margaux",
+        "description": "Wine, winery, region or grape words, for example `chateau margaux`, `barolo` or `pinot noir`."
+      },
+      "ship_to": {
+        "type": "string",
+        "example": "US",
+        "description": "Ship-to market whose offers and prices are shown, as Vivino's market switch supports it. Default US (prices in USD). Currencies: USD for US; EUR for NL, BE, DE, FR, IT, ES and AT; DKK, SEK, CHF, GBP, CAD and AUD for DK, SE, CH, GB, CA and AU."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Vivino Search API\n\nThe Vivino Search API queries Vivino's wine database by keywords matching wine names, wineries, regions, or grape varieties. It accepts a search term, an optional ship-to country code, and a page number, returning up to 24 matching wines per page with ratings, regional classifications, and localized pricing.\n\n## Use cases\n\n- Look up a specific wine or winery by name to retrieve its unique `wine_id`.\n- Fetch current marketplace pricing and vintage availability for a target bottle within a specific destination country.\n- Display Vivino community star ratings and total review counts on an inventory management system.\n- Resolve user-typed search queries in an online wine shop to structured Vivino wine records.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/vivino/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"chateau margaux\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `page` | number | No | 1-based page of 24 wines; the index serves at most 42 pages. |\n| `query` | string | Yes | Wine, winery, region or grape words, for example `chateau margaux`, `barolo` or `pinot noir`. |\n| `ship_to` | string | No | Ship-to market whose offers and prices are shown, as Vivino's market switch supports it. Default US (prices in USD). Currencies: USD for US; EUR for NL, BE, DE, FR, IT, ES and AT; DKK, SEK, CHF, GBP, CAD and AUD for DK, SE, CH, GB, CA and AU. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 24,\n  \"currency\": \"USD\",\n  \"next\": {\n    \"page\": 2,\n    \"query\": \"chateau margaux\",\n    \"ship_to\": \"US\"\n  },\n  \"observed_at_ms\": 1798474041450,\n  \"page\": 1,\n  \"page_size\": 24,\n  \"pages\": 20,\n  \"query\": \"chateau margaux\",\n  \"results\": [\n    {\n      \"country\": \"FR\",\n      \"name\": \"Château Giscours (Grand Cru Classé)\",\n      \"price\": {\n        \"amount\": 91.950005,\n        \"bottle_ml\": null,\n        \"currency\": \"USD\",\n        \"discounted_from\": null,\n        \"offer_url\": null,\n        \"vintage_id\": 173664395,\n        \"year\": 2023\n      },\n      \"rating\": 4.3,\n      \"ratings_count\": 58519,\n      \"region\": \"Margaux\",\n      \"url\": \"https://www.vivino.com/w/13689\",\n      \"vintage_id\": 1852703,\n      \"wine_id\": 13689,\n      \"wine_type\": \"red\",\n      \"winery\": \"Château Giscours\",\n      \"winery_id\": 4293,\n      \"year\": null\n    }\n  ],\n  \"ship_to\": \"US\",\n  \"total\": 457,\n  \"total_exact\": false\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `results[].wine_id` | Unique Vivino identifier for the wine, used to query wine details or community reviews. |\n| `results[].name` | Full display name of the wine, including official classification or designation. |\n| `results[].winery` | Name of the producer or winery that makes the wine. |\n| `results[].region` | Geographical wine-producing region or appellation where the wine originates. |\n| `results[].rating` | Average user rating across vintages, scored on a scale from 1.0 to 5.0. |\n| `results[].ratings_count` | Total count of user ratings submitted for this wine across all vintages. |\n| `results[].price.amount` | Retail price for the available vintage in the specified currency, or null if no active offer exists in the market. |\n| `results[].price.year` | Four-digit harvest year corresponding to the priced offer. |\n| `results[].wine_type` | Category of wine, such as `red`, `white`, or `sparkling`. |\n| `next.page` | Page number to pass in the subsequent request to fetch the next set of 24 results. |\n\n## Notes\n\n- Pagination is 1-based and serves 24 wines per page, up to a maximum limit of 42 pages.\n- The `ship_to` parameter determines the localized offer and currency (defaults to `US` and `USD`); wines without offers in that market return `null` inside the `price` object.\n- Use the returned `wine_id` to fetch detailed profiles with [vivino/wine](/apis/vivino/wine) or user feedback with [vivino/reviews](/apis/vivino/reviews).\n- To browse and filter wines broadly by grape, country, style, or price rather than searching text keywords, use [vivino/explore](/apis/vivino/explore).\n- Data comes from Vivino and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/vivino/search",
+  "created_at": "2026-12-28T15:38:13.455Z"
+}

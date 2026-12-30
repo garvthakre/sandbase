@@ -1,0 +1,59 @@
+{
+  "name": "letterboxd/ratings-bulk",
+  "display_name": "Letterboxd Ratings Bulk",
+  "type": "api",
+  "vendor": "Letterboxd",
+  "vendor_slug": "letterboxd",
+  "description": "Bulk extraction of Letterboxd average ratings from a list of film URLs, boxd.it links or slugs.",
+  "tags": [
+    "api",
+    "letterboxd",
+    "media"
+  ],
+  "capabilities": [
+    "api",
+    "letterboxd",
+    "media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/letterboxd/ratings-bulk"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "films"
+    ],
+    "properties": {
+      "films": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "interstellar",
+          "fight-club"
+        ],
+        "description": "Film slugs, Letterboxd film URLs or boxd.it links, in any mix."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Letterboxd Ratings Bulk API\n\nThis API retrieves current weighted average ratings and total rating counts for batches of up to 50 films in a single request. It takes an array containing any combination of film slugs, canonical Letterboxd URLs, or boxd.it short links. The response provides a dedicated result row for every submitted item with its resolved identifiers and metrics or an error code.\n\n## Use cases\n\n- Enriching movie catalog databases with current community scores and total vote counts.\n- Updating rating displays and sorting metrics across multiple films in batch pipelines.\n- Resolving mixed lists of boxd.it links and film URLs into canonical slugs and internal identifiers.\n- Cross-referencing Letterboxd audience scores alongside ratings from other review platforms.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/letterboxd/ratings-bulk\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"films\": [\"interstellar\", \"fight-club\"]}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `films` | array<string> | Yes | Film slugs, Letterboxd film URLs or boxd.it links, in any mix. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"failed\": 0,\n  \"items\": [\n    {\n      \"error\": null,\n      \"input\": \"interstellar\",\n      \"lid\": \"4VZ8\",\n      \"rating_count\": 6901063,\n      \"slug\": \"interstellar\",\n      \"url\": \"https://letterboxd.com/film/interstellar/\",\n      \"weighted_average\": 4.46\n    }\n  ],\n  \"observed_at_ms\": 1798478117355,\n  \"succeeded\": 2\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `failed` | Number of input items that encountered errors or could not be found. |\n| `succeeded` | Number of input items successfully resolved and retrieved. |\n| `observed_at_ms` | Unix timestamp in milliseconds representing when the data was captured. |\n| `items[].input` | Original string value supplied in the request films array. |\n| `items[].lid` | Letterboxd internal short alphanumeric film identifier. |\n| `items[].slug` | Canonical Letterboxd URL slug for the film. |\n| `items[].url` | Canonical full URL pointing to the film page. |\n| `items[].weighted_average` | Current weighted average rating on a scale from 0.5 to 5.0. |\n| `items[].rating_count` | Total count of user ratings recorded for the film. |\n| `items[].error` | Error code if retrieval failed for this specific item, or null on success. |\n\n## Notes\n\n- Accepts up to 50 film items per call, which can be provided as slugs, full canonical URLs, or boxd.it redirect links.\n- Individual failures (such as 'not_found' for invalid slugs) populate `items[].error` without causing the rest of the batch to fail.\n- To access complete film metadata like cast, crew, and synopsis, use [letterboxd/film](/apis/letterboxd/film), or query [letterboxd/film-ratings](/apis/letterboxd/film-ratings) for full rating breakdown histograms.\n- Data comes from Letterboxd and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/letterboxd/ratings-bulk",
+  "created_at": "2026-12-28T14:56:09.072Z"
+}

@@ -1,0 +1,165 @@
+{
+  "name": "echo-epa/facilities-search-facilities",
+  "display_name": "US EPA ECHO Facilities Search Facilities",
+  "type": "api",
+  "vendor": "US EPA ECHO",
+  "vendor_slug": "echo-epa",
+  "description": "Find facilities near a place or in an industry and screen their environmental compliance; resolve a company's plants to FRS registry ids before facility_report.",
+  "tags": [
+    "api",
+    "echo-epa",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "echo-epa",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/echo-epa/facilities-search-facilities"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "sic": {
+        "type": "string",
+        "description": "SIC code or prefix, 2 to 4 digits. Pattern: ^[0-9]{2,4}$."
+      },
+      "zip": {
+        "type": "string",
+        "description": "Five-digit ZIP code. Pattern: ^[0-9]{5}$."
+      },
+      "city": {
+        "type": "string",
+        "example": "FAIRFIELD",
+        "description": "City name as ECHO stores it, e.g. `FAIRFIELD`."
+      },
+      "name": {
+        "type": "string",
+        "description": "Words in the facility name, matched anywhere in the name (case-insensitive), e.g. `honda`."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Page."
+      },
+      "sort": {
+        "type": "string",
+        "example": "name",
+        "description": "`name` (A to Z), or descending by `penalties` (5 years), `noncompliance_quarters`, `last_inspection` or `formal_actions`."
+      },
+      "limit": {
+        "type": "number",
+        "example": 20,
+        "description": "Limit."
+      },
+      "naics": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "NAICS codes or prefixes of 2 to 6 digits, any of which may match; [\"31\", \"32\", \"33\"] is all manufacturing. A facility matches when any of its program records carries a matching code."
+      },
+      "state": {
+        "type": "string",
+        "example": "OH",
+        "description": "Two-letter state or territory code (OH, TX, PR, GU, VI, AS, MP). Pattern: ^[A-Za-z]{2}$."
+      },
+      "county": {
+        "type": "string",
+        "description": "County name; needs `state`."
+      },
+      "program": {
+        "type": "string",
+        "example": "caa",
+        "description": "Only facilities regulated under this program."
+      },
+      "latitude": {
+        "type": "number",
+        "example": 10,
+        "description": "Centre of a radius search; needs `longitude`."
+      },
+      "longitude": {
+        "type": "number",
+        "example": 10,
+        "description": "Longitude."
+      },
+      "compliance": {
+        "type": "string",
+        "example": "in_violation",
+        "description": "`in_violation`: currently in noncompliance; `significant_noncompliance`: one or more programs in SNC or high priority violation; `snc_in_multiple_programs`: more than one."
+      },
+      "major_only": {
+        "type": "boolean",
+        "example": false,
+        "description": "Only major facilities."
+      },
+      "program_id": {
+        "type": "string",
+        "description": "A program system id (NPDES permit, ICIS-Air id, RCRA handler id, TRI id, SDWA PWSID) or FRS id. Pattern: ^[A-Za-z0-9_-]{3,40}$."
+      },
+      "active_only": {
+        "type": "boolean",
+        "example": false,
+        "description": "Only facilities with an active permit."
+      },
+      "registry_id": {
+        "type": "string",
+        "description": "12-digit FRS registry id. Pattern: ^[0-9]{12}$."
+      },
+      "radius_miles": {
+        "type": "number",
+        "example": 10,
+        "description": "Radius around latitude/longitude, up to 100 miles."
+      },
+      "tri_reporter": {
+        "type": "boolean",
+        "example": false,
+        "description": "Only current Toxics Release Inventory reporters."
+      },
+      "penalty_within_months": {
+        "type": "number",
+        "example": 10,
+        "description": "A penalty within this many months."
+      },
+      "inspected_within_years": {
+        "type": "number",
+        "example": 5,
+        "description": "Inspected within this many years."
+      },
+      "formal_action_within_years": {
+        "type": "number",
+        "example": 5,
+        "description": "A formal enforcement action within this many years."
+      },
+      "min_noncompliance_quarters": {
+        "type": "number",
+        "example": 10,
+        "description": "At least this many of the last 12 quarters in noncompliance."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# US EPA ECHO Facilities Search Facilities API\n\nThis API searches EPA's Enforcement and Compliance History Online (ECHO) registry of regulated facilities and returns facility profiles, coordinates, environmental program identifiers, and multi-year enforcement histories. Searches require criteria such as a facility name, geographic boundary (city, state, ZIP, or radius coordinates), industry code (NAICS or SIC), or specific compliance status flags. Each matching record provides active permit statuses, inspection and penalty counts, three-year quarterly compliance records, and aggregate summary metrics.\n\n## Use cases\n\n- Identify facilities in significant noncompliance within a specific city, county, or radius.\n- Resolve industrial company names and addresses to 12-digit EPA Facility Registry Service (FRS) IDs.\n- Screen facilities under specific NAICS manufacturing codes for recent environmental inspections and formal actions.\n- Assess five-year civil penalty totals and federal enforcement cases across regulated sites in a geographic region.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/echo-epa/facilities-search-facilities\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"city\": \"FAIRFIELD\", \"state\": \"OH\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `active_only` | boolean | No | Only facilities with an active permit. |\n| `city` | string | No | City name as ECHO stores it, e.g. `FAIRFIELD`. |\n| `compliance` | string | No | `in_violation`: currently in noncompliance; `significant_noncompliance`: one or more programs in SNC or high priority violation; `snc_in_multiple_programs`: more than one. |\n| `county` | string | No | County name; needs `state`. |\n| `formal_action_within_years` | number | No | A formal enforcement action within this many years. |\n| `inspected_within_years` | number | No | Inspected within this many years. |\n| `latitude` | number | No | Centre of a radius search; needs `longitude`. |\n| `limit` | number | No | Limit. |\n| `longitude` | number | No | Longitude. |\n| `major_only` | boolean | No | Only major facilities. |\n| `min_noncompliance_quarters` | number | No | At least this many of the last 12 quarters in noncompliance. |\n| `naics` | array<string> | No | NAICS codes or prefixes of 2 to 6 digits, any of which may match; [\"31\", \"32\", \"33\"] is all manufacturing. A facility matches when any of its program records carries a matching code. |\n| `name` | string | No | Words in the facility name, matched anywhere in the name (case-insensitive), e.g. `honda`. |\n| `page` | number | No | Page. |\n| `penalty_within_months` | number | No | A penalty within this many months. |\n| `program` | string | No | Only facilities regulated under this program. |\n| `program_id` | string | No | A program system id (NPDES permit, ICIS-Air id, RCRA handler id, TRI id, SDWA PWSID) or FRS id. Pattern: ^[A-Za-z0-9_-]{3,40}$. |\n| `radius_miles` | number | No | Radius around latitude/longitude, up to 100 miles. |\n| `registry_id` | string | No | 12-digit FRS registry id. Pattern: ^[0-9]{12}$. |\n| `sic` | string | No | SIC code or prefix, 2 to 4 digits. Pattern: ^[0-9]{2,4}$. |\n| `sort` | string | No | `name` (A to Z), or descending by `penalties` (5 years), `noncompliance_quarters`, `last_inspection` or `formal_actions`. |\n| `state` | string | No | Two-letter state or territory code (OH, TX, PR, GU, VI, AS, MP). Pattern: ^[A-Za-z]{2}$. |\n| `tri_reporter` | boolean | No | Only current Toxics Release Inventory reporters. |\n| `zip` | string | No | Five-digit ZIP code. Pattern: ^[0-9]{5}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"facilities\": [\n    {\n      \"active\": false,\n      \"city\": \"FAIRFIELD\",\n      \"compliance\": {\n        \"by_program\": [],\n        \"history_3yr\": null,\n        \"programs_in_snc\": 0,\n        \"quarters_in_noncompliance_3yr\": null,\n        \"significant_noncompliance\": false,\n        \"status\": null\n      },\n      \"county\": \"BUTLER\",\n      \"dfr_url\": \"https://echo.epa.gov/detailed-facility-report?fid=110008638251\",\n      \"epa_region\": \"05\",\n      \"federal_case_penalties_5yr\": null,\n      \"federal_cases_5yr\": null,\n      \"federal_facility\": false,\n      \"formal_actions_5yr\": 0,\n      \"ghg_reporter\": false,\n      \"informal_actions_5yr\": 0,\n      \"inspections_5yr\": 0,\n      \"last_federal_case_date\": null,\n      \"last_formal_action_date\": null,\n      \"last_inspection_date\": null,\n      \"last_penalty_amount\": 0,\n      \"last_penalty_date\": null,\n      \"latitude\": 40.884987,\n      \"longitude\": -80.68794,\n      \"major\": false,\n      \"naics\": [],\n      \"name\": \"ABC LAND CO INC\",\n      \"penalties_5yr\": 0,\n      \"penalty_count_5yr\": null,\n      \"program_ids\": {\n        \"air\": [],\n        \"camd\": [],\n        \"eis\": [],\n        \"ghg\": [],\n        \"npdes\": [],\n        \"rcra\": [],\n        \"rmp\": [],\n        \"sdwa\": [],\n        \"sems\": [],\n        \"tri\": [],\n        \"tsca\": []\n      },\n      \"registry_id\": \"110008638251\",\n      \"sic\": [],\n      \"state\": \"OH\",\n      \"street\": \"44640 ST RTE 517\",\n      \"tri_reporter\": false,\n      \"zip\": \"44408\"\n    }\n  ],\n  \"limit\": 20,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798442295834,\n  \"page\": 1,\n  \"summary\": {\n    \"caa_facilities\": 62,\n    \"current_cwa_sdwa_violations\": 5,\n    \"cwa_facilities\": 9,\n    \"formal_actions_5yr\": 4,\n    \"indian_country_facilities\": 0,\n    \"informal_actions_5yr\": 12,\n    \"inspected_5yr\": 17,\n    \"noncompliance_3yr\": 10,\n    \"penalties_5yr_total\": 92030,\n    \"rcra_facilities\": 201,\n    \"significant_violators\": 2,\n    \"tri_facilities\": 8\n  },\n  \"total\": 370\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `facilities[].registry_id` | Twelve-digit EPA Facility Registry Service (FRS) identification number. |\n| `facilities[].name` | Operating or legal business name of the regulated facility. |\n| `facilities[].compliance.status` | Current overall compliance status description, such as 'No Violation Identified' or null if unassessed. |\n| `facilities[].compliance.quarters_in_noncompliance_3yr` | Number of quarters out of the last 12 quarters that the facility was in noncompliance. |\n| `facilities[].program_ids.rcra[]` | Resource Conservation and Recovery Act (RCRA) hazardous waste handler identification strings. |\n| `facilities[].penalties_5yr` | Total dollar amount of civil penalties assessed against the facility over the past five years. |\n| `facilities[].dfr_url` | Web link to the EPA Detailed Facility Report for the facility. |\n| `summary.significant_violators` | Total count of matching facilities across all pages categorized as significant violators or high-priority noncompliers. |\n| `total` | Total number of facility records matching the search query. |\n\n## Notes\n\n- Searches that match more than approximately 100,000 facilities fail with an invalid_input error and error code too_broad; narrow queries using specific geography, industry codes, or program filters.\n- Geographic parameters have co-dependencies: county requires state, and latitude radius searches require longitude.\n- Results paginate using the page and limit parameters, with next_page indicating the next page index when additional results remain.\n- Use the returned registry_id to retrieve in-depth enforcement and permit documents via [echo-epa/facilities-facility-report](/apis/echo-epa/facilities-facility-report).\n- Data comes from US EPA ECHO and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/echo-epa/facilities-search-facilities",
+  "created_at": "2026-12-28T05:09:15.842Z"
+}

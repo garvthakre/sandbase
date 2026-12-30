@@ -1,0 +1,53 @@
+{
+  "name": "diputados-gob-mx/law-reforms",
+  "display_name": "Cámara de Diputados LeyesBiblio Law Reforms",
+  "type": "api",
+  "vendor": "Cámara de Diputados LeyesBiblio",
+  "vendor_slug": "diputados-gob-mx",
+  "description": "Track the reform history of Mexican federal laws by LeyesBiblio code. Retrieve modifying decrees, original enactment dates, and consolidated text links.",
+  "tags": [
+    "api",
+    "diputados-gob-mx",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "diputados-gob-mx",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/diputados-gob-mx/law-reforms"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "code"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "example": "LIVA",
+        "description": "LeyesBiblio law code as it appears in ref/<code>.htm (case-insensitive; `LIVA` and `liva` are the same). Pattern: ^[A-Za-z0-9_-]{1,40}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Cámara de Diputados LeyesBiblio Law Reforms API\n\nThis API retrieves the complete reform history of a Mexican federal law identified by its LeyesBiblio code. It returns metadata for the law, links to the current consolidated texts, the original publication date, and an itemized list of all modifying decrees with download links.\n\n## Use cases\n\n- Track every historical amendment published in the Diario Oficial de la Federación for a specific Mexican law.\n- Download official PDF and Word versions of individual reform decrees for legal research.\n- Access the latest consolidated full-text document links for a specified law code.\n- Verify the publication date and document image of a law's original enactment.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/diputados-gob-mx/law-reforms\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"code\": \"LIVA\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `code` | string | Yes | LeyesBiblio law code as it appears in ref/<code>.htm (case-insensitive; `LIVA` and `liva` are the same). Pattern: ^[A-Za-z0-9_-]{1,40}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"code\": \"liva\",\n  \"current_text\": {\n    \"doc_url\": \"https://www.diputados.gob.mx/LeyesBiblio/doc/LIVA.doc\",\n    \"mobile_pdf_url\": \"https://www.diputados.gob.mx/LeyesBiblio/pdf_mov/Ley_del_Impuesto_al_Valor_Agregado.pdf\",\n    \"pdf_url\": \"https://www.diputados.gob.mx/LeyesBiblio/pdf/LIVA.pdf\"\n  },\n  \"last_reform_date\": \"2021-11-12\",\n  \"observed_at_ms\": 1798437454776,\n  \"original\": {\n    \"dof_date\": \"1978-12-29\",\n    \"links\": [\n      {\n        \"label\": \"Imagen\",\n        \"url\": \"https://www.diputados.gob.mx/LeyesBiblio/ref/liva/LIVA_orig_29dic78_ima.pdf\"\n      }\n    ]\n  },\n  \"reform_count\": 48,\n  \"reforms\": [\n    {\n      \"decree_title\": \"DECRETO por el que se reforman, adicionan y derogan diversas disposiciones de la Ley del Impuesto sobre la Renta, de la Ley del Impuesto al Valor Agregado, d...\",\n      \"doc_url\": \"https://www.diputados.gob.mx/LeyesBiblio/ref/liva/LIVA_ref47_12nov21.doc\",\n      \"dof_date\": \"2021-11-12\",\n      \"links\": [\n        {\n          \"label\": \"DOF 12-11-2021\",\n          \"url\": \"https://www.diputados.gob.mx/LeyesBiblio/ref/liva/LIVA_ref47_12nov21.pdf\"\n        }\n      ],\n      \"number\": \"47\",\n      \"pdf_url\": \"https://www.diputados.gob.mx/LeyesBiblio/ref/liva/LIVA_ref47_12nov21.pdf\"\n    }\n  ],\n  \"source_url\": \"https://www.diputados.gob.mx/LeyesBiblio/ref/liva.htm\",\n  \"title\": \"Ley del Impuesto al Valor Agregado\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `code` | The normalized lowercase identifier for the law. |\n| `title` | Official title of the law in Spanish. |\n| `last_reform_date` | Publication date of the most recent reform decree in YYYY-MM-DD format. |\n| `current_text.pdf_url` | Direct URL to download the current consolidated law text in PDF format. |\n| `original.dof_date` | The original date of publication in the Diario Oficial de la Federación in YYYY-MM-DD format. |\n| `reform_count` | Total count of reform decrees recorded for this law. |\n| `reforms[].number` | Sequential index or identifier number of the reform decree. |\n| `reforms[].dof_date` | Publication date of the specific reform decree in YYYY-MM-DD format. |\n| `reforms[].decree_title` | Official descriptive title of the reform decree as published in the DOF. |\n| `reforms[].pdf_url` | Direct download URL for the reform decree document in PDF format. |\n\n## Notes\n\n- The `code` parameter is case-insensitive, accepting values up to 40 characters matching `^[A-Za-z0-9_-]{1,40}$`.\n- You can find valid law codes using the [diputados-gob-mx/list-laws](/apis/diputados-gob-mx/list-laws) endpoint.\n- To read the current individual articles of a law instead of reform history, query [diputados-gob-mx/law-articles](/apis/diputados-gob-mx/law-articles).\n- Data comes from Cámara de Diputados LeyesBiblio and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/diputados-gob-mx/law-reforms",
+  "created_at": "2026-12-28T05:06:22.083Z"
+}

@@ -1,0 +1,64 @@
+{
+  "name": "ozbargain-com-au/list-deals",
+  "display_name": "OzBargain List Deals",
+  "type": "api",
+  "vendor": "OzBargain",
+  "vendor_slug": "ozbargain-com-au",
+  "description": "Start here for Australian deals, trending bargains, or deals in a category (computing, electrical-electronics, ...) or tag (camera, ...).",
+  "tags": [
+    "api",
+    "ozbargain-com-au",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "ozbargain-com-au",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/ozbargain-com-au/list-deals"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "tag": {
+        "type": "string",
+        "description": "Tag slug from /tag/<slug>, e.g. camera; lists new deals with it (single page). Pattern: ^[a-z0-9-]+$."
+      },
+      "feed": {
+        "type": "string",
+        "example": "new",
+        "description": "new: newest deals; frontpage: deals promoted to the front page; popular: most voted in the last 30 days."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page; OzBargain challenges pages past 9."
+      },
+      "category": {
+        "type": "string",
+        "description": "Category slug from /cat/<slug>, e.g. computing; lists new deals in it (single page). Pattern: ^[a-z0-9-]+$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# OzBargain List Deals API\n\nThis API returns a paginated list of deal listings from OzBargain, including titles, extracted prices, external merchant URLs, vote counts, and metadata. You can retrieve listings across different feed types—such as newest deals, front-page items, or popular deals—or filter listings by a category or tag slug.\n\n## Use cases\n\n- Monitor recently posted Australian bargain listings in real time.\n- Track top-voted and trending products from the frontpage or 30-day popular feeds.\n- Filter active deals for specific product types or sectors such as computing or gaming.\n- Harvest deal identifiers to fetch full descriptions and coupon codes using related endpoints.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/ozbargain-com-au/list-deals\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `category` | string | No | Category slug from /cat/<slug>, e.g. computing; lists new deals in it (single page). Pattern: ^[a-z0-9-]+$. |\n| `feed` | string | No | new: newest deals; frontpage: deals promoted to the front page; popular: most voted in the last 30 days. |\n| `page` | number | No | 1-based page; OzBargain challenges pages past 9. |\n| `tag` | string | No | Tag slug from /tag/<slug>, e.g. camera; lists new deals with it (single page). Pattern: ^[a-z0-9-]+$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"category\": null,\n  \"count\": 30,\n  \"deals\": [\n    {\n      \"author\": \"RentFree\",\n      \"category\": {\n        \"name\": \"Gaming\",\n        \"slug\": \"gaming\"\n      },\n      \"click_count\": 188,\n      \"comment_count\": 0,\n      \"deal_url\": \"https://store.epicgames.com/p/alien-isolation\",\n      \"expires_at\": \"2026-12-30T03:00:00+11:00\",\n      \"image_url\": \"https://files.ozbargain.com.au/n/33/990933l.jpg?h=c19ecbb4\",\n      \"list_price\": null,\n      \"node_id\": \"990933\",\n      \"posted_at\": \"2026-12-29T02:02:27+11:00\",\n      \"price\": null,\n      \"starts_at\": \"2026-12-29T03:00:00+11:00\",\n      \"store_domain\": \"store.epicgames.com\",\n      \"summary\": \"Next freebie from Epic games. As usual, available from 2am AEST. Checkout https://store.epicgames.com/purchase?offers=1-df37f065c3f14e…\",\n      \"tags\": [\n        {\n          \"name\": \"Alien: Isolation\",\n          \"slug\": \"alien-isolation\",\n          \"type\": \"product\"\n        }\n      ],\n      \"title\": \"[PC, Epic] Free - Alien: Isolation @ Epic Games\",\n      \"url\": \"https://www.ozbargain.com.au/node/990933\",\n      \"votes_neg\": 0,\n      \"votes_pos\": 10\n    }\n  ],\n  \"feed\": \"new\",\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798474209208,\n  \"page\": 1,\n  \"tag\": null,\n  \"title\": \"OzBargain | New Deals, Coupons, Vouchers and Freebies\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `deals[].node_id` | The unique identifier string for the deal post on OzBargain. |\n| `deals[].title` | The submission title as written by the user, usually containing product name, price, and store. |\n| `deals[].price` | The detected deal price as a number, or null if free or not parsed from the title. |\n| `deals[].deal_url` | The direct destination URL pointing to the merchant's product page. |\n| `deals[].store_domain` | The domain name of the merchant offering the deal. |\n| `deals[].votes_pos` | The total number of positive upvotes submitted by community members. |\n| `deals[].votes_neg` | The total number of negative downvotes submitted by community members. |\n| `deals[].posted_at` | An ISO 8601 timestamp with timezone offset indicating when the deal was created. |\n| `deals[].category.slug` | The URL slug identifying the category the deal belongs to. |\n| `next_page` | The integer for the next page of results, or null if there are no more pages. |\n\n## Notes\n\n- The 'page' parameter starts at 1, and requests beyond page 9 may be challenged or restricted.\n- Category and tag filters require slug strings matching the pattern ^[a-z0-9-]+$, such as 'computing' or 'camera'.\n- Pass a deal's 'node_id' into [ozbargain-com-au/get-deal](/apis/ozbargain-com-au/get-deal) to access full post text, comments, and coupon codes.\n- Data comes from OzBargain and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/ozbargain-com-au/list-deals",
+  "created_at": "2026-12-28T15:12:19.677Z"
+}

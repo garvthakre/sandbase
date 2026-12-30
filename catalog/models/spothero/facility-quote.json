@@ -1,0 +1,65 @@
+{
+  "name": "spothero/facility-quote",
+  "display_name": "SpotHero parking Facility Quote",
+  "type": "api",
+  "vendor": "SpotHero parking",
+  "vendor_slug": "spothero",
+  "description": "Re-price a facility found by a search for a different window, or read its full details.",
+  "tags": [
+    "api",
+    "spothero",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "spothero",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/spothero/facility-quote"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "ends",
+      "facility_id",
+      "starts"
+    ],
+    "properties": {
+      "ends": {
+        "type": "string",
+        "example": "2026-12-29T14:00",
+        "description": "Local wall-clock time at the parking location, `YYYY-MM-DDTHH:mm` or `YYYY-MM-DDTHH:mm:ss`, no offset (SpotHero interprets it in the facility's time zone). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?$."
+      },
+      "starts": {
+        "type": "string",
+        "example": "2026-12-29T10:00",
+        "description": "Local wall-clock time at the parking location, `YYYY-MM-DDTHH:mm` or `YYYY-MM-DDTHH:mm:ss`, no offset (SpotHero interprets it in the facility's time zone). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?$."
+      },
+      "facility_id": {
+        "type": "string",
+        "example": "100339",
+        "description": "SpotHero facility id (`facility_id` from a search result). Pattern: ^[0-9]{1,12}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# SpotHero parking Facility Quote API\n\nThe SpotHero parking Facility Quote API returns complete details, availability, and itemized pricing quotes for a specific parking facility over a designated time window. It requires a valid `facility_id` along with local start and end timestamps. Use this endpoint to inspect facility rules, amenities, and rate breakdowns or to re-price a facility found via search.\n\n## Use cases\n\n- Re-price an existing facility for updated arrival and departure times without performing a new geographic search.\n- Display full facility metadata, including operational hours, entry restrictions, and photo URLs, on a checkout or details page.\n- Inspect the itemized breakdown of base rates and mandatory service fees for a given booking window.\n- Verify real-time space availability and cancellation policies before confirming a reservation.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/spothero/facility-quote\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"ends\": \"2026-12-29T14:00\", \"facility_id\": \"100339\", \"starts\": \"2026-12-29T10:00\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `ends` | string | Yes | Local wall-clock time at the parking location, `YYYY-MM-DDTHH:mm` or `YYYY-MM-DDTHH:mm:ss`, no offset (SpotHero interprets it in the facility's time zone). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?$. |\n| `facility_id` | string | Yes | SpotHero facility id (`facility_id` from a search result). Pattern: ^[0-9]{1,12}$. |\n| `starts` | string | Yes | Local wall-clock time at the parking location, `YYYY-MM-DDTHH:mm` or `YYYY-MM-DDTHH:mm:ss`, no offset (SpotHero interprets it in the facility's time zone). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"ends\": \"2026-12-29T14:00:00\",\n  \"facility\": {\n    \"address\": {\n      \"city\": \"Chicago\",\n      \"country\": \"US\",\n      \"latitude\": 41.886259,\n      \"longitude\": -87.673911,\n      \"postal_code\": \"60612\",\n      \"state\": \"IL\",\n      \"street\": \"1850 West Walnut Street\",\n      \"time_zone\": \"America/Chicago\"\n    },\n    \"availability\": {\n      \"available\": true,\n      \"available_spaces\": 28,\n      \"unavailable_reasons\": []\n    },\n    \"cancellation\": {\n      \"allowed_by_customer\": true,\n      \"minutes_before_start\": 0\n    },\n    \"distance\": null,\n    \"facility_id\": \"100339\",\n    \"facility_type\": \"lot\",\n    \"hours_of_operation\": {\n      \"always_open\": true,\n      \"text\": [\n        \"This facility is open 24/7.\"\n      ]\n    },\n    \"images\": [\n      \"https://res.cloudinary.com/spothero/image/upload/w_2000,h_1493,q_50,x_1000,y_746,c_fill,g_xy_center,f_auto/v1782286522/eg1qznldyhdyp2gjuchx.png\"\n    ],\n    \"operator\": \"SWL Marketing LLC Parking\",\n    \"quotes\": [\n      {\n        \"advertised_price\": {\n          \"amount_minor\": 425,\n          \"currency\": \"USD\"\n        },\n        \"airport\": null,\n        \"amenities\": [\n          {\n            \"name\": \"Self Park\",\n            \"type\": \"self_park\"\n          }\n        ],\n        \"ends\": \"2026-12-29T14:00:00-06:00\",\n        \"items\": [\n          {\n            \"label\": \"Subtotal\",\n            \"price\": {\n              \"amount_minor\": 425,\n              \"currency\": \"USD\"\n            },\n            \"type\": \"rental\"\n          }\n        ],\n        \"monthly\": null,\n        \"parking_pass\": {\n          \"name\": \"Monitored by License Plate\",\n          \"type\": \"license_plate\"\n        },\n        \"quote_valid_until\": \"2026-12-28T19:49:14Z\",\n        \"rate_id\": \"126858\",\n        \"rate_kind\": \"transient\",\n        \"rate_type\": \"matrix_flex_rates\",\n        \"redemption_type\": \"self\",\n        \"starts\": \"2026-12-29T10:00:00-06:00\",\n        \"title\": \"In & Out\",\n        \"total_price\": {\n          \"amount_minor\": 524,\n          \"currency\": \"USD\"\n        }\n      }\n    ],\n    \"rating\": {\n      \"average\": 4.6,\n      \"count\": 805\n    },\n    \"requirements\": {\n      \"license_plate\": true,\n      \"phone_number\": true,\n      \"printout\": false\n    },\n    \"restrictions\": [\n      \"1 reservation includes parking for only 1 vehicle and you must register the plate of this vehicle or you will be towed. You can update it in the app.\"\n    ],\n    \"slug\": \"1850-w-walnut-st\",\n    \"spot_url\": null,\n    \"status\": \"on_sales_allowed\",\n    \"title\": \"1850 - 1856 W Walnut St.\",\n    \"vehicle_limits\": null\n  },\n  \"observed_at_ms\": 1798476554610,\n  \"pricing_note\": \"Prices are in the currency's minor unit (cents). total_price is what SpotHero charges for the priced window, including its service fee item; advertised_price...\",\n  \"source_url\": \"https://api.spothero.com/v2/search/transient/100339?show_unavailable=true&starts=2026-12-29T10%3A00%3A00&ends=2026-12-29T14%3A00%3A00\",\n  \"starts\": \"2026-12-29T10:00:00\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `facility.facility_id` | Unique numeric identifier for the parking facility. |\n| `facility.availability.available` | Boolean flag indicating whether the facility has open spaces for the requested time window. |\n| `facility.availability.available_spaces` | Integer count of parking spaces currently available for booking. |\n| `facility.cancellation.minutes_before_start` | Number of minutes prior to reservation start time that a customer is permitted to cancel. |\n| `facility.quotes[].rate_id` | Identifier for the specific rate plan being quoted. |\n| `facility.quotes[].total_price.amount_minor` | Total reservation cost in minor currency units (such as cents for USD), inclusive of all fees. |\n| `facility.quotes[].items[].type` | Classification of the line-item charge, such as rental or blanket_fee. |\n| `facility.requirements.license_plate` | Boolean indicating whether the vehicle's license plate must be provided to park. |\n| `facility.restrictions[]` | List of textual conditions, size limits, and guidelines enforced by the parking operator. |\n| `facility.hours_of_operation.always_open` | Boolean indicating whether the parking facility is open continuously 24/7. |\n\n## Notes\n\n- Timestamps for `starts` and `ends` must be formatted as ISO 8601 strings without UTC offsets (`YYYY-MM-DDTHH:mm` or `YYYY-MM-DDTHH:mm:ss`); they are interpreted in the facility's local time zone.\n- To discover facility identifiers across an area before quoting, query [spothero/search-parking](/apis/spothero/search-parking).\n- An invalid or non-existent `facility_id` results in a `not_found` error.\n- Data comes from SpotHero parking and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/spothero/facility-quote",
+  "created_at": "2026-12-28T15:27:56.31Z"
+}

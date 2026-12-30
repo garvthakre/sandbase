@@ -1,0 +1,65 @@
+{
+  "name": "nsf/awards-list",
+  "display_name": "U.S. National Science Foundation Awards List",
+  "type": "api",
+  "vendor": "U.S. National Science Foundation",
+  "vendor_slug": "nsf",
+  "description": "Collect every award with an award date in a given month.",
+  "tags": [
+    "api",
+    "nsf",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "nsf",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/nsf/awards-list"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "month": {
+        "type": "string",
+        "example": "2026-08",
+        "description": "Award-date month segment, YYYY-MM (the API's dateStart/dateEnd span that month). Pattern: ^[0-9]{4}-(0[1-9]|1[0-2])$."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page; pins the segment totalCount and the position (award date, last award id). publication_changed when the source moved on."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 10,
+        "description": "Records per call. Default 25. A call reads whole award dates (and up to 12 upstream requests), so it can return fewer records with a next_cursor."
+      },
+      "include_abstract": {
+        "type": "boolean",
+        "example": false,
+        "description": "Include abstractText (2-6 KB per award). Default true."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# U.S. National Science Foundation Awards List API\n\nThis API lists all U.S. National Science Foundation (NSF) awards issued within a specified calendar month. It requires a target month in YYYY-MM format and supports cursor-based pagination to retrieve records day by day in order of award ID. It is designed for exhaustive monthly ingestion rather than ad-hoc filtered queries.\n\n## Use cases\n\n- Ingest an entire calendar month of newly granted NSF awards into an internal research funding database.\n- Audit federal grant distribution to specific universities and institutions across a given month.\n- Monitor monthly funding amounts allocated across various NSF divisions and directorates.\n- Extract research award abstracts for monthly topic modeling and academic trend analysis.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/nsf/awards-list\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"month\": \"2026-08\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | next_cursor from the previous page; pins the segment totalCount and the position (award date, last award id). publication_changed when the source moved on. |\n| `include_abstract` | boolean | No | Include abstractText (2-6 KB per award). Default true. |\n| `month` | string | No | Award-date month segment, YYYY-MM (the API's dateStart/dateEnd span that month). Pattern: ^[0-9]{4}-(0[1-9]/1[0-2])$. |\n| `page_size` | number | No | Records per call. Default 25. A call reads whole award dates (and up to 12 upstream requests), so it can return fewer records with a next_cursor. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 25,\n  \"next_cursor\": \"v2:2026-08:2089:2:2548685:25\",\n  \"offset\": 0,\n  \"publication_id\": \"awards/2026-08@2089\",\n  \"records\": [\n    {\n      \"abstract\": \"This grant provides three years of continued funding for the Theoretical Advanced Study Institute (TASI) at the University of Colorado in Boulder, CO, under ...\",\n      \"active\": true,\n      \"award_date\": \"2026-08-01\",\n      \"award_url\": \"https://www.nsf.gov/awardsearch/showAward?AWD_ID=2515054\",\n      \"awardee_city\": \"BOULDER\",\n      \"awardee_country_code\": \"US\",\n      \"awardee_name\": \"University of Colorado at Boulder\",\n      \"awardee_state_code\": \"CO\",\n      \"cfda_number\": \"47.049\",\n      \"co_pd_pis\": [\n        \"Oliver M DeWolfe dewolfe@colorado.edu\"\n      ],\n      \"dir_abbr\": \"MPS\",\n      \"div_abbr\": \"PHY\",\n      \"estimated_total_amount\": 420000,\n      \"expiration_date\": \"2029-07-31\",\n      \"fund_program_name\": \"Particle Phy & Cosmology-Theor\",\n      \"funds_obligated_amount\": 420000,\n      \"id\": \"2515054\",\n      \"latest_amendment_date\": \"2026-08-01\",\n      \"managing_pec\": \"128600\",\n      \"pd_pi_name\": \"Ethan T Neil\",\n      \"pi_email\": \"ethan.neil@colorado.edu\",\n      \"pi_id\": \"269942958\",\n      \"po_name\": \"Keith Dienes\",\n      \"prog_ele_code\": \"128600\",\n      \"prog_ref_code\": \"075Z, 079Z, 7203, 7556\",\n      \"publication_id\": \"awards/2026-08@2089\",\n      \"retrieved_at\": \"2026-12-28T16:52:41Z\",\n      \"source_record_id\": \"2515054\",\n      \"source_url\": \"https://api.nsf.gov/services/v1/awards/2515054.json\",\n      \"start_date\": \"2026-08-01\",\n      \"title\": \"Theoretical Advanced Study Institute\",\n      \"trans_type\": \"Standard Grant\",\n      \"uei_number\": \"SPVKK1RC2MZ3\"\n    }\n  ],\n  \"retrieved_at\": \"2026-12-28T16:52:41Z\",\n  \"segment\": {\n    \"date_end\": \"08/31/2026\",\n    \"date_start\": \"08/01/2026\",\n    \"month\": \"2026-08\"\n  },\n  \"total_count\": 2089,\n  \"upstream_requests\": 3\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `records[].id` | Unique numeric identifier assigned to the grant award by the NSF. |\n| `records[].award_date` | Date the award was finalized, in YYYY-MM-DD format. |\n| `records[].estimated_total_amount` | Anticipated total financial funding for the full life of the grant, in whole USD. |\n| `records[].funds_obligated_amount` | Total financial amount committed and obligated to date for the award, in whole USD. |\n| `records[].awardee_name` | Legal name of the institution or organization receiving the award. |\n| `records[].pd_pi_name` | Full name of the primary project director or principal investigator. |\n| `records[].co_pd_pis[]` | List of co-principal investigators on the project, formatted with their name and email address. |\n| `records[].abstract` | Full project description and abstract text, which can be excluded using the include_abstract parameter. |\n| `next_cursor` | Opaque pagination token required to request the subsequent set of records in the selected month. |\n| `total_count` | Total number of awards issued across the entire monthly segment. |\n\n## Notes\n\n- The 'month' parameter must match the 'YYYY-MM' pattern (e.g., '2026-08'); calls cannot span multiple months.\n- Pagination uses the 'cursor' returned in 'next_cursor'; if the underlying data updates mid-pagination, the endpoint returns a 'publication_changed' error.\n- Individual responses may return fewer records than 'page_size' because pagination reads entire award dates in batches.\n- To look up a single grant by ID, use [nsf/awards-get](/apis/nsf/awards-get), or use [nsf/awards-search](/apis/nsf/awards-search) to query with field filters.\n- Data comes from U.S. National Science Foundation and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/nsf/awards-list",
+  "created_at": "2026-12-28T15:06:56.729Z"
+}

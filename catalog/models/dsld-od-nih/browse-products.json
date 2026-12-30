@@ -1,0 +1,69 @@
+{
+  "name": "dsld-od-nih/browse-products",
+  "display_name": "NIH Dietary Supplement Label Database Browse Products",
+  "type": "api",
+  "vendor": "NIH Dietary Supplement Label Database",
+  "vendor_slug": "dsld-od-nih",
+  "description": "Enumerate products alphabetically or by a word in the product name without full-text ranking; use search_labels for ingredient or brand filters.",
+  "tags": [
+    "api",
+    "dsld-od-nih",
+    "health"
+  ],
+  "capabilities": [
+    "api",
+    "dsld-od-nih",
+    "health"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/dsld-od-nih/browse-products"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "method",
+      "query"
+    ],
+    "properties": {
+      "query": {
+        "type": "string",
+        "example": "multivitamin",
+        "description": "A single letter A-Z or `Other` for by_letter; a keyword for by_keyword"
+      },
+      "method": {
+        "type": "string",
+        "example": "by_keyword",
+        "description": "`by_letter` or `by_keyword`"
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Zero-based offset of the first hit; pass `next_offset` from the previous page"
+      },
+      "page_size": {
+        "type": "number",
+        "example": 20,
+        "description": "Hits per page (1-100)"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NIH Dietary Supplement Label Database Browse Products API\n\nThe NIH DSLD Browse Products API returns dietary supplement product labels sorted alphabetically by product name. It accepts either a single letter prefix or a substring keyword to filter titles, along with pagination parameters.\n\n## Use cases\n\n- Building an A-to-Z directory index of dietary supplement brand products.\n- Finding supplement product labels whose titles contain a target keyword without relevance scoring.\n- Collecting direct PDF and thumbnail image links for supplement packaging labels.\n- Resolving supplement product names to their unique DSLD identifiers and UPC codes.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/dsld-od-nih/browse-products\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"method\": \"by_keyword\", \"query\": \"multivitamin\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `method` | string | Yes | `by_letter` or `by_keyword` |\n| `offset` | number | No | Zero-based offset of the first hit; pass `next_offset` from the previous page |\n| `page_size` | number | No | Hits per page (1-100) |\n| `query` | string | Yes | A single letter A-Z or `Other` for by_letter; a keyword for by_keyword |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"method\": \"by_keyword\",\n  \"next_offset\": 20,\n  \"observed_at_ms\": 1798478793399,\n  \"offset\": 0,\n  \"page_size\": 20,\n  \"products\": [\n    {\n      \"brand_name\": \"Purely Inspired\",\n      \"dsld_id\": 57549,\n      \"events\": [\n        {\n          \"date\": \"2016-03-24\",\n          \"type\": \"Date entered into DSLD\"\n        }\n      ],\n      \"full_name\": \"100% Vegan Complete MultiVitamin\",\n      \"net_contents\": [\n        {\n          \"display\": \"90 Vegan Tablet(s)\",\n          \"order\": 1,\n          \"quantity\": 90,\n          \"unit\": \"Vegan Tablet(s)\"\n        }\n      ],\n      \"pdf_url\": \"https://api.ods.od.nih.gov/dsld/s3/pdf/57549.pdf\",\n      \"physical_state\": {\n        \"code\": \"E0155\",\n        \"description\": \"Tablet or Pill\"\n      },\n      \"serving_sizes\": [\n        {\n          \"in_sfb\": true,\n          \"max_daily_servings\": 1,\n          \"max_quantity\": 3,\n          \"min_daily_servings\": 1,\n          \"min_quantity\": 3,\n          \"notes\": null,\n          \"order\": 1,\n          \"unit\": \"Tablet(s)\"\n        }\n      ],\n      \"thumbnail_url\": \"https://api.ods.od.nih.gov/dsld/s3/pdf/thumbnails/57549.jpg\",\n      \"upc_sku\": \"6 31656 60669 0\",\n      \"url\": \"https://dsld.od.nih.gov/label/57549\"\n    }\n  ],\n  \"query\": \"multivitamin\",\n  \"source_url\": \"https://api.ods.od.nih.gov/dsld/v9/browse-products/?method=by_keyword&q=multivitamin&size=20&from=0\",\n  \"total_count\": 2184\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total_count` | Total number of product labels matching the browse query. |\n| `next_offset` | Zero-based offset value to pass in the next request to retrieve the following page. |\n| `products[].dsld_id` | Unique numeric identifier for the product label in the DSLD database. |\n| `products[].full_name` | Complete commercial name of the dietary supplement as printed on the label. |\n| `products[].brand_name` | Brand or manufacturer associated with the supplement. |\n| `products[].events[].type` | Label lifecycle status description, such as entry into DSLD or removal from the market. |\n| `products[].net_contents[].display` | Human-readable quantity and package unit string. |\n| `products[].physical_state.description` | Physical dosage form of the product, such as Tablet or Pill. |\n| `products[].pdf_url` | Direct URL to the scanned PDF file of the label. |\n| `products[].upc_sku` | Universal Product Code or SKU string from the package, or null if unavailable. |\n\n## Notes\n\n- When using method `by_letter`, query must be a single letter from A to Z, or `Other` to browse products starting with numbers or symbols.\n- Results are paginated using `offset` and `page_size`, where `page_size` accepts values between 1 and 100.\n- For complex queries involving ingredients or brand filters, use [dsld-od-nih/search-labels](/apis/dsld-od-nih/search-labels).\n- Data comes from NIH Dietary Supplement Label Database and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/dsld-od-nih/browse-products",
+  "created_at": "2026-12-28T14:31:38.722Z"
+}

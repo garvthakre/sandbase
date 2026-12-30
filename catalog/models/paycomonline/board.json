@@ -1,0 +1,55 @@
+{
+  "name": "paycomonline/board",
+  "display_name": "Paycom career pages Board",
+  "type": "api",
+  "vendor": "Paycom career pages",
+  "vendor_slug": "paycomonline",
+  "description": "Start here with the employer's clientkey or a pasted paycomonline.net recruitment URL, to get the filter ids search accepts and to check the board exists.",
+  "tags": [
+    "api",
+    "paycomonline",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "paycomonline",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/paycomonline/board"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A pasted employer recruitment URL on paycomonline.net that carries the clientkey: .../v4/ats/web.php/jobs?clientkey=..., .../v4/ats/web.php/portal/{clientkey}/career-page or .../portal/{clientkey}/jobs/{job_id}. Exactly one of clientkey or url. Pattern: ^https?://(www\\.)?paycomonline\\.net/v4/ats/."
+      },
+      "clientkey": {
+        "type": "string",
+        "example": "870330F1FA6B5B9A3317D134FFAF1355",
+        "description": "The employer's 32-hex Paycom job-board key, i.e. the {clientkey} in https://www.paycomonline.net/v4/ats/web.php/portal/{clientkey}/career-page or ?clientkey=. Exactly one of clientkey or url. Pattern: ^[0-9A-Fa-f]{32}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Paycom career pages Board API\n\nThis endpoint returns structural metadata and current opening summaries for an employer's Paycom career board, including the company name, total job count, available locations, and supported search filter values. It requires either a 32-character hexadecimal employer client key or a valid Paycom career portal URL.\n\n## Use cases\n\n- Verify that an employer's Paycom career portal exists and is actively listing open positions.\n- Retrieve valid category, position type, and location IDs prior to querying the search endpoint.\n- Monitor high-level changes in an organization's total open position count and title catalog over time.\n- Normalize employer career page URLs down to standard company identifiers and client keys.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/paycomonline/board\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"clientkey\": \"870330F1FA6B5B9A3317D134FFAF1355\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `clientkey` | string | No | The employer's 32-hex Paycom job-board key, i.e. the {clientkey} in https://www.paycomonline.net/v4/ats/web.php/portal/{clientkey}/career-page or ?clientkey=. Exactly one of clientkey or url. Pattern: ^[0-9A-Fa-f]{32}$. |\n| `url` | string | No | A pasted employer recruitment URL on paycomonline.net that carries the clientkey: .../v4/ats/web.php/jobs?clientkey=..., .../v4/ats/web.php/portal/{clientkey}/career-page or .../portal/{clientkey}/jobs/{job_id}. Exactly one of clientkey or url. Pattern: ^https?://(www\\.)?paycomonline\\.net/v4/ats/. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"career_page_url\": \"https://www.paycomonline.net/v4/ats/web.php/portal/870330F1FA6B5B9A3317D134FFAF1355/career-page\",\n  \"clientkey\": \"870330F1FA6B5B9A3317D134FFAF1355\",\n  \"company_name\": \"CENTER FOR FAMILY REPRESENTATION\",\n  \"filters\": {\n    \"categories\": [\n      {\n        \"id\": \"99204\",\n        \"label\": \"Accounting\"\n      }\n    ],\n    \"education_levels\": [\n      {\n        \"id\": \"13470\",\n        \"label\": \"None\"\n      }\n    ],\n    \"other_filters\": [\n      {\n        \"id\": \"H\",\n        \"label\": \"Hot Jobs\"\n      }\n    ],\n    \"position_types\": [\n      {\n        \"id\": \"16016\",\n        \"label\": \"Contractor\"\n      }\n    ],\n    \"shift_types\": [],\n    \"travel_types\": [],\n    \"work_environments\": [\n      {\n        \"id\": \"R\",\n        \"label\": \"Fully Remote\"\n      }\n    ]\n  },\n  \"job_count\": 7,\n  \"job_titles\": [\n    \"Internal Legal Counsel\"\n  ],\n  \"locations\": [\n    {\n      \"id\": \"locationId-19550\",\n      \"label\": \"Manhattan - New York, NY 10013\"\n    }\n  ],\n  \"observed_at_ms\": 1798442266705,\n  \"source\": \"paycomonline.net\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `company_name` | The official display name of the employer hosting the job board. |\n| `clientkey` | The 32-character hexadecimal identifier corresponding to the employer. |\n| `job_count` | The total number of open positions currently listed on this board. |\n| `job_titles[]` | A sample list of active job titles available on the employer's board. |\n| `filters.categories[].id` | The unique numeric string ID for a department or job category used to filter search queries. |\n| `filters.work_environments[].id` | The code representing the workplace model, such as 'R' for Fully Remote or 'H' for Hybrid. |\n| `locations[].id` | The prefixed location identifier, such as 'locationId-19550', corresponding to a specific physical office or region. |\n| `observed_at_ms` | The timestamp indicating when the board metadata was retrieved, represented in Unix milliseconds. |\n\n## Notes\n\n- Requests must provide exactly one parameter: either a 32-hex `clientkey` or a full Paycom recruitment `url`.\n- Filter arrays such as `shift_types` or `travel_types` will return empty if the employer does not configure or use them.\n- Use the returned filter and location IDs to query specific openings with [paycomonline/search](/apis/paycomonline/search), or view geospatial placement using [paycomonline/job-map](/apis/paycomonline/job-map).\n- Data comes from Paycom career pages and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/paycomonline/board",
+  "created_at": "2026-12-28T05:21:09.862Z"
+}

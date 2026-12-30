@@ -1,0 +1,61 @@
+{
+  "name": "rockauto/get-part-detail",
+  "display_name": "RockAuto parts catalog Get Part Detail",
+  "type": "api",
+  "vendor": "RockAuto parts catalog",
+  "vendor_slug": "rockauto",
+  "description": "After list_parts or search_part_number returned a partkey.",
+  "tags": [
+    "api",
+    "rockauto",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "rockauto",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/rockauto/get-part-detail"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "partkey"
+    ],
+    "properties": {
+      "carcode": {
+        "type": "string",
+        "description": "Vehicle context (`cc`); omit or `0` for no vehicle. Pattern: ^[0-9]{1,10}$."
+      },
+      "partkey": {
+        "type": "string",
+        "example": "495123",
+        "description": "Listing id (`pk`), e.g. `18591581`. Pattern: ^[0-9]{1,12}$."
+      },
+      "parttype": {
+        "type": "string",
+        "description": "Part type context (`pt`); optional. Pattern: ^[0-9]{1,10}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# RockAuto parts catalog Get Part Detail API\n\nThis endpoint returns detailed catalog information for a specific part listing using its partkey identifier. It provides part specifications, pricing, manufacturer information, product images, warranty terms, and a buyer's guide listing compatible vehicle applications. Providing the optional carcode and parttype parameters ensures price and context match a specific vehicle listing.\n\n## Use cases\n\n- Display comprehensive product specifications and OEM cross-reference numbers on an automotive product page.\n- Show full vehicle compatibility lists (make, model, and year ranges) for a selected replacement part.\n- Retrieve high-resolution product image URLs and warranty terms for catalog enrichment.\n- Check current unit pricing, core charges, and closeout status for a specific part listing.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/rockauto/get-part-detail\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"partkey\": \"495123\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `carcode` | string | No | Vehicle context (`cc`); omit or `0` for no vehicle. Pattern: ^[0-9]{1,10}$. |\n| `partkey` | string | Yes | Listing id (`pk`), e.g. `18591581`. Pattern: ^[0-9]{1,12}$. |\n| `parttype` | string | No | Part type context (`pt`); optional. Pattern: ^[0-9]{1,10}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"applications\": [\n    {\n      \"make\": \"ACURA\",\n      \"model\": \"ILX\",\n      \"years\": \"2014\"\n    }\n  ],\n  \"availability\": null,\n  \"carcode\": null,\n  \"closeout\": false,\n  \"core_charge\": {\n    \"amount\": 0,\n    \"currency\": \"USD\",\n    \"display\": \"$0.00\"\n  },\n  \"description\": \"Beck/Arnley parts meet foreign nameplate OE specifications for form, fit and function. Their product specialists work with a network of global sourcing partn...\",\n  \"helpful_tools\": [],\n  \"image_urls\": [\n    \"https://www.rockauto.com/info/31/BA1030504-1.jpg\"\n  ],\n  \"installation_tips\": [],\n  \"manufacturer\": \"BECK/ARNLEY\",\n  \"notes\": [],\n  \"observed_at_ms\": 1798474283655,\n  \"oem_numbers\": [\n    \"28044AA000\"\n  ],\n  \"pack_size\": 1,\n  \"part_number\": \"1030504\",\n  \"partkey\": \"495123\",\n  \"parttype\": \"1616\",\n  \"price\": {\n    \"amount\": 3.69,\n    \"currency\": \"USD\",\n    \"display\": \"$3.69\"\n  },\n  \"sections\": [\n    {\n      \"label\": \"Alternate/OEM Part Number(s)\",\n      \"text\": \"{Alternate Inventory Numbers: 103-0504}\"\n    }\n  ],\n  \"source_url\": \"https://www.rockauto.com/en/moreinfo.php?pk=495123\",\n  \"specifications\": [\n    {\n      \"name\": \"Axle Nut Socket Size\",\n      \"value\": \"M22 mm\"\n    }\n  ],\n  \"title\": \"More Information for BECK/ARNLEY 1030504\",\n  \"total\": {\n    \"amount\": 3.69,\n    \"currency\": \"USD\",\n    \"display\": \"$3.69\"\n  },\n  \"warranty\": \"12 Months / 12,000 Miles\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `partkey` | The unique numeric listing identifier for the part. |\n| `manufacturer` | The brand or company name that manufactured the part. |\n| `part_number` | The manufacturer-assigned part number string. |\n| `price.amount` | The base listing price expressed as a floating-point numeric value in the specified currency. |\n| `core_charge.amount` | The refundable core deposit fee required for the part as a numeric amount. |\n| `applications[].make` | The vehicle manufacturer name compatible with this part. |\n| `applications[].years` | The model year or range of years (e.g., '1986-2001') for which the part fits the vehicle. |\n| `oem_numbers[]` | An alternate original equipment manufacturer (OEM) part number string. |\n| `image_urls[]` | A direct URL string linking to a product photo. |\n| `specifications[].name` | The attribute name for a physical or technical specification of the part. |\n\n## Notes\n\n- Use the partkey returned from [rockauto/list-parts](/apis/rockauto/list-parts) or [rockauto/search-part-number](/apis/rockauto/search-part-number) as the primary identifier.\n- Include carcode and parttype if available to ensure the returned pricing and application context match your specific vehicle lookup.\n- All input parameters (partkey, carcode, and parttype) must be numeric strings matching their specified digit-length regex patterns.\n- Data comes from RockAuto parts catalog and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/rockauto/get-part-detail",
+  "created_at": "2026-12-28T15:21:47.413Z"
+}

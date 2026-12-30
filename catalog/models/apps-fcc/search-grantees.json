@@ -1,0 +1,76 @@
+{
+  "name": "apps-fcc/search-grantees",
+  "display_name": "FCC Equipment Authorization Search Grantees",
+  "type": "api",
+  "vendor": "FCC Equipment Authorization",
+  "vendor_slug": "apps-fcc",
+  "description": "To resolve a company to its grantee code(s) before an FCC ID search, or to look up who holds a grantee code.",
+  "tags": [
+    "api",
+    "apps-fcc",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "apps-fcc",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/apps-fcc/search-grantees"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "frn": {
+        "type": "string",
+        "description": "FCC Registration Number."
+      },
+      "city": {
+        "type": "string",
+        "description": "City."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Continuation from a previous page (meta.page.next_cursor): the site's 1-based FromRec offset of the next page."
+      },
+      "zip_code": {
+        "type": "string",
+        "description": "Zip code."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 25,
+        "description": "Rows per page (the form's show_records; 500 accepted by the site)."
+      },
+      "grantee_code": {
+        "type": "string",
+        "example": "IPH",
+        "description": "Exact grantee code, e.g. IPH."
+      },
+      "grantee_name": {
+        "type": "string",
+        "description": "Grantee name prefix, e.g. Garmin."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FCC Equipment Authorization Search Grantees API\n\nThis API searches the FCC Equipment Authorization System grantee registry and returns company registration profiles, grantee codes, contact personnel, and postal addresses. Queries can be filtered by grantee code, company name prefix, FCC Registration Number (FRN), city, or ZIP code.\n\n## Use cases\n\n- Resolve a company name to its FCC grantee code prior to querying equipment authorizations.\n- Look up the legal business name, contact person, and address assigned to an unknown grantee code.\n- Find all registered equipment authorization applicants operating within a specific city or ZIP code.\n- Locate the direct URL and internal applicant ID for a grantee's FCC exhibit documents.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/apps-fcc/search-grantees\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"grantee_code\": \"IPH\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `city` | string | No | City. |\n| `cursor` | string | No | Continuation from a previous page (meta.page.next_cursor): the site's 1-based FromRec offset of the next page. |\n| `frn` | string | No | FCC Registration Number. |\n| `grantee_code` | string | No | Exact grantee code, e.g. IPH. |\n| `grantee_name` | string | No | Grantee name prefix, e.g. Garmin. |\n| `page_size` | number | No | Rows per page (the form's show_records; 500 accepted by the site). |\n| `zip_code` | string | No | Zip code. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"from_record\": 1,\n  \"grantees\": [\n    {\n      \"applicant_id\": \"6860\",\n      \"attachments_url\": \"https://apps.fcc.gov/oetcf/eas/reports/GranteeViewExhibitReport.cfm?mode=Exhibits&calledFromFrame=N&RequestTimeout=500&applicant_id=6860\",\n      \"city\": \"Olathe\",\n      \"contact_name\": \"Ben Karsak\",\n      \"country\": \"United States\",\n      \"date_received\": \"1998-04-14\",\n      \"grantee_code\": \"IPH\",\n      \"grantee_name\": \"Garmin International Inc\",\n      \"mailing_address\": null,\n      \"po_box\": null,\n      \"state\": \"Kansas\",\n      \"zip_code\": \"66062\"\n    }\n  ],\n  \"observed_at_ms\": 1798442245920,\n  \"source_url\": \"https://apps.fcc.gov/oetcf/eas/reports/GranteeSearchResult.cfm?tcb_code=\",\n  \"to_record\": 1,\n  \"total_count\": 1\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `grantees[].grantee_code` | The unique 3- or 5-character alphanumeric identifier assigned by the FCC to the grantee. |\n| `grantees[].grantee_name` | The registered legal entity or business name of the grantee. |\n| `grantees[].applicant_id` | The internal FCC numeric identifier for the applicant, used to locate exhibit filings. |\n| `grantees[].contact_name` | The name of the designated representative or contact person for the grantee. |\n| `grantees[].date_received` | The registration date on file with the FCC, formatted as YYYY-MM-DD. |\n| `grantees[].city` | The city of the grantee's registered physical or mailing address. |\n| `grantees[].state` | The state or region of the grantee's registered address. |\n| `grantees[].country` | The country of the grantee's registered address. |\n| `grantees[].attachments_url` | A direct URL linking to the FCC's hosted exhibit report for this applicant. |\n| `total_count` | The total number of grantee records matching the search criteria. |\n\n## Notes\n\n- The grantee_name parameter functions as a prefix search rather than an exact match.\n- Pagination is handled using page_size and a 1-based record offset passed into the cursor parameter.\n- Queries yielding no matching records return a 200 response with an empty grantees list and total_count set to 0.\n- Obtained grantee codes can be used to query device certifications in [lookup-fcc-id](/apis/apps-fcc/lookup-fcc-id) or [search-authorizations](/apis/apps-fcc/search-authorizations).\n- Data comes from FCC Equipment Authorization and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/apps-fcc/search-grantees",
+  "created_at": "2026-12-28T04:12:09.575Z"
+}

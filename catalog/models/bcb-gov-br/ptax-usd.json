@@ -1,0 +1,68 @@
+{
+  "name": "bcb-gov-br/ptax-usd",
+  "display_name": "Banco Central do Brasil open data Ptax Usd",
+  "type": "api",
+  "vendor": "Banco Central do Brasil open data",
+  "vendor_slug": "bcb-gov-br",
+  "description": "USD/BRL PTAX for a day or a range.",
+  "tags": [
+    "api",
+    "bcb-gov-br",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "bcb-gov-br",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/bcb-gov-br/ptax-usd"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "top": {
+        "type": "number",
+        "example": 100,
+        "description": "Rows per page (OData $top)."
+      },
+      "date": {
+        "type": "string",
+        "description": "One quotation date, YYYY-MM-DD. Mutually exclusive with the range. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "skip": {
+        "type": "number",
+        "example": 0,
+        "description": "Rows to skip (OData $skip); pass `next_skip` from the previous page."
+      },
+      "end_date": {
+        "type": "string",
+        "description": "Range end (inclusive), YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Range start (inclusive), YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Banco Central do Brasil open data Ptax Usd API\n\nThis API retrieves official Banco Central do Brasil PTAX foreign exchange closing rates for USD/BRL. It accepts either a single date or a date range with optional pagination parameters. The output includes official buy and sell quotes expressed in Brazilian Reais per US Dollar.\n\n## Use cases\n\n- Auditing daily financial contract settlements that reference the official USD/BRL closing PTAX rate.\n- Constructing historical foreign exchange rate time series for US Dollar to Brazilian Real valuations.\n- Converting corporate balance sheet line items from USD to BRL using official end-of-day central bank quotes.\n- Retrieving the latest daily buy and sell foreign exchange benchmarks for import and export invoicing.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/bcb-gov-br/ptax-usd\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"date\": \"2026-09-18\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `date` | string | No | One quotation date, YYYY-MM-DD. Mutually exclusive with the range. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `end_date` | string | No | Range end (inclusive), YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `skip` | number | No | Rows to skip (OData $skip); pass `next_skip` from the previous page. |\n| `start_date` | string | No | Range start (inclusive), YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `top` | number | No | Rows per page (OData $top). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 1,\n  \"date\": \"2026-09-18\",\n  \"end_date\": null,\n  \"moeda\": \"USD\",\n  \"next_skip\": null,\n  \"observed_at_ms\": 1798477726677,\n  \"quotes\": [\n    {\n      \"cotacao_compra\": 5.1569,\n      \"cotacao_venda\": 5.1575,\n      \"data_hora_cotacao\": \"2026-09-18 13:03:34.742036\"\n    }\n  ],\n  \"start_date\": null,\n  \"url\": \"https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoDolarDia(dataCotacao=@dataCotacao)?@dataCotacao=%2709-18-2026%27&$top=100&$skip=0&$forma...\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of quote records returned in the current response. |\n| `date` | The specific query date for the quotation in YYYY-MM-DD format, or null if querying a date range. |\n| `moeda` | The standard currency code for the foreign currency being quoted, which is USD. |\n| `observed_at_ms` | The Unix timestamp in milliseconds indicating when the quotation data was captured. |\n| `quotes[].cotacao_compra` | The official buying exchange rate expressed in Brazilian Reais (BRL) per one US Dollar (USD). |\n| `quotes[].cotacao_venda` | The official selling exchange rate expressed in Brazilian Reais (BRL) per one US Dollar (USD). |\n| `quotes[].data_hora_cotacao` | The precise timestamp of the quotation bulletin in YYYY-MM-DD HH:MM:SS.SSSSSS format. |\n| `next_skip` | The offset value to supply to the skip parameter to fetch the subsequent page of results, or null if no further pages exist. |\n| `url` | The underlying source query URL used to retrieve the quotation dataset. |\n\n## Notes\n\n- Supply either date for a single day or start_date and end_date for a range; these query modes are mutually exclusive.\n- Dates must strictly follow the YYYY-MM-DD format.\n- Weekends and Brazilian federal holidays have no issued bulletins, resulting in an empty quotes array and a count of 0.\n- To retrieve PTAX rates for foreign currencies other than the US Dollar, use the [bcb-gov-br/ptax-currency](/apis/bcb-gov-br/ptax-currency) API.\n- Data comes from Banco Central do Brasil open data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/bcb-gov-br/ptax-usd",
+  "created_at": "2026-12-28T14:08:49.263Z"
+}

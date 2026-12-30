@@ -1,0 +1,57 @@
+{
+  "name": "portal-assessor-lacounty/get-parcel-assessment-history",
+  "display_name": "Los Angeles County Assessor Portal Get Parcel Assessment History",
+  "type": "api",
+  "vendor": "Los Angeles County Assessor Portal",
+  "vendor_slug": "portal-assessor-lacounty",
+  "description": "Year-by-year assessed values and the reasons they changed (transfer, new construction, CPI, decline in value).",
+  "tags": [
+    "api",
+    "portal-assessor-lacounty",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "portal-assessor-lacounty",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/portal-assessor-lacounty/get-parcel-assessment-history"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "ain"
+    ],
+    "properties": {
+      "ain": {
+        "type": "string",
+        "description": "10-digit Assessor Identification Number (AIN), e.g. `3061012028`, or the same number as a 4-3-3 APN with hyphens or spaces (`3061-012-028`). Hyphens and spaces are stripped before the call; the portal API only accepts the 10-digit form. Pattern: ^[0-9]{4}[- ]?[0-9]{3}[- ]?[0-9]{3}$."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum rows to return, most recent first (1-500). Default: all rows."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Los Angeles County Assessor Portal Get Parcel Assessment History API\n\nThis API retrieves historical assessment roll records for a single parcel in Los Angeles County using its 10-digit Assessor Identification Number (AIN). It returns annual records sorted newest to oldest, detailing land and improvement values, base years, exemption amounts, tax bill status, and associated transfer documents. It also includes pending roll-preparation years that may not yet have issued bills.\n\n## Use cases\n\n- Track historical property valuation growth and annual tax roll adjustments across multiple years.\n- Determine base-year values established by property transfers or reassessments under California Proposition 13.\n- Audit historical tax bill metadata, bill types, and active billing statuses for a parcel.\n- Examine applied exemptions such as homeowner or personal property exemptions for past tax years.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/portal-assessor-lacounty/get-parcel-assessment-history\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"ain\": \"3061012028\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `ain` | string | Yes | 10-digit Assessor Identification Number (AIN), e.g. `3061012028`, or the same number as a 4-3-3 APN with hyphens or spaces (`3061-012-028`). Hyphens and spaces are stripped before the call; the portal API only accepts the 10-digit form. Pattern: ^[0-9]{4}[- ]?[0-9]{3}[- ]?[0-9]{3}$. |\n| `limit` | number | No | Maximum rows to return, most recent first (1-500). Default: all rows. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"ain\": \"3061012028\",\n  \"apn\": \"3061-012-028\",\n  \"assessments\": [\n    {\n      \"bill_number\": null,\n      \"bill_status_code\": null,\n      \"bill_status_description\": null,\n      \"bill_type\": null,\n      \"bill_type_description\": null,\n      \"cpi\": null,\n      \"date_created\": null,\n      \"date_to_auditor\": null,\n      \"document_number\": \"1673762\",\n      \"document_reason_code\": \"A\",\n      \"document_reason_description\": \"Good Transfer - Typical Change in Ownership\",\n      \"document_type\": \"Y\",\n      \"document_type_description\": \"Sale for Consideration - Full DTT\",\n      \"exemption_key\": null,\n      \"exemption_status\": \"None\",\n      \"fixture_exemption\": null,\n      \"fixture_value\": null,\n      \"homeowner_exemption\": 0,\n      \"improvement_added_value\": null,\n      \"improvement_appraisal_date\": \"11/20/2005\",\n      \"improvement_base_year\": \"2006\",\n      \"improvement_reason_code\": \"T\",\n      \"improvement_reason_description\": \"Change in Ownership (Transfer)\",\n      \"improvement_valuation_date\": \"07/15/2005\",\n      \"improvement_value\": 1411,\n      \"land_added_value\": null,\n      \"land_appraisal_date\": \"11/20/2005\",\n      \"land_base_year\": \"2006\",\n      \"land_reason_code\": \"T\",\n      \"land_reason_description\": \"Change in Ownership (Transfer)\",\n      \"land_valuation_date\": \"07/15/2005\",\n      \"land_value\": 224634,\n      \"new_construction_date\": null,\n      \"new_construction_type\": null,\n      \"new_construction_type_description\": null,\n      \"ownership_code_1\": \"3\",\n      \"ownership_code_1_description\": \"Review Not Required\",\n      \"ownership_code_2\": \"5\",\n      \"ownership_code_2_description\": \"Reappraisable\",\n      \"percent_interest\": \"00%-0\"\n    }\n  ],\n  \"count\": 50,\n  \"observed_at_ms\": 1798473528557,\n  \"portal_url\": \"https://portal.assessor.lacounty.gov/parceldetail/3061012028\",\n  \"source_url\": \"https://portal.assessor.lacounty.gov/api/parcel_assessmenthistory?ain=3061012028\",\n  \"total_count\": 50,\n  \"truncated\": false\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `ain` | The 10-digit Los Angeles County Assessor Identification Number for the parcel. |\n| `assessments[].tax_year` | The 4-digit tax year corresponding to the assessment record. |\n| `assessments[].land_value` | The assessed value of the land in whole US dollars. |\n| `assessments[].improvement_value` | The assessed value of structural improvements on the parcel in whole US dollars. |\n| `assessments[].land_base_year` | The 4-digit base year establishing the Proposition 13 assessment baseline for the land. |\n| `assessments[].document_number` | The recording document number of the deed or transfer instrument underlying the assessment. |\n| `assessments[].document_reason_description` | A text description of the transfer or filing reason, such as a change in ownership. |\n| `assessments[].bill_status_description` | The processing status of the property tax bill, such as 'Active or Auditor', or null for future roll-preparation years. |\n| `assessments[].tax_rate_area` | The numeric tax rate area (TRA) code assigning applicable municipal and district tax rates. |\n| `total_count` | The total number of annual assessment roll records available for this parcel. |\n\n## Notes\n\n- The `ain` parameter accepts either a 10-digit numeric string or a 4-3-3 hyphenated/spaced format (`3061-012-028`), which is normalized automatically before querying.\n- Use the `limit` parameter (1 to 500) to restrict the number of assessment records returned, with records ordered from most recent to oldest.\n- If the requested AIN does not exist, the API returns a `not_found` error, which can be verified against [portal-assessor-lacounty/get-parcel](/apis/portal-assessor-lacounty/get-parcel).\n- To review deed conveyances and recorded ownership changes corresponding to assessment base years, use [portal-assessor-lacounty/get-parcel-ownership-history](/apis/portal-assessor-lacounty/get-parcel-ownership-history).\n- Data comes from Los Angeles County Assessor Portal and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/portal-assessor-lacounty/get-parcel-assessment-history",
+  "created_at": "2026-12-28T15:14:32.658Z"
+}

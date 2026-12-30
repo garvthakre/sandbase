@@ -1,0 +1,61 @@
+{
+  "name": "psauction-se/get-filters",
+  "display_name": "PS Auction Get Filters",
+  "type": "api",
+  "vendor": "PS Auction",
+  "vendor_slug": "psauction-se",
+  "description": "Before search_items, to turn a category name or a town into the item_type_ids or location slug the search takes, or to see how many lots each category currently has.",
+  "tags": [
+    "api",
+    "psauction-se",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "psauction-se",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/psauction-se/get-filters"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "language": {
+        "type": "string",
+        "example": "sv",
+        "description": "Language."
+      },
+      "sections": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"item_types\"]"
+        ],
+        "description": "Sections to return; default all five. Sections not requested are null in the output."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# PS Auction Get Filters API\n\nThis API returns the complete search taxonomy and current lot counts for auctions. It provides category trees with IDs and slugs, location codes for Swedish cities and counties, auction types, shipping options, and upcoming closing dates. You can optionally filter the response by language or request specific data sections.\n\n## Use cases\n\n- Map category names to numeric item type IDs and slugs before querying item search endpoints.\n- Retrieve formatted location identifiers for Swedish counties and municipalities to filter search results by location.\n- Build dynamic search navigation menus with live inventory counts for categories, auction types, and shipping methods.\n- Identify upcoming auction closing dates and their associated auction IDs to schedule tracking jobs.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/psauction-se/get-filters\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `language` | string | No | Language. |\n| `sections` | array<string> | No | Sections to return; default all five. Sections not requested are null in the output. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"auction_days\": [\n    {\n      \"auctions\": [\n        {\n          \"auction_number\": 71758,\n          \"count\": 23,\n          \"id\": 71808,\n          \"label\": \"Msund Livs AB i konkurs\"\n        }\n      ],\n      \"count\": 227,\n      \"id\": 4623,\n      \"label\": \"Måndag 28 december 2026\"\n    }\n  ],\n  \"auction_types\": [\n    {\n      \"count\": 94,\n      \"label\": \"Avveckling\",\n      \"value\": \"dismantling\"\n    }\n  ],\n  \"item_types\": [\n    {\n      \"children\": [\n        {\n          \"count\": 65,\n          \"id\": 113,\n          \"label\": \"Belysning\",\n          \"parent_id\": 40,\n          \"parent_slug\": \"bygg\",\n          \"slug\": \"belysning\"\n        }\n      ],\n      \"count\": 1416,\n      \"icon\": \"HardHat\",\n      \"id\": 40,\n      \"label\": \"Bygg\",\n      \"slug\": \"bygg\",\n      \"unique_count\": 1298\n    }\n  ],\n  \"language\": \"sv\",\n  \"locations\": [\n    {\n      \"counties\": [\n        {\n          \"cities\": [\n            {\n              \"count\": 29,\n              \"id\": \"Kalmar\",\n              \"label\": \"Kalmar\",\n              \"location\": \"SE_Kalmar_Kalmar\",\n              \"slug\": \"Kalmar\"\n            }\n          ],\n          \"count\": 29,\n          \"id\": 10,\n          \"label\": \"Kalmar\",\n          \"location\": \"SE_Kalmar\",\n          \"slug\": \"Kalmar\"\n        }\n      ],\n      \"id\": \"SE\",\n      \"label\": \"Sverige\"\n    }\n  ],\n  \"observed_at_ms\": 1798474308956,\n  \"shipping_types\": [\n    {\n      \"count\": 656,\n      \"label\": \"Ingen frakt\",\n      \"value\": \"none\"\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `auction_days[].label` | Text description of the closing date in the requested language. |\n| `auction_days[].auctions[].auction_number` | Unique integer identifier for an auction closing on that day. |\n| `auction_types[].value` | String code for the auction type, such as 'bankruptcy', 'dismantling', or 'divestment'. |\n| `item_types[].id` | Numeric ID for a primary category. |\n| `item_types[].children[].slug` | URL-friendly string slug for a subcategory. |\n| `locations[].counties[].cities[].location` | Formatted location string for a city, such as 'SE_Stockholm_Solna', used to filter searches. |\n| `shipping_types[].value` | String code representing shipping availability, such as 'none', 'available', or 'free'. |\n| `observed_at_ms` | Unix timestamp in milliseconds recording when the counts and taxonomy were captured. |\n\n## Notes\n\n- By default, all five sections are returned; setting the `sections` parameter limits the response to those named, leaving unrequested sections as null.\n- Category IDs and location slugs returned here can be supplied directly to [psauction-se/search-items](/apis/psauction-se/search-items) to refine search queries.\n- The `count` properties across all sections reflect real-time active lot counts at the time of the request.\n- Data comes from PS Auction and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/psauction-se/get-filters",
+  "created_at": "2026-12-28T15:16:39.566Z"
+}

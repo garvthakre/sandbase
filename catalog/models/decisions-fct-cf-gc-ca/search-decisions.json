@@ -1,0 +1,76 @@
+{
+  "name": "decisions-fct-cf-gc-ca/search-decisions",
+  "display_name": "Federal Court of Canada Decisions Search Decisions",
+  "type": "api",
+  "vendor": "Federal Court of Canada Decisions",
+  "vendor_slug": "decisions-fct-cf-gc-ca",
+  "description": "Find Federal Court cases on a legal topic ('procedural fairness', 'humanitarian and compassionate', 'patent infringement') or by party name.",
+  "tags": [
+    "api",
+    "decisions-fct-cf-gc-ca",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "decisions-fct-cf-gc-ca",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/decisions-fct-cf-gc-ca/search-decisions"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "Result page, 25 per page (default 1); the next page number is the continuation cursor."
+      },
+      "sort": {
+        "type": "string",
+        "example": "relevance",
+        "description": "'relevance' (default) or 'date' (newest first)."
+      },
+      "query": {
+        "type": "string",
+        "example": "procedural fairness",
+        "description": "Words to find in the decisions; the site's syntax applies (quotes for a phrase)."
+      },
+      "date_to": {
+        "type": "string",
+        "description": "Latest decision date, YYYY-MM-DD. Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      },
+      "language": {
+        "type": "string",
+        "example": "en",
+        "description": "Page language: 'en' (default) or 'fr'. Recent decisions often exist only in English until the Court posts the French version."
+      },
+      "date_from": {
+        "type": "string",
+        "description": "Earliest decision date, YYYY-MM-DD. Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Federal Court of Canada Decisions Search Decisions API\n\nThis API performs full-text searches across Federal Court of Canada decisions and returns matching cases with citations, snippets, and document URLs. Requests accept keyword queries alongside optional date ranges, page numbers, language filters, and sorting criteria. Responses return up to 25 records per page along with the total count of matching decisions.\n\n## Use cases\n\n- Searching for court precedents on specific legal topics such as procedural fairness or patent infringement.\n- Locating decisions involving a specific applicant, corporate entity, or government minister by name.\n- Tracking newly issued Federal Court rulings within a specific calendar window using date filters.\n- Gathering decision identifiers and document links for automated legal research pipelines.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/decisions-fct-cf-gc-ca/search-decisions\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"procedural fairness\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `date_from` | string | No | Earliest decision date, YYYY-MM-DD. Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `date_to` | string | No | Latest decision date, YYYY-MM-DD. Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `language` | string | No | Page language: 'en' (default) or 'fr'. Recent decisions often exist only in English until the Court posts the French version. |\n| `page` | number | No | Result page, 25 per page (default 1); the next page number is the continuation cursor. |\n| `query` | string | Yes | Words to find in the decisions; the site's syntax applies (quotes for a phrase). |\n| `sort` | string | No | 'relevance' (default) or 'date' (newest first). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"date_from\": null,\n  \"date_to\": null,\n  \"language\": \"en\",\n  \"observed_at_ms\": 1798441499714,\n  \"page\": 1,\n  \"query\": \"procedural fairness\",\n  \"results\": [\n    {\n      \"decision_date\": \"2026-01-09\",\n      \"document_language\": \"en\",\n      \"item_id\": 529659,\n      \"neutral_citation\": \"2026 FC 30\",\n      \"pdf_url\": \"https://decisions.fct-cf.gc.ca/fc-cf/decisions/en/529659/1/document.do\",\n      \"report_citation\": null,\n      \"snippet\": \"[11] The Respondent states that the issuance of a procedural fairness letter expressing concern with the genuineness of the Bank Statement was sufficient to ...\",\n      \"title\": \"Agyemang v. Canada (Citizenship and Immigration)\",\n      \"url\": \"https://decisions.fct-cf.gc.ca/fc-cf/decisions/en/item/529659/index.do\"\n    }\n  ],\n  \"sort\": \"relevance\",\n  \"source_url\": \"https://decisions.fct-cf.gc.ca/fc-cf/en/d/s/index.do?cont=procedural+fairness&ref=&d1=&d2=&p=&col=54&su=&or=\",\n  \"total\": 14451\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | The total count of court decisions matching the search query across all pages. |\n| `page` | The current page number returned in the response. |\n| `results[].item_id` | The unique numerical identifier for the decision record. |\n| `results[].title` | The style of cause or case title, identifying the parties involved. |\n| `results[].neutral_citation` | The official neutral citation assigned to the judgment, such as '2026 FC 30'. |\n| `results[].decision_date` | The date the judgment was issued, formatted as YYYY-MM-DD. |\n| `results[].snippet` | An excerpt from the decision text highlighting the context around matching search terms. |\n| `results[].url` | The web URL to the decision's overview page. |\n| `results[].pdf_url` | The direct URL to download the decision as a PDF document. |\n\n## Notes\n\n- Dates passed to date_from and date_to must follow the YYYY-MM-DD format.\n- Search results are paginated at 25 items per page; increment the page parameter to iterate through all hits up to total.\n- To retrieve the complete text of a specific case returned in results, supply the item_id to [decisions-fct-cf-gc-ca/get-decision](/apis/decisions-fct-cf-gc-ca/get-decision).\n- To find a case by an exact citation or docket number rather than searching text, use [decisions-fct-cf-gc-ca/resolve-citation](/apis/decisions-fct-cf-gc-ca/resolve-citation).\n- Data comes from Federal Court of Canada Decisions and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/decisions-fct-cf-gc-ca/search-decisions",
+  "created_at": "2026-12-28T05:06:33.743Z"
+}

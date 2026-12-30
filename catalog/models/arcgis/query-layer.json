@@ -1,0 +1,124 @@
+{
+  "name": "arcgis/query-layer",
+  "display_name": "ArcGIS public GIS layers Query Layer",
+  "type": "api",
+  "vendor": "ArcGIS public GIS layers",
+  "vendor_slug": "arcgis",
+  "description": "Search public ArcGIS layers using layer URLs, SQL where clauses, or coordinates to return tabular attribute records and WGS84 GeoJSON geometry.",
+  "tags": [
+    "api",
+    "arcgis",
+    "places"
+  ],
+  "capabilities": [
+    "api",
+    "arcgis",
+    "places"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/arcgis/query-layer"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "url"
+    ],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "https://services5.arcgis.com/7weheFjxuNkGGiZi/arcgis/rest/services/USA_Flood_Hazard_Areas_view/FeatureServer/0",
+        "description": "ArcGIS REST service or layer URL: https://<host>/<adaptor>/rest/services/<folder>/<service>/FeatureServer[/<layer>] or …/MapServer[/<layer>], on ArcGIS Online (services*.arcgis.com/<orgId>/arcgis/rest/services/…) or an agency's ArcGIS Server (gis.<agency>.gov/arcgis/rest/services/…), or ArcGIS Online's stored-credential proxy (utility.arcgis.com/usrsvcs/servers/<itemId>/rest/services/…) as search_datasets returns it. Query strings are ignored; URLs carrying a token or key are refused."
+      },
+      "bbox": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "description": "[west, south, east, north] in WGS84 degrees."
+      },
+      "layer": {
+        "type": "number",
+        "example": 10,
+        "description": "Layer id within the service, when the URL names the service only."
+      },
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Rows per page; the layer's maxRecordCount may cap it lower."
+      },
+      "point": {
+        "type": "object",
+        "description": "WGS84 point: features at (or within distance_m of) this location."
+      },
+      "where": {
+        "type": "string",
+        "example": "1=1",
+        "description": "ArcGIS SQL-92 where clause, e.g. `PIN = '123-456-789'`, `ZONE_CODE LIKE 'R-%'`, `FLD_ZONE IN ('AE','VE')`."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Rows to skip (next_offset from the previous page)."
+      },
+      "order_by": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "`FIELD` or `FIELD DESC`. Default: object id ascending, for stable paging."
+      },
+      "count_only": {
+        "type": "boolean",
+        "example": false,
+        "description": "Return only total_count, no rows."
+      },
+      "distance_m": {
+        "type": "number",
+        "example": 10,
+        "description": "Search radius around point, in metres (default 0: features containing the point)."
+      },
+      "out_fields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Fields to return (case-insensitive, checked against the layer). Default: all fields."
+      },
+      "spatial_rel": {
+        "type": "string",
+        "example": "intersects",
+        "description": "Relation between the features and point/bbox."
+      },
+      "return_geometry": {
+        "type": "boolean",
+        "example": false,
+        "description": "Include GeoJSON geometry per row (WGS84)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# ArcGIS public GIS layers Query Layer API\n\nQueries public ArcGIS FeatureServer and MapServer layers or tables using SQL where clauses, spatial coordinates, or bounding boxes. It returns tabular attribute records, optional GeoJSON geometry in WGS84, pagination offsets, and layer attribution details. The endpoint requires a target layer URL and accepts optional spatial, field selection, and pagination parameters.\n\n## Use cases\n\n- Identify the FEMA flood hazard zone designation for a specific property using GPS coordinates.\n- Look up municipal parcel records and ownership attributes using an assessor parcel number (APN).\n- Find all active zoning permits within a 500-metre radius of a project site.\n- Page through complete administrative boundary datasets within a defined bounding box.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/arcgis/query-layer\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"url\": \"https://services5.arcgis.com/7weheFjxuNkGGiZi/arcgis/rest/services/USA_Flood_Hazard_Areas_view/FeatureServer/0\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `bbox` | array<number> | No | [west, south, east, north] in WGS84 degrees. |\n| `count_only` | boolean | No | Return only total_count, no rows. |\n| `distance_m` | number | No | Search radius around point, in metres (default 0: features containing the point). |\n| `layer` | number | No | Layer id within the service, when the URL names the service only. |\n| `limit` | number | No | Rows per page; the layer's maxRecordCount may cap it lower. |\n| `offset` | number | No | Rows to skip (next_offset from the previous page). |\n| `order_by` | array<string> | No | `FIELD` or `FIELD DESC`. Default: object id ascending, for stable paging. |\n| `out_fields` | array<string> | No | Fields to return (case-insensitive, checked against the layer). Default: all fields. |\n| `point` | object | No | WGS84 point: features at (or within distance_m of) this location. |\n| `return_geometry` | boolean | No | Include GeoJSON geometry per row (WGS84). |\n| `spatial_rel` | string | No | Relation between the features and point/bbox. |\n| `url` | string | Yes | ArcGIS REST service or layer URL: https://<host>/<adaptor>/rest/services/<folder>/<service>/FeatureServer[/<layer>] or …/MapServer[/<layer>], on ArcGIS Online (services*.arcgis.com/<orgId>/arcgis/rest/services/…) or an agency's ArcGIS Server (gis.<agency>.gov/arcgis/rest/services/…), or ArcGIS Online's stored-credential proxy (utility.arcgis.com/usrsvcs/servers/<itemId>/rest/services/…) as search_datasets returns it. Query strings are ignored; URLs carrying a token or key are refused. |\n| `where` | string | No | ArcGIS SQL-92 where clause, e.g. `PIN = '123-456-789'`, `ZONE_CODE LIKE 'R-%'`, `FLD_ZONE IN ('AE','VE')`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"attribution\": {\n    \"access_information\": \"Source: FEMA, Esri\",\n    \"copyright_text\": null,\n    \"item_id\": \"ccd29fb4bd5e4b44a2d61638829a5d7e\",\n    \"item_url\": \"https://www.arcgis.com/home/item.html?id=ccd29fb4bd5e4b44a2d61638829a5d7e\",\n    \"license_info\": \"This work is licensed under the Esri Master License Agreement. View Summary | View Terms of Use\"\n  },\n  \"count\": 25,\n  \"count_only\": false,\n  \"exceeded_transfer_limit\": true,\n  \"layer\": {\n    \"geometry_type\": \"Polygon\",\n    \"name\": \"USA_Flood_Hazard_Areas\",\n    \"object_id_field\": \"OBJECTID\",\n    \"url\": \"https://services5.arcgis.com/7weheFjxuNkGGiZi/arcgis/rest/services/USA_Flood_Hazard_Areas_view/FeatureServer/0\"\n  },\n  \"limit\": 25,\n  \"next_offset\": 25,\n  \"observed_at_ms\": 1798475758910,\n  \"offset\": 0,\n  \"return_geometry\": false,\n  \"rows\": [\n    {\n      \"attributes\": {\n        \"AR_REVERT\": \"\",\n        \"AR_SUBTRV\": \"\",\n        \"BFE_REVERT\": -9999,\n        \"DEPTH\": null,\n        \"DEP_REVERT\": -9999,\n        \"DFIRM_ID\": \"19079C\",\n        \"DUAL_ZONE\": \"\",\n        \"FLD_AR_ID\": \"19079C_9698\",\n        \"FLD_ZONE\": \"X\",\n        \"GFID\": \"5bd5fdda-8f99-4553-8e8d-7c7b50d8a6b2\",\n        \"GlobalID\": \"5f98f0fd-f43e-4978-89b1-bb5f4eccc0f7\",\n        \"LEN_UNIT\": \"\",\n        \"OBJECTID\": 1,\n        \"SFHA_TF\": \"F\",\n        \"SOURCE_CIT\": \"19079C_STUDY2\",\n        \"STATIC_BFE\": null,\n        \"STUDY_TYP\": \"SFHAs With Low Flood Risk\",\n        \"VELOCITY\": null,\n        \"VEL_UNIT\": \"\",\n        \"VERSION_ID\": \"2.4.3.0\",\n        \"V_DATUM\": \"\",\n        \"ZONE_SUBTY\": \"0.2 Percent Annual Chance Flood Hazard\",\n        \"esri_symbology\": \"0.2% Annual Chance Flood Hazard\"\n      }\n    }\n  ],\n  \"total_count\": 4978131,\n  \"where\": \"1=1\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `attribution.license_info` | Terms and licensing conditions governing the layer data. |\n| `count` | Number of records returned in the current response page. |\n| `exceeded_transfer_limit` | Boolean indicating whether the query matched more records than could be returned in this single response. |\n| `layer.geometry_type` | Geometry type for the queried layer, such as Polygon, Point, or Polyline. |\n| `next_offset` | Offset integer to pass in the subsequent request to fetch the next page of results. |\n| `rows[].attributes` | Key-value map containing the feature's attribute field names and their values. |\n| `total_count` | Total number of records in the layer that match the query criteria. |\n| `where` | ArcGIS SQL-92 expression evaluated by the remote service to filter the records. |\n\n## Notes\n\n- Field names are case-insensitive and can be discovered beforehand using [arcgis/describe-layer](/apis/arcgis/describe-layer).\n- Pagination is controlled using `limit` and `offset`, where `limit` can be set up to 200 but may be capped lower by the layer's internal `maxRecordCount`.\n- Coordinates in `point` and `bbox` parameters must use the WGS84 spatial reference system, with distance specified in metres via `distance_m`.\n- Set `count_only` to true to return only the `total_count` and skip attribute data processing.\n- Data comes from ArcGIS public GIS layers and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/arcgis/query-layer",
+  "created_at": "2026-12-28T14:00:24.846Z"
+}

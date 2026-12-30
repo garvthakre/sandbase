@@ -1,0 +1,79 @@
+{
+  "name": "base-donnees-publique-medicaments-gouv-fr/search",
+  "display_name": "France public medicines database Search",
+  "type": "api",
+  "vendor": "France public medicines database",
+  "vendor_slug": "base-donnees-publique-medicaments-gouv-fr",
+  "description": "Start here to find a French medicine's CIS code (\"Ozempic\", \"pembrolizumab\", \"which medicines does Novo Nordisk hold in France\", \"what was authorised in France in 2026\"), then call `get` for its packs, prices,…",
+  "tags": [
+    "api",
+    "base-donnees-publique-medicaments-gouv-fr",
+    "health"
+  ],
+  "capabilities": [
+    "api",
+    "base-donnees-publique-medicaments-gouv-fr",
+    "health"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/base-donnees-publique-medicaments-gouv-fr/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 20,
+        "description": "Results per page."
+      },
+      "query": {
+        "type": "string",
+        "example": "semaglutide",
+        "description": "A medicine name or active substance of at least 3 letters (`ozempic`, `sémaglutide`, `pembrolizumab`; accents and case ignored), or an 8-digit CIS code. Text matches the start of a word, then anywhere, in names and active substances."
+      },
+      "holder": {
+        "type": "string",
+        "example": "novo nordisk",
+        "description": "Marketing authorisation holder or part of it, e.g. `novo nordisk`; accents and case ignored."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "`next_offset` from the previous page; repeat the same filters with it."
+      },
+      "authorised_to": {
+        "type": "string",
+        "description": "Latest authorisation date, inclusive: `YYYY`, `YYYY-MM` (the whole month) or `YYYY-MM-DD`. Pattern: ^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$."
+      },
+      "marketed_only": {
+        "type": "boolean",
+        "example": false,
+        "description": "Only medicines whose marketing status is `Commercialisée`."
+      },
+      "authorised_from": {
+        "type": "string",
+        "description": "Earliest authorisation (AMM) date: `YYYY`, `YYYY-MM` or `YYYY-MM-DD`. Pattern: ^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# France public medicines database Search API\n\nThis API searches the French public medicines database (BDPM) for authorised medicinal products by name, active substance, CIS code, marketing holder, or authorisation date. It returns matched products with their 8-digit CIS code, administration routes, active substances, authorisation status, and marketing status in French and English. It accepts text search queries, date ranges, and filtering flags to narrow results.\n\n## Use cases\n\n- Look up the 8-digit CIS code for a brand-name medicine or active ingredient.\n- Identify all medicines authorized in France under a specific marketing authorisation holder.\n- Retrieve medicines granted marketing authorisation within a specific year or date range.\n- Filter for actively marketed presentations containing a particular pharmaceutical substance.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/base-donnees-publique-medicaments-gouv-fr/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"semaglutide\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `authorised_from` | string | No | Earliest authorisation (AMM) date: `YYYY`, `YYYY-MM` or `YYYY-MM-DD`. Pattern: ^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$. |\n| `authorised_to` | string | No | Latest authorisation date, inclusive: `YYYY`, `YYYY-MM` (the whole month) or `YYYY-MM-DD`. Pattern: ^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$. |\n| `holder` | string | No | Marketing authorisation holder or part of it, e.g. `novo nordisk`; accents and case ignored. |\n| `limit` | number | No | Results per page. |\n| `marketed_only` | boolean | No | Only medicines whose marketing status is `Commercialisée`. |\n| `offset` | number | No | `next_offset` from the previous page; repeat the same filters with it. |\n| `query` | string | No | A medicine name or active substance of at least 3 letters (`ozempic`, `sémaglutide`, `pembrolizumab`; accents and case ignored), or an 8-digit CIS code. Text matches the start of a word, then anywhere, in names and active substances. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"authorised_from\": null,\n  \"authorised_to\": null,\n  \"holder\": null,\n  \"license\": {\n    \"attribution\": \"Source : base de données publique des médicaments (https://base-donnees-publique.medicaments.gouv.fr), mise à jour du 30/11/2026.\",\n    \"name\": \"Licence Ouverte / Open Licence 1.0 (Etalab)\",\n    \"url\": \"https://base-donnees-publique.medicaments.gouv.fr/docs/telechargement/licence_bdpm.pdf\"\n  },\n  \"limit\": 20,\n  \"marketed_only\": false,\n  \"next_offset\": null,\n  \"observed_at_ms\": 1798478799757,\n  \"offset\": 0,\n  \"query\": \"semaglutide\",\n  \"results\": [\n    {\n      \"active_substances\": [\n        \"SÉMAGLUTIDE\"\n      ],\n      \"authorisation_date\": \"2018-02-08\",\n      \"authorisation_status\": \"Autorisation active\",\n      \"authorisation_status_en\": \"active\",\n      \"cis\": \"65766192\",\n      \"eu_authorisation_number\": \"EU/1/17/1251\",\n      \"form\": \"solution injectable\",\n      \"holders\": [\n        \"NOVO NORDISK (DANEMARK)\"\n      ],\n      \"marketing_status\": \"Commercialisée\",\n      \"marketing_status_en\": \"marketed\",\n      \"matched_on\": \"active_substance\",\n      \"name\": \"OZEMPIC 0,25 mg, solution injectable en stylo prérempli\",\n      \"procedure\": \"Procédure centralisée\",\n      \"procedure_en\": \"centralised (EU)\",\n      \"routes\": [\n        \"sous-cutanée\"\n      ],\n      \"source_url\": \"https://base-donnees-publique.medicaments.gouv.fr/medicament/65766192/extrait\"\n    }\n  ],\n  \"source_files\": [\n    {\n      \"name\": \"CIS_bdpm.txt\",\n      \"updated_at\": \"2026-11-30\",\n      \"url\": \"https://base-donnees-publique.medicaments.gouv.fr/download/file/CIS_bdpm.txt\"\n    }\n  ],\n  \"source_updated_at\": \"2026-11-30\",\n  \"source_url\": \"https://base-donnees-publique.medicaments.gouv.fr/telechargement\",\n  \"total_count\": 13\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `results[].cis` | The unique 8-digit Code Identifiant de Spécialité (CIS) identifying the medicinal product. |\n| `results[].name` | Full brand name of the medicine, including dosage strength and pharmaceutical form. |\n| `results[].active_substances[]` | Active chemical substances contained in the medicine, reported in uppercase French. |\n| `results[].holders[]` | Entities that hold the marketing authorisation for the product. |\n| `results[].authorisation_date` | Date the marketing authorisation (AMM) was granted, formatted as YYYY-MM-DD. |\n| `results[].marketing_status_en` | English translation of the commercial status, such as 'marketed'. |\n| `results[].procedure_en` | English description of the regulatory authorisation route, such as 'centralised (EU)'. |\n| `results[].matched_on` | The field that matched the query parameter, such as 'active_substance'. |\n| `total_count` | Total number of matching medicines found across all pages. |\n| `next_offset` | Pagination offset integer to pass into subsequent requests, or null when on the last page. |\n\n## Notes\n\n- Text queries require at least 3 characters and ignore letter case and accents; an empty search returns the newest authorisations first.\n- Authorisation date parameters accept `YYYY`, `YYYY-MM`, or `YYYY-MM-DD` strings.\n- Pass the resulting `cis` code into [base-donnees-publique-medicaments-gouv-fr/get](/apis/base-donnees-publique-medicaments-gouv-fr/get) for packaging, pricing, and reimbursement rates, or into [base-donnees-publique-medicaments-gouv-fr/assessments](/apis/base-donnees-publique-medicaments-gouv-fr/assessments) for HAS clinical opinions.\n- Data comes from France public medicines database and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/base-donnees-publique-medicaments-gouv-fr/search",
+  "created_at": "2026-12-28T14:06:48.924Z"
+}

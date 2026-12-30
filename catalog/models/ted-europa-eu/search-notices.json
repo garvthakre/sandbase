@@ -1,0 +1,135 @@
+{
+  "name": "ted-europa-eu/search-notices",
+  "display_name": "TED (Tenders Electronic Daily) Search Notices",
+  "type": "api",
+  "vendor": "TED (Tenders Electronic Daily)",
+  "vendor_slug": "ted-europa-eu",
+  "description": "Find EU public tenders, awards or prior information notices by country, sector (CPV), keyword or date; take a `publication_number` into get_notice for lots, winners, description and every link.",
+  "tags": [
+    "api",
+    "ted-europa-eu",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "ted-europa-eu",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/ted-europa-eu/search-notices"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "1-based page; page x limit may not exceed 15,000 (TED's window). Use scroll for deeper result sets."
+      },
+      "sort": {
+        "type": "string",
+        "example": "newest",
+        "description": "Order: publication number (newest first by default) or tender deadline."
+      },
+      "limit": {
+        "type": "number",
+        "example": 5,
+        "description": "Notices per page."
+      },
+      "query": {
+        "type": "string",
+        "example": "buyer-country=FRA AND classification-cpv=45000000",
+        "description": "TED expert query (https://ted.europa.eu/en/search/expert-search syntax), e.g. `buyer-country=FRA AND classification-cpv=45000000`. AND-combined with the structured filters; a trailing `SORT BY` clause is honoured and conflicts with `sort`."
+      },
+      "scope": {
+        "type": "string",
+        "example": "all",
+        "description": "all: every notice since TED's online archive start; active: notices still open for tenders, meaning at least one lot's tender deadline is today or later (notices without a tender deadline, such as awards, are left out); latest: only the current OJ S issue."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "`next_cursor` from a previous call: a page number in page mode, an opaque scroll token in scroll mode (valid until 24 h after the next OJ S issue)."
+      },
+      "scroll": {
+        "type": "boolean",
+        "example": false,
+        "description": "Use TED's scroll (ITERATION) mode: no 15,000-result window, follow `next_cursor`. Keep the same filters on every call."
+      },
+      "keywords": {
+        "type": "string",
+        "description": "Text searched in the notice full text (TED FT~). Matched as one exact phrase by default, so audyt energetyczny only finds notices with those words side by side. For a list of separate words, pass keywords_match=all to match every word anywhere, or keywords_match=any for at least one. At most 12 words."
+      },
+      "cpv_codes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "CPV codes (8 digits, check digit optional). TED matches hierarchically: 72000000 also finds 72200000 and 72266000."
+      },
+      "deadline_to": {
+        "type": "string",
+        "description": "Latest tender deadline (any lot), YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "notice_types": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "competition"
+        ],
+        "description": "Notice categories (TED form types): prior_information (planning), competition (contract notices), award (results), contract_modification, change (corrigenda), consultation (market consultation), business_registration."
+      },
+      "published_to": {
+        "type": "string",
+        "description": "Latest publication date, YYYY-MM-DD (inclusive). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "deadline_from": {
+        "type": "string",
+        "description": "Earliest tender deadline (any lot), YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "keywords_match": {
+        "type": "string",
+        "example": "phrase",
+        "description": "How keywords match: phrase is the default and needs the exact phrase; all needs every word anywhere in the notice; any needs at least one word. If a multi-word phrase search finds nothing, retry with keywords_match=all. In all and any, a double-quoted part still matches as a phrase."
+      },
+      "published_from": {
+        "type": "string",
+        "description": "Earliest publication date, YYYY-MM-DD (inclusive). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "buyer_countries": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "DEU"
+        ],
+        "description": "Buyer countries, ISO 3166-1 alpha-3 (DEU) or alpha-2 for EU/EEA/candidate countries (DE). Any listed country matches."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# TED (Tenders Electronic Daily) Search Notices API\n\nThis API searches European public procurement notices published on Tenders Electronic Daily (TED) and returns structured metadata including titles, buyers, CPV codes, submission deadlines, and document links. It accepts filtering parameters such as buyer country codes, hierarchical CPV classifications, date ranges, full-text keywords, notice types, and raw TED expert query strings. Results can be navigated using standard page numbers or an unbounded cursor-based scroll mode.\n\n## Use cases\n\n- Monitor newly published public procurement competitions matching specific CPV industry codes in target countries.\n- Track upcoming tender submission deadlines across the European Union for active contracts.\n- Identify contract award notices to analyze winning contractors and procurement values by sector.\n- Retrieve publication numbers to fetch complete tender descriptions, lots, and awardee details using [ted-europa-eu/get-notice](/apis/ted-europa-eu/get-notice).\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/ted-europa-eu/search-notices\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"buyer_countries\": [\"DEU\"], \"limit\": 5, \"notice_types\": [\"competition\"]}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `buyer_countries` | array<string> | No | Buyer countries, ISO 3166-1 alpha-3 (DEU) or alpha-2 for EU/EEA/candidate countries (DE). Any listed country matches. |\n| `cpv_codes` | array<string> | No | CPV codes (8 digits, check digit optional). TED matches hierarchically: 72000000 also finds 72200000 and 72266000. |\n| `cursor` | string | No | `next_cursor` from a previous call: a page number in page mode, an opaque scroll token in scroll mode (valid until 24 h after the next OJ S issue). |\n| `deadline_from` | string | No | Earliest tender deadline (any lot), YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `deadline_to` | string | No | Latest tender deadline (any lot), YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `keywords` | string | No | Text searched in the notice full text (TED FT~). Matched as one exact phrase by default, so audyt energetyczny only finds notices with those words side by side. For a list of separate words, pass keywords_match=all to match every word anywhere, or keywords_match=any for at least one. At most 12 words. |\n| `keywords_match` | string | No | How keywords match: phrase is the default and needs the exact phrase; all needs every word anywhere in the notice; any needs at least one word. If a multi-word phrase search finds nothing, retry with keywords_match=all. In all and any, a double-quoted part still matches as a phrase. |\n| `limit` | number | No | Notices per page. |\n| `notice_types` | array<string> | No | Notice categories (TED form types): prior_information (planning), competition (contract notices), award (results), contract_modification, change (corrigenda), consultation (market consultation), business_registration. |\n| `page` | number | No | 1-based page; page x limit may not exceed 15,000 (TED's window). Use scroll for deeper result sets. |\n| `published_from` | string | No | Earliest publication date, YYYY-MM-DD (inclusive). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `published_to` | string | No | Latest publication date, YYYY-MM-DD (inclusive). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `query` | string | No | TED expert query (https://ted.europa.eu/en/search/expert-search syntax), e.g. `buyer-country=FRA AND classification-cpv=45000000`. AND-combined with the structured filters; a trailing `SORT BY` clause is honoured and conflicts with `sort`. |\n| `scope` | string | No | all: every notice since TED's online archive start; active: notices still open for tenders, meaning at least one lot's tender deadline is today or later (notices without a tender deadline, such as awards, are left out); latest: only the current OJ S issue. |\n| `scroll` | boolean | No | Use TED's scroll (ITERATION) mode: no 15,000-result window, follow `next_cursor`. Keep the same filters on every call. |\n| `sort` | string | No | Order: publication number (newest first by default) or tender deadline. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 5,\n  \"next_cursor\": \"2\",\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798442267559,\n  \"page\": 1,\n  \"query\": {\n    \"expert_query\": \"buyer-country IN (DEU) AND form-type IN (competition) SORT BY publication-number DESC\",\n    \"limit\": 5,\n    \"mode\": \"page\",\n    \"scope\": \"all\",\n    \"sort\": \"newest\"\n  },\n  \"records\": [\n    {\n      \"attribution\": {\n        \"licence\": \"Commission reuse policy (Decision 2011/833/EU); editorial content CC BY 4.0\",\n        \"licence_url\": \"https://ted.europa.eu/en/legal-notice#copyright\",\n        \"text\": \"© European Union, https://ted.europa.eu\"\n      },\n      \"buyer_countries\": [\n        \"DEU\"\n      ],\n      \"buyer_name_language\": \"deu\",\n      \"buyer_names\": [\n        \"Klinikum Region Hannover GmbH\"\n      ],\n      \"contract_nature\": \"services\",\n      \"cpv_codes\": [\n        \"71321000\"\n      ],\n      \"deadline\": null,\n      \"deadline_dates\": [],\n      \"deadline_time\": null,\n      \"estimated_value\": 1,\n      \"estimated_value_currency\": \"EUR\",\n      \"estimated_value_scope\": \"procedure\",\n      \"form_type\": \"competition\",\n      \"links\": {\n        \"html\": \"https://ted.europa.eu/en/notice/-/detail/904827-2026\",\n        \"language\": \"ENG\",\n        \"pdf\": \"https://ted.europa.eu/en/notice/904827-2026/pdf\",\n        \"xml\": \"https://ted.europa.eu/en/notice/904827-2026/xml\"\n      },\n      \"main_cpv\": \"71321000\",\n      \"notice_category\": \"competition\",\n      \"notice_type\": \"cn-standard\",\n      \"official_languages\": [\n        \"DEU\"\n      ],\n      \"procedure_title\": \"KRH Psychiatrie Langenhagen- Planungsleistung TA-ELT\",\n      \"procedure_title_language\": \"deu\",\n      \"procedure_type\": \"neg-w-call\",\n      \"publication_date\": \"2026-12-28\",\n      \"publication_number\": \"904827-2026\",\n      \"title\": \"Germany – Engineering design services for mechanical and electrical installations for buildings – KRH Psychiatrie Langenhagen- Planungsleistung TA-ELT\",\n      \"title_language\": \"eng\"\n    }\n  ],\n  \"source_url\": \"https://api.ted.europa.eu/v3/notices/search\",\n  \"timed_out\": false,\n  \"total_count\": 628433\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total_count` | Total number of notices matching the query criteria across all pages. |\n| `records[].publication_number` | Unique TED publication identifier formatted as notice number and year. |\n| `records[].title` | Title of the procurement notice, returned in English when available. |\n| `records[].buyer_names[]` | Official names of the contracting authorities or purchasing entities. |\n| `records[].buyer_countries[]` | Country codes of the contracting authorities in ISO 3166-1 alpha-3 or alpha-2 format. |\n| `records[].cpv_codes[]` | Common Procurement Vocabulary (CPV) classification codes assigned to the notice. |\n| `records[].publication_date` | Publication date of the notice in YYYY-MM-DD format. |\n| `records[].deadline` | Earliest tender submission deadline among all lots in YYYY-MM-DD format, or null if not applicable. |\n| `records[].estimated_value` | Estimated total value of the contract as a numeric value, or null if not provided. |\n| `records[].links.html` | Direct URL to view the notice on the official TED web portal. |\n\n## Notes\n\n- Standard page pagination restricts results to a window where page multiplied by limit does not exceed 15,000; set scroll to true and follow next_cursor for unbounded deep pagination.\n- All date filters (published_from, published_to, deadline_from, deadline_to) require YYYY-MM-DD format.\n- A total_count of 0 and an empty records array is a standard valid response indicating no notices matched the criteria.\n- You can take any records[].publication_number and query [ted-europa-eu/get-notice](/apis/ted-europa-eu/get-notice) to inspect individual lot breakdowns, awarded suppliers, and full descriptions.\n- Data comes from TED (Tenders Electronic Daily) and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/ted-europa-eu/search-notices",
+  "created_at": "2026-12-28T05:31:35.381Z"
+}

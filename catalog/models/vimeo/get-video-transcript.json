@@ -1,0 +1,57 @@
+{
+  "name": "vimeo/get-video-transcript",
+  "display_name": "Vimeo Get Video Transcript",
+  "type": "api",
+  "vendor": "Vimeo",
+  "vendor_slug": "vimeo",
+  "description": "You need what is said in a Vimeo video: a transcript, captions or subtitles, optionally in a specific language.",
+  "tags": [
+    "api",
+    "vimeo",
+    "social-media"
+  ],
+  "capabilities": [
+    "api",
+    "vimeo",
+    "social-media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/vimeo/get-video-transcript"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "video_id"
+    ],
+    "properties": {
+      "language": {
+        "type": "string",
+        "description": "Text track language code as Vimeo labels it (en, de, es, fr, en-x-autogen for auto-generated English). Case-insensitive; a bare primary language (en) also matches regional and autogen variants when no exact track exists. Omitted: the player's default track, else the first track."
+      },
+      "video_id": {
+        "type": "string",
+        "example": "76979871",
+        "description": "Numeric Vimeo video id (e.g. 76979871) or a vimeo.com / player.vimeo.com video URL containing it."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Vimeo Get Video Transcript API\n\nThe Vimeo Get Video Transcript API returns the full transcript and timestamped cue segments for a public Vimeo video, alongside track metadata and details about alternative available language tracks. It requires a numeric video ID or Vimeo video URL, and optionally accepts a language code to target a specific text track.\n\n## Use cases\n\n- Extract full plain text transcripts to index Vimeo video content for full-text search engines.\n- Display synchronized captions or subtitles alongside an embedded video player using millisecond-accurate cue timing.\n- Fetch dialogue transcripts to generate automated text summaries, chapters, or show notes using language models.\n- Check available subtitle tracks and parse translations into specific target languages.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/vimeo/get-video-transcript\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"video_id\": \"76979871\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `language` | string | No | Text track language code as Vimeo labels it (en, de, es, fr, en-x-autogen for auto-generated English). Case-insensitive; a bare primary language (en) also matches regional and autogen variants when no exact track exists. Omitted: the player's default track, else the first track. |\n| `video_id` | string | Yes | Numeric Vimeo video id (e.g. 76979871) or a vimeo.com / player.vimeo.com video URL containing it. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"available_tracks\": [\n    {\n      \"default\": false,\n      \"id\": \"170\",\n      \"kind\": \"subtitles\",\n      \"label\": \"Deutsch\",\n      \"language\": \"de\",\n      \"provenance\": \"user_uploaded\"\n    }\n  ],\n  \"country\": \"US\",\n  \"cue_count\": 14,\n  \"cues\": [\n    {\n      \"end_ms\": 8043,\n      \"start_ms\": 5237,\n      \"text\": \"Here at Vimeo, there's always one thing on our minds:\"\n    }\n  ],\n  \"duration_seconds\": 62,\n  \"observed_at_ms\": 1798437323447,\n  \"owner\": {\n    \"name\": \"Vimeo\",\n    \"url\": \"\",\n    \"user_id\": \"152184\"\n  },\n  \"text\": \"Here at Vimeo, there's always one thing on our minds: how to make your videos look amazing, wherever they appear. The quality of our player was already the b...\",\n  \"title\": \"The New Vimeo Player (You Know, For Videos)\",\n  \"track\": {\n    \"default\": true,\n    \"id\": \"140662\",\n    \"kind\": \"subtitles\",\n    \"label\": \"English\",\n    \"language\": \"en\",\n    \"provenance\": \"user_uploaded\"\n  },\n  \"url\": \"https://vimeo.com/76979871\",\n  \"video_id\": \"76979871\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `video_id` | The numeric ID of the Vimeo video as a string. |\n| `text` | The complete joined transcript of the video as plain text. |\n| `cue_count` | The total number of timed subtitle or caption segments parsed from the track. |\n| `cues[].start_ms` | The start time of the caption cue, represented in milliseconds from the start of the video. |\n| `cues[].end_ms` | The end time of the caption cue, represented in milliseconds from the start of the video. |\n| `cues[].text` | The text spoken during the cue segment with formatting tags removed. |\n| `track.language` | The language code of the selected track (such as 'en' or 'de'). |\n| `track.provenance` | The origin of the transcript track, such as 'user_uploaded' or 'ai_generated'. |\n| `available_tracks[].label` | The display name for another available text track on the video. |\n| `duration_seconds` | The total runtime of the video in seconds. |\n\n## Notes\n\n- The video_id parameter accepts either a bare numeric identifier (such as '76979871') or a standard vimeo.com/player.vimeo.com URL.\n- When the language parameter is omitted, the API defaults to the player's primary track or the first track found; you can discover all languages upfront using [vimeo/list-video-text-tracks](/apis/vimeo/list-video-text-tracks).\n- Videos with no text tracks return a successful response with an empty cues array and cue_count of 0, whereas private or embed-restricted videos return a not_found error.\n- Data comes from Vimeo and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/vimeo/get-video-transcript",
+  "created_at": "2026-12-28T05:29:56.151Z"
+}

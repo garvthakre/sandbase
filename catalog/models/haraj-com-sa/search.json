@@ -1,0 +1,85 @@
+{
+  "name": "haraj-com-sa/search",
+  "display_name": "Haraj Search",
+  "type": "api",
+  "vendor": "Haraj",
+  "vendor_slug": "haraj-com-sa",
+  "description": "Finding or pricing used vehicles, motorcycles, goods, property, services or business offers in Saudi Arabia.",
+  "tags": [
+    "api",
+    "haraj-com-sa",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "haraj-com-sa",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/haraj-com-sa/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "city": {
+        "type": "string",
+        "example": "جده",
+        "description": "One of Haraj's own city or region names, exactly, in Arabic: الرياض Riyadh, جده Jeddah, مكه Makkah, المدينة Madinah, الشرقيه Eastern Region, الدمام Dammam, القصيم Qassim, أبها Abha, تبوك Tabuk. filter_values with filter city lists all."
+      },
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "Page, from 1. At most 50 for a category, 20 with query, price or sort newest, 1 for job categories."
+      },
+      "sort": {
+        "type": "string",
+        "example": "relevance",
+        "description": "relevance (default with query) or newest first. Without sort, a category comes in Haraj's own order. The order can shift between calls, so an ad can repeat or be missed across pages; newest shifts least."
+      },
+      "query": {
+        "type": "string",
+        "description": "Words to look for, normally in Arabic, e.g. كامري فل كامل. Put city, year and price in their own fields. At least one of query and category is needed."
+      },
+      "category": {
+        "type": "string",
+        "example": "كامري",
+        "description": "One of Haraj's own category names, exactly, in Arabic: دبابات motorcycles, دباب هوندا Honda motorcycles, تويوتا Toyota, كامري Camry, خدمات قانونية legal services, خدمات نظافة cleaning, مشاريع واستثمارات projects and investments, وظائف jobs. filter_values finds the others by English or Arabic name."
+      },
+      "max_price": {
+        "type": "number",
+        "example": 10,
+        "description": "SAR, inclusive."
+      },
+      "min_price": {
+        "type": "number",
+        "example": 10,
+        "description": "SAR, inclusive. With a price limit, ads without a price field are left out; most car ads have none."
+      },
+      "model_year": {
+        "type": "number",
+        "example": 1900,
+        "description": "Model year, e.g. 2019. Needs a car model or motorcycle make in category, not a car make: كامري, not تويوتا."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.004)",
+    "formula_variables": [],
+    "reference_price": 0.004
+  },
+  "readme": "# Haraj Search API\n\nThe Haraj Search API searches classified ads across Haraj using keywords, categories, cities, model years, and SAR price boundaries. Each request requires at least a `query` or an exact Arabic `category` name. It returns approximately 20 listings per page with ad descriptions, publication timestamps, seller information, and vehicle metadata.\n\n## Use cases\n\n- Track asking prices for used cars and motorcycles across specific Saudi Arabian cities.\n- Monitor newly published listings for real estate or consumer electronics in specific regions.\n- Locate commercial equipment, services, and investment opportunities advertised on Haraj.\n- Identify active sellers and their public ad listings within a selected category.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/haraj-com-sa/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"category\": \"كامري\", \"city\": \"جده\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `category` | string | No | One of Haraj's own category names, exactly, in Arabic: دبابات motorcycles, دباب هوندا Honda motorcycles, تويوتا Toyota, كامري Camry, خدمات قانونية legal services, خدمات نظافة cleaning, مشاريع واستثمارات projects and investments, وظائف jobs. filter_values finds the others by English or Arabic name. |\n| `city` | string | No | One of Haraj's own city or region names, exactly, in Arabic: الرياض Riyadh, جده Jeddah, مكه Makkah, المدينة Madinah, الشرقيه Eastern Region, الدمام Dammam, القصيم Qassim, أبها Abha, تبوك Tabuk. filter_values with filter city lists all. |\n| `max_price` | number | No | SAR, inclusive. |\n| `min_price` | number | No | SAR, inclusive. With a price limit, ads without a price field are left out; most car ads have none. |\n| `model_year` | number | No | Model year, e.g. 2019. Needs a car model or motorcycle make in category, not a car make: كامري, not تويوتا. |\n| `page` | number | No | Page, from 1. At most 50 for a category, 20 with query, price or sort newest, 1 for job categories. |\n| `query` | string | No | Words to look for, normally in Arabic, e.g. كامري فل كامل. Put city, year and price in their own fields. At least one of query and category is needed. |\n| `sort` | string | No | relevance (default with query) or newest first. Without sort, a category comes in Haraj's own order. The order can shift between calls, so an ad can repeat or be missed across pages; newest shifts least. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 19,\n  \"currency\": \"SAR\",\n  \"left_out\": 2,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798476439103,\n  \"page\": 1,\n  \"results\": [\n    {\n      \"car\": {\n        \"condition\": \"used\",\n        \"four_wheel_drive\": null,\n        \"fuel\": \"gasoline\",\n        \"gearbox\": \"auto\",\n        \"mileage_thousand_km\": 289,\n        \"model_year\": 2011,\n        \"offer\": \"sell\",\n        \"trims\": []\n      },\n      \"categories\": [\n        \"حراج السيارات\"\n      ],\n      \"city\": \"جده\",\n      \"comment_count\": 0,\n      \"contacts_masked\": false,\n      \"listing_id\": 195693948,\n      \"neighborhood\": \"الصالحية\",\n      \"photo_count\": 0,\n      \"price_sar\": null,\n      \"price_text\": null,\n      \"published_at\": \"2026-12-28T16:36:26Z\",\n      \"seller_name\": \"ese0alswa\",\n      \"text\": \"السلام عليكم ورحمة الله وبركاته \\n\\nكامري 2011\\n\\nفل كامل \\n\\nجنوط \\nفتحه\\nبلوتوث \\nمثبت سرعه\\n\\nالبدي رش متفرق ورش طبق الوكاله سياره لون واحد كامله\\n\\nالمحركات شرط لانقص...\",\n      \"title\": \"كامري\",\n      \"town\": \"جده\",\n      \"updated_at\": \"2026-12-28T16:36:26Z\",\n      \"url\": \"https://haraj.com.sa/11195693948/\"\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of listings returned on the current results page. |\n| `left_out` | The number of ads returned by Haraj's backend that were excluded because they failed the requested city, model year, or price filters. |\n| `next_page` | The integer page number for the next set of results, or null if there are no more pages. |\n| `results[].listing_id` | The unique numeric identifier of the ad on Haraj. |\n| `results[].price_sar` | The numeric asking price in Saudi Riyals (SAR), or null if the seller did not specify one. |\n| `results[].published_at` | The ISO 8601 UTC timestamp indicating when the ad was originally posted. |\n| `results[].car.mileage_thousand_km` | The vehicle odometer reading represented in thousands of kilometers. |\n| `results[].car.model_year` | The four-digit manufacturing model year of the advertised vehicle. |\n| `results[].seller_name` | The public username of the account that posted the listing. |\n| `results[].url` | The direct public web address for the ad on Haraj. |\n\n## Notes\n\n- `category` and `city` parameters require Haraj's exact Arabic strings; valid names can be retrieved via [haraj-com-sa/filter-values](/apis/haraj-com-sa/filter-values).\n- Invalid categories, unknown cities, or login-restricted job categories return an API error rather than an empty results list.\n- Setting `min_price` or `max_price` excludes ads where the seller omitted a price, which applies to a large portion of vehicle ads.\n- For complete image galleries, user comments, and active bids on an individual ad, use [haraj-com-sa/listing](/apis/haraj-com-sa/listing).\n- Data comes from Haraj and is returned as the source publishes it.\n\n## Pricing\n\n$0.004 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/haraj-com-sa/search",
+  "created_at": "2026-12-28T14:46:23.871Z"
+}

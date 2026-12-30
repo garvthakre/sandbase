@@ -1,0 +1,73 @@
+{
+  "name": "cbssports/rankings",
+  "display_name": "CBS Sports fantasy football Rankings",
+  "type": "api",
+  "vendor": "CBS Sports fantasy football",
+  "vendor_slug": "cbssports",
+  "description": "Start/sit rankings for a football position this week, football draft rankings, or NBA fantasy basketball roto rankings by position.",
+  "tags": [
+    "api",
+    "cbssports",
+    "sports"
+  ],
+  "capabilities": [
+    "api",
+    "cbssports",
+    "sports"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/cbssports/rankings"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "position"
+    ],
+    "properties": {
+      "type": {
+        "type": "string",
+        "example": "weekly",
+        "description": "Football only: weekly (default), the current week, or draft, the preseason draft rankings. Omit for basketball, which posts one list."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Return only the top N rows. Omit for the whole table."
+      },
+      "sport": {
+        "type": "string",
+        "example": "football",
+        "description": "football (default, NFL) or basketball (NBA). Positions, scoring and periods differ by sport; an option of the other sport is invalid_input."
+      },
+      "scoring": {
+        "type": "string",
+        "example": "PPR",
+        "description": "Football only: PPR (a point per reception, the default) or STD (non-PPR). The site posts no half-PPR tables. Omit for basketball, whose rankings are roto."
+      },
+      "position": {
+        "type": "string",
+        "example": "QB",
+        "description": "Football: QB, RB, WR, TE, K, DST, FLX (top 150 RB/WR/TE, weekly only) or ALL (top 200, draft only). Basketball: G (guards), F (forwards), C (centers) or ALL (top 200)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# CBS Sports fantasy football Rankings API\n\nThis API returns CBS Sports fantasy rankings for football and basketball, including expert consensus ranks, individual analyst evaluations, and matchup or draft context. Requests specify the sport, positional list, scoring system, and whether to pull weekly matchup or preseason draft tables.\n\n## Use cases\n\n- Displaying weekly start-or-sit recommendations alongside opponent matchups for NFL rosters.\n- Benchmarking draft board valuations and expert consensus rankings for preseason fantasy drafts.\n- Comparing individual expert rankings across specific positional tiers.\n- Fetching RotoWire fantasy basketball category rankings for guards, forwards, and centers.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/cbssports/rankings\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"position\": \"QB\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Return only the top N rows. Omit for the whole table. |\n| `position` | string | Yes | Football: QB, RB, WR, TE, K, DST, FLX (top 150 RB/WR/TE, weekly only) or ALL (top 200, draft only). Basketball: G (guards), F (forwards), C (centers) or ALL (top 200). |\n| `scoring` | string | No | Football only: PPR (a point per reception, the default) or STD (non-PPR). The site posts no half-PPR tables. Omit for basketball, whose rankings are roto. |\n| `sport` | string | No | football (default, NFL) or basketball (NBA). Positions, scoring and periods differ by sport; an option of the other sport is invalid_input. |\n| `type` | string | No | Football only: weekly (default), the current week, or draft, the preseason draft rankings. Omit for basketball, which posts one list. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 24,\n  \"experts\": [\n    \"Jamey Eisenberg\"\n  ],\n  \"last_updated_at\": null,\n  \"last_updated_label\": \"Updated 1d ago\",\n  \"observed_at_ms\": 1798475804110,\n  \"players\": [\n    {\n      \"auction_value\": null,\n      \"bye_week\": null,\n      \"expert_ranks\": [\n        {\n          \"expert\": \"Jamey Eisenberg\",\n          \"rank\": 2\n        }\n      ],\n      \"name\": \"Josh Allen\",\n      \"opponent\": \"at DEN\",\n      \"player_id\": 2181054,\n      \"player_url\": \"https://www.cbssports.com/nfl/players/2181054/josh-allen/fantasy/\",\n      \"pos_rank\": \"QB1\",\n      \"position\": \"QB\",\n      \"rank_ecr\": 1,\n      \"team\": \"BUF\"\n    }\n  ],\n  \"position\": \"QB\",\n  \"ranking_type\": \"weekly\",\n  \"scoring\": \"PPR\",\n  \"source_url\": \"https://www.cbssports.com/fantasy/football/rankings/ppr/QB/weekly/\",\n  \"sport\": \"NFL\",\n  \"total_count\": 24,\n  \"total_experts\": 3\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of player records returned in the response array. |\n| `experts[]` | The names of the analysts who contributed to the consensus rankings. |\n| `players[].name` | The full name of the ranked player. |\n| `players[].rank_ecr` | The player's consensus rank calculated across all participating experts. |\n| `players[].pos_rank` | The player's position and relative rank within that position, such as 'QB1'. |\n| `players[].opponent` | The upcoming weekly matchup and game location, such as 'at DEN', which is populated on weekly football rankings. |\n| `players[].expert_ranks[].rank` | The individual integer ranking assigned to the player by a specific analyst. |\n| `players[].player_id` | The unique numerical identifier for the player profile on CBS Sports. |\n| `observed_at_ms` | The Unix timestamp in milliseconds when the ranking data was retrieved. |\n\n## Notes\n\n- Mixing sport-specific inputs—such as applying football scoring formats or weekly types to basketball requests—results in an invalid input error.\n- Draft rankings populate 'auction_value' and 'bye_week', whereas weekly rankings populate the 'opponent' field and set draft values to null.\n- Pair ranking tables with projected stat totals via [cbssports/projections](/apis/cbssports/projections) and historical performance logs via [cbssports/stats](/apis/cbssports/stats).\n- Data comes from CBS Sports fantasy football and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/cbssports/rankings",
+  "created_at": "2026-12-28T14:15:14.276Z"
+}

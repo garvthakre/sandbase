@@ -1,0 +1,65 @@
+{
+  "name": "nuget/get-package",
+  "display_name": "NuGet Get Package",
+  "type": "api",
+  "vendor": "NuGet",
+  "vendor_slug": "nuget",
+  "description": "Inspect a specific .NET package by package_id or nuget.org URL for its latest release, license, authors, target frameworks, and dependencies.",
+  "tags": [
+    "api",
+    "nuget",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "nuget",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/nuget/get-package"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Pasted nuget.org package URL (e.g. https://www.nuget.org/packages/Newtonsoft.Json)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum recent versions to return, newest first (1 to 200, default 20)."
+      },
+      "package_id": {
+        "type": "string",
+        "example": "Newtonsoft.Json",
+        "description": "NuGet package ID (case-insensitive, e.g. Newtonsoft.Json)."
+      },
+      "include_prerelease": {
+        "type": "boolean",
+        "example": false,
+        "description": "Include prerelease versions in the returned versions list. Defaults to false."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NuGet Get Package API\n\nThis API retrieves metadata, licensing information, and recent version details for a specific .NET NuGet package. It requires either a package ID or a direct nuget.org package URL as input. The response includes package URLs, tags, author details, and per-version dependency groups.\n\n## Use cases\n\n- Verify license expressions and license URLs during automated open-source compliance checks.\n- Inspect framework compatibility and dependency groups across recent versions of a package.\n- Compare the latest stable release against the overall latest version to detect available updates.\n- Retrieve direct .nupkg download URLs for specific package versions.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/nuget/get-package\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"package_id\": \"Newtonsoft.Json\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `include_prerelease` | boolean | No | Include prerelease versions in the returned versions list. Defaults to false. |\n| `limit` | number | No | Maximum recent versions to return, newest first (1 to 200, default 20). |\n| `package_id` | string | No | NuGet package ID (case-insensitive, e.g. Newtonsoft.Json). |\n| `url` | string | No | Pasted nuget.org package URL (e.g. https://www.nuget.org/packages/Newtonsoft.Json). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"authors\": [\n    \"James Newton-King\"\n  ],\n  \"description\": \"Json.NET is a popular high-performance JSON framework for .NET\",\n  \"icon_url\": \"https://api.nuget.org/v3-flatcontainer/newtonsoft.json/13.0.4/icon\",\n  \"id\": \"Newtonsoft.Json\",\n  \"latest_stable_version\": \"13.0.4\",\n  \"latest_version\": \"14.0.1-beta2\",\n  \"license_expression\": \"MIT\",\n  \"license_url\": \"https://www.nuget.org/packages/Newtonsoft.Json/13.0.4/license\",\n  \"package_url\": \"https://www.nuget.org/packages/Newtonsoft.Json\",\n  \"project_url\": \"https://www.newtonsoft.com/json\",\n  \"summary\": null,\n  \"tags\": [\n    \"json\"\n  ],\n  \"title\": \"Json.NET\",\n  \"total_versions\": 86,\n  \"versions\": [\n    {\n      \"dependency_groups\": [\n        {\n          \"dependencies\": [],\n          \"target_framework\": \".NETFramework2.0\"\n        }\n      ],\n      \"is_prerelease\": false,\n      \"listed\": true,\n      \"package_content_url\": \"https://api.nuget.org/v3-flatcontainer/newtonsoft.json/13.0.4/newtonsoft.json.13.0.4.nupkg\",\n      \"published\": \"2025-09-16T08:13:09.313+00:00\",\n      \"version\": \"13.0.4\"\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `id` | The unique, case-insensitive package identifier. |\n| `latest_stable_version` | The version string of the most recent stable release. |\n| `latest_version` | The version string of the newest release, which may include prereleases. |\n| `license_expression` | The SPDX license identifier declared by the package, such as MIT. |\n| `total_versions` | The total number of published versions recorded for this package. |\n| `versions[].version` | The semantic version string of the release. |\n| `versions[].published` | The ISO 8601 timestamp with timezone offset indicating when the release was published. |\n| `versions[].package_content_url` | Direct URL to download the .nupkg binary archive for this version. |\n| `versions[].dependency_groups[].target_framework` | The target framework moniker supported by this dependency group, such as .NETFramework2.0. |\n\n## Notes\n\n- Specify the package using either `package_id` or `url`; `package_id` is case-insensitive.\n- The `limit` parameter sets how many recent versions to return, accepting an integer from 1 to 200 (default is 20).\n- Prerelease versions are excluded from the `versions` array by default unless `include_prerelease` is set to true.\n- To look up valid package identifiers by keyword before calling this endpoint, use [nuget/autocomplete-packages](/apis/nuget/autocomplete-packages) or [nuget/search-packages](/apis/nuget/search-packages).\n- Data comes from NuGet and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/nuget/get-package",
+  "created_at": "2026-12-28T15:07:44.248Z"
+}

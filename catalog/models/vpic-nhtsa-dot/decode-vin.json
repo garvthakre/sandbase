@@ -1,0 +1,63 @@
+{
+  "name": "vpic-nhtsa-dot/decode-vin",
+  "display_name": "NHTSA vPIC vehicle decoder Decode Vin",
+  "type": "api",
+  "vendor": "NHTSA vPIC vehicle decoder",
+  "vendor_slug": "vpic-nhtsa-dot",
+  "description": "Dealer inventory intake, title or listing checks: turn a 17-character VIN into structured vehicle identity.",
+  "tags": [
+    "api",
+    "vpic-nhtsa-dot",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "vpic-nhtsa-dot",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/vpic-nhtsa-dot/decode-vin"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "vin"
+    ],
+    "properties": {
+      "vin": {
+        "type": "string",
+        "example": "1HGCM82633A004352",
+        "description": "Full 17-character VIN, or a partial VIN with `*` in unknown positions (e.g. `5UXWX7C5*BA`). Case-insensitive. Pattern: ^[A-Za-z0-9*]{5,17}$."
+      },
+      "extended": {
+        "type": "boolean",
+        "example": false,
+        "description": "Use DecodeVinValuesExtended, which adds NCSA mapping fields and additional error details."
+      },
+      "model_year": {
+        "type": "number",
+        "example": 1900,
+        "description": "Model year hint sent as vPIC's `modelyear`; improves partial decodes and disambiguates the 10th VIN character."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NHTSA vPIC vehicle decoder Decode Vin API\n\nThis API decodes full or partial Vehicle Identification Numbers (VINs) using the NHTSA vPIC database into standardized vehicle specifications. It accepts a 5-to-17 character VIN string along with an optional model year hint to resolve ambiguous characters. Responses provide normalized vehicle details including make, model, year, body class, powertrain, manufacturing plant location, and raw vPIC decoding error codes.\n\n## Use cases\n\n- Populating year, make, model, and trim details automatically during automotive dealer inventory intake.\n- Validating VIN check digits and vehicle metadata during insurance quote underwriting or title transfers.\n- Resolving partial VIN patterns with wildcards to identify compatible vehicle trims and engine variants.\n- Extracting gross vehicle weight rating (GVWR) and vehicle class for commercial transport compliance checks.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/vpic-nhtsa-dot/decode-vin\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"vin\": \"1HGCM82633A004352\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `extended` | boolean | No | Use DecodeVinValuesExtended, which adds NCSA mapping fields and additional error details. |\n| `model_year` | number | No | Model year hint sent as vPIC's `modelyear`; improves partial decodes and disambiguates the 10th VIN character. |\n| `vin` | string | Yes | Full 17-character VIN, or a partial VIN with `*` in unknown positions (e.g. `5UXWX7C5*BA`). Case-insensitive. Pattern: ^[A-Za-z0-9*]{5,17}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"model_year_hint\": null,\n  \"observed_at_ms\": 1798478655983,\n  \"vehicle\": {\n    \"additional_error_text\": null,\n    \"api_url\": \"https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/1HGCM82633A004352?format=json\",\n    \"attributes\": {\n      \"AirBagLocCurtain\": \"1st and 2nd Rows\",\n      \"AirBagLocFront\": \"1st Row (Driver and Passenger)\",\n      \"AirBagLocSide\": \"1st Row (Driver and Passenger)\",\n      \"BedType\": \"Not Applicable\",\n      \"BodyCabType\": \"Not Applicable\",\n      \"BodyClass\": \"Coupe\",\n      \"BusFloorConfigType\": \"Not Applicable\",\n      \"BusType\": \"Not Applicable\",\n      \"CustomMotorcycleType\": \"Not Applicable\",\n      \"DisplacementCC\": \"2998.832712\",\n      \"DisplacementCI\": \"183\",\n      \"DisplacementL\": \"2.998832712\",\n      \"Doors\": \"2\",\n      \"EngineConfiguration\": \"V-Shaped\",\n      \"EngineCylinders\": \"6\",\n      \"EngineHP\": \"240\",\n      \"EngineModel\": \"J30A4\",\n      \"ErrorCode\": \"0\",\n      \"ErrorText\": \"0 - VIN decoded clean. Check Digit (9th position) is correct\",\n      \"FuelTypePrimary\": \"Gasoline\",\n      \"GVWR\": \"Class 1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)\",\n      \"GVWR_to\": \"Class 1: 6,000 lb or less (2,722 kg or less)\",\n      \"Make\": \"HONDA\",\n      \"MakeID\": \"474\",\n      \"Manufacturer\": \"AMERICAN HONDA MOTOR CO., INC.\",\n      \"ManufacturerId\": \"988\",\n      \"Model\": \"Accord\",\n      \"ModelID\": \"1861\",\n      \"ModelYear\": \"2003\",\n      \"MotorcycleChassisType\": \"Not Applicable\",\n      \"MotorcycleSuspensionType\": \"Not Applicable\",\n      \"OtherRestraintSystemInfo\": \"Seat Belt (Rr center position)\",\n      \"PlantCity\": \"MARYSVILLE\",\n      \"PlantCountry\": \"UNITED STATES (USA)\",\n      \"PlantState\": \"OHIO\",\n      \"SeatBeltsAll\": \"Manual\",\n      \"TrailerBodyType\": \"Not Applicable\",\n      \"TrailerType\": \"Not Applicable\",\n      \"TransmissionSpeeds\": \"5\",\n      \"TransmissionStyle\": \"Automatic\"\n    },\n    \"base_price\": null,\n    \"battery_kwh\": null,\n    \"body_cab_type\": \"Not Applicable\",\n    \"body_class\": \"Coupe\",\n    \"decoded\": true,\n    \"decoded_clean\": true,\n    \"destination_market\": null,\n    \"displacement_cc\": \"2998.832712\",\n    \"displacement_l\": \"2.998832712\",\n    \"doors\": \"2\",\n    \"drive_type\": null,\n    \"electrification_level\": null,\n    \"engine_configuration\": \"V-Shaped\",\n    \"engine_cylinders\": \"6\",\n    \"engine_hp\": \"240\",\n    \"engine_kw\": null,\n    \"engine_manufacturer\": null,\n    \"engine_model\": \"J30A4\",\n    \"error_codes\": [\n      \"0\"\n    ],\n    \"error_text\": \"0 - VIN decoded clean. Check Digit (9th position) is correct\",\n    \"fuel_type_primary\": \"Gasoline\",\n    \"fuel_type_secondary\": null,\n    \"gvwr\": \"Class 1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)\",\n    \"make\": \"HONDA\",\n    \"make_id\": 474,\n    \"manufacturer\": \"AMERICAN HONDA MOTOR CO., INC.\",\n    \"manufacturer_id\": 988,\n    \"model\": \"Accord\",\n    \"model_id\": 1861,\n    \"model_year\": 2003,\n    \"ncsa_body_type\": null,\n    \"ncsa_make\": null,\n    \"ncsa_model\": null,\n    \"plant_city\": \"MARYSVILLE\",\n    \"plant_company_name\": null,\n    \"plant_country\": \"UNITED STATES (USA)\",\n    \"plant_state\": \"OHIO\"\n  },\n  \"vin\": \"1HGCM82633A004352\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `vehicle.vin` | The VIN string that was submitted and processed. |\n| `vehicle.decoded_clean` | Boolean flag indicating whether the VIN decoded successfully without check digit or formatting errors. |\n| `vehicle.error_codes[]` | Array of vPIC error code strings, where '0' indicates a clean decode and '6' indicates an incomplete VIN. |\n| `vehicle.make` | Standardized vehicle manufacturer brand name, such as 'HONDA'. |\n| `vehicle.model` | Specific vehicle model name, such as 'Accord'. |\n| `vehicle.model_year` | Four-digit vehicle model year as an integer. |\n| `vehicle.body_class` | Normalized vehicle body category, such as 'Coupe' or 'Sedan'. |\n| `vehicle.engine_hp` | Engine power rating in brake horsepower as a numeric string. |\n| `vehicle.plant_country` | Country where the vehicle was assembled. |\n| `vehicle.attributes` | Key-value map containing all populated raw vPIC attribute strings returned for the vehicle. |\n\n## Notes\n\n- The `vin` parameter accepts 5 to 17 alphanumeric characters and allows `*` as a wildcard for unknown positions.\n- Providing `model_year` helps resolve partial VINs and disambiguates the 10th character across multi-decade year cycles.\n- Set `extended` to `true` to include additional NCSA mapping fields and expanded error descriptions.\n- To look up valid vehicle makes or browse available variables, use [vpic-nhtsa-dot/list-makes](/apis/vpic-nhtsa-dot/list-makes) or [vpic-nhtsa-dot/list-variables](/apis/vpic-nhtsa-dot/list-variables).\n- Data comes from NHTSA vPIC vehicle decoder and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/vpic-nhtsa-dot/decode-vin",
+  "created_at": "2026-12-28T15:38:21.653Z"
+}

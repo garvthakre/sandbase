@@ -6,7 +6,7 @@
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 
-Find a usable 3D asset, e.g.
+Search 3D models by query, tags, license, and face count. Get polygon counts, creator details, thumbnails, and attribution text.
 
 ## Pricing
 

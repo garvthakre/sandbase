@@ -1,0 +1,63 @@
+{
+  "name": "data-bis/records-get",
+  "display_name": "BIS Data Portal bulk statistics Records Get",
+  "type": "api",
+  "vendor": "BIS Data Portal bulk statistics",
+  "vendor_slug": "data-bis",
+  "description": "Look up one series such as Q.US.R.628 in WS_SPP, or one observation by its record id bis:<dataflow>:<series key>:<TIME_PERIOD>.",
+  "tags": [
+    "api",
+    "data-bis",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "data-bis",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-bis/records-get"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "dataflow",
+      "series_key"
+    ],
+    "properties": {
+      "dataflow": {
+        "type": "string",
+        "example": "WS_SPP",
+        "description": "Pattern: ^[A-Za-z0-9_]{2,40}(,[0-9.]+)?$|^BIS,[A-Za-z0-9_]{2,40},[0-9.]+$."
+      },
+      "series_key": {
+        "type": "string",
+        "example": "Q.US.R.628",
+        "description": "Full series key, dot-joined dimension codes in DSD order, e.g. Q.US.R.628 (WS_SPP) or Q.CH.0.O.0.2.6.0 (WS_CPP). No wildcards. Pattern: ^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+$."
+      },
+      "time_period": {
+        "type": "string",
+        "description": "Optional period, e.g. 2026-Q2 or 2024-03; returns only that observation. Pattern: ^[0-9]{4}(-[A-Z0-9-]{1,8})?$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# BIS Data Portal bulk statistics Records Get API\n\nThis API retrieves observation records and metadata for a specific statistical series identified by its dataflow and series key. It returns full historical observations, dimension labels, attribute definitions, and coverage periods. Requests require a dataflow ID and a dot-delimited series key, with an optional time period filter to isolate a single data point.\n\n## Use cases\n\n- Retrieve the complete historical time series for US real residential property prices using a known series key.\n- Inspect dimension and attribute metadata to translate codes into human-readable labels such as country or frequency.\n- Query a single observation for a specific period like a quarter or month using the time_period parameter.\n- Check the latest release date, period coverage, and total observation count for a time series.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-bis/records-get\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"dataflow\": \"WS_SPP\", \"series_key\": \"Q.US.R.628\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `dataflow` | string | Yes | Pattern: ^[A-Za-z0-9_]{2,40}(,[0-9.]+)?$/^BIS,[A-Za-z0-9_]{2,40},[0-9.]+$. |\n| `series_key` | string | Yes | Full series key, dot-joined dimension codes in DSD order, e.g. Q.US.R.628 (WS_SPP) or Q.CH.0.O.0.2.6.0 (WS_CPP). No wildcards. Pattern: ^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+$. |\n| `time_period` | string | No | Optional period, e.g. 2026-Q2 or 2024-03; returns only that observation. Pattern: ^[0-9]{4}(-[A-Z0-9-]{1,8})?$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"attributes\": [\n    {\n      \"code\": \"0\",\n      \"id\": \"UNIT_MULT\",\n      \"label\": \"Units\"\n    }\n  ],\n  \"dataflow\": \"WS_SPP\",\n  \"dimensions\": [\n    {\n      \"code\": \"Q\",\n      \"id\": \"FREQ\",\n      \"label\": \"Quarterly\"\n    }\n  ],\n  \"end_date\": \"2026-Q3\",\n  \"frequency\": \"Q\",\n  \"last_updated\": \"2026-12-23\",\n  \"observation_count\": 227,\n  \"observations\": [\n    {\n      \"obs_conf\": \"F\",\n      \"obs_pre_break\": null,\n      \"obs_status\": \"A\",\n      \"obs_value\": 60.5788,\n      \"source_record_id\": \"bis:WS_SPP:Q.US.R.628:1970-Q1\",\n      \"time_period\": \"1970-Q1\"\n    }\n  ],\n  \"observed_at_ms\": 1798474772032,\n  \"portal_dataflow_id\": \"BIS,WS_SPP,1.0\",\n  \"publication_id\": \"sdmx:2026-12-23\",\n  \"retrieved_at\": \"2026-12-28T16:19:31Z\",\n  \"series_key\": \"Q.US.R.628\",\n  \"source_record_id\": \"bis:WS_SPP:Q.US.R.628\",\n  \"source_url\": \"https://stats.bis.org/api/v2/data/dataflow/BIS/WS_SPP/1.0/Q.US.R.628\",\n  \"start_date\": \"1970-Q1\",\n  \"title\": \"United States - Selected residential property prices, Real, Index, 2010 = 100\",\n  \"topic_id\": \"RPP\",\n  \"unit\": \"Index, 2010 = 100\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `title` | Full descriptive title of the series, including the reference area, metric type, and base year. |\n| `unit` | Unit of measurement applied to the observation values, such as an index base year or currency. |\n| `frequency` | Reporting frequency code for the series, such as Q for quarterly. |\n| `start_date` | Earliest observation period available in the series, formatted as an SDMX time period. |\n| `end_date` | Most recent observation period available in the series, formatted as an SDMX time period. |\n| `observation_count` | Total number of observation entries returned in the observations array. |\n| `dimensions[].label` | Human-readable label for a dimension entry, such as United States or Quarterly. |\n| `observations[].time_period` | Time period code for the specific observation, such as 1970-Q1. |\n| `observations[].obs_value` | Numeric measurement recorded for the observation period. |\n| `observations[].obs_status` | Observation status code indicating data characteristics, such as normal value or estimate. |\n\n## Notes\n\n- The series_key parameter must contain dot-joined dimension codes in exact DSD order without wildcards, such as Q.US.R.628.\n- Providing time_period restricts the result to that single period; an error is returned if the series contains no data for that period.\n- To discover available series keys and dataflows, use [data-bis/records-list](/apis/data-bis/records-list) or [data-bis/dataflows-list](/apis/data-bis/dataflows-list).\n- Data comes from BIS Data Portal bulk statistics and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-bis/records-get",
+  "created_at": "2026-12-28T14:24:42.355Z"
+}

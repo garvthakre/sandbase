@@ -1,0 +1,89 @@
+{
+  "name": "stackexchange/answers",
+  "display_name": "Stack Exchange Answers",
+  "type": "api",
+  "vendor": "Stack Exchange",
+  "vendor_slug": "stackexchange",
+  "description": "Answers to one question (by `question_id` + `site` or URL), one page per call, sorted by votes, activity or creation.",
+  "tags": [
+    "api",
+    "stackexchange",
+    "social-media"
+  ],
+  "capabilities": [
+    "api",
+    "stackexchange",
+    "social-media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/stackexchange/answers"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "key": {
+        "type": "string",
+        "description": "Optional Stack Exchange application key. Raises the per-IP quota from 300 to 10,000 requests per day and unlocks pages above 25, which the API refuses anonymously. Keys are public identifiers, not secrets."
+      },
+      "url": {
+        "type": "string",
+        "description": "HTTPS question URL on any Stack Exchange site, e.g. https://stackoverflow.com/questions/3940128/... or https://math.stackexchange.com/q/11. The site is derived from the host."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Pages above 25 need `key`: Stack Exchange serves deeper pages only with an application key (`access_denied` otherwise). Without one the last page reports partial coverage."
+      },
+      "site": {
+        "type": "string",
+        "example": "stackoverflow",
+        "description": "Stack Exchange site API parameter, e.g. stackoverflow, superuser, math, askubuntu, english, physics. Use `sites` to list them. Pattern: ^[a-z0-9]+(\\.[a-z0-9]+)*$."
+      },
+      "sort": {
+        "type": "string",
+        "example": "votes",
+        "description": "Sort."
+      },
+      "order": {
+        "type": "string",
+        "example": "desc",
+        "description": "Order."
+      },
+      "pagesize": {
+        "type": "number",
+        "example": 30,
+        "description": "Pagesize."
+      },
+      "question_id": {
+        "type": "string",
+        "example": "3940128",
+        "description": "Question id."
+      },
+      "include_body": {
+        "type": "boolean",
+        "example": false,
+        "description": "Include body."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Stack Exchange Answers API\n\nThis API returns paginated answers submitted to a specific Stack Exchange question. Requests require either a question URL or both a `question_id` and a `site` identifier. Each result includes the answer's score, acceptance state, HTML and Markdown content, timestamps, and author metadata.\n\n## Use cases\n\n- Displaying the top-voted and accepted answers to programming questions inside developer tools.\n- Ingesting technical solutions and code snippets into retrieval-augmented generation (RAG) datasets.\n- Archiving answers, comments, and attribution metadata for specific questions across Stack Exchange sites.\n- Auditing answer scores and edit histories to identify high-quality community documentation.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/stackexchange/answers\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"question_id\": \"3940128\", \"site\": \"stackoverflow\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `include_body` | boolean | No | Include body. |\n| `key` | string | No | Optional Stack Exchange application key. Raises the per-IP quota from 300 to 10,000 requests per day and unlocks pages above 25, which the API refuses anonymously. Keys are public identifiers, not secrets. |\n| `order` | string | No | Order. |\n| `page` | number | No | Pages above 25 need `key`: Stack Exchange serves deeper pages only with an application key (`access_denied` otherwise). Without one the last page reports partial coverage. |\n| `pagesize` | number | No | Pagesize. |\n| `question_id` | string | No | Question id. |\n| `site` | string | No | Stack Exchange site API parameter, e.g. stackoverflow, superuser, math, askubuntu, english, physics. Use `sites` to list them. Pattern: ^[a-z0-9]+(\\.[a-z0-9]+)*$. |\n| `sort` | string | No | Sort. |\n| `url` | string | No | HTTPS question URL on any Stack Exchange site, e.g. https://stackoverflow.com/questions/3940128/... or https://math.stackexchange.com/q/11. The site is derived from the host. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"answers\": [\n    {\n      \"answer_id\": 3940144,\n      \"body_html\": \"<p>To get a <em>new</em> reversed list, apply the <a href=\\\"https://docs.python.org/3/library/functions.html#reversed\\\" rel=\\\"noreferrer\\\"><code>reversed</code><...\",\n      \"body_markdown\": \"To get a *new* reversed list, apply the [`reversed`][1] function and collect the items into a [`list`][list]:\\r\\n\\r\\n```\\r\\n>>> xs = [0, 10, 20, 40]\\r\\n>>> list(reve...\",\n      \"comment_count\": 8,\n      \"content_license\": \"CC BY-SA 4.0\",\n      \"created_at_ms\": 1287126140000,\n      \"is_accepted\": true,\n      \"last_activity_at_ms\": 1660588390000,\n      \"last_edit_at_ms\": 1660588390000,\n      \"owner\": {\n        \"display_name\": \"codaddict\",\n        \"link\": \"https://stackoverflow.com/users/227665/codaddict\",\n        \"reputation\": 457996,\n        \"user_id\": 227665,\n        \"user_type\": \"registered\"\n      },\n      \"question_id\": 3940128,\n      \"question_title\": \"How do I reverse a list or loop over it backwards?\",\n      \"score\": 1739,\n      \"site\": \"stackoverflow\",\n      \"source_url\": \"https://stackoverflow.com/questions/3940128/how-do-i-reverse-a-list-or-loop-over-it-backwards/3940144#3940144\"\n    }\n  ],\n  \"count\": 18,\n  \"has_more\": false,\n  \"observed_at_ms\": 1798442951320,\n  \"page\": 1,\n  \"question_id\": 3940128,\n  \"quota\": {\n    \"backoff_seconds\": null,\n    \"max\": 300,\n    \"remaining\": 299\n  },\n  \"site\": \"stackoverflow\",\n  \"source_url\": \"https://api.stackexchange.com/2.3/questions/3940128/answers?site=stackoverflow&sort=votes&order=desc&page=1&pagesize=30&filter=%217ry9ouLWcQWrdWSzrv7eT0TX0kx...\",\n  \"total\": 18\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `answers[].answer_id` | Unique integer identifier for the answer. |\n| `answers[].is_accepted` | Boolean indicating whether this answer was marked as accepted by the question author. |\n| `answers[].score` | Net vote score of the answer, calculated as upvotes minus downvotes. |\n| `answers[].body_html` | Full content of the answer formatted as an HTML string. |\n| `answers[].body_markdown` | Raw Markdown source text of the answer. |\n| `answers[].created_at_ms` | Unix timestamp in milliseconds when the answer was originally posted. |\n| `answers[].owner.reputation` | Reputation score of the user who authored the answer at the time of query. |\n| `has_more` | Boolean flag showing whether further pages of answers exist for this question. |\n| `total` | Total count of answers associated with the question across all pages. |\n\n## Notes\n\n- Identify the target question by passing a full HTTPS `url` or by combining `question_id` with a valid `site` name from [stackexchange/sites](/apis/stackexchange/sites).\n- Pagination is controlled using `page` and `pagesize`. Accessing page numbers higher than 25 requires supplying an application `key`.\n- To retrieve only the verified solution without paging through other community responses, use [stackexchange/accepted-answers](/apis/stackexchange/accepted-answers).\n- Data comes from Stack Exchange and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/stackexchange/answers",
+  "created_at": "2026-12-28T05:25:23.39Z"
+}

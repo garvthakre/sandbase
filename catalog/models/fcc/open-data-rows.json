@@ -1,0 +1,78 @@
+{
+  "name": "fcc/open-data-rows",
+  "display_name": "FCC Open Data Rows",
+  "type": "api",
+  "vendor": "FCC",
+  "vendor_slug": "fcc",
+  "description": "Pull records from an FCC dataset such as consumer complaints (`3xyp-aqkj`) filtered and ordered with SoQL.",
+  "tags": [
+    "api",
+    "fcc",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "fcc",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/fcc/open-data-rows"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "dataset_id"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Limit."
+      },
+      "order": {
+        "type": "string",
+        "example": "$order",
+        "description": "SoQL `$order`, e.g. `ticket_created DESC`."
+      },
+      "where": {
+        "type": "string",
+        "example": "$where",
+        "description": "SoQL `$where`, e.g. `state = 'AZ'`."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Offset."
+      },
+      "select": {
+        "type": "string",
+        "example": "$select",
+        "description": "SoQL `$select`, e.g. `id, state, issue`."
+      },
+      "dataset_id": {
+        "type": "string",
+        "example": "3xyp-aqkj",
+        "description": "Socrata 4x4 dataset id, e.g. `3xyp-aqkj`. Pattern: ^[a-z0-9]{4}-[a-z0-9]{4}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FCC Open Data Rows API\n\nThis API retrieves tabular records from a specific FCC open dataset using Socrata Open Data API (SODA) queries. It requires a 4x4 dataset identifier and supports standard SoQL clauses to select columns, filter values, order rows, and paginate results.\n\n## Use cases\n\n- Query consumer complaint records filtered by specific states or issue types.\n- Track telemarketing and robocall caller IDs reported to the FCC over a specific date range.\n- Export geographical coordinates of broadband or broadcast service complaints for mapping.\n- Monitor newly submitted public complaints by sorting records descending by creation timestamp.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/fcc/open-data-rows\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"dataset_id\": \"3xyp-aqkj\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `dataset_id` | string | Yes | Socrata 4x4 dataset id, e.g. `3xyp-aqkj`. Pattern: ^[a-z0-9]{4}-[a-z0-9]{4}$. |\n| `limit` | number | No | Limit. |\n| `offset` | number | No | Offset. |\n| `order` | string | No | SoQL `$order`, e.g. `ticket_created DESC`. |\n| `select` | string | No | SoQL `$select`, e.g. `id, state, issue`. |\n| `where` | string | No | SoQL `$where`, e.g. `state = 'AZ'`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"dataset_id\": \"3xyp-aqkj\",\n  \"dataset_url\": \"https://opendata.fcc.gov/d/3xyp-aqkj\",\n  \"next_offset\": 25,\n  \"observed_at_ms\": 1798473610312,\n  \"offset\": 0,\n  \"query_url\": \"https://opendata.fcc.gov/resource/3xyp-aqkj.json?%24limit=25&%24offset=0\",\n  \"row_count\": 25,\n  \"rows\": [\n    {\n      \":@computed_region_5ic8_3ue4\": \"26\",\n      \"advertiser_business_phone_number\": \"None\",\n      \"caller_id_number\": \"None\",\n      \"city\": \"Wenhan\",\n      \"date_created\": \"2021-07-26T00:00:00.000\",\n      \"id\": \"4923410\",\n      \"issue\": \"Billing\",\n      \"issue_time\": \"\",\n      \"issue_type\": \"TV\",\n      \"location_1\": {\n        \"human_address\": \"{\\\"address\\\": \\\"\\\", \\\"city\\\": \\\"MA\\\", \\\"state\\\": \\\"\\\", \\\"zip\\\": \\\"01984\\\"}\",\n        \"latitude\": \"42.59996\",\n        \"longitude\": \"-70.881083\"\n      },\n      \"method\": \"Cable\",\n      \"state\": \"MA\",\n      \"ticket_created\": \"2021-07-26T21:59:38.000Z\",\n      \"type_of_call_or_messge\": \"\",\n      \"type_of_property_goods_or_services\": \"None\",\n      \"zip\": \"01984\"\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `dataset_id` | The four-by-four alphanumeric identifier of the requested FCC dataset. |\n| `dataset_url` | The public web URL for viewing the dataset catalog entry. |\n| `offset` | The zero-based starting row index used for the current page of results. |\n| `next_offset` | The row index to supply as the offset parameter for the next page of results. |\n| `row_count` | The number of records returned in the current response. |\n| `query_url` | The encoded SODA endpoint URL constructed from the query parameters. |\n| `rows[]` | An array of row objects containing field values defined by the dataset's schema. |\n| `rows[].id` | The unique record identifier assigned within the specific dataset. |\n| `rows[].ticket_created` | The ISO 8601 UTC timestamp indicating when the complaint or ticket was recorded. |\n| `rows[].location_1.latitude` | The geographic latitude coordinate associated with the record as a decimal string. |\n\n## Notes\n\n- The dataset_id must match the format ^[a-z0-9]{4}-[a-z0-9]{4}$; to find valid identifiers and field schemas, query [fcc/open-data-datasets](/apis/fcc/open-data-datasets).\n- Pagination is controlled using the limit and offset numeric parameters, with next_offset indicating the next page start.\n- Queries that match no records return a 200 status code with an empty rows list, while malformed SoQL clauses return an invalid_input error.\n- Data comes from FCC and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/fcc/open-data-rows",
+  "created_at": "2026-12-28T14:36:01.158Z"
+}

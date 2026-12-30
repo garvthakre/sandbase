@@ -1,0 +1,64 @@
+{
+  "name": "marketplace-atlassian/pricing",
+  "display_name": "Atlassian Marketplace Pricing",
+  "type": "api",
+  "vendor": "Atlassian Marketplace",
+  "vendor_slug": "marketplace-atlassian",
+  "description": "Pricing tiers for a known app_id (or app_key).",
+  "tags": [
+    "api",
+    "marketplace-atlassian",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "marketplace-atlassian",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/marketplace-atlassian/pricing"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "app_id": {
+        "type": "string",
+        "example": "1210933",
+        "description": "Numeric app id, e.g. 1223326 (addonId in search results). Pattern: ^[0-9]{1,12}$."
+      },
+      "app_key": {
+        "type": "string",
+        "description": "App key, e.g. appsplus-broken-links-confluence. Pattern: ^[A-Za-z0-9][A-Za-z0-9._-]{0,200}$."
+      },
+      "hosting": {
+        "type": "string",
+        "example": "cloud",
+        "description": "cloud (default), server or data_center."
+      },
+      "country_code": {
+        "type": "string",
+        "description": "ISO 3166-1 alpha-2 country for the price list; default US (USD). Other countries are passed through unverified. Pattern: ^[A-Z]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Atlassian Marketplace Pricing API\n\nThis API returns the current pricing tiers and plans for an Atlassian Marketplace app based on a specific hosting option and country. It accepts an app identifier along with optional parameters to select the hosting platform and country-specific currency list. The response details annual and monthly plan structures, including fee brackets, billing policies, and user tier ranges.\n\n## Use cases\n\n- Calculating subscription costs for specific user counts across Cloud, Server, or Data Center deployments.\n- Tracking price changes and tier adjustments across competing marketplace listings.\n- Comparing annual upfront block pricing against monthly per-unit graduated tiers.\n- Auditing localization and currency variations for apps across different regional markets.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/marketplace-atlassian/pricing\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"app_id\": \"1210933\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `app_id` | string | No | Numeric app id, e.g. 1223326 (addonId in search results). Pattern: ^[0-9]{1,12}$. |\n| `app_key` | string | No | App key, e.g. appsplus-broken-links-confluence. Pattern: ^[A-Za-z0-9][A-Za-z0-9._-]{0,200}$. |\n| `country_code` | string | No | ISO 3166-1 alpha-2 country for the price list; default US (USD). Other countries are passed through unverified. Pattern: ^[A-Z]{2}$. |\n| `hosting` | string | No | cloud (default), server or data_center. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"app_id\": \"1210933\",\n  \"app_key\": \"com.mxgraph.confluence.plugins.diagramly\",\n  \"country_code\": \"US\",\n  \"has_pricing_plan\": true,\n  \"hosting\": \"cloud\",\n  \"hosting_offered\": true,\n  \"name\": \"draw.io Diagrams | UML, BPMN, AWS, ERD, & Flowcharts\",\n  \"observed_at_ms\": 1798477937735,\n  \"plans\": {\n    \"annual\": {\n      \"currency\": \"USD\",\n      \"status\": \"LIVE\",\n      \"tier_type\": \"USER_TIERED\",\n      \"tiers\": [\n        {\n          \"amount\": 0,\n          \"ceiling\": 10,\n          \"floor\": 1,\n          \"policy\": \"BLOCK\"\n        }\n      ],\n      \"tiers_mode\": \"VOLUME\"\n    },\n    \"monthly\": {\n      \"currency\": \"USD\",\n      \"status\": \"LIVE\",\n      \"tier_type\": \"USER_TIERED\",\n      \"tiers\": [\n        {\n          \"amount\": 0,\n          \"ceiling\": 10,\n          \"floor\": 1,\n          \"policy\": \"BLOCK\"\n        }\n      ],\n      \"tiers_mode\": \"GRADUATED\"\n    }\n  },\n  \"source_url\": \"https://marketplace.atlassian.com/apps/1210933/draw-io-diagrams-uml-bpmn-aws-erd-flowcharts?hosting=cloud&tab=pricing\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `has_pricing_plan` | Boolean flag indicating whether a paid pricing plan exists for the requested hosting option. |\n| `hosting_offered` | Boolean flag indicating whether the app is available for the specified hosting type. |\n| `observed_at_ms` | Unix timestamp in milliseconds when the pricing data was retrieved. |\n| `plans.annual.currency` | Three-letter ISO currency code used for the annual billing plan. |\n| `plans.annual.tiers_mode` | Pricing calculation mode for the plan, such as VOLUME or GRADUATED. |\n| `plans.annual.tiers[].floor` | Minimum user count required to enter this pricing band. |\n| `plans.annual.tiers[].ceiling` | Maximum user count covered by this pricing band. |\n| `plans.annual.tiers[].amount` | Cost assigned to this tier in the plan's currency. |\n| `plans.annual.tiers[].policy` | Charging model applied to the tier, such as a fixed flat rate (BLOCK) or rate per user (PER_UNIT). |\n| `source_url` | Direct URL to the public Atlassian Marketplace pricing tab for this app and hosting configuration. |\n\n## Notes\n\n- You must identify the app using either `app_id` (numeric string) or `app_key`; if unknown, the request returns a not_found error.\n- Free apps or unsupported hosting options return `null` for `plans` with a warning message.\n- Server and Data Center deployments generally provide only annual plans, whereas Cloud deployments typically support both monthly and annual plans.\n- To discover valid app keys or numeric IDs to query this endpoint, use [marketplace-atlassian/search](/apis/marketplace-atlassian/search) or inspect listing details via [marketplace-atlassian/app](/apis/marketplace-atlassian/app).\n- Data comes from Atlassian Marketplace and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/marketplace-atlassian/pricing",
+  "created_at": "2026-12-28T14:57:37.927Z"
+}

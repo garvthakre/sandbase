@@ -1,0 +1,70 @@
+{
+  "name": "bcb-gov-br/credit-rates-daily",
+  "display_name": "Banco Central do Brasil open data Credit Rates Daily",
+  "type": "api",
+  "vendor": "Banco Central do Brasil open data",
+  "vendor_slug": "bcb-gov-br",
+  "description": "Get institution-level daily credit interest rate rankings from Banco Central do Brasil by period start date, borrowing segment, and credit modality.",
+  "tags": [
+    "api",
+    "bcb-gov-br",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "bcb-gov-br",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/bcb-gov-br/credit-rates-daily"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "top": {
+        "type": "number",
+        "example": 100,
+        "description": "Rows per page; 1000 fetches a whole period (~800 rows)."
+      },
+      "skip": {
+        "type": "number",
+        "example": 0,
+        "description": "Skip."
+      },
+      "segmento": {
+        "type": "string",
+        "example": "PF",
+        "description": "PF: pessoa física (individuals); PJ: pessoa jurídica (companies). Omit for both."
+      },
+      "modalidade": {
+        "type": "string",
+        "description": "Case- and accent-sensitive substring of the served modality label, e.g. 'veículos', 'Cartão de crédito', 'consignado', 'Capital de giro', 'Cheque especial'. credit_modalities lists the exact labels."
+      },
+      "inicio_periodo": {
+        "type": "string",
+        "example": "inicio_periodo",
+        "description": "Period start, YYYY-MM-DD, one of the `inicio_periodo` values of credit_periods (a business day). Omit for the newest published period. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Banco Central do Brasil open data Credit Rates Daily API\n\nReturns institution-level daily credit interest rate rankings published by Banco Central do Brasil across borrowing segments and modalities for a five-business-day window. It accepts an optional period start date, segment filter, modality substring filter, and pagination parameters. If omitted, the endpoint defaults to the most recently published period.\n\n## Use cases\n\n- Compare vehicle loan interest rates across financial institutions for individual borrowers.\n- Monitor working capital (capital de giro) financing costs across banks for legal entities.\n- Benchmark revolving credit card (rotativo) and overdraft rates for competitive pricing analysis.\n- Track historical institution rankings for specific payroll loan (consignado) modalities over past periods.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/bcb-gov-br/credit-rates-daily\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `inicio_periodo` | string | No | Period start, YYYY-MM-DD, one of the `inicio_periodo` values of credit_periods (a business day). Omit for the newest published period. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `modalidade` | string | No | Case- and accent-sensitive substring of the served modality label, e.g. 'veículos', 'Cartão de crédito', 'consignado', 'Capital de giro', 'Cheque especial'. credit_modalities lists the exact labels. |\n| `segmento` | string | No | PF: pessoa física (individuals); PJ: pessoa jurídica (companies). Omit for both. |\n| `skip` | number | No | Skip. |\n| `top` | number | No | Rows per page; 1000 fetches a whole period (~800 rows). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 100,\n  \"default_period\": true,\n  \"fim_periodo\": \"2026-12-11\",\n  \"inicio_periodo\": \"2026-12-07\",\n  \"modalidade\": null,\n  \"next_skip\": 100,\n  \"observed_at_ms\": 1798474791663,\n  \"rows\": [\n    {\n      \"fim_periodo\": \"2026-12-11\",\n      \"inicio_periodo\": \"2026-12-07\",\n      \"instituicao_financeira\": \"SINOSSERRA S/A - SCFI\",\n      \"modalidade\": \"Aquisição de outros bens - Prefixado\",\n      \"posicao\": 1,\n      \"segmento\": \"PESSOA FÍSICA\",\n      \"segmento_sigla\": \"PF\",\n      \"taxa_juros_ao_ano\": 2.55,\n      \"taxa_juros_ao_mes\": 0.21\n    }\n  ],\n  \"segmento\": null,\n  \"skip\": 0,\n  \"top\": 100,\n  \"url\": \"https://olinda.bcb.gov.br/olinda/servico/taxaJuros/versao/v1/odata/TaxasJurosDiariaPorInicioPeriodo(InicioPeriodo=@InicioPeriodo)?@InicioPeriodo=%2712-07-202...\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `inicio_periodo` | Start date of the observation period in YYYY-MM-DD format. |\n| `fim_periodo` | End date of the observation period in YYYY-MM-DD format. |\n| `count` | Number of rate records returned in the current response page. |\n| `next_skip` | Offset value to supply in `skip` to retrieve the next page of results. |\n| `rows[].instituicao_financeira` | Official name of the financial institution offering the loan. |\n| `rows[].modalidade` | Specific credit modality label, such as vehicle acquisition or working capital. |\n| `rows[].posicao` | Rank of the financial institution within the modality, ordered from lowest to highest interest rate. |\n| `rows[].segmento_sigla` | Borrower classification code: PF for natural persons (pessoa física) or PJ for legal entities (pessoa jurídica). |\n| `rows[].taxa_juros_ao_mes` | Average monthly interest rate expressed as a percentage. |\n| `rows[].taxa_juros_ao_ano` | Average annualized interest rate expressed as a percentage. |\n\n## Notes\n\n- The `inicio_periodo` parameter requires a valid business day start matching values from [credit-periods](/apis/bcb-gov-br/credit-periods); passing an invalid period returns a not found status.\n- Filtering by `modalidade` uses a case-sensitive and accent-sensitive substring match; available modality names can be checked via [credit-modalities](/apis/bcb-gov-br/credit-modalities).\n- Pagination is controlled using `top` and `skip`, where `top=1000` fetches all records for a full period (typically around 800 rows).\n- If a selected period contains no matching rows for the given filters, the response returns `count: 0` alongside a warning flag.\n- Data comes from Banco Central do Brasil open data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/bcb-gov-br/credit-rates-daily",
+  "created_at": "2026-12-28T14:08:22.188Z"
+}

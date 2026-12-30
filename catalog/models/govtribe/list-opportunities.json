@@ -1,0 +1,63 @@
+{
+  "name": "govtribe/list-opportunities",
+  "display_name": "GovTribe List Opportunities",
+  "type": "api",
+  "vendor": "GovTribe",
+  "vendor_slug": "govtribe",
+  "description": "Browse current federal opportunities or recent awards in an industry (NAICS), product or service category (PSC) or agency; then call get_opportunity or get_award on a row's url.",
+  "tags": [
+    "api",
+    "govtribe",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "govtribe",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/govtribe/list-opportunities"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "psc": {
+        "type": "string",
+        "example": "5930",
+        "description": "Product and Service Code, e.g. 5930 or R425. Pattern: ^[A-Za-z0-9]{1,4}$."
+      },
+      "url": {
+        "type": "string",
+        "description": "A govtribe.com/category/naics/..., /category/psc/... or /agency/... page URL."
+      },
+      "naics": {
+        "type": "string",
+        "description": "NAICS code, 2 to 6 digits, e.g. 541511. Pattern: ^[0-9]{2,6}$."
+      },
+      "agency": {
+        "type": "string",
+        "description": "GovTribe agency URL or slug, e.g. https://govtribe.com/agency/federal-agency/department-of-the-navy."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# GovTribe List Opportunities API\n\nThis API retrieves current federal contract opportunities and recent awards categorized by NAICS code, Product and Service Code (PSC), or federal agency. It returns summaries of active solicitations, recent award details including obligated amounts and awardees, and aggregate category totals. Requests require specifying at least one filter: an agency slug or URL, a NAICS code, a PSC code, or a direct GovTribe category URL.\n\n## Use cases\n\n- Track new solicitations and submission deadlines within a specific Product and Service Code (PSC).\n- Monitor recent contract awards and obligated dollar values issued by a target federal agency.\n- Identify active vendors winning contracts within a specific 2- to 6-digit NAICS industry code.\n- Extract opportunity and award URLs to fetch full record details via downstream lookup endpoints.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/govtribe/list-opportunities\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"psc\": \"5930\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `agency` | string | No | GovTribe agency URL or slug, e.g. https://govtribe.com/agency/federal-agency/department-of-the-navy. |\n| `naics` | string | No | NAICS code, 2 to 6 digits, e.g. 541511. Pattern: ^[0-9]{2,6}$. |\n| `psc` | string | No | Product and Service Code, e.g. 5930 or R425. Pattern: ^[A-Za-z0-9]{1,4}$. |\n| `url` | string | No | A govtribe.com/category/naics/..., /category/psc/... or /agency/... page URL. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"opportunities\": [\n    {\n      \"agency\": \"Land and Maritime (DLA)\",\n      \"notice_type\": \"Solicitation\",\n      \"posted\": \"2026-12-24\",\n      \"responses_due\": \"2027-01-04\",\n      \"solicitation_number\": \"SPE7M827T1435\",\n      \"title\": \"Switch, toggle\",\n      \"url\": \"https://govtribe.com/opportunity/federal-contract-opportunity/switch-toggle-spe7m827t1435\"\n    }\n  ],\n  \"opportunities_total\": 226,\n  \"recent_awards\": [\n    {\n      \"agency\": \"Western Area Power Administration\",\n      \"awarded\": \"2026-12-03\",\n      \"awardee\": {\n        \"name\": \"Energy By Native American Design Corp\",\n        \"url\": \"https://govtribe.com/vendors/energy-by-native-american-design-llc-dot-71ve6\"\n      },\n      \"contract_number\": null,\n      \"obligated\": \"$21,779\",\n      \"obligated_usd\": 21779,\n      \"title\": \"Purchase Order 89503427PWA002400\",\n      \"url\": \"https://govtribe.com/award/federal-contract-award/purchase-order-89503427pwa002400\"\n    }\n  ],\n  \"recent_awards_total\": 6344,\n  \"source\": {\n    \"code\": \"5930\",\n    \"kind\": \"psc\",\n    \"name\": \"Switches\",\n    \"url\": \"https://govtribe.com/category/psc/5930-switches\"\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `opportunities[].notice_type` | The classification of the contract notice, such as 'Solicitation'. |\n| `opportunities[].responses_due` | The deadline for vendor responses formatted as an ISO 8601 date string (YYYY-MM-DD). |\n| `opportunities[].solicitation_number` | The official identifier for the procurement, or null if not assigned. |\n| `opportunities_total` | The total number of opportunities listed by GovTribe for the specified category or agency. |\n| `recent_awards[].awardee.name` | The legal name of the entity that received the contract award. |\n| `recent_awards[].obligated_usd` | The net amount of funding obligated to the award as an integer in US dollars. |\n| `recent_awards[].contract_number` | The unique federal procurement contract identifier, or null if not applicable. |\n| `recent_awards_total` | The total number of awards recorded by GovTribe under this category or agency. |\n| `source.kind` | The category type matched by the input query, such as 'psc', 'naics', or 'agency'. |\n\n## Notes\n\n- Accepts filtering by 'naics' (2 to 6 digits), 'psc' (1 to 4 alphanumeric characters), 'agency' URL or slug, or a direct GovTribe category 'url'.\n- Freeform keyword searching is not supported by this endpoint.\n- You can pass URLs from 'opportunities[].url' into [govtribe/get-opportunity](/apis/govtribe/get-opportunity) or URLs from 'recent_awards[].url' into [govtribe/get-award](/apis/govtribe/get-award) to fetch full contract details.\n- Data comes from GovTribe and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/govtribe/list-opportunities",
+  "created_at": "2026-12-28T14:43:45.212Z"
+}

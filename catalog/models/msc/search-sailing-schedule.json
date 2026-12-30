@@ -1,0 +1,73 @@
+{
+  "name": "msc/search-sailing-schedule",
+  "display_name": "MSC shipment tracking and schedules Search Sailing Schedule",
+  "type": "api",
+  "vendor": "MSC shipment tracking and schedules",
+  "vendor_slug": "msc",
+  "description": "Planning a shipment: which MSC sailings connect two ports from a date, how long they take and when cargo must be at the terminal.",
+  "tags": [
+    "api",
+    "msc",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "msc",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/msc/search-sailing-schedule"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "from_port",
+      "to_port"
+    ],
+    "properties": {
+      "to_port": {
+        "type": "string",
+        "example": "GEPTI",
+        "description": "Destination port: MSC port id or UN/LOCODE (e.g. GEPTI). Pattern: ^([0-9]{1,6}|[A-Za-z]{5})$."
+      },
+      "language": {
+        "type": "string",
+        "example": "en",
+        "description": "Response language for labels (service names and messages stay as MSC posts them)."
+      },
+      "from_date": {
+        "type": "string",
+        "description": "Earliest departure date, YYYY-MM-DD; defaults to today (UTC). MSC rejects past dates (invalid_input). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "from_port": {
+        "type": "string",
+        "example": "78",
+        "description": "Origin port: MSC port id (digits, e.g. 78) or UN/LOCODE (5 letters, e.g. USMSY). Pattern: ^([0-9]{1,6}|[A-Za-z]{5})$."
+      },
+      "include_port_calls": {
+        "type": "boolean",
+        "example": false,
+        "description": "Include every intermediate port call per leg (large)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# MSC shipment tracking and schedules Search Sailing Schedule API\n\nReturns MSC point-to-point container shipping schedules between an origin and destination port starting from a specified departure date. The response includes direct and transhipment routes, sailing dates, operational cut-off deadlines, vessel details, estimated transit times, and estimated carbon emissions. It requires origin and destination ports supplied as numeric MSC port IDs or standard 5-letter UN/LOCODEs.\n\n## Use cases\n\n- Identify available MSC vessel departures connecting two ports on or after a target date.\n- Calculate total transit time and carbon footprint estimates across alternative routes.\n- Retrieve operational cargo hand-over cut-off deadlines including container yard and VGM cut-offs.\n- Map transhipment connection points, intermediate port legs, and assigned feeder vessels.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/msc/search-sailing-schedule\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"from_port\": \"78\", \"to_port\": \"GEPTI\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `from_date` | string | No | Earliest departure date, YYYY-MM-DD; defaults to today (UTC). MSC rejects past dates (invalid_input). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `from_port` | string | Yes | Origin port: MSC port id (digits, e.g. 78) or UN/LOCODE (5 letters, e.g. USMSY). Pattern: ^([0-9]{1,6}/[A-Za-z]{5})$. |\n| `include_port_calls` | boolean | No | Include every intermediate port call per leg (large). |\n| `language` | string | No | Response language for labels (service names and messages stay as MSC posts them). |\n| `to_port` | string | Yes | Destination port: MSC port id or UN/LOCODE (e.g. GEPTI). Pattern: ^([0-9]{1,6}/[A-Za-z]{5})$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"from_date\": \"2026-12-28\",\n  \"from_port\": {\n    \"facility\": null,\n    \"name\": \"NEW ORLEANS\",\n    \"port_id\": 78,\n    \"un_locode\": \"USMSY\"\n  },\n  \"language\": \"en\",\n  \"observed_at_ms\": 1798441286877,\n  \"result_timestamp\": \"Search schedule results provided by MSC on 28.12.2026 at 08:01 Central Europe Standard Time\",\n  \"route_count\": 1,\n  \"routes\": [\n    {\n      \"co2_footprint\": \"2.0308 Tons\",\n      \"estimated_departure\": \"2026-12-30T23:00:00\",\n      \"is_direct\": false,\n      \"port_of_discharge\": {\n        \"facility\": null,\n        \"name\": \"POTI\",\n        \"port_id\": 13,\n        \"un_locode\": \"GEPTI\"\n      },\n      \"port_of_loading\": {\n        \"facility\": null,\n        \"name\": \"NEW ORLEANS\",\n        \"port_id\": 78,\n        \"un_locode\": \"USMSY\"\n      },\n      \"route_header_id\": 9301015,\n      \"routing_type\": \"Transhipment\",\n      \"sailings\": [\n        {\n          \"co2_footprint\": \"2.0308 Tons\",\n          \"cut_offs\": {\n            \"container_yard\": \"Wed 23rd Dec 2026 16:00\",\n            \"dangerous_cargo\": \"Tue 22nd Dec 2026 16:00\",\n            \"reefer\": \"Wed 23rd Dec 2026 16:00\",\n            \"shipping_instructions\": \"Tue 22nd Dec 2026 16:00\",\n            \"verified_gross_mass\": \"Wed 23rd Dec 2026 12:00\"\n          },\n          \"estimated_arrival\": \"2027-01-29T12:30:00\",\n          \"estimated_departure\": \"2026-12-30T23:00:00\",\n          \"legs\": [\n            {\n              \"arrival_port\": null,\n              \"co2_footprint\": \"0.8237 Tons\",\n              \"departure_port\": {\n                \"facility\": \"NAPOLEON AVENUE TERMINAL\",\n                \"name\": \"NEW ORLEANS\",\n                \"port_id\": 78,\n                \"un_locode\": \"USMSY\"\n              },\n              \"estimated_arrival\": null,\n              \"estimated_departure\": \"2026-12-30T23:00:00\",\n              \"last_leg\": false,\n              \"port_calls\": [],\n              \"sequence\": 1,\n              \"service_name\": \"MEDGULF SERVICE\",\n              \"vessel\": {\n                \"built_year\": \"2012\",\n                \"flag\": \"LIBERIA\",\n                \"flag_code\": null,\n                \"imo\": \"9619452\",\n                \"name\": \"MSC ARICA\"\n              },\n              \"voyage_number\": \"MG651E\"\n            }\n          ],\n          \"total_transit_time\": \"30 days\",\n          \"total_transit_time_hours\": 720,\n          \"vessel_name\": \"MSC ARICA\",\n          \"voyage_number\": \"MG651E\"\n        }\n      ],\n      \"service_name\": \"MEDGULF SERVICE\",\n      \"transit_time\": \"30 days\",\n      \"transit_time_hours\": 720\n    }\n  ],\n  \"sailing_count\": 9,\n  \"source_url\": \"https://www.msc.com/en/search-a-schedule\",\n  \"to_port\": {\n    \"facility\": null,\n    \"name\": \"POTI\",\n    \"port_id\": 13,\n    \"un_locode\": \"GEPTI\"\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `routes[].routing_type` | Indicates whether the route is direct or requires cargo transfer, such as 'Transhipment'. |\n| `routes[].co2_footprint` | Estimated total carbon dioxide emissions for the cargo route, formatted as a quantity with units (e.g., '2.0308 Tons'). |\n| `routes[].sailings[].estimated_departure` | Estimated departure date and time from the origin port in ISO 8601 format. |\n| `routes[].sailings[].estimated_arrival` | Estimated arrival date and time at the final discharge port in ISO 8601 format. |\n| `routes[].sailings[].total_transit_time_hours` | Total duration of the voyage between origin and destination expressed in integer hours. |\n| `routes[].sailings[].cut_offs` | Terminal deadlines for documentation, dangerous goods, container yard gate-in, and verified gross mass (VGM) submission. |\n| `routes[].sailings[].legs[].service_name` | Commercial name of the maritime liner service operating that specific voyage leg. |\n| `routes[].sailings[].legs[].vessel.imo` | Seven-digit International Maritime Organization (IMO) identification number of the assigned vessel. |\n\n## Notes\n\n- Origin (`from_port`) and destination (`to_port`) accept either 5-letter UN/LOCODEs or internal numeric MSC port IDs, which can be validated using [msc/list-ports](/apis/msc/list-ports).\n- The `from_date` must be formatted as YYYY-MM-DD and cannot be in the past; past dates result in an `invalid_input` error.\n- Setting `include_port_calls` to true populates intermediate stops within each voyage leg, which significantly increases response payload size.\n- For ongoing tracking of existing containers on these vessels, use [msc/track-shipment](/apis/msc/track-shipment).\n- Data comes from MSC shipment tracking and schedules and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/msc/search-sailing-schedule",
+  "created_at": "2026-12-28T05:22:48.298Z"
+}

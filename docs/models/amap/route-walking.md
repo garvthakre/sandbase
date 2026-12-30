@@ -6,7 +6,7 @@
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 
-Pedestrian routing inside mainland China, e.g.
+Get pedestrian routes, walking distance, duration, and turn-by-turn navigation polylines in mainland China between origin and destination coordinates.
 
 ## Pricing
 

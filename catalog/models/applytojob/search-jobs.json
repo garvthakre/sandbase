@@ -1,0 +1,95 @@
+{
+  "name": "applytojob/search-jobs",
+  "display_name": "JazzHR job boards (applytojob.com) Search Jobs",
+  "type": "api",
+  "vendor": "JazzHR job boards (applytojob.com)",
+  "vendor_slug": "applytojob",
+  "description": "When you need JazzHR's own keyword match or a filter by state, city or employment type instead of a substring over titles.",
+  "tags": [
+    "api",
+    "applytojob",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "applytojob",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/applytojob/search-jobs"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "q": {
+        "type": "string",
+        "description": "Free-text search passed to JazzHR's search box (matches titles and descriptions). Not combinable with the advanced filters."
+      },
+      "url": {
+        "type": "string",
+        "description": "A pasted board or legacy listing URL on <employer>.applytojob.com; its q / s_* query parameters fill the filters not given explicitly. Exactly one of employer or url. Pattern: ^https?://."
+      },
+      "city": {
+        "type": "string",
+        "description": "Advanced filter: city."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page over the matched rows; pass next_page back here."
+      },
+      "state": {
+        "type": "string",
+        "example": "FL",
+        "description": "Advanced filter: two-letter US state or Canadian province code as offered by the board's State select (e.g. FL, ON). Pattern: ^[A-Za-z]{2}$."
+      },
+      "title": {
+        "type": "string",
+        "description": "Advanced filter: job title contains."
+      },
+      "employer": {
+        "type": "string",
+        "example": "vireohealth",
+        "description": "The employer's JazzHR subdomain: the <employer> in https://<employer>.applytojob.com/apply/ (e.g. vireohealth, easeinc). Case-insensitive. Pattern: ^[A-Za-z0-9][A-Za-z0-9-]{0,62}$."
+      },
+      "keywords": {
+        "type": "string",
+        "description": "Advanced filter: keywords (JazzHR's s_keywords field)."
+      },
+      "per_page": {
+        "type": "number",
+        "example": 50,
+        "description": "Items per page."
+      },
+      "department": {
+        "type": "string",
+        "description": "Advanced filter: department or business unit."
+      },
+      "employment_type": {
+        "type": "string",
+        "example": "any",
+        "description": "Advanced filter: type of employment, mapped to JazzHR's s_type codes (any=0, full_time=1, part_time=2, part_time_to_full_time=3, temporary=4, temporary_to_full_time=5, contracted=6, contracted_to_full_time=7, internship=8, internship_to_full_time=9, volunteer=10, seasonal=11)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# JazzHR job boards (applytojob.com) Search Jobs API\n\nThis API executes server-side searches across a specified employer's JazzHR job board using either general keywords or targeted attribute filters. It accepts an employer subdomain or job board URL along with optional search parameters such as title, department, city, state, and employment type. It returns matching job openings along with board-hidden metadata like the internal unique job code.\n\n## Use cases\n\n- Search an employer's open roles by location filters such as city and state.\n- Filter job listings by department or specific employment type codes.\n- Perform full-text keyword searches across job titles and descriptions.\n- Retrieve internal identifiers such as unique_job_code for matched job listings.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/applytojob/search-jobs\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"employer\": \"vireohealth\", \"state\": \"FL\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `city` | string | No | Advanced filter: city. |\n| `department` | string | No | Advanced filter: department or business unit. |\n| `employer` | string | No | The employer's JazzHR subdomain: the <employer> in https://<employer>.applytojob.com/apply/ (e.g. vireohealth, easeinc). Case-insensitive. Pattern: ^[A-Za-z0-9][A-Za-z0-9-]{0,62}$. |\n| `employment_type` | string | No | Advanced filter: type of employment, mapped to JazzHR's s_type codes (any=0, full_time=1, part_time=2, part_time_to_full_time=3, temporary=4, temporary_to_full_time=5, contracted=6, contracted_to_full_time=7, internship=8, internship_to_full_time=9, volunteer=10, seasonal=11). |\n| `keywords` | string | No | Advanced filter: keywords (JazzHR's s_keywords field). |\n| `page` | number | No | 1-based page over the matched rows; pass next_page back here. |\n| `per_page` | number | No | Items per page. |\n| `q` | string | No | Free-text search passed to JazzHR's search box (matches titles and descriptions). Not combinable with the advanced filters. |\n| `state` | string | No | Advanced filter: two-letter US state or Canadian province code as offered by the board's State select (e.g. FL, ON). Pattern: ^[A-Za-z]{2}$. |\n| `title` | string | No | Advanced filter: job title contains. |\n| `url` | string | No | A pasted board or legacy listing URL on <employer>.applytojob.com; its q / s_* query parameters fill the filters not given explicitly. Exactly one of employer or url. Pattern: ^https?://. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"board_url\": \"https://vireohealth.applytojob.com/apply/\",\n  \"count\": 45,\n  \"employer\": \"vireohealth\",\n  \"items\": [\n    {\n      \"department\": \"General\",\n      \"job_id\": \"aPaFcxhNGE\",\n      \"legacy_url\": \"https://vireohealth.applytojob.com/apply/jobs/details/aPaFcxhNGE\",\n      \"location\": \"Tampa, FL\",\n      \"title\": \"AM Packaging Technician\",\n      \"unique_job_code\": \"job_20261127224344_FIUKM7VNEIMARPZ4\",\n      \"url\": \"https://vireohealth.applytojob.com/apply/aPaFcxhNGE\"\n    }\n  ],\n  \"next_page\": null,\n  \"observed_at_ms\": 1798442041672,\n  \"page\": 1,\n  \"per_page\": 50,\n  \"query\": {\n    \"city\": null,\n    \"department\": null,\n    \"employment_type\": null,\n    \"keywords\": null,\n    \"mode\": \"advanced\",\n    \"q\": null,\n    \"state\": \"FL\",\n    \"title\": null\n  },\n  \"source\": \"applytojob.com\",\n  \"source_url\": \"https://vireohealth.applytojob.com/apply/jobs?form_id=advanced_search_jobs&s_title=&s_city=&s_state=FL&s_keywords=&s_type=0&s_department=\",\n  \"total\": 45,\n  \"total_pages\": 1\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `board_url` | The root URL of the employer's JazzHR job board. |\n| `count` | The number of job listings returned in the current response page. |\n| `total` | The total number of job listings matching the query across all pages. |\n| `items[].job_id` | The alphanumeric job identifier used in job board URLs and detail endpoints. |\n| `items[].unique_job_code` | The internal JazzHR job code not displayed on the public board interface. |\n| `items[].location` | The combined city and state or province of the job opening. |\n| `items[].legacy_url` | The direct URL to the job listing under the legacy jobs route. |\n| `query.mode` | The search mode executed by the backend, such as 'advanced' or free-text. |\n| `next_page` | The page index for the next set of results, or null if on the final page. |\n\n## Notes\n\n- You must provide exactly one of 'employer' or 'url'; passing 'q' executes a text search and cannot be combined with advanced filters like 'city' or 'state'.\n- Pagination is controlled using 'page' and 'per_page', with 'next_page' indicating if additional results remain.\n- Job identifiers from 'items[].job_id' can be passed directly to [applytojob/get-job](/apis/applytojob/get-job) or [applytojob/get-application-questions](/apis/applytojob/get-application-questions).\n- Data comes from JazzHR job boards (applytojob.com) and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/applytojob/search-jobs",
+  "created_at": "2026-12-28T04:13:13.796Z"
+}

@@ -1,0 +1,73 @@
+{
+  "name": "bankofcanada-ca/fx-rates",
+  "display_name": "Bank of Canada Fx Rates",
+  "type": "api",
+  "vendor": "Bank of Canada",
+  "vendor_slug": "bankofcanada-ca",
+  "description": "Get daily average foreign exchange rates relative to the Canadian dollar. Query by currency codes, single date, date range, or recent observations.",
+  "tags": [
+    "api",
+    "bankofcanada-ca",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "bankofcanada-ca",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/bankofcanada-ca/fx-rates"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "date": {
+        "type": "string",
+        "description": "One day, YYYY-MM-DD. Weekends and Bank holidays have no rates (not_found). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "recent": {
+        "type": "number",
+        "example": 10,
+        "description": "The latest N observations per series instead of a date or range."
+      },
+      "end_date": {
+        "type": "string",
+        "description": "Range end, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "currencies": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "ISO 4217 codes, e.g. [\"USD\", \"EUR\"]. Case-insensitive; CAD is not a series. Default: every currently published rate."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Range start, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Bank of Canada Fx Rates API\n\nThis API returns Bank of Canada daily average foreign exchange rates, providing the value of foreign currencies relative to the Canadian dollar as well as their inverse values. By default, it returns the latest business day's rates for all published currencies, but requests can be filtered by specific currency codes, a single date, a date range, or the latest N observations.\n\n## Use cases\n\n- Converting foreign transaction totals into Canadian dollars for corporate tax and accounting records.\n- Updating daily reference exchange rates in billing and financial software.\n- Analyzing historical USD/CAD or EUR/CAD currency movement over a designated date range.\n- Retrieving the latest business day closing rates across all supported currencies for portfolio valuation.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/bankofcanada-ca/fx-rates\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `currencies` | array<string> | No | ISO 4217 codes, e.g. [\"USD\", \"EUR\"]. Case-insensitive; CAD is not a series. Default: every currently published rate. |\n| `date` | string | No | One day, YYYY-MM-DD. Weekends and Bank holidays have no rates (not_found). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `end_date` | string | No | Range end, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `recent` | number | No | The latest N observations per series instead of a date or range. |\n| `start_date` | string | No | Range start, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"attribution\": \"Source: Bank of Canada\",\n  \"currencies\": [\n    \"AUD\"\n  ],\n  \"latest_date\": \"2026-12-24\",\n  \"note\": \"Bank of Canada daily exchange rates are indicative averages of aggregated quotes, published once each business day by 16:30 ET as Canadian dollars per unit o...\",\n  \"observed_at_ms\": 1798474914792,\n  \"rate_count\": 27,\n  \"rates\": [\n    {\n      \"cad_per_unit\": 0.9354,\n      \"currency\": \"AUD\",\n      \"date\": \"2026-12-24\",\n      \"label\": \"AUD/CAD\",\n      \"series\": \"FXAUDCAD\",\n      \"units_per_cad\": 1.0690614\n    }\n  ],\n  \"source_url\": \"https://www.bankofcanada.ca/valet/observations/group/FX_RATES_DAILY/json?recent=1\",\n  \"terms_url\": \"https://www.bankofcanada.ca/terms/\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `latest_date` | The most recent observation date included in the response, formatted as YYYY-MM-DD. |\n| `rate_count` | The total number of rate observation objects returned in the rates array. |\n| `currencies[]` | An ISO 4217 three-letter currency code included in the query results. |\n| `rates[].currency` | The ISO 4217 currency code of the foreign currency being quoted. |\n| `rates[].date` | The date of the rate observation, formatted as YYYY-MM-DD. |\n| `rates[].cad_per_unit` | The exchange rate expressed as Canadian dollars per one unit of the foreign currency. |\n| `rates[].units_per_cad` | The inverse exchange rate expressed as units of foreign currency per one Canadian dollar. |\n| `rates[].series` | The Bank of Canada series identifier for the currency pair (e.g., FXAUDCAD). |\n\n## Notes\n\n- All date parameters (date, start_date, end_date) require YYYY-MM-DD format; requests targeting weekends or official bank holidays will return no data.\n- The currencies array accepts case-insensitive ISO 4217 codes (e.g., [\"USD\", \"EUR\"]); CAD serves as the base currency and is not a valid series code.\n- Rates are published once each business day by 16:30 Eastern Time.\n- To access broader non-FX data series published by the central bank, see [bankofcanada-ca/observations](/apis/bankofcanada-ca/observations).\n- Data comes from Bank of Canada and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/bankofcanada-ca/fx-rates",
+  "created_at": "2026-12-28T14:04:53.576Z"
+}

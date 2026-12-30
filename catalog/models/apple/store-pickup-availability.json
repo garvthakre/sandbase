@@ -1,0 +1,65 @@
+{
+  "name": "apple/store-pickup-availability",
+  "display_name": "Apple Store Pickup Availability",
+  "type": "api",
+  "vendor": "Apple Store",
+  "vendor_slug": "apple",
+  "description": "Checking where a stocked Apple product can be picked up.",
+  "tags": [
+    "api",
+    "apple",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "apple",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/apple/store-pickup-availability"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "location",
+      "part",
+      "storefront"
+    ],
+    "properties": {
+      "part": {
+        "type": "string",
+        "example": "MHQK4TA/A",
+        "description": "Apple standard part number, e.g. MHQK4TA/A (Taiwan) or MHQK4LL/A (US). Pattern: ^[A-Z0-9]{4,12}/[A-Z]$."
+      },
+      "location": {
+        "type": "string",
+        "example": "台北",
+        "description": "City name or postal code in the storefront's language, e.g. 台北 or 10001."
+      },
+      "storefront": {
+        "type": "string",
+        "example": "tw",
+        "description": "Apple storefront path segment ('tw', 'us', ...). Pattern: ^[a-z]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Apple Store Pickup Availability API\n\nReturns retail store locations and same-day pickup availability for a standard Apple part number. Requests require a two-letter storefront code, an Apple part number, and a search location specified as a city name or postal code.\n\n## Use cases\n\n- Check whether a specific standard Apple device configuration is in stock for same-day store pickup.\n- Compare pickup eligibility across multiple Apple retail stores within a metro area.\n- Display Apple Store operating hours, street addresses, and contact details for nearby locations.\n- Monitor stock availability changes for standard part numbers retrieved from catalog endpoints.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/apple/store-pickup-availability\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"location\": \"台北\", \"part\": \"MHQK4TA/A\", \"storefront\": \"tw\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `location` | string | Yes | City name or postal code in the storefront's language, e.g. 台北 or 10001. |\n| `part` | string | Yes | Apple standard part number, e.g. MHQK4TA/A (Taiwan) or MHQK4LL/A (US). Pattern: ^[A-Z0-9]{4,12}/[A-Z]$. |\n| `storefront` | string | Yes | Apple storefront path segment ('tw', 'us', ...). Pattern: ^[a-z]{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"location\": \"台北\",\n  \"observed_at_ms\": 1798473958312,\n  \"part\": \"MHQK4TA/A\",\n  \"storefront\": \"tw\",\n  \"stores\": [\n    {\n      \"address\": {\n        \"line1\": \"Apple 台北 101\",\n        \"line2\": \"信義區市府路 45 號\",\n        \"line3\": \"台北 101 購物中心 1F\",\n        \"postal_code\": \"110\"\n      },\n      \"availability\": {\n        \"pickup_display\": \"available\",\n        \"pickup_search_quote\": \"供貨 今天\",\n        \"pickup_type\": \"店內取貨\",\n        \"store_pick_eligible\": true,\n        \"store_pickup_quote\": \"今天，地點： Apple 台北 101\"\n      },\n      \"city\": \"台北市\",\n      \"country\": \"TW\",\n      \"distance_text\": \"0.0 km\",\n      \"email\": \"taipei101@apple.com\",\n      \"hours\": [\n        {\n          \"days\": \"週一-週四, 週日\",\n          \"times\": \"11:00 上午-9:30 下午\"\n        }\n      ],\n      \"latitude\": 25.033626,\n      \"longitude\": 121.564215,\n      \"name\": \"台北 101\",\n      \"phone\": \"0800020005\",\n      \"store_number\": \"R713\",\n      \"url\": \"https://www.apple.com/tw/retail/taipei101\"\n    }\n  ],\n  \"stores_count_text\": \"2 stores found near 台北\",\n  \"url\": \"https://www.apple.com/tw/shop/retail/pickup-message?pl=true&parts.0=MHQK4TA%2FA&location=%E5%8F%B0%E5%8C%97\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `observed_at_ms` | Unix timestamp in milliseconds representing when the store availability data was checked. |\n| `stores[].store_number` | Unique Apple retail store identifier, such as R713. |\n| `stores[].name` | Display name of the Apple retail store location. |\n| `stores[].address.postal_code` | Postal code where the retail store is located. |\n| `stores[].availability.pickup_display` | Current pickup status indicator, such as 'available'. |\n| `stores[].availability.store_pick_eligible` | Boolean flag indicating if the product is eligible for in-store pickup at this location. |\n| `stores[].distance_text` | Distance from the queried location to the store as a formatted string with units. |\n| `stores[].hours[].times` | Store operating hours for the corresponding day range. |\n| `stores[].latitude` | Geographic latitude coordinate of the retail store location. |\n| `stores_count_text` | Summary string indicating the total number of retail stores matched near the target location. |\n\n## Notes\n\n- The `part` parameter only accepts standard base configuration part numbers matching `^[A-Z0-9]{4,12}/[A-Z]$`; custom configure-to-order builds are not supported.\n- The `location` parameter must be provided in the native language or postal format of the selected `storefront` (e.g., '台北' for 'tw' or a zip code like '10001' for 'us').\n- Standard part numbers for base models can be retrieved using [apple/mac-configurations](/apis/apple/mac-configurations), while general store information can be queried via [apple/retail-stores](/apis/apple/retail-stores).\n- Data comes from Apple Store and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/apple/store-pickup-availability",
+  "created_at": "2026-12-28T14:00:19.8Z"
+}

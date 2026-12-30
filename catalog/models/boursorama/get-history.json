@@ -1,0 +1,63 @@
+{
+  "name": "boursorama/get-history",
+  "display_name": "Boursorama Get History",
+  "type": "api",
+  "vendor": "Boursorama",
+  "vendor_slug": "boursorama",
+  "description": "Time series for a symbol from search_instruments / list_bonds.",
+  "tags": [
+    "api",
+    "boursorama",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "boursorama",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/boursorama/get-history"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "symbol"
+    ],
+    "properties": {
+      "days": {
+        "type": "number",
+        "example": 365,
+        "description": "Lookback window in days for daily candles (the service returns the trading days inside it)."
+      },
+      "symbol": {
+        "type": "string",
+        "example": "1rPFRCASA010886",
+        "description": "Boursorama instrument symbol, e.g. 1rPFRCASA010886 (bond), 1rPTTE (equity), 1rAIKRA (ETF), 0P0001L535 (fund). Get it from search_instruments, suggest_instruments or list_bonds, or from a boursorama.com quote URL. Pattern: ^[A-Za-z0-9._$-]+$."
+      },
+      "interval": {
+        "type": "string",
+        "example": "daily",
+        "description": "`daily` (end of day, one candle per trading day) or `intraday` (current session, one candle per minute)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Boursorama Get History API\n\nThis API returns historical price candles (OHLCV) for financial instruments tracked by Boursorama, including equities, bonds, ETFs, and funds. It requires a Boursorama instrument symbol and accepts optional parameters to choose between daily or intraday intervals and define a lookback window in days.\n\n## Use cases\n\n- Fetch daily historical OHLCV data over a custom lookback window for charting and technical analysis.\n- Retrieve 1-minute intraday bars for the active trading session to track price movement throughout the day.\n- Track historical trading volume trends for specific securities such as bonds or equities.\n- Construct baseline time-series datasets following symbol discovery from search or listing endpoints.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/boursorama/get-history\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"symbol\": \"1rPFRCASA010886\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `days` | number | No | Lookback window in days for daily candles (the service returns the trading days inside it). |\n| `interval` | string | No | `daily` (end of day, one candle per trading day) or `intraday` (current session, one candle per minute). |\n| `symbol` | string | Yes | Boursorama instrument symbol, e.g. 1rPFRCASA010886 (bond), 1rPTTE (equity), 1rAIKRA (ETF), 0P0001L535 (fund). Get it from search_instruments, suggest_instruments or list_bonds, or from a boursorama.com quote URL. Pattern: ^[A-Za-z0-9._$-]+$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"candles\": [\n    {\n      \"close\": 92.7,\n      \"date\": \"2026-05-22\",\n      \"high\": 93.54,\n      \"low\": 92.7,\n      \"open\": 93.54,\n      \"time\": null,\n      \"volume\": 81200\n    }\n  ],\n  \"count\": 152,\n  \"days\": 365,\n  \"first_date\": \"2026-05-22\",\n  \"interval\": \"daily\",\n  \"last_date\": \"2026-12-24\",\n  \"name\": \"CREDIT AGRICOLE 0% 08/04/36 EUR\",\n  \"observed_at_ms\": 1798474670660,\n  \"source_url\": \"https://www.boursorama.com/bourse/action/graph/ws/GetTicksEOD?symbol=1rPFRCASA010886&length=365&period=0&guid=\",\n  \"symbol\": \"1rPFRCASA010886\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `symbol` | The Boursorama identifier for the requested financial instrument. |\n| `name` | The full descriptive name of the financial instrument. |\n| `interval` | The candle resolution returned, either `daily` for end-of-day bars or `intraday` for minute-by-minute bars. |\n| `days` | The lookback window length in days used for the historical query. |\n| `count` | The total number of candle records returned in the response. |\n| `first_date` | The calendar date of the earliest candle in the returned dataset, formatted as YYYY-MM-DD. |\n| `last_date` | The calendar date of the most recent candle in the returned dataset, formatted as YYYY-MM-DD. |\n| `candles[].date` | The trading date for the specific bar in YYYY-MM-DD format. |\n| `candles[].close` | The closing price recorded for the candle period. |\n| `candles[].volume` | The total traded volume recorded during the candle period. |\n\n## Notes\n\n- Symbol values can be found via [boursorama/search-instruments](/apis/boursorama/search-instruments) or [boursorama/list-bonds](/apis/boursorama/list-bonds).\n- When `interval` is set to `daily`, only actual trading days within the requested `days` window are included.\n- The `time` field within `candles[]` is null for daily records and populates when using the `intraday` interval.\n- Data comes from Boursorama and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/boursorama/get-history",
+  "created_at": "2026-12-28T14:10:54.326Z"
+}

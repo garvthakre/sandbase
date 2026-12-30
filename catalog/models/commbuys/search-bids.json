@@ -1,0 +1,103 @@
+{
+  "name": "commbuys/search-bids",
+  "display_name": "COMMBUYS Search Bids",
+  "type": "api",
+  "vendor": "COMMBUYS",
+  "vendor_slug": "commbuys",
+  "description": "Find solicitations by keyword (description; with `match: any` also item description, bid number and alternate id), organization (agency), buyer, NIGP class, type code, status, UNSPSC category or opening-date window;…",
+  "tags": [
+    "api",
+    "commbuys",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "commbuys",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/commbuys/search-bids"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "buyer": {
+        "type": "string",
+        "example": "AUDREY.BANKS",
+        "description": "Buyer id as the site uses it (e.g. `AUDREY.BANKS`) or the buyer's name as listed (`Last, First`); a unique fragment is accepted."
+      },
+      "match": {
+        "type": "string",
+        "example": "all",
+        "description": "`all` (default): every filled criterion must match (the form's default). `any`: the site's Any/OR switch; the keyword is copied into the description, item description, bid number and alternate id fields, and a row matches when ANY filled criterion matches - so combining `any` with `status` or `type_code` returns every bid with that status or type, not the intersection. Use `any` for keyword-only quick searches and `all` when combining filters."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Row offset of the page to return (a multiple of 25), as given by the previous answer's `next_cursor`. Omit for the first page. The same criteria must be passed again; the site's session is re-established on every call. Pattern: ^[0-9]{1,6}$."
+      },
+      "status": {
+        "type": "string",
+        "example": "2BA",
+        "description": "Status code: 2BA Approved, 2BCL Closed, 2BE Evaluated, 2BIA Intent To Award, 2BO Opened, 2BPO Bid to PO, 2BS Sent (open for responses)."
+      },
+      "keyword": {
+        "type": "string",
+        "example": "match: any",
+        "description": "Free text matched against the solicitation description (the form's Description field). With `match: any` it is also applied to the item description, bid number and alternate id, as the site's quick search does."
+      },
+      "type_code": {
+        "type": "string",
+        "example": "NS",
+        "description": "Solicitation type: NS Non-Statewide Solicitation, SH Historical Solicitation, SS Statewide Solicitation."
+      },
+      "bid_number": {
+        "type": "string",
+        "example": "BD-27-1060-ITD00-ITD00-133949",
+        "description": "Bid solicitation number or prefix, e.g. `BD-27-1060-ITD00-ITD00-133949` or `BD-27-1060` (the form's Bid # field)."
+      },
+      "nigp_class": {
+        "type": "string",
+        "example": "43-23",
+        "description": "NIGP class code of the form's NIGP Class dropdown, e.g. `43-23`. Pattern: ^[0-9]{2}-[0-9]{2}$."
+      },
+      "organization": {
+        "type": "string",
+        "example": "1060",
+        "description": "Organization (agency) code as the site uses it, e.g. `1060`, or its name as listed, e.g. `Executive Office of Technology Services and Security`; a unique case-insensitive fragment of the name is accepted, an ambiguous one is rejected with candidates."
+      },
+      "category_code": {
+        "type": "string",
+        "example": "43",
+        "description": "UNSPSC segment of the form's Category dropdown: the two-digit code, e.g. `43` (Information Technology Broadcasting and Telecommunications) or `00` (Grants), or a unique fragment of its name."
+      },
+      "opening_date_to": {
+        "type": "string",
+        "description": "Bid opening date upper bound, MM/DD/YYYY. Pattern: ^(0[1-9]|1[0-2])/(0[1-9]|[12][0-9]|3[01])/[0-9]{4}$."
+      },
+      "opening_date_from": {
+        "type": "string",
+        "description": "Bid opening date lower bound as the form takes it, MM/DD/YYYY. Pattern: ^(0[1-9]|1[0-2])/(0[1-9]|[12][0-9]|3[01])/[0-9]{4}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# COMMBUYS Search Bids API\n\nSearches Massachusetts COMMBUYS bid solicitations using the state's public Advanced Search criteria. It returns paginated rows containing bid identifiers, buyer details, associated organizations, dates, and current statuses. Requests require at least one search filter, such as a keyword, bid number, agency code, buyer, or date range.\n\n## Use cases\n\n- Find open or historic bid solicitations issued by a specific state organization code or name.\n- Monitor solicitations opening within a specified date window using UNSPSC category codes.\n- Locate specific bids by keyword or partial bid solicitation numbers.\n- Retrieve solicitation metadata and obtain bid numbers to fetch full documentation.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/commbuys/search-bids\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"bid_number\": \"BD-27-1060-ITD00-ITD00-133949\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `bid_number` | string | No | Bid solicitation number or prefix, e.g. `BD-27-1060-ITD00-ITD00-133949` or `BD-27-1060` (the form's Bid # field). |\n| `buyer` | string | No | Buyer id as the site uses it (e.g. `AUDREY.BANKS`) or the buyer's name as listed (`Last, First`); a unique fragment is accepted. |\n| `category_code` | string | No | UNSPSC segment of the form's Category dropdown: the two-digit code, e.g. `43` (Information Technology Broadcasting and Telecommunications) or `00` (Grants), or a unique fragment of its name. |\n| `cursor` | string | No | Row offset of the page to return (a multiple of 25), as given by the previous answer's `next_cursor`. Omit for the first page. The same criteria must be passed again; the site's session is re-established on every call. Pattern: ^[0-9]{1,6}$. |\n| `keyword` | string | No | Free text matched against the solicitation description (the form's Description field). With `match: any` it is also applied to the item description, bid number and alternate id, as the site's quick search does. |\n| `match` | string | No | `all` (default): every filled criterion must match (the form's default). `any`: the site's Any/OR switch; the keyword is copied into the description, item description, bid number and alternate id fields, and a row matches when ANY filled criterion matches - so combining `any` with `status` or `type_code` returns every bid with that status or type, not the intersection. Use `any` for keyword-only quick searches and `all` when combining filters. |\n| `nigp_class` | string | No | NIGP class code of the form's NIGP Class dropdown, e.g. `43-23`. Pattern: ^[0-9]{2}-[0-9]{2}$. |\n| `opening_date_from` | string | No | Bid opening date lower bound as the form takes it, MM/DD/YYYY. Pattern: ^(0[1-9]/1[0-2])/(0[1-9]/[12][0-9]/3[01])/[0-9]{4}$. |\n| `opening_date_to` | string | No | Bid opening date upper bound, MM/DD/YYYY. Pattern: ^(0[1-9]/1[0-2])/(0[1-9]/[12][0-9]/3[01])/[0-9]{4}$. |\n| `organization` | string | No | Organization (agency) code as the site uses it, e.g. `1060`, or its name as listed, e.g. `Executive Office of Technology Services and Security`; a unique case-insensitive fragment of the name is accepted, an ambiguous one is rejected with candidates. |\n| `status` | string | No | Status code: 2BA Approved, 2BCL Closed, 2BE Evaluated, 2BIA Intent To Award, 2BO Opened, 2BPO Bid to PO, 2BS Sent (open for responses). |\n| `type_code` | string | No | Solicitation type: NS Non-Statewide Solicitation, SH Historical Solicitation, SS Statewide Solicitation. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 1,\n  \"next_cursor\": null,\n  \"observed_at_ms\": 1798476625831,\n  \"offset\": 0,\n  \"page_size\": 25,\n  \"query\": {\n    \"bid_number\": \"BD-27-1060-ITD00-ITD00-133949\",\n    \"buyer_id\": null,\n    \"buyer_name\": null,\n    \"category_code\": null,\n    \"category_name\": null,\n    \"keyword\": null,\n    \"match\": \"all\",\n    \"nigp_class\": null,\n    \"nigp_class_name\": null,\n    \"opening_date_from\": null,\n    \"opening_date_to\": null,\n    \"organization_code\": null,\n    \"organization_name\": null,\n    \"status\": null,\n    \"type_code\": null\n  },\n  \"records\": [\n    {\n      \"alternate_id\": \"PCR-27-05699\",\n      \"awarded_vendors\": \"Award in Process\",\n      \"bid_number\": \"BD-27-1060-ITD00-ITD00-133949\",\n      \"bid_opening_date_local\": \"2026-10-20T15:00:00\",\n      \"bid_opening_date_text\": \"10/20/2026 3:00 PM\",\n      \"blanket_number\": null,\n      \"buyer\": \"Nelson Wong\",\n      \"description\": \"RFQ-27-05699 Accela Software Solution and Support\",\n      \"detail_url\": \"https://www.commbuys.com/bso/external/bidDetail.sda?docId=BD-27-1060-ITD00-ITD00-133949&external=true&parentUrl=close\",\n      \"organization_name\": \"Executive Office of Technology Services and Security\",\n      \"status\": \"Opened\"\n    }\n  ],\n  \"source_url\": \"https://www.commbuys.com/bso/view/search/external/advancedSearchBid.xhtml\",\n  \"time_zone\": \"America/New_York\",\n  \"total_count\": 1\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of solicitation records returned in the current page. |\n| `total_count` | The total number of solicitation records matching the search criteria across all pages. |\n| `next_cursor` | The offset value to pass as the cursor parameter for the next page of results, or null if on the last page. |\n| `records[].bid_number` | The unique solicitation identifier assigned by COMMBUYS, such as BD-27-1060-ITD00-ITD00-133949. |\n| `records[].alternate_id` | The agency-specific internal tracking identifier or secondary reference code. |\n| `records[].description` | The text summary describing the scope or subject of the solicitation. |\n| `records[].bid_opening_date_local` | The bid opening deadline converted to ISO 8601 wall-clock format (YYYY-MM-DDTHH:MM:SS) in local Massachusetts time. |\n| `records[].organization_name` | The full name of the government department or agency issuing the solicitation. |\n| `records[].status` | The lifecycle status of the solicitation, such as Opened, Closed, or Approved. |\n| `records[].detail_url` | The direct public web link to the solicitation view on the COMMBUYS portal. |\n\n## Notes\n\n- Results return in fixed page increments of 25 rows; pass the `next_cursor` offset along with the original search parameters to fetch subsequent pages.\n- Date filter parameters `opening_date_from` and `opening_date_to` require the MM/DD/YYYY format.\n- To retrieve full details for a found record, pass `records[].bid_number` to [commbuys/get-bid](/apis/commbuys/get-bid) or `records[].blanket_number` to [commbuys/get-blanket](/apis/commbuys/get-blanket).\n- To view only currently active solicitations without defining specific search filters, use [commbuys/list-open-bids](/apis/commbuys/list-open-bids).\n- Data comes from COMMBUYS and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/commbuys/search-bids",
+  "created_at": "2026-12-28T14:21:54.583Z"
+}

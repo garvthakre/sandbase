@@ -1,0 +1,72 @@
+{
+  "name": "be-synxis/list-chain-hotels",
+  "display_name": "SynXis booking engine (be.synxis.com) List Chain Hotels",
+  "type": "api",
+  "vendor": "SynXis booking engine (be.synxis.com)",
+  "vendor_slug": "be-synxis",
+  "description": "Discover hotel ids for a chain before calling get_availability, get_lead_rates or get_hotel.",
+  "tags": [
+    "api",
+    "be-synxis",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "be-synxis",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/be-synxis/list-chain-hotels"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "chain_id"
+    ],
+    "properties": {
+      "seed": {
+        "type": "number",
+        "example": 1,
+        "description": "Sort seed; keep it constant while paging."
+      },
+      "locale": {
+        "type": "string",
+        "example": "en-US",
+        "description": "Pattern: ^[a-z]{2}-[A-Z]{2}$."
+      },
+      "chain_id": {
+        "type": "string",
+        "example": "5154",
+        "description": "Pattern: ^[0-9]{1,8}$."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 20,
+        "description": "Page size."
+      },
+      "continuation": {
+        "type": "string",
+        "description": "Paging.Start offset returned as `continuation` by the previous page. Pattern: ^[0-9]{1,6}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# SynXis booking engine (be.synxis.com) List Chain Hotels API\n\nThis API returns a paginated list of hotels operating under a specific SynXis chain identifier, including property addresses, coordinates, direct booking URLs, contact info, and brand associations. It requires a numeric chain ID and supports optional pagination, locale, and sorting parameters.\n\n## Use cases\n\n- Discover active hotel IDs across a hotel group before querying rates or room availability.\n- Map geographical coordinates and addresses for all properties in a specific hotel chain.\n- Export direct booking URLs and property contact details for directory listings.\n- Track operational status and brand classifications across a hotel portfolio.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/be-synxis/list-chain-hotels\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"chain_id\": \"5154\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `chain_id` | string | Yes | Pattern: ^[0-9]{1,8}$. |\n| `continuation` | string | No | Paging.Start offset returned as `continuation` by the previous page. Pattern: ^[0-9]{1,6}$. |\n| `locale` | string | No | Pattern: ^[a-z]{2}-[A-Z]{2}$. |\n| `page_size` | number | No | Page size. |\n| `seed` | number | No | Sort seed; keep it constant while paging. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"brands\": [\n    {\n      \"code\": \"DESIGN\",\n      \"id\": \"28119\",\n      \"name\": \"Design Hotels\"\n    }\n  ],\n  \"chain_id\": \"5154\",\n  \"chains\": [\n    {\n      \"code\": \"DESIGN\",\n      \"id\": \"5154\",\n      \"name\": \"Design Hotels Inc.\"\n    }\n  ],\n  \"continuation\": \"20\",\n  \"count\": 20,\n  \"hotels\": [\n    {\n      \"address\": {\n        \"city\": \"Baltimore\",\n        \"country\": \"United States\",\n        \"country_code\": \"US\",\n        \"lines\": [\n          \"2 E. Read Street\"\n        ],\n        \"postal_code\": \"21202\"\n      },\n      \"booking_url\": \"https://be.synxis.com/?chain=5154&hotel=48339&level=hotel&locale=en-US\",\n      \"brand_ids\": [\n        \"28119\"\n      ],\n      \"contact\": {\n        \"email\": \"info@hotelulysses.com\",\n        \"phones\": [\n          {\n            \"number\": \"1-443-6828578\",\n            \"type\": \"Voice1\"\n          }\n        ],\n        \"website\": \"https://ash.world/hotels/ulysses/\"\n      },\n      \"hotel_id\": \"48339\",\n      \"images\": [\n        \"https://controlcenter-p1.synxis.com/hotel/48339/Images/Banner/banner-hotel-ulysses-sbe.jpg\"\n      ],\n      \"latitude\": 39.29984,\n      \"longitude\": -76.61545,\n      \"name\": \"Hotel Ulysses\",\n      \"status\": \"Open\"\n    }\n  ],\n  \"observed_at_ms\": 1798441487073,\n  \"start\": 0,\n  \"total\": 400\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `chain_id` | The numeric identifier of the hotel chain queried. |\n| `total` | Total number of hotels associated with this chain ID. |\n| `continuation` | Offset token to supply as the continuation parameter on the next page request. |\n| `brands[].id` | Unique identifier for a brand under the chain. |\n| `hotels[].hotel_id` | Unique numeric identifier for the hotel, used in downstream booking and rate endpoints. |\n| `hotels[].name` | Official display name of the hotel property. |\n| `hotels[].status` | Operational status of the hotel, such as Open. |\n| `hotels[].address.country_code` | Two-letter ISO country code where the hotel is situated. |\n| `hotels[].latitude` | Geographic latitude of the hotel in decimal degrees. |\n| `hotels[].booking_url` | Direct URL to the property's page on the SynXis booking engine. |\n\n## Notes\n\n- The engine sorts hotels randomly by default; pass a fixed integer in the seed parameter to ensure stable ordering while paginating.\n- Pagination is handled by passing the string value from continuation into the subsequent request's continuation parameter.\n- Querying an unrecognized chain ID returns a not_found error.\n- Use the retrieved hotel_id values to query property details in [be-synxis/get-hotel](/apis/be-synxis/get-hotel) or check rates in [be-synxis/get-lead-rates](/apis/be-synxis/get-lead-rates).\n- Data comes from SynXis booking engine (be.synxis.com) and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/be-synxis/list-chain-hotels",
+  "created_at": "2026-12-28T04:17:44.708Z"
+}

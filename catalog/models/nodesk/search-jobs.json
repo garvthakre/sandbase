@@ -1,0 +1,68 @@
+{
+  "name": "nodesk/search-jobs",
+  "display_name": "NoDesk Search Jobs",
+  "type": "api",
+  "vendor": "NoDesk",
+  "vendor_slug": "nodesk",
+  "description": "Discover current remote jobs by keyword, role, tag or applicant region; the returned slug feeds get_job and the company slug feeds get_company.",
+  "tags": [
+    "api",
+    "nodesk",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "nodesk",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/nodesk/search-jobs"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 0,
+        "description": "Zero-based page index (Algolia page)."
+      },
+      "query": {
+        "type": "string",
+        "description": "Free-text keywords matched against title, company, role and keywords. Omit or leave empty for all jobs."
+      },
+      "region": {
+        "type": "string",
+        "description": "Exact applicantLocationRegions facet value, e.g. 'Remote - Europe', 'Remote - US', 'Remote - Worldwide', 'Remote - Canada', 'Remote - North America', 'Remote - Latin America', 'Remote - APAC', 'Remote - Africa', 'Remote - EMEA'. The region_counts of any response list the values present."
+      },
+      "category": {
+        "type": "string",
+        "description": "Listing path under /remote-jobs/: a role (engineering, product, design, marketing, sales, customer-support, ...), a tag (python, react, ...), an employment type (full-time, contract), a region (us, europe, canada, ...) or region/role (europe/engineering). Unknown values yield zero hits. Pattern: ^[a-z0-9]+(-[a-z0-9]+)*(/[a-z0-9]+(-[a-z0-9]+)*)?$."
+      },
+      "hits_per_page": {
+        "type": "number",
+        "example": 20,
+        "description": "Hits per page."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NoDesk Search Jobs API\n\nThe NoDesk Search Jobs API queries live remote job postings using optional keywords, category slugs, and region facets. It returns paginated results containing job metadata, hiring company details, and location requirements. All parameters are optional, allowing callers to fetch broad listings or filter down to specific roles and territories.\n\n## Use cases\n\n- Find open remote developer positions tagged with a specific language or framework.\n- Monitor active job listings that allow applicants based in Europe or Latin America.\n- Retrieve job and company slugs to pass into detailed lookup endpoints.\n- Build a custom search interface for current remote-first employment openings.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/nodesk/search-jobs\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `category` | string | No | Listing path under /remote-jobs/: a role (engineering, product, design, marketing, sales, customer-support, ...), a tag (python, react, ...), an employment type (full-time, contract), a region (us, europe, canada, ...) or region/role (europe/engineering). Unknown values yield zero hits. Pattern: ^[a-z0-9]+(-[a-z0-9]+)*(/[a-z0-9]+(-[a-z0-9]+)*)?$. |\n| `hits_per_page` | number | No | Hits per page. |\n| `page` | number | No | Zero-based page index (Algolia page). |\n| `query` | string | No | Free-text keywords matched against title, company, role and keywords. Omit or leave empty for all jobs. |\n| `region` | string | No | Exact applicantLocationRegions facet value, e.g. 'Remote - Europe', 'Remote - US', 'Remote - Worldwide', 'Remote - Canada', 'Remote - North America', 'Remote - Latin America', 'Remote - APAC', 'Remote - Africa', 'Remote - EMEA'. The region_counts of any response list the values present. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"category\": null,\n  \"hits_per_page\": 20,\n  \"observed_at_ms\": 1798441358776,\n  \"page\": 0,\n  \"query\": \"\",\n  \"records\": [\n    {\n      \"company\": {\n        \"name\": \"CrowdStrike\",\n        \"profile_url\": \"https://nodesk.co/remote-companies/crowdstrike/\",\n        \"slug\": \"crowdstrike\"\n      },\n      \"date_published\": \"2026-12-26T04:30:22\",\n      \"employment_types\": [\n        \"Full-Time\"\n      ],\n      \"featured\": true,\n      \"keywords\": [],\n      \"locations\": [\n        \"US\"\n      ],\n      \"logo_url\": \"https://nodesk.co/remote-companies/assets/logos/crowdstrike_hu_4c81e12aa95a5daa.jpg\",\n      \"object_id\": \"62c38873f9c24ea954bde908e582763d\",\n      \"regions\": [\n        \"Remote - US\"\n      ],\n      \"role\": \"Engineering\",\n      \"salary_display\": null,\n      \"slug\": \"crowdstrike-detection-engineer-iii-falcon-complete-remote\",\n      \"title\": \"Detection Engineer III, Falcon Complete (Remote)\",\n      \"url\": \"https://nodesk.co/remote-jobs/crowdstrike-detection-engineer-iii-falcon-complete-remote/\"\n    }\n  ],\n  \"region\": null,\n  \"region_counts\": [\n    {\n      \"count\": 194,\n      \"region\": \"Remote - US\"\n    }\n  ],\n  \"source_url\": \"https://nodesk.co/remote-jobs/\",\n  \"total_hits\": 381,\n  \"total_pages\": 20\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `records[].title` | The job listing title as a plain text string. |\n| `records[].slug` | Unique URL identifier for the listing, used to query individual job details. |\n| `records[].company.slug` | URL identifier for the hiring organization, used to query company profiles. |\n| `records[].date_published` | Publication timestamp formatted in ISO 8601 (YYYY-MM-DDTHH:MM:SS). |\n| `records[].employment_types[]` | Classification of the position, such as 'Full-Time' or 'Contract'. |\n| `records[].regions[]` | Eligible applicant geographic zones, such as 'Remote - US' or 'Remote - Europe'. |\n| `records[].salary_display` | Compensation text provided in the listing, or null if no salary was stated. |\n| `region_counts[].count` | Number of active job records available matching the corresponding applicant region. |\n| `total_hits` | Total count of jobs matching the query and filter criteria across all pages. |\n| `total_pages` | Total number of available result pages for the current search parameters. |\n\n## Notes\n\n- Pagination uses a zero-based index via `page`, paired with `hits_per_page` to control batch size.\n- The `category` parameter accepts specific slug patterns like single tags, roles, or region/role combinations such as `europe/engineering`.\n- Use the returned `records[].slug` to fetch full job descriptions with [nodesk/get-job](/apis/nodesk/get-job), or `records[].company.slug` with [nodesk/get-company](/apis/nodesk/get-company).\n- Data comes from NoDesk and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/nodesk/search-jobs",
+  "created_at": "2026-12-28T05:19:37.176Z"
+}

@@ -1,0 +1,124 @@
+{
+  "name": "openverse/search-audio",
+  "display_name": "Openverse Search Audio",
+  "type": "api",
+  "vendor": "Openverse",
+  "vendor_slug": "openverse",
+  "description": "Find reusable sound effects or music under a licence: \"CC0 whoosh sound effects\", \"rain on window, CC BY or CC0, under 2 minutes\", \"commercially usable piano music\".",
+  "tags": [
+    "api",
+    "openverse",
+    "gen-ai"
+  ],
+  "capabilities": [
+    "api",
+    "openverse",
+    "gen-ai"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/openverse/search-audio"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "An openverse.org/search/audio?q=... or api.openverse.org/v1/audio/?q=... URL; its q, license, license_type, source, category, length and extension fill any filter not given."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Results per page; default 10. Anonymous access allows at most 20."
+      },
+      "query": {
+        "type": "string",
+        "example": "whoosh",
+        "description": "Words to search titles, tags and descriptions, e.g. rain on window."
+      },
+      "length": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"shortest\"]"
+        ],
+        "description": "Keep only these lengths: shortest (under 30 s), short (30 s to 2 min), medium (2 to 10 min), long (over 10 min)."
+      },
+      "source": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Keep only these collections (names from list_sources): freesound for sound effects and samples, jamendo for music, wikimedia_audio for Wikimedia Commons."
+      },
+      "license": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"by\"]"
+        ],
+        "description": "Keep only these licences."
+      },
+      "category": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"audiobook\"]"
+        ],
+        "description": "Keep only these categories. Mostly set on Jamendo music; most Freesound sound effects are uncategorised, so prefer source: freesound for sound effects."
+      },
+      "extension": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Keep only these file types, e.g. wav, mp3, flac, ogg (matches the original or the preview)."
+      },
+      "continuation": {
+        "type": "string",
+        "description": "Cursor from a previous call."
+      },
+      "commercial_use": {
+        "type": "boolean",
+        "example": false,
+        "description": "true keeps only licences that allow commercial use (drops every NC licence). false applies no filter."
+      },
+      "modification_allowed": {
+        "type": "boolean",
+        "example": false,
+        "description": "true keeps only licences that allow remixing (drops ND licences). false applies no filter."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Openverse Search Audio API\n\nThis API searches openly licensed audio tracks and sound effects across Openverse collections including Freesound, Jamendo, and Wikimedia Commons. It requires a text query or an existing Openverse search URL, with optional filters for licensing permissions, duration ranges, file formats, and source catalogs. Each result provides direct preview links, technical audio metadata, and ready-to-use attribution text.\n\n## Use cases\n\n- Search for CC0-licensed sound effects like whooshes or impacts for video game development.\n- Find commercially usable instrumental background music tracks under two minutes for podcast production.\n- Filter audio files by specific formats like WAV or FLAC to match high-fidelity editing requirements.\n- Retrieve audio assets that allow derivative works and remixing for creative media projects.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/openverse/search-audio\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"whoosh\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `category` | array<string> | No | Keep only these categories. Mostly set on Jamendo music; most Freesound sound effects are uncategorised, so prefer source: freesound for sound effects. |\n| `commercial_use` | boolean | No | true keeps only licences that allow commercial use (drops every NC licence). false applies no filter. |\n| `continuation` | string | No | Cursor from a previous call. |\n| `extension` | array<string> | No | Keep only these file types, e.g. wav, mp3, flac, ogg (matches the original or the preview). |\n| `length` | array<string> | No | Keep only these lengths: shortest (under 30 s), short (30 s to 2 min), medium (2 to 10 min), long (over 10 min). |\n| `license` | array<string> | No | Keep only these licences. |\n| `limit` | number | No | Results per page; default 10. Anonymous access allows at most 20. |\n| `modification_allowed` | boolean | No | true keeps only licences that allow remixing (drops ND licences). false applies no filter. |\n| `query` | string | No | Words to search titles, tags and descriptions, e.g. rain on window. |\n| `source` | array<string> | No | Keep only these collections (names from list_sources): freesound for sound effects and samples, jamendo for music, wikimedia_audio for Wikimedia Commons. |\n| `url` | string | No | An openverse.org/search/audio?q=... or api.openverse.org/v1/audio/?q=... URL; its q, license, license_type, source, category, length and extension fill any filter not given. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 10,\n  \"credit\": \"Made using Openverse; not endorsed or certified by Openverse.\",\n  \"filters\": {\n    \"category\": [],\n    \"extension\": [],\n    \"length\": [],\n    \"license\": [],\n    \"license_type\": [],\n    \"source\": []\n  },\n  \"observed_at_ms\": 1798478152993,\n  \"page\": 1,\n  \"page_count\": 24,\n  \"page_size\": 10,\n  \"query\": \"whoosh\",\n  \"results\": [\n    {\n      \"attribution\": \"\\\"Deep Whoosh #1\\\" by Kinoton is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.\",\n      \"audio_set\": {\n        \"title\": \"Transitions\",\n        \"url\": \"https://freesound.org/apiv2/packs/19970/\"\n      },\n      \"bit_rate\": 128000,\n      \"category\": null,\n      \"creator\": {\n        \"name\": \"Kinoton\",\n        \"url\": \"https://freesound.org/people/Kinoton\"\n      },\n      \"download_url\": null,\n      \"duration_seconds\": 3.16,\n      \"filesize_bytes\": 69196,\n      \"format\": \"mp3\",\n      \"genres\": [],\n      \"id\": \"eab8a6e2-0ac8-4615-9e0d-ebde30523783\",\n      \"indexed_at\": \"2024-05-21T15:00:07.873258Z\",\n      \"license\": {\n        \"attribution_required\": false,\n        \"code\": \"cc0\",\n        \"commercial_use\": true,\n        \"modification_allowed\": true,\n        \"name\": \"CC0 1.0\",\n        \"url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n        \"version\": \"1.0\"\n      },\n      \"mature\": false,\n      \"openverse_url\": \"https://openverse.org/audio/eab8a6e2-0ac8-4615-9e0d-ebde30523783\",\n      \"original\": {\n        \"bit_rate\": null,\n        \"filesize_bytes\": 841236,\n        \"format\": \"wav\",\n        \"sample_rate\": 44100\n      },\n      \"page_url\": \"https://freesound.org/people/Kinoton/sounds/351256\",\n      \"preview_url\": \"https://cdn.freesound.org/previews/351/351256_2247456-hq.mp3\",\n      \"provider\": \"freesound\",\n      \"sample_rate\": null,\n      \"source\": \"freesound\",\n      \"tags\": [\n        \"air\"\n      ],\n      \"title\": \"Deep Whoosh #1\"\n    }\n  ],\n  \"source_url\": \"https://api.openverse.org/v1/audio/?q=whoosh&page_size=10\",\n  \"total\": 240,\n  \"total_capped\": true\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `results[].id` | The unique UUID identifying the audio record in Openverse. |\n| `results[].title` | The title or display name of the audio track. |\n| `results[].attribution` | The preformatted plain text attribution string including author name and license details. |\n| `results[].duration_seconds` | The total runtime of the audio file expressed in seconds. |\n| `results[].license.code` | The short identifier for the license, such as 'cc0' or 'by'. |\n| `results[].license.commercial_use` | A boolean indicating whether the asset's license allows commercial use without restrictions. |\n| `results[].preview_url` | A direct URL to a playable MP3 audio stream for previews. |\n| `results[].original.sample_rate` | The audio sampling rate of the original source file in Hertz (Hz). |\n| `results[].original.filesize_bytes` | The storage size of the original uncompressed or source file in bytes. |\n| `total` | The total number of matching items found, capped at a maximum of 240 for anonymous access. |\n\n## Notes\n\n- Anonymous access caps pagination at 20 results per page (`limit`) and a depth of 240 total items.\n- Source identifiers like `freesound` or `jamendo` can be verified using the [openverse/list-sources](/apis/openverse/list-sources) API.\n- To retrieve a single track by its ID or find related media, use [openverse/get-audio](/apis/openverse/get-audio) or [openverse/related-audio](/apis/openverse/related-audio).\n- Duration filtering (`length`) accepts predefined bucket names: `shortest` (under 30s), `short` (30s to 2 min), `medium` (2 to 10 min), and `long` (over 10 min).\n- Data comes from Openverse and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/openverse/search-audio",
+  "created_at": "2026-12-28T15:11:10.354Z"
+}

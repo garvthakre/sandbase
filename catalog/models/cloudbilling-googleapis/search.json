@@ -1,0 +1,72 @@
+{
+  "name": "cloudbilling-googleapis/search",
+  "display_name": "Google Cloud SKU list prices Search",
+  "type": "api",
+  "vendor": "Google Cloud SKU list prices",
+  "vendor_slug": "cloudbilling-googleapis",
+  "description": "Find SKUs by words in their description (`E2 Instance Core`, `Network Internet Egress`) or by service name.",
+  "tags": [
+    "api",
+    "cloudbilling-googleapis",
+    "gen-ai"
+  ],
+  "capabilities": [
+    "api",
+    "cloudbilling-googleapis",
+    "gen-ai"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/cloudbilling-googleapis/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "query": {
+        "type": "string",
+        "example": "E2 Instance Core running in Americas",
+        "description": "Free text; the publisher rejects an empty query."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "`next_cursor` of the previous page for the same query, currency and region."
+      },
+      "region": {
+        "type": "string",
+        "example": "service_regions",
+        "description": "Google Cloud region code as published in `service_regions` (`us-east4`, `europe-west1`, `northamerica-south1`, `global`, `na`), matched case-insensitively. Keeps only the SKUs of the publisher page whose `service_regions` carry it; `region_dropped` counts the rest. Applied per page: follow `next_cursor` with the same region for the remaining pages. Pattern: ^[A-Za-z][A-Za-z0-9-]{1,40}$."
+      },
+      "currency": {
+        "type": "string",
+        "example": "USD",
+        "description": "ISO 4217 code the publisher should price in (USD and EUR observed). Pattern: ^[A-Za-z]{3}$."
+      },
+      "page_size_hint": {
+        "type": "number",
+        "example": 30,
+        "description": "Passed to the publisher as its page-size argument; results per page vary around it."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Google Cloud SKU list prices Search API\n\nThis API performs free-text searches across Google Cloud SKU descriptions and service names, returning list pricing and regional metadata. It requires a text query and accepts optional parameters for currency, page size hints, pagination cursors, and canonical region filtering. Each result record contains structured pricing tiers, canonical region codes, and service associations.\n\n## Use cases\n\n- Search for specific machine type SKUs by description terms such as 'E2 Instance Core'.\n- Filter compute and storage pricing to specific geographical regions using canonical region codes.\n- Retrieve unit list prices in alternative supported currencies like EUR or USD.\n- Group and inspect the distribution of matching SKUs across Google Cloud services.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/cloudbilling-googleapis/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"E2 Instance Core running in Americas\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `currency` | string | No | ISO 4217 code the publisher should price in (USD and EUR observed). Pattern: ^[A-Za-z]{3}$. |\n| `cursor` | string | No | `next_cursor` of the previous page for the same query, currency and region. |\n| `page_size_hint` | number | No | Passed to the publisher as its page-size argument; results per page vary around it. |\n| `query` | string | Yes | Free text; the publisher rejects an empty query. |\n| `region` | string | No | Google Cloud region code as published in `service_regions` (`us-east4`, `europe-west1`, `northamerica-south1`, `global`, `na`), matched case-insensitively. Keeps only the SKUs of the publisher page whose `service_regions` carry it; `region_dropped` counts the rest. Applied per page: follow `next_cursor` with the same region for the remaining pages. Pattern: ^[A-Za-z][A-Za-z0-9-]{1,40}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"currency\": \"USD\",\n  \"next_cursor\": \"CqIBCnF0eXBlLmdvb2dsZWFwaXMuY29tL2VudGVycHJpc2UuY3JtLm9oYXJhLmVudGl0eS5wcm90by5zdG9yYWdlLmdyYXBoLnNlcnZpbmcudjEuU3RvcmFnZVNlYXJjaFByb2R1Y3RzUmVxdWVzdFBhcmFtc...\",\n  \"observed_at_ms\": 1798475643815,\n  \"query\": \"E2 Instance Core running in Americas\",\n  \"record_count\": 34,\n  \"records\": [\n    {\n      \"currency\": \"USD\",\n      \"description\": \"C4 Instance Core running in Mexico\",\n      \"prices\": [\n        {\n          \"parsed\": {\n            \"aggregation\": null,\n            \"amount\": 0.0377685,\n            \"currency\": \"USD\",\n            \"free\": false,\n            \"tier_end\": null,\n            \"tier_start\": null,\n            \"unit\": \"hour\",\n            \"unit_quantity\": 1\n          },\n          \"raw\": \"0.0377685 USD per 1 hour\"\n        }\n      ],\n      \"publication_id\": \"2026-12-28\",\n      \"retrieved_at\": \"2026-12-28T16:34:03Z\",\n      \"service_id\": \"6F81-5844-456A\",\n      \"service_name\": \"Compute Engine\",\n      \"service_regions\": [\n        \"northamerica-south1\"\n      ],\n      \"sku_id\": \"E807-E284-C927\",\n      \"source_record_id\": \"gcp:E807-E284-C927\",\n      \"source_url\": \"https://cloud.google.com/skus/?currency=USD&filter=E807-E284-C927\"\n    }\n  ],\n  \"services\": [\n    {\n      \"service_id\": \"6F81-5844-456A\",\n      \"service_name\": \"Compute Engine\",\n      \"sku_count\": 14\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `currency` | The ISO 4217 currency code applied to all prices in the response. |\n| `next_cursor` | An opaque string token used as the cursor parameter to fetch the next page of results. |\n| `record_count` | The total number of SKU records returned in the current response page. |\n| `records[].sku_id` | The unique identifier assigned to the Google Cloud SKU. |\n| `records[].description` | The plain-text description of the SKU as provided by Google Cloud. |\n| `records[].service_regions[]` | Canonical Google Cloud region codes where the SKU is available, such as us-central1 or northamerica-south1. |\n| `records[].prices[].parsed.amount` | The numerical list price rate per unit quantity for the specified tier. |\n| `records[].prices[].parsed.unit` | The billing unit for the SKU rate, such as 'hour'. |\n| `records[].prices[].raw` | The complete unparsed price string combining the amount, currency, and unit expression. |\n| `services[].sku_count` | The count of matching SKUs found under this specific service within the search result. |\n\n## Notes\n\n- Omit geographic names from the `query` text and pass canonical identifiers into `region` instead, since SKU descriptions refer to identical locations inconsistently.\n- The `page_size_hint` input is not a rigid limit; results are grouped by service and page counts vary between 10 and a few thousand records.\n- Pass the returned `next_cursor` value alongside the original `query`, `currency`, and `region` to iterate through sequential result pages.\n- To retrieve pricing for a single known SKU ID without searching, use [cloudbilling-googleapis/records-get](/apis/cloudbilling-googleapis/records-get), or browse an entire service catalog with [cloudbilling-googleapis/records-list](/apis/cloudbilling-googleapis/records-list).\n- Data comes from Google Cloud SKU list prices and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/cloudbilling-googleapis/search",
+  "created_at": "2026-12-28T14:20:10.179Z"
+}

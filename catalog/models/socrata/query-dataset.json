@@ -1,0 +1,92 @@
+{
+  "name": "socrata/query-dataset",
+  "display_name": "Socrata open-data portals Query Dataset",
+  "type": "api",
+  "vendor": "Socrata open-data portals",
+  "vendor_slug": "socrata",
+  "description": "Any question that needs actual records or aggregates from an open-data dataset (permit lookups by address or number, inspection results, 311 requests by type, counts by category).",
+  "tags": [
+    "api",
+    "socrata",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "socrata",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/socrata/query-dataset"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "dataset_id",
+      "portal"
+    ],
+    "properties": {
+      "q": {
+        "type": "string",
+        "description": "Full-text search across the dataset's text columns."
+      },
+      "group": {
+        "type": "string",
+        "example": "permit_type",
+        "description": "SoQL $group, e.g. `permit_type` (with an aggregate in select)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 100,
+        "description": "Rows per page (1-1000). A page is also cut at about 1 MB of row data; continue from next_offset."
+      },
+      "order": {
+        "type": "string",
+        "example": "issue_date DESC",
+        "description": "SoQL $order, e.g. `issue_date DESC`. Defaults to the row id `:id` for stable paging (none for aggregates)."
+      },
+      "where": {
+        "type": "string",
+        "example": "issue_date >= '2024-01-01' AND permit_type = 'PERMIT - NEW CONSTRUCTION'",
+        "description": "SoQL $where without the keyword. String literals in single quotes ('O''Hare' escapes a quote). E.g. `issue_date >= '2024-01-01' AND permit_type = 'PERMIT - NEW CONSTRUCTION'`, `within_circle(location, 41.88, -87.63, 500)`."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Row offset (next_offset of the previous page)."
+      },
+      "portal": {
+        "type": "string",
+        "description": "The portal: its hostname (data.cityofchicago.org, data.ny.gov, www.dallasopendata.com) or any URL on it. Must be a Socrata domain served by the Socrata Discovery API (US or EU region); anything else fails with invalid_input not_socrata_portal before the host is contacted."
+      },
+      "select": {
+        "type": "string",
+        "example": "permit_, permit_type, issue_date",
+        "description": "SoQL $select without the keyword: columns, aliases, aggregates. E.g. `permit_, permit_type, issue_date` or `permit_type, count(*) AS n`."
+      },
+      "dataset_id": {
+        "type": "string",
+        "example": "ydr8-5enu",
+        "description": "The dataset's Socrata 4x4 id (for example ydr8-5enu, from search_datasets) or a dataset URL on the same portal: /d/<id>, /<Category>/<Name>/<id>, /resource/<id>.json."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Socrata open-data portals Query Dataset API\n\nQueries tabular records and aggregated metrics from any Socrata open-data portal using SoQL. It requires a valid Socrata portal domain and a 4x4 dataset identifier, with optional parameters for filtering, sorting, grouping, and field selection. Results include matching rows formatted as published, column metadata, and pagination offsets.\n\n## Use cases\n\n- Look up building permits or inspection records for a specific street address.\n- Aggregate and count monthly 311 service requests grouped by incident type.\n- Filter public safety incident reports within a spatial bounding box or radius using coordinate functions.\n- Extract historical city expenditure or contract line items matching full-text keyword queries.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/socrata/query-dataset\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"dataset_id\": \"ydr8-5enu\", \"portal\": \"data.cityofchicago.org\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `dataset_id` | string | Yes | The dataset's Socrata 4x4 id (for example ydr8-5enu, from search_datasets) or a dataset URL on the same portal: /d/<id>, /<Category>/<Name>/<id>, /resource/<id>.json. |\n| `group` | string | No | SoQL $group, e.g. `permit_type` (with an aggregate in select). |\n| `limit` | number | No | Rows per page (1-1000). A page is also cut at about 1 MB of row data; continue from next_offset. |\n| `offset` | number | No | Row offset (next_offset of the previous page). |\n| `order` | string | No | SoQL $order, e.g. `issue_date DESC`. Defaults to the row id `:id` for stable paging (none for aggregates). |\n| `portal` | string | Yes | The portal: its hostname (data.cityofchicago.org, data.ny.gov, www.dallasopendata.com) or any URL on it. Must be a Socrata domain served by the Socrata Discovery API (US or EU region); anything else fails with invalid_input not_socrata_portal before the host is contacted. |\n| `q` | string | No | Full-text search across the dataset's text columns. |\n| `select` | string | No | SoQL $select without the keyword: columns, aliases, aggregates. E.g. `permit_, permit_type, issue_date` or `permit_type, count(*) AS n`. |\n| `where` | string | No | SoQL $where without the keyword. String literals in single quotes ('O''Hare' escapes a quote). E.g. `issue_date >= '2024-01-01' AND permit_type = 'PERMIT - NEW CONSTRUCTION'`, `within_circle(location, 41.88, -87.63, 500)`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"columns\": [\n    {\n      \"datatype\": \"text\",\n      \"field_name\": \"id\"\n    }\n  ],\n  \"count\": 100,\n  \"data_last_modified\": \"Sat, 26 Dec 2026 13:21:29 GMT\",\n  \"dataset_id\": \"ydr8-5enu\",\n  \"limit\": 100,\n  \"next_offset\": 100,\n  \"observed_at_ms\": 1798441651045,\n  \"offset\": 0,\n  \"portal\": \"data.cityofchicago.org\",\n  \"rows\": [\n    {\n      \"application_start_date\": \"2013-11-27T00:00:00.000\",\n      \"building_fee_paid\": \"400\",\n      \"building_fee_subtotal\": \"400\",\n      \"building_fee_unpaid\": \"0\",\n      \"building_fee_waived\": \"0\",\n      \"census_tract\": \"20301\",\n      \"community_area\": \"2\",\n      \"contact_1_city\": \"AURORA\",\n      \"contact_1_name\": \"ADVANCED ELEVATOR CO.\",\n      \"contact_1_state\": \"IL\",\n      \"contact_1_type\": \"CONTRACTOR-ELEVATOR\",\n      \"contact_1_zipcode\": \"60506-\",\n      \"contact_2_city\": \"CHICAGO\",\n      \"contact_2_name\": \"CJE SENIOR LIFE\",\n      \"contact_2_state\": \"ILL\",\n      \"contact_2_type\": \"OWNER\",\n      \"contact_2_zipcode\": \"60645\",\n      \"id\": \"2521984\",\n      \"issue_date\": \"2013-11-27T00:00:00.000\",\n      \"latitude\": \"42.01179630061113\",\n      \"location\": {\n        \"coordinates\": [\n          -87.706932473103\n        ],\n        \"type\": \"Point\"\n      },\n      \"longitude\": \"-87.70693247310275\",\n      \"other_fee_paid\": \"0\",\n      \"other_fee_subtotal\": \"0\",\n      \"other_fee_unpaid\": \"0\",\n      \"other_fee_waived\": \"0\",\n      \"permit_\": \"100519281\",\n      \"permit_type\": \"PERMIT - ELEVATOR EQUIPMENT\",\n      \"pin_list\": \"1036100016\",\n      \"processing_time\": \"0\",\n      \"reported_cost\": \"204597\",\n      \"review_type\": \"CONVEYANCE DEVICE PERMIT\",\n      \"street_direction\": \"W\",\n      \"street_name\": \"TOUHY AVE\",\n      \"street_number\": \"3101\",\n      \"subtotal_paid\": \"400\",\n      \"subtotal_unpaid\": \"0\",\n      \"subtotal_waived\": \"0\",\n      \"total_fee\": \"400\",\n      \"ward\": \"50\"\n    }\n  ],\n  \"source_url\": \"https://data.cityofchicago.org/resource/ydr8-5enu.json?%24order=%3Aid&%24limit=100\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `columns` | List of schema descriptors for the columns returned in the query output. |\n| `columns[].field_name` | The API identifier for the dataset column. |\n| `columns[].datatype` | The Socrata data type for the field, such as text. |\n| `count` | The number of rows returned in the current response page. |\n| `data_last_modified` | Timestamp indicating when the dataset was last updated on the portal, formatted as an HTTP date string. |\n| `next_offset` | The offset index to use in subsequent requests to retrieve the next page of rows. |\n| `rows` | List of matching data records represented as key-value objects. |\n| `rows[].location` | GeoJSON geometry object indicating spatial coordinates for the record. |\n| `source_url` | The direct SODA 2.1 resource endpoint URL constructed to execute the query on the remote portal. |\n\n## Notes\n\n- Locate portal hostnames and dataset 4x4 IDs using [socrata/search-datasets](/apis/socrata/search-datasets), and verify exact field names with [socrata/describe-dataset](/apis/socrata/describe-dataset).\n- Paging accepts a limit between 1 and 1000 rows, but pages also automatically cut off at approximately 1 MB of data; use next_offset to request subsequent batches.\n- Numbers and dates are returned as strings, and spatial coordinates are formatted as GeoJSON objects.\n- Query filters that yield no matching rows return an HTTP 200 response with an empty rows list.\n- Data comes from Socrata open-data portals and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/socrata/query-dataset",
+  "created_at": "2026-12-28T05:30:37.783Z"
+}

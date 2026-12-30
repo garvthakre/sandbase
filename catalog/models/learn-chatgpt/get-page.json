@@ -1,0 +1,64 @@
+{
+  "name": "learn-chatgpt/get-page",
+  "display_name": "ChatGPT and Codex docs Get Page",
+  "type": "api",
+  "vendor": "ChatGPT and Codex docs",
+  "vendor_slug": "learn-chatgpt",
+  "description": "Get documentation pages as formatted Markdown with metadata and heading outlines by page slug or URL, with optional section filtering.",
+  "tags": [
+    "api",
+    "learn-chatgpt",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "learn-chatgpt",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/learn-chatgpt/get-page"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Alternatively a page URL: https://learn.chatgpt.com/docs/hooks, its .md twin, or a legacy https://developers.openai.com/codex/... URL (resolved through the site redirect). A #anchor selects that section. Pattern: ^https?://."
+      },
+      "slug": {
+        "type": "string",
+        "example": "hooks",
+        "description": "Docs slug after /docs/, e.g. hooks, agent-configuration/subagents, whats-new/devday-2026 (a trailing .md is accepted). list_pages and search_docs return slugs. Pattern: ^/?[A-Za-z0-9][A-Za-z0-9._-]*(/[A-Za-z0-9][A-Za-z0-9._-]*)*/?$."
+      },
+      "section": {
+        "type": "string",
+        "description": "Return only this heading and its subsections: heading text or anchor, case-insensitive (e.g. Matcher patterns or matcher-patterns). Overrides a URL anchor. Unknown sections are not_found."
+      },
+      "max_chars": {
+        "type": "number",
+        "example": 200,
+        "description": "Truncate content to this many characters."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# ChatGPT and Codex docs Get Page API\n\nThis API retrieves a documentation page from learn.chatgpt.com as formatted Markdown, along with its metadata and structured heading outline. Requests identify the page using either a path slug or a full documentation URL, with optional parameters to extract a specific heading subtree or truncate the text content.\n\n## Use cases\n\n- Load official Codex hook lifecycle specifications into an automated workflow.\n- Fetch a specific section of documentation using heading text or anchor IDs.\n- Extract the heading outline of a document to generate custom navigation trees.\n- Retrieve official guidance alongside canonical source URLs for inline citations.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/learn-chatgpt/get-page\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"slug\": \"hooks\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `max_chars` | number | No | Truncate content to this many characters. |\n| `section` | string | No | Return only this heading and its subsections: heading text or anchor, case-insensitive (e.g. Matcher patterns or matcher-patterns). Overrides a URL anchor. Unknown sections are not_found. |\n| `slug` | string | No | Docs slug after /docs/, e.g. hooks, agent-configuration/subagents, whats-new/devday-2026 (a trailing .md is accepted). list_pages and search_docs return slugs. Pattern: ^/?[A-Za-z0-9][A-Za-z0-9._-]*(/[A-Za-z0-9][A-Za-z0-9._-]*)*/?$. |\n| `url` | string | No | Alternatively a page URL: https://learn.chatgpt.com/docs/hooks, its .md twin, or a legacy https://developers.openai.com/codex/... URL (resolved through the site redirect). A #anchor selects that section. Pattern: ^https?://. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"chars\": 49314,\n  \"content\": \"# Hooks\\n\\nHooks are an extensibility framework for Codex. They let you run scripts or MCP\\ntools during the agentic loop, enabling features such as:\\n\\n- Send th...\",\n  \"description\": \"Run scripts or MCP tools during the Codex lifecycle\",\n  \"markdown_url\": \"https://learn.chatgpt.com/docs/hooks.md\",\n  \"observed_at_ms\": 1798477911808,\n  \"outline\": [\n    {\n      \"anchor\": null,\n      \"level\": 1,\n      \"text\": \"Hooks\"\n    }\n  ],\n  \"section\": null,\n  \"slug\": \"hooks\",\n  \"title\": \"Hooks\",\n  \"truncated\": false,\n  \"url\": \"https://learn.chatgpt.com/docs/hooks\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `title` | The title of the documentation page as extracted from the document. |\n| `description` | A brief summary of the page topic sourced from llms.txt. |\n| `slug` | The path identifier of the document located after /docs/. |\n| `url` | The canonical web URL of the rendered documentation page. |\n| `markdown_url` | The direct URL pointing to the raw Markdown source file. |\n| `chars` | The total character count of the returned Markdown content. |\n| `content` | The page body formatted as Markdown text with boilerplate navigation removed. |\n| `outline[].level` | The integer heading level, where 1 corresponds to h1. |\n| `outline[].text` | The plain text displayed within the heading. |\n| `outline[].anchor` | The URL fragment identifier for the heading, or null if unassigned. |\n\n## Notes\n\n- Identify pages by passing either `slug` (discoverable via [learn-chatgpt/list-pages](/apis/learn-chatgpt/list-pages) and [learn-chatgpt/search-docs](/apis/learn-chatgpt/search-docs)) or a full `url`.\n- Filter to a subsection by providing a case-insensitive heading title or anchor in `section`, or by appending a `#anchor` to the `url` parameter.\n- Requests for non-existent slugs or invalid section names return a `not_found` error status.\n- Data comes from ChatGPT and Codex docs and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/learn-chatgpt/get-page",
+  "created_at": "2026-12-28T14:55:11.909Z"
+}

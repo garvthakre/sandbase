@@ -1,0 +1,61 @@
+{
+  "name": "blocket-se/filter-values",
+  "display_name": "Blocket Filter Values",
+  "type": "api",
+  "vendor": "Blocket",
+  "vendor_slug": "blocket-se",
+  "description": "Before a search that needs a code you do not have.",
+  "tags": [
+    "api",
+    "blocket-se",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "blocket-se",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/blocket-se/filter-values"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "filter"
+    ],
+    "properties": {
+      "filter": {
+        "type": "string",
+        "example": "locations",
+        "description": "locations for every search; category and brands for search_goods; models for search_cars."
+      },
+      "parent": {
+        "type": "string",
+        "description": "List the values directly under this code, e.g. 0.818 for the Volvo series. Leave out for the top level. Not for brands."
+      },
+      "contains": {
+        "type": "string",
+        "description": "Part of the Swedish name, ignoring case, e.g. v60. Not combinable with parent."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.001)",
+    "formula_variables": [],
+    "reference_price": 0.001
+  },
+  "readme": "# Blocket Filter Values API\n\nThis API retrieves internal Blocket filter codes, names, listing counts, and hierarchy relationships for search criteria such as locations, categories, brands, and vehicle models. It requires specifying the target filter type and optionally accepts a parent code to drill down a specific branch or a text substring to search by name.\n\n## Use cases\n\n- Look up regional location codes before running a filtered listing search.\n- Retrieve the specific model code for a vehicle make to pass into the car search endpoint.\n- Display category trees with live listing counts for browse interfaces.\n- Search for partial brand or model names to resolve their internal platform identifiers.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/blocket-se/filter-values\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"filter\": \"locations\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `contains` | string | No | Part of the Swedish name, ignoring case, e.g. v60. Not combinable with parent. |\n| `filter` | string | Yes | locations for every search; category and brands for search_goods; models for search_cars. |\n| `parent` | string | No | List the values directly under this code, e.g. 0.818 for the Volvo series. Leave out for the top level. Not for brands. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 21,\n  \"matched_count\": 21,\n  \"observed_at_ms\": 1798473085453,\n  \"values\": [\n    {\n      \"code\": \"0.300010\",\n      \"has_children\": true,\n      \"listings\": 10303,\n      \"name\": \"Blekinge\",\n      \"parent\": null\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of filter values returned in the current response array. |\n| `matched_count` | The total number of filter values that match the requested criteria. |\n| `observed_at_ms` | The Unix timestamp in milliseconds when the filter data was observed. |\n| `values[]` | An array containing the matched filter value objects. |\n| `values[].code` | The unique identifier string for the filter item used in search queries. |\n| `values[].has_children` | A boolean indicating whether this filter item has subordinate levels below it. |\n| `values[].listings` | The current count of active listings associated with this filter value. |\n| `values[].name` | The human-readable Swedish name of the filter item. |\n| `values[].parent` | The identifier of the parent filter item, or null if the item is at the top level. |\n\n## Notes\n\n- The `contains` and `parent` query parameters are mutually exclusive and cannot be combined in the same request.\n- The `filter` parameter accepts `locations` for any search, `category` and `brands` for [blocket-se/search-goods](/apis/blocket-se/search-goods), and `models` for [blocket-se/search-cars](/apis/blocket-se/search-cars).\n- Omit the `parent` parameter to list top-level values; `parent` cannot be used when `filter` is set to `brands`.\n- Data comes from Blocket and is returned as the source publishes it.\n\n## Pricing\n\n$0.001 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/blocket-se/filter-values",
+  "created_at": "2026-12-28T14:10:53.58Z"
+}

@@ -1,0 +1,61 @@
+{
+  "name": "developer-mozilla/get-document-metadata",
+  "display_name": "MDN Web Docs Get Document Metadata",
+  "type": "api",
+  "vendor": "MDN Web Docs",
+  "vendor_slug": "developer-mozilla",
+  "description": "Check a page's translations, last change or source file, or resolve a redirecting slug to its canonical URL, without downloading the body.",
+  "tags": [
+    "api",
+    "developer-mozilla",
+    "search"
+  ],
+  "capabilities": [
+    "api",
+    "developer-mozilla",
+    "search"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/developer-mozilla/get-document-metadata"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "mdn_url",
+        "description": "A full MDN page URL or site-relative `mdn_url`; its locale wins over `locale`."
+      },
+      "slug": {
+        "type": "string",
+        "example": "Web/API/WebSockets_API",
+        "description": "Page path after `/docs/`. Give either `slug` or `url`."
+      },
+      "locale": {
+        "type": "string",
+        "example": "en-US",
+        "description": "MDN content locale (the first path segment of a document URL). Defaults to en-US."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# MDN Web Docs Get Document Metadata API\n\nThis API returns metadata for an individual MDN Web Docs article without downloading the full document body. Requests require either a page `slug` or a full MDN `url`, with an optional `locale` parameter that defaults to `en-US`.\n\n## Use cases\n\n- Resolve outdated or redirected MDN document paths to their canonical URL and active status.\n- Inspect available language translations for an article before requesting translated content.\n- Track document freshness by reading the last-modified timestamp and underlying GitHub commit URL.\n- Retrieve browser compatibility feature keys linked to an article to query compatibility matrices.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/developer-mozilla/get-document-metadata\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"slug\": \"Web/API/WebSockets_API\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `locale` | string | No | MDN content locale (the first path segment of a document URL). Defaults to en-US. |\n| `slug` | string | No | Page path after `/docs/`. Give either `slug` or `url`. |\n| `url` | string | No | A full MDN page URL or site-relative `mdn_url`; its locale wins over `locale`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"browser_compat_keys\": [\n    \"api.WebSocket\"\n  ],\n  \"hash\": \"7f1aee1157a11c92a2fdd9ae66d102b04b680a54c65560dee4364528d22b734a\",\n  \"is_active\": true,\n  \"is_translated\": false,\n  \"locale\": \"en-US\",\n  \"mdn_url\": \"/en-US/docs/Web/API/WebSockets_API\",\n  \"modified\": \"2026-11-12T19:19:59.000Z\",\n  \"observed_at_ms\": 1798442798623,\n  \"page_title\": \"WebSocket API (WebSockets) - Web APIs | MDN\",\n  \"page_type\": \"web-api-overview\",\n  \"parents\": [\n    {\n      \"title\": \"Web\",\n      \"uri\": \"/en-US/docs/Web\"\n    }\n  ],\n  \"popularity\": 0.05746541510174957,\n  \"short_title\": \"WebSocket API (WebSockets)\",\n  \"slug\": \"Web/API/WebSockets_API\",\n  \"source\": {\n    \"filename\": \"index.md\",\n    \"folder\": \"en-us/web/api/websockets_api\",\n    \"github_url\": \"https://github.com/mdn/content/blob/main/files/en-us/web/api/websockets_api/index.md\",\n    \"last_commit_url\": \"https://github.com/mdn/content/commit/f81527232ae480626f8cec10a7d2775a698be30a\"\n  },\n  \"source_url\": \"https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API/metadata.json\",\n  \"summary\": \"The WebSocket API makes it possible to open a two-way interactive communication session between the user's browser and a server. With this API, you can send ...\",\n  \"title\": \"WebSocket API (WebSockets)\",\n  \"translations\": [\n    {\n      \"locale\": \"en-US\",\n      \"native\": \"English (US)\",\n      \"title\": \"WebSocket API (WebSockets)\"\n    }\n  ],\n  \"url\": \"https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `title` | The primary heading and document title of the MDN page. |\n| `summary` | A short introductory description summarizing the topic covered on the page. |\n| `mdn_url` | The canonical site-relative URL path of the document. |\n| `modified` | The date and time the document content was last updated, formatted as an ISO 8601 string. |\n| `popularity` | A floating-point score representing the relative page view traffic of the article. |\n| `browser_compat_keys[]` | Identifier strings used to link the document to its corresponding browser compatibility data entries. |\n| `parents[].uri` | Site-relative URL path for a parent document in the breadcrumb hierarchy. |\n| `source.github_url` | Direct URL to the markdown source file in the official MDN GitHub repository. |\n| `translations[].locale` | Locale code for an available translation of the document, such as 'de' or 'es'. |\n\n## Notes\n\n- You must provide either `slug` or `url`; when `url` is specified, its embedded locale segment overrides the `locale` parameter.\n- This endpoint excludes the article body content; call [developer-mozilla/get-document](/apis/developer-mozilla/get-document) if you need the full HTML or markdown text.\n- Keys in `browser_compat_keys` correspond to query targets used by [developer-mozilla/get-browser-compat](/apis/developer-mozilla/get-browser-compat).\n- Data comes from MDN Web Docs and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/developer-mozilla/get-document-metadata",
+  "created_at": "2026-12-28T05:07:59.846Z"
+}

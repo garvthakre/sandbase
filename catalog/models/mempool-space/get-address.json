@@ -1,0 +1,53 @@
+{
+  "name": "mempool-space/get-address",
+  "display_name": "mempool.space Get Address",
+  "type": "api",
+  "vendor": "mempool.space",
+  "vendor_slug": "mempool-space",
+  "description": "Checking an address's balance or whether it has received or spent anything.",
+  "tags": [
+    "api",
+    "mempool-space",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "mempool-space",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/mempool-space/get-address"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "address_param"
+    ],
+    "properties": {
+      "address_param": {
+        "type": "string",
+        "example": "12cbQLTFMXRnSzktFkuoG3eHoMeFtpTu3S",
+        "description": "Bitcoin mainnet address: base58 P2PKH (`1...`) or P2SH (`3...`), bech32 segwit v0 (`bc1q...`) or bech32m taproot (`bc1p...`); or a `https://mempool.space/address/<address>` URL. Checksums are verified; testnet addresses are rejected. Pattern: ^(?:[13][1-9A-HJ-NP-Za-km-z]{25,34}|[bB][cC]1[02-9ac-hj-np-zAC-HJ-NP-Z]{8,87}|https?://(?:www\\.)?mempool\\.space/\\S*)$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# mempool.space Get Address API\n\nReturns summary data for a single Bitcoin mainnet address, including confirmed on-chain balances, pending mempool changes, and transaction output counts. It takes a single Bitcoin address or a mempool.space address URL as input.\n\n## Use cases\n\n- Checking the current confirmed and pending balance of an address.\n- Verifying whether a Bitcoin address has ever sent or received transactions.\n- Monitoring pending balance changes introduced by unconfirmed mempool transactions.\n- Identifying the script format and total lifetime transaction count of an address.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/mempool-space/get-address\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"address_param\": \"12cbQLTFMXRnSzktFkuoG3eHoMeFtpTu3S\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `address_param` | string | Yes | Bitcoin mainnet address: base58 P2PKH (`1...`) or P2SH (`3...`), bech32 segwit v0 (`bc1q...`) or bech32m taproot (`bc1p...`); or a `https://mempool.space/address/<address>` URL. Checksums are verified; testnet addresses are rejected. Pattern: ^(?:[13][1-9A-HJ-NP-Za-km-z]{25,34}/[bB][cC]1[02-9ac-hj-np-zAC-HJ-NP-Z]{8,87}/https?://(?:www\\.)?mempool\\.space/\\S*)$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"address\": \"12cbQLTFMXRnSzktFkuoG3eHoMeFtpTu3S\",\n  \"address_type\": \"p2pkh\",\n  \"api_url\": \"https://mempool.space/api/address/12cbQLTFMXRnSzktFkuoG3eHoMeFtpTu3S\",\n  \"balance_btc\": \"0.44821446\",\n  \"balance_sats\": 44821446,\n  \"chain\": {\n    \"balance_btc\": \"0.44821446\",\n    \"balance_sats\": 44821446,\n    \"funded_btc\": \"0.44821446\",\n    \"funded_sats\": 44821446,\n    \"funded_txo_count\": 139,\n    \"spent_btc\": \"0.00000000\",\n    \"spent_sats\": 0,\n    \"spent_txo_count\": 0,\n    \"tx_count\": 136\n  },\n  \"mempool\": {\n    \"balance_btc\": \"0.00000000\",\n    \"balance_sats\": 0,\n    \"funded_btc\": \"0.00000000\",\n    \"funded_sats\": 0,\n    \"funded_txo_count\": 0,\n    \"spent_btc\": \"0.00000000\",\n    \"spent_sats\": 0,\n    \"spent_txo_count\": 0,\n    \"tx_count\": 0\n  },\n  \"observed_at_ms\": 1798477792189,\n  \"pending_balance_btc\": \"0.44821446\",\n  \"pending_balance_sats\": 44821446,\n  \"tx_count\": 136,\n  \"url\": \"https://mempool.space/address/12cbQLTFMXRnSzktFkuoG3eHoMeFtpTu3S\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `address` | The normalized Bitcoin mainnet address. |\n| `address_type` | The script type of the address, such as p2pkh, p2sh, or bech32 variations. |\n| `balance_sats` | Confirmed on-chain balance in satoshis. |\n| `balance_btc` | Confirmed on-chain balance formatted as an exact BTC decimal string. |\n| `chain.funded_txo_count` | Total number of transaction outputs sent to this address that are confirmed on-chain. |\n| `chain.spent_sats` | Total value of all confirmed transaction outputs spent from this address, in satoshis. |\n| `mempool.balance_sats` | Net satoshi balance change represented by unconfirmed transactions currently in the mempool. |\n| `pending_balance_sats` | Combined total balance in satoshis, accounting for both confirmed on-chain funds and unconfirmed mempool activity. |\n| `tx_count` | Total number of confirmed and unconfirmed transactions associated with this address. |\n\n## Notes\n\n- Accepts standard mainnet addresses (P2PKH, P2SH, SegWit v0, and Taproot) or complete mempool.space address URLs; testnet formats are rejected.\n- Addresses that have never been referenced in any on-chain or mempool transaction return a not_found error.\n- To retrieve individual transaction details or spendable coins, query [mempool-space/address-transactions](/apis/mempool-space/address-transactions) or [mempool-space/address-utxos](/apis/mempool-space/address-utxos).\n- Data comes from mempool.space and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/mempool-space/get-address",
+  "created_at": "2026-12-28T14:58:46.955Z"
+}

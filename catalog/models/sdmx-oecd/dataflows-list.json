@@ -1,0 +1,64 @@
+{
+  "name": "sdmx-oecd/dataflows-list",
+  "display_name": "OECD Data Explorer SDMX API Dataflows List",
+  "type": "api",
+  "vendor": "OECD Data Explorer SDMX API",
+  "vendor_slug": "sdmx-oecd",
+  "description": "Start here to find a dataflow_ref such as OECD.CTP.TPS:DSD_REV_COMP_OECD@DF_RSOECD(2.0) (Revenue Statistics) or OECD.SDD.STES:DSD_STES@DF_FINMARK(4.0) (Financial market).",
+  "tags": [
+    "api",
+    "sdmx-oecd",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "sdmx-oecd",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/sdmx-oecd/dataflows-list"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "q": {
+        "type": "string",
+        "description": "Case-insensitive substring filter on the dataflow name or id."
+      },
+      "agency": {
+        "type": "string",
+        "example": "all",
+        "description": "SDMX agency id, e.g. OECD.CTP.TPS, OECD.SDD.STES, OECD.SDD.TPS, or `all` (1,550 flows, ~570 KB upstream). Pattern: ^(all|[A-Za-z0-9_.]{1,64})$."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "`next_cursor` from the previous page."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 100,
+        "description": "Page size."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# OECD Data Explorer SDMX API Dataflows List API\n\nLists public OECD SDMX dataflows and their metadata, including identifiers, agencies, versions, and names. It accepts optional filters for agency ID and keyword searches against dataflow names or IDs. Use this endpoint to locate the specific `dataflow_ref` needed for data retrieval queries.\n\n## Use cases\n\n- Find the specific dataflow reference required to query OECD Revenue Statistics.\n- Search for trade-related datasets by passing keywords such as 'merchandise trade' or 'balance of payments'.\n- Discover datasets maintained by a specific SDMX agency ID like 'OECD.SDD.TPS' or 'OECD.CTP.TPS'.\n- Enumerate all available public OECD dataflows across agencies to build a searchable dataset catalog.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/sdmx-oecd/dataflows-list\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `agency` | string | No | SDMX agency id, e.g. OECD.CTP.TPS, OECD.SDD.STES, OECD.SDD.TPS, or `all` (1,550 flows, ~570 KB upstream). Pattern: ^(all/[A-Za-z0-9_.]{1,64})$. |\n| `cursor` | string | No | `next_cursor` from the previous page. |\n| `page_size` | number | No | Page size. |\n| `q` | string | No | Case-insensitive substring filter on the dataflow name or id. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"agency\": \"all\",\n  \"attribution\": \"Source: OECD Data Explorer, https://data-explorer.oecd.org/ (SDMX API https://sdmx.oecd.org/public/rest/). OECD terms: https://www.oecd.org/en/about/terms-co...\",\n  \"count\": 100,\n  \"dataflows\": [\n    {\n      \"agency_id\": \"ESTAT\",\n      \"dataflow_ref\": \"ESTAT:SEEA_AEA_A(1.4)\",\n      \"id\": \"SEEA_AEA_A\",\n      \"is_final\": true,\n      \"name\": \"Air Emissions Accounts\",\n      \"structure_url\": \"https://sdmx.oecd.org/public/rest/dataflow/ESTAT/SEEA_AEA_A/1.4\",\n      \"version\": \"1.4\"\n    }\n  ],\n  \"next_cursor\": \"100\",\n  \"observed_at_ms\": 1798473559472,\n  \"query\": null,\n  \"retrieved_at\": \"2026-12-28T15:59:19Z\",\n  \"source_url\": \"https://sdmx.oecd.org/public/rest/dataflow/all/all/latest?detail=allstubs\",\n  \"total\": 1576\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `agency` | The SDMX agency filter applied to the request, or 'all' if all agencies were queried. |\n| `total` | Total number of dataflows matching the search criteria across all pages. |\n| `count` | Number of dataflow items returned in the current response page. |\n| `next_cursor` | Pagination token to pass as the `cursor` parameter to fetch the next page of results, or null if on the last page. |\n| `dataflows[].agency_id` | Identifier of the maintenance agency responsible for the dataflow (for example, 'ESTAT' or 'OECD.SDD.TPS'). |\n| `dataflows[].id` | Identifier of the dataflow structure without agency or version components. |\n| `dataflows[].dataflow_ref` | Fully qualified dataflow reference including agency, ID, and version, formatted for use in downstream data queries. |\n| `dataflows[].name` | Human-readable descriptive title of the dataflow. |\n| `dataflows[].version` | Semantic or numeric version string of the dataflow definition. |\n| `dataflows[].structure_url` | Direct URL pointing to the upstream SDMX REST definition for this dataflow. |\n\n## Notes\n\n- Filter results by passing a case-insensitive search string in `q` to match against dataflow names or identifiers.\n- Paginate through large result sets by passing the returned `next_cursor` string into the `cursor` parameter.\n- Use the returned `dataflows[].dataflow_ref` values to request actual time series records using [sdmx-oecd/records-list](/apis/sdmx-oecd/records-list).\n- Data comes from OECD Data Explorer SDMX API and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/sdmx-oecd/dataflows-list",
+  "created_at": "2026-12-28T15:23:52.189Z"
+}

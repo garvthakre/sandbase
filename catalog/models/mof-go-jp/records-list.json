@@ -1,0 +1,70 @@
+{
+  "name": "mof-go-jp/records-list",
+  "display_name": "Japan MOF sanctions list and JGB yields Records List",
+  "type": "api",
+  "vendor": "Japan MOF sanctions list and JGB yields",
+  "vendor_slug": "mof-go-jp",
+  "description": "Collect the whole list (default 100 rows per page, about 2,900 rows in the asset-freeze file) or one 区分 of it.",
+  "tags": [
+    "api",
+    "mof-go-jp",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "mof-go-jp",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/mof-go-jp/records-list"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "file": {
+        "type": "string",
+        "example": "asset_freeze",
+        "description": "asset_freeze = shisantouketsu{date}.csv (persons and organizations); vessels = ekimukisei_IMOnumber_{date}.csv (ships under the service-transaction restriction, identified by IMO number only)."
+      },
+      "kubun": {
+        "type": "number",
+        "example": 10,
+        "description": "区分 (program number) to keep, e.g. 29 = ロシア連邦(個人). Unknown numbers return an empty page."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "`next_cursor` of the previous page. Carries the pinned publication, content hash, file, filters and offset; the other inputs are ignored when it is given."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 100,
+        "description": "Page size."
+      },
+      "entity_type": {
+        "type": "string",
+        "example": "person",
+        "description": "Keep only 個人 (person) or 団体 (organization). Not applicable to the vessel file."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Japan MOF sanctions list and JGB yields Records List API\n\nThis API retrieves paginated records from Japan's Ministry of Finance sanctions lists, including asset freezes and restricted service-transaction vessels. Requests accept pagination controls and optional filters for program classification, entity type, and file target. It pins pagination to a specific publication release to prevent mixing updates across pages.\n\n## Use cases\n\n- Exporting the full asset-freeze sanctions registry for internal compliance screening databases.\n- Listing all designated individuals or organizations under a specific sanctions program code.\n- Downloading restricted maritime vessel records using the vessels file filter.\n- Running scheduled incremental syncs across the complete sanctions list using cursor pagination.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/mof-go-jp/records-list\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | `next_cursor` of the previous page. Carries the pinned publication, content hash, file, filters and offset; the other inputs are ignored when it is given. |\n| `entity_type` | string | No | Keep only 個人 (person) or 団体 (organization). Not applicable to the vessel file. |\n| `file` | string | No | asset_freeze = shisantouketsu{date}.csv (persons and organizations); vessels = ekimukisei_IMOnumber_{date}.csv (ships under the service-transaction restriction, identified by IMO number only). |\n| `kubun` | number | No | 区分 (program number) to keep, e.g. 29 = ロシア連邦(個人). Unknown numbers return an empty page. |\n| `page_size` | number | No | Page size. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"content_hash\": \"sha256:eb3de7654cb1c5b057f2866580d1849911045e0318a8550d44285aca94d96863\",\n  \"etag\": \"\\\"3294f3-6609c8530da80\\\"\",\n  \"file\": \"asset_freeze\",\n  \"next_cursor\": \"eyJ2IjoxLCJwIjoiMjAyNjExMjAiLCJoIjoiZWIzZGU3NjU0Y2IxYzViMDU3ZjI4NjY1ODBkMTg0OTkxMTA0NWUwMzE4YTg1NTBkNDQyODVhY2E5NGQ5Njg2MyIsImYiOiJhc3NldF9mcmVlemUiLCJvIjoxM...\",\n  \"observed_at_ms\": 1798473766079,\n  \"offset\": 0,\n  \"publication_id\": \"20261120\",\n  \"records\": [\n    {\n      \"addresses\": [],\n      \"birth_dates\": [\n        {\n          \"date\": \"1941-08-20\",\n          \"from\": null,\n          \"kind\": \"exact\",\n          \"text\": \"1941/8/20\",\n          \"to\": null\n        }\n      ],\n      \"birth_places\": [\n        {\n          \"language\": \"en\",\n          \"text\": \"Pozarevac, Republic of Serbia\"\n        }\n      ],\n      \"entity_type\": \"person\",\n      \"identifiers\": [],\n      \"legal_basis\": [\n        {\n          \"amendment_dates\": [],\n          \"kind\": \"mofa_notice\",\n          \"notice_date\": \"2002-03-01\",\n          \"notice_number\": \"1\",\n          \"text\": \"外務省告示 第1号 2002.3.1\"\n        }\n      ],\n      \"listed_on\": \"2002-03-01\",\n      \"listed_on_text\": null,\n      \"measures\": [\n        \"asset_freeze\"\n      ],\n      \"names\": [\n        {\n          \"language\": \"en\",\n          \"name\": \"Milosevic Slobodan\",\n          \"script\": \"latin\",\n          \"type\": \"primary\"\n        }\n      ],\n      \"nationalities\": [],\n      \"positions\": [],\n      \"primary_name\": \"Milosevic Slobodan\",\n      \"programs\": [\n        {\n          \"code\": 1,\n          \"label\": \"ミロシェビッチ前ユーゴ大統領関係者\",\n          \"label_en\": \"Associates of former Yugoslav President Milosevic\"\n        }\n      ],\n      \"publication_id\": \"20261120\",\n      \"raw\": {\n        \"その他の情報\": \"ユーゴースラヴィア連邦共和国前大統領 Former President of the Federal Republic of Yugoslavia\",\n        \"個人・団体\": \"個人\",\n        \"出生地（日本語）\": \"セルビア共和国ポジャレヴァッツ\",\n        \"出生地（英語）\": \"Pozarevac, Republic of Serbia\",\n        \"区分\": \"1\",\n        \"告示日付\": \"2002.3.1\",\n        \"告示番号\": \"1\",\n        \"外務省告示情報\": \"１．ミロシヴィッチ・スロボダン Milosevic Slobodan ユーゴースラヴィア連邦共和国前大統領 Former President of the Federal Republic of Yugoslavia １９４１年８月２０日セルビア共和国ポジャレヴァッツ生 Born at Pozarevac,Rep...\",\n        \"氏名（日本語）\": \"ミロシェヴィッチ・スロボダン\",\n        \"氏名（英語）\": \"Milosevic Slobodan\",\n        \"生年月日\": \"1941/8/20\",\n        \"番号\": \"001-000001\"\n      },\n      \"remarks\": \"ユーゴースラヴィア連邦共和国前大統領 Former President of the Federal Republic of Yugoslavia\",\n      \"retrieved_at\": \"2026-12-28T16:02:46Z\",\n      \"source_id\": \"001-000001\",\n      \"source_record_id\": \"jp-mof:001-000001\",\n      \"source_url\": \"https://www.mof.go.jp/policy/international_policy/gaitame_kawase/gaitame/economic_sanctions/shisantouketsu20261120.csv\",\n      \"titles\": [],\n      \"un_reference\": null\n    }\n  ],\n  \"retrieved_at\": \"2026-12-28T16:02:46Z\",\n  \"source_url\": \"https://www.mof.go.jp/policy/international_policy/gaitame_kawase/gaitame/economic_sanctions/shisantouketsu20261120.csv\",\n  \"total\": 2896\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `content_hash` | The SHA-256 hash of the specific source publication file currently being read. |\n| `next_cursor` | Opaque pagination token that encodes the pinned publication ID, content hash, active filters, and row offset for the next page. |\n| `records[].source_id` | The official designation identifier assigned to the entity in the source publication. |\n| `records[].entity_type` | The entity classification, such as person or organization. |\n| `records[].primary_name` | The primary display name of the designated entity, typically in Latin script. |\n| `records[].names[].name` | An alternate or localized name variant recorded for the entity in English or Japanese. |\n| `records[].birth_dates[].date` | The birth date of the person in ISO 8601 YYYY-MM-DD or partial YYYY format. |\n| `records[].programs[].code` | The numeric program classification code (区分) associated with the sanctions measure. |\n| `records[].legal_basis[].notice_date` | The publication date of the Ministry of Foreign Affairs notice establishing the measure, formatted as YYYY-MM-DD. |\n| `records[].raw` | Key-value mapping of the original Japanese CSV column headers and their unmodified values. |\n\n## Notes\n\n- When providing a `cursor`, all other request parameters are ignored because the cursor already carries the publication version, filters, and offset.\n- If the source publication updates or changes content hash mid-traversal, subsequent cursor calls fail with `publication_changed`, requiring a restart without a cursor.\n- To retrieve a single record by its designation number rather than paginating, use [mof-go-jp/records-get](/apis/mof-go-jp/records-get), or use [mof-go-jp/search](/apis/mof-go-jp/search) to query by name.\n- Data comes from Japan MOF sanctions list and JGB yields and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/mof-go-jp/records-list",
+  "created_at": "2026-12-28T15:00:47.793Z"
+}

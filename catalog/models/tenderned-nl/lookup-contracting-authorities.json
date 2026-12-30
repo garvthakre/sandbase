@@ -1,0 +1,66 @@
+{
+  "name": "tenderned-nl/lookup-contracting-authorities",
+  "display_name": "TenderNed Lookup Contracting Authorities",
+  "type": "api",
+  "vendor": "TenderNed",
+  "vendor_slug": "tenderned-nl",
+  "description": "To resolve a buyer name (`gemeente Utrecht`, `Rijkswaterstaat`) to `authority_id` values for search_notices.authority_ids.",
+  "tags": [
+    "api",
+    "tenderned-nl",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "tenderned-nl",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/tenderned-nl/lookup-contracting-authorities"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 0,
+        "description": "Zero-based page index."
+      },
+      "query": {
+        "type": "string",
+        "example": "Gemeente Vlissingen",
+        "description": "Name fragment."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 20,
+        "description": "Rows per page; the site rejects more than 100."
+      },
+      "continuation": {
+        "type": "string",
+        "example": "next_page",
+        "description": "`next_page` of a previous call, as a string; overrides `page`. Pattern: ^[0-9]{1,6}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# TenderNed Lookup Contracting Authorities API\n\nThis API searches the register of Dutch contracting authorities (aanbestedende diensten) by name fragment. It returns authority identifiers, official names, and registered postal addresses. The primary input is a search query string, supported by optional pagination parameters.\n\n## Use cases\n\n- Resolve buyer names like municipalities or ministries to authority IDs for filtering procurement notices.\n- Retrieve the registered street address and city of a Dutch public sector buyer.\n- Implement autocomplete or validation for public buyer names in procurement workflows.\n- Verify whether an organization is registered as an active contracting authority on TenderNed.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/tenderned-nl/lookup-contracting-authorities\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"Gemeente Vlissingen\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `continuation` | string | No | `next_page` of a previous call, as a string; overrides `page`. Pattern: ^[0-9]{1,6}$. |\n| `page` | number | No | Zero-based page index. |\n| `page_size` | number | No | Rows per page; the site rejects more than 100. |\n| `query` | string | No | Name fragment. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"authorities\": [\n    {\n      \"address\": {\n        \"city\": \"Vlissingen\",\n        \"house_number\": \"1\",\n        \"street\": \"Paul Krugerstraat\"\n      },\n      \"authority_id\": \"d7e57be7903c4737f65303c3df9aa819\",\n      \"name\": \"Gemeente Vlissingen\"\n    }\n  ],\n  \"count\": 1,\n  \"country\": \"NL\",\n  \"has_next\": false,\n  \"language\": \"nl\",\n  \"next_page\": null,\n  \"observed_at_ms\": 1798476632954,\n  \"page\": 0,\n  \"page_size\": 20,\n  \"query\": \"Gemeente Vlissingen\",\n  \"time_zone\": \"Europe/Amsterdam\",\n  \"total_count\": 1,\n  \"total_pages\": 1\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `authorities[].authority_id` | Unique 32-character hexadecimal identifier for the contracting authority. |\n| `authorities[].name` | Official registered name of the contracting authority. |\n| `authorities[].address.street` | Street name of the authority's registered office. |\n| `authorities[].address.house_number` | House or building number of the authority's registered office. |\n| `authorities[].address.city` | City where the authority is registered. |\n| `total_count` | Total number of contracting authorities matching the query across all pages. |\n| `has_next` | Boolean flag indicating whether more pages of results are available. |\n| `next_page` | Pagination token to provide in the continuation parameter for the next page, or null if no further pages exist. |\n\n## Notes\n\n- The query parameter performs a substring match against authority names, and results are returned in alphabetical order.\n- The page_size parameter accepts up to 100 rows per request; requests exceeding 100 are rejected.\n- Paginate using the zero-based page parameter, or pass the next_page value into the continuation parameter to override page index navigation.\n- Obtained authority_id values can be passed directly to search filters in [tenderned-nl/search-notices](/apis/tenderned-nl/search-notices).\n- Data comes from TenderNed and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/tenderned-nl/lookup-contracting-authorities",
+  "created_at": "2026-12-28T15:32:33.831Z"
+}

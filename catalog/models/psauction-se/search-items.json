@@ -1,0 +1,107 @@
+{
+  "name": "psauction-se/search-items",
+  "display_name": "PS Auction Search Items",
+  "type": "api",
+  "vendor": "PS Auction",
+  "vendor_slug": "psauction-se",
+  "description": "Search auction lots and metadata from PS Auction using text queries, category IDs, location slugs, reserve status, and auction type filters.",
+  "tags": [
+    "api",
+    "psauction-se",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "psauction-se",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/psauction-se/search-items"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Page."
+      },
+      "sort": {
+        "type": "string",
+        "example": "default",
+        "description": "Sort key as the site names it; `real_endtime` is closing soonest."
+      },
+      "limit": {
+        "type": "number",
+        "example": 48,
+        "description": "Page size; 48 is the site default, 144 the largest the API accepts."
+      },
+      "query": {
+        "type": "string",
+        "example": "params[freeText]",
+        "description": "Free text (`params[freeText]`), e.g. `svets`. Optional: without it the search lists every matching lot."
+      },
+      "language": {
+        "type": "string",
+        "example": "sv",
+        "description": "Swedish (psauction.se) or English (psauction.com) texts; prices stay in SEK."
+      },
+      "location": {
+        "type": "string",
+        "description": "Location slug from get_filters: `SE`, `SE_{county}` or `SE_{county}_{city}`, e.g. `SE_Skåne_Malmö`. Pattern: ^SE(_[^_&=?#/]{1,60}){0,2}$."
+      },
+      "shipping": {
+        "type": "string",
+        "example": "none",
+        "description": "Shipping."
+      },
+      "sort_dir": {
+        "type": "string",
+        "example": "asc",
+        "description": "Sort dir."
+      },
+      "hide_ended": {
+        "type": "boolean",
+        "example": false,
+        "description": "Exclude closed lots (default true, as the site does)."
+      },
+      "auction_type": {
+        "type": "string",
+        "example": "divestment",
+        "description": "Avyttring, Konkurs, Avveckling or Outlet."
+      },
+      "item_type_ids": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "description": "Item type (category) ids from get_filters, e.g. [88] for Verktyg; several ids are OR-ed."
+      },
+      "only_no_reserve": {
+        "type": "boolean",
+        "example": false,
+        "description": "Only lots without a reserve price."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# PS Auction Search Items API\n\nReturns paginated search results and summary metadata for auction lots on PS Auction. It accepts optional free-text queries alongside filters such as category IDs, location slugs, auction type, and reserve status. By default, it retrieves open lots sorted according to the specified parameters.\n\n## Use cases\n\n- Search for specific equipment, such as welding machines or tractors, using free-text keywords.\n- Filter active lots by geographic region using standardized Swedish location slugs.\n- List all lots within a specific category ID, such as tools (Verktyg), sorted by closing time or bid value.\n- Identify lots selling without a reserve price across various liquidation or bankruptcy auctions.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/psauction-se/search-items\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `auction_type` | string | No | Avyttring, Konkurs, Avveckling or Outlet. |\n| `hide_ended` | boolean | No | Exclude closed lots (default true, as the site does). |\n| `item_type_ids` | array<number> | No | Item type (category) ids from get_filters, e.g. [88] for Verktyg; several ids are OR-ed. |\n| `language` | string | No | Swedish (psauction.se) or English (psauction.com) texts; prices stay in SEK. |\n| `limit` | number | No | Page size; 48 is the site default, 144 the largest the API accepts. |\n| `location` | string | No | Location slug from get_filters: `SE`, `SE_{county}` or `SE_{county}_{city}`, e.g. `SE_Skåne_Malmö`. Pattern: ^SE(_[^_&=?#/]{1,60}){0,2}$. |\n| `only_no_reserve` | boolean | No | Only lots without a reserve price. |\n| `page` | number | No | Page. |\n| `query` | string | No | Free text (`params[freeText]`), e.g. `svets`. Optional: without it the search lists every matching lot. |\n| `shipping` | string | No | Shipping. |\n| `sort` | string | No | Sort key as the site names it; `real_endtime` is closing soonest. |\n| `sort_dir` | string | No | Sort dir. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 48,\n  \"filters\": {\n    \"auction_type\": null,\n    \"hide_ended\": true,\n    \"item_type_ids\": [],\n    \"location\": null,\n    \"only_no_reserve\": false,\n    \"shipping\": null,\n    \"sort\": null,\n    \"sort_dir\": null\n  },\n  \"items\": [\n    {\n      \"active\": true,\n      \"bid_count\": 92,\n      \"cancellation_message\": null,\n      \"cancelled\": false,\n      \"currency\": \"SEK\",\n      \"ends_at\": \"2026-12-29T09:00:00+00:00\",\n      \"has_video\": false,\n      \"id\": 2063849,\n      \"image_url\": \"https://d2q01ftr6ua4w.cloudfront.net/assets/images/thumb_10863186_item_image_fixed_480x340.png?t=1797576593\",\n      \"item_number\": \"1631221\",\n      \"leading_bid\": 19500,\n      \"location\": \"Svenljunga\",\n      \"no_reserve\": false,\n      \"reserve_price_reached\": false,\n      \"slug\": \"klader-skor-och-butiksinredning-ca-75-pallar-burar\",\n      \"title\": \"Kläder, skor och butiksinredning - ca 75 pallar/burar\",\n      \"updated_at\": \"2026-12-18T07:06:19+00:00\",\n      \"url\": \"https://psauction.se/item/view/1631221/klader-skor-och-butiksinredning-ca-75-pallar-burar\"\n    }\n  ],\n  \"language\": \"sv\",\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798474311339,\n  \"page\": 1,\n  \"page_size\": 48,\n  \"query\": null,\n  \"total\": 3057,\n  \"total_pages\": 64\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of items returned in the current page response. |\n| `total` | The total number of auction lots matching the applied search criteria across all pages. |\n| `items[].id` | The internal numeric identifier for the auction lot. |\n| `items[].title` | The headline title describing the auction lot. |\n| `items[].leading_bid` | The current highest bid placed on the lot, expressed as an integer in the currency specified by items[].currency (SEK). |\n| `items[].bid_count` | The total number of bids submitted for the lot so far. |\n| `items[].ends_at` | The closing date and time of the auction lot formatted as an ISO 8601 timestamp with UTC offset. |\n| `items[].no_reserve` | Boolean indicating whether the lot is being auctioned without a minimum reserve price. |\n| `items[].url` | The direct web address to view the lot listing on the PS Auction website. |\n| `next_page` | The page index to supply in subsequent requests to fetch the next batch of items, or null if on the last page. |\n\n## Notes\n\n- Category values for `item_type_ids` and region values for `location` can be discovered using [psauction-se/get-filters](/apis/psauction-se/get-filters).\n- Pagination is controlled using `page` and `limit`, with `limit` defaulting to 48 and accepting a maximum value of 144 items per request.\n- Closed lots are excluded automatically unless `hide_ended` is explicitly set to `false`.\n- Full item descriptions, bidding histories, and additional imagery can be fetched per lot using [psauction-se/get-item](/apis/psauction-se/get-item).\n- Data comes from PS Auction and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/psauction-se/search-items",
+  "created_at": "2026-12-28T15:16:54.226Z"
+}

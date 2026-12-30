@@ -1,0 +1,53 @@
+{
+  "name": "safer-fmcsa-dot/search-carriers",
+  "display_name": "FMCSA SAFER and SMS carrier registry Search Carriers",
+  "type": "api",
+  "vendor": "FMCSA SAFER and SMS carrier registry",
+  "vendor_slug": "safer-fmcsa-dot",
+  "description": "You know (part of) a motor carrier's name and need its USDOT number before calling get_carrier_snapshot, get_sms_overview or get_sms_safety_records.",
+  "tags": [
+    "api",
+    "safer-fmcsa-dot",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "safer-fmcsa-dot",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/safer-fmcsa-dot/search-carriers"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "name"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "example": "Unsafe Driving",
+        "description": "Text contained in the carrier's legal or DBA name (case-insensitive; the site adds its own wildcards)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FMCSA SAFER and SMS carrier registry Search Carriers API\n\nThis API searches the FMCSA SAFER database for motor carriers matching a specified legal name or DBA. It requires a text string via the name parameter and returns matching carriers along with their USDOT numbers, locations, and snapshot URLs. It is typically used to identify a carrier's USDOT number for subsequent record lookups.\n\n## Use cases\n\n- Find a carrier's USDOT number when only their legal or DBA business name is known.\n- Resolve entity names before querying [safer-fmcsa-dot/get-carrier-snapshot](/apis/safer-fmcsa-dot/get-carrier-snapshot) for detailed company profiles.\n- Identify matching carriers by city and state when dealing with common business names.\n- Obtain verified identifiers before retrieving safety performance metrics in [safer-fmcsa-dot/get-sms-overview](/apis/safer-fmcsa-dot/get-sms-overview).\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/safer-fmcsa-dot/search-carriers\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\": \"Unsafe Driving\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `name` | string | Yes | Text contained in the carrier's legal or DBA name (case-insensitive; the site adds its own wildcards). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 0,\n  \"observed_at_ms\": 1798437112798,\n  \"query\": \"Unsafe Driving\",\n  \"results\": [],\n  \"source_url\": \"https://safer.fmcsa.dot.gov/keywordx.asp?searchstring=*Unsafe+Driving*&SEARCHTYPE=\",\n  \"truncated\": false\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of carrier records returned in the results array. |\n| `observed_at_ms` | The timestamp indicating when the search query was processed, in Unix epoch milliseconds. |\n| `query` | The original name search string submitted in the request. |\n| `results` | The list of carrier matches containing identifiers, locations, and snapshot links. |\n| `source_url` | The direct FMCSA SAFER URL generated to perform the keyword search. |\n| `truncated` | A boolean flag indicating whether the results were capped at the 500-match maximum limit. |\n\n## Notes\n\n- Searches are case-insensitive and automatically include wildcards around the submitted string.\n- The upstream registry returns a maximum of 500 matches without pagination; narrow your search string if truncated is true.\n- Queries with no matching entities return a successful response with an empty results array and a count of 0.\n- Use the discovered USDOT numbers to retrieve detailed profiles via [safer-fmcsa-dot/get-carrier-snapshot](/apis/safer-fmcsa-dot/get-carrier-snapshot).\n- Data comes from FMCSA SAFER and SMS carrier registry and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/safer-fmcsa-dot/search-carriers",
+  "created_at": "2026-12-28T05:29:05.634Z"
+}

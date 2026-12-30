@@ -1,0 +1,72 @@
+{
+  "name": "rockauto/search-part-number",
+  "display_name": "RockAuto parts catalog Search Part Number",
+  "type": "api",
+  "vendor": "RockAuto parts catalog",
+  "vendor_slug": "rockauto",
+  "description": "When you have a manufacturer part number (OEM or aftermarket) and want RockAuto's listings, prices and the partkey for get_part_detail.",
+  "tags": [
+    "api",
+    "rockauto",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "rockauto",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/rockauto/search-part-number"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "part_number"
+    ],
+    "properties": {
+      "parttype": {
+        "type": "string",
+        "example": "1684",
+        "description": "Part type id, e.g. `1684`. Pattern: ^[0-9]{1,10}$."
+      },
+      "part_name": {
+        "type": "string",
+        "description": "Part-name keyword filter, e.g. `ceramic`."
+      },
+      "part_group": {
+        "type": "string",
+        "example": "Brake & Wheel Hub",
+        "description": "Part group (category) label, e.g. `Brake & Wheel Hub`."
+      },
+      "part_number": {
+        "type": "string",
+        "example": "D1293",
+        "description": "Part number to search, e.g. `D1293`."
+      },
+      "manufacturer": {
+        "type": "string",
+        "example": "BECK/ARNLEY",
+        "description": "Exact manufacturer name from the site's list, e.g. `BECK/ARNLEY`."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# RockAuto parts catalog Search Part Number API\n\nThis API searches the RockAuto parts catalog by OEM or aftermarket part number and returns all matching listings. It accepts a target part number along with optional filters for manufacturer, part group, part type ID, and part-name keywords. Results include catalog identifiers, manufacturer information, category classifications, product images, and pricing.\n\n## Use cases\n\n- Find aftermarket cross-references and replacement options using an OEM part number.\n- Retrieve current part pricing, core charge requirements, and closeout status.\n- Obtain the partkey identifier required to query comprehensive part specifications.\n- Filter multi-brand part number searches by a specific manufacturer or part group.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/rockauto/search-part-number\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"part_number\": \"D1293\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `manufacturer` | string | No | Exact manufacturer name from the site's list, e.g. `BECK/ARNLEY`. |\n| `part_group` | string | No | Part group (category) label, e.g. `Brake & Wheel Hub`. |\n| `part_name` | string | No | Part-name keyword filter, e.g. `ceramic`. |\n| `part_number` | string | Yes | Part number to search, e.g. `D1293`. |\n| `parttype` | string | No | Part type id, e.g. `1684`. Pattern: ^[0-9]{1,10}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 3,\n  \"observed_at_ms\": 1798474283714,\n  \"parts\": [\n    {\n      \"attributes\": [],\n      \"availability\": null,\n      \"carcode\": null,\n      \"category\": \"Brake Pad\",\n      \"closeout\": true,\n      \"core_charge\": {\n        \"amount\": 0,\n        \"currency\": \"USD\",\n        \"display\": \"$0.00\"\n      },\n      \"detail_url\": \"https://www.rockauto.com/en/moreinfo.php?pk=18591581&cc=0&pt=1684\",\n      \"fitment_note\": null,\n      \"image_url\": \"https://www.rockauto.com/info/796/796_D1293_1.jpg\",\n      \"manufacturer\": \"BB BRAKES\",\n      \"markets\": [],\n      \"notes\": [\n        \"Category: Brake Pad [ Wholesaler Closeout -- 30 Day Warranty ]\"\n      ],\n      \"option_description\": null,\n      \"pack_size\": 1,\n      \"part_number\": \"D1293\",\n      \"partkey\": \"18591581\",\n      \"parttype\": \"1684\",\n      \"price\": {\n        \"amount\": 10.39,\n        \"currency\": \"USD\",\n        \"display\": \"$10.39\"\n      },\n      \"sort_group\": null,\n      \"thumbnail_url\": \"https://www.rockauto.com/info/796/796_D1293_1__ra_m.jpg\",\n      \"total\": {\n        \"amount\": 10.39,\n        \"currency\": \"USD\",\n        \"display\": \"$10.39\"\n      },\n      \"warehouse\": \"77478\"\n    }\n  ],\n  \"query\": {\n    \"manufacturer\": null,\n    \"part_group\": null,\n    \"part_name\": null,\n    \"part_number\": \"D1293\",\n    \"parttype\": null\n  },\n  \"source_url\": \"https://www.rockauto.com/en/partsearch/?partnum=D1293\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Total number of matching part listings returned by the query. |\n| `observed_at_ms` | Unix epoch timestamp in milliseconds when the search results were recorded. |\n| `parts[].part_number` | Manufacturer part number for the matched item. |\n| `parts[].partkey` | Unique numeric string identifier for the part listing used in item detail lookups. |\n| `parts[].manufacturer` | Brand or manufacturer name of the part. |\n| `parts[].category` | Catalog category name assigned to the item, such as Brake Pad. |\n| `parts[].closeout` | Boolean flag indicating if the part is sold as a wholesaler closeout. |\n| `parts[].price.amount` | Part unit price as a numeric decimal value. |\n| `parts[].core_charge.amount` | Refundable core charge deposit as a numeric decimal value. |\n| `parts[].image_url` | Direct URL to the full-size product image. |\n\n## Notes\n\n- The `part_number` field supports `*` wildcard searches following catalog matching rules.\n- The `parttype` filter must be a numeric string between 1 and 10 digits.\n- Use the returned `parts[].partkey` with [rockauto/get-part-detail](/apis/rockauto/get-part-detail) to retrieve full product specifications and vehicle fitment data.\n- Data comes from RockAuto parts catalog and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/rockauto/search-part-number",
+  "created_at": "2026-12-28T15:21:55.497Z"
+}

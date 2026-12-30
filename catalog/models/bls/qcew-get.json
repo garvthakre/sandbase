@@ -1,0 +1,90 @@
+{
+  "name": "bls/qcew-get",
+  "display_name": "BLS labor statistics Qcew Get",
+  "type": "api",
+  "vendor": "BLS labor statistics",
+  "vendor_slug": "bls",
+  "description": "For one establishment/employment/wage cell such as Gallatin County, private ownership, all industries, 2026 Q1, with its location quotients and over-the-year changes.",
+  "tags": [
+    "api",
+    "bls",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "bls",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/bls/qcew-get"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "area_fips",
+      "industry_code",
+      "own_code",
+      "qtr",
+      "year"
+    ],
+    "properties": {
+      "qtr": {
+        "type": "string",
+        "example": "a",
+        "description": "1-4 or a (annual averages). Pattern: ^([1-4]|[aA])$."
+      },
+      "year": {
+        "type": "string",
+        "example": "2025",
+        "description": "Pattern: ^[0-9]{4}$."
+      },
+      "own_code": {
+        "type": "string",
+        "example": "0",
+        "description": "0, 1, 2, 3, 5, 8 or 9. Pattern: ^[0-9]$."
+      },
+      "area_fips": {
+        "type": "string",
+        "example": "30031",
+        "description": "5-character area code (30031, 30000, US000, C1074)."
+      },
+      "size_code": {
+        "type": "string",
+        "description": "Default 0 (all sizes; area slices carry no other class). Pattern: ^[0-9]$."
+      },
+      "agglvl_code": {
+        "type": "string",
+        "description": "Optional 2-digit aggregation level to disambiguate. Pattern: ^[0-9]{1,2}$."
+      },
+      "industry_code": {
+        "type": "string",
+        "example": "10",
+        "description": "10 (all industries), a NAICS code, or a range such as 31-33 / 31_33."
+      },
+      "include_titles": {
+        "type": "boolean",
+        "example": false,
+        "description": "Join titles (default true)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# BLS labor statistics Qcew Get API\n\nReturns a single Quarterly Census of Employment and Wages (QCEW) data cell containing establishment counts, employment levels, wages, location quotients, and over-the-year changes. The endpoint requires a target year, quarter or annual indicator, 5-character area FIPS code, ownership code, and industry code. Suppressed metrics are returned as null, and descriptive titles for classification codes are included by default.\n\n## Use cases\n\n- Retrieve annual average employment and total wages for a specific county across all industries.\n- Look up location quotients to measure industry employment concentration in a metropolitan statistical area.\n- Track over-the-year percentage changes in average weekly wages for private-sector establishments.\n- Check annual unemployment insurance contributions and taxable wages for a given local jurisdiction.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/bls/qcew-get\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"area_fips\": \"30031\", \"industry_code\": \"10\", \"own_code\": \"0\", \"qtr\": \"a\", \"year\": \"2025\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `agglvl_code` | string | No | Optional 2-digit aggregation level to disambiguate. Pattern: ^[0-9]{1,2}$. |\n| `area_fips` | string | Yes | 5-character area code (30031, 30000, US000, C1074). |\n| `include_titles` | boolean | No | Join titles (default true). |\n| `industry_code` | string | Yes | 10 (all industries), a NAICS code, or a range such as 31-33 / 31_33. |\n| `own_code` | string | Yes | 0, 1, 2, 3, 5, 8 or 9. Pattern: ^[0-9]$. |\n| `qtr` | string | Yes | 1-4 or a (annual averages). Pattern: ^([1-4]/[aA])$. |\n| `size_code` | string | No | Default 0 (all sizes; area slices carry no other class). Pattern: ^[0-9]$. |\n| `year` | string | Yes | Pattern: ^[0-9]{4}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"etag\": \"42968-6598e1698dcb0\",\n  \"kind\": \"annual\",\n  \"last_modified\": \"Fri, 21 Aug 2026 12:50:59 GMT\",\n  \"observed_at_ms\": 1798477735862,\n  \"publication_id\": \"2025:a:42968-6598e1698dcb0\",\n  \"record\": {\n    \"agglvl_code\": \"70\",\n    \"agglvl_title\": \"County, Total Covered\",\n    \"annual_avg_emplvl\": 74277,\n    \"annual_avg_estabs\": 9632,\n    \"annual_avg_wkly_wage\": 1356,\n    \"annual_contributions\": 31223804,\n    \"area_fips\": \"30031\",\n    \"area_title\": \"Gallatin County, Montana\",\n    \"avg_annual_pay\": 70519,\n    \"disclosure_code\": null,\n    \"industry_code\": \"10\",\n    \"industry_title\": \"10 Total, all industries\",\n    \"kind\": \"annual\",\n    \"lq_annual_avg_emplvl\": 1,\n    \"lq_annual_avg_estabs\": 1,\n    \"lq_annual_avg_wkly_wage\": 1,\n    \"lq_annual_contributions\": 1,\n    \"lq_avg_annual_pay\": 1,\n    \"lq_disclosure_code\": null,\n    \"lq_taxable_annual_wages\": 1,\n    \"lq_total_annual_wages\": 1,\n    \"oty_annual_avg_emplvl_chg\": 1060,\n    \"oty_annual_avg_emplvl_pct_chg\": 1.4,\n    \"oty_annual_avg_estabs_chg\": -155,\n    \"oty_annual_avg_estabs_pct_chg\": -1.6,\n    \"oty_annual_avg_wkly_wage_chg\": 83,\n    \"oty_annual_avg_wkly_wage_pct_chg\": 6.5,\n    \"oty_annual_contributions_chg\": 1374347,\n    \"oty_annual_contributions_pct_chg\": 4.6,\n    \"oty_avg_annual_pay_chg\": 4306,\n    \"oty_avg_annual_pay_pct_chg\": 6.5,\n    \"oty_disclosure_code\": null,\n    \"oty_taxable_annual_wages_chg\": 138144177,\n    \"oty_taxable_annual_wages_pct_chg\": 5.2,\n    \"oty_total_annual_wages_chg\": 390020328,\n    \"oty_total_annual_wages_pct_chg\": 8,\n    \"own_code\": \"0\",\n    \"own_title\": \"Total Covered\",\n    \"publication_id\": \"2025:a:42968-6598e1698dcb0\",\n    \"qtr\": \"A\"\n  },\n  \"retrieved_at\": \"2026-12-28T17:08:55Z\",\n  \"source_url\": \"https://data.bls.gov/cew/data/api/2025/a/area/30031.csv\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `record.area_title` | Descriptive name of the geographic area matching the requested FIPS code. |\n| `record.annual_avg_estabs` | Count of average active business establishments within the area and industry for the year. |\n| `record.annual_avg_emplvl` | Average monthly employment level across the specified period. |\n| `record.annual_avg_wkly_wage` | Average weekly wage in whole dollars. |\n| `record.total_annual_wages` | Total annual wages paid across all covered workers in nominal dollars. |\n| `record.lq_annual_avg_emplvl` | Location quotient for annual average employment relative to the national baseline. |\n| `record.oty_annual_avg_emplvl_pct_chg` | Over-the-year percentage change in the annual average employment level. |\n| `record.disclosure_code` | BLS suppression code indicating non-disclosure for confidentiality reasons, or null when data is published. |\n\n## Notes\n\n- The quarter parameter accepts values 1 through 4 or 'a'/'A' for full annual averages.\n- Requests return a not_found error status for unknown areas or missing series, with an issue code of not_published if the period has not yet been released.\n- If the combination of area, ownership, industry, and size is ambiguous, specify agglvl_code to select the exact aggregation level.\n- To check data availability before requesting specific cells, query [bls/qcew-status](/apis/bls/qcew-status).\n- Data comes from BLS labor statistics and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/bls/qcew-get",
+  "created_at": "2026-12-28T14:09:42.997Z"
+}

@@ -1,0 +1,63 @@
+{
+  "name": "dsld-od-nih/brand-products",
+  "display_name": "NIH Dietary Supplement Label Database Brand Products",
+  "type": "api",
+  "vendor": "NIH Dietary Supplement Label Database",
+  "vendor_slug": "dsld-od-nih",
+  "description": "List a brand's catalogue after finding the exact `brand_name` in search_labels or browse_brands.",
+  "tags": [
+    "api",
+    "dsld-od-nih",
+    "health"
+  ],
+  "capabilities": [
+    "api",
+    "dsld-od-nih",
+    "health"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/dsld-od-nih/brand-products"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "brand"
+    ],
+    "properties": {
+      "brand": {
+        "type": "string",
+        "example": "Nature's Way",
+        "description": "Brand name as DSLD spells it, e.g. `Nature's Way` (find it with browse_brands)"
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Zero-based offset of the first hit; pass `next_offset` from the previous page"
+      },
+      "page_size": {
+        "type": "number",
+        "example": 20,
+        "description": "Hits per page (1-50)"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NIH Dietary Supplement Label Database Brand Products API\n\nThis endpoint returns a paginated list of dietary supplement label summaries associated with a specific brand from the DSLD database. It requires an exact brand name string, matching the primary brand as well as associated sub-brands. Requests can be paginated using zero-based offset and page size parameters.\n\n## Use cases\n\n- Exporting the entire product catalog and label history for a specific supplement manufacturer.\n- Auditing off-market status and historical label entries across a brand's product line.\n- Retrieving direct links to PDF label files and product thumbnails for brand inventory displays.\n- Analyzing common ingredient groups and claim types utilized across a specific brand's offerings.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/dsld-od-nih/brand-products\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"brand\": \"Nature's Way\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `brand` | string | Yes | Brand name as DSLD spells it, e.g. `Nature's Way` (find it with browse_brands) |\n| `offset` | number | No | Zero-based offset of the first hit; pass `next_offset` from the previous page |\n| `page_size` | number | No | Hits per page (1-50) |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"brand\": \"Nature's Way\",\n  \"labels\": [\n    {\n      \"brand_name\": \"Nature's Way\",\n      \"claims\": [\n        {\n          \"code\": \"P0115\",\n          \"description\": \"All Other\"\n        }\n      ],\n      \"dsld_id\": 17949,\n      \"entry_date\": \"2013-01-25\",\n      \"events\": [\n        {\n          \"date\": \"2014-12-05\",\n          \"type\": \"Off Market\"\n        }\n      ],\n      \"full_name\": \"Urinary With Cranberry\",\n      \"ingredients\": [\n        {\n          \"category\": \"other\",\n          \"ingredient_group\": \"Calories\",\n          \"ingredient_id\": 284519,\n          \"name\": \"Calories\",\n          \"notes\": null,\n          \"unii_code\": null\n        }\n      ],\n      \"net_contents\": [\n        {\n          \"display\": \"100 Capsule(s)\",\n          \"order\": 1,\n          \"quantity\": 100,\n          \"unit\": \"Capsule(s)\"\n        }\n      ],\n      \"off_market\": true,\n      \"pdf_url\": \"https://api.ods.od.nih.gov/dsld/s3/pdf/17949.pdf\",\n      \"physical_state\": {\n        \"code\": \"E0159\",\n        \"description\": \"Capsule\"\n      },\n      \"product_type\": {\n        \"code\": \"A1306\",\n        \"description\": \"Botanical\"\n      },\n      \"thumbnail_url\": \"https://api.ods.od.nih.gov/dsld/s3/pdf/thumbnails/17949.jpg\",\n      \"upc_sku\": \"0 33674 79320 6\",\n      \"url\": \"https://dsld.od.nih.gov/label/17949\",\n      \"user_groups\": [\n        {\n          \"code\": \"P0250\",\n          \"daily_value_target_group\": \"Adults and children 4 or more years of age\",\n          \"description\": \"Adults and Children 4 years and above\"\n        }\n      ]\n    }\n  ],\n  \"next_offset\": 20,\n  \"observed_at_ms\": 1798476232189,\n  \"offset\": 0,\n  \"page_size\": 20,\n  \"source_url\": \"https://api.ods.od.nih.gov/dsld/v9/brand-products/?q=Nature%27s+Way&size=20&from=0\",\n  \"total_count\": 3498\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `brand` | The exact name of the brand queried in the request. |\n| `total_count` | The total number of product label records associated with the specified brand. |\n| `labels[].dsld_id` | The unique integer identifier assigned to the label in the DSLD database. |\n| `labels[].full_name` | The full commercial name of the dietary supplement product. |\n| `labels[].off_market` | A boolean indicating whether the product is no longer marketed (true) or remains actively sold (false). |\n| `labels[].pdf_url` | The URL pointing to the archived PDF document of the supplement facts label. |\n| `labels[].upc_sku` | The barcode UPC or SKU string printed on the product packaging. |\n| `labels[].ingredients[].name` | The specific chemical or botanical name of an ingredient listed on the product label. |\n| `labels[].physical_state.description` | The dosage form of the supplement, such as Capsule, Tablet, or Liquid. |\n| `next_offset` | The zero-based integer index to pass into subsequent requests to retrieve the next page of results. |\n\n## Notes\n\n- The `brand` parameter must match the exact spelling used in the database; discover valid names using [dsld-od-nih/browse-brands](/apis/dsld-od-nih/browse-brands) or [dsld-od-nih/search-labels](/apis/dsld-od-nih/search-labels).\n- Pagination is controlled using `offset` and `page_size` (accepting between 1 and 50 items per request), with `next_offset` supplied for subsequent requests.\n- Unknown brand names will result in a not_found error response rather than an empty list.\n- Data comes from NIH Dietary Supplement Label Database and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/dsld-od-nih/brand-products",
+  "created_at": "2026-12-28T14:31:34.547Z"
+}

@@ -1,0 +1,68 @@
+{
+  "name": "b3-com-br/index-portfolio",
+  "display_name": "B3 listed companies and indices Index Portfolio",
+  "type": "api",
+  "vendor": "B3 listed companies and indices",
+  "vendor_slug": "b3-com-br",
+  "description": "To get an index's composition; page through with `page` (default 120 rows covers IBOV in one call).",
+  "tags": [
+    "api",
+    "b3-com-br",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "b3-com-br",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/b3-com-br/index-portfolio"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "index"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page number."
+      },
+      "index": {
+        "type": "string",
+        "example": "IBOV",
+        "description": "Index acronym, e.g. `IBOV`."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 10,
+        "description": "Rows per page; B3 returns an empty page above 120."
+      },
+      "portfolio": {
+        "type": "string",
+        "example": "theoretical",
+        "description": "`theoretical`: current four-month portfolio; `day`: today's portfolio by sector with accumulated participation; `preview`: next rebalancing preview."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# B3 listed companies and indices Index Portfolio API\n\nThis API returns the constituents, theoretical quantities, and weighting percentages of indices listed on B3, such as IBOV, IBRX, or IFIX. It requires an index ticker acronym and accepts optional parameters for portfolio view type and pagination settings.\n\n## Use cases\n\n- Retrieve the current constituent weights and theoretical share counts for the Ibovespa (IBOV) index.\n- Monitor upcoming quarterly rebalancing changes by querying the preview portfolio.\n- Track daily sector allocations and accumulated sector weights using the day portfolio view.\n- Calculate index divisor adjustments using the reported index reductor and total theoretical quantity.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/b3-com-br/index-portfolio\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"index\": \"IBOV\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `index` | string | Yes | Index acronym, e.g. `IBOV`. |\n| `page` | number | No | 1-based page number. |\n| `page_size` | number | No | Rows per page; B3 returns an empty page above 120. |\n| `portfolio` | string | No | `theoretical`: current four-month portfolio; `day`: today's portfolio by sector with accumulated participation; `preview`: next rebalancing preview. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"constituents\": [\n    {\n      \"asset\": \"AMBEV S/A\",\n      \"code\": \"ABEV3\",\n      \"participation_accumulated_pct\": null,\n      \"participation_accumulated_pct_text\": null,\n      \"participation_pct\": 2.45,\n      \"participation_pct_text\": \"2,450\",\n      \"sector\": null,\n      \"theoretical_quantity\": 4043349180,\n      \"theoretical_quantity_text\": \"4.043.349.180\",\n      \"type\": \"ON\"\n    }\n  ],\n  \"country\": \"BR\",\n  \"index\": \"IBOV\",\n  \"next_page\": null,\n  \"observed_at_ms\": 1798474766685,\n  \"page\": 1,\n  \"page_size\": 120,\n  \"portfolio\": \"theoretical\",\n  \"source\": \"b3.com.br\",\n  \"total_pages\": 1,\n  \"total_records\": 76,\n  \"totals\": {\n    \"date\": null,\n    \"participation_pct\": 100,\n    \"participation_pct_text\": \"100,000\",\n    \"reductor\": 14030907.03256302,\n    \"reductor_text\": \"14.030.907,03256302\",\n    \"theoretical_quantity\": 93803750400,\n    \"theoretical_quantity_text\": \"93.803.750.400\"\n  },\n  \"url\": \"https://sistemaswebb3-listados.b3.com.br/indexPage/theorical/IBOV?language=pt-br\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `constituents[].code` | The trading ticker symbol of the constituent asset on B3. |\n| `constituents[].asset` | The company or fund name associated with the constituent stock. |\n| `constituents[].type` | The share classification, such as common (ON) or preferred (PN), including governance tags like NM. |\n| `constituents[].theoretical_quantity` | The total number of shares of the asset included in the theoretical portfolio calculation. |\n| `constituents[].participation_pct` | The asset's relative weight in the index represented as a percentage from 0 to 100. |\n| `totals.reductor` | The index divisor value used to calculate the index level from total market capitalization. |\n| `totals.theoretical_quantity` | The sum of all theoretical share quantities across all constituents in the index. |\n| `total_records` | The total count of constituent assets in the selected index portfolio. |\n\n## Notes\n\n- The `portfolio` parameter accepts `theoretical` for the active four-month composition, `day` for daily sector-grouped allocations, or `preview` for upcoming rebalancing drafts.\n- The `page_size` parameter supports up to 120 items per request; setting it higher returns an empty page from B3.\n- To look up valid index acronyms or see available index listings, use the [b3-com-br/stock-indices](/apis/b3-com-br/stock-indices) API.\n- Data comes from B3 listed companies and indices and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/b3-com-br/index-portfolio",
+  "created_at": "2026-12-28T14:03:27.872Z"
+}

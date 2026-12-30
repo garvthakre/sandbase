@@ -1,0 +1,87 @@
+{
+  "name": "archives/search-records",
+  "display_name": "National Archives (NARA) Catalog Search Records",
+  "type": "api",
+  "vendor": "National Archives (NARA) Catalog",
+  "vendor_slug": "archives",
+  "description": "Searching US National Archives historical documents, federal records, photographs, treaties, and digitized archival holdings.",
+  "tags": [
+    "api",
+    "archives",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "archives",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/archives/search-records"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "1-based page number."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Results per page (default 20, max 100)."
+      },
+      "query": {
+        "type": "string",
+        "example": "Constitution of the United States",
+        "description": "Full-text search query. Terms can be joined with one AND, OR or NOT: whaling AND logbook. When the terms are quoted, put parentheses around them with a space inside each: ( \"Valley Forge\" AND \"George Washington\" )."
+      },
+      "end_date": {
+        "type": "string",
+        "description": "Optional end year or YYYY-MM-DD filter."
+      },
+      "start_date": {
+        "type": "string",
+        "description": "Optional start year or YYYY-MM-DD filter."
+      },
+      "record_type": {
+        "type": "string",
+        "description": "Optional record type filter (e.g. description)."
+      },
+      "continuation": {
+        "type": "string",
+        "description": "Opaque continuation cursor returned by the previous page."
+      },
+      "available_online": {
+        "type": "boolean",
+        "example": false,
+        "description": "When true, return only records with digitized online objects."
+      },
+      "level_of_description": {
+        "type": "string",
+        "example": "item",
+        "description": "Optional archival hierarchy level filter."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# National Archives (NARA) Catalog Search Records API\n\nThis API searches the US National Archives and Records Administration (NARA) Catalog and returns matching archival record descriptions. Requests accept full-text queries along with optional filters for online availability, archival hierarchy level, record type, and date ranges.\n\n## Use cases\n\n- Locating digitized historical documents and treaties held across National Archives facilities.\n- Filtering federal records by archival hierarchy levels such as items or file units.\n- Finding primary source materials and photographic collections by keyword and date range.\n- Retrieving National Archives identifier (na_id) numbers to inspect full record details with [archives/get-record](/apis/archives/get-record).\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/archives/search-records\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"limit\": 10, \"query\": \"Constitution of the United States\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `available_online` | boolean | No | When true, return only records with digitized online objects. |\n| `continuation` | string | No | Opaque continuation cursor returned by the previous page. |\n| `end_date` | string | No | Optional end year or YYYY-MM-DD filter. |\n| `level_of_description` | string | No | Optional archival hierarchy level filter. |\n| `limit` | number | No | Results per page (default 20, max 100). |\n| `page` | number | No | 1-based page number. |\n| `query` | string | No | Full-text search query. Terms can be joined with one AND, OR or NOT: whaling AND logbook. When the terms are quoted, put parentheses around them with a space inside each: ( \"Valley Forge\" AND \"George Washington\" ). |\n| `record_type` | string | No | Optional record type filter (e.g. description). |\n| `start_date` | string | No | Optional start year or YYYY-MM-DD filter. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"items\": [\n    {\n      \"access_restriction\": \"Unrestricted\",\n      \"digital_object_count\": 9,\n      \"general_records_types\": [\n        \"Textual Records\"\n      ],\n      \"holding_location\": \"National Archives at Washington, DC - Textual Reference\",\n      \"level_of_description\": \"item\",\n      \"na_id\": \"1667751\",\n      \"record_group_number\": \"11\",\n      \"record_type\": \"description\",\n      \"scope_and_content\": null,\n      \"title\": \"Constitution of the United States\",\n      \"url\": \"https://catalog.archives.gov/id/1667751\",\n      \"use_restriction\": \"Unrestricted\"\n    }\n  ],\n  \"page\": 1,\n  \"total\": 576658\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `items[].na_id` | Unique National Archives identifier string for the catalog record. |\n| `items[].title` | Official title or name assigned to the archival record. |\n| `items[].level_of_description` | Archival hierarchy tier for the entry, such as 'item' or 'fileUnit'. |\n| `items[].digital_object_count` | Total count of digitized media files attached to this record. |\n| `items[].holding_location` | Specific National Archives facility or branch currently storing the physical record. |\n| `items[].record_group_number` | Government agency record group identifier assigned to the document collection. |\n| `items[].scope_and_content` | Narrative summary describing the subject matter and contents of the record, or null if unprovided. |\n| `items[].url` | Direct URL to view the catalog entry on the public National Archives website. |\n| `page` | Current 1-based page number of the returned result set. |\n| `total` | Total number of records matching the search criteria across all pages. |\n\n## Notes\n\n- Results default to 20 items per page with a maximum limit of 100, navigable via the 'page' parameter or 'continuation' tokens.\n- Search queries support boolean operators (AND, OR, NOT); when searching quoted phrases, wrap them in parentheses with internal spaces: ( \"Valley Forge\" AND \"George Washington\" ).\n- Date parameters ('start_date' and 'end_date') accept either a four-digit year (YYYY) or standard YYYY-MM-DD formats.\n- Use [archives/get-record](/apis/archives/get-record) with the returned 'na_id' to retrieve comprehensive metadata for a specific record.\n- Data comes from National Archives (NARA) Catalog and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/archives/search-records",
+  "created_at": "2026-12-28T04:16:33.295Z"
+}

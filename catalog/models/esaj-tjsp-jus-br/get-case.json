@@ -1,0 +1,69 @@
+{
+  "name": "esaj-tjsp-jus-br/get-case",
+  "display_name": "TJSP e-SAJ case records Get Case",
+  "type": "api",
+  "vendor": "TJSP e-SAJ case records",
+  "vendor_slug": "esaj-tjsp-jus-br",
+  "description": "After search_cases, or when you already have a CNJ number or a show.do URL.",
+  "tags": [
+    "api",
+    "esaj-tjsp-jus-br",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "esaj-tjsp-jus-br",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/esaj-tjsp-jus-br/get-case"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A pasted https://esaj.tjsp.jus.br/cpopg/show.do?processo.codigo=... or /cposg/show.do?... URL."
+      },
+      "foro": {
+        "type": "number",
+        "example": 10,
+        "description": "processo.foro for a first-instance codigo (from search_cases foro_code). Optional: show.do answers without it."
+      },
+      "codigo": {
+        "type": "string",
+        "description": "processo.codigo from search_cases (13 characters). Pattern: ^[A-Za-z0-9]{13}$."
+      },
+      "instance": {
+        "type": "string",
+        "example": "first",
+        "description": "Which instance's record to read. Overridden by the application in url when url is given."
+      },
+      "case_number": {
+        "type": "string",
+        "example": "1109832-78.2026.8.26.0053",
+        "description": "CNJ number NNNNNNN-DD.AAAA.8.26.OOOO (punctuation optional). On the second instance a number that matches several appeals fails with invalid_input listing their codes."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# TJSP e-SAJ case records Get Case API\n\nThis API retrieves a public court case record from the Tribunal de Justiça de São Paulo (TJSP) e-SAJ portal. It returns metadata such as court assignment, judge, claim value, subjects, involved parties, legal representatives, and listed petitions. A case can be queried by its CNJ case number, internal e-SAJ codigo, or direct show.do page URL.\n\n## Use cases\n\n- Look up case parties, judges, and claim amounts using an identified CNJ number.\n- Retrieve complete case details following up on results from search queries.\n- Audit active legal representatives and opposing counsel assigned to a lawsuit.\n- Extract filed petitions, related cases, and hearing schedules for a specific proceeding.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/esaj-tjsp-jus-br/get-case\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"case_number\": \"1109832-78.2026.8.26.0053\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `case_number` | string | No | CNJ number NNNNNNN-DD.AAAA.8.26.OOOO (punctuation optional). On the second instance a number that matches several appeals fails with invalid_input listing their codes. |\n| `codigo` | string | No | processo.codigo from search_cases (13 characters). Pattern: ^[A-Za-z0-9]{13}$. |\n| `foro` | number | No | processo.foro for a first-instance codigo (from search_cases foro_code). Optional: show.do answers without it. |\n| `instance` | string | No | Which instance's record to read. Overridden by the application in url when url is given. |\n| `url` | string | No | A pasted https://esaj.tjsp.jus.br/cpopg/show.do?processo.codigo=... or /cposg/show.do?... URL. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"area\": \"Cível\",\n  \"case_number\": \"1109832-78.2026.8.26.0053\",\n  \"claim_value\": \"R$ 3.793.300,14\",\n  \"class\": \"Procedimento Comum Cível\",\n  \"codigo\": \"1H0010UBT0000\",\n  \"control_number\": \"2026/001392\",\n  \"court\": \"1ª Vara de Fazenda Pública\",\n  \"distributed_at\": \"2026-07-20\",\n  \"distribution\": \"20/07/2026 às 12:14 - Livre\",\n  \"first_instance_cases\": [],\n  \"foro\": \"Foro Central - Fazenda Pública/Acidentes\",\n  \"foro_code\": 53,\n  \"hearings\": [],\n  \"incidents\": [],\n  \"instance\": \"first\",\n  \"judge\": \"Tainá Passamani Correa\",\n  \"judging_body\": null,\n  \"judgments\": [],\n  \"observed_at_ms\": 1798476620900,\n  \"origin\": null,\n  \"other_subjects\": \"Contratos Administrativos\",\n  \"parties\": [\n    {\n      \"name\": \"Softplan Planejamento e Sistemas Ltda\",\n      \"representatives\": [\n        {\n          \"name\": \"Rafael de Alencar Araripe Carneiro\",\n          \"role\": \"Advogado\"\n        }\n      ],\n      \"role\": \"Reqte\"\n    }\n  ],\n  \"petitions\": [\n    {\n      \"date\": \"2026-07-21\",\n      \"type\": \"Emenda à Inicial\"\n    }\n  ],\n  \"rapporteur\": null,\n  \"related_cases\": [],\n  \"section\": null,\n  \"subject\": \"Nulidade / Anulação\",\n  \"url\": \"https://esaj.tjsp.jus.br/cpopg/show.do?processo.codigo=1H0010UBT0000&processo.foro=53\",\n  \"volume\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `case_number` | The standard CNJ case identifier formatted as NNNNNNN-DD.AAAA.8.26.OOOO. |\n| `claim_value` | The declared monetary value of the claim in Brazilian Real, formatted as a currency string. |\n| `court` | The judicial branch or court unit handling the proceeding. |\n| `judge` | The name of the presiding judge assigned to the case. |\n| `parties[].name` | The full legal name of an involved party. |\n| `parties[].role` | The procedural role of the party in the lawsuit, such as Reqte or Reqda. |\n| `parties[].representatives[].name` | The name of the legal representative or attorney representing the party. |\n| `petitions[].date` | The submission date of the petition formatted as YYYY-MM-DD. |\n| `petitions[].type` | The descriptive classification or title of the filed petition. |\n| `url` | The canonical source URL of the case record on the e-SAJ portal. |\n\n## Notes\n\n- Cases can be identified using `case_number`, `codigo` (plus `foro` for first instance), or a direct `url`; cases that do not exist return `not_found`, while sealed cases return `upstream_blocked`.\n- Docket movements are not included in this response; fetch them via [esaj-tjsp-jus-br/get-case-movements](/apis/esaj-tjsp-jus-br/get-case-movements).\n- Use [esaj-tjsp-jus-br/search-cases](/apis/esaj-tjsp-jus-br/search-cases) to locate `case_number` or `codigo` values before retrieving detailed records.\n- In second-instance queries, if a single CNJ number maps to multiple appeals, the request returns an `invalid_input` error listing the matching codes.\n- Data comes from TJSP e-SAJ case records and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/esaj-tjsp-jus-br/get-case",
+  "created_at": "2026-12-28T14:33:52.867Z"
+}

@@ -1,0 +1,68 @@
+{
+  "name": "valyu/economic-indicators-search",
+  "display_name": "Valyu Economic Indicators Search",
+  "type": "api",
+  "vendor": "Valyu",
+  "vendor_slug": "valyu",
+  "description": "Find US Bureau of Labor Statistics series and World Bank indicators in natural language.",
+  "tags": [
+    "api",
+    "valyu",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "valyu",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/valyu/economic-indicators-search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "query": {
+        "type": "string",
+        "example": "United States unemployment rate",
+        "description": "Natural-language search, such as \"United States unemployment rate\"."
+      },
+      "max_num_results": {
+        "type": "number",
+        "example": 5,
+        "description": "How many results to return, 1 to 10. Default 5. The price is the same for any count."
+      },
+      "included_sources": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Datasets to search, from valyu/valyu-bls, valyu/valyu-worldbank-indicators. Default: all of them."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.1)",
+    "formula_variables": [],
+    "reference_price": 0.1
+  },
+  "readme": "# Valyu Economic Indicators Search API\n\nThis API returns macroeconomic time series from the US Bureau of Labor Statistics and the World Bank based on natural-language searches. It requires a query string and accepts optional parameters to limit the result count or filter by data source. Each result includes historical data records, series metadata, and a relevance score.\n\n## Use cases\n\n- Retrieve historical US unemployment figures to evaluate labor market trends.\n- Search for World Bank GDP and inflation metrics for international economic comparisons.\n- Pull consumer price index series to adjust financial models for inflation.\n- Gather employment and wage statistics to feed automated research dashboards.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/valyu/economic-indicators-search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"United States unemployment rate\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `query` | string | Yes | Natural-language search, such as \"United States unemployment rate\". |\n| `max_num_results` | number | No | How many results to return, 1 to 10. Default 5. The price is the same for any count. |\n| `included_sources` | array<string> | No | Datasets to search, from valyu/valyu-bls, valyu/valyu-worldbank-indicators. Default: all of them. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"query\": \"United States unemployment rate\",\n  \"results\": [\n    {\n      \"content\": [\n        {\n          \"date\": \"2026-11-01\",\n          \"period_info\": {\n            \"period\": \"M11\",\n            \"period_name\": \"November\",\n            \"year\": 2026\n          },\n          \"value\": 4\n        }\n      ],\n      \"data_type\": \"structured\",\n      \"id\": \"valyu/valyu-bls:bls:LNS14000000:0:2022-01-01:2026-11-01\",\n      \"image_url\": null,\n      \"length\": 6445,\n      \"metadata\": {\n        \"period\": {\n          \"end\": \"2026\",\n          \"start\": \"2022\"\n        },\n        \"series_info\": {\n          \"count\": 58,\n          \"frequency\": \"Monthly\",\n          \"series_id\": \"LNS14000000\",\n          \"title\": \"Unemployment rate (U-3), SA\",\n          \"units\": \"Percent\"\n        },\n        \"vintage\": \"latest_revision\"\n      },\n      \"relevance_score\": 0.97,\n      \"source\": \"valyu/valyu-bls\",\n      \"source_type\": \"data\",\n      \"title\": \"BLS Unemployment rate (U-3), SA (Percent)\",\n      \"url\": \"https://data.bls.gov/timeseries/LNS14000000\"\n    }\n  ],\n  \"results_by_source\": {\n    \"proprietary\": 1,\n    \"web\": 0\n  },\n  \"total_characters\": 6445\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `results[].id` | Unique identifier for the time series containing the source, series code, and covered date range. |\n| `results[].title` | Official title of the indicator series, including adjustment status and measurement units. |\n| `results[].relevance_score` | Relevance ranking of the result against the search query on a scale up to 1.0. |\n| `results[].content[].date` | Observation date for the data point formatted as YYYY-MM-DD. |\n| `results[].content[].value` | Recorded numerical value for the indicator at the given period. |\n| `results[].content[].period_info.period_name` | Calendar period name for the observation, such as the month or quarter. |\n| `results[].metadata.series_info.units` | Unit of measurement applied to the values, such as Percent. |\n| `results[].metadata.series_info.frequency` | Reporting frequency of the time series, such as Monthly or Annual. |\n| `total_characters` | Total character count across all returned result payloads. |\n\n## Notes\n\n- The `max_num_results` parameter accepts integers from 1 to 10, defaulting to 5.\n- Results can be restricted to specific providers by supplying `valyu/valyu-bls` or `valyu/valyu-worldbank-indicators` in `included_sources`.\n- Individual result content strings are capped at 25,000 characters.\n- To retrieve asset and market data alongside economic series, see [valyu/stocks-search](/apis/valyu/stocks-search) and [valyu/forex-search](/apis/valyu/forex-search).\n- Data comes from Valyu and is returned as the source publishes it.\n\n## Pricing\n\n$0.1 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/valyu/economic-indicators-search",
+  "created_at": "2026-12-28T15:37:43.464Z"
+}

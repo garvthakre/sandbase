@@ -1,0 +1,68 @@
+{
+  "name": "homes-co-jp/search-buildings",
+  "display_name": "LIFULL HOME'S Search Buildings",
+  "type": "api",
+  "vendor": "LIFULL HOME'S",
+  "vendor_slug": "homes-co-jp",
+  "description": "Search buildings in Japan by address or name keyword. Get building identifiers, transit access, year built, layout types, and active listing statuses.",
+  "tags": [
+    "api",
+    "homes-co-jp",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "homes-co-jp",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/homes-co-jp/search-buildings"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "keyword"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Result page, 1-based (the site's ?page= parameter)."
+      },
+      "sort": {
+        "type": "string",
+        "example": "recommend",
+        "description": "Site sort order: recommend (おすすめ順), newdate (更新順), period (newest built first), address (grouped by address)."
+      },
+      "keyword": {
+        "type": "string",
+        "example": "フィオーネ亀有",
+        "description": "Address (prefecture/city/town/block, Japanese) or building name; must contain a non-whitespace character."
+      },
+      "open_only": {
+        "type": "boolean",
+        "example": false,
+        "description": "Only buildings with a current listing (the site's 募集中のみ switch, cond[open]=1)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# LIFULL HOME'S Search Buildings API\n\nThis API searches the LIFULL HOME'S building database using a Japanese street address or building name. It returns summary records containing building identifiers, addresses, transit access, year built, layout types, and active listing statuses.\n\n## Use cases\n\n- Resolve a Japanese address or building name into an archive building identifier.\n- Locate buildings in a specific block or neighborhood that currently have available vacancies.\n- Retrieve basic structural specifications such as layout types, floor-area ranges, and construction year.\n- Compare walking times to the nearest train stations across buildings matching a project or property name.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/homes-co-jp/search-buildings\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"keyword\": \"フィオーネ亀有\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `keyword` | string | Yes | Address (prefecture/city/town/block, Japanese) or building name; must contain a non-whitespace character. |\n| `open_only` | boolean | No | Only buildings with a current listing (the site's 募集中のみ switch, cond[open]=1). |\n| `page` | number | No | Result page, 1-based (the site's ?page= parameter). |\n| `sort` | string | No | Site sort order: recommend (おすすめ順), newdate (更新順), period (newest built first), address (grouped by address). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"buildings\": [\n    {\n      \"access\": \"亀有駅 徒歩10分\",\n      \"address\": \"足立区中川1丁目12-1\",\n      \"area_text\": \"16.02m2～16.1m2\",\n      \"building_id\": \"48701552\",\n      \"built_text\": \"2026年5月（築1年）\",\n      \"currently_listed\": true,\n      \"layout\": \"1R\",\n      \"listing_kinds\": [\n        \"賃貸\"\n      ],\n      \"name\": \"フィオーネ亀有\",\n      \"property_type\": \"マンション\",\n      \"url\": \"https://www.homes.co.jp/archive/b-48701552/\"\n    }\n  ],\n  \"keyword\": \"フィオーネ亀有\",\n  \"next_page\": null,\n  \"observed_at_ms\": 1798476519576,\n  \"open_only\": false,\n  \"page\": 1,\n  \"sort\": \"recommend\",\n  \"source_url\": \"https://www.homes.co.jp/archive/list/search/?keyword=%E3%83%95%E3%82%A3%E3%82%AA%E3%83%BC%E3%83%8D%E4%BA%80%E6%9C%89\",\n  \"total\": 2\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `buildings[]` | List of building records matching the keyword search. |\n| `buildings[].building_id` | Archive building identifier string used for detailed property lookups. |\n| `buildings[].name` | Official name of the building. |\n| `buildings[].address` | Street address including ward/city, district, and block number. |\n| `buildings[].access` | Nearest station name and estimated walking time in minutes. |\n| `buildings[].area_text` | Floor area range across units in the building, formatted in square meters. |\n| `buildings[].built_text` | Year and month of construction, including relative building age or completion status. |\n| `buildings[].currently_listed` | Boolean flag indicating whether any unit in the building is currently listed for rent or sale. |\n| `buildings[].property_type` | Property classification category, such as mansion (マンション). |\n| `total` | Total number of buildings found matching the search criteria. |\n\n## Notes\n\n- Search matches substrings; entering a block address returns both the target building and any neighboring properties whose address contains that string.\n- Results are paginated using the 1-based `page` parameter, with `next_page` returning `null` when no further pages exist.\n- Set `open_only` to `true` to filter results strictly to buildings that have current listings.\n- Use the returned `building_id` with [homes-co-jp/get-building](/apis/homes-co-jp/get-building) to fetch complete building details.\n- Data comes from LIFULL HOME'S and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/homes-co-jp/search-buildings",
+  "created_at": "2026-12-28T14:48:28.355Z"
+}

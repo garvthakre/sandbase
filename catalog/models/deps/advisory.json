@@ -1,0 +1,53 @@
+{
+  "name": "deps/advisory",
+  "display_name": "deps.dev Advisory",
+  "type": "api",
+  "vendor": "deps.dev",
+  "vendor_slug": "deps",
+  "description": "Expand an advisory id from `version.advisory_ids` or `dependencies`: what it is, how severe, which versions are affected and which fix it.",
+  "tags": [
+    "api",
+    "deps",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "deps",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/deps/advisory"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "id"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "example": "GHSA-gc5v-m9x4-r6x2",
+        "description": "Advisory id as deps.dev keys it, normally a GHSA id (`GHSA-gc5v-m9x4-r6x2`)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# deps.dev Advisory API\n\nThe deps.dev Advisory API retrieves complete security vulnerability details for a given advisory identifier, typically a GHSA ID. It returns advisory metadata including title, description, CVSS scores, related CVE aliases, disclosure timestamps, and lists of affected and unaffected package versions. The endpoint requires a single advisory ID string.\n\n## Use cases\n\n- Look up full vulnerability context using advisory IDs returned by the package version or dependency endpoints.\n- Determine the exact fixed version of a package to remediate a detected vulnerability.\n- Map platform-specific GHSA identifiers to common industry aliases like CVE or PYSEC IDs.\n- Evaluate security risk based on CVSS v3 metrics and severity ratings.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/deps/advisory\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"id\": \"GHSA-gc5v-m9x4-r6x2\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `id` | string | Yes | Advisory id as deps.dev keys it, normally a GHSA id (`GHSA-gc5v-m9x4-r6x2`). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"aliases\": [\n    \"CVE-2026-25645\"\n  ],\n  \"cvss3_score\": 4.4,\n  \"description\": \"### Impact\\nThe `requests.utils.extract_zipped_paths()` utility function uses a predictable filename when extracting files from zip archives into the system t...\",\n  \"disclosed_at\": 1774457788,\n  \"github_severity\": \"MODERATE\",\n  \"id\": \"GHSA-gc5v-m9x4-r6x2\",\n  \"indexed_at\": 1798461048,\n  \"observed_at_ms\": 1798475300167,\n  \"packages\": [\n    {\n      \"affected_ranges\": \"{[0.0.0.dev0:2.33.0)}\",\n      \"affected_version_count\": 155,\n      \"affected_versions\": [\n        \"2.32.5\"\n      ],\n      \"name\": \"requests\",\n      \"raw_affected\": \"Introduced: 0, Fixed: 2.33.0\",\n      \"system\": \"PYPI\",\n      \"unaffected_version_count\": 6,\n      \"unaffected_versions\": [\n        \"2.34.2\"\n      ],\n      \"url\": \"https://deps.dev/pypi/requests\"\n    }\n  ],\n  \"reference_urls\": [\n    \"https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/03/GHSA-gc5v-m9x4-r6x2/GHSA-gc5v-m9x4-r6x2.json\"\n  ],\n  \"severity\": \"UNKNOWN\",\n  \"source\": \"OSV\",\n  \"source_advisory_url\": \"https://osv.dev/vulnerability/GHSA-gc5v-m9x4-r6x2\",\n  \"source_url\": \"https://deps.dev/_/advisory/osv/GHSA-gc5v-m9x4-r6x2\",\n  \"title\": \"Requests has Insecure Temp File Reuse in its extract_zipped_paths() utility function\",\n  \"url\": \"https://deps.dev/advisory/osv/GHSA-gc5v-m9x4-r6x2\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `id` | The primary identifier for the advisory as indexed by deps.dev, such as a GitHub Security Advisory ID. |\n| `aliases[]` | Alternative cross-referenced identifiers for the same vulnerability, including CVE and ecosystem-specific IDs. |\n| `cvss3_score` | The Common Vulnerability Scoring System (CVSS) version 3 base score, represented as a decimal number up to 10.0. |\n| `disclosed_at` | The public disclosure timestamp of the advisory, expressed in Unix epoch seconds. |\n| `github_severity` | The qualitative severity level assigned by GitHub, such as MODERATE or HIGH. |\n| `packages[].name` | The name of the software package affected by the advisory. |\n| `packages[].system` | The package ecosystem to which the affected package belongs, such as PYPI or NPM. |\n| `packages[].affected_ranges` | The string representation of the version range intervals impacted by the vulnerability. |\n| `packages[].unaffected_versions[]` | Specific version strings that are verified not to be vulnerable, including patched releases. |\n| `reference_urls[]` | External URLs related to the advisory, including source code repositories, commits, and database records. |\n\n## Notes\n\n- The `id` parameter expects an advisory identifier as indexed by deps.dev, usually starting with `GHSA-`; invalid or unknown IDs return a `not_found` error.\n- You can extract advisory IDs to query this endpoint from the `version.advisory_ids` list in [deps/version](/apis/deps/version) or from [deps/dependencies](/apis/deps/dependencies).\n- Timestamps are split across formats: `disclosed_at` and `indexed_at` are in Unix epoch seconds, while `observed_at_ms` is in milliseconds.\n- Data comes from deps.dev and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/deps/advisory",
+  "created_at": "2026-12-28T14:29:36.652Z"
+}

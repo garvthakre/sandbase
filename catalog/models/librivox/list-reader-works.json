@@ -1,0 +1,70 @@
+{
+  "name": "librivox/list-reader-works",
+  "display_name": "LibriVox audiobooks List Reader Works",
+  "type": "api",
+  "vendor": "LibriVox audiobooks",
+  "vendor_slug": "librivox",
+  "description": "Given a reader id (from get_audiobook sections[].readers[].reader_id or a https://librivox.org/reader/{id} URL) to list the projects they read, page by page.",
+  "tags": [
+    "api",
+    "librivox",
+    "media"
+  ],
+  "capabilities": [
+    "api",
+    "librivox",
+    "media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/librivox/list-reader-works"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Reader page URL https://librivox.org/reader/{id}. Either reader_id or url."
+      },
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "1-based page (default 1); pass next_page to continue."
+      },
+      "sort": {
+        "type": "string",
+        "example": "alpha",
+        "description": "alpha (default) or catalog_date (newest first)"
+      },
+      "reader_id": {
+        "type": "string",
+        "example": "5717",
+        "description": "Reader id, numeric string (e.g. 5717). Either reader_id or url. Pattern: ^[0-9]{1,9}$."
+      },
+      "project_type": {
+        "type": "string",
+        "example": "either",
+        "description": "either (default), solo or group (collaborative) projects"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# LibriVox audiobooks List Reader Works API\n\nReturns a paginated list of LibriVox audiobook projects narrated by a specific reader. It requires either a numeric reader identifier or the reader's catalog profile URL. Optional parameters allow sorting by title or catalog date and filtering by solo or collaborative works.\n\n## Use cases\n\n- List all audiobooks narrated by a specific reader identified through [librivox/get-audiobook](/apis/librivox/get-audiobook).\n- Filter a narrator's catalog to display only solo performance projects.\n- Retrieve direct zip download links and cover art for audiobooks associated with a specific reader.\n- Track newly cataloged releases for a chosen narrator by sorting works by catalog date.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/librivox/list-reader-works\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"reader_id\": \"5717\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `page` | number | No | 1-based page (default 1); pass next_page to continue. |\n| `project_type` | string | No | either (default), solo or group (collaborative) projects |\n| `reader_id` | string | No | Reader id, numeric string (e.g. 5717). Either reader_id or url. Pattern: ^[0-9]{1,9}$. |\n| `sort` | string | No | alpha (default) or catalog_date (newest first) |\n| `url` | string | No | Reader page URL https://librivox.org/reader/{id}. Either reader_id or url. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 25,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798478132176,\n  \"page\": 1,\n  \"project_type\": \"either\",\n  \"reader_id\": \"5717\",\n  \"reader_url\": \"https://librivox.org/reader/5717\",\n  \"sort\": \"alpha\",\n  \"source_url\": \"https://librivox.org/reader/get_results?primary_key=5717&search_category=reader&sub_category=&search_page=1&search_order=alpha&project_type=either\",\n  \"total_pages\": 20,\n  \"works\": [\n    {\n      \"author\": {\n        \"dob\": \"1861\",\n        \"dod\": \"1947\",\n        \"id\": \"4741\",\n        \"name\": \"Marshall Saunders\",\n        \"url\": \"https://librivox.org/author/4741\"\n      },\n      \"cover_url\": \"https://archive.org/download/tilda_jane_1704_librivox/tilda_jane_1704_thumb.jpg\",\n      \"download_size\": \"157MB\",\n      \"download_url\": \"https://archive.org/compress/tilda_jane_1704_librivox/formats=64KBPS MP3&file=/tilda_jane_1704_librivox.zip\",\n      \"language\": \"English\",\n      \"project_type\": \"Collaborative\",\n      \"result_type\": null,\n      \"slug\": \"tilda-jane-by-marshall-saunders\",\n      \"status\": \"Complete\",\n      \"title\": \"'Tilda Jane\",\n      \"url\": \"https://librivox.org/tilda-jane-by-marshall-saunders/\"\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of audiobook works returned in the current response page. |\n| `next_page` | The 1-based index of the subsequent page, or null if on the last page. |\n| `total_pages` | The total number of available pagination pages for the query. |\n| `works[].title` | The title of the audiobook release. |\n| `works[].author.name` | The full name of the author of the recorded work. |\n| `works[].project_type` | The recording format classification, indicating whether the project is Solo or Collaborative. |\n| `works[].status` | The completion status of the audiobook project, such as Complete. |\n| `works[].download_size` | The file size of the full audiobook zip archive, expressed with unit suffixes like MB. |\n| `works[].download_url` | The direct URL to download the full audiobook recording packaged in a zip file. |\n| `works[].cover_url` | The image URL for the audiobook's thumbnail cover art. |\n\n## Notes\n\n- You must supply either 'reader_id' (a numeric string matching '^[0-9]{1,9}$') or a full profile 'url' matching https://librivox.org/reader/{id}.\n- Pagination is 1-based via the 'page' parameter; use the returned 'next_page' value to step through subsequent result sets up to 'total_pages'.\n- Filter between collaborative and single-narrator books by setting 'project_type' to 'solo', 'group', or 'either'.\n- Reader IDs can be obtained from the section reader listings returned by [librivox/get-audiobook](/apis/librivox/get-audiobook).\n- Data comes from LibriVox audiobooks and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/librivox/list-reader-works",
+  "created_at": "2026-12-28T14:56:11.669Z"
+}

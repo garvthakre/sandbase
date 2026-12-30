@@ -1,0 +1,53 @@
+{
+  "name": "recreation/campsite",
+  "display_name": "Recreation.gov Campsite",
+  "type": "api",
+  "vendor": "Recreation.gov",
+  "vendor_slug": "recreation",
+  "description": "Full detail and open nights for one campsite_id from `campsites` or `campground_availability`.",
+  "tags": [
+    "api",
+    "recreation",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "recreation",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/recreation/campsite"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "campsite_id"
+    ],
+    "properties": {
+      "campsite_id": {
+        "type": "string",
+        "example": "105",
+        "description": "Recreation.gov campsite id (digits), e.g. from `search`, or a pasted https://www.recreation.gov/camping/campsites/{id} URL."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Recreation.gov Campsite API\n\nThe Recreation.gov Campsite API returns detailed specifications, rules, equipment restrictions, and published booking availability for a single campsite. It requires a numeric campsite ID or a direct Recreation.gov campsite URL as input. Unrecognized identifiers return a not_found error status.\n\n## Use cases\n\n- Verify maximum vehicle length and allowed equipment types before booking an RV site.\n- Display check-in times, fire regulations, and accessibility features for a specific site.\n- Inspect the full calendar list of unreserved nights across a campsite's published schedule.\n- Confirm site-specific geographic coordinates, loop locations, and visitor capacity limits.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/recreation/campsite\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"campsite_id\": \"105\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `campsite_id` | string | Yes | Recreation.gov campsite id (digits), e.g. from `search`, or a pasted https://www.recreation.gov/camping/campsites/{id} URL. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"availability_summary\": {\n    \"available_dates\": [\n      \"2026-12-29\"\n    ],\n    \"first_date\": \"2026-12-18\",\n    \"last_date\": \"2028-12-31\",\n    \"nights_published\": 745,\n    \"status_counts\": {\n      \"available\": 9,\n      \"closed\": 6,\n      \"not_reservable\": 0,\n      \"not_yet_released\": 584,\n      \"open\": 7,\n      \"other\": 0,\n      \"reserved\": 139\n    }\n  },\n  \"campground_id\": \"232447\",\n  \"campground_source_url\": \"https://www.recreation.gov/camping/campgrounds/232447\",\n  \"campsite_id\": \"105\",\n  \"campsite_type\": \"STANDARD NONELECTRIC\",\n  \"capacity_rating\": \"Single\",\n  \"equipment_details\": [\n    {\n      \"code\": \"driveway_entry\",\n      \"name\": \"Driveway Entry\",\n      \"value\": \"Back-in\"\n    }\n  ],\n  \"is_accessible\": false,\n  \"latitude\": 37.73799345,\n  \"longitude\": -119.5643068,\n  \"loop\": \"Upper Pines\",\n  \"max_people\": 6,\n  \"min_people\": 0,\n  \"name\": \"001\",\n  \"notices\": [\n    {\n      \"text\": \"<p><strong>If arriving one or more days late, call (209) 372-8502; your reservation will be cancelled if we do not hear from you by 12 PM (Noon) PST on the d...\",\n      \"type\": \"info\"\n    }\n  ],\n  \"observed_at_ms\": 1798473192992,\n  \"permitted_equipment\": [\n    {\n      \"max_length\": 0,\n      \"name\": \"Tent\"\n    }\n  ],\n  \"reserve_type\": \"Site-Specific\",\n  \"site_details\": [\n    {\n      \"code\": \"campfire_allowed\",\n      \"name\": \"Campfire Allowed\",\n      \"value\": \"Yes\"\n    }\n  ],\n  \"source_url\": \"https://www.recreation.gov/camping/campsites/105\",\n  \"status\": \"Open\",\n  \"type_of_use\": \"Overnight\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `campsite_id` | The unique numeric identifier of the campsite as a string. |\n| `campground_id` | The identifier of the parent campground containing this campsite. |\n| `campsite_type` | The classification of the site, such as STANDARD NONELECTRIC. |\n| `is_accessible` | Boolean flag indicating whether the campsite meets accessibility standards. |\n| `latitude` | The geographic latitude coordinate of the site in decimal degrees. |\n| `longitude` | The geographic longitude coordinate of the site in decimal degrees. |\n| `availability_summary.available_dates[]` | List of calendar dates in YYYY-MM-DD format where the site is currently available to book. |\n| `availability_summary.status_counts` | Object detailing the total count of nights broken down by status, such as available, reserved, or not_yet_released. |\n| `permitted_equipment[].max_length` | Maximum allowable equipment length in feet, where 0 indicates no length restriction applies. |\n| `site_details[].value` | Specific campsite attribute values, such as check-in times or campfire allowances. |\n\n## Notes\n\n- The `campsite_id` parameter accepts raw digits (e.g., '105') or a full URL like `https://www.recreation.gov/camping/campsites/105`.\n- Use [recreation/campsites](/apis/recreation/campsites) to discover valid site IDs within a campground, or [recreation/campground-availability](/apis/recreation/campground-availability) to view multi-site calendars.\n- Passing an invalid or nonexistent identifier returns a `not_found` response.\n- Data comes from Recreation.gov and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/recreation/campsite",
+  "created_at": "2026-12-28T15:19:34.781Z"
+}

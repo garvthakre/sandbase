@@ -1,164 +1,164 @@
-# SandBase data APIs · `douyin/index/get-user-sub-word` to `douyin/xingtu-v2/search-field-options`
+# SandBase data APIs · `channel3-catalog/categories-details` to `claude-help/search-articles`
 
-Page 8 of 30 · [All api ranges](../INDEX.md#api) · [Previous page](api-7.md) · [Next page](api-9.md)
+Page 8 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-7.md) · [Next page](api-9.md)
 
-[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1845 of 4384)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
+[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1882 of 7680)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
 
-Snapshot prices in USD. [Check current pricing](https://sandbaseai.github.io/cli/#inspect) before running a request.
+Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https://sandbaseai.github.io/cli/#inspect) before running a request.
 
 [Browse by platform](../platforms/README.md) · [Search offline](../guides/offline-catalog.md)
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
-| [`douyin/index/get-user-sub-word`](../models/douyin/index/get-user-sub-word.md) | 0.001 / call | sync | Returns the list of subscribed keywords configured by the current logged-in user on Douyin Index. Useful for… |
-| [`douyin/index/hot-detail`](../models/douyin/index/hot-detail.md) | 0.001 / call | sync | Returns comprehensive trend analysis metrics for a specified Douyin hot topic. Requires a topic name sourced from the… |
-| [`douyin/index/hot-trend-word`](../models/douyin/index/hot-trend-word.md) | 0.001 / call | sync | Returns trending search words suggested in the keyword index search box. Filter by platform and word type to retrieve… |
-| [`douyin/index/hot-words`](../models/douyin/index/hot-words.md) | 0.001 / call | sync | Returns a list of current trending search keywords and their growth rates on Douyin or Toutiao. Results can be… |
-| [`douyin/index/insight-get-rec`](../models/douyin/index/insight-get-rec.md) | 0.001 / call | sync | Returns related insight report recommendations for a specified report ID. Useful for populating related content… |
-| [`douyin/index/insight-recommend`](../models/douyin/index/insight-recommend.md) | 0.001 / call | sync | Returns recommended trend insight reports featured on the Douyin index home page. Useful for tracking high-level… |
-| [`douyin/index/item-analysis`](../models/douyin/index/item-analysis.md) | 0.001 / call | sync | Returns comparison analysis and metric trends for a Douyin video relative to benchmarks or similar content over a date… |
-| [`douyin/index/item-filter-options`](../models/douyin/index/item-filter-options.md) | 0.001 / call | sync | Returns all supported filter options and permissible values for Douyin video search queries. Use these criteria to… |
-| [`douyin/index/item-index`](../models/douyin/index/item-index.md) | 0.001 / call | sync | Returns historical index trend data points for a specified Douyin video over a designated period defined by start and… |
-| [`douyin/index/item-index-interpret`](../models/douyin/index/item-index-interpret.md) | 0.001 / call | sync | Returns index breakdown metrics for a specified Douyin video across a date range. It provides sub-index… |
-| [`douyin/index/item-query`](../models/douyin/index/item-query.md) | 0.001 / call (free quota) | sync | Search Douyin Index videos by keyword with filters for post date, duration, category, and label type. Returns video… |
-| [`douyin/index/item-sug`](../models/douyin/index/item-sug.md) | 0.001 / call | sync | Returns search suggestions and related video items based on a keyword query. Includes video titles, URLs, like counts,… |
-| [`douyin/index/item-user-profile`](../models/douyin/index/item-user-profile.md) | 0.001 / call | sync | Returns the audience portrait and demographic breakdown for a Douyin video across a specified date range. Filter… |
-| [`douyin/index/keyword-valid-date`](../models/douyin/index/keyword-valid-date.md) | 0.001 / call | sync | Returns the valid date ranges available for specified search terms in the Douyin Index. Queries accept a… |
-| [`douyin/index/multi-keyword-hot-trend`](../models/douyin/index/multi-keyword-hot-trend.md) | 0.003 / call | sync | Returns hot trend data for multiple keywords over a specified date range. Filter by platform and geographical region… |
-| [`douyin/index/multi-keyword-interpretation`](../models/douyin/index/multi-keyword-interpretation.md) | 0.001 / call | sync | Returns index interpretation metrics for multiple keywords across selected time periods. Includes comparison metrics… |
-| [`douyin/index/portrait`](../models/douyin/index/portrait.md) | 0.001 / call | sync | Returns crowd portrait analysis for a specific keyword over a defined date range. Allows querying data for Douyin or… |
-| [`douyin/index/relation-word`](../models/douyin/index/relation-word.md) | 0.001 / call | sync | Returns search and content relation word graphs and rankings for a keyword. Query by target keyword, platform… |
-| [`douyin/index/report-detail`](../models/douyin/index/report-detail.md) | 0.001 / call | sync | Returns detailed information for a Douyin trend insight report by report ID, including title, cover image, release… |
-| [`douyin/index/report-search`](../models/douyin/index/report-search.md) | 0.001 / call | sync | Returns trend insight reports from Douyin Index. Supports filtering by keyword, report type, product line, category… |
-| [`douyin/index/topic-query`](../models/douyin/index/topic-query.md) | 0.001 / call | sync | Returns Douyin topic performance metrics matching a search term over a specific date range, including item counts,… |
-| [`douyin/index/topic-suggest`](../models/douyin/index/topic-suggest.md) | 0.001 / call | sync | Returns autocomplete topic suggestions based on a search query. Supports filtering by target platform such as Douyin… |
-| [`douyin/index/valid-date-for-relation`](../models/douyin/index/valid-date-for-relation.md) | 0.001 / call | sync | Returns the valid date range available for relation analysis on Douyin. Use this endpoint to discover supported… |
-| [`douyin/live-product-search`](../models/douyin/live-product-search.md) | example: 0.001 | sync | Search for products featured in active Douyin live broadcast rooms by keyword. |
-| [`douyin/resolve-links`](../models/douyin/resolve-links.md) | example: 0.001188 | sync | Extract and identify Douyin resource IDs, URLs, and entity types from raw text strings. |
-| [`douyin/search-image`](../models/douyin/search-image.md) | 0.028571 / call | sync | Search Douyin (TikTok China) image posts by keyword with search-session pagination. Omit searchId for the first page,… |
-| [`douyin/search-user`](../models/douyin/search-user.md) | 0.014286 / call | sync | Search Douyin (TikTok China) users by keyword with page-based pagination and optional account-type filtering. Use it… |
-| [`douyin/search-video`](../models/douyin/search-video.md) | 0.014286 / call | sync | Search Douyin (TikTok China) videos by keyword with sort, publish-time, duration, and page filters; later pages… |
-| [`douyin/search/challenge-search-v1`](../models/douyin/search/challenge-search-v1.md) | 0.01 / call | sync | Returns Douyin challenge and hashtag search results matching a query. Supports filtering by date, content type,… |
-| [`douyin/search/challenge-search-v2`](../models/douyin/search/challenge-search-v2.md) | 0.01 / call | sync | Returns Douyin hashtag and challenge search results matching a query keyword. Supports filtering by sort type, content… |
-| [`douyin/search/challenge-suggest`](../models/douyin/search/challenge-suggest.md) | 0.01 / call | sync | Returns a list of suggested Douyin hashtags and challenges matching a query keyword, including challenge IDs and view… |
-| [`douyin/search/discuss-search`](../models/douyin/search/discuss-search.md) | 0.01 / call | sync | Returns discussion and question-and-answer search results from Douyin. Supports filtering by keyword, sort order,… |
-| [`douyin/search/experience-search`](../models/douyin/search/experience-search.md) | 0.01 / call | sync | Returns Douyin search results for tutorial, knowledge, and experience videos based on keyword queries. Supports… |
-| [`douyin/search/general-search-v1`](../models/douyin/search/general-search-v1.md) | 0.01 / call | sync | Search Douyin (Chinese TikTok) from the app's general search tab and get videos with descriptions, authors and play,… |
-| [`douyin/search/general-search-v2`](../models/douyin/search/general-search-v2.md) | 0.01 / call | sync | Returns search results from Douyin's general search tab. Supports filtering by keyword, sort method, post date, video… |
-| [`douyin/search/general-search-v3`](../models/douyin/search/general-search-v3.md) | 0.01 / call | sync | Search Douyin by keyword to retrieve mixed result cards including videos, user accounts, and related keywords. |
-| [`douyin/search/image-search`](../models/douyin/search/image-search.md) | 0.01 / call | sync | Returns image-based search results from Douyin matching a search keyword. Supports sorting, content filtering, post… |
-| [`douyin/search/image-search-v3`](../models/douyin/search/image-search-v3.md) | 0.01 / call | sync | Returns image-text content search results from Douyin based on a target query keyword. Supports pagination using… |
-| [`douyin/search/live-search-v2`](../models/douyin/search/live-search-v2.md) | 0.01 / call | sync | Fetch live search V2 on Douyin. Returns the platform data as structured JSON. |
-| [`douyin/search/multi-search`](../models/douyin/search/multi-search.md) | 0.01 / call | sync | Returns multi-type search results across videos, users, music, and hashtags on Douyin. Supports filtering by keyword,… |
-| [`douyin/search/music-search`](../models/douyin/search/music-search.md) | 0.01 / call | sync | Returns music search results from Douyin based on keywords and filters such as sort type, content type, and duration. |
-| [`douyin/search/school-search`](../models/douyin/search/school-search.md) | 0.01 / call | sync | Returns school information search results from Douyin matching search queries. Filter schools by entering a specific… |
-| [`douyin/search/search-suggest`](../models/douyin/search/search-suggest.md) | 0.01 / call | sync | Get Douyin search autocomplete suggestions for a keyword: the related queries users see while typing in the Douyin app. |
-| [`douyin/search/search-suggest-v2`](../models/douyin/search/search-suggest-v2.md) | 0.01 / call | sync | Fetch search keyword suggestions V2 on Douyin. Returns the platform data as structured JSON. |
-| [`douyin/search/user-search`](../models/douyin/search/user-search.md) | 0.01 / call | sync | Returns a list of Douyin users matching search keywords. Supports filtering by fan count and user type with… |
-| [`douyin/search/user-search-v2`](../models/douyin/search/user-search-v2.md) | 0.001 / call (free quota) | sync | Searches for Douyin users matching specified search keywords and returns user metrics such as follower and like… |
-| [`douyin/search/video-search-v1`](../models/douyin/search/video-search-v1.md) | 0.015 / call | sync, async | Search Douyin videos by keyword: descriptions, authors and play, like, comment and share counts, with sort,… |
-| [`douyin/search/video-search-v2`](../models/douyin/search/video-search-v2.md) | 0.015 / call | sync | Search Douyin videos by keyword and get descriptions, authors and play, like, comment and share counts. Filter by sort… |
-| [`douyin/search/video-search-v3`](../models/douyin/search/video-search-v3.md) | 0.01 / call | sync | Fetch video search V3 on Douyin. Returns the platform data as structured JSON. |
-| [`douyin/search/video-search-v4`](../models/douyin/search/video-search-v4.md) | 0.01 / call | sync | Fetch video search V4 on Douyin. Returns the platform data as structured JSON. |
-| [`douyin/transcript`](../models/douyin/transcript.md) | example: 0.001 | sync | Get spoken audio transcripts, timestamped segments, and engagement metrics for a Douyin video using its URL. |
-| [`douyin/trending-history`](../models/douyin/trending-history.md) | example: 0.001188 | sync | Retrieve historical trending topics, rankings, and popularity metrics from Douyin leaderboards over a specified… |
-| [`douyin/user-detail`](../models/douyin/user-detail.md) | 0.014286 / call | sync | Get a Douyin (TikTok China) user profile by secUid. Use it to review a known creator or account before monitoring… |
-| [`douyin/user-mixes`](../models/douyin/user-mixes.md) | example: 0.001188 | sync | List video collections and mix series curated by a Douyin user using their account secUid or profile URL. |
-| [`douyin/user-video-list`](../models/douyin/user-video-list.md) | 0.014286 / call | sync | Get videos published by a Douyin (TikTok China) user, with cursor pagination and newest or most-popular sorting. Use… |
-| [`douyin/video-comment`](../models/douyin/video-comment.md) | 0.014286 / call | sync | Get top-level comments for a Douyin (TikTok China) video by aweme ID with page-based pagination. Use it to review… |
-| [`douyin/video-detail`](../models/douyin/video-detail.md) | 0.014286 / call | sync | Get details for a Douyin (TikTok China) video by video ID. Use it to look up a known video before content review,… |
-| [`douyin/video-sub-comment`](../models/douyin/video-sub-comment.md) | 0.014286 / call | sync | Get replies to a top-level Douyin (TikTok China) video comment with page-based pagination. Use it to inspect threaded… |
-| [`douyin/web/all-aweme-id`](../models/douyin/web/all-aweme-id.md) | 0.001 / call | sync | Extracts video IDs from a list of Douyin video URLs. Accepts an array of links and returns the corresponding item… |
-| [`douyin/web/all-sec-user-id`](../models/douyin/web/all-sec-user-id.md) | 0.001 / call | sync | Extracts Douyin sec_user_id values in bulk from a list of user homepage URLs. Accepts an array of profile links to… |
-| [`douyin/web/all-webcast-id`](../models/douyin/web/all-webcast-id.md) | 0.001 / call | sync | Extracts webcast IDs from a submitted list of Douyin live room links. Useful for resolving live stream identifiers… |
-| [`douyin/web/aweme-id`](../models/douyin/web/aweme-id.md) | 0.001 / call | sync | Extracts the internal video ID from a given Douyin video web URL. Useful for parsing links before calling downstream… |
-| [`douyin/web/batch-user-profile-v1`](../models/douyin/web/batch-user-profile-v1.md) | 0.03 / call | sync | Retrieves public profile information for multiple Douyin accounts in a single request. Specify up to 10 user IDs to… |
-| [`douyin/web/batch-user-profile-v2`](../models/douyin/web/batch-user-profile-v2.md) | 0.15 / call | sync | Retrieves user profile details in batches for up to 50 Douyin accounts at once. Pass comma-separated secure user… |
-| [`douyin/web/cartoon-aweme`](../models/douyin/web/cartoon-aweme.md) | 0.001 / call | sync | Returns anime and cartoon videos from Douyin Web. Results can be adjusted using page size and pagination index… |
-| [`douyin/web/encrypt-uid-to-sec-user-id`](../models/douyin/web/encrypt-uid-to-sec-user-id.md) | 0.001 / call | sync | Converts a standard Douyin user UID into an encrypted sec_user_id. It takes a short_id value and returns the… |
-| [`douyin/web/food-aweme`](../models/douyin/web/food-aweme.md) | 0.001 / call | sync | Returns a feed of food-related videos from Douyin Web. Results can be paginated using count and refresh index… |
-| [`douyin/web/game-aweme`](../models/douyin/web/game-aweme.md) | 0.001 / call | sync | Returns a paginated list of game-related videos from Douyin web. Callers specify the number of items per page and a… |
-| [`douyin/web/generate-ttwid`](../models/douyin/web/generate-ttwid.md) | 0.001 / call | sync | Returns a Douyin web ttwid cookie value required for web session authentication. Accepts an optional custom user agent… |
-| [`douyin/web/generate-wss-xb-signature`](../models/douyin/web/generate-wss-xb-signature.md) | 0.001 / call | sync | Returns a signed xb parameter for Douyin web barrage WebSocket connections using a specified room ID, user browser… |
-| [`douyin/web/home-feed`](../models/douyin/web/home-feed.md) | 0.001 / call | sync | Retrieves the Douyin web home feed containing video listings and media metadata. Supports setting the item count and… |
-| [`douyin/web/hot-search-result`](../models/douyin/web/hot-search-result.md) | 0.001 / call | sync | Returns current hot search rankings and trending query results from Douyin web. Access active search trends directly… |
-| [`douyin/web/knowledge-aweme`](../models/douyin/web/knowledge-aweme.md) | 0.001 / call | sync | Retrieves a feed of knowledge-focused videos from Douyin Web. Supports pagination controls using item count and… |
-| [`douyin/web/live-gift-ranking`](../models/douyin/web/live-gift-ranking.md) | 0.001 / call | sync | Retrieves the contributor gift ranking for a specific Douyin live stream room. Query by room ID and leaderboard type… |
-| [`douyin/web/live-im-fetch`](../models/douyin/web/live-im-fetch.md) | 0.001 / call (free quota) | sync | Retrieves chat and danmaku parameters for a Douyin broadcast session. Requires the target room identifier and user… |
-| [`douyin/web/multi-video`](../models/douyin/web/multi-video.md) | 0.05 / call | sync | Retrieves details for multiple Douyin videos in a single batch request via the web interface. Accepts an array of… |
-| [`douyin/web/multi-video-high-quality-play-url`](../models/douyin/web/multi-video-high-quality-play-url.md) | 0.25 / call | sync | Returns direct high-quality playback URLs for multiple Douyin videos using comma-separated video IDs and an optional… |
-| [`douyin/web/multi-video-play-count`](../models/douyin/web/multi-video-play-count.md) | 0.02 / call | sync | Get public play counts and engagement metrics for multiple Douyin videos using a list of video IDs. |
-| [`douyin/web/music-aweme`](../models/douyin/web/music-aweme.md) | 0.001 / call | sync | Retrieves music videos from Douyin Web based on pagination settings. Returns a list of video items using the specified… |
-| [`douyin/web/one-video`](../models/douyin/web/one-video.md) | 0.001 / call (free quota) | sync | Returns detailed metadata for a single Douyin video using its video ID. Supports optional inclusion of anchor details… |
-| [`douyin/web/one-video-by-share-url`](../models/douyin/web/one-video-by-share-url.md) | 0.001 / call | sync | Returns detailed video information and available stream bitrate qualities for a single Douyin video using its web… |
-| [`douyin/web/one-video-danmaku`](../models/douyin/web/one-video-danmaku.md) | 0.001 / call | sync | Returns danmaku comment records for a Douyin video across a specified playback interval. Filter by video ID, total… |
-| [`douyin/web/one-video-v2`](../models/douyin/web/one-video-v2.md) | 0.001 / call | sync | Returns detailed metadata for a single Douyin video using its video identifier. The endpoint provides video properties… |
-| [`douyin/web/query-user`](../models/douyin/web/query-user.md) | 0.001 / call | sync | Returns basic profile information for a Douyin web user account. The endpoint accepts a ttwid cookie string in the… |
-| [`douyin/web/related-posts`](../models/douyin/web/related-posts.md) | 0.001 / call | sync | Returns recommended related posts for a specific Douyin video. Supports pagination using a refresh index and… |
-| [`douyin/web/sec-user-id`](../models/douyin/web/sec-user-id.md) | 0.001 / call (free quota) | sync | Extracts the Douyin sec_user_id identifier from a provided web link or profile URL. Input the target link in the query… |
-| [`douyin/web/series-aweme`](../models/douyin/web/series-aweme.md) | 0.001 / call (free quota) | sync | Returns a paginated list of series videos from the Douyin web platform. Results can be filtered by content subtype,… |
-| [`douyin/web/shorten-url`](../models/douyin/web/shorten-url.md) | 0.001 / call | sync | Shortens a target web address for Douyin web workflows. Accepts a full destination link and returns a compact… |
-| [`douyin/web/user-fans-list`](../models/douyin/web/user-fans-list.md) | 0.001 / call (free quota) | sync | Returns a list of followers for a specified Douyin user account. Supports result pagination via timestamp parameters… |
-| [`douyin/web/user-following-list`](../models/douyin/web/user-following-list.md) | 0.001 / call | sync | Returns a list of accounts followed by a Douyin user. Filter by target user security ID and navigate paginated results… |
-| [`douyin/web/user-like-videos`](../models/douyin/web/user-like-videos.md) | 0.001 / call | sync | Returns videos liked by a specific Douyin web user. Filter results using the user security ID with pagination support… |
-| [`douyin/web/user-live-info-by-uid`](../models/douyin/web/user-live-info-by-uid.md) | 0.001 / call (free quota) | sync | Retrieves stream session information and broadcast metadata for a Douyin user based on their unique identifier.… |
-| [`douyin/web/user-live-videos`](../models/douyin/web/user-live-videos.md) | 0.001 / call | sync | Retrieves user broadcast video data from Douyin Web using a specific room identifier. Input the webcast ID to look up… |
-| [`douyin/web/user-live-videos-by-room-id-v2`](../models/douyin/web/user-live-videos-by-room-id-v2.md) | 0.001 / call (free quota) | sync | Returns stream data for a specified Douyin user using a room identifier. Provide a valid room ID to inspect stream… |
-| [`douyin/web/user-live-videos-by-sec-uid`](../models/douyin/web/user-live-videos-by-sec-uid.md) | 0.001 / call (free quota) | sync | Returns broadcast video data for a specified Douyin user using their security identifier. Provide the account… |
-| [`douyin/web/user-post-videos`](../models/douyin/web/user-post-videos.md) | 0.001 / call (free quota) | sync | Returns video data posted on a Douyin user homepage. Query by user identifier with support for pagination and sorting… |
-| [`douyin/web/user-profile`](../models/douyin/web/user-profile.md) | 0.001 / call (free quota) | sync | Returns profile details for a specified Douyin user using their secure user identifier. Retrieve account information… |
-| [`douyin/web/user-profile-by-short-id`](../models/douyin/web/user-profile-by-short-id.md) | 0.001 / call | sync | Retrieves Douyin web user profile details using an account short ID. Returns profile metadata, title information, and… |
-| [`douyin/web/user-profile-by-uid`](../models/douyin/web/user-profile-by-uid.md) | 0.001 / call (free quota) | sync | Returns public profile details, badge lists, and account metadata for a Douyin web user by querying their unique… |
-| [`douyin/web/user-profile-v2`](../models/douyin/web/user-profile-v2.md) | 0.001 / call (free quota) | sync | Returns profile details and compilation information for a specified Douyin user account based on their unique… |
-| [`douyin/web/user-profile-v3`](../models/douyin/web/user-profile-v3.md) | 0.001 / call | sync | Returns profile information and badges for a specified Douyin user using their account identifier. Query by providing… |
-| [`douyin/web/video-channel-result`](../models/douyin/web/video-channel-result.md) | 0.001 / call | sync | Returns video listings from a specific Douyin channel page. Requires a channel tag ID and supports pagination through… |
-| [`douyin/web/video-comment-replies`](../models/douyin/web/video-comment-replies.md) | 0.001 / call | sync | Returns reply data for a specific comment on a Douyin video. Supports pagination controls through cursor and count… |
-| [`douyin/web/video-comments`](../models/douyin/web/video-comments.md) | 0.001 / call (free quota) | sync | Returns comments for a specific Douyin video using its video ID. Supports pagination controls via cursor and item… |
-| [`douyin/web/video-high-quality-play-url`](../models/douyin/web/video-high-quality-play-url.md) | 0.005 / call | sync | Returns the highest quality playback URL for a Douyin video using a video ID or share URL, with an optional exit… |
-| [`douyin/web/video-play-count`](../models/douyin/web/video-play-count.md) | 0.001 / call | sync | Look up public view counts, like counts, and release timestamps for a specific Douyin video using its video ID. |
-| [`douyin/web/web-guest-cookie`](../models/douyin/web/web-guest-cookie.md) | 0.001 / call | sync | Returns a guest cookie for Douyin Web based on a specified browser user agent string. This cookie helps establish… |
-| [`douyin/web/webcast-id`](../models/douyin/web/webcast-id.md) | 0.001 / call | sync | Resolves and returns the webcast ID from a Douyin live stream web link. Requires the stream URL as input to retrieve… |
-| [`douyin/web/webcast-id-2-room-id`](../models/douyin/web/webcast-id-2-room-id.md) | 0.001 / call | sync | Converts a Douyin webcast ID into its corresponding room ID. Submit a webcast ID to retrieve the matching livestream… |
-| [`douyin/xingtu-v2/author-audience-distribution`](../models/douyin/xingtu-v2/author-audience-distribution.md) | 0.002 / call | sync | Returns audience profile distribution metrics for a specified Xingtu creator based on creator ID and link type, with… |
-| [`douyin/xingtu-v2/author-base-info`](../models/douyin/xingtu-v2/author-base-info.md) | 0.002 / call | sync | Returns basic creator profile data from Douyin Xingtu by author identifier, with options to include recommendation… |
-| [`douyin/xingtu-v2/author-business-card-info`](../models/douyin/xingtu-v2/author-business-card-info.md) | 0.01 / call | sync | Returns business card details for a Douyin Xingtu creator based on the specified author ID. Useful for reviewing… |
-| [`douyin/xingtu-v2/author-commerce-spread-info`](../models/douyin/xingtu-v2/author-commerce-spread-info.md) | 0.003 / call | sync | Get Author Commerce Spread Info on Douyin. Returns the platform data as structured JSON. |
-| [`douyin/xingtu-v2/author-content-hot-keywords`](../models/douyin/xingtu-v2/author-content-hot-keywords.md) | 0.001 / call | sync | Returns trending content keywords for a Douyin creator. Filter results by creator ID and specify an optional keyword… |
-| [`douyin/xingtu-v2/author-convert-ability`](../models/douyin/xingtu-v2/author-convert-ability.md) | 0.002 / call | sync | Returns creator conversion ability metrics including GMV, clicks, and conversion rate ranges filtered by creator, time… |
-| [`douyin/xingtu-v2/author-convert-videos-or-products`](../models/douyin/xingtu-v2/author-convert-videos-or-products.md) | 0.002 / call | sync | Returns conversion details for a creator's videos or associated products on Douyin Xingtu. Filter by creator ID, item… |
-| [`douyin/xingtu-v2/author-cp-info`](../models/douyin/xingtu-v2/author-cp-info.md) | 0.004 / call | sync | Returns Douyin Xingtu creator cooperation details for a specified author ID. Query profile and partnership data using… |
-| [`douyin/xingtu-v2/author-daily-fans`](../models/douyin/xingtu-v2/author-daily-fans.md) | 0.002 / call | sync | Returns daily follower trend data for a specified Douyin creator. Supports filtering by date range, author type, and… |
-| [`douyin/xingtu-v2/author-fans-distribution`](../models/douyin/xingtu-v2/author-fans-distribution.md) | 0.002 / call | sync | Returns audience profile metrics for a Xingtu creator, including gender, age, geographic region, and interests based… |
-| [`douyin/xingtu-v2/author-homepage-videos`](../models/douyin/xingtu-v2/author-homepage-videos.md) | 0.002 / call | sync | Retrieves homepage video records for a specified Douyin Xingtu creator. Filters results by post time range,… |
-| [`douyin/xingtu-v2/author-hot-comment-tokens`](../models/douyin/xingtu-v2/author-hot-comment-tokens.md) | 0.001 / call | sync | Returns trending comment tokens and keywords for a Douyin creator. Queries metrics by author ID with options to… |
-| [`douyin/xingtu-v2/author-link-info`](../models/douyin/xingtu-v2/author-link-info.md) | 0.004 / call | sync | Returns Xingtu link indices for a Douyin creator, including cooperation, CP, conversion, and shopping indices filtered… |
-| [`douyin/xingtu-v2/author-local-info`](../models/douyin/xingtu-v2/author-local-info.md) | 0.001 / call | sync | Returns location details for a Douyin Xingtu creator using their author ID, with optional filters for time range and… |
-| [`douyin/xingtu-v2/author-market-fields`](../models/douyin/xingtu-v2/author-market-fields.md) | 0.001 / call | sync | Returns all filter field options available within the Douyin creator marketplace. Accepts an optional marketplace… |
-| [`douyin/xingtu-v2/author-rec-videos-v2`](../models/douyin/xingtu-v2/author-rec-videos-v2.md) | 0.002 / call | sync | Get Author Recommended Videos V2 on Douyin. Returns the platform data as structured JSON. |
-| [`douyin/xingtu-v2/author-show-items`](../models/douyin/xingtu-v2/author-show-items.md) | 0.002 / call | sync | Returns a video list for a specified Douyin Xingtu author. Filter results by author ID via o_author_id, flow type,… |
-| [`douyin/xingtu-v2/author-spread-info`](../models/douyin/xingtu-v2/author-spread-info.md) | 0.002 / call | sync | Retrieves commercial spread and reach capability data for a specific creator. Accepts filtering by time range, video… |
-| [`douyin/xingtu-v2/author-spread-videos`](../models/douyin/xingtu-v2/author-spread-videos.md) | 0.002 / call | sync | Get Author Spread Videos on Douyin. Returns the platform data as structured JSON. |
-| [`douyin/xingtu-v2/author-video-distribution`](../models/douyin/xingtu-v2/author-video-distribution.md) | 0.002 / call | sync | Get Author Video Distribution on Douyin. Returns the platform data as structured JSON. |
-| [`douyin/xingtu-v2/content-trend-guide`](../models/douyin/xingtu-v2/content-trend-guide.md) | 0.001 / call | sync | Returns content trend guide data from Douyin Xingtu via static CDN JSON. Provides insights into trending content… |
-| [`douyin/xingtu-v2/demander-mcn-list`](../models/douyin/xingtu-v2/demander-mcn-list.md) | 0.005 / call | sync | Returns a directory of MCN organizations on Douyin Xingtu with creator counts and performance scores, filterable by… |
-| [`douyin/xingtu-v2/ip-activity-detail`](../models/douyin/xingtu-v2/ip-activity-detail.md) | 0.001 / call | sync | Returns detailed information for a specific Xingtu IP calendar activity on Douyin. Queries activity data using the… |
-| [`douyin/xingtu-v2/ip-activity-industry-list`](../models/douyin/xingtu-v2/ip-activity-industry-list.md) | 0.001 / call | sync | Returns the list of supported industries for the Xingtu IP calendar on Douyin. Use this reference data to filter and… |
-| [`douyin/xingtu-v2/ip-activity-list`](../models/douyin/xingtu-v2/ip-activity-list.md) | 0.002 / call | sync | Returns Xingtu IP calendar activities across designated time windows, with optional filters for activity status,… |
-| [`douyin/xingtu-v2/item-play-count`](../models/douyin/xingtu-v2/item-play-count.md) | 0.002 / call | sync | Get the play count (watch_cnt) of a Douyin video from XingTu, plus video details such as author, cover, duration and… |
-| [`douyin/xingtu-v2/item-report-comments`](../models/douyin/xingtu-v2/item-report-comments.md) | 0.003 / call | sync | Get Item Report Comments on Douyin. Returns the platform data as structured JSON. |
-| [`douyin/xingtu-v2/item-report-detail`](../models/douyin/xingtu-v2/item-report-detail.md) | 0.002 / call | sync | Get Item Report Detail on Douyin. Returns the platform data as structured JSON. |
-| [`douyin/xingtu-v2/item-report-th-analysis`](../models/douyin/xingtu-v2/item-report-th-analysis.md) | 0.003 / call | sync | Get Item Report Interaction Analysis on Douyin. Returns the platform data as structured JSON. |
-| [`douyin/xingtu-v2/item-report-trend`](../models/douyin/xingtu-v2/item-report-trend.md) | 0.003 / call | sync | Get Item Report Trend on Douyin. Returns the platform data as structured JSON. |
-| [`douyin/xingtu-v2/multi-get-author-info`](../models/douyin/xingtu-v2/multi-get-author-info.md) | 0.002 / call | sync | Returns Xingtu creator profile information for multiple creator accounts in a single request. It takes a list of… |
-| [`douyin/xingtu-v2/multi-get-item-stats`](../models/douyin/xingtu-v2/multi-get-item-stats.md) | 0.04 / call | sync | Returns batch performance statistics and details for up to 20 videos, including play counts, engagement metrics, and… |
-| [`douyin/xingtu-v2/playlet-actor-rank-catalog`](../models/douyin/xingtu-v2/playlet-actor-rank-catalog.md) | 0.001 / call | sync | Returns the ranking catalog options for Douyin Xingtu playlet actors. Use this endpoint to inspect available… |
-| [`douyin/xingtu-v2/playlet-actor-rank-list`](../models/douyin/xingtu-v2/playlet-actor-rank-list.md) | 0.002 / call | sync | Returns Xingtu ranking lists for Douyin playlet actors based on specified dates and evaluation periods. Filter… |
-| [`douyin/xingtu-v2/ranking-list-catalog`](../models/douyin/xingtu-v2/ranking-list-catalog.md) | 0.001 / call | sync | Returns the ranking list catalog from Douyin Xingtu, including available leaderboard dates and qualifiers. Accepts… |
-| [`douyin/xingtu-v2/ranking-list-data`](../models/douyin/xingtu-v2/ranking-list-data.md) | 0.002 / call | sync | Returns Douyin XingTu author business ranking records by type, date, and category qualifier. It provides author… |
-| [`douyin/xingtu-v2/recommend-for-star-authors`](../models/douyin/xingtu-v2/recommend-for-star-authors.md) | 0.001 / call | sync | Returns recommended similar Douyin Xingtu creators based on a specified list of author IDs and an optional similarity… |
-| [`douyin/xingtu-v2/resource-list`](../models/douyin/xingtu-v2/resource-list.md) | 0.001 / call | sync | Returns marketing activity resources from Douyin Xingtu. Queries resource details using a specific resource identifier. |
-| [`douyin/xingtu-v2/search-anchor`](../models/douyin/xingtu-v2/search-anchor.md) | 0.001 / call | sync | Search Douyin Xingtu anchors matching a specific query keyword, with filtering options for audience metrics, follower… |
-| [`douyin/xingtu-v2/search-creator`](../models/douyin/xingtu-v2/search-creator.md) | 0.002 / call | sync | Searches Douyin Xingtu short-video creators by keyword, with filtering across metrics like follower count, interaction… |
-| [`douyin/xingtu-v2/search-field-options`](../models/douyin/xingtu-v2/search-field-options.md) | 0.002 / call | sync | Get Search Field Options on Douyin. Returns the platform data as structured JSON. |
+| [`channel3-catalog/categories-details`](../models/channel3-catalog/categories-details.md) | ~0.002 | sync | Use to read a category's children and the attributes its products carry. |
+| [`channel3-catalog/categories-search`](../models/channel3-catalog/categories-search.md) | ~0.002 | sync | Use to turn words into the category slug the product filters take. |
+| [`channel3-catalog/merchants-get`](../models/channel3-catalog/merchants-get.md) | ~0.002 | sync | Use to check one retailer's coverage from its domain or Channel3 id. |
+| [`channel3-catalog/merchants-search`](../models/channel3-catalog/merchants-search.md) | ~0.002 | sync | Use to check whether Channel3 covers a retailer and to get the website id the product filters take. |
+| [`channel3-catalog/products-browse`](../models/channel3-catalog/products-browse.md) | ~0.006 | sync | Use for a grid of a brand's, a retailer's or a category's top products when there is no search phrase. |
+| [`channel3-catalog/products-lookup`](../models/channel3-catalog/products-lookup.md) | ~0.006 | sync | Use to turn a product page URL into structured product data: price, availability, brand, images and offers. |
+| [`channel3-catalog/products-search`](../models/channel3-catalog/products-search.md) | ~0.006 | sync | Use to find products to buy across retailers from a description, or products that look like an image (pass image_url). |
+| [`channel3-catalog/products-search-by-image`](../models/channel3-catalog/products-search-by-image.md) | ~0.006 | sync | Use when you have a photo or product image and want products that look like it. |
+| [`channel3/brands`](../models/channel3/brands.md) | example: 0 | async | List top brands, optionally only those selling given categories, with cursor paging. |
+| [`channel3/brands-search`](../models/channel3/brands-search.md) | example: 0 | async | Find brands by name or keyword, optionally within categories, to filter product searches. |
+| [`channel3/browse`](../models/channel3/browse.md) | 0.007 / call | async | Page through products for a set of brands, retailers or categories, with offers. |
+| [`channel3/categories`](../models/channel3/categories.md) | example: 0 | async | List product categories page by page, optionally only the top-level ones. |
+| [`channel3/categories-search`](../models/channel3/categories-search.md) | example: 0 | async | Find product categories by keyword or meaning, to filter product searches by slug. |
+| [`channel3/image-search`](../models/channel3/image-search.md) | 0.007 / call | async | Find products across retailers that match an image URL, with offers. |
+| [`channel3/lookup`](../models/channel3/lookup.md) | 0.007 / call | async | Resolve a retailer product-page URL to a canonical product with offers and variants. |
+| [`channel3/search`](../models/channel3/search.md) | 0.007 / call | async | Search products across retailers by text or image URL, with offers and pagination. |
+| [`channel3/similar`](../models/channel3/similar.md) | 0.007 / call | async | Find products similar to a given product, in the same category, with offers. |
+| [`channel3/websites`](../models/channel3/websites.md) | example: 0 | async | List top retailers, optionally only those selling given categories, with cursor paging. |
+| [`channel3/websites-search`](../models/channel3/websites-search.md) | example: 0 | async | Find retailers by name or domain, optionally within categories, to filter product search. |
+| [`charitycommission-gov-uk/get-charity`](../models/charitycommission-gov-uk/get-charity.md) | ~0.002 | sync | Retrieving a UK charity's legal name, activities summary, financial year ending, total income, total expenditure, and… |
+| [`charitycommission-gov-uk/search-charities`](../models/charitycommission-gov-uk/search-charities.md) | ~0.002 | sync | Searching UK registered charities in England and Wales by name or keyword. |
+| [`chatgpt/search`](../models/chatgpt/search.md) | ~0.0018 | sync | Ask ChatGPT a web-grounded question and receive an answer with source citations. ChatGPT composes each answer per… |
+| [`chemicalbook/get-cas`](../models/chemicalbook/get-cas.md) | ~0.002 | sync | Looking up full chemical identification, structure strings (SMILES/InChI), and physical/safety properties for a known… |
+| [`chemicalbook/get-product`](../models/chemicalbook/get-product.md) | ~0.002 | sync | Reading ChemicalBook's product property sheet for a known CBNumber returned by search_chemicals. |
+| [`chemicalbook/search-chemicals`](../models/chemicalbook/search-chemicals.md) | ~0.002 | sync | Finding a compound's CBNumber, CAS registry number, molecular formula, and formula weight on ChemicalBook. |
+| [`china-gov-procurement/latest-tenders`](../models/china-gov-procurement/latest-tenders.md) | example: 0.048 | sync | List recent public procurement notices across multiple categories with optional keyword, region, and government scope… |
+| [`china-gov-procurement/tender-categories`](../models/china-gov-procurement/tender-categories.md) | example: 0.0045 | sync | List the procurement notice categories from China Government Procurement, including category codes and paging limits,… |
+| [`china-gov-procurement/tender-detail`](../models/china-gov-procurement/tender-detail.md) | example: 0.001188 | sync | Look up Chinese government procurement notice details, including buyer information, budget amounts, and full text,… |
+| [`china-gov-procurement/tenders`](../models/china-gov-procurement/tenders.md) | example: 0.024 | sync | List government procurement notices across China sorted by newest first, filtered by category, province, and keyword. |
+| [`chinhphu-vn/get-legal-document`](../models/chinhphu-vn/get-legal-document.md) | ~0.002 | sync | Retrieving issuing agency, signer, effective date, abstract, and signed PDF download URL for a Vietnamese decree or… |
+| [`chinhphu-vn/list-legal-documents`](../models/chinhphu-vn/list-legal-documents.md) | ~0.002 | sync | List Vietnamese legal normative documents, including decrees and decisions. Filter records newest first by keyword… |
+| [`chinhphu-vn/list-news`](../models/chinhphu-vn/list-news.md) | ~0.002 | sync | List English news articles from the Vietnam Government Portal. Filter policy changes and central announcements by… |
+| [`christies/get-auction`](../models/christies/get-auction.md) | ~0.01 | sync | A known sale id (from search_lots `sale.sale_id`, get_lot `sale.sale_id`) or a christies.com/en/auction/ URL. |
+| [`christies/list-auction-lots`](../models/christies/list-auction-lots.md) | ~0.01 | sync | Full catalogue or results of a sale whose sale_id, sale_number and sale_room_code you have (get_auction returns all… |
+| [`christies/search-auctions`](../models/christies/search-auctions.md) | ~0.01 | sync | Find a sale by name, collection or keyword; then get_auction with the returned `url` for its header and lot count. |
+| [`christies/search-lots`](../models/christies/search-lots.md) | ~0.01 | sync | Find lots by artist, title or keyword across all Christie's sales; refine with the `filter_groups` option ids. |
+| [`chrome-web-store/search`](../models/chrome-web-store/search.md) | 0.01 / call | sync | Search extensions and themes on the Chrome Web Store using keywords and filter parameters. Returns item metadata… |
+| [`cis-scc-virginia/get-entity`](../models/cis-scc-virginia/get-entity.md) | ~0.01 | sync | After search_entities, to read the full record and current status of one entity. |
+| [`cis-scc-virginia/get-entity-agent-history`](../models/cis-scc-virginia/get-entity-agent-history.md) | ~0.01 | sync | To see past and current registered agents of an entity. |
+| [`cis-scc-virginia/get-entity-filings`](../models/cis-scc-virginia/get-entity-filings.md) | ~0.01 | sync | To list an entity's filings and their document ids after search_entities or get_entity. |
+| [`cis-scc-virginia/get-entity-name-history`](../models/cis-scc-virginia/get-entity-name-history.md) | ~0.01 | sync | To see former and fictitious names of an entity. |
+| [`cis-scc-virginia/search-entities`](../models/cis-scc-virginia/search-entities.md) | ~0.01 | sync | Start here to find an entity's business_id and SCC entity id; use get_entity for the full record. |
+| [`cisa-kev/aa-advisory`](../models/cisa-kev/aa-advisory.md) | ~0.01 | sync | You have an AA- alert code or a cisa.gov advisory or alert URL and need what CISA says: who is behind it, which CVEs… |
+| [`cisa-kev/aa-indicators`](../models/cisa-kev/aa-indicators.md) | ~0.01 | sync | You need the IOCs (IPs, hashes, domains) or the malware and techniques of a CISA advisory for detection or enrichment. |
+| [`cisa-kev/aa-latest`](../models/cisa-kev/aa-latest.md) | ~0.01 | sync | What did CISA post this week or this month: the latest joint advisories or alerts, with their CVEs. |
+| [`cisa-kev/aa-search`](../models/cisa-kev/aa-search.md) | ~0.01 | sync | You need the CISA advisories about an actor, malware, CVE, sector or period, or want to turn a filtered cisa.gov… |
+| [`cisa-kev/ics-advisory`](../models/cisa-kev/ics-advisory.md) | ~0.01 | sync | You have an ICSA-/ICSMA- id (ICSA-24-284-20) or a cisa.gov/news-events/ics-advisories or ics-medical-advisories URL… |
+| [`cisa-kev/ics-latest`](../models/cisa-kev/ics-latest.md) | ~0.01 | sync | What did CISA post or change for industrial control systems or medical devices this week? |
+| [`cisa-kev/ics-search`](../models/cisa-kev/ics-search.md) | ~0.01 | sync | Find CISA's advisories for an OT or medical vendor or product (Rockwell ControlLogix, Siemens SIMATIC, Baxter), for a… |
+| [`cisa-kev/kev-lookup`](../models/cisa-kev/kev-lookup.md) | ~0.01 | sync | You have CVE ids and need to know whether they are known exploited, whether ransomware uses them, and what CISA… |
+| [`cisa-kev/kev-recent`](../models/cisa-kev/kev-recent.md) | ~0.01 | sync | You need what CISA added to KEV today, this week or this month, or to answer a 'CISA adds N known exploited… |
+| [`cisa-kev/kev-search`](../models/cisa-kev/kev-search.md) | ~0.01 | sync | You want every known exploited vulnerability for a vendor or product, those used by ransomware, those added or due in… |
+| [`cito/cod-match`](../models/cito/cod-match.md) | ~0.004 | sync | Get one Call of Duty match: teams, score, tournament and each map with its mode and score. |
+| [`cito/cod-match-player-stats`](../models/cito/cod-match-player-stats.md) | ~0.004 | sync | Get every player's totals in one Call of Duty match: kills, deaths, K/D and damage. |
+| [`cito/cod-matches-past`](../models/cito/cod-matches-past.md) | ~0.004 | sync | List completed Call of Duty esports matches, newest first, with the series score and winner. |
+| [`cito/cod-matches-upcoming`](../models/cito/cod-matches-upcoming.md) | ~0.004 | sync | List scheduled Call of Duty League and CoD esports matches, soonest first. |
+| [`cito/cod-player-stats`](../models/cito/cod-player-stats.md) | ~0.004 | sync | Get one Call of Duty pro player's statistics by season, team and mode: K/D, damage and mode-specific stats. |
+| [`cito/cod-standings`](../models/cito/cod-standings.md) | ~0.004 | sync | Get the current Call of Duty League standings: rank, CDL points, and match and map records per team. |
+| [`cito/cod-team-map-stats`](../models/cito/cod-team-map-stats.md) | ~0.004 | sync | Get one Call of Duty team's pick, ban and win rates by map and mode. |
+| [`cito/cod-team-record`](../models/cito/cod-team-record.md) | ~0.004 | sync | Get one Call of Duty team's match and map record. |
+| [`cito/cod-tournament-matches`](../models/cito/cod-tournament-matches.md) | ~0.004 | sync | List the matches of one Call of Duty tournament. |
+| [`cito/cod-tournaments`](../models/cito/cod-tournaments.md) | ~0.004 | sync | List Call of Duty tournaments (CDL Majors, Championship, Challengers) with ids, season and dates, for… |
+| [`cito/cs2-event`](../models/cito/cs2-event.md) | ~0.004 | sync | Get one Counter-Strike 2 tournament: dates, location, tier, LAN or online, format (stages and series lengths), prize… |
+| [`cito/cs2-event-matches`](../models/cito/cs2-event-matches.md) | ~0.004 | sync | List every match of one Counter-Strike 2 tournament, scheduled, live and finished, with stage, teams, series score and… |
+| [`cito/cs2-match`](../models/cito/cs2-match.md) | ~0.004 | sync | Get one Counter-Strike 2 match with a scoreboard for each map: map name, round score and halves, winner, who picked… |
+| [`cito/cs2-match-player-stats`](../models/cito/cs2-match-player-stats.md) | ~0.004 | sync | Get every player's statistics on each map of one Counter-Strike 2 match as flat rows keyed by mapId, with CT-side and… |
+| [`cito/cs2-matches-past`](../models/cito/cs2-matches-past.md) | ~0.004 | sync | List finished professional Counter-Strike 2 matches, newest first: series score, winner, each map's name and round… |
+| [`cito/cs2-matches-upcoming`](../models/cito/cs2-matches-upcoming.md) | ~0.004 | sync | List scheduled professional Counter-Strike 2 matches, soonest first: tournament, stage, teams, start time, series… |
+| [`cito/cs2-player-stats`](../models/cito/cs2-player-stats.md) | ~0.004 | sync | Get one Counter-Strike 2 player's career totals and a stat line for each map played, newest first, with the map name,… |
+| [`cito/cs2-search`](../models/cito/cs2-search.md) | ~0.004 | sync | Find the Cito id or slug of a Counter-Strike 2 team, player, tournament or match by name, to pass to the other cs2… |
+| [`cito/cs2-team-map-stats`](../models/cito/cs2-team-map-stats.md) | ~0.004 | sync | Get one Counter-Strike 2 team's record on each map: played, won, win rate, pick rate, rounds and CT and T win rates. |
+| [`cito/dota2-match`](../models/cito/dota2-match.md) | ~0.004 | sync | Get one Dota 2 series: teams, score, tournament and each game. |
+| [`cito/dota2-match-player-stats`](../models/cito/dota2-match-player-stats.md) | ~0.004 | sync | Get every player's line in one Dota 2 series: hero, kills, deaths, assists, GPM, XPM, damage, tower damage and last… |
+| [`cito/dota2-matches-past`](../models/cito/dota2-matches-past.md) | ~0.004 | sync | List recent professional Dota 2 series, newest first, with the series score and winner; series still being played show… |
+| [`cito/dota2-matches-upcoming`](../models/cito/dota2-matches-upcoming.md) | ~0.004 | sync | List scheduled professional Dota 2 series, soonest first, with tournament, stage and teams. |
+| [`cito/dota2-player-stats`](../models/cito/dota2-player-stats.md) | ~0.004 | sync | Get one Dota 2 pro player's aggregate statistics and percentiles: KDA, GPM, XPM, damage and most-played heroes. |
+| [`cito/dota2-rankings`](../models/cito/dota2-rankings.md) | ~0.004 | sync | Get the current Dota 2 team ranking: rank, team and region. |
+| [`cito/dota2-search`](../models/cito/dota2-search.md) | ~0.004 | sync | Find the Cito id or slug of a Dota 2 team, player, tournament or match by name, for the other dota2 capabilities. |
+| [`cito/dota2-team-stats`](../models/cito/dota2-team-stats.md) | ~0.004 | sync | Get one Dota 2 team's aggregate statistics: record, win rate, game length, kills and objectives. |
+| [`cito/dota2-tournament-matches`](../models/cito/dota2-tournament-matches.md) | ~0.004 | sync | List the series of one Dota 2 tournament, played and scheduled. |
+| [`cito/dota2-tournaments`](../models/cito/dota2-tournaments.md) | ~0.004 | sync | List Dota 2 tournaments with their slugs, prize pool and dates, for dota2/tournament-matches. |
+| [`cito/fortnite-player-profile`](../models/cito/fortnite-player-profile.md) | ~0.004 | sync | Get one Fortnite competitive player's profile: org, region, earnings and tournament record. |
+| [`cito/fortnite-player-tournaments`](../models/cito/fortnite-player-tournaments.md) | ~0.004 | sync | List one Fortnite competitive player's tournament placements and earnings, newest first. |
+| [`cito/fortnite-pro-rankings`](../models/cito/fortnite-pro-rankings.md) | ~0.004 | sync | Rank Fortnite competitive players by Cito's power-ranking score from recent placements and earnings. |
+| [`cito/fortnite-search`](../models/cito/fortnite-search.md) | ~0.004 | sync | Find a Fortnite competitive player, org or tournament by name, for the other fortnite capabilities. |
+| [`cito/fortnite-top-earners`](../models/cito/fortnite-top-earners.md) | ~0.004 | sync | Rank Fortnite competitive players by career prize earnings, with wins, top-10 finishes and average placement. |
+| [`cito/fortnite-tournament-leaderboard`](../models/cito/fortnite-tournament-leaderboard.md) | ~0.004 | sync | Get the final leaderboard of one Fortnite tournament: placement, players, points and earnings. |
+| [`cito/fortnite-tournaments`](../models/cito/fortnite-tournaments.md) | ~0.004 | sync | List Fortnite competitive tournaments and cups with ids and region, for fortnite/tournament-leaderboard. |
+| [`cito/lol-match`](../models/cito/lol-match.md) | ~0.004 | sync | Get one League of Legends match: teams, score, format, tournament and its games. |
+| [`cito/lol-match-player-stats`](../models/cito/lol-match-player-stats.md) | ~0.004 | sync | Get every player's line in each game of one League of Legends match: champion, kills, deaths, assists, CS, gold and… |
+| [`cito/lol-matches-past`](../models/cito/lol-matches-past.md) | ~0.004 | sync | List completed professional League of Legends matches, newest first, with each team's score and the winner. |
+| [`cito/lol-matches-upcoming`](../models/cito/lol-matches-upcoming.md) | ~0.004 | sync | List scheduled professional League of Legends matches across every league (LCK, LPL, LEC, LCS and more), soonest first. |
+| [`cito/lol-player-stats`](../models/cito/lol-player-stats.md) | ~0.004 | sync | Get one League of Legends pro player's statistics: games, win rate, KDA, CS per minute, damage and vision. |
+| [`cito/lol-search`](../models/cito/lol-search.md) | ~0.004 | sync | Find the Cito id or slug of a League of Legends esports player, team or tournament by name, for the other lol… |
+| [`cito/lol-standings`](../models/cito/lol-standings.md) | ~0.004 | sync | Get the current standings table of one League of Legends league: rank, wins and losses per team. |
+| [`cito/lol-team-stats`](../models/cito/lol-team-stats.md) | ~0.004 | sync | Get one League of Legends team's statistics: record, win rate, game length and objective control. |
+| [`cito/lol-tournament-matches`](../models/cito/lol-tournament-matches.md) | ~0.004 | sync | List the matches of one League of Legends tournament, played and scheduled. |
+| [`cito/mma-bouts`](../models/cito/mma-bouts.md) | ~0.004 | sync | List bouts from non-UFC promotions, scheduled and fought, with fighters, weight class, result and method. |
+| [`cito/mma-fighter`](../models/cito/mma-fighter.md) | ~0.004 | sync | Get one fighter's non-UFC career: record by promotion and the link to their UFC profile. |
+| [`cito/mma-fighter-fights`](../models/cito/mma-fighter-fights.md) | ~0.004 | sync | List every non-UFC bout one fighter fought, newest first, with opponent, promotion, result and method. |
+| [`cito/mma-search`](../models/cito/mma-search.md) | ~0.004 | sync | Find a fighter or event across PFL, Bellator, ONE, RIZIN, PRIDE, Strikeforce and other non-UFC promotions by name, for… |
+| [`cito/tennis-match`](../models/cito/tennis-match.md) | ~0.004 | sync | Get one tennis match: players, score by set, round, surface, tournament and outcome. |
+| [`cito/tennis-match-stats`](../models/cito/tennis-match-stats.md) | ~0.004 | sync | Get serve and return statistics for both players of one tennis match, for the match and each set. |
+| [`cito/tennis-matches-past`](../models/cito/tennis-matches-past.md) | ~0.004 | sync | List finished ATP, WTA, Challenger and ITF matches, newest first, with the score by set. |
+| [`cito/tennis-matches-upcoming`](../models/cito/tennis-matches-upcoming.md) | ~0.004 | sync | List scheduled ATP, WTA, Challenger and ITF matches, soonest first, with tournament, round, surface and players. |
+| [`cito/tennis-player`](../models/cito/tennis-player.md) | ~0.004 | sync | Get one tennis player's profile: country, age, hand and current ranking. |
+| [`cito/tennis-player-search`](../models/cito/tennis-player-search.md) | ~0.004 | sync | Find an ATP or WTA player's Cito id by name, for the other tennis capabilities. |
+| [`cito/tennis-player-stats`](../models/cito/tennis-player-stats.md) | ~0.004 | sync | Get one tennis player's career and season serve, return and pressure statistics. |
+| [`cito/tennis-rankings`](../models/cito/tennis-rankings.md) | ~0.004 | sync | Get the latest ATP or WTA singles ranking: rank, player and points. |
+| [`cito/ufc-bout`](../models/cito/ufc-bout.md) | ~0.004 | sync | Get one UFC bout: fighters with their weigh-ins, result, method, round, time, judges' scorecards and event. |
+| [`cito/ufc-bout-stats`](../models/cito/ufc-bout-stats.md) | ~0.004 | sync | Get each fighter's totals in one UFC bout, or in one round: strikes landed and attempted by target, takedowns,… |
+| [`cito/ufc-event-bouts`](../models/cito/ufc-event-bouts.md) | ~0.004 | sync | Get every bout on one UFC card: fighters, weight class, card order, and the winner, method, round and time once fought. |
+| [`cito/ufc-events-past`](../models/cito/ufc-events-past.md) | ~0.004 | sync | List completed UFC events, newest first. |
+| [`cito/ufc-events-upcoming`](../models/cito/ufc-events-upcoming.md) | ~0.004 | sync | List scheduled UFC events and cards, soonest first, with venue and location. |
+| [`cito/ufc-fighter`](../models/cito/ufc-fighter.md) | ~0.004 | sync | Get one UFC fighter's profile: bio, record, division, ranking and stat summary. |
+| [`cito/ufc-fighter-fights`](../models/cito/ufc-fighter-fights.md) | ~0.004 | sync | List one UFC fighter's fights, newest first, with opponent, result, method and round. |
+| [`cito/ufc-fighter-stats`](../models/cito/ufc-fighter-stats.md) | ~0.004 | sync | Get one UFC fighter's striking, grappling, accuracy, defense, win-method, target and position statistics. |
+| [`cito/ufc-rankings`](../models/cito/ufc-rankings.md) | ~0.004 | sync | Get the current UFC rankings in every division, champion included. |
+| [`cito/ufc-search`](../models/cito/ufc-search.md) | ~0.004 | sync | Find the Cito slug or id of a UFC fighter, event or bout by name, for the other ufc capabilities. |
+| [`cito/valorant-event-matches`](../models/cito/valorant-event-matches.md) | ~0.004 | sync | List the matches of one Valorant event, played and scheduled. |
+| [`cito/valorant-events`](../models/cito/valorant-events.md) | ~0.004 | sync | List Valorant events and tournaments with their ids, dates and prize pool, for valorant/event-matches. |
+| [`cito/valorant-match`](../models/cito/valorant-match.md) | ~0.004 | sync | Get one Valorant match: teams, series score, event, stage and veto. |
+| [`cito/valorant-match-maps`](../models/cito/valorant-match-maps.md) | ~0.004 | sync | Get each map of one Valorant match: score, halves, duration, agent picks and every player's box score. |
+| [`cito/valorant-matches-past`](../models/cito/valorant-matches-past.md) | ~0.004 | sync | List completed professional Valorant matches, newest first, with the series score; valorant/match-maps has each map. |
+| [`cito/valorant-matches-upcoming`](../models/cito/valorant-matches-upcoming.md) | ~0.004 | sync | List scheduled professional Valorant matches, soonest first, with event, stage and teams. |
+| [`cito/valorant-player-matches`](../models/cito/valorant-player-matches.md) | ~0.004 | sync | List one Valorant pro player's recent matches, newest first. |
+| [`cito/valorant-players`](../models/cito/valorant-players.md) | ~0.004 | sync | Find Valorant pro players by handle, with country, team and role, for valorant/player-matches. |
+| [`cito/valorant-rankings`](../models/cito/valorant-rankings.md) | ~0.004 | sync | Get the latest regional Valorant team ranking: rank, team and points. |
+| [`cito/valorant-team-matches`](../models/cito/valorant-team-matches.md) | ~0.004 | sync | List one Valorant team's recent and scheduled matches. |
+| [`cito/valorant-teams`](../models/cito/valorant-teams.md) | ~0.004 | sync | Find Valorant teams by name, with region and active roster, for valorant/team-matches. |
+| [`clarity-elections/get-contest-details`](../models/clarity-elections/get-contest-details.md) | 0.01 / call | sync | Where a candidate or ballot question is winning or losing inside a county or state, precinct-level margins, or which… |
+| [`clarity-elections/get-results`](../models/clarity-elections/get-results.md) | 0.01 / call | sync | Election-night or canvass results for a county or state on Clarity, including down-ballot and local races (city… |
+| [`clarity-elections/latest`](../models/clarity-elections/latest.md) | ~0.002 | sync | Polling official election-night results pages for updates: Iowa and Colorado statewide by default (open 2026 Senate… |
+| [`clarity-elections/list-elections`](../models/clarity-elections/list-elections.md) | ~0.01 | sync | List past and current elections published on Clarity ENR portals by state, county, or results URL to retrieve election… |
+| [`claude-code-docs/changelog`](../models/claude-code-docs/changelog.md) | ~0.01 | sync | To check when a Claude Code feature, flag or fix shipped, or what changed since a given version. |
+| [`claude-code-docs/config-reference`](../models/claude-code-docs/config-reference.md) | ~0.01 | sync | To enumerate settings keys, hook events, environment variables or SKILL.md / subagent frontmatter fields, then read… |
+| [`claude-code-docs/get-page`](../models/claude-code-docs/get-page.md) | ~0.01 | sync | To read primary Claude Code documentation such as hooks, memory (CLAUDE.md), skills, settings, permissions, headless… |
+| [`claude-code-docs/list-pages`](../models/claude-code-docs/list-pages.md) | ~0.01 | sync | To discover every Claude Code docs page, or the pages of one area such as Agent SDK, Plugins or Configuration, before… |
+| [`claude-code-docs/search-docs`](../models/claude-code-docs/search-docs.md) | ~0.01 | sync | To find which Claude Code docs page and section covers a topic (hooks, permissions, settings, headless mode,… |
+| [`claude-com/get-page`](../models/claude-com/get-page.md) | ~0.01 | sync | To read a claude.com page an agent was given or found: a customer story, an announcement article, a product page such… |
+| [`claude-com/get-pricing`](../models/claude-com/get-pricing.md) | ~0.01 | sync | To answer what a Claude plan costs, what each plan includes, how Team seats are priced, or what a Claude model costs… |
+| [`claude-com/list-customers`](../models/claude-com/list-customers.md) | ~0.01 | sync | To find which companies use Claude for an industry, product or region (case studies), then read a story with get_page. |
+| [`claude-com/list-marketplace`](../models/claude-com/list-marketplace.md) | ~0.01 | sync | To find which connectors or plugins exist for a tool or task (for example a CRM, Google Drive or code review), who… |
+| [`claude-com/search-docs`](../models/claude-com/search-docs.md) | ~0.01 | sync | To find which claude.com help page covers a claude.ai feature or admin task, then read it with get_page using the… |
+| [`claude-com/search-resources`](../models/claude-com/search-resources.md) | ~0.01 | sync | To find Claude announcements, best-practice articles, guides, webinars or videos about a topic or product, with dates,… |
+| [`claude-help/get-article`](../models/claude-help/get-article.md) | ~0.01 | sync | To read a Claude Help Center article: plan and billing rules, usage and length limits, account and data controls, Team… |
+| [`claude-help/list-articles`](../models/claude-help/list-articles.md) | ~0.01 | sync | To browse one area of the Claude Help Center, for example all Team and Enterprise plan articles or all Claude Code… |
+| [`claude-help/list-collections`](../models/claude-help/list-collections.md) | ~0.01 | sync | To see how the Claude Help Center is organized (Claude, Pro and Max plans, Team and Enterprise, Claude Code, API and… |
+| [`claude-help/release-notes`](../models/claude-help/release-notes.md) | ~0.01 | sync | To answer what changed in Claude and when: new features, model launches and plan changes since a date, or the latest… |
+| [`claude-help/search-articles`](../models/claude-help/search-articles.md) | ~0.01 | sync | To find the Claude Help Center article that answers a question about Claude plans and what they include, billing,… |
 
-Page 8 of 30 · [All api ranges](../INDEX.md#api) · [Previous page](api-7.md) · [Next page](api-9.md)
+Page 8 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-7.md) · [Next page](api-9.md)

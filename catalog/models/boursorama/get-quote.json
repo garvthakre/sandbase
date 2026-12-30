@@ -1,0 +1,53 @@
+{
+  "name": "boursorama/get-quote",
+  "display_name": "Boursorama Get Quote",
+  "type": "api",
+  "vendor": "Boursorama",
+  "vendor_slug": "boursorama",
+  "description": "Generic detail for a symbol from search_instruments or suggest_instruments; for bonds prefer get_bond, which maps the bond characteristics to fields.",
+  "tags": [
+    "api",
+    "boursorama",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "boursorama",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/boursorama/get-quote"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "symbol"
+    ],
+    "properties": {
+      "symbol": {
+        "type": "string",
+        "example": "1rPFRCASA010886",
+        "description": "Boursorama instrument symbol, e.g. 1rPFRCASA010886 (bond), 1rPTTE (equity), 1rAIKRA (ETF), 0P0001L535 (fund). Get it from search_instruments, suggest_instruments or list_bonds, or from a boursorama.com quote URL. Pattern: ^[A-Za-z0-9._$-]+$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Boursorama Get Quote API\n\nThis API retrieves quote and session trading data for any instrument on Boursorama, including equities, bonds, ETFs, funds, and indices. It returns core metrics such as last price, session highs and lows, raw quotation table rows, and the active order book when available. Requests require a valid Boursorama instrument symbol.\n\n## Use cases\n\n- Displaying live session metrics including open, high, low, and percentage variation for a portfolio holding.\n- Inspecting multi-level bid and ask depth and order sizes through the embedded order book.\n- Verifying security metadata such as ISIN, exchange code, and category classifications.\n- Parsing exchange quotation parameters like upper and lower trading limits.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/boursorama/get-quote\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"symbol\": \"1rPFRCASA010886\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `symbol` | string | Yes | Boursorama instrument symbol, e.g. 1rPFRCASA010886 (bond), 1rPTTE (equity), 1rAIKRA (ETF), 0P0001L535 (fund). Get it from search_instruments, suggest_instruments or list_bonds, or from a boursorama.com quote URL. Pattern: ^[A-Za-z0-9._$-]+$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"category\": \"BND\",\n  \"currency\": null,\n  \"exchange_code\": \"PAR\",\n  \"high\": 92.63,\n  \"high_limit\": 95.4,\n  \"info\": [\n    {\n      \"label\": \"ouverture\",\n      \"value\": \"92,6300\"\n    }\n  ],\n  \"isin\": \"FRCASA010886\",\n  \"last\": 92.63,\n  \"low\": 92.63,\n  \"low_limit\": 89.86,\n  \"market_cap\": null,\n  \"name\": \"CREDIT AGRICOLE 0% 08/04/36 EUR\",\n  \"observed_at_ms\": 1798474675118,\n  \"open\": 92.63,\n  \"order_book\": {\n    \"best_ask\": 93.74,\n    \"best_ask_size\": 150000,\n    \"best_bid\": 91.13,\n    \"lines\": [\n      {\n        \"ask\": 93.74,\n        \"ask_orders\": 1,\n        \"ask_size\": 150000,\n        \"bid\": 91.13,\n        \"bid_orders\": 1,\n        \"bid_size\": 5100000\n      }\n    ]\n  },\n  \"previous_close\": 92.59,\n  \"shares_outstanding\": null,\n  \"symbol\": \"1rPFRCASA010886\",\n  \"ticker\": null,\n  \"trade_date\": \"2026-12-28 09:00:00\",\n  \"url\": \"https://www.boursorama.com/bourse/obligations/cours/1rPFRCASA010886/\",\n  \"variation_pct\": 0.0432,\n  \"volume\": 0\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `symbol` | Boursorama instrument identifier matching the requested query symbol. |\n| `isin` | International Securities Identification Number for the financial instrument. |\n| `last` | Most recently traded price or calculated quote value. |\n| `variation_pct` | Percentage change between the current price and previous close. |\n| `info[].label` | Label for an item in the quotation summary table, presented as displayed on the exchange page. |\n| `info[].value` | String value corresponding to the quotation summary table label. |\n| `observed_at_ms` | Unix timestamp in milliseconds when the quote was recorded. |\n| `order_book.lines[].bid` | Price offered by buyers at this order book level, or null if no order is active. |\n| `order_book.lines[].bid_size` | Total quantity of units or shares requested at the corresponding bid price. |\n\n## Notes\n\n- Valid symbols can be identified using [boursorama/search-instruments](/apis/boursorama/search-instruments) or [boursorama/suggest-instruments](/apis/boursorama/suggest-instruments).\n- For dedicated bond characteristics such as coupon structure and maturity dates, use [boursorama/get-bond](/apis/boursorama/get-bond).\n- Fields such as `currency`, `ticker`, and `market_cap` will return `null` if the data is not applicable or not published for the instrument category.\n- The `order_book` property contains active depth levels only for instruments traded on continuous order-driven markets.\n- Data comes from Boursorama and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/boursorama/get-quote",
+  "created_at": "2026-12-28T14:11:03.061Z"
+}

@@ -1,0 +1,53 @@
+{
+  "name": "irs/records-get",
+  "display_name": "IRS Records Get",
+  "type": "api",
+  "vendor": "IRS",
+  "vendor_slug": "irs",
+  "description": "Look up one geography and AGI stub for a table and tax year.",
+  "tags": [
+    "api",
+    "irs",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "irs",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/irs/records-get"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "source_record_id"
+    ],
+    "properties": {
+      "source_record_id": {
+        "type": "string",
+        "example": "state:2023:US:0",
+        "description": "`{table}:{tax_year}:{geo}:{agi_stub}`: geo is the two-letter state code, the 5-digit county FIPS, the 5-digit ZIP code or the CBSA code. Pattern: ^(state|county|county_noagi|zip|zip_noagi|cbsa):[0-9]{4}:[A-Za-z0-9]{2,5}:[0-9]{1,2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# IRS Records Get API\n\nReturns a single IRS Statistics of Income (SOI) row containing aggregate tax return metrics for a specific geographic area and Adjusted Gross Income (AGI) bracket. The endpoint requires a structured source record identifier that specifies the table, tax year, geographic code, and AGI stub.\n\n## Use cases\n\n- Retrieve aggregate income and tax metrics for a specific county or state in a given tax year.\n- Look up tax filing statistics for an individual AGI bracket or overall totals (AGI stub 0).\n- Extract specific IRS SOI line-item counts and amounts using the standardized measures object.\n- Verify detailed filing status counts (MARS fields) and refund totals for a target ZIP code.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/irs/records-get\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"source_record_id\": \"state:2023:US:0\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `source_record_id` | string | Yes | `{table}:{tax_year}:{geo}:{agi_stub}`: geo is the two-letter state code, the 5-digit county FIPS, the 5-digit ZIP code or the CBSA code. Pattern: ^(state/county/county_noagi/zip/zip_noagi/cbsa):[0-9]{4}:[A-Za-z0-9]{2,5}:[0-9]{1,2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"agi\": 15234086106,\n  \"agi_stub\": 0,\n  \"business_income\": 389534282,\n  \"capital_gains\": 943479996,\n  \"dividends\": 497802404,\n  \"income_tax_after_credits\": 2115085827,\n  \"interest\": 311468789,\n  \"jurisdiction_id\": \"US\",\n  \"keys\": {\n    \"state\": \"US\"\n  },\n  \"mars1\": 79879620,\n  \"mars2\": 54480420,\n  \"mars4\": 21382000,\n  \"measures\": {\n    \"A00100\": 15234086106,\n    \"A00200\": 10171094747,\n    \"A00300\": 311468789,\n    \"A00400\": 64471481,\n    \"A00600\": 497802404,\n    \"A00650\": 330511932,\n    \"A00700\": 4285242,\n    \"A00900\": 389534282,\n    \"A01000\": 943479996,\n    \"A01400\": 434589540,\n    \"A01700\": 928820112,\n    \"A02300\": 30455671,\n    \"A02500\": 523454692,\n    \"A02650\": 15378445114,\n    \"A02900\": 144359008,\n    \"A03150\": 13326565,\n    \"A03210\": 5204444,\n    \"A03220\": 1139337,\n    \"A03270\": 31114668,\n    \"A03300\": 29493030,\n    \"A04100\": 2727942703,\n    \"A04200\": 62414214,\n    \"A04450\": 2790356888,\n    \"A04470\": 678049857,\n    \"A04475\": 213733168,\n    \"A04800\": 11904975416,\n    \"A05780\": 7565805,\n    \"A05800\": 2266127876,\n    \"A06500\": 2115085827,\n    \"A07100\": 151043533,\n    \"A07180\": 3533047,\n    \"A07225\": 83769784,\n    \"A07230\": 7517401,\n    \"A07240\": 2018110,\n    \"A07262\": 7791024,\n    \"A07265\": 2324249,\n    \"A07300\": 31186906,\n    \"A09400\": 80746376,\n    \"A09600\": 2775547,\n    \"A10300\": 2259884586\n  },\n  \"n2\": 293957500,\n  \"overpayments_refunded\": 349346343,\n  \"period\": 2023,\n  \"publication_id\": \"state:2023:c9eca3d2\",\n  \"retrieved_at\": \"2026-12-28T07:25:34Z\",\n  \"returns\": 159949000,\n  \"source_record_id\": \"state:2023:US:0\",\n  \"source_url\": \"https://www.irs.gov/pub/irs-soi/23in55cmcsv.csv\",\n  \"table\": \"state\",\n  \"tax_due\": 264455501,\n  \"tax_year\": 2023,\n  \"taxable_income_base\": 11904975416,\n  \"total_tax_liability\": 2259884586,\n  \"wages\": 10171094747\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `source_record_id` | The unique colon-delimited identifier combining the table, tax year, geography code, and AGI stub. |\n| `agi` | Total adjusted gross income reported across all returns in the specified segment, in thousands of dollars or raw dollars as reported by the table. |\n| `agi_stub` | The income class bracket index, where 0 represents all brackets combined. |\n| `returns` | Total count of tax returns filed for this segment (equivalent to measure N1). |\n| `wages` | Total salaries and wages reported across returns in this segment. |\n| `total_tax_liability` | Total tax liability across all returns in the record. |\n| `measures` | Key-value mapping of IRS SOI variable codes (e.g., A-prefixed amounts and N-prefixed return counts) to their numeric values. |\n| `keys.state` | The state or national jurisdiction code associated with the geographic filter. |\n| `source_url` | Direct URL to the IRS SOI CSV source publication file. |\n\n## Notes\n\n- The `source_record_id` parameter must match the pattern `^(state|county|county_noagi|zip|zip_noagi|cbsa):[0-9]{4}:[A-Za-z0-9]{2,5}:[0-9]{1,2}$`.\n- Geographic codes can be a two-letter state code, a 5-digit county FIPS code, a 5-digit ZIP code, or a CBSA code.\n- To browse and discover multiple records instead of fetching a single known row, use [irs/records-list](/apis/irs/records-list).\n- Data comes from IRS and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/irs/records-get",
+  "created_at": "2026-12-28T05:41:27.82Z"
+}

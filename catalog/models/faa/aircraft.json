@@ -1,0 +1,53 @@
+{
+  "name": "faa/aircraft",
+  "display_name": "FAA public records Aircraft",
+  "type": "api",
+  "vendor": "FAA public records",
+  "vendor_slug": "faa",
+  "description": "Look up who owns a US-registered aircraft or what a tail number is.",
+  "tags": [
+    "api",
+    "faa",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "faa",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/faa/aircraft"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "n_number"
+    ],
+    "properties": {
+      "n_number": {
+        "type": "string",
+        "example": "N637JB",
+        "description": "US registration (tail number) with or without the N prefix, e.g. N637JB or 637jb."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FAA public records Aircraft API\n\nThis API retrieves official FAA registry records for a single US-registered aircraft, including ownership details, airframe specifications, and airworthiness certificates. It requires an `n_number` parameter, which accepts a standard tail number with or without the leading 'N'.\n\n## Use cases\n\n- Verify the registered owner identity and mailing address for a US aircraft.\n- Retrieve airframe specifications such as serial number, manufacturer, and year of manufacture during pre-purchase due diligence.\n- Look up hexadecimal Mode S codes to correlate aircraft identities with ADS-B tracking feeds.\n- Check registration validity, expiration dates, and airworthiness certificate classifications.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/faa/aircraft\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"n_number\": \"N637JB\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `n_number` | string | Yes | US registration (tail number) with or without the N prefix, e.g. N637JB or 637jb. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"airworthiness\": {\n    \"airworthiness_date\": \"2006-05-24\",\n    \"category\": \"Transport\",\n    \"classification\": \"Standard\",\n    \"engine_manufacturer\": \"IAE\",\n    \"engine_model\": \"V2527-A5\",\n    \"exception_code\": \"No\",\n    \"type_certificate_data_sheet\": \"A28NM\",\n    \"type_certificate_holder\": \"AIRBUS SAS\"\n  },\n  \"description\": {\n    \"aircraft_type\": \"Fixed Wing Multi-Engine\",\n    \"certificate_issue_date\": \"2006-05-24\",\n    \"date_change_authorized\": null,\n    \"dealer\": \"No\",\n    \"engine_type\": \"Turbo-fan\",\n    \"expiration_date\": \"2030-05-31\",\n    \"fractional_owner\": \"NO\",\n    \"manufacture_year\": \"2006\",\n    \"manufacturer\": \"AIRBUS\",\n    \"mode_s_code_hex\": \"A85887\",\n    \"mode_s_code_octal\": \"52054207\",\n    \"model\": \"A320-232\",\n    \"pending_number_change\": null,\n    \"registration_type\": \"Corporation\",\n    \"serial_number\": \"2781\",\n    \"status\": \"Valid\"\n  },\n  \"fuel_modifications\": [],\n  \"multiple_records\": false,\n  \"n_number\": \"N637JB\",\n  \"observed_at_ms\": 1798441141894,\n  \"other_owner_names\": [],\n  \"owner\": {\n    \"city\": \"LONG ISLAND CITY\",\n    \"country\": \"UNITED STATES\",\n    \"county\": \"QUEENS\",\n    \"name\": \"JETBLUE AIRWAYS CORP\",\n    \"state\": \"NEW YORK\",\n    \"street\": \"27-01 QUEENS PLAZA NORTH\",\n    \"street2\": null,\n    \"zip_code\": \"11101-4020\"\n  },\n  \"reservation\": null,\n  \"source_url\": \"https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N637JB\",\n  \"status\": \"assigned\",\n  \"status_text\": \"N637JB is Assigned\",\n  \"temporary_certificates\": [\n    {\n      \"Certificate Number\": \"T063945\",\n      \"Expiration Date\": \"06/23/2006\",\n      \"Issue Date\": \"05/24/2006\"\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `status` | Current assignment status of the N-number (e.g., 'assigned'). |\n| `description.manufacturer` | Name of the aircraft manufacturer. |\n| `description.model` | Manufacturer model designation of the aircraft. |\n| `description.serial_number` | Manufacturer-assigned serial number for the airframe. |\n| `description.mode_s_code_hex` | Mode S transponder address formatted as a hexadecimal string. |\n| `description.expiration_date` | Date when the current aircraft registration expires, formatted as YYYY-MM-DD. |\n| `owner.name` | Full legal name of the registered owner or operating corporation. |\n| `airworthiness.airworthiness_date` | Date the airworthiness certificate was issued, formatted as YYYY-MM-DD. |\n\n## Notes\n\n- The `n_number` parameter is case-insensitive and can be submitted with or without the 'N' prefix (for example, 'N637JB' or '637jb').\n- Deregistered tail numbers return only registration status details rather than complete aircraft and owner records, while unassigned numbers return a not found response.\n- To check if an unused tail number can be reserved, see [faa/n-number-availability](/apis/faa/n-number-availability), or access registration records directly using [faa/aircraft-documents](/apis/faa/aircraft-documents).\n- Data comes from FAA public records and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/faa/aircraft",
+  "created_at": "2026-12-28T05:10:05.753Z"
+}

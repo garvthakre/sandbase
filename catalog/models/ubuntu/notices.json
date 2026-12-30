@@ -1,0 +1,93 @@
+{
+  "name": "ubuntu/notices",
+  "display_name": "Ubuntu Security Notices and CVE Tracker Notices",
+  "type": "api",
+  "vendor": "Ubuntu Security Notices and CVE Tracker",
+  "vendor_slug": "ubuntu",
+  "description": "Search Ubuntu Security and Livepatch notices by CVE, package, release, or date. Retrieve affected releases, patched package versions, and linked CVE IDs.",
+  "tags": [
+    "api",
+    "ubuntu",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "ubuntu",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/ubuntu/notices"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "cve": {
+        "type": "string",
+        "description": "Only notices that fix this CVE. Pattern: ^\\s*[Cc][Vv][Ee]-[0-9]{4}-[0-9]{4,19}\\s*$."
+      },
+      "url": {
+        "type": "string",
+        "description": "A pasted ubuntu.com/security/notices list (its release, package, details and offset parameters apply), notices.json or rss.xml/atom.xml URL. Explicit fields win."
+      },
+      "days": {
+        "type": "number",
+        "example": 10,
+        "description": "Only notices published in the last N days (UTC, today included). Mutually exclusive with published_from."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Results per page, default 10 (Ubuntu's maximum is 20)."
+      },
+      "order": {
+        "type": "string",
+        "example": "newest",
+        "description": "Default newest."
+      },
+      "query": {
+        "type": "string",
+        "description": "Words matched against the notice id, title, text and CVE ids."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor of a previous page."
+      },
+      "package": {
+        "type": "string",
+        "description": "Package name (source or binary), matched exactly, e.g. openssh, openssl, linux."
+      },
+      "release": {
+        "type": "string",
+        "description": "Ubuntu release as a codename (noble, jammy, focal) or version (24.04, 22.04); also accepts labels like 'Ubuntu 24.04 LTS'."
+      },
+      "published_to": {
+        "type": "string",
+        "description": "Published on or before this date (YYYY-MM-DD)."
+      },
+      "published_from": {
+        "type": "string",
+        "description": "Published on or after this date (YYYY-MM-DD)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Ubuntu Security Notices and CVE Tracker Notices API\n\nThis API searches Ubuntu Security Notices (USN) and Livepatch notices (LSN) sorted newest first. It accepts filters such as CVE IDs, exact package names, Ubuntu release versions or codenames, keyword queries, and publication date intervals. The response provides structured notices including affected releases, patched package versions, associated CVEs, and pagination cursors.\n\n## Use cases\n\n- Find which Ubuntu Security Notices address a specific vulnerability like CVE-2024-6387.\n- Check for recent security advisories affecting a package like openssh on Ubuntu 24.04 (noble).\n- Track all Ubuntu security patches published across the fleet within the last 7 days.\n- Parse fixed package version requirements for vulnerability management and patch compliance systems.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/ubuntu/notices\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | next_cursor of a previous page. |\n| `cve` | string | No | Only notices that fix this CVE. Pattern: ^\\s*[Cc][Vv][Ee]-[0-9]{4}-[0-9]{4,19}\\s*$. |\n| `days` | number | No | Only notices published in the last N days (UTC, today included). Mutually exclusive with published_from. |\n| `limit` | number | No | Results per page, default 10 (Ubuntu's maximum is 20). |\n| `order` | string | No | Default newest. |\n| `package` | string | No | Package name (source or binary), matched exactly, e.g. openssh, openssl, linux. |\n| `published_from` | string | No | Published on or after this date (YYYY-MM-DD). |\n| `published_to` | string | No | Published on or before this date (YYYY-MM-DD). |\n| `query` | string | No | Words matched against the notice id, title, text and CVE ids. |\n| `release` | string | No | Ubuntu release as a codename (noble, jammy, focal) or version (24.04, 22.04); also accepts labels like 'Ubuntu 24.04 LTS'. |\n| `url` | string | No | A pasted ubuntu.com/security/notices list (its release, package, details and offset parameters apply), notices.json or rss.xml/atom.xml URL. Explicit fields win. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 10,\n  \"next_cursor\": \"10\",\n  \"notice\": \"Ubuntu security notices and CVE data by Canonical Ltd. (https://ubuntu.com/security), also published under CC BY-SA 4.0 at https://security-metadata.canonica...\",\n  \"observed_at_ms\": 1798475253010,\n  \"results\": [\n    {\n      \"cves\": [],\n      \"id\": \"USN-9929-1\",\n      \"published\": \"2026-12-28T12:45:59.860171\",\n      \"related_notices\": [],\n      \"releases\": [\n        {\n          \"codename\": \"noble\",\n          \"support_tag\": \"LTS\",\n          \"version\": \"24.04\"\n        }\n      ],\n      \"source_packages\": [\n        {\n          \"name\": \"curl\",\n          \"release\": \"jammy\",\n          \"version\": \"7.81.0-1ubuntu1.33\"\n        }\n      ],\n      \"summary\": \"USN-8670-2 and USN-8487-1 introduced regressions in curl.\",\n      \"title\": \"curl regression\",\n      \"type\": \"USN\",\n      \"url\": \"https://ubuntu.com/security/notices/USN-9929-1\"\n    }\n  ],\n  \"source_url\": \"https://ubuntu.com/security/notices.json?limit=10&offset=0\",\n  \"upstream_total\": 12547\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of notice records returned in the current response page. |\n| `next_cursor` | The pagination token or offset to pass as cursor in subsequent requests. |\n| `results[].id` | The identifier of the advisory, such as USN-9929-1. |\n| `results[].published` | The ISO 8601 UTC timestamp when the security notice was published. |\n| `results[].releases[].codename` | The Ubuntu release codename affected by the notice, such as jammy or noble. |\n| `results[].releases[].support_tag` | The maintenance tier for the release, such as LTS or ESM. |\n| `results[].source_packages[].name` | The exact source package name containing the fix. |\n| `results[].source_packages[].version` | The specific package version string containing the fix for the given release. |\n| `results[].summary` | A short summary describing the issue or regression addressed by the notice. |\n| `upstream_total` | The total count of matching notices available in the upstream repository. |\n\n## Notes\n\n- The limit parameter controls page size up to a maximum of 20, and pagination is handled by passing next_cursor into the cursor parameter.\n- The days parameter cannot be used simultaneously with published_from.\n- Package lookups require exact source or binary package names (e.g., openssh, curl, or vim).\n- For detailed per-vulnerability data or single advisories, see [ubuntu/cve](/apis/ubuntu/cve) and [ubuntu/notice](/apis/ubuntu/notice).\n- Data comes from Ubuntu Security Notices and CVE Tracker and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/ubuntu/notices",
+  "created_at": "2026-12-28T15:35:43.246Z"
+}

@@ -1,0 +1,63 @@
+{
+  "name": "sothebys/auction",
+  "display_name": "Sotheby's Auction",
+  "type": "api",
+  "vendor": "Sotheby's",
+  "vendor_slug": "sothebys",
+  "description": "Use after search (an Auction hit's id, or a Lot hit's auction URL) or when the user pastes https://www.sothebys.com/en/buy/auction/{year}/{slug}.",
+  "tags": [
+    "api",
+    "sothebys",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "sothebys",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/sothebys/auction"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A sothebys.com auction (or lot) page URL instead of auction_id or slug + year."
+      },
+      "slug": {
+        "type": "string",
+        "description": "The auction URL slug, e.g. magnum-opus-evening-auction; requires year."
+      },
+      "year": {
+        "type": "string",
+        "description": "The year segment of the auction URL. Pattern: ^[0-9]{4}$."
+      },
+      "auction_id": {
+        "type": "string",
+        "example": "68744939-7fe5-4007-8eaf-e0e16c505130",
+        "description": "The auction uuid (GraphQL auctionId, Algolia Auction objectID). Pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Sotheby's Auction API\n\nThis API retrieves metadata and schedule details for a single Sotheby's auction. It accepts an auction UUID, a combination of URL slug and four-digit year, or a direct sothebys.com auction page URL. Returned data includes auction title, sale number, key dates, exhibition schedules, departments, session lot ranges, and banner images.\n\n## Use cases\n\n- Look up auction dates, locations, and session schedules using an ID found via search.\n- Parse an auction URL pasted by a user to retrieve official sale metadata and departments.\n- Monitor auction state changes and publication of final sale results after bidding closes.\n- Extract the unique auction UUID required to fetch individual lot listings from the auction lots endpoint.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/sothebys/auction\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"auction_id\": \"68744939-7fe5-4007-8eaf-e0e16c505130\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `auction_id` | string | No | The auction uuid (GraphQL auctionId, Algolia Auction objectID). Pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$. |\n| `slug` | string | No | The auction URL slug, e.g. magnum-opus-evening-auction; requires year. |\n| `url` | string | No | A sothebys.com auction (or lot) page URL instead of auction_id or slug + year. |\n| `year` | string | No | The year segment of the auction URL. Pattern: ^[0-9]{4}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"auction_id\": \"68744939-7fe5-4007-8eaf-e0e16c505130\",\n  \"currency\": \"USD\",\n  \"dates\": {\n    \"accepts_bids\": \"2026-10-02T19:00Z\",\n    \"closed\": \"2026-10-22T01:02:24.414999Z\",\n    \"goes_live\": \"2026-10-21T23:00Z\",\n    \"published\": \"2026-06-26T21:49:31.676429Z\",\n    \"starts_to_close\": null\n  },\n  \"department_names\": [\n    \"Ancient Sculpture and Works of Art\"\n  ],\n  \"exhibitions\": [\n    {\n      \"dates\": [\n        {\n          \"end\": \"2026-10-17T17:00\",\n          \"start\": \"2026-10-17T10:00\"\n        }\n      ],\n      \"location\": \"New York\",\n      \"timezone\": \"America/New_York\"\n    }\n  ],\n  \"has_conditions_of_sale\": true,\n  \"hide_lot_numbers\": false,\n  \"images\": [\n    {\n      \"height\": 938,\n      \"title\": \"banner-N12500_BJ2CQ_T1_04_Cropped.jpg\",\n      \"url\": \"https://sothebys-md.brightspotcdn.com/dims4/default/d17dcb8/2147483647/strip/true/crop/2000x458+0+0/resize/4096x938!/quality/90/?url=http%3A%2F%2Fsothebys-br...\",\n      \"width\": 4096\n    }\n  ],\n  \"is_closed\": true,\n  \"location\": \"New York\",\n  \"observed_at_ms\": 1798477436498,\n  \"overview\": \"<p><a href=\\\"https://www.sothebys.com/en/series/magnum-opus-a-private-collection-of-exceptional-art-and-objects-through-the-ages\\\" rel=\\\"noopener noreferrer\\\" ta...\",\n  \"sale_number\": \"N12500\",\n  \"sale_result\": null,\n  \"sessions\": [\n    {\n      \"from_lot\": 1,\n      \"scheduled_opening\": \"2026-10-21T23:00Z\",\n      \"session_id\": 0,\n      \"to_lot\": 64\n    }\n  ],\n  \"short_slug\": \"XiZa5HBiKX\",\n  \"slug\": \"magnum-opus-evening-auction\",\n  \"state\": \"Closed\",\n  \"timezone\": \"America/New_York\",\n  \"title\": \"Magnum Opus | Evening Auction\",\n  \"type\": \"Live\",\n  \"url\": \"https://www.sothebys.com/en/buy/auction/2026/magnum-opus-evening-auction\",\n  \"year\": \"2026\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `auction_id` | The standard UUID identifying the auction across Sotheby's systems. |\n| `sale_number` | The catalog sale code assigned by Sotheby's, such as N12500. |\n| `dates.goes_live` | ISO 8601 UTC timestamp when live bidding begins. |\n| `dates.closed` | ISO 8601 UTC timestamp when the auction concluded, or null if still ongoing. |\n| `department_names[]` | Name of a Sotheby's department associated with the items in this auction. |\n| `exhibitions[].dates[]` | Public viewing window containing ISO-formatted start and end date-times. |\n| `images[].url` | Direct URL to a promotional banner or catalog image for the auction. |\n| `sale_result` | Total sales amount once closed, zero while open, or null when results are suppressed. |\n| `sessions[].from_lot` | Starting lot number for a specific auction session. |\n| `sessions[].to_lot` | Ending lot number for a specific auction session. |\n\n## Notes\n\n- Provide either an `auction_id` UUID, a `url` string, or both `slug` and `year` (`^[0-9]{4}$`) together.\n- To retrieve individual items listed under the auction, use the `auction_id` with [sothebys/auction-lots](/apis/sothebys/auction-lots).\n- Auction identifiers can be discovered via [sothebys/search](/apis/sothebys/search).\n- Data comes from Sotheby's and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/sothebys/auction",
+  "created_at": "2026-12-28T15:27:13.958Z"
+}

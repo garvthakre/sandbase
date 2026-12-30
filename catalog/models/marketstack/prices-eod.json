@@ -1,0 +1,80 @@
+{
+  "name": "marketstack/prices-eod",
+  "display_name": "Marketstack Prices Eod",
+  "type": "api",
+  "vendor": "Marketstack",
+  "vendor_slug": "marketstack",
+  "description": "Read daily open, high, low, close, and volume for one stock ticker, with split and dividend adjusted values.",
+  "tags": [
+    "api",
+    "marketstack",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "marketstack",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/marketstack/prices-eod"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "symbols"
+    ],
+    "properties": {
+      "sort": {
+        "type": "string",
+        "example": "DESC",
+        "description": "Order by date. DESC, newest first, is the default."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Rows per page, from 1 to 100. Default 100. The request costs the same whatever the row count."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Rows to skip for the next page. Default 0."
+      },
+      "date_to": {
+        "type": "string",
+        "description": "Latest date, YYYY-MM-DD."
+      },
+      "symbols": {
+        "type": "string",
+        "example": "AAPL",
+        "description": "One ticker, such as AAPL. A comma-separated list is not accepted. Use a hyphen for a class share, such as BRK-B."
+      },
+      "exchange": {
+        "type": "string",
+        "description": "Filter by exchange MIC, such as XNAS. Find one with exchanges/list."
+      },
+      "date_from": {
+        "type": "string",
+        "description": "Earliest date, YYYY-MM-DD."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.02)",
+    "formula_variables": [],
+    "reference_price": 0.02
+  },
+  "readme": "# Marketstack Prices Eod API\n\nThis API returns daily end-of-day price bars, volume, and adjusted values for a given equity ticker. Requests require a single stock symbol and support optional filters for date range, exchange code, sort direction, and pagination.\n\n## Use cases\n\n- Fetching the latest closing price and volume for an equity by querying a ticker with limit set to 1.\n- Exporting historical open, high, low, and close (OHLC) series to generate candlestick charts.\n- Evaluating multi-year price performance using split- and dividend-adjusted closing figures.\n- Analyzing historical trading activity and volume trends across specific date intervals.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/marketstack/prices-eod\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"symbols\": \"AAPL\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `symbols` | string | Yes | One ticker, such as AAPL. A comma-separated list is not accepted. Use a hyphen for a class share, such as BRK-B. |\n| `exchange` | string | No | Filter by exchange MIC, such as XNAS. Find one with exchanges/list. |\n| `sort` | string | No | Order by date. DESC, newest first, is the default. |\n| `date_from` | string | No | Earliest date, YYYY-MM-DD. |\n| `date_to` | string | No | Latest date, YYYY-MM-DD. |\n| `limit` | number | No | Rows per page, from 1 to 100. Default 100. The request costs the same whatever the row count. |\n| `offset` | number | No | Rows to skip for the next page. Default 0. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"data\": [\n    {\n      \"adj_close\": 345.67,\n      \"adj_high\": 345.67,\n      \"adj_low\": 345.67,\n      \"adj_open\": 345.67,\n      \"adj_volume\": null,\n      \"asset_type\": \"Stock\",\n      \"close\": 345.67,\n      \"date\": \"2026-12-25T00:00:00+0000\",\n      \"dividend\": 0,\n      \"exchange\": \"XNAS\",\n      \"exchange_code\": \"NASDAQ\",\n      \"high\": 345.67,\n      \"low\": 345.67,\n      \"name\": \"Apple Inc\",\n      \"open\": 345.67,\n      \"price_currency\": \"USD\",\n      \"split_factor\": 1,\n      \"symbol\": \"AAPL\",\n      \"volume\": null\n    }\n  ],\n  \"pagination\": {\n    \"count\": 100,\n    \"limit\": 100,\n    \"offset\": 0,\n    \"total\": 7546\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `data[].date` | The date and timestamp of the trading day in ISO 8601 format. |\n| `data[].close` | The unadjusted closing price at the end of the trading day in the listed currency. |\n| `data[].adj_close` | The closing price adjusted for historical corporate actions such as stock splits and dividend distributions. |\n| `data[].volume` | The total number of shares traded during the session, which can be null for certain trading days. |\n| `data[].split_factor` | The multiplier applied to adjust prices for stock splits on this date. |\n| `data[].dividend` | The cash dividend amount distributed per share on the trading day. |\n| `data[].price_currency` | The currency denomination of the price figures, such as USD or GBX (pence for LSE). |\n| `pagination.total` | The total count of daily price records available across all pages for the query. |\n\n## Notes\n\n- The `symbols` parameter accepts only one ticker at a time; comma-separated lists are not permitted. Use hyphens for share classes, such as `BRK-B`.\n- Results default to descending order (`DESC`), returning the newest trading day first. Pagination is controlled via `limit` (up to 100) and `offset`.\n- To find ticker identifiers or market MIC codes, consult [marketstack/tickers-search](/apis/marketstack/tickers-search) and [marketstack/exchanges-list](/apis/marketstack/exchanges-list).\n- Data comes from Marketstack and is returned as the source publishes it.\n\n## Pricing\n\n$0.02 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/marketstack/prices-eod",
+  "created_at": "2026-12-28T14:59:00.206Z"
+}

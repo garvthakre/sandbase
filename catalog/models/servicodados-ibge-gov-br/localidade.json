@@ -1,0 +1,64 @@
+{
+  "name": "servicodados-ibge-gov-br/localidade",
+  "display_name": "IBGE service data API Localidade",
+  "type": "api",
+  "vendor": "IBGE service data API",
+  "vendor_slug": "servicodados-ibge-gov-br",
+  "description": "Get Brazilian locality names and administrative parent hierarchies, including states and regions, by administrative level and IBGE identification codes.",
+  "tags": [
+    "api",
+    "servicodados-ibge-gov-br",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "servicodados-ibge-gov-br",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/servicodados-ibge-gov-br/localidade"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "ids",
+      "nivel"
+    ],
+    "properties": {
+      "ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "3550308"
+        ],
+        "description": "IBGE codes (7-digit municipio, 2-digit estado id or its sigla, ...)."
+      },
+      "nivel": {
+        "type": "string",
+        "example": "municipios",
+        "description": "Level of the ids."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# IBGE service data API Localidade API\n\nThis API retrieves names and complete administrative parent hierarchies for specified Brazilian localities. It requires an administrative level, such as municipios or estados, alongside one or more IBGE identification codes. Responses map each code to its parent microregions, mesoregions, immediate and intermediate regions, state (UF), and macro-region.\n\n## Use cases\n\n- Translate 7-digit municipal IBGE codes into standard city and state names for display in user interfaces.\n- Enrich statistical output from [servicodados-ibge-gov-br/agregado-dados](/apis/servicodados-ibge-gov-br/agregado-dados) with full geographic hierarchy metadata.\n- Roll up municipal-level dataset rows into broader mesoregions or intermediate regions for spatial analysis.\n- Verify and normalize two-digit state codes or municipality IDs against official IBGE registry names.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/servicodados-ibge-gov-br/localidade\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"ids\": [\"3550308\"], \"nivel\": \"municipios\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `ids` | array<string> | Yes | IBGE codes (7-digit municipio, 2-digit estado id or its sigla, ...). |\n| `nivel` | string | Yes | Level of the ids. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 1,\n  \"items\": [\n    {\n      \"id\": 3550308,\n      \"microrregiao\": {\n        \"id\": 35061,\n        \"mesorregiao\": {\n          \"UF\": {\n            \"id\": 35,\n            \"nome\": \"São Paulo\",\n            \"regiao\": {\n              \"id\": 3,\n              \"nome\": \"Sudeste\",\n              \"sigla\": \"SE\"\n            },\n            \"sigla\": \"SP\"\n          },\n          \"id\": 3515,\n          \"nome\": \"Metropolitana de São Paulo\"\n        },\n        \"nome\": \"São Paulo\"\n      },\n      \"nome\": \"São Paulo\",\n      \"regiao-imediata\": {\n        \"id\": 350001,\n        \"nome\": \"São Paulo\",\n        \"regiao-intermediaria\": {\n          \"UF\": {\n            \"id\": 35,\n            \"nome\": \"São Paulo\",\n            \"regiao\": {\n              \"id\": 3,\n              \"nome\": \"Sudeste\",\n              \"sigla\": \"SE\"\n            },\n            \"sigla\": \"SP\"\n          },\n          \"id\": 3501,\n          \"nome\": \"São Paulo\"\n        }\n      }\n    }\n  ],\n  \"missing\": [],\n  \"nivel\": \"municipios\",\n  \"observed_at_ms\": 1798477806628,\n  \"source_url\": \"https://servicodados.ibge.gov.br/api/v1/localidades/municipios/3550308\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of localities successfully matched and returned in the items array. |\n| `items[].id` | The numeric IBGE identifier for the locality, such as a 7-digit municipality code. |\n| `items[].nome` | The official name of the locality. |\n| `items[].microrregiao.mesorregiao.UF.nome` | The official name of the federative unit (state) containing the locality. |\n| `items[].microrregiao.mesorregiao.UF.sigla` | The two-letter postal abbreviation for the federative unit (state). |\n| `items[].microrregiao.mesorregiao.UF.regiao.nome` | The name of the macro-region containing the state, such as Sudeste or Nordeste. |\n| `items[].regiao-imediata.id` | The numeric identifier for the immediate geographic region division. |\n| `missing` | An array of requested identifiers that could not be resolved at the specified level. |\n| `observed_at_ms` | Unix epoch timestamp in milliseconds indicating when the data was retrieved. |\n\n## Notes\n\n- The ids parameter accepts lists of numeric codes (such as 7-digit municipality codes or 2-digit state codes) or state abbreviations, matched against the target nivel.\n- Unmatched identifiers are omitted from the items array and returned under missing; if no identifiers resolve, the lookup results in not_found.\n- Use [servicodados-ibge-gov-br/localidades](/apis/servicodados-ibge-gov-br/localidades) to discover available administrative levels and codes before performing lookups.\n- Data comes from IBGE service data API and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/servicodados-ibge-gov-br/localidade",
+  "created_at": "2026-12-28T15:25:22.435Z"
+}

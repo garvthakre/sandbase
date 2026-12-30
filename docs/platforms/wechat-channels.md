@@ -1,12 +1,13 @@
-# WeChat Channels API: 22 endpoints with pricing and code examples
+# WeChat Channels API: 24 endpoints with pricing and code examples
 
-Call 22 WeChat Channels endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
+Call 24 WeChat Channels endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
 
 [Search WeChat Channels in the CLI catalog](https://sandbaseai.github.io/cli/catalog/#filters=q=platform%3A%22WeChat%20Channels%22) · Add keywords or filter by type and price. No API key required.
 
 | Endpoint | What it does | Price |
 |---|---|---|
 | [`wechat-channels/account-videos`](../models/wechat-channels/account-videos.md) | Get a paginated WeChat Channels account feed by v2Name with continuation-buffer support. Use it to browse videos and other feed entries… | $0.071429 per call |
+| [`wechat-channels/bound-channel`](../models/wechat-channels/bound-channel.md) | Look up the WeChat Channels account linked to a WeChat Official Account using an original ID or an article URL. | $0.114286 per call |
 | [`wechat-channels/convert-export-id`](../models/wechat-channels/convert-export-id.md) | Convert an encrypted WeChat Channels export ID from search results into a usable video object identity. Use it to prepare the identifier… | $0.021429 per call |
 | [`wechat-channels/search-account`](../models/wechat-channels/search-account.md) | Looks up a specific WeChat Channels account identity by keyword. Use it to resolve a creator name or account term to the identifier… | $0.071429 per call |
 | [`wechat-channels/search-video`](../models/wechat-channels/search-video.md) | Search WeChat Channels videos by keyword with publish-time, sort, page, offset, and continuation-state controls. Use it to find recent or… | $0.114286 per call |
@@ -22,6 +23,7 @@ Call 22 WeChat Channels endpoints through SandBase with one API key: no separate
 | [`wechat-channels/v2/video-comments`](../models/wechat-channels/v2/video-comments.md) | Returns first-level comments or nested replies for a WeChat Channels video, including like counts and IP regions, using the video object ID. | $0.01 per call |
 | [`wechat-channels/v2/video-detail`](../models/wechat-channels/v2/video-detail.md) | Get the full detail of a WeChat Channels video: description, author, engagement counts and the media URL with decode key for download.… | $0.01 per call |
 | [`wechat-channels/v2/video-share-url`](../models/wechat-channels/v2/video-share-url.md) | Returns the share URL for a specific WeChat Channels video using its numeric object ID. Supports both raw and simplified parsed response… | $0.01 per call |
+| [`wechat-channels/video-basic-info`](../models/wechat-channels/video-basic-info.md) | Look up basic video details for a WeChat Channels post using a copied video link, preview URL, or feed ID. | $0.114286 per call |
 | [`wechat-channels/video-comment`](../models/wechat-channels/video-comment.md) | Get first-level comments for a WeChat Channels video by object ID with continuation-buffer pagination. Use it to review audience… | $0.021429 per call |
 | [`wechat-channels/video-download-url`](../models/wechat-channels/video-download-url.md) | Get a downloadable media URL for a WeChat Channels video by object ID and optional nonce ID. Use it to download or play media from a known… | $0.042857 per call |
 | [`wechat-channels/video-metrics`](../models/wechat-channels/video-metrics.md) | Get interaction metrics for a WeChat Channels video by object ID with optional continuation-buffer input. Use it to review engagement for… | $0.021429 per call |

@@ -1,0 +1,69 @@
+{
+  "name": "gupy/search-jobs",
+  "display_name": "Gupy Brazil job boards Search Jobs",
+  "type": "api",
+  "vendor": "Gupy Brazil job boards",
+  "vendor_slug": "gupy",
+  "description": "To discover open jobs across Gupy Brazil by keyword, workplace mode (remote, hybrid, on-site), or Brazilian state, and obtain employer subdomains and job URLs.",
+  "tags": [
+    "api",
+    "gupy",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "gupy",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/gupy/search-jobs"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 20,
+        "description": "Number of jobs to return per request (1 to 50, default 20)."
+      },
+      "query": {
+        "type": "string",
+        "description": "Job title or keyword to search (e.g. engenheiro, desenvolvedor, vendas). Omit to browse latest openings."
+      },
+      "state": {
+        "type": "string",
+        "description": "Brazilian state name (e.g. São Paulo, Rio de Janeiro, Minas Gerais)."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Pagination offset (0 to 10000, default 0)."
+      },
+      "workplace_type": {
+        "type": "string",
+        "example": "remote",
+        "description": "Filter by workplace arrangement: remote, hybrid, or on-site."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Gupy Brazil job boards Search Jobs API\n\nThis API searches active job postings listed across Brazilian employers on the Gupy job portal. It accepts optional filters for job title keywords, workplace arrangement, Brazilian state, and pagination parameters. Responses return an array of matching vacancies with company metadata, job URLs, and location details.\n\n## Use cases\n\n- Monitor newly published remote job opportunities across Brazil by filtering for the remote workplace type.\n- Aggregate hiring activity and vacancy volume across specific Brazilian states such as São Paulo or Rio de Janeiro.\n- Search for specific technical or operational roles across multiple employers using keyword queries.\n- Discover company Gupy subdomains and job identifiers to feed into downstream vacancy tracking workflows.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/gupy/search-jobs\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Number of jobs to return per request (1 to 50, default 20). |\n| `offset` | number | No | Pagination offset (0 to 10000, default 0). |\n| `query` | string | No | Job title or keyword to search (e.g. engenheiro, desenvolvedor, vendas). Omit to browse latest openings. |\n| `state` | string | No | Brazilian state name (e.g. São Paulo, Rio de Janeiro, Minas Gerais). |\n| `workplace_type` | string | No | Filter by workplace arrangement: remote, hybrid, or on-site. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"jobs\": [\n    {\n      \"application_deadline\": \"2027-02-26T00:00:00.000Z\",\n      \"city\": \"São Paulo\",\n      \"company_logo_url\": \"https://attachments.gupy.io/production/companies/68123/career/164080/images/2023-07-20_22-47_companyLogoUrl.png\",\n      \"company_name\": \"McDonald's Restaurante - Arcos Dorados\",\n      \"company_subdomain\": \"restaurantemc\",\n      \"description\": \"#A gente vai amar muito se você...&nbsp;😍🍟Responsabilidades e atribuiçõesComo será o seu dia a dia (spoiler: gerar muitos sorrisos faz parte do pacote)!A gen...\",\n      \"disabilities\": true,\n      \"id\": 13076352,\n      \"job_type\": \"vacancy_type_effective\",\n      \"job_url\": \"https://restaurantemc.gupy.io/job/eyJqb2JJZCI6MTMwNzYzNTIsInNvdXJjZSI6Imd1cHlfcG9ydGFsIn0=?jobBoardSource=gupy_portal\",\n      \"name\": \"ATENDENTE DE RESTAURANTE II ( VILA SANTA CATARINA - SAO PAULO/SP)\",\n      \"published_at\": \"2026-12-28T02:30:11.803Z\",\n      \"state\": \"São Paulo\",\n      \"workplace_type\": \"on-site\"\n    }\n  ],\n  \"limit\": 20,\n  \"next_offset\": 20,\n  \"observed_at_ms\": 1798436996595,\n  \"offset\": 0,\n  \"query\": null,\n  \"source\": \"gupy.io\",\n  \"source_url\": \"https://portal.gupy.io/api/job-search/jobs?limit=20&offset=0\",\n  \"state\": null,\n  \"total\": 100,\n  \"workplace_type\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `jobs[].id` | Unique integer identifier for the job posting on Gupy. |\n| `jobs[].name` | Title of the job position as specified by the employer. |\n| `jobs[].company_name` | Display name of the hiring organization. |\n| `jobs[].company_subdomain` | Subdomain used to host the employer's Gupy career portal. |\n| `jobs[].job_url` | Direct URL to view and apply for the job posting on the company portal. |\n| `jobs[].workplace_type` | Work arrangement category, such as on-site, hybrid, or remote. |\n| `jobs[].city` | City where the job position is located. |\n| `jobs[].state` | Brazilian state where the job position is based. |\n| `jobs[].published_at` | Publication timestamp in ISO 8601 format. |\n| `next_offset` | Offset value to pass in subsequent requests to fetch the next page of results. |\n\n## Notes\n\n- Pagination is controlled using `limit` (between 1 and 50, defaulting to 20) and `offset` (between 0 and 10000).\n- The `workplace_type` filter strictly accepts `remote`, `hybrid`, or `on-site`.\n- Use the returned `jobs[].id` with [gupy/job](/apis/gupy/job) to retrieve full job descriptions and application criteria, or use `company_subdomain` with [gupy/company-jobs](/apis/gupy/company-jobs) to inspect all openings from a specific employer.\n- Data comes from Gupy Brazil job boards and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/gupy/search-jobs",
+  "created_at": "2026-12-28T05:14:56.584Z"
+}

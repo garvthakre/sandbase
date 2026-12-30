@@ -1,0 +1,67 @@
+{
+  "name": "ntrs-nasa/get-report-text",
+  "display_name": "NASA Technical Reports Server Get Report Text",
+  "type": "api",
+  "vendor": "NASA Technical Reports Server",
+  "vendor_slug": "ntrs-nasa",
+  "description": "Reading or quoting the content of a NASA technical report found with search_reports, such as specifications, equations or design figures, without downloading the PDF.",
+  "tags": [
+    "api",
+    "ntrs-nasa",
+    "search"
+  ],
+  "capabilities": [
+    "api",
+    "ntrs-nasa",
+    "search"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/ntrs-nasa/get-report-text"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "NTRS citation id (digits), such as 19830007081, as a string or a number."
+      },
+      "url": {
+        "type": "string",
+        "description": "An https://ntrs.nasa.gov/citations/<id> or /api/citations/<id> URL."
+      },
+      "file": {
+        "type": "string",
+        "description": "File name from get_report's downloads, for citations with several files; defaults to the first file with text."
+      },
+      "max_bytes": {
+        "type": "number",
+        "example": 20000,
+        "description": "Bytes of text to return per call; the window is trimmed to whole UTF-8 characters."
+      },
+      "continuation": {
+        "type": "string",
+        "description": "Cursor (byte offset) from a previous call's continuation."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NASA Technical Reports Server Get Report Text API\n\nThis API returns the extracted plain text of an NTRS document in byte-sized chunks without requiring a PDF download. It requires either the numeric NTRS citation ID or the citation URL, and can optionally accept a specific filename, a byte limit, and a continuation cursor.\n\n## Use cases\n\n- Extracting equations, technical specifications, or section excerpts from reports identified via [ntrs-nasa/search-reports](/apis/ntrs-nasa/search-reports).\n- Running plain-text keyword scans across lengthy historical NASA documents without downloading PDFs.\n- Streaming report contents in fixed byte windows for memory-constrained text processing pipelines.\n- Checking whether a citation's full text is cleared for public use before attempting to retrieve it.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/ntrs-nasa/get-report-text\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"id\": \"19830007081\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `continuation` | string | No | Cursor (byte offset) from a previous call's continuation. |\n| `file` | string | No | File name from get_report's downloads, for citations with several files; defaults to the first file with text. |\n| `id` | string | No | NTRS citation id (digits), such as 19830007081, as a string or a number. |\n| `max_bytes` | number | No | Bytes of text to return per call; the window is trimmed to whole UTF-8 characters. |\n| `url` | string | No | An https://ntrs.nasa.gov/citations/<id> or /api/citations/<id> URL. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"bytes\": 20000,\n  \"copyright\": \"GOV_PUBLIC_USE_PERMITTED\",\n  \"file\": \"19830007081.pdf\",\n  \"fulltext_permitted\": true,\n  \"has_more\": true,\n  \"id\": \"19830007081\",\n  \"observed_at_ms\": 1798442908130,\n  \"offset\": 0,\n  \"pdf_url\": \"https://ntrs.nasa.gov/api/citations/19830007081/downloads/19830007081.pdf\",\n  \"source_url\": \"https://ntrs.nasa.gov/api/citations/19830007081/downloads/19830007081.txt\",\n  \"status\": \"ok\",\n  \"text\": \"N83- 15352\\nCHAPTER\\nREPLICATING\\n\\nSYSTEMS\\nFACTORY\\n\\nCONCEPTS:\\nAND\\n\\n5.1 Introduction\\nAs the cost of fossil-fuel energy continues\\nto escalate\\nand supplies of read...\",\n  \"text_url\": \"https://ntrs.nasa.gov/api/citations/19830007081/downloads/19830007081.txt\",\n  \"title\": \"Replicating systems concepts: Self-replicating lunar factory and demonstration\",\n  \"url\": \"https://ntrs.nasa.gov/citations/19830007081\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `status` | Processing status of the request, returning 'ok', 'withheld_copyright', or 'no_fulltext'. |\n| `text` | Extracted plain text from the document for the requested byte window, trimmed to whole UTF-8 characters. |\n| `bytes` | Number of bytes allocated for the returned text window. |\n| `offset` | Zero-based byte offset where this text segment starts within the source file. |\n| `has_more` | Boolean indicating whether additional text remains to be fetched using a continuation cursor. |\n| `copyright` | Copyright status string assigned by NTRS, such as 'GOV_PUBLIC_USE_PERMITTED'. |\n| `fulltext_permitted` | Boolean indicating whether NTRS permits reading the extracted full text. |\n| `file` | Filename of the source document file that text was extracted from. |\n| `pdf_url` | Direct URL to download the full original PDF file from NTRS. |\n| `title` | Full title of the technical report. |\n\n## Notes\n\n- Text is returned only when copyright is marked 'GOV_PUBLIC_USE_PERMITTED' or 'PUBLIC_USE_PERMITTED'; otherwise, 'status' returns 'withheld_copyright' alongside the PDF link.\n- Requests return up to 20,000 bytes by default, configurable up to 50,000 bytes via 'max_bytes'.\n- To paginate through long reports, pass the byte offset from the previous response into the 'continuation' parameter.\n- For citations with multiple attached documents, use [ntrs-nasa/get-report](/apis/ntrs-nasa/get-report) to discover available filenames and pass the desired one via the 'file' parameter.\n- Data comes from NASA Technical Reports Server and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/ntrs-nasa/get-report-text",
+  "created_at": "2026-12-28T05:21:01.267Z"
+}

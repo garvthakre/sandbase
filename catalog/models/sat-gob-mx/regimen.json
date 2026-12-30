@@ -1,0 +1,59 @@
+{
+  "name": "sat-gob-mx/regimen",
+  "display_name": "SAT Mexico Regimen",
+  "type": "api",
+  "vendor": "SAT Mexico",
+  "vendor_slug": "sat-gob-mx",
+  "description": "Read the official obligations and requirements for a regime such as RESICO, actividades empresariales y profesionales or general de ley personas morales.",
+  "tags": [
+    "api",
+    "sat-gob-mx",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "sat-gob-mx",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/sat-gob-mx/regimen"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Portal URL such as https://www.sat.gob.mx/portal/public/personas-fisicas/pf-actividades-empresariales-y-profesionales. Pattern: ^https?://(www\\.)?sat\\.gob\\.mx/portal/public/personas-(fisicas|morales)/[a-z0-9-]+/?([?#].*)?$."
+      },
+      "slug": {
+        "type": "string",
+        "description": "Portal page slug (the `uri` the portal and GraphQL use), e.g. `complemento-recepcion-de-pagos`. Pattern: ^[a-z0-9]+(-[a-z0-9]+)*$."
+      },
+      "entity": {
+        "type": "string",
+        "example": "RPFAE612",
+        "description": "CMS entity code naming the static JSON file, e.g. `3040AGRCRP` or `RPFAE612`. Returned by search, list_* and detail functions. Pattern: ^[A-Z0-9]{4,40}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# SAT Mexico Regimen API\n\nThis API retrieves detailed tax regime documentation from Mexico's SAT (Servicio de Administración Tributaria). It returns information including regime descriptions, tax benefits, obligations, and reference links. Queries can be made using a CMS entity code, a URL slug, or a direct portal URL.\n\n## Use cases\n\n- Display tax obligations and filing cycles for individuals under specific regimes like RESICO.\n- Automate onboarding checklists with links for RFC registration, e.firma, and Buzón Tributario setup.\n- Validate permissible expense deductions and benefits across distinct Mexican tax categories.\n- Cross-reference regime codes and taxpayer types inside accounting or tax preparation software.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/sat-gob-mx/regimen\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"entity\": \"RPFAE612\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `entity` | string | No | CMS entity code naming the static JSON file, e.g. `3040AGRCRP` or `RPFAE612`. Returned by search, list_* and detail functions. Pattern: ^[A-Z0-9]{4,40}$. |\n| `slug` | string | No | Portal page slug (the `uri` the portal and GraphQL use), e.g. `complemento-recepcion-de-pagos`. Pattern: ^[a-z0-9]+(-[a-z0-9]+)*$. |\n| `url` | string | No | Portal URL such as https://www.sat.gob.mx/portal/public/personas-fisicas/pf-actividades-empresariales-y-profesionales. Pattern: ^https?://(www\\.)?sat\\.gob\\.mx/portal/public/personas-(fisicas/morales)/[a-z0-9-]+/?([?#].*)?$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"benefits\": \"Puedes obtener un saldo a favor, si presentas tus deducciones personales en tu declaración anual. Los gastos mensuales deducibles a los que aplica son todo l...\",\n  \"country\": \"MX\",\n  \"entity\": \"RPFAE612\",\n  \"id\": \"1\",\n  \"information\": \"El monto total de las deducciones personales (excepto gastos médicos por incapacidad y discapacidad, aportaciones voluntarias y aportaciones complementarias ...\",\n  \"language\": \"es\",\n  \"obligations\": [\n    {\n      \"content\": \"Requisitos:\\n- Solicita una cita (https://citas.sat.gob.mx/) en la oficina del SAT de tu preferencia.\\n- Selecciona Inscripción en el RFC de personas físicas.\\n...\",\n      \"id\": \"1\"\n    }\n  ],\n  \"observed_at_ms\": 1798476775376,\n  \"published\": true,\n  \"regimen_name\": \"Personas Físicas con Actividades Empresariales y Profesionales\",\n  \"slug\": \"pf-actividades-empresariales-y-profesionales\",\n  \"source_url\": \"https://www.sat.gob.mx/public/data/regimen/RPFAE612.json\",\n  \"summary\": \"Para personas que realizan actividades profesionales, comerciales, industriales, de autotransporte, agrícolas, ganaderas, pesqueras o silvícolas, sin importa...\",\n  \"taxpayer_key\": \"003\",\n  \"taxpayer_type\": \"personas-fisicas\",\n  \"title\": \"Régimen de Actividades Empresariales y Servicios Profesionales\",\n  \"url\": \"https://www.sat.gob.mx/portal/public/personas-fisicas/pf-actividades-empresariales-y-profesionales\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `entity` | CMS entity identifier for the tax regime, such as RPFAE612. |\n| `title` | Official title of the tax regime page as published on the portal. |\n| `taxpayer_type` | Classification of taxpayer eligibility, such as personas-fisicas or personas-morales. |\n| `taxpayer_key` | Numeric or internal key assigned to the taxpayer classification. |\n| `summary` | Brief overview outlining who falls under the tax regime. |\n| `benefits` | Text describing available deductions and tax advantages for the regime. |\n| `obligations[].content` | Text and markdown links detailing a specific requirement or step in the compliance cycle. |\n| `observed_at_ms` | Timestamp in milliseconds since the Unix epoch indicating when the record was observed. |\n| `url` | Full canonical URL of the regime's public page on the SAT portal. |\n\n## Notes\n\n- Provide at least one lookup parameter in the request: `entity` (e.g., `RPFAE612`), `slug`, or `url`.\n- Entity identifiers and slugs can be obtained in bulk using [sat-gob-mx/list-regimenes](/apis/sat-gob-mx/list-regimenes) or via [sat-gob-mx/search](/apis/sat-gob-mx/search).\n- The `obligations` array contains plain-text instructions with embedded URLs for necessary procedures and appointments.\n- Data comes from SAT Mexico and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/sat-gob-mx/regimen",
+  "created_at": "2026-12-28T15:23:21.931Z"
+}

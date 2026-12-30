@@ -1,0 +1,57 @@
+{
+  "name": "hipcamp/land-calendar",
+  "display_name": "Hipcamp Land Calendar",
+  "type": "api",
+  "vendor": "Hipcamp",
+  "vendor_slug": "hipcamp",
+  "description": "Calendar view of what is already booked or closed for a land or a single site.",
+  "tags": [
+    "api",
+    "hipcamp",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "hipcamp",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/hipcamp/land-calendar"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "masked_id"
+    ],
+    "properties": {
+      "site_id": {
+        "type": "string",
+        "description": "Numeric site id from land or land_sites; when given, the per-site calendar is returned. Pattern: ^[0-9]{1,12}$."
+      },
+      "masked_id": {
+        "type": "string",
+        "example": "v1qhzdl7",
+        "description": "Hipcamp land maskedId, the 8-character token at the end of a land URL (…-v1qhzdl7). Pattern: ^[a-z0-9]{6,12}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Hipcamp Land Calendar API\n\nThe Hipcamp Land Calendar API returns unavailable and blocked dates for an entire land parcel or an individual campsite, along with arrival and departure restrictions. It requires a land's unique `masked_id` and can optionally take a numeric `site_id` to scope availability to a specific pitch. Note that it only reports blocked days, so absence from this list does not guarantee booking availability.\n\n## Use cases\n\n- Displaying unavailable dates on a custom booking calendar for a Hipcamp property.\n- Checking arrival and departure blackout rules before prompting users for check-in dates.\n- Tracking reservation density and site occupancy across a land parcel over time.\n- Filtering out known booked dates prior to running detailed site availability checks.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/hipcamp/land-calendar\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"masked_id\": \"v1qhzdl7\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `masked_id` | string | Yes | Hipcamp land maskedId, the 8-character token at the end of a land URL (…-v1qhzdl7). Pattern: ^[a-z0-9]{6,12}$. |\n| `site_id` | string | No | Numeric site id from land or land_sites; when given, the per-site calendar is returned. Pattern: ^[0-9]{1,12}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 5,\n  \"masked_id\": \"v1qhzdl7\",\n  \"observed_at_ms\": 1798473165503,\n  \"reserved_days\": [\n    {\n      \"blocked_for_booking\": null,\n      \"campsite_ids\": [\n        \"1067966\"\n      ],\n      \"closed_to_arrival\": false,\n      \"closed_to_departure\": false,\n      \"date\": \"2027-05-21\"\n    }\n  ],\n  \"site_id\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Total number of blocked day records returned in the response. |\n| `masked_id` | The Hipcamp land identifier queried, matching the URL token. |\n| `observed_at_ms` | Unix timestamp in milliseconds indicating when the calendar snapshot was recorded. |\n| `site_id` | The numeric ID of the specific campsite queried, or null if the query covered the entire land. |\n| `reserved_days[].date` | The blocked calendar date formatted as YYYY-MM-DD. |\n| `reserved_days[].campsite_ids[]` | Array of string campsite identifiers that are reserved or unavailable on this date. |\n| `reserved_days[].blocked_for_booking` | Boolean indicating if the specific site is blocked for booking when querying with a site_id, otherwise null. |\n| `reserved_days[].closed_to_arrival` | Boolean indicating whether check-ins are disallowed on this date. |\n| `reserved_days[].closed_to_departure` | Boolean indicating whether check-outs are disallowed on this date. |\n\n## Notes\n\n- The `masked_id` must match the alphanumeric token at the end of a land URL (`^[a-z0-9]{6,12}$`), while `site_id` must be an integer string up to 12 digits.\n- Dates not listed in `reserved_days` are not guaranteed to be bookable; use [hipcamp/land-sites](/apis/hipcamp/land-sites) to confirm dated availability for specific campsites.\n- You can retrieve valid land identifiers using [hipcamp/search-lands](/apis/hipcamp/search-lands) or [hipcamp/land](/apis/hipcamp/land).\n- Data comes from Hipcamp and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/hipcamp/land-calendar",
+  "created_at": "2026-12-28T14:47:57.412Z"
+}

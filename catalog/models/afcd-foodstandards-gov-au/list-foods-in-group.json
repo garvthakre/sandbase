@@ -1,0 +1,69 @@
+{
+  "name": "afcd-foodstandards-gov-au/list-foods-in-group",
+  "display_name": "Australian Food Composition Database List Foods In Group",
+  "type": "api",
+  "vendor": "Australian Food Composition Database",
+  "vendor_slug": "afcd-foodstandards-gov-au",
+  "description": "List all food items and metadata in an AFCD sub food group by providing a food group ID and sub food group ID, with pagination options.",
+  "tags": [
+    "api",
+    "afcd-foodstandards-gov-au",
+    "places"
+  ],
+  "capabilities": [
+    "api",
+    "afcd-foodstandards-gov-au",
+    "places"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/afcd-foodstandards-gov-au/list-foods-in-group"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "food_group_id",
+      "sub_food_group_id"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page of the client-side paginated result (the API returns the whole list)."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 50,
+        "description": "Rows per page (1-200)."
+      },
+      "food_group_id": {
+        "type": "number",
+        "example": 2,
+        "description": "AFCD food group id (1-22)."
+      },
+      "sub_food_group_id": {
+        "type": "number",
+        "example": 11,
+        "description": "AFCD sub food group id belonging to that group."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Australian Food Composition Database List Foods In Group API\n\nThis API returns all food items classified under a specific Australian Food Composition Database (AFCD) sub food group, including classifications, descriptions, sampling details, and calculation factors. It requires a `food_group_id` and a `sub_food_group_id`, with optional parameters to control pagination. The response provides food item metadata but does not include nutrient values.\n\n## Use cases\n\n- Enumerate all food entries within a specific category, such as commercial yeast spreads or breakfast cereals.\n- Collect food primary keys (`pfk`) to fetch complete nutrient profiles from the food detail endpoint.\n- Inspect sample provenance, collection years, and derivation methods across an entire food category.\n- Extract category-specific conversion factors like nitrogen and fat factors for nutrition analysis.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/afcd-foodstandards-gov-au/list-foods-in-group\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"food_group_id\": 2, \"sub_food_group_id\": 11}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `food_group_id` | number | Yes | AFCD food group id (1-22). |\n| `page` | number | No | 1-based page of the client-side paginated result (the API returns the whole list). |\n| `page_size` | number | No | Rows per page (1-200). |\n| `sub_food_group_id` | number | Yes | AFCD sub food group id belonging to that group. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"food_group_id\": 2,\n  \"foods\": [\n    {\n      \"analysed_portion\": \"100%\",\n      \"classification_id\": 31102,\n      \"classification_name\": \"Yeast extracts\",\n      \"derivation\": \"Analysed\",\n      \"description\": \"Commercial thick, dark brown concentrated yeast extract spread. Contains added salt, and vitamins B1, B2 and B3.\",\n      \"fat_factor\": 0.8,\n      \"food_group\": \"Miscellaneous\",\n      \"food_group_id\": 2,\n      \"inclusions\": null,\n      \"name\": \"Spread, yeast, marmite\",\n      \"nitrogen_factor\": 5.7,\n      \"pfk\": \"F008783\",\n      \"sampling_details\": \"The majority of nutrient data were from Sanitarium industry data (2008). Other nutrient data were derived from a composite of 6 samples of Sanitarium Marmite...\",\n      \"scientific_name\": null,\n      \"specific_gravity\": 0,\n      \"sub_food_group\": \"Yeast, and yeast vegetable or meat extracts\",\n      \"sub_food_group_id\": 11,\n      \"unanalysed_portion\": \"0%\",\n      \"url\": \"https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd/search/food/F008783\"\n    }\n  ],\n  \"name\": \"Yeast, and yeast vegetable or meat extracts\",\n  \"observed_at_ms\": 1798478231210,\n  \"page\": 1,\n  \"page_size\": 50,\n  \"source_url\": \"https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd/search/api/food-groups/2/11\",\n  \"sub_food_group_id\": 11,\n  \"total_foods\": 3,\n  \"total_pages\": 1\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `food_group_id` | Numeric identifier for the parent AFCD food group (1-22). |\n| `sub_food_group_id` | Numeric identifier for the specific AFCD sub food group. |\n| `total_foods` | Total number of foods available under the specified sub food group. |\n| `foods[].pfk` | Unique alphanumeric identifier for the food item. |\n| `foods[].name` | Official name of the food item in the AFCD. |\n| `foods[].description` | Textual description detailing the product's physical characteristics, ingredients, and processing. |\n| `foods[].derivation` | Method used to generate the composition values, such as 'Analysed' or 'Imputed'. |\n| `foods[].sampling_details` | Notes describing sample sources, brands, purchase locations, composite counts, and reference years. |\n| `foods[].nitrogen_factor` | Factor used to calculate protein content from total nitrogen. |\n| `foods[].fat_factor` | Factor used to calculate total fatty acids from total fat content. |\n\n## Notes\n\n- Valid `food_group_id` and `sub_food_group_id` pairs can be found using [afcd-foodstandards-gov-au/list-food-groups](/apis/afcd-foodstandards-gov-au/list-food-groups).\n- To retrieve individual nutrient quantities, pass the returned `pfk` identifier to [afcd-foodstandards-gov-au/get-food](/apis/afcd-foodstandards-gov-au/get-food).\n- Results support client-side pagination via the 1-based `page` parameter and `page_size` (1 to 200).\n- An existing sub food group with no entries returns an empty `foods` array, while an invalid group and sub-group combination returns `not_found`.\n- Data comes from Australian Food Composition Database and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/afcd-foodstandards-gov-au/list-foods-in-group",
+  "created_at": "2026-12-28T13:54:01.771Z"
+}

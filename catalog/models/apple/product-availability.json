@@ -1,0 +1,73 @@
+{
+  "name": "apple/product-availability",
+  "display_name": "Apple Store Product Availability",
+  "type": "api",
+  "vendor": "Apple Store",
+  "vendor_slug": "apple",
+  "description": "Answering 'is the iPhone Duo in stock near 94030', 'where can I pick up a MacBook Air today', or 'when would it arrive' for the US Apple online store.",
+  "tags": [
+    "api",
+    "apple",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "apple",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/apple/product-availability"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "zip"
+    ],
+    "properties": {
+      "zip": {
+        "type": "string",
+        "example": "94030",
+        "description": "US 5-digit zip code (ZIP+4 accepted). Pattern: ^[0-9]{5}(-[0-9]{4})?$."
+      },
+      "parts": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Part numbers to check instead of product, e.g. from product_search."
+      },
+      "carrier": {
+        "type": "string",
+        "example": "unlocked",
+        "description": "iPhone carrier variant to keep. Apple sells each iPhone configuration under a different part number per carrier; unlocked (default) is the SIM-free one. Ignored for products without carrier variants."
+      },
+      "product": {
+        "type": "string",
+        "example": "iPhone Duo",
+        "description": "What to look up: a product name (\"iPhone Duo\", \"iphone 18 pro max 256gb black\", \"ipad air 13 inch\", \"apple watch ultra\"), a US buy-page URL (https://www.apple.com/shop/buy-iphone/iphone-duo, optionally with a configuration segment), an apple.com/shop/product URL, or a part number such as MK1F4LL/A. Words after the family name narrow by model, color and storage."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Apple Store Product Availability API\n\nReturns in-store pickup status and direct delivery estimates for Apple products at US retail locations near a specified postal code. It accepts a target 5-digit ZIP code alongside a product name, Apple buy-page URL, or a list of specific part numbers. The response details nearby store locations, pickup timeframes per configuration, and available courier or shipping methods.\n\n## Use cases\n\n- Check same-day pickup availability for a specific iPhone configuration across Apple Stores near a user's ZIP code.\n- Display estimated delivery dates and courier delivery options for online shoppers at checkout.\n- Find the closest retail store with immediate stock when a specific item is sold out at primary locations.\n- Compare local in-store inventory levels against online order turnaround times for Apple hardware.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/apple/product-availability\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"product\": \"iPhone Duo\", \"zip\": \"94030\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `carrier` | string | No | iPhone carrier variant to keep. Apple sells each iPhone configuration under a different part number per carrier; unlocked (default) is the SIM-free one. Ignored for products without carrier variants. |\n| `parts` | array<string> | No | Part numbers to check instead of product, e.g. from product_search. |\n| `product` | string | No | What to look up: a product name (\"iPhone Duo\", \"iphone 18 pro max 256gb black\", \"ipad air 13 inch\", \"apple watch ultra\"), a US buy-page URL (https://www.apple.com/shop/buy-iphone/iphone-duo, optionally with a configuration segment), an apple.com/shop/product URL, or a part number such as MK1F4LL/A. Words after the family name narrow by model, color and storage. |\n| `zip` | string | Yes | US 5-digit zip code (ZIP+4 accepted). Pattern: ^[0-9]{5}(-[0-9]{4})?$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"family\": {\n    \"line\": \"iphone\",\n    \"slug\": \"iphone-duo\",\n    \"url\": \"https://www.apple.com/shop/buy-iphone/iphone-duo\"\n  },\n  \"in_stock_nearby\": true,\n  \"items\": [\n    {\n      \"attributes\": {\n        \"color\": \"Night Sky\",\n        \"storage\": \"256GB\"\n      },\n      \"carrier\": \"unlocked\",\n      \"color\": \"Night Sky\",\n      \"delivery\": {\n        \"buyable\": true,\n        \"headline\": \"Order by 10:15 a.m.\",\n        \"options\": [\n          {\n            \"cost\": \"$9.00\",\n            \"date\": \"Today from Store 11a.m. to 1p.m.\",\n            \"method\": \"Scheduled Courier Delivery\"\n          }\n        ],\n        \"type\": \"delivery\"\n      },\n      \"model\": null,\n      \"name\": \"iPhone Duo 256GB Night Sky\",\n      \"nearest_pickup\": {\n        \"distance_miles\": 6.87,\n        \"name\": \"Hillsdale\",\n        \"quote\": \"Available Today\",\n        \"store_number\": \"R231\"\n      },\n      \"part_number\": \"MK1F4LL/A\",\n      \"pickup_offered\": true,\n      \"price_usd\": 1999,\n      \"storage\": \"256GB\",\n      \"stores_with_pickup_today\": 12\n    }\n  ],\n  \"notices\": [],\n  \"observed_at_ms\": 1798477214345,\n  \"product\": \"iPhone Duo\",\n  \"store_search\": \"ok\",\n  \"stores\": [\n    {\n      \"address\": {\n        \"city\": \"San Mateo\",\n        \"line2\": \"Suite K03\",\n        \"postal_code\": \"94403\",\n        \"state\": \"CA\",\n        \"street\": \"60 31st Avenue\"\n      },\n      \"distance_miles\": 6.87,\n      \"distance_text\": \"6.87 mi\",\n      \"hours\": [\n        {\n          \"days\": \"Sun\",\n          \"times\": \"11:00 AM-7:00 PM\"\n        }\n      ],\n      \"latitude\": 37.5389,\n      \"longitude\": -122.3018,\n      \"name\": \"Hillsdale\",\n      \"phone\": \"650-645 4800\",\n      \"pickup\": [\n        {\n          \"part_number\": \"MK1F4LL/A\",\n          \"quote\": \"Available Today\",\n          \"status\": \"available\",\n          \"store_quote\": \"Today at Apple Hillsdale\",\n          \"title\": \"iPhone Duo 256GB Night Sky\"\n        }\n      ],\n      \"store_number\": \"R231\",\n      \"url\": \"https://www.apple.com/retail/hillsdale\"\n    }\n  ],\n  \"zip\": \"94030\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `in_stock_nearby` | Boolean indicating whether at least one configuration of the requested product is available for pickup at nearby stores. |\n| `items[].part_number` | The Apple SKU or part number for the specific product configuration, such as MK1F4LL/A. |\n| `items[].delivery.options[].method` | The shipping or courier service tier available for home delivery to the given ZIP code. |\n| `items[].nearest_pickup.distance_miles` | Distance in miles to the nearest store offering pickup for that specific item configuration. |\n| `items[].stores_with_pickup_today` | Total count of nearby retail stores that have the item ready for same-day pickup. |\n| `stores[].store_number` | The unique Apple retail store identifier, prefixed with an R, such as R231. |\n| `stores[].hours[].times` | Operating hours of the retail store for the specified day grouping. |\n| `stores[].pickup[].status` | Current pickup availability state for the specific part at that store, typically 'available' or 'unavailable'. |\n\n## Notes\n\n- The zip parameter requires a 5-digit US ZIP code or ZIP+4 format matching ^[0-9]{5}(-[0-9]{4})?$.\n- Product queries resolve to unlocked models by default, but carrier-specific part numbers can be targeted using the carrier parameter.\n- To query exact SKUs rather than family names or URLs, pass an array of part numbers obtained via [apple/product-search](/apis/apple/product-search) to the parts parameter.\n- Product lookups using natural language text resolve up to 40 matching configuration part numbers.\n- Data comes from Apple Store and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/apple/product-availability",
+  "created_at": "2026-12-28T14:00:09.643Z"
+}

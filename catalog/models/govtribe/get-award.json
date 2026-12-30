@@ -1,0 +1,53 @@
+{
+  "name": "govtribe/get-award",
+  "display_name": "GovTribe Get Award",
+  "type": "api",
+  "vendor": "GovTribe",
+  "vendor_slug": "govtribe",
+  "description": "You have a govtribe.com/award/...",
+  "tags": [
+    "api",
+    "govtribe",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "govtribe",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/govtribe/get-award"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "url"
+    ],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "https://govtribe.com/award/federal-idv-award/indefinite-delivery-contract-spe2dp17d0012",
+        "description": "govtribe.com/award/<type>/<slug> URL, or a federal contract award slug."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# GovTribe Get Award API\n\nThe GovTribe Get Award API retrieves detailed records for a single federal contract award or Indefinite Delivery Vehicle (IDV). It accepts either a full GovTribe award URL or a specific award slug. The response provides contract identifiers, awardee information, agency details, industry codes, key facts, and summarized metrics.\n\n## Use cases\n\n- Look up contract metadata and awardee UEI details discovered via the [govtribe/list-opportunities](/apis/govtribe/list-opportunities) endpoint.\n- Verify the awarding agency, set-aside type, and industry classification codes for a federal procurement award.\n- Extract ceiling values, total obligations, and active status for federal IDV vehicles.\n- Retrieve pre-generated Q&A summaries describing contract timelines, total orders placed, and vendor relationships.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/govtribe/get-award\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"url\": \"https://govtribe.com/award/federal-idv-award/indefinite-delivery-contract-spe2dp17d0012\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `url` | string | Yes | govtribe.com/award/<type>/<slug> URL, or a federal contract award slug. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"awarded\": \"2017-09-20\",\n  \"awardee\": {\n    \"details\": [\n      \"UEI FA38CTVQM319\"\n    ],\n    \"name\": \"Canadian Commercial Corporation\",\n    \"url\": \"https://govtribe.com/vendors/canadian-commercial-corporation-98247\"\n  },\n  \"awarding_agency\": {\n    \"details\": [\n      \"Troop Support, Department of Defense\"\n    ],\n    \"name\": \"Medical Supply Chain\",\n    \"url\": \"https://govtribe.com/agency/federal-agency/defense-logistics-agency-troop-support-medical\"\n  },\n  \"contract_number\": \"SPE2DP17D0012\",\n  \"facts\": [\n    {\n      \"code\": null,\n      \"date\": null,\n      \"details\": [],\n      \"label\": \"Contract number\",\n      \"links\": [],\n      \"share\": null,\n      \"value\": \"SPE2DP17D0012\"\n    }\n  ],\n  \"naics\": {\n    \"code\": \"325412\",\n    \"name\": \"Pharmaceutical Preparation Manufacturing\",\n    \"url\": \"https://govtribe.com/category/naics/325412-pharmaceutical-preparation-manufacturing\"\n  },\n  \"obligated\": null,\n  \"obligated_usd\": null,\n  \"parents\": [],\n  \"psc\": {\n    \"code\": \"B506\",\n    \"name\": \"Special Studies/Analysis- Data (Other Than Scientific)\",\n    \"url\": \"https://govtribe.com/category/psc/b506-data-analyses-other-than-scientific\"\n  },\n  \"quick_answers\": [\n    {\n      \"answer\": \"SPE2DP17D0012 was awarded to Canadian Commercial Corporation by Medical Supply Chain (Troop Support) on September 20, 2017.\",\n      \"question\": \"Who was awarded contract SPE2DP17D0012?\"\n    }\n  ],\n  \"record_type\": \"Federal Contract IDV Awards\",\n  \"set_aside\": \"No set-aside\",\n  \"status\": \"Ended\",\n  \"summary\": null,\n  \"title\": \"Data analyses (other than SCI\",\n  \"url\": \"https://govtribe.com/award/federal-idv-award/indefinite-delivery-contract-spe2dp17d0012\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `contract_number` | The official identifier or procurement instrument identifier (PIID) for the federal contract award. |\n| `awarded` | The date the contract was officially awarded, formatted as YYYY-MM-DD. |\n| `awardee.name` | The primary legal business name of the vendor receiving the award. |\n| `awardee.details[]` | Supplemental vendor identifiers and ownership details, such as the Unique Entity Identifier (UEI) and parent entity. |\n| `awarding_agency.name` | The name of the specific agency office or command issuing the contract award. |\n| `naics.code` | The six-digit North American Industry Classification System numerical code representing the industry category. |\n| `psc.code` | The four-character Product and Service Code classification for the work performed. |\n| `facts[].value` | A structured text summary string describing a specific contract fact or attribute. |\n| `quick_answers[].answer` | A generated natural-language explanation addressing a specific award inquiry, such as value or total orders. |\n| `status` | The current lifecycle state of the contract, such as 'Ended' or active. |\n\n## Notes\n\n- The input url parameter accepts either a complete URL starting with 'https://govtribe.com/award/' or a direct award slug.\n- Financial fields such as obligated and obligated_usd can return null for parent IDVs, with order totals summarized in quick_answers instead.\n- Award URLs and slugs can be acquired from the recent_awards array returned by [GovTribe List Opportunities](/apis/govtribe/list-opportunities).\n- Data comes from GovTribe and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/govtribe/get-award",
+  "created_at": "2026-12-28T14:43:35.577Z"
+}

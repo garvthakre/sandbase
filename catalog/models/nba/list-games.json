@@ -1,0 +1,52 @@
+{
+  "name": "nba/list-games",
+  "display_name": "NBA.com List Games",
+  "type": "api",
+  "vendor": "NBA.com",
+  "vendor_slug": "nba",
+  "description": "Start here to find game ids for get_game_box_score; today's date gives live scores (cached up to 5 minutes upstream).",
+  "tags": [
+    "api",
+    "nba",
+    "sports"
+  ],
+  "capabilities": [
+    "api",
+    "nba",
+    "sports"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/nba/list-games"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "date"
+    ],
+    "properties": {
+      "date": {
+        "type": "string",
+        "description": "Game date YYYY-MM-DD, US Eastern. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NBA.com List Games API\n\nReturns all NBA games scheduled on a single calendar date in US Eastern time. It requires a `date` string formatted as YYYY-MM-DD. The response includes game statuses, tip-off times, scores by period, team records, national broadcasters, and statistical game leaders.\n\n## Use cases\n\n- Look up game IDs to pass into detailed endpoints like [nba/get-game-box-score](/apis/nba/get-game-box-score).\n- Track live scores, current periods, and clock states for active games on the current date.\n- Display daily scoreboards showing final scores and quarter-by-quarter points for past dates.\n- Check national broadcast schedules and tip-off times for upcoming matchups.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/nba/list-games\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"date\": \"2026-10-29\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `date` | string | Yes | Game date YYYY-MM-DD, US Eastern. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 3,\n  \"date\": \"2026-10-29\",\n  \"games\": [\n    {\n      \"away_team\": {\n        \"city\": \"Cleveland\",\n        \"losses\": 2,\n        \"name\": \"Cavaliers\",\n        \"period_scores\": [\n          {\n            \"period\": 1,\n            \"period_type\": \"REGULAR\",\n            \"score\": 28\n          }\n        ],\n        \"score\": 111,\n        \"slug\": \"cavaliers\",\n        \"team_id\": 1610612739,\n        \"tricode\": \"CLE\",\n        \"wins\": 3\n      },\n      \"game_clock\": null,\n      \"game_code\": \"20261029/CLEATL\",\n      \"game_id\": \"0022600144\",\n      \"game_label\": null,\n      \"game_leaders\": {\n        \"away\": {\n          \"assists\": 4,\n          \"jersey_num\": \"1\",\n          \"name\": \"James Harden\",\n          \"person_id\": 201935,\n          \"points\": 24,\n          \"position\": \"G\",\n          \"rebounds\": 5,\n          \"slug\": \"james-harden\",\n          \"team_tricode\": \"CLE\"\n        },\n        \"home\": {\n          \"assists\": 2,\n          \"jersey_num\": \"17\",\n          \"name\": \"Onyeka Okongwu\",\n          \"person_id\": 1630168,\n          \"points\": 29,\n          \"position\": \"F-C\",\n          \"rebounds\": 12,\n          \"slug\": \"onyeka-okongwu\",\n          \"team_tricode\": \"ATL\"\n        }\n      },\n      \"game_sub_label\": null,\n      \"game_time_et\": \"2026-10-29T20:00:00Z\",\n      \"game_time_utc\": \"2026-10-30T00:00:00Z\",\n      \"home_team\": {\n        \"city\": \"Atlanta\",\n        \"losses\": 3,\n        \"name\": \"Hawks\",\n        \"period_scores\": [\n          {\n            \"period\": 1,\n            \"period_type\": \"REGULAR\",\n            \"score\": 16\n          }\n        ],\n        \"score\": 114,\n        \"slug\": \"hawks\",\n        \"team_id\": 1610612737,\n        \"tricode\": \"ATL\",\n        \"wins\": 3\n      },\n      \"is_neutral\": false,\n      \"national_broadcasters\": [\n        \"NBA TV\"\n      ],\n      \"period\": 4,\n      \"regulation_periods\": 4,\n      \"series_text\": null,\n      \"status\": 3,\n      \"status_text\": \"Final\",\n      \"url\": \"https://www.nba.com/game/cle-vs-atl-0022600144\"\n    }\n  ],\n  \"league_id\": \"00\",\n  \"league_name\": \"National Basketball Association\",\n  \"observed_at_ms\": 1798475884827,\n  \"source_url\": \"https://www.nba.com/games?date=2026-10-29\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Total number of games scheduled on the requested calendar date. |\n| `games[].game_id` | Unique 10-digit string identifier for the game. |\n| `games[].status_text` | Current progress or conclusion state of the game, such as 'Final' or scheduled tip-off time. |\n| `games[].game_time_utc` | Scheduled game tip-off timestamp in ISO 8601 UTC format. |\n| `games[].home_team.score` | Total points accumulated by the home team. |\n| `games[].away_team.period_scores[].score` | Points scored by the away team in a specific quarter or overtime period. |\n| `games[].game_leaders.home.points` | Point total achieved by the home team's top statistical leader. |\n| `games[].national_broadcasters[]` | Names of television networks with national broadcasting rights for the game. |\n\n## Notes\n\n- The `date` parameter must strictly match the YYYY-MM-DD regex pattern and is interpreted in US Eastern time.\n- Dates without scheduled games return an empty `games` array with `count` equal to 0.\n- Scores for the current date reflect live game action cached up to 5 minutes upstream.\n- Use the returned `game_id` to query full game statistics using [nba/get-game-box-score](/apis/nba/get-game-box-score).\n- Data comes from NBA.com and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/nba/list-games",
+  "created_at": "2026-12-28T15:03:34.657Z"
+}

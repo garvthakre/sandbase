@@ -1,0 +1,65 @@
+{
+  "name": "zumper/markets",
+  "display_name": "Zumper rent research Markets",
+  "type": "api",
+  "vendor": "Zumper rent research",
+  "vendor_slug": "zumper",
+  "description": "First step: turn a place name into the `slug` that `market` and `trend` take, or list all covered markets.",
+  "tags": [
+    "api",
+    "zumper",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "zumper",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/zumper/markets"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "type": {
+        "type": "string",
+        "example": "city",
+        "description": "Keep only cities or only neighborhoods."
+      },
+      "limit": {
+        "type": "number",
+        "example": 50,
+        "description": "Rows per enumeration page (ignored with `query`)."
+      },
+      "query": {
+        "type": "string",
+        "description": "Free text place name. Omit to enumerate all markets."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Enumeration start row (ignored with `query`). Use `next_offset` from the previous call to continue."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Zumper rent research Markets API\n\nThis API returns city and neighborhood records along with their rent-research identifiers and source URLs. It accepts an optional free-text search query to resolve place names, or pagination parameters to paginate through all covered locations. You can also filter results by location type.\n\n## Use cases\n\n- Resolve user-entered place names into standardized city or neighborhood market records.\n- Retrieve the exact market slug required as input for the [zumper/market](/apis/zumper/market) and [zumper/trend](/apis/zumper/trend) endpoints.\n- Enumerate all covered US and Canadian rental markets to build a localized coverage directory.\n- Filter market catalogs to isolate specific record types such as only cities or only neighborhoods.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/zumper/markets\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Rows per enumeration page (ignored with `query`). |\n| `offset` | number | No | Enumeration start row (ignored with `query`). Use `next_offset` from the previous call to continue. |\n| `query` | string | No | Free text place name. Omit to enumerate all markets. |\n| `type` | string | No | Keep only cities or only neighborhoods. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 49,\n  \"markets\": [\n    {\n      \"city\": \"Boston\",\n      \"country\": null,\n      \"lat\": null,\n      \"lng\": null,\n      \"name\": \"Beacon Hill\",\n      \"record_type\": \"neighborhood\",\n      \"slug\": \"boston-ma/beacon-hill\",\n      \"source_url\": \"https://www.zumper.com/rent-research/boston-ma/beacon-hill\",\n      \"state\": \"MA\",\n      \"title\": \"Average Rent in Beacon Hill, Boston, MA\"\n    }\n  ],\n  \"next_offset\": 50,\n  \"observed_at_ms\": 1798473683706,\n  \"offset\": 0,\n  \"query\": null,\n  \"type\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of market records returned in the current response batch. |\n| `markets[].name` | The display name of the city or neighborhood. |\n| `markets[].record_type` | The geographic classification of the record, such as city or neighborhood. |\n| `markets[].slug` | The path identifier for the market, used to query downstream rent research endpoints. |\n| `markets[].source_url` | The full canonical URL of the rent research page on Zumper. |\n| `markets[].city` | The parent city associated with the record. |\n| `markets[].state` | The two-letter postal abbreviation for the state or province. |\n| `next_offset` | The offset value to pass into the next request to fetch the subsequent page of results. |\n| `observed_at_ms` | Unix epoch timestamp in milliseconds when the data was recorded. |\n\n## Notes\n\n- When `query` is provided, autocomplete mode is activated, and pagination parameters `limit` and `offset` are ignored.\n- When enumerating without `query`, pass the returned `next_offset` into the `offset` parameter of the next request to step through the collection.\n- The `slug` field can be passed directly to [zumper/market](/apis/zumper/market) or [zumper/trend](/apis/zumper/trend) to retrieve localized rent statistics and historical trends.\n- Data comes from Zumper rent research and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/zumper/markets",
+  "created_at": "2026-12-28T15:42:55.893Z"
+}

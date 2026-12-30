@@ -1,0 +1,59 @@
+{
+  "name": "numbeo/get-city-cost-of-living",
+  "display_name": "Numbeo Get City Cost of Living",
+  "type": "api",
+  "vendor": "Numbeo",
+  "vendor_slug": "numbeo",
+  "description": "Per-item prices, rent and salary for a city, optionally converted to a currency of your choice.",
+  "tags": [
+    "api",
+    "numbeo",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "numbeo",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/numbeo/get-city-cost-of-living"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "city": {
+        "type": "string",
+        "example": "Berlin",
+        "description": "Numbeo city slug: the path segment after /in/ on numbeo.com, e.g. \"Berlin\", \"Munich\", \"Eberswalde-Brandenburg-Germany\". Give either city or city_id, not both."
+      },
+      "city_id": {
+        "type": "string",
+        "description": "Numbeo numeric city id as returned by search_cities (e.g. \"5439\" for Berlin). Resolved to the canonical page through /common/dispatcher.jsp. Give either city or city_id, not both. Pattern: ^[0-9]{1,9}$."
+      },
+      "display_currency": {
+        "type": "string",
+        "description": "ISO 4217 code for displayCurrency (e.g. \"USD\", \"EUR\"). Default: the city's or country's local currency as Numbeo renders it. Pattern: ^[A-Z]{3}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Numbeo Get City Cost of Living API\n\nThis API returns detailed cost-of-living data for a specified city, including estimated monthly living expenses for individuals and families, itemized consumer prices across multiple categories, and nearby comparative cities. Requests require either a city slug or a numeric city ID, with an optional currency code to convert reported prices.\n\n## Use cases\n\n- Calculate estimated relocation expenses and living budgets for employees moving to a new city.\n- Display local item prices such as restaurant meals, groceries, and transportation for travel and destination guides.\n- Compare rental costs and property purchase prices across target cities in real estate analysis platforms.\n- Benchmark city-specific compensation packages against local median monthly net salaries.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/numbeo/get-city-cost-of-living\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"city\": \"Berlin\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `city` | string | No | Numbeo city slug: the path segment after /in/ on numbeo.com, e.g. \"Berlin\", \"Munich\", \"Eberswalde-Brandenburg-Germany\". Give either city or city_id, not both. |\n| `city_id` | string | No | Numbeo numeric city id as returned by search_cities (e.g. \"5439\" for Berlin). Resolved to the canonical page through /common/dispatcher.jsp. Give either city or city_id, not both. Pattern: ^[0-9]{1,9}$. |\n| `display_currency` | string | No | ISO 4217 code for displayCurrency (e.g. \"USD\", \"EUR\"). Default: the city's or country's local currency as Numbeo renders it. Pattern: ^[A-Z]{3}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"city\": \"Berlin\",\n  \"city_id\": \"5439\",\n  \"city_slug\": \"Berlin\",\n  \"contributors\": 285,\n  \"country\": \"Germany\",\n  \"currency\": \"EUR\",\n  \"entries_last_12_months\": 2426,\n  \"last_update\": \"28 December 2026\",\n  \"nearby_cities\": [\n    {\n      \"city_slug\": \"Eberswalde-Brandenburg-Germany\",\n      \"distance_text\": \"35.26 miles\",\n      \"name\": \"Eberswalde, Brandenburg\",\n      \"url\": \"https://www.numbeo.com/cost-of-living/in/Eberswalde-Brandenburg-Germany\"\n    }\n  ],\n  \"observed_at_ms\": 1798477710158,\n  \"prices\": [\n    {\n      \"category\": \"Restaurants\",\n      \"item\": \"Meal at an Inexpensive Restaurant\",\n      \"price\": 15,\n      \"price_text\": \"€15.00\",\n      \"range_high\": 28,\n      \"range_low\": 10\n    }\n  ],\n  \"summary\": {\n    \"family_of_four_monthly_text\": \"$3,818.9 (€3,569.8)\",\n    \"sentences\": [\n      \"The estimated monthly costs for a family of four are $3,818.9 (€3,569.8), excluding rent (using our estimator).\"\n    ],\n    \"single_person_monthly_text\": \"$1,111.7 (€1,039.2)\"\n  },\n  \"url\": \"https://www.numbeo.com/cost-of-living/in/Berlin\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `currency` | Three-letter ISO 4217 code representing the currency used for all values in the prices array. |\n| `contributors` | Total count of distinct contributors who have submitted pricing data for the city. |\n| `last_update` | Date when the city's cost-of-living figures were most recently updated, expressed as a formatted string. |\n| `summary.family_of_four_monthly_text` | Estimated monthly living costs for a family of four excluding rent, formatted as text in USD and local currency. |\n| `summary.single_person_monthly_text` | Estimated monthly living costs for a single person excluding rent, formatted as text in USD and local currency. |\n| `prices[].category` | Broad expense category for the item, such as Restaurants, Markets, or Utilities. |\n| `prices[].item` | Name and specific description of the tracked product or service. |\n| `prices[].price` | Average reported numeric price of the item denominated in the reported currency. |\n| `prices[].range_low` | Lower bound of the typical reported price range for the item. |\n| `nearby_cities[].distance_text` | Distance between the target city and the nearby city, formatted as a string including units in miles. |\n\n## Notes\n\n- You must supply either city or city_id in the request, but not both at the same time.\n- Numeric city identifiers can be discovered by calling [numbeo/search-cities](/apis/numbeo/search-cities).\n- Use display_currency with a 3-letter uppercase ISO 4217 code (e.g., \"USD\" or \"EUR\") to convert returned prices from the local default currency.\n- Data comes from Numbeo and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/numbeo/get-city-cost-of-living",
+  "created_at": "2026-12-28T15:06:56.55Z"
+}

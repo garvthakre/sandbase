@@ -1,0 +1,62 @@
+{
+  "name": "irs/teos-get",
+  "display_name": "IRS Teos Get",
+  "type": "api",
+  "vendor": "IRS",
+  "vendor_slug": "irs",
+  "description": "Check a charity's deductibility status and code, revocation and reinstatement dates, or list its filed 990-series returns with PDF links.",
+  "tags": [
+    "api",
+    "irs",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "irs",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/irs/teos-get"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "ein"
+    ],
+    "properties": {
+      "ein": {
+        "type": "string",
+        "description": "EIN, nine digits with or without the hyphen. Pattern: ^[0-9]{2}-?[0-9]{7}$."
+      },
+      "databases": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"pub78\"]"
+        ],
+        "description": "Restrict the details calls; default: every database the EIN appears in."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# IRS Teos Get API\n\nThis API retrieves records for a single organization from the IRS Tax Exempt Organization Search (TEOS) system using its Employer Identification Number (EIN). It queries all relevant TEOS databases or a user-defined subset, returning deductibility data, automatic revocation status, determination letters, Form 990-N e-Postcards, and links to filed return PDFs. An EIN that does not appear in any TEOS database returns a not_found error.\n\n## Use cases\n\n- Verify whether an organization is eligible to receive tax-deductible contributions using its Publication 78 record and deductibility code.\n- Check whether an organization's tax-exempt status was automatically revoked for failure to file annual returns.\n- Download PDF copies of filed Form 990-series returns directly from official IRS document URLs.\n- Review historical Form 990-N e-Postcard filings, including reported officer names and mailing addresses.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/irs/teos-get\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"ein\": \"922860624\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `databases` | array<string> | No | Restrict the details calls; default: every database the EIN appears in. |\n| `ein` | string | Yes | EIN, nine digits with or without the hyphen. Pattern: ^[0-9]{2}-?[0-9]{7}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"city\": \"Lancaster\",\n  \"country\": \"US\",\n  \"databases\": [\n    \"pub78\"\n  ],\n  \"databases_fetched\": [\n    \"pub78\"\n  ],\n  \"dba\": null,\n  \"detail_url\": \"https://apps.irs.gov/app/eos/details/?ein=922860624\",\n  \"determination_letters\": [\n    {\n      \"ALL_NAMES\": \"antelope valley boots on the ground alliance\",\n      \"DETERMINATIONLETTERS_ID\": 1285033,\n      \"EIN\": \"922860624\",\n      \"ORG_CITY\": null,\n      \"ORG_CITY_LOWER\": null,\n      \"ORG_COUNTRY_ABBR\": \"US\",\n      \"ORG_NAME\": \"ANTELOPE VALLEY BOOTS ON THE GROUND ALLIANCE\",\n      \"ORG_STATE_ABBR\": null,\n      \"REPLICATED\": \"F\",\n      \"STATICFILEPATH\": \"/pub/epostcard/dl/FinalLetter_92-2860624_ANTELOPEVALLEYBOOTSONTHEGROUNDALLIANCE_04272023_00.pdf\",\n      \"TIMESTAMP\": \"2023-06-14T05:08:31.000Z\"\n    }\n  ],\n  \"ein\": \"922860624\",\n  \"ein_formatted\": \"92-2860624\",\n  \"epostcard\": [\n    {\n      \"ALL_NAMES\": \"antelope valley boots on the ground alliance\",\n      \"DBA1\": null,\n      \"DBA2\": null,\n      \"DBA3\": null,\n      \"EIN\": \"922860624\",\n      \"EPOSTCARD_ID\": 10301906,\n      \"EXTRACT_OBJ_ID\": \"202620789348903617\",\n      \"OFFICER_ADDRESS\": {\n        \"ADDRESS_ID\": 20501313,\n        \"CITY\": \"LANCASTER\",\n        \"COUNTRY_ABBR\": \"US\",\n        \"LINE1\": \"626 W LANCASTER BLVD\",\n        \"LINE2\": \"69\",\n        \"POSTAL_CODE\": \"93534\",\n        \"PROVINCE_STATE\": null,\n        \"REPLICATED\": \"F\",\n        \"STATE_ABBR\": \"CA\",\n        \"TIMESTAMP\": \"2026-03-23T06:41:15.000Z\"\n      },\n      \"OFFICER_ADDRESS_ID\": 20501313,\n      \"OFFICER_NAME\": \"Alejandro Castillo\",\n      \"OFFICER_TYPE\": \"P\",\n      \"ORG_ADDRESS\": {\n        \"ADDRESS_ID\": 20501312,\n        \"CITY\": \"LANCASTER\",\n        \"COUNTRY_ABBR\": \"US\",\n        \"LINE1\": \"626 W LANCASTER BLVD 69\",\n        \"LINE2\": \"\",\n        \"POSTAL_CODE\": \"93534\",\n        \"PROVINCE_STATE\": null,\n        \"REPLICATED\": \"F\",\n        \"STATE_ABBR\": \"CA\",\n        \"TIMESTAMP\": \"2026-03-23T06:41:15.000Z\"\n      },\n      \"ORG_ADDRESS_ID\": 20501312,\n      \"ORG_CITY\": \"LANCASTER\",\n      \"ORG_CITY_LOWER\": \"lancaster\",\n      \"ORG_COUNTRY_ABBR\": \"US\",\n      \"ORG_NAME\": \"Antelope Valley Boots on the Ground Alliance\",\n      \"ORG_STATE_ABBR\": \"CA\",\n      \"ORG_ZIP_CODE\": \"93534\",\n      \"REPLICATED\": \"F\",\n      \"TAX_PERIOD_BEGIN\": \"2025-01-01T00:00:00.000Z\",\n      \"TAX_PERIOD_END\": \"2025-12-31T00:00:00.000Z\",\n      \"TAX_YEAR\": \"2025\",\n      \"TERMINATED\": \"F\",\n      \"TIMESTAMP\": \"2026-03-23T06:41:15.000Z\",\n      \"TRANSMISSION_ID\": \"990N-WKL-26:03:22:15:00:15\",\n      \"UNDER_50K\": \"T\",\n      \"WEBSITE_URL\": null\n    }\n  ],\n  \"name\": \"Antelope Valley Boots on the Ground Alliance\",\n  \"pub78\": {\n    \"city\": \"Lancaster\",\n    \"country\": \"United States\",\n    \"date_limit\": null,\n    \"deductibility_code\": \"PC\",\n    \"deductibility_limitation\": null,\n    \"id\": 1291774,\n    \"name\": \"Antelope Valley Boots on the Ground Alliance\",\n    \"state\": \"CA\"\n  },\n  \"retrieved_at\": \"2026-12-28T06:58:17Z\",\n  \"returns\": [\n    {\n      \"city\": null,\n      \"country\": \"US\",\n      \"ein\": \"922860624\",\n      \"filing_type\": \"E\",\n      \"id\": 6341500,\n      \"org_name\": \"ANTELOPE VALLEY BOOTS ON THE GROUND ALLIANCE\",\n      \"pdf_url\": \"https://apps.irs.gov/pub/epostcard/cor/922860624_202512_990EZ_2026092224682941.pdf\",\n      \"posted_at\": \"2026-12-17T02:31:50.000Z\",\n      \"return_type\": \"990EZ\",\n      \"state\": null,\n      \"tax_period\": \"202512\"\n    }\n  ],\n  \"revocations\": [],\n  \"search_url\": \"https://apps.irs.gov/teos/searchAll/ein?ein=922860624&rows=25&page=0&sortBy=name&flow=asc\",\n  \"state\": \"CA\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `ein_formatted` | The organization's nine-digit Employer Identification Number formatted with a hyphen as XX-XXXXXXX. |\n| `databases_fetched[]` | The list of TEOS databases successfully queried for this EIN. |\n| `pub78.deductibility_code` | The IRS deductibility limitation code indicating the type of exempt organization and contribution limits (for example, 'PC' for public charity). |\n| `determination_letters[].STATICFILEPATH` | Relative file path to the organization's official IRS exemption determination letter PDF. |\n| `epostcard[].TAX_YEAR` | The calendar or fiscal tax year for which the Form 990-N e-Postcard was submitted. |\n| `epostcard[].OFFICER_NAME` | Full name of the primary officer reported on the Form 990-N e-Postcard. |\n| `returns[].pdf_url` | Direct HTTPS URL to the scanned PDF image of the filed Form 990-series tax return. |\n| `returns[].return_type` | The specific IRS form type submitted by the organization, such as '990EZ' or '990'. |\n| `retrieved_at` | ISO 8601 UTC timestamp indicating when the data was retrieved from the IRS records. |\n\n## Notes\n\n- The `ein` parameter accepts standard nine-digit numbers either unformatted or with a hyphen matching the pattern `^[0-9]{2}-?[0-9]{7}$`.\n- Set the optional `databases` array parameter (such as `[\"pub78\"]`) to limit lookup to specific databases; omitting it queries every database where the EIN appears.\n- If an EIN is found in some databases but not others, the missing datasets are returned as empty arrays rather than null values.\n- To find an organization's EIN by name or location before fetching details, use [irs/teos-search](/apis/irs/teos-search).\n- Data comes from IRS and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/irs/teos-get",
+  "created_at": "2026-12-28T05:41:35.242Z"
+}

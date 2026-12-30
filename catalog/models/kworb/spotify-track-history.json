@@ -1,0 +1,70 @@
+{
+  "name": "kworb/spotify-track-history",
+  "display_name": "Kworb music charts Spotify Track History",
+  "type": "api",
+  "vendor": "Kworb music charts",
+  "vendor_slug": "kworb",
+  "description": "Answer 'how did this track chart in country X between two dates'.",
+  "tags": [
+    "api",
+    "kworb",
+    "social-media"
+  ],
+  "capabilities": [
+    "api",
+    "kworb",
+    "social-media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/kworb/spotify-track-history"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "spotify_track_id"
+    ],
+    "properties": {
+      "to": {
+        "type": "string",
+        "description": "Keep observations on or before this date (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "from": {
+        "type": "string",
+        "description": "Keep observations on or after this date (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "period": {
+        "type": "string",
+        "example": "both",
+        "description": "Period."
+      },
+      "country": {
+        "type": "string",
+        "description": "Keep only this country's column (lowercase code or `global`). Pattern: ^([a-z]{2}|global)$."
+      },
+      "spotify_track_id": {
+        "type": "string",
+        "example": "4SS4YfDAEQG0fZAe1xfgn3",
+        "description": "22-character Spotify track id. Pattern: ^[A-Za-z0-9]{22}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Kworb music charts Spotify Track History API\n\nThis endpoint returns the historical daily and weekly Spotify chart performance for a single track across all countries where it has charted. Each response includes dated positions and stream counts alongside market-level peak positions and cumulative stream totals. A 22-character Spotify track ID is required, with optional parameters to filter by country code, date range, or chart period.\n\n## Use cases\n\n- Track the day-by-day chart trajectory and streaming numbers of a song across multiple countries.\n- Identify a track's peak chart position and highest single-day or single-week stream counts per country.\n- Analyze a track's streaming performance within a bounded campaign window using date filters.\n- Retrieve cumulative charted Spotify streams across global and regional markets for royalty and performance tracking.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/kworb/spotify-track-history\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"spotify_track_id\": \"4SS4YfDAEQG0fZAe1xfgn3\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `country` | string | No | Keep only this country's column (lowercase code or `global`). Pattern: ^([a-z]{2}/global)$. |\n| `from` | string | No | Keep observations on or after this date (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `period` | string | No | Period. |\n| `spotify_track_id` | string | Yes | 22-character Spotify track id. Pattern: ^[A-Za-z0-9]{22}$. |\n| `to` | string | No | Keep observations on or before this date (YYYY-MM-DD). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"artist\": {\n    \"kworb_url\": \"https://kworb.net/spotify/artist/6RJXSfbIkEMoCJ8GAg2dVO.html\",\n    \"name\": \"Victor Leksell\",\n    \"spotify_artist_id\": \"6RJXSfbIkEMoCJ8GAg2dVO\"\n  },\n  \"countries\": [\n    \"se\"\n  ],\n  \"daily\": {\n    \"observations\": [\n      {\n        \"country\": \"se\",\n        \"date\": \"2026-11-01\",\n        \"position\": 87,\n        \"streams\": 18220\n      }\n    ],\n    \"totals\": [\n      {\n        \"country\": \"se\",\n        \"peak_position\": 1,\n        \"peak_streams\": 616916,\n        \"total_streams\": 139117806\n      }\n    ]\n  },\n  \"filters\": {\n    \"country\": null,\n    \"from\": null,\n    \"period\": \"both\",\n    \"to\": null\n  },\n  \"observed_at_ms\": 1798441197593,\n  \"source_url\": \"https://kworb.net/spotify/track/4SS4YfDAEQG0fZAe1xfgn3.html\",\n  \"spotify_track_id\": \"4SS4YfDAEQG0fZAe1xfgn3\",\n  \"spotify_url\": \"https://open.spotify.com/track/4SS4YfDAEQG0fZAe1xfgn3\",\n  \"title\": \"Svag\",\n  \"weekly\": {\n    \"observations\": [\n      {\n        \"country\": \"se\",\n        \"date\": \"2020-01-23\",\n        \"position\": 1,\n        \"streams\": 4415760\n      }\n    ],\n    \"totals\": [\n      {\n        \"country\": \"se\",\n        \"peak_position\": 1,\n        \"peak_streams\": 4415760,\n        \"total_streams\": 141717458\n      }\n    ]\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `artist.name` | The primary artist name credited on the track. |\n| `artist.spotify_artist_id` | The 22-character Spotify unique identifier for the artist. |\n| `countries[]` | List of lowercase two-letter country codes where the track has charted. |\n| `daily.observations[].date` | The daily chart observation date in YYYY-MM-DD format. |\n| `daily.observations[].position` | The chart rank of the track in that country on the given day. |\n| `daily.observations[].streams` | The number of Spotify streams registered on that specific day. |\n| `daily.totals[].peak_position` | The best daily chart position the track achieved in the specified country. |\n| `daily.totals[].total_streams` | The cumulative sum of daily charted streams recorded for the track in that country. |\n| `weekly.observations[].streams` | Total Spotify streams recorded for the track over the chart week ending on the observation date. |\n| `observed_at_ms` | Unix timestamp in milliseconds when the track data was recorded. |\n\n## Notes\n\n- Track identifiers must be 22-character alphanumeric Spotify track IDs, which can be acquired from [kworb/spotify-country-chart](/apis/kworb/spotify-country-chart) or [kworb/spotify-artist-songs](/apis/kworb/spotify-artist-songs).\n- Date parameters `from` and `to` require strict `YYYY-MM-DD` formatting to narrow the range of daily and weekly observations.\n- The `country` filter restricts output to a single territory using either a two-letter lowercase country code (such as `se`) or `global`.\n- Data comes from Kworb music charts and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/kworb/spotify-track-history",
+  "created_at": "2026-12-28T05:15:20.53Z"
+}

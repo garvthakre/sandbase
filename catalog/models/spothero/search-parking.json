@@ -1,0 +1,95 @@
+{
+  "name": "spothero/search-parking",
+  "display_name": "SpotHero parking Search Parking",
+  "type": "api",
+  "vendor": "SpotHero parking",
+  "vendor_slug": "spothero",
+  "description": "Find parking near a place or venue for a specific arrival and departure time and compare quoted prices; follow `facility_id` into facility_quote or facility_reviews.",
+  "tags": [
+    "api",
+    "spothero",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "spothero",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/spothero/search-parking"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "ends": {
+        "type": "string",
+        "example": "2026-12-28T21:00",
+        "description": "Local wall-clock time at the parking location, `YYYY-MM-DDTHH:mm` or `YYYY-MM-DDTHH:mm:ss`, no offset (SpotHero interprets it in the facility's time zone). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?$."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "`next_cursor` from a previous page of this function. When given, the other search inputs must be omitted."
+      },
+      "starts": {
+        "type": "string",
+        "example": "2026-12-28T18:00",
+        "description": "Local wall-clock time at the parking location, `YYYY-MM-DDTHH:mm` or `YYYY-MM-DDTHH:mm:ss`, no offset (SpotHero interprets it in the facility's time zone). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?$."
+      },
+      "latitude": {
+        "type": "number",
+        "example": 41.883929,
+        "description": "Latitude."
+      },
+      "oversize": {
+        "type": "boolean",
+        "example": false,
+        "description": "Search for an oversize vehicle (default false)."
+      },
+      "longitude": {
+        "type": "number",
+        "example": -87.630957,
+        "description": "Longitude."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 10,
+        "description": "Results per page (default 10, at most 25)."
+      },
+      "destination_id": {
+        "type": "number",
+        "example": 10,
+        "description": "SpotHero destination id (e.g. 2 United Center, 583 O'Hare); from `destination_id` fields of events, airports or a pasted `/search?kind=destination&id=` URL."
+      },
+      "show_unavailable": {
+        "type": "boolean",
+        "example": false,
+        "description": "Include facilities that cannot be booked for the window, with their `unavailable_reasons` (default false)."
+      },
+      "max_distance_meters": {
+        "type": "number",
+        "example": 100,
+        "description": "Search radius; SpotHero's default is used when omitted."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# SpotHero parking Search Parking API\n\nThis endpoint searches for transient, hourly, and daily parking facilities around geographic coordinates for a designated arrival and departure window. It returns a list of matching facilities with details on live availability, location, vehicle dimensions, operating hours, and itemized pricing quotes. Searches can be performed using latitude and longitude or anchored to a specific venue using a destination identifier.\n\n## Use cases\n\n- Find and compare parking rates near an event venue or business address for specific hours.\n- Filter available parking facilities that can accommodate oversized or tall vehicles based on clearance limits.\n- Locate nearby garages that offer flexible amenities such as covered parking, valet service, or touchless entry.\n- Obtain facility identifiers to retrieve detailed reviews or secondary quotes via related endpoints.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/spothero/search-parking\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"ends\": \"2026-12-28T21:00\", \"latitude\": 41.883929, \"longitude\": -87.630957, \"starts\": \"2026-12-28T18:00\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | `next_cursor` from a previous page of this function. When given, the other search inputs must be omitted. |\n| `destination_id` | number | No | SpotHero destination id (e.g. 2 United Center, 583 O'Hare); from `destination_id` fields of events, airports or a pasted `/search?kind=destination&id=` URL. |\n| `ends` | string | No | Local wall-clock time at the parking location, `YYYY-MM-DDTHH:mm` or `YYYY-MM-DDTHH:mm:ss`, no offset (SpotHero interprets it in the facility's time zone). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?$. |\n| `latitude` | number | No | Latitude. |\n| `longitude` | number | No | Longitude. |\n| `max_distance_meters` | number | No | Search radius; SpotHero's default is used when omitted. |\n| `oversize` | boolean | No | Search for an oversize vehicle (default false). |\n| `page_size` | number | No | Results per page (default 10, at most 25). |\n| `show_unavailable` | boolean | No | Include facilities that cannot be booked for the window, with their `unavailable_reasons` (default false). |\n| `starts` | string | No | Local wall-clock time at the parking location, `YYYY-MM-DDTHH:mm` or `YYYY-MM-DDTHH:mm:ss`, no offset (SpotHero interprets it in the facility's time zone). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"next_cursor\": \"https://api.spothero.com/v2/search/transient?after=4534&oversize=false&show_unavailable=false&sort_by=relevance&page_size=10&lat=41.883929&starts=2026-12-28T...\",\n  \"observed_at_ms\": 1798476554478,\n  \"pricing_note\": \"Prices are in the currency's minor unit (cents). total_price is what SpotHero charges for the priced window, including its service fee item; advertised_price...\",\n  \"result_count\": 10,\n  \"results\": [\n    {\n      \"address\": {\n        \"city\": \"Chicago\",\n        \"country\": \"US\",\n        \"latitude\": 41.882467,\n        \"longitude\": -87.630794,\n        \"postal_code\": \"60602\",\n        \"state\": \"IL\",\n        \"street\": \"13 North Clark Street\",\n        \"time_zone\": \"America/Chicago\"\n      },\n      \"availability\": {\n        \"available\": true,\n        \"available_spaces\": 4,\n        \"unavailable_reasons\": []\n      },\n      \"cancellation\": {\n        \"allowed_by_customer\": true,\n        \"minutes_before_start\": 0\n      },\n      \"distance\": {\n        \"linear_meters\": 163.1262889716352,\n        \"walking_meters\": 151,\n        \"walking_seconds\": 133\n      },\n      \"facility_id\": \"2231\",\n      \"facility_type\": \"garage\",\n      \"hours_of_operation\": {\n        \"always_open\": false,\n        \"text\": []\n      },\n      \"images\": [\n        \"https://res.cloudinary.com/spothero/image/upload/w_4000,h_3000,q_50,x_2000,y_1500,c_fill,g_xy_center,f_auto/c_scale,fl_relative,g_south_east,l_logos:spothero...\"\n      ],\n      \"operator\": \"LAZ Parking\",\n      \"quotes\": [\n        {\n          \"advertised_price\": {\n            \"amount_minor\": 2400,\n            \"currency\": \"USD\"\n          },\n          \"airport\": null,\n          \"amenities\": [\n            {\n              \"name\": \"Valet\",\n              \"type\": \"valet\"\n            }\n          ],\n          \"ends\": \"2026-12-29T00:00:00-06:00\",\n          \"items\": [\n            {\n              \"label\": \"Subtotal\",\n              \"price\": {\n                \"amount_minor\": 2400,\n                \"currency\": \"USD\"\n              },\n              \"type\": \"rental\"\n            }\n          ],\n          \"monthly\": null,\n          \"parking_pass\": {\n            \"name\": \"VendGate with Scan\",\n            \"type\": \"vendgate_with_scan\"\n          },\n          \"quote_valid_until\": \"2026-12-29T00:00:00-06:00\",\n          \"rate_id\": \"112403\",\n          \"rate_kind\": \"transient\",\n          \"rate_type\": \"matrix_flex_rates\",\n          \"redemption_type\": \"valet\",\n          \"starts\": \"2026-12-28T18:00:00-06:00\",\n          \"title\": \"Standard\",\n          \"total_price\": {\n            \"amount_minor\": 2544,\n            \"currency\": \"USD\"\n          }\n        }\n      ],\n      \"rating\": {\n        \"average\": 4.5,\n        \"count\": 1525\n      },\n      \"requirements\": {\n        \"license_plate\": true,\n        \"phone_number\": true,\n        \"printout\": false\n      },\n      \"restrictions\": [\n        \"Due to size constraints, this location is unable to accommodate extended cab pickup trucks, large passenger vans, and large SUVs (Suburban, Escalade, etc).\"\n      ],\n      \"slug\": \"70-w-madison-st\",\n      \"spot_url\": null,\n      \"status\": \"on_sales_allowed\",\n      \"title\": \"13 N Clark St. (70 W Madison St.) - Garage\",\n      \"vehicle_limits\": {\n        \"clearance_inches\": 72,\n        \"max_height_inches\": 72,\n        \"max_length_inches\": 230,\n        \"max_width_inches\": 84\n      }\n    }\n  ],\n  \"search\": {\n    \"destination_id\": null,\n    \"ends\": \"2026-12-28T21:00:00\",\n    \"kind\": \"transient\",\n    \"latitude\": 41.883929,\n    \"longitude\": -87.630957,\n    \"oversize\": false,\n    \"page_size\": 10,\n    \"show_unavailable\": false,\n    \"starts\": \"2026-12-28T18:00:00\"\n  },\n  \"source_url\": \"https://api.spothero.com/v2/search/transient?lat=41.883929&lon=-87.630957&starts=2026-12-28T18%3A00%3A00&ends=2026-12-28T21%3A00%3A00&oversize=false&sort_by=...\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `results[].facility_id` | Unique string identifier for the parking facility, usable in subsequent facility endpoints. |\n| `results[].distance.walking_meters` | Estimated walking distance from the search coordinates to the parking facility in meters. |\n| `results[].availability.available_spaces` | Number of open parking spaces currently available for booking during the requested time frame. |\n| `results[].vehicle_limits.clearance_inches` | Maximum vertical vehicle clearance supported by the facility, expressed in inches. |\n| `results[].quotes[].total_price.amount_minor` | Total cost charged for the parking window in minor currency units (cents), including service fees. |\n| `results[].quotes[].advertised_price.amount_minor` | Base rate displayed before adding service fees, formatted in minor currency units (cents). |\n| `results[].quotes[].starts` | Local ISO 8601 timestamp with UTC offset indicating when the quoted parking rate window starts. |\n| `results[].quotes[].items[].label` | Description of the line item included in the price breakdown, such as Subtotal or Service Fee. |\n| `next_cursor` | URL cursor string used to request the next page of search results. |\n\n## Notes\n\n- Timestamps for `starts` and `ends` must use local wall-clock time formatted as `YYYY-MM-DDTHH:mm` without UTC offsets, as the API interprets them in the target facility's time zone.\n- Pagination is handled via `next_cursor`; when passing a `cursor` token, all other search query parameters must be omitted.\n- Prices are reported in the minor unit (cents) of USD in the United States and CAD in Canada, with taxes included but not broken out.\n- You can use the returned `facility_id` to query detailed pricing using [spothero/facility-quote](/apis/spothero/facility-quote) or inspect customer ratings using [spothero/facility-reviews](/apis/spothero/facility-reviews).\n- Data comes from SpotHero parking and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/spothero/search-parking",
+  "created_at": "2026-12-28T15:28:13.65Z"
+}

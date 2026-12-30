@@ -1,0 +1,68 @@
+{
+  "name": "christies/search-auctions",
+  "display_name": "Christie's Search Auctions",
+  "type": "api",
+  "vendor": "Christie's",
+  "vendor_slug": "christies",
+  "description": "Find a sale by name, collection or keyword; then get_auction with the returned `url` for its header and lot count.",
+  "tags": [
+    "api",
+    "christies",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "christies",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/christies/search-auctions"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page; pass `next_page` from the previous result."
+      },
+      "sort": {
+        "type": "string",
+        "example": "end_date_desc",
+        "description": "Sort."
+      },
+      "query": {
+        "type": "string",
+        "example": "art",
+        "description": "Query."
+      },
+      "language": {
+        "type": "string",
+        "example": "en",
+        "description": "Site language for labels and formatted amounts (en verified with US context, fr with FR context)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Christie's Search Auctions API\n\nThis API performs a keyword search over Christie's upcoming and in-progress auctions. It requires a search query and accepts optional parameters for language, sort order, and page number. It returns auction titles, schedules, physical viewing details, and URLs for matching sales.\n\n## Use cases\n\n- Find scheduled auctions by searching for an artist, category, or collection name.\n- Obtain auction page URLs to fetch lot catalogs using the auction details endpoint.\n- Look up in-person exhibition dates and physical showroom addresses for upcoming sales.\n- Track forthcoming live and online auctions across specific cities.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/christies/search-auctions\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"art\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `language` | string | No | Site language for labels and formatted amounts (en verified with US context, fr with FR context). |\n| `page` | number | No | 1-based page; pass `next_page` from the previous result. |\n| `query` | string | Yes | Query. |\n| `sort` | string | No | Sort. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"auctions\": [\n    {\n      \"cta_text\": \"Preview\",\n      \"date_display\": \"9 June\",\n      \"end_date\": \"2027-06-09T00:00:00\",\n      \"image_url\": \"https://www.christies.com/img/SaleImages/PAR-25266-06092027-1.jpg\",\n      \"is_active\": true,\n      \"is_on_view\": true,\n      \"location\": \"Paris\",\n      \"month_group\": \"June 2027\",\n      \"sale_number\": \"25266\",\n      \"sale_total_text\": null,\n      \"start_date\": \"2027-06-09T00:00:00\",\n      \"status_text\": null,\n      \"subtitle\": \"Live Auction 25266\",\n      \"title\": \"Art d'Asie\",\n      \"url\": \"https://www.christies.com/en/auction/art-d-asie-25266-par/\",\n      \"viewings\": [\n        {\n          \"address\": \"9 Avenue Matignon Paris 75008\",\n          \"viewing_times\": [\n            {\n              \"date\": \"5 Jun\",\n              \"time\": \"10AM - 6PM\"\n            }\n          ]\n        }\n      ]\n    }\n  ],\n  \"count\": 20,\n  \"filter_groups\": [\n    {\n      \"count\": 2,\n      \"display\": \"radio\",\n      \"high\": null,\n      \"id\": \"Availability\",\n      \"low\": null,\n      \"options\": [\n        {\n          \"coa_id\": null,\n          \"count\": 23,\n          \"id\": \"UpcomingSale\",\n          \"label\": \"Upcoming\"\n        }\n      ],\n      \"title\": \"Date\"\n    }\n  ],\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798474402535,\n  \"page\": 1,\n  \"query\": \"art\",\n  \"sort\": \"end_date_desc\",\n  \"total_pages\": 2,\n  \"total_results\": 23\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `auctions[].title` | The official title or name of the auction sale. |\n| `auctions[].sale_number` | The unique numerical identifier assigned to the sale by Christie's. |\n| `auctions[].start_date` | The start timestamp of the auction formatted as ISO 8601. |\n| `auctions[].end_date` | The closing timestamp of the auction formatted as ISO 8601. |\n| `auctions[].location` | The city hosting the live auction or organizing the online sale. |\n| `auctions[].url` | The canonical Christie's webpage URL for the auction. |\n| `auctions[].viewings[].address` | The street address where auction lots can be viewed in person prior to the sale. |\n| `next_page` | The 1-based index of the next page of results, or null when on the final page. |\n| `total_results` | The total count of matching auctions found across all pages. |\n\n## Notes\n\n- This endpoint only lists upcoming and active auctions; past sales are excluded even though historical counts appear in the Availability filter. To find past sales and hammer prices, use [christies/search-lots](/apis/christies/search-lots).\n- Pagination uses 1-based numbering via the `page` query parameter; pass the value returned in `next_page` to fetch subsequent batches.\n- Use the returned `auctions[].url` with [christies/get-auction](/apis/christies/get-auction) to fetch complete auction headers and total lot counts.\n- Data comes from Christie's and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/christies/search-auctions",
+  "created_at": "2026-12-28T14:18:24.151Z"
+}

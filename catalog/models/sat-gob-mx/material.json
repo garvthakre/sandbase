@@ -1,0 +1,63 @@
+{
+  "name": "sat-gob-mx/material",
+  "display_name": "SAT Mexico Material",
+  "type": "api",
+  "vendor": "SAT Mexico",
+  "vendor_slug": "sat-gob-mx",
+  "description": "After `tramite`, `regimen`, `search` or a listing gives you an entity code.",
+  "tags": [
+    "api",
+    "sat-gob-mx",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "sat-gob-mx",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/sat-gob-mx/material"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "entity"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 100,
+        "description": "Maximum items per block."
+      },
+      "entity": {
+        "type": "string",
+        "example": "3040AGRCRP",
+        "description": "CMS entity code naming the static JSON file, e.g. `3040AGRCRP` or `RPFAE612`. Returned by search, list_* and detail functions. Pattern: ^[A-Z0-9]{4,40}$."
+      },
+      "section": {
+        "type": "string",
+        "example": "faq",
+        "description": "Return only this block; all four when omitted."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# SAT Mexico Material API\n\nThis API retrieves help material associated with a Mexico SAT procedure (trámite) or tax regime (régimen). It returns lists of frequently asked questions, downloadable guides or decrees, related content links, and video tutorial URLs. Requests require an entity CMS code and optionally accept section filters and list length limits.\n\n## Use cases\n\n- Displaying official SAT FAQs alongside procedural tax guides in accounting applications.\n- Extracting official PDF document URLs for filing requirements and tax decree references.\n- Embedding instructional YouTube tutorials into taxpayer onboarding workflows.\n- Auditing the available support resources and related links for a specific tax regime.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/sat-gob-mx/material\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"entity\": \"3040AGRCRP\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `entity` | string | Yes | CMS entity code naming the static JSON file, e.g. `3040AGRCRP` or `RPFAE612`. Returned by search, list_* and detail functions. Pattern: ^[A-Z0-9]{4,40}$. |\n| `limit` | number | No | Maximum items per block. |\n| `section` | string | No | Return only this block; all four when omitted. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"country\": \"MX\",\n  \"counts\": {\n    \"documents\": 18,\n    \"faq\": 3,\n    \"related\": 1,\n    \"tutorials\": 2\n  },\n  \"documents\": [\n    {\n      \"id\": \"109\",\n      \"title\": \"Complemento de recepción de pagos\",\n      \"url\": \"https://www.sat.gob.mx/cs/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1461176341009&ssbinary=true\"\n    }\n  ],\n  \"entity\": \"3040AGRCRP\",\n  \"faq\": [\n    {\n      \"answer\": \"La clave de método de pago que deben utilizar es “PUE Pago en una sola exhibición” contenida en el catálogo de c_MetodoPago del Anexo 20. Fundamento legal: A...\",\n      \"id\": \"139\",\n      \"question\": \"¿Cuál es la clave de método de pago que deben utilizar los integrantes del sistema financiero para la emisión de los CFDI que se emiten con la facilidad esta...\"\n    }\n  ],\n  \"language\": \"es\",\n  \"observed_at_ms\": 1798473528078,\n  \"related\": [\n    {\n      \"id\": \"19\",\n      \"slug\": null,\n      \"title\": \"Anexo 20\",\n      \"url\": \"http://omawww.sat.gob.mx/tramitesyservicios/Paginas/anexo_20.htm\"\n    }\n  ],\n  \"source_url\": \"https://www.sat.gob.mx/public/data/material/MA3040AGRCRP.json\",\n  \"tutorials\": [\n    {\n      \"id\": \"21\",\n      \"title\": \"¿Cuándo es necesario usar complemento Carta Porte?\",\n      \"url\": \"https://www.youtube.com/watch?v=jlsPGSVO8bs\"\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `entity` | The SAT CMS identifier for the requested entity, such as a procedure or regime code. |\n| `counts` | An object detailing the total number of items available across documents, faq, related links, and tutorials. |\n| `documents[].url` | Direct download link for an official SAT document, decree, or PDF guide. |\n| `faq[].question` | The text of the frequently asked question in Spanish. |\n| `faq[].answer` | The official answer text explaining the requirement or legal foundation. |\n| `related[].url` | External or internal web link pointing to related SAT pages or annexes. |\n| `tutorials[].url` | Video URL, typically linking to an instructional YouTube video or embed. |\n| `observed_at_ms` | Unix timestamp in milliseconds indicating when the data export was captured. |\n| `source_url` | The source URL of the static JSON material export on the SAT domain. |\n\n## Notes\n\n- The `entity` parameter expects a 4- to 40-character uppercase alphanumeric string obtained from [sat-gob-mx/tramite](/apis/sat-gob-mx/tramite), [sat-gob-mx/regimen](/apis/sat-gob-mx/regimen), or [sat-gob-mx/search](/apis/sat-gob-mx/search).\n- Use the `section` parameter to isolate a single category (`faq`, `documents`, `related`, or `tutorials`) instead of returning all four.\n- The `limit` parameter caps the number of elements returned within each block, but `counts` always reflects the total number of items available.\n- Data comes from SAT Mexico and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/sat-gob-mx/material",
+  "created_at": "2026-12-28T15:23:11.75Z"
+}

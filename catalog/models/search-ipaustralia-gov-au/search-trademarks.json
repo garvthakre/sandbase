@@ -1,0 +1,68 @@
+{
+  "name": "search-ipaustralia-gov-au/search-trademarks",
+  "display_name": "IP Australia trade mark search Trademarks",
+  "type": "api",
+  "vendor": "IP Australia trade mark search",
+  "vendor_slug": "search-ipaustralia-gov-au",
+  "description": "Start here with a word, brand, owner name or trade mark number.",
+  "tags": [
+    "api",
+    "search-ipaustralia-gov-au",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "search-ipaustralia-gov-au",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/search-ipaustralia-gov-au/search-trademarks"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 0,
+        "description": "0-based page (the site's p= parameter); 100 marks per page."
+      },
+      "sort": {
+        "type": "string",
+        "example": "ID",
+        "description": "Sort field exactly as the site's sortBy= value: ID (trade mark number), STATUS_PRIORITY,ID (status), TEXT_DESCRIPTION_EXACT,ID (words), PRIORITY_DATE,ID, RENEWAL_DUE_DATE,ID, IR_INDICATOR,ID (international registration). Omit for the site's default order."
+      },
+      "query": {
+        "type": "string",
+        "example": "vegemite",
+        "description": "Words, an owner name or a trade mark number; or a pasted search.ipaustralia.gov.au/trademarks/search/quick/result?q= URL."
+      },
+      "descending": {
+        "type": "boolean",
+        "example": false,
+        "description": "Sort descending (the site's '-' prefix on sortBy)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# IP Australia trade mark search Trademarks API\n\nThis API executes quick searches against the Australian trade mark register, matching queries against brand names, applicant names, and registration numbers. It returns paginated lists of trade marks with their classification numbers, current legal status, registered owners, and direct register URLs, alongside aggregate counts by status. Requests require a text search query and accept optional pagination and sorting parameters.\n\n## Use cases\n\n- Look up existing Australian trade mark registrations by brand name or keyword.\n- Check all trade marks owned by a specific company or individual.\n- Verify the current registration and renewal status of a known trade mark number.\n- Assess initial naming conflicts before filing a new trade mark application in Australia.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/search-ipaustralia-gov-au/search-trademarks\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"vegemite\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `descending` | boolean | No | Sort descending (the site's '-' prefix on sortBy). |\n| `page` | number | No | 0-based page (the site's p= parameter); 100 marks per page. |\n| `query` | string | Yes | Words, an owner name or a trade mark number; or a pasted search.ipaustralia.gov.au/trademarks/search/quick/result?q= URL. |\n| `sort` | string | No | Sort field exactly as the site's sortBy= value: ID (trade mark number), STATUS_PRIORITY,ID (status), TEXT_DESCRIPTION_EXACT,ID (words), PRIORITY_DATE,ID, RENEWAL_DUE_DATE,ID, IR_INDICATOR,ID (international registration). Omit for the site's default order. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"first_index\": 1,\n  \"last_index\": 49,\n  \"next_page\": null,\n  \"observed_at_ms\": 1798437042768,\n  \"page\": 0,\n  \"page_size\": 100,\n  \"query\": \"vegemite\",\n  \"results\": [\n    {\n      \"classes\": [\n        \"29\"\n      ],\n      \"detail_url\": \"https://search.ipaustralia.gov.au/trademarks/search/view/37184\",\n      \"image_description\": null,\n      \"image_url\": null,\n      \"number\": \"37184\",\n      \"owners\": [\n        \"Bega Cheese Limited\"\n      ],\n      \"status\": \"Registered\",\n      \"status_detail\": \"Renewal due\",\n      \"words\": \"VEGEMITE\"\n    }\n  ],\n  \"source_url\": \"https://search.ipaustralia.gov.au/trademarks/search/quick/result?q=vegemite&p=0\",\n  \"status_counts\": {\n    \"never_registered\": 11,\n    \"pending\": 1,\n    \"registered\": 26,\n    \"removed\": 11\n  },\n  \"total\": 49\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | Total number of matching trade marks found across the entire register. |\n| `page` | Current zero-based page number returned. |\n| `status_counts.registered` | Count of matching trade marks currently registered. |\n| `results[].number` | Unique registration or application number assigned by IP Australia. |\n| `results[].words` | Text content or word mark representation of the trade mark. |\n| `results[].classes` | List of Nice classification numbers under which the trade mark is filed. |\n| `results[].status` | Broad legal status of the mark, such as 'Registered' or 'Pending'. |\n| `results[].status_detail` | Specific procedural status description, such as 'Registered/protected' or 'Renewal due'. |\n| `results[].owners` | List of individuals or corporate entities holding the trade mark. |\n| `results[].detail_url` | Direct URL to the full record on the IP Australia public register website. |\n\n## Notes\n\n- Pagination uses 0-based indexing with `page` returning up to 100 trade marks per request.\n- The `query` field accepts plain text keywords, company names, trade mark IDs, or a full quick search URL from search.ipaustralia.gov.au.\n- For detailed filtering by date, class, or mark kind, use [search-trademarks-advanced](/apis/search-ipaustralia-gov-au/search-trademarks-advanced).\n- To retrieve the complete filing history and specifications for a single mark, pass `results[].number` to [get-trademark](/apis/search-ipaustralia-gov-au/get-trademark).\n- Data comes from IP Australia trade mark search and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/search-ipaustralia-gov-au/search-trademarks",
+  "created_at": "2026-12-28T05:23:56.682Z"
+}

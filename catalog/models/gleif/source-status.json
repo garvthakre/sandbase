@@ -1,0 +1,51 @@
+{
+  "name": "gleif/source-status",
+  "display_name": "GLEIF Source Status",
+  "type": "api",
+  "vendor": "GLEIF",
+  "vendor_slug": "gleif",
+  "description": "Cheap version check of the GLEIF Golden Copy: the latest publication (publication_id, published_at), and for lei2 (Level 1), rr (Level 2) and repex (reporting exceptions) the full and delta (IntraDay, LastDay,…",
+  "tags": [
+    "api",
+    "gleif",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "gleif",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/gleif/source-status"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "filetype": {
+        "type": "string",
+        "example": "lei2",
+        "description": "Restrict to one filetype (posts/{filetype}/latest). Default: all three."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# GLEIF Source Status API\n\nReturns status and metadata for the latest GLEIF Golden Copy publication files across Level 1 records (lei2), relationship records (rr), and reporting exceptions (repex). Each dataset includes download URLs, uncompressed record counts, byte sizes, and fetch limit flags for full archives and time-window deltas in CSV, JSON, and XML formats. The request optionally accepts a specific file type filter.\n\n## Use cases\n\n- Check for newly published GLEIF Golden Copy releases before triggering pipeline updates.\n- Obtain direct download links for intraday, daily, weekly, or monthly delta files.\n- Verify record counts and archive byte sizes for Level 1, Level 2, and exception datasets.\n- Determine whether a file fits the 32 MiB fetch threshold or requires a direct download hand-off.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/gleif/source-status\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `filetype` | string | No | Restrict to one filetype (posts/{filetype}/latest). Default: all three. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"content_hash\": null,\n  \"fetch_cap_bytes\": 33554432,\n  \"files\": {\n    \"lei2\": {\n      \"cdf_version\": \"LEI_3.1\",\n      \"deltas\": {\n        \"IntraDay\": \"...\",\n        \"LastDay\": \"...\",\n        \"LastMonth\": \"...\",\n        \"LastWeek\": \"...\"\n      },\n      \"full\": {\n        \"csv\": \"...\",\n        \"json\": \"...\",\n        \"xml\": \"...\"\n      },\n      \"handoff_reason\": \"Level 1 full copy (~480 MB zipped, 3.4M records x 338 columns) exceeds the 32 MiB per-fetch cap and the per-call time budget many times over; download the fi...\",\n      \"list_supported\": false,\n      \"record_count\": 3541103\n    },\n    \"repex\": {\n      \"cdf_version\": \"REPEX_2.1\",\n      \"deltas\": {\n        \"IntraDay\": \"...\",\n        \"LastDay\": \"...\",\n        \"LastMonth\": \"...\",\n        \"LastWeek\": \"...\"\n      },\n      \"full\": {\n        \"csv\": \"...\",\n        \"json\": \"...\",\n        \"xml\": \"...\"\n      },\n      \"handoff_reason\": \"repex full copy (~60 MB zipped, 6.4M records) exceeds the 32 MiB per-fetch cap; download the file URL directly and use records_changes for deltas\",\n      \"list_supported\": false,\n      \"record_count\": 6575040\n    },\n    \"rr\": {\n      \"cdf_version\": \"RR_2.1\",\n      \"deltas\": {\n        \"IntraDay\": \"...\",\n        \"LastDay\": \"...\",\n        \"LastMonth\": \"...\",\n        \"LastWeek\": \"...\"\n      },\n      \"full\": {\n        \"csv\": \"...\",\n        \"json\": \"...\",\n        \"xml\": \"...\"\n      },\n      \"handoff_reason\": null,\n      \"list_supported\": true,\n      \"record_count\": 496371\n    }\n  },\n  \"observed_at_ms\": 1798441632694,\n  \"publication_id\": \"20261228-0000\",\n  \"published_at\": \"2026-12-28T00:00:00Z\",\n  \"retrieved_at\": \"2026-12-28T07:07:12Z\",\n  \"source_url\": \"https://goldencopy.gleif.org/api/v2/golden-copies/publishes/latest\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `content_hash` | Cryptographic hash of the content, which is null because the publisher does not provide checksums. |\n| `fetch_cap_bytes` | Maximum file size in bytes (33,554,432 bytes, or 32 MiB) allowed for inline system fetching. |\n| `files.lei2.cdf_version` | Common Data Format version used by the file, such as LEI_3.1 or RR_2.1. |\n| `files.lei2.record_count` | Total number of entity records contained in the full dataset. |\n| `files.lei2.list_supported` | Boolean flag indicating whether the dataset can be served via standard record listing endpoints. |\n| `files.lei2.handoff_reason` | Text explanation describing why full file downloads exceed the system fetch cap and require direct retrieval. |\n| `files.lei2.deltas.IntraDay.csv.url` | Direct download URL pointing to the zipped delta archive for the specified format and timeframe. |\n| `files.lei2.deltas.IntraDay.csv.size_bytes` | Compressed archive size expressed as an integer count of bytes. |\n| `files.lei2.deltas.IntraDay.csv.fits_fetch_cap` | Boolean indicating if the archive size is smaller than or equal to fetch_cap_bytes. |\n\n## Notes\n\n- Use the `filetype` parameter to restrict results to a single dataset (`lei2`, `rr`, or `repex`); omitting it returns metadata for all three.\n- Full copies of `lei2` and `repex` exceed the 32 MiB limit (`fits_fetch_cap` is false), requiring direct download via their provided URLs rather than through inline listing APIs.\n- To query individual delta records without downloading raw archives, check delta endpoints such as [gleif/records-changes](/apis/gleif/records-changes) or browse relationship data using [gleif/records-list](/apis/gleif/records-list).\n- Data comes from GLEIF and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/gleif/source-status",
+  "created_at": "2026-12-28T05:10:50.342Z"
+}

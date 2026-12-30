@@ -1,0 +1,66 @@
+{
+  "name": "gmgn/new-pairs",
+  "display_name": "GMGN New Pairs",
+  "type": "api",
+  "vendor": "GMGN",
+  "vendor_slug": "gmgn",
+  "description": "Discover tokens launched in the last minutes or hours.",
+  "tags": [
+    "api",
+    "gmgn",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "gmgn",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/gmgn/new-pairs"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "chain": {
+        "type": "string",
+        "example": "sol",
+        "description": "Chain slug as gmgn.ai uses it in its URLs (sol, eth, base, bsc, tron, monad). Default sol."
+      },
+      "limit": {
+        "type": "number",
+        "example": 20,
+        "description": "Maximum pairs."
+      },
+      "period": {
+        "type": "string",
+        "example": "1h",
+        "description": "Look-back window."
+      },
+      "exclude_honeypots": {
+        "type": "boolean",
+        "example": false,
+        "description": "Apply the site's not_honeypot filter."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# GMGN New Pairs API\n\nReturns a snapshot of newly created trading pairs and token launches for a specified blockchain, ordered newest first. It includes pair and token contract addresses, launchpad platforms, open timestamps, and early market statistics. The request accepts parameters to select the chain, look-back duration, maximum result count, and honeypot filtering.\n\n## Use cases\n\n- Discover newly launched liquidity pools across decentralized exchanges as soon as they open.\n- Filter out suspected honeypots to monitor only viable token deployments.\n- Analyze launchpad distribution and token creation frequency on specific chains like Solana or Base.\n- Trigger automated auditing pipelines immediately after a new token pair address is detected.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/gmgn/new-pairs\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `chain` | string | No | Chain slug as gmgn.ai uses it in its URLs (sol, eth, base, bsc, tron, monad). Default sol. |\n| `exclude_honeypots` | boolean | No | Apply the site's not_honeypot filter. |\n| `limit` | number | No | Maximum pairs. |\n| `period` | string | No | Look-back window. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"chain\": \"sol\",\n  \"count\": 20,\n  \"observed_at_ms\": 1798474556241,\n  \"pairs\": [\n    {\n      \"base_address\": \"moonBBvd7A8WSGQTtC1DxvTwMqE6fGanPbexR57myv5\",\n      \"base_token\": {\n        \"address\": \"moonBBvd7A8WSGQTtC1DxvTwMqE6fGanPbexR57myv5\",\n        \"burn_ratio\": 1,\n        \"burn_status\": \"burn\",\n        \"creation_timestamp\": 1798474555,\n        \"creator\": \"9n9ckqBDS6QPQCZiynLQZoBuYubdXDyCoaNSZZ2Jau2U\",\n        \"is_honeypot\": false,\n        \"launchpad_status\": 0,\n        \"liquidity\": 0,\n        \"logo\": null,\n        \"market_cap\": 0,\n        \"name\": \"M0ON\",\n        \"price\": 0,\n        \"price_change_percent_1h\": 0,\n        \"progress\": 0,\n        \"renounced_freeze_account\": true,\n        \"renounced_mint\": true,\n        \"social_links\": {},\n        \"symbol\": \"M0ON\",\n        \"total_supply\": 1000000000,\n        \"volume\": 0\n      },\n      \"chain\": \"sol\",\n      \"exchange\": \"ray_launchpad\",\n      \"initial_liquidity\": 0,\n      \"launchpad\": \"ray_launchpad\",\n      \"launchpad_platform\": \"ray_launchpad\",\n      \"open_timestamp\": 1798474555,\n      \"pair_address\": \"GEqKdmgstgnr1JpH1ykqQgzLMDJ6rrcTUuv2u9TqqBTC\",\n      \"quote_address\": \"So11111111111111111111111111111111111111112\",\n      \"quote_reserve_usd\": 0,\n      \"quote_symbol\": \"SOL\",\n      \"source_url\": \"https://gmgn.ai/sol/token/moonBBvd7A8WSGQTtC1DxvTwMqE6fGanPbexR57myv5\"\n    }\n  ],\n  \"period\": \"1h\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `pairs[].pair_address` | Contract address of the liquidity pair or market pool. |\n| `pairs[].base_address` | Contract address of the newly launched base token. |\n| `pairs[].base_token.name` | Full display name of the base token. |\n| `pairs[].base_token.symbol` | Ticker symbol of the base token. |\n| `pairs[].base_token.creator` | Wallet address of the account that created the token. |\n| `pairs[].base_token.is_honeypot` | Boolean flag indicating whether the contract is identified as a honeypot. |\n| `pairs[].base_token.renounced_mint` | Boolean flag showing whether the token's minting authority has been revoked. |\n| `pairs[].launchpad_platform` | Name of the platform or launchpad where the pair was created (such as Pump.fun or ray_launchpad). |\n| `pairs[].open_timestamp` | Unix timestamp in seconds when trading pair liquidity opened. |\n| `pairs[].initial_liquidity` | Amount of initial liquidity deposited into the pool at creation time. |\n\n## Notes\n\n- Supported chain slugs include sol, eth, base, bsc, tron, and monad, with sol as the default.\n- This endpoint returns a fixed snapshot without cursor- or page-based pagination.\n- To retrieve deeper historical metrics or live trades for a discovered token, use [gmgn/token-detail](/apis/gmgn/token-detail) or [gmgn/token-trades](/apis/gmgn/token-trades).\n- Data comes from GMGN and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/gmgn/new-pairs",
+  "created_at": "2026-12-28T14:42:56.675Z"
+}

@@ -1,0 +1,73 @@
+{
+  "name": "costco-ca/check-stock",
+  "display_name": "Costco Canada Check Stock",
+  "type": "api",
+  "vendor": "Costco Canada",
+  "vendor_slug": "costco-ca",
+  "description": "Is this item in stock near a Canadian postal code or at a given Costco, when would it arrive, and what does the warehouse charge.",
+  "tags": [
+    "api",
+    "costco-ca",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "costco-ca",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/costco-ca/check-stock"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "item_number"
+    ],
+    "properties": {
+      "item_number": {
+        "type": "string",
+        "example": "4272377",
+        "description": "e.g. 4272377; not the product number in the page address."
+      },
+      "postal_code": {
+        "type": "string",
+        "example": "M4V 2H7",
+        "description": "Full Canadian postal code, e.g. M4V 2H7. Adds delivery, and the nearest warehouses unless warehouse_ids is given."
+      },
+      "warehouse_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Warehouses to check instead of the nearest ones."
+      },
+      "nearby_warehouses": {
+        "type": "number",
+        "example": 10,
+        "description": "How many of the nearest warehouses to check. Default 5; 0 for delivery only."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.004)",
+    "formula_variables": [],
+    "reference_price": 0.004
+  },
+  "readme": "# Costco Canada Check Stock API\n\nReturns online delivery availability, estimated delivery dates, and localized warehouse inventory for a specific item sold by Costco Canada. The request requires a Costco item number and a Canadian postal code or an explicit list of warehouse IDs.\n\n## Use cases\n\n- Verify whether a product can be delivered to a specific Canadian postal code and check its estimated delivery date.\n- Compare the online retail price of an item against in-store prices at nearby physical warehouses.\n- Check real-time stock status across multiple Costco warehouse locations within driving distance.\n- Monitor inventory for a specific product at chosen warehouse locations using explicit warehouse IDs.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/costco-ca/check-stock\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"item_number\": \"4272377\", \"postal_code\": \"M4V 2H7\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `item_number` | string | Yes | e.g. 4272377; not the product number in the page address. |\n| `nearby_warehouses` | number | No | How many of the nearest warehouses to check. Default 5; 0 for delivery only. |\n| `postal_code` | string | No | Full Canadian postal code, e.g. M4V 2H7. Adds delivery, and the nearest warehouses unless warehouse_ids is given. |\n| `warehouse_ids` | array<string> | No | Warehouses to check instead of the nearest ones. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"currency\": \"CAD\",\n  \"delivery\": {\n    \"discount\": null,\n    \"eco_fee_at_checkout\": 0,\n    \"eco_fee_included\": 0,\n    \"estimated_delivery_date\": \"2027-01-02\",\n    \"offers\": [],\n    \"postal_code\": \"M4V 2H7\",\n    \"price\": 54.99,\n    \"province\": \"ON\",\n    \"regular_price\": null,\n    \"status\": \"in_stock\"\n  },\n  \"item_number\": \"4272377\",\n  \"members_only_price\": false,\n  \"observed_at_ms\": 1798477492813,\n  \"options\": [],\n  \"product_id\": \"4000145876\",\n  \"title\": \"Kirkland Signature Organic Breakfast Blend Fair Trade Coffee K-Cup Pods, 120-count\",\n  \"url\": \"https://www.costco.ca/p/-/4000145876\",\n  \"warehouse_count\": 5,\n  \"warehouses\": [\n    {\n      \"address\": \"42 OVERLEA BLVD\",\n      \"city\": \"TORONTO\",\n      \"discount\": null,\n      \"distance_km\": 5.1,\n      \"eco_fee_at_checkout\": 0,\n      \"eco_fee_included\": 0,\n      \"name\": \"Thorncliffe Park\",\n      \"offers\": [],\n      \"postal_code\": \"M4H 1B6\",\n      \"price\": 49.99,\n      \"province\": \"ON\",\n      \"regular_price\": null,\n      \"status\": \"in_stock\",\n      \"warehouse_id\": \"1316\"\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `item_number` | The unique product inventory item number assigned by Costco Canada. |\n| `delivery.status` | Stock status for online shipping to the specified postal code, such as 'in_stock'. |\n| `delivery.price` | The online purchase price for delivery in Canadian dollars (CAD). |\n| `delivery.estimated_delivery_date` | Estimated arrival date for home delivery in YYYY-MM-DD format. |\n| `warehouses[].warehouse_id` | Unique string identifier for the Costco warehouse location. |\n| `warehouses[].name` | Name of the warehouse branch. |\n| `warehouses[].distance_km` | Distance from the query postal code to the warehouse in kilometers. |\n| `warehouses[].price` | In-store price at that physical warehouse location in Canadian dollars (CAD). |\n| `warehouses[].status` | Inventory status at the specified warehouse location, such as 'in_stock'. |\n| `observed_at_ms` | Unix epoch timestamp in milliseconds indicating when the stock and price data were recorded. |\n\n## Notes\n\n- The `item_number` must be obtained from [costco-ca/search-products](/apis/costco-ca/search-products) or [costco-ca/get-product](/apis/costco-ca/get-product), and is distinct from the web page URL product ID.\n- Provide `postal_code` to query the nearest warehouses by distance; set `nearby_warehouses` to 0 if you only need delivery data.\n- Supplying `warehouse_ids` overrides automatic nearest-warehouse selection and restricts the inventory check to the specified IDs, which can be retrieved using [costco-ca/find-warehouses](/apis/costco-ca/find-warehouses).\n- Data comes from Costco Canada and is returned as the source publishes it.\n\n## Pricing\n\n$0.004 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/costco-ca/check-stock",
+  "created_at": "2026-12-28T14:22:51.738Z"
+}

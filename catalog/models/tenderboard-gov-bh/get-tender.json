@@ -1,0 +1,53 @@
+{
+  "name": "tenderboard-gov-bh/get-tender",
+  "display_name": "Bahrain Tender Board Get Tender",
+  "type": "api",
+  "vendor": "Bahrain Tender Board",
+  "vendor_slug": "tenderboard-gov-bh",
+  "description": "When you have a Tender Board number from search_tenders or search_opened_bids (or a pasted /TenderDetails/?id= URL).",
+  "tags": [
+    "api",
+    "tenderboard-gov-bh",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "tenderboard-gov-bh",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/tenderboard-gov-bh/get-tender"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "tender_id"
+    ],
+    "properties": {
+      "tender_id": {
+        "type": "string",
+        "example": "55/2025/BTB (T78717(20))",
+        "description": "Tender Board number as the site prints it, e.g. '55/2025/BTB (T78717(20))', or a pasted https://www.tenderboard.gov.bh/TenderDetails/?id=... URL."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Bahrain Tender Board Get Tender API\n\nThis API retrieves detailed information for a single Bahrain Tender Board procurement record using its tender board number or full details URL. It returns procurement specifications including issuing authority, bond amounts, schedule deadlines, bid validity, and all raw detail fields. It supports lookups for both active and archived tenders.\n\n## Use cases\n\n- Load complete bidding requirements and bond values after finding a tender via search.\n- Monitor closing dates and document purchase deadlines to prevent missed submission windows.\n- Extract technical project descriptions and bilingual scope notes for automated tender matching.\n- Parse key procurement parameters such as SME exclusivity, contract duration, and alternate bid allowances.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/tenderboard-gov-bh/get-tender\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"tender_id\": \"55/2025/BTB (T78717(20))\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `tender_id` | string | Yes | Tender Board number as the site prints it, e.g. '55/2025/BTB (T78717(20))', or a pasted https://www.tenderboard.gov.bh/TenderDetails/?id=... URL. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"additional_notes\": \"Tender Title : Internal Cleaning and Intelligent Pigging Service for 6VDU Heater in Shutdown 2025 خدمات التنظيف الداخلي والتنظيف الذكي لسخان وحدة التقطير الف...\",\n  \"alternate_bid_allowed\": true,\n  \"bid_validity\": \"180 days\",\n  \"closing_date\": \"2025-02-16\",\n  \"closing_date_text\": \"Sunday, 16 February 2025\",\n  \"contract_duration\": \"1 Year\",\n  \"description\": \"The scope of work shall comprise all activities associated with the mechanical cleaning of tubes internally by pigging and subsequent intelligent pigging for...\",\n  \"details\": [\n    {\n      \"label\": \"Issued by\",\n      \"value\": \"Bapco Refining\"\n    }\n  ],\n  \"initial_bond\": \"BD 1000\",\n  \"invitation_method\": \"Public (LOCAL GCC)\",\n  \"issued_by\": \"Bapco Refining\",\n  \"observed_at_ms\": 1798441872346,\n  \"opening_date\": \"2025-02-17\",\n  \"opening_date_text\": \"Monday, 17 February 2025\",\n  \"pa_ref\": \"T78717(20)\",\n  \"publish_date\": \"2025-01-23\",\n  \"publish_date_text\": \"Thursday, 23 January 2025\",\n  \"purchase_before\": \"2025-02-08\",\n  \"purchase_before_text\": \"Saturday, 08 February 2025\",\n  \"sme_exclusive\": null,\n  \"subject\": \"Internal Cleaning and Intelligent Pigging Service for 6VDU Heater in Shutdown 2025\",\n  \"tender_fees\": \"BD 50\",\n  \"tender_id\": \"55/2025/BTB (T78717(20))\",\n  \"tender_type\": \"External\",\n  \"url\": \"https://www.tenderboard.gov.bh/TenderDetails/?id=55%2F2025%2FBTB+%28T78717%2820%29%29\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `tender_id` | The official Tender Board reference identifier, typically formatted with the year, BTB code, and internal reference number. |\n| `subject` | The primary title or summary headline of the tender. |\n| `pa_ref` | The purchasing authority's internal reference number for the procurement. |\n| `issued_by` | Name of the government body, ministry, or state-owned enterprise issuing the tender. |\n| `initial_bond` | The required bid guarantee amount, expressed in Bahraini Dinars (BD). |\n| `closing_date` | The bid submission deadline in YYYY-MM-DD format. |\n| `opening_date` | The date when submitted bids will be officially unsealed in YYYY-MM-DD format. |\n| `alternate_bid_allowed` | Boolean flag indicating whether bidders are permitted to submit secondary alternative proposals. |\n| `details[]` | List of all raw key-value parameter pairs extracted directly from the tender specification page. |\n| `details[].label` | The field name or header label of a specification item. |\n\n## Notes\n\n- The `tender_id` input accepts either the exact string printed on the site (e.g., `55/2025/BTB (T78717(20))`) or a direct `https://www.tenderboard.gov.bh/TenderDetails/?id=...` URL.\n- If an invalid or non-existent identifier is provided, the endpoint returns a not-found error even though the underlying portal returns an HTTP 200 page.\n- Use [tenderboard-gov-bh/search-tenders](/apis/tenderboard-gov-bh/search-tenders) to discover valid tender identifiers across active and closed listings.\n- To view competing vendor proposals and submitted pricing once bids have been unsealed, look up the tender via [tenderboard-gov-bh/get-opened-bids](/apis/tenderboard-gov-bh/get-opened-bids).\n- Data comes from Bahrain Tender Board and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/tenderboard-gov-bh/get-tender",
+  "created_at": "2026-12-28T05:27:11.338Z"
+}

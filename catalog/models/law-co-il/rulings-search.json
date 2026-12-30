@@ -1,0 +1,72 @@
+{
+  "name": "law-co-il/rulings-search",
+  "display_name": "law.co.il Rulings Search",
+  "type": "api",
+  "vendor": "law.co.il",
+  "vendor_slug": "law-co-il",
+  "description": "Start here to find rulings or coverage by keyword, party name or subject in Hebrew (the rulings archive is Hebrew-only; English terms match where they appear in the text).",
+  "tags": [
+    "api",
+    "law-co-il",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "law-co-il",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/law-co-il/rulings-search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based results page (8 cards per page). Pass next_page from the previous response."
+      },
+      "query": {
+        "type": "string",
+        "example": "ספאם",
+        "description": "Search text (Hebrew or English)."
+      },
+      "topic": {
+        "type": "string",
+        "description": "Topic slug (e.g. spam-email, privacy-security, copyright). Requires a specific section; the site ignores topic filters for `all`. Pattern: ^[a-z0-9-]+$."
+      },
+      "section": {
+        "type": "string",
+        "example": "all",
+        "description": "Restrict to one section; `all` searches every section. computer-law is the court rulings archive."
+      },
+      "time_frame": {
+        "type": "string",
+        "example": "all",
+        "description": "Time frame."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# law.co.il Rulings Search API\n\nThis API performs full-text search across law.co.il editorial summaries, court rulings, news, articles, and legislation covering Israeli cyber, privacy, and IP law. It requires a text query and accepts optional filters for site section, topic slug, and time frame. Results are returned as paginated cards containing document snippets, case metadata, and canonical URLs.\n\n## Use cases\n\n- Search Israeli legal summaries for specific keywords such as copyright infringement or spam violations.\n- Locate cyber and privacy court rulings by searching for specific litigant names or case numbers.\n- Monitor Israeli legal commentary and news articles related to new digital regulations or foreign statutes.\n- Retrieve preliminary search hits before fetching complete judgment summaries and PDF links via the item details endpoint.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/law-co-il/rulings-search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"ספאם\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `page` | number | No | 1-based results page (8 cards per page). Pass next_page from the previous response. |\n| `query` | string | Yes | Search text (Hebrew or English). |\n| `section` | string | No | Restrict to one section; `all` searches every section. computer-law is the court rulings archive. |\n| `time_frame` | string | No | Time frame. |\n| `topic` | string | No | Topic slug (e.g. spam-email, privacy-security, copyright). Requires a specific section; the site ignores topic filters for `all`. Pattern: ^[a-z0-9-]+$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"items\": [\n    {\n      \"case_number\": \"ת\\\"ק 82659-12-25\",\n      \"path\": \"/computer-law/2026/12/21/rotem-v-the-open-university/\",\n      \"published_at\": \"2026-12-21T14:41:22+02:00\",\n      \"reading_time\": \"2 דקות\",\n      \"section\": \"computer-law\",\n      \"slug\": \"rotem-v-the-open-university\",\n      \"summary\": \"הודעות ששולח מוסד אקדמי אינן מוחרגות מ\\\"חוק הספאם\\\" (פסק-דין, תביעות קטנות כפ\\\"ס, הרשמת רעות זיו, 21.10.2026):\\n\\nהעובדות: התובע טען כי הנתבעת שלחה לו 8 הודעות דו...\",\n      \"title\": \"ת\\\"ק 82659-12-25 רותם נ' האוניברסיטה הפתוחה - הלשכה המשפטית\",\n      \"topic\": {\n        \"name\": \"ספאם ודואל\",\n        \"slug\": \"spam-email\"\n      },\n      \"url\": \"https://www.law.co.il/computer-law/2026/12/21/rotem-v-the-open-university/\"\n    }\n  ],\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798473401318,\n  \"page\": 1,\n  \"query\": \"ספאם\",\n  \"section\": \"all\",\n  \"source_url\": \"https://www.law.co.il/search/?q=%D7%A1%D7%A4%D7%90%D7%9D&search_in=all&time_frame=all&page=1\",\n  \"time_frame\": \"all\",\n  \"topic\": null,\n  \"total_results\": 1319\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `items[].title` | The headline or legal case caption for the entry. |\n| `items[].case_number` | The formal court case number, or null if the item is a news article or commentary. |\n| `items[].path` | The absolute site path to the individual article or ruling summary. |\n| `items[].published_at` | Publication timestamp in ISO 8601 format including timezone offset. |\n| `items[].summary` | An excerpt of the editorial summary or case facts in Hebrew. |\n| `items[].topic.slug` | The topic identifier slug corresponding to the entry classification. |\n| `items[].url` | The full canonical URL of the article or judgment summary on law.co.il. |\n| `next_page` | The page number to pass in the subsequent request to fetch the next set of results, or null if no further pages exist. |\n| `total_results` | The total count of matching entries across the searched archive. |\n\n## Notes\n\n- Results return exactly 8 items per page; advance pages by passing the `next_page` integer into the `page` request parameter.\n- Search queries execute as full-text substring searches against editorial text rather than structured party indices, meaning party queries return results only if named within the editorial text.\n- The `topic` filter is valid only when targeting a specific `section`; topic filtering is ignored when `section` is set to `all`.\n- Use the returned URL or path with [law-co-il/rulings-get-item](/apis/law-co-il/rulings-get-item) to access full case texts, detailed metadata, and official PDF attachments.\n- Data comes from law.co.il and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/law-co-il/rulings-search",
+  "created_at": "2026-12-28T14:55:26.052Z"
+}

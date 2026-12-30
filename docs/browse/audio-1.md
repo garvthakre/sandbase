@@ -1,8 +1,8 @@
-# SandBase audio models · `ace/ace-step` to `stability-ai/stable-audio/3/small/music/audio-outpainting`
+# SandBase audio models · `ace/ace-step` to `stability-ai/stable-audio/3/medium/base/text-to-audio`
 
 Page 1 of 2 · [All audio ranges](../INDEX.md#audio) · [Next page](audio-2.md)
 
-[Search all audio models](https://sandbaseai.github.io/cli/catalog/#filters=type=audio) · [Compare USD per call (32 of 168)](https://sandbaseai.github.io/cli/catalog/#filters=type=audio&sort=call) · [Speech inputs and pricing](https://sandbaseai.github.io/cli/search/#speech) · [语音输入与查价示例](https://sandbaseai.github.io/cli/zh/search/#speech)
+[Search all audio models](https://sandbaseai.github.io/cli/catalog/#filters=type=audio) · [Compare USD per call (32 of 171)](https://sandbaseai.github.io/cli/catalog/#filters=type=audio&sort=call) · [Speech inputs and pricing](https://sandbaseai.github.io/cli/search/#speech) · [语音输入与查价示例](https://sandbaseai.github.io/cli/zh/search/#speech)
 
 [Transcribe a recording or read text aloud](../guides/media-selection.md) · [录音转文字与文字转语音](../guides/media-selection.zh-CN.md)
 
@@ -106,6 +106,8 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`mureka/9.5/song`](../models/mureka/9.5/song.md) | example: 0.5 | async | Mureka 9.5 Song generates a complete song with vocals from your lyrics or from a text description, with genre, vocal… |
 | [`mureka/9.5/song/remix`](../models/mureka/9.5/song/remix.md) | example: 0.5 | async | Mureka 9.5 Song Remix re-arranges a Mureka song or uploaded audio into a new style using complete lyrics and a prompt… |
 | [`mureka/9.5/soundtrack`](../models/mureka/9.5/soundtrack.md) | example: 0.1 | async | Mureka 9.5 Soundtrack composes a soundtrack that fits an uploaded video or image, with optional style guidance and… |
+| [`mureka/9.6/instrumental`](../models/mureka/9.6/instrumental.md) | example: 0.15 | async | Mureka 9.6 Instrumental generates instrumental music without vocals from a text description or from an uploaded… |
+| [`mureka/9.6/song`](../models/mureka/9.6/song.md) | example: 0.5 | async | Mureka 9.6 Song generates a complete song with vocals from your lyrics or from a text description, with genre, vocal… |
 | [`mureka/9/instrumental`](../models/mureka/9/instrumental.md) | example: 0.045 | async | Mureka 9 Instrumental generates instrumental music without vocals from a text description or from an uploaded… |
 | [`mureka/9/song`](../models/mureka/9/song.md) | example: 0.3 | async | Mureka 9 Song generates a complete song with vocals from your lyrics or from a text description, with genre, vocal… |
 | [`mureka/9/soundtrack`](../models/mureka/9/soundtrack.md) | example: 0.1 | async | Mureka 9 Soundtrack composes a soundtrack that fits an uploaded video or image, with optional style guidance and audio… |
@@ -145,6 +147,7 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`sandbase-ai/speech-to-text`](../models/sandbase-ai/speech-to-text.md) | ~0.048 | async | Transcribes long audio recordings with the NVIDIA Canary speech recognition model. It returns the transcript with… |
 | [`sandbase-ai/speech-to-text/turbo`](../models/sandbase-ai/speech-to-text/turbo.md) | ~0.048 | async | A faster variant of the NVIDIA Canary speech-to-text model for long recordings. It returns the transcript with… |
 | [`sandbase-ai/zonos-2`](../models/sandbase-ai/zonos-2.md) | ~0.01 | async | Zonos 2 by Zyphra clones a voice from a short reference clip and speaks new text in that voice across many languages,… |
+| [`sandbase/audio-to-midi`](../models/sandbase/audio-to-midi.md) | ~2.4 | async | Transcribe a recording into a MIDI file. Select instruments, adjust timing quantization, preserve velocity and… |
 | [`sonilo/1.1/text-to-music`](../models/sonilo/1.1/text-to-music.md) | examples: 0.0025–1.5 | async | Sonilo 1.1 Text to Music generates an instrumental music track up to 10 minutes long from a text description of style,… |
 | [`sonilo/1.1/text-to-sound-effects`](../models/sonilo/1.1/text-to-sound-effects.md) | examples: 0.0018–0.324 | async | Sonilo 1.1 Text to Sound Effects generates a sound effect or ambience from 0.5 to 180 seconds long from a text… |
 | [`sonilo/1.1/video-to-music`](../models/sonilo/1.1/video-to-music.md) | ~0.27 | async | Sonilo 1.1 Video to Music scores a video with a matching music track that follows its pacing and scene changes,… |
@@ -159,8 +162,5 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`stability-ai/stable-audio/3/medium/base/audio-outpainting`](../models/stability-ai/stable-audio/3/medium/base/audio-outpainting.md) | 0.0554 / call | async | Stable Audio 3 Medium Base by Stability AI extends an existing clip with new audio before or after it, guided by a… |
 | [`stability-ai/stable-audio/3/medium/base/audio-to-audio`](../models/stability-ai/stable-audio/3/medium/base/audio-to-audio.md) | 0.0523 / call | async | Stable Audio 3 Medium Base by Stability AI transforms an existing clip into new music, ambience and sound design… |
 | [`stability-ai/stable-audio/3/medium/base/text-to-audio`](../models/stability-ai/stable-audio/3/medium/base/text-to-audio.md) | 0.0479 / call | async | Stable Audio 3 Medium Base by Stability AI generates music, ambience and sound design up to about 6 minutes from a… |
-| [`stability-ai/stable-audio/3/medium/text-to-audio`](../models/stability-ai/stable-audio/3/medium/text-to-audio.md) | 0.0376 / call | async | Stable Audio 3 Medium by Stability AI generates music, ambience and sound design up to about 6 minutes from a text… |
-| [`stability-ai/stable-audio/3/small/music/audio-inpainting`](../models/stability-ai/stable-audio/3/small/music/audio-inpainting.md) | 0.026 / call | async | Stable Audio 3 Small Music by Stability AI regenerates a chosen time range inside an existing clip from a text prompt… |
-| [`stability-ai/stable-audio/3/small/music/audio-outpainting`](../models/stability-ai/stable-audio/3/small/music/audio-outpainting.md) | 0.0265 / call | async | Stable Audio 3 Small Music by Stability AI extends an existing clip with new audio before or after it, guided by a… |
 
 Page 1 of 2 · [All audio ranges](../INDEX.md#audio) · [Next page](audio-2.md)

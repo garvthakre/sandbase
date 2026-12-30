@@ -1,0 +1,80 @@
+{
+  "name": "getyourguide/availability",
+  "display_name": "GetYourGuide Availability",
+  "type": "api",
+  "vendor": "GetYourGuide",
+  "vendor_slug": "getyourguide",
+  "description": "A price, start time or meeting point for a specific date and group.",
+  "tags": [
+    "api",
+    "getyourguide",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "getyourguide",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/getyourguide/availability"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "date",
+      "participants"
+    ],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Activity page on www.getyourguide.com, e.g. https://www.getyourguide.com/rome-l33/colosseum-roman-forum-palatine-hill-guided-tour-t195566/. Give this or activity_id."
+      },
+      "date": {
+        "type": "string",
+        "description": "Activity date, YYYY-MM-DD, today or later. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "currency": {
+        "type": "string",
+        "description": "Three-letter currency code for prices, e.g. EUR. Default USD. Pattern: ^[A-Z]{3}$."
+      },
+      "language": {
+        "type": "string",
+        "description": "Guide language code offered by the activity, e.g. de. Default: the one GetYourGuide preselects, returned as language."
+      },
+      "activity_id": {
+        "type": "number",
+        "example": 10,
+        "description": "Number after -t in an activity URL, e.g. 195566."
+      },
+      "participants": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "The whole party, each category once, e.g. [{\"category\": \"Adult\", \"count\": 2}, {\"category\": \"Child\", \"count\": 1}]."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.006)",
+    "formula_variables": [],
+    "reference_price": 0.006
+  },
+  "readme": "# GetYourGuide Availability API\n\nCheck one GetYourGuide activity on one date for a party: every option with its start times, total price and price per category, language, cancellation deadline, meeting point and pickup. Options that cannot be booked come back as available: false with their next date. An unknown category or language is an error that lists the valid ones, never a price for someone else. Does not book.\n\n## When to use\n\nA price, start time or meeting point for a specific date and group. Options are listed for one language at a time.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/getyourguide/availability\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"date\": \"2027-09-15\", \"participants\": [\"[]\"]}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `activity_id` | number | No | Number after -t in an activity URL, e.g. 195566. |\n| `currency` | string | No | Three-letter currency code for prices, e.g. EUR. Default USD. Pattern: ^[A-Z]{3}$. |\n| `date` | string | Yes | Activity date, YYYY-MM-DD, today or later. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `language` | string | No | Guide language code offered by the activity, e.g. de. Default: the one GetYourGuide preselects, returned as language. |\n| `participants` | array<string> | Yes | The whole party, each category once, e.g. [{\"category\": \"Adult\", \"count\": 2}, {\"category\": \"Child\", \"count\": 1}]. |\n| `url` | string | No | Activity page on www.getyourguide.com, e.g. https://www.getyourguide.com/rome-l33/colosseum-roman-forum-palatine-hill-guided-tour-t195566/. Give this or activity_id. |\n\n## Example response\n\nExample response published by the data provider, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"activity_id\": 195566,\n  \"available\": true,\n  \"calendar_through\": \"2027-12-23\",\n  \"currency\": \"USD\",\n  \"date\": \"2027-09-15\",\n  \"language\": {\n    \"code\": \"en\",\n    \"name\": \"English\"\n  },\n  \"languages\": [\n    {\n      \"code\": \"en\",\n      \"name\": \"English\"\n    }\n  ],\n  \"next_dates\": [\n    \"2027-09-16\"\n  ],\n  \"observed_at_ms\": 1798166400000,\n  \"options\": [\n    {\n      \"available\": true,\n      \"description\": \"Explore Ancient Rome with an expert guide and timed entry. Unlock the stories behind its most iconic landmarks. The easiest way to dive into Rome’s rich hist...\",\n      \"details\": [\n        \"Guide: English\"\n      ],\n      \"language\": \"en\",\n      \"meeting_point\": \"Via della Polveriera, 13, 00184 Roma RM, Italy\",\n      \"next_available_date\": null,\n      \"option_id\": 738568,\n      \"pickup\": null,\n      \"start_times\": [\n        {\n          \"discount\": \"-20%\",\n          \"kind\": \"start_time\",\n          \"label\": \"9:00 AM\",\n          \"price_breakdown\": [\n            {\n              \"amount\": \"$169.22\",\n              \"label\": \"2 Adults × $84.61\"\n            }\n          ],\n          \"regular_price\": \"$303.90\",\n          \"starts_at\": \"2027-09-15T09:00:00+02:00\",\n          \"taxes_note\": \"All taxes and fees included\",\n          \"total_price\": 243.12\n        }\n      ],\n      \"title\": \"Colosseum, Palatine Hill and Roman Forum Tour in English\"\n    }\n  ],\n  \"participants\": [\n    {\n      \"ages\": \"Age 25-99\",\n      \"category\": \"Adult\",\n      \"count\": 2\n    }\n  ]\n}\n```\n\n## Notes\n\n- Data comes from GetYourGuide and is returned as the source publishes it.\n\n## Pricing\n\n$0.006 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/getyourguide/availability",
+  "created_at": "2026-12-28T14:41:43.373Z"
+}

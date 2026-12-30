@@ -1,0 +1,58 @@
+{
+  "name": "data-seattle/get-permit",
+  "display_name": "City of Seattle Open Data Get Permit",
+  "type": "api",
+  "vendor": "City of Seattle Open Data",
+  "vendor_slug": "data-seattle",
+  "description": "A permit number from search_permits, an SDCI link or a document, when every published detail is needed.",
+  "tags": [
+    "api",
+    "data-seattle",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "data-seattle",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-seattle/get-permit"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "permit_number"
+    ],
+    "properties": {
+      "kind": {
+        "type": "string",
+        "example": "building",
+        "description": "Dataset to look in. Optional: inferred from the permit number suffix (EL electrical; LU and EG land use; FR, RF, ME, CY, BP, SB and FS trade; anything else building)."
+      },
+      "permit_number": {
+        "type": "string",
+        "example": "6545059-CN",
+        "description": "SDCI permit number, for example 6545059-CN (building), 7163476-EL (electrical), 7168300-FS (trade) or 3044493-LU (land use). Pattern: ^[0-9]{7}-[A-Za-z]{2}(-[0-9]{3})?$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# City of Seattle Open Data Get Permit API\n\nThis API retrieves a single City of Seattle permit record by its Seattle Department of Construction and Inspections (SDCI) permit number. It returns both normalized permit attributes and the raw, unedited columns published by the source dataset. Requests require a permit number, and can optionally specify a dataset kind if it cannot be inferred from the permit suffix.\n\n## Use cases\n\n- Look up full construction, inspection, and review details for a permit discovered via [data-seattle/search-permits](/apis/data-seattle/search-permits).\n- Extract reported project valuations and estimated costs for commercial or residential alterations.\n- Identify assigned contractors and license details associated with a specific construction project.\n- Audit original dataset columns, such as review cycle metrics and housing unit counts, for a known SDCI permit ID.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-seattle/get-permit\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"permit_number\": \"6545059-CN\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `kind` | string | No | Dataset to look in. Optional: inferred from the permit number suffix (EL electrical; LU and EG land use; FR, RF, ME, CY, BP, SB and FS trade; anything else building). |\n| `permit_number` | string | Yes | SDCI permit number, for example 6545059-CN (building), 7163476-EL (electrical), 7168300-FS (trade) or 3044493-LU (land use). Pattern: ^[0-9]{7}-[A-Za-z]{2}(-[0-9]{3})?$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"address\": \"400 BROAD ST\",\n  \"applied_date\": \"2016-11-09\",\n  \"city\": \"SEATTLE\",\n  \"completed_date\": \"2019-04-26\",\n  \"contractors\": [\n    {\n      \"company\": \"SPACE NEEDLE LLC\",\n      \"license_number\": null,\n      \"name\": null,\n      \"phone\": null,\n      \"role\": \"contractor\"\n    }\n  ],\n  \"dataset\": {\n    \"id\": \"76t5-zqzr\",\n    \"name\": \"Building Permits\",\n    \"portal\": \"data.seattle.gov\",\n    \"updated_at\": \"2026-12-28T02:07:09Z\",\n    \"url\": \"https://data.seattle.gov/d/76t5-zqzr\"\n  },\n  \"description\": \"Construct substantial alterations to the Space Needle Occupy per plan. (See #6506865 for tower seismic upgrades). Same as original.\",\n  \"expires_date\": \"2020-07-26\",\n  \"housing_units\": 0,\n  \"issued_date\": \"2017-07-26\",\n  \"jurisdiction\": {\n    \"county\": \"King County\",\n    \"name\": \"City of Seattle\",\n    \"state\": \"WA\"\n  },\n  \"land_use\": null,\n  \"latitude\": 47.62049863,\n  \"license\": {\n    \"attribution\": \"City of Seattle, Seattle Department of Construction and Inspections: Building Permits (https://data.seattle.gov/d/76t5-zqzr)\",\n    \"name\": \"Public Domain\",\n    \"url\": \"https://data.seattle.gov/stories/s/Terms-of-Use/6ukr-wvup\"\n  },\n  \"longitude\": -122.34931591,\n  \"observed_at_ms\": 1798473520469,\n  \"parcel_id\": null,\n  \"permit_class\": \"Commercial\",\n  \"permit_number\": \"6545059-CN\",\n  \"permit_type\": \"Building\",\n  \"raw\": {\n    \"applieddate\": \"2016-11-09T00:00:00.000\",\n    \"completeddate\": \"2019-04-26T00:00:00.000\",\n    \"contractorcompanyname\": \"SPACE NEEDLE LLC\",\n    \"daysoutcorrections\": \"0\",\n    \"dependentbuilding\": \"0\",\n    \"description\": \"Construct substantial alterations to the Space Needle  Occupy per plan. (See #6506865 for tower seismic upgrades). Same as original.\",\n    \"estprojectcost\": \"42000000.0000\",\n    \"expiresdate\": \"2020-07-26T00:00:00.000\",\n    \"housingcategory\": \"Commercial Add/Alt\",\n    \"housingunits\": \"0.0\",\n    \"housingunitsadded\": \"0.0\",\n    \"housingunitsremoved\": \"0.0\",\n    \"issueddate\": \"2017-07-26T00:00:00.000\",\n    \"latitude\": \"47.62049863\",\n    \"link\": {\n      \"url\": \"https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6545059-CN\"\n    },\n    \"location1\": {\n      \"latitude\": \"47.62049863\",\n      \"longitude\": \"-122.34931591\"\n    },\n    \"longitude\": \"-122.34931591\",\n    \"numberreviewcycles\": \"0\",\n    \"originaladdress1\": \"400 BROAD ST\",\n    \"originalcity\": \"SEATTLE\",\n    \"originalstate\": \"WA\",\n    \"originalzip\": \"98109\",\n    \"permitclass\": \"Commercial\",\n    \"permitclassmapped\": \"Non-Residential\",\n    \"permitnum\": \"6545059-CN\",\n    \"permittypedesc\": \"Addition/Alteration\",\n    \"permittypemapped\": \"Building\",\n    \"statuscurrent\": \"Completed\"\n  },\n  \"source_url\": \"https://services.seattle.gov/portal/customize/LinkToRecord.aspx?altId=6545059-CN\",\n  \"square_feet\": null,\n  \"state\": \"WA\",\n  \"status\": \"Completed\",\n  \"valuation_usd\": 42000000,\n  \"work_class\": \"Addition/Alteration\",\n  \"zip\": \"98109\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `permit_number` | The standard SDCI permit identifier string formatted as digits and a type suffix. |\n| `status` | The normalized processing status of the permit, such as Completed or Issued. |\n| `valuation_usd` | Estimated total cost or valuation of the project in whole US dollars. |\n| `applied_date` | The date the permit application was filed, in YYYY-MM-DD format. |\n| `issued_date` | The date the permit was approved and issued, in YYYY-MM-DD format. |\n| `contractors[].company` | The legal name of the contracting company assigned to the project. |\n| `housing_units` | The net number of residential housing units associated with the permitted work. |\n| `source_url` | Direct link to the record on the City of Seattle Services portal. |\n| `raw` | An object containing every field and column exactly as published in the underlying Seattle Open Data dataset. |\n\n## Notes\n\n- The permit_number must match the pattern ^[0-9]{7}-[A-Za-z]{2}(-[0-9]{3})?$, such as 6545059-CN or 3044493-LU.\n- The target dataset is inferred from the permit suffix (e.g., EL for electrical, LU/EG for land use, trade codes for trade permits) unless overridden using the kind parameter.\n- If the provided permit number does not exist in the selected dataset, the endpoint returns a not_found error.\n- To discover permit numbers by address, date range, or permit status, use [data-seattle/search-permits](/apis/data-seattle/search-permits).\n- Data comes from City of Seattle Open Data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-seattle/get-permit",
+  "created_at": "2026-12-28T14:27:45.087Z"
+}

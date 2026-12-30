@@ -1,0 +1,69 @@
+{
+  "name": "yr-no/observations",
+  "display_name": "Yr Observations",
+  "type": "api",
+  "vendor": "Yr",
+  "vendor_slug": "yr-no",
+  "description": "Actual measured precipitation, temperature, wind, humidity and snow depth.",
+  "tags": [
+    "api",
+    "yr-no",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "yr-no",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/yr-no/observations"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A yr.no page URL containing the location id, e.g. https://www.yr.no/en/forecast/daily-table/1-73738/Norway/Oslo/Oslo/Blindern."
+      },
+      "date": {
+        "type": "string",
+        "description": "One day, hourly rows (yyyy-MM-dd). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "year": {
+        "type": "number",
+        "example": 1800,
+        "description": "Calendar year, daily rows with monthly summaries."
+      },
+      "period": {
+        "type": "string",
+        "example": "last-24-hours",
+        "description": "Rolling window: last-24-hours (hourly rows), last-30-days or last-13-months (daily rows, monthly summaries for the 13-month window)."
+      },
+      "location_id": {
+        "type": "string",
+        "example": "5-18700",
+        "description": "Yr location id `<source>-<number>` (e.g. 1-73738 Blindern, 1-92416 Bergen, 2-2950159 Berlin). Station ids `5-<MET station number>` (e.g. 5-18700) pin observations to that station. Pattern: ^[0-9]+-[0-9]+$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Yr Observations API\n\nReturns historical weather observations from official MET weather stations used by Yr. It outputs hourly or daily records of actual measurements—such as temperature, precipitation, wind, and snow depth—alongside station details and aggregate summaries. Requests require a location identifier or URL, plus exactly one time selector among period, year, or date.\n\n## Use cases\n\n- Verify recent hourly rainfall and gust speeds at a site over the last 24 hours.\n- Evaluate historical daily temperatures and snow depths across a full calendar year.\n- Pin an exact MET weather station by ID to ensure consistent observational data points across requests.\n- Compare actual observed weather metrics against forecasted expectations for operational reporting.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/yr-no/observations\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"location_id\": \"5-18700\", \"period\": \"last-24-hours\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `date` | string | No | One day, hourly rows (yyyy-MM-dd). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `location_id` | string | No | Yr location id `<source>-<number>` (e.g. 1-73738 Blindern, 1-92416 Bergen, 2-2950159 Berlin). Station ids `5-<MET station number>` (e.g. 5-18700) pin observations to that station. Pattern: ^[0-9]+-[0-9]+$. |\n| `period` | string | No | Rolling window: last-24-hours (hourly rows), last-30-days or last-13-months (daily rows, monthly summaries for the 13-month window). |\n| `url` | string | No | A yr.no page URL containing the location id, e.g. https://www.yr.no/en/forecast/daily-table/1-73738/Norway/Oslo/Oslo/Blindern. |\n| `year` | number | No | Calendar year, daily rows with monthly summaries. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"days\": [],\n  \"historical_name\": \"last25Hours\",\n  \"historical_type\": \"Day\",\n  \"hours\": [\n    {\n      \"humidity\": 98,\n      \"precipitation\": 0,\n      \"snow_depth\": null,\n      \"temperature\": 1.3,\n      \"temperature_max\": 1.5,\n      \"temperature_min\": 1,\n      \"time\": \"2026-12-27T18:00:00+01:00\",\n      \"wind_direction\": 228,\n      \"wind_max_gust\": 3.2,\n      \"wind_mean_speed\": 1.3\n    }\n  ],\n  \"location_id\": \"5-18700\",\n  \"months\": [],\n  \"no_data\": false,\n  \"observed_at_ms\": 1798478648137,\n  \"requested\": {\n    \"date\": null,\n    \"period\": \"last-24-hours\",\n    \"year\": null\n  },\n  \"source_url\": \"https://www.yr.no/api/v0/locations/5-18700/observations/day\",\n  \"station\": {\n    \"distance_m\": 0,\n    \"elevation\": 94,\n    \"holder\": \"Meterologisk Institutt\",\n    \"name\": \"Oslo (Blindern)\",\n    \"position\": {\n      \"lat\": 59.9423,\n      \"lon\": 10.72\n    },\n    \"station_id\": \"SN18700\",\n    \"station_location_id\": \"5-18700\",\n    \"supported\": {\n      \"humidity\": true,\n      \"mean_cloud_cover\": true,\n      \"precipitation_normal\": true,\n      \"precipitation_total\": true,\n      \"snow_depth\": true,\n      \"temperature_mean\": true,\n      \"temperature_min_max\": true,\n      \"temperature_normal\": true,\n      \"wind_max\": true,\n      \"wind_mean\": true\n    },\n    \"url\": \"https://www.yr.no/en/statistics/graph/5-18700/Norge/Oslo/Oslo/Oslo%20(Blindern)\",\n    \"valid_from\": \"1931-01-01T01:00:00+01:00\",\n    \"valid_to\": null\n  },\n  \"summary\": {\n    \"precipitation\": {\n      \"total\": {\n        \"value\": 0\n      }\n    },\n    \"snow\": {},\n    \"temperature\": {\n      \"max\": {\n        \"times\": [\n          \"2026-12-28T02:00:00+01:00\"\n        ],\n        \"value\": 2.7\n      },\n      \"min\": {\n        \"times\": [\n          \"2026-12-28T17:00:00+01:00\"\n        ],\n        \"value\": 0.2\n      }\n    },\n    \"wind\": {\n      \"maxGust\": {\n        \"times\": [\n          \"2026-12-27T23:00:00+01:00\"\n        ],\n        \"value\": 5.4\n      },\n      \"maxWind\": {\n        \"times\": [\n          \"2026-12-28T09:00:00+01:00\"\n        ],\n        \"value\": 2.9\n      }\n    }\n  },\n  \"units\": {\n    \"precipitation\": \"mm\",\n    \"snow\": \"cm\",\n    \"temperature\": \"C\",\n    \"wind\": \"m/s\"\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `hours[].time` | ISO 8601 timestamp with timezone offset for the hourly observation record. |\n| `hours[].temperature` | Observed air temperature at the timestamp, in degrees Celsius. |\n| `hours[].precipitation` | Measured precipitation accumulated over the hour, in millimeters. |\n| `hours[].wind_mean_speed` | Average wind speed recorded during the hour, in meters per second. |\n| `hours[].wind_direction` | Wind direction measured in degrees clockwise from true north. |\n| `station.station_location_id` | Identifier for the recording station formatted as 5-<station_number>. |\n| `station.distance_m` | Distance in meters from the requested location to the weather station providing the observations. |\n| `summary.temperature.max.value` | Highest temperature recorded during the queried period, in degrees Celsius. |\n| `summary.precipitation.total.value` | Total measured precipitation across the queried observation window, in millimeters. |\n| `units` | Key-value map defining the measurement units used across the observation data. |\n\n## Notes\n\n- You must specify exactly one time frame parameter: `period` ('last-24-hours', 'last-30-days', or 'last-13-months'), `date` (YYYY-MM-DD), or `year` (YYYY).\n- Pass a station ID formatted as `5-<number>` to target an exact station; querying with a standard place ID lets Yr select the closest station, which may vary between calls.\n- Use [yr-no/nearby-stations](/apis/yr-no/nearby-stations) to locate valid station IDs and their distances before querying observations.\n- When hourly windows are selected, the `days` and `months` arrays return empty, and `hours` contains the data records.\n- Data comes from Yr and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/yr-no/observations",
+  "created_at": "2026-12-28T15:42:04.752Z"
+}

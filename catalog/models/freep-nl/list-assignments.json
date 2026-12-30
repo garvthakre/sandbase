@@ -1,0 +1,64 @@
+{
+  "name": "freep-nl/list-assignments",
+  "display_name": "Freep interim assignments List Assignments",
+  "type": "api",
+  "vendor": "Freep interim assignments",
+  "vendor_slug": "freep-nl",
+  "description": "A complete export or a category / province slice of currently open Dutch public-sector interim assignments; the slug of every item feeds get_assignment.",
+  "tags": [
+    "api",
+    "freep-nl",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "freep-nl",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/freep-nl/list-assignments"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque continuation from a previous page's `next_cursor` (an offset into the filtered, newest-first result set). Omit for the first page."
+      },
+      "segment": {
+        "type": "string",
+        "example": "ICT Informatievoorziening",
+        "description": "Exact segment (category) name as the site spells it, e.g. `ICT Informatievoorziening`, `Juridisch`, `Financieel Economisch` (24 values; the `available_segments` facet of list_assignments lists them with counts). Matched case-insensitively after trimming."
+      },
+      "province": {
+        "type": "string",
+        "description": "Dutch province name as the site spells it, e.g. `Utrecht`, `Zuid-Holland`, `Noord-Brabant` (the `available_provinces` facet lists the ones in use). Matched case-insensitively after trimming."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 50,
+        "description": "Items per page (default 50, max 200)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Freep interim assignments List Assignments API\n\nReturns all active Dutch public-sector interim assignments listed on Freep, ordered newest first. It supports optional filtering by province and segment category, alongside cursor-based pagination. An empty request body returns the initial page of the entire open assignment catalog along with facet counts.\n\n## Use cases\n\n- Exporting all open Dutch interim assignments to synchronize an external job board.\n- Collecting assignment slugs to retrieve detailed requirement profiles using [freep-nl/get-assignment](/apis/freep-nl/get-assignment).\n- Filtering open public-sector IT contracts within a specific province such as Utrecht.\n- Auditing available contract categories and province distributions via facet counts.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/freep-nl/list-assignments\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | Opaque continuation from a previous page's `next_cursor` (an offset into the filtered, newest-first result set). Omit for the first page. |\n| `page_size` | number | No | Items per page (default 50, max 200). |\n| `province` | string | No | Dutch province name as the site spells it, e.g. `Utrecht`, `Zuid-Holland`, `Noord-Brabant` (the `available_provinces` facet lists the ones in use). Matched case-insensitively after trimming. |\n| `segment` | string | No | Exact segment (category) name as the site spells it, e.g. `ICT Informatievoorziening`, `Juridisch`, `Financieel Economisch` (24 values; the `available_segments` facet of list_assignments lists them with counts). Matched case-insensitively after trimming. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"assignments\": [\n    {\n      \"api_url\": \"https://api.freep.nl/v1/assignment/project-management-officer-26/\",\n      \"company_logo\": \"https://freepapi-assets.s3.amazonaws.com/media/logos/None/Ministerie_van_Defensie.jpg\",\n      \"company_name\": \"Ministerie van Defensie\",\n      \"created_date\": \"2026-12-28T12:15:38.390304+01:00\",\n      \"deta\": true,\n      \"hours\": 32,\n      \"id\": 108373,\n      \"location_province\": \"Utrecht\",\n      \"rate_max\": \"0\",\n      \"rate_max_eur\": null,\n      \"segment\": \"Administratief Secretarieel\",\n      \"slug\": \"project-management-officer-26\",\n      \"title\": \"Project management officer\",\n      \"url\": \"https://www.freep.nl/opdracht/project-management-officer-26\"\n    }\n  ],\n  \"available_provinces\": [\n    {\n      \"count\": 121,\n      \"name\": \"Gelderland\"\n    }\n  ],\n  \"available_segments\": [\n    {\n      \"count\": 118,\n      \"name\": \"ICT Informatievoorziening\"\n    }\n  ],\n  \"count\": 50,\n  \"listing_url\": \"https://api.freep.nl/v1/assignments\",\n  \"next_cursor\": \"50\",\n  \"observed_at_ms\": 1798473100364,\n  \"offset\": 0,\n  \"province\": null,\n  \"segment\": null,\n  \"site_total\": 611,\n  \"total_count\": 611\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `assignments[].id` | Unique integer identifier for the assignment on Freep. |\n| `assignments[].slug` | URL-safe identifier string used to fetch detailed assignment information. |\n| `assignments[].title` | Job title of the interim assignment. |\n| `assignments[].company_name` | Name of the hiring public-sector organization or ministry. |\n| `assignments[].created_date` | Publication timestamp formatted in ISO 8601 with a timezone offset. |\n| `assignments[].hours` | Expected working time in hours per week. |\n| `assignments[].rate_max_eur` | Maximum hourly rate in euros as an integer, or null if unstated or zero. |\n| `assignments[].deta` | Boolean flag indicating whether the contract is for secondment (detachering). |\n| `available_segments[].count` | Total count of active assignments currently available under the specific segment name. |\n| `next_cursor` | Opaque cursor string representing the offset to pass into subsequent requests, or null when at the end of the list. |\n\n## Notes\n\n- Pagination uses `cursor` from `next_cursor` and accepts `page_size` between 1 and 200 (default 50).\n- Filter strings for `province` and `segment` are matched case-insensitively against valid names listed in `available_provinces` and `available_segments`.\n- `total_count` reflects the count matching your applied filters, while `site_total` provides the overall count of all open assignments across the site.\n- Use the `slug` field from any returned assignment to retrieve complete job specifications with [freep-nl/get-assignment](/apis/freep-nl/get-assignment).\n- Data comes from Freep interim assignments and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/freep-nl/list-assignments",
+  "created_at": "2026-12-28T14:40:58.459Z"
+}

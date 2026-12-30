@@ -1,0 +1,90 @@
+{
+  "name": "breezy/list-positions",
+  "display_name": "Breezy HR career portals List Positions",
+  "type": "api",
+  "vendor": "Breezy HR career portals",
+  "vendor_slug": "breezy",
+  "description": "Start here with the employer's Breezy slug (the <slug> in https://<slug>.breezy.hr) or a pasted board URL.",
+  "tags": [
+    "api",
+    "breezy",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "breezy",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/breezy/list-positions"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A pasted board or posting URL on <slug>.breezy.hr; the slug is taken from the host. Pattern: ^https?://[A-Za-z0-9-]+\\.breezy\\.hr(/|$)."
+      },
+      "slug": {
+        "type": "string",
+        "example": "betterme",
+        "description": "The employer's Breezy slug: the subdomain of the board, e.g. kickstart-accounting-inc for https://kickstart-accounting-inc.breezy.hr. Exactly one of slug or url. Pattern: ^[A-Za-z0-9][A-Za-z0-9-]{0,62}$."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Items per page (default 50)."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Index of the first matched item to return (default 0); pass next_offset from the previous page."
+      },
+      "country": {
+        "type": "string",
+        "description": "Keep positions with a location in this country (ISO 3166-1 alpha-2, or worldwide). Pattern: ^([A-Za-z]{2}|worldwide)$."
+      },
+      "keyword": {
+        "type": "string",
+        "description": "Case-insensitive substring filter on the title (and on the description when include_description is set). Applied by this program: the feed accepts no filters."
+      },
+      "department": {
+        "type": "string",
+        "description": "Keep positions whose department equals this (case-insensitive). Departments are listed by get_board."
+      },
+      "remote_type": {
+        "type": "string",
+        "description": "Keep positions whose remote type equals this: remote (fully remote, no location restrictions) or remote-location (fully remote within the listed locations). Pattern: ^[a-z][a-z-]{0,39}$."
+      },
+      "employment_type": {
+        "type": "string",
+        "description": "Keep positions of this employment type id (case-insensitive): fullTime, partTime, contract, temporary, other. Pattern: ^[A-Za-z]{1,40}$."
+      },
+      "include_description": {
+        "type": "boolean",
+        "example": false,
+        "description": "Request the feed with verbose=true and return description_html and description_text per item. Default false (the descriptions multiply the payload size)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Breezy HR career portals List Positions API\n\nReturns a filtered and paginated list of published job positions from an employer's Breezy HR job board. Requests require either the company's Breezy subdomain slug or the full career board URL. Optional parameters allow client-side filtering by keyword, department, employment type, country, and remote work policy.\n\n## Use cases\n\n- Ingest an employer's active job openings into a custom careers page or job board aggregator.\n- Monitor specific departments or roles within an organization for new employment openings.\n- Filter an employer's job listings to identify fully remote opportunities eligible in specific countries.\n- Extract position IDs to retrieve detailed application questionnaires and form requirements using the get-position endpoint.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/breezy/list-positions\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"slug\": \"betterme\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `country` | string | No | Keep positions with a location in this country (ISO 3166-1 alpha-2, or worldwide). Pattern: ^([A-Za-z]{2}/worldwide)$. |\n| `department` | string | No | Keep positions whose department equals this (case-insensitive). Departments are listed by get_board. |\n| `employment_type` | string | No | Keep positions of this employment type id (case-insensitive): fullTime, partTime, contract, temporary, other. Pattern: ^[A-Za-z]{1,40}$. |\n| `include_description` | boolean | No | Request the feed with verbose=true and return description_html and description_text per item. Default false (the descriptions multiply the payload size). |\n| `keyword` | string | No | Case-insensitive substring filter on the title (and on the description when include_description is set). Applied by this program: the feed accepts no filters. |\n| `limit` | number | No | Items per page (default 50). |\n| `offset` | number | No | Index of the first matched item to return (default 0); pass next_offset from the previous page. |\n| `remote_type` | string | No | Keep positions whose remote type equals this: remote (fully remote, no location restrictions) or remote-location (fully remote within the listed locations). Pattern: ^[a-z][a-z-]{0,39}$. |\n| `slug` | string | No | The employer's Breezy slug: the subdomain of the board, e.g. kickstart-accounting-inc for https://kickstart-accounting-inc.breezy.hr. Exactly one of slug or url. Pattern: ^[A-Za-z0-9][A-Za-z0-9-]{0,62}$. |\n| `url` | string | No | A pasted board or posting URL on <slug>.breezy.hr; the slug is taken from the host. Pattern: ^https?://[A-Za-z0-9-]+\\.breezy\\.hr(//$). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"board_url\": \"https://betterme.breezy.hr/\",\n  \"company\": {\n    \"logo_url\": null,\n    \"multiple_locations_enabled\": true,\n    \"name\": \"BetterMe\",\n    \"slug\": \"betterme\"\n  },\n  \"count\": 8,\n  \"items\": [\n    {\n      \"apply_url\": \"https://betterme.breezy.hr/p/28a704e89a5e-ai-sound-designer-freelance/apply\",\n      \"department\": \"Content\",\n      \"description_html\": null,\n      \"description_text\": null,\n      \"employment_type\": {\n        \"id\": \"partTime\",\n        \"name\": \"Part-Time\"\n      },\n      \"friendly_id\": \"28a704e89a5e-ai-sound-designer-freelance\",\n      \"id\": \"28a704e89a5e\",\n      \"location\": {\n        \"city\": \"Kyiv\",\n        \"country_code\": \"UA\",\n        \"country_name\": \"Ukraine\",\n        \"id\": \"05d079510e25\",\n        \"is_remote\": true,\n        \"name\": \"Kyiv, UA\",\n        \"primary\": true,\n        \"remote_label\": \"Fully remote, no location restrictions\",\n        \"remote_type\": \"remote\",\n        \"state_code\": null,\n        \"state_name\": null,\n        \"street_address\": null\n      },\n      \"locations\": [\n        {\n          \"city\": \"Kyiv\",\n          \"country_code\": \"UA\",\n          \"country_name\": \"Ukraine\",\n          \"id\": \"05d079510e25\",\n          \"is_remote\": true,\n          \"name\": \"Kyiv, UA\",\n          \"primary\": true,\n          \"remote_label\": \"Fully remote, no location restrictions\",\n          \"remote_type\": \"remote\",\n          \"state_code\": null,\n          \"state_name\": null,\n          \"street_address\": null\n        }\n      ],\n      \"published_date\": \"2026-12-23T14:10:09.314Z\",\n      \"salary\": null,\n      \"title\": \"AI Sound Designer (Freelance)\",\n      \"url\": \"https://betterme.breezy.hr/p/28a704e89a5e-ai-sound-designer-freelance\"\n    }\n  ],\n  \"limit\": 50,\n  \"matched\": 8,\n  \"next_offset\": null,\n  \"observed_at_ms\": 1798442090723,\n  \"offset\": 0,\n  \"slug\": \"betterme\",\n  \"source_url\": \"https://betterme.breezy.hr/json\",\n  \"total\": 8\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `company.name` | The display name of the employer hosting the job board. |\n| `items[].id` | The unique hex identifier for the job position, used when querying position details. |\n| `items[].title` | The advertised job title for the position. |\n| `items[].apply_url` | The direct URL to the candidate application form on Breezy HR. |\n| `items[].employment_type.id` | The normalized identifier for the contract type, such as 'fullTime', 'partTime', 'contract', or 'temporary'. |\n| `items[].location.country_code` | The ISO 3166-1 alpha-2 country code for the primary job location. |\n| `items[].location.is_remote` | Boolean indicating whether the position allows remote work. |\n| `items[].published_date` | The ISO 8601 UTC timestamp when the job position was published. |\n| `matched` | The total number of job postings matching the supplied filter criteria before paging. |\n| `next_offset` | The integer offset to pass into the next request for pagination, or null if no further pages exist. |\n\n## Notes\n\n- You must provide exactly one of `slug` (the subdomain from `<slug>.breezy.hr`) or `url` (the full board or posting URL).\n- Pagination is handled via `offset` and `limit`, with `next_offset` providing the starting index for the next page.\n- Job descriptions are excluded by default to reduce payload size; set `include_description` to true to populate `description_html` and `description_text`.\n- Use [breezy/get-board](/apis/breezy/get-board) to look up valid department names, or [breezy/get-position](/apis/breezy/get-position) to retrieve full application form questions using an item's `id`.\n- Data comes from Breezy HR career portals and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/breezy/list-positions",
+  "created_at": "2026-12-28T05:02:39.545Z"
+}

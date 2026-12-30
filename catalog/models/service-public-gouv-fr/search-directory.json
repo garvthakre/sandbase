@@ -1,0 +1,72 @@
+{
+  "name": "service-public-gouv-fr/search-directory",
+  "display_name": "Service-Public.fr Search Directory",
+  "type": "api",
+  "vendor": "Service-Public.fr",
+  "vendor_slug": "service-public-gouv-fr",
+  "description": "Looking up contact details, addresses, phone numbers, websites, and SIRET identifiers of French public offices (mairies, prefectures, CCAS, CAF, CPAM, France Services).",
+  "tags": [
+    "api",
+    "service-public-gouv-fr",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "service-public-gouv-fr",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/service-public-gouv-fr/search-directory"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "city": {
+        "type": "string",
+        "description": "Optional city or location name matched against address (adresse)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum records to return (default 10)."
+      },
+      "query": {
+        "type": "string",
+        "description": "Optional keyword matched against organization name (nom)."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Pagination offset (default 0)."
+      },
+      "postal_code": {
+        "type": "string",
+        "description": "Optional French postal code or department prefix (e.g. 75001, 69). Pattern: ^[0-9]{2,5}$."
+      },
+      "service_type": {
+        "type": "string",
+        "description": "Optional official pivot service type (e.g. mairie, prefecture, ccas, caf, cpam, france_services)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Service-Public.fr Search Directory API\n\nThis API queries the French Public Administration Directory to return contact information, physical addresses, SIRET identifiers, and website links for government offices and public services. Requests can filter records using optional parameters such as organization keywords, city names, postal codes or department prefixes, and service type categories.\n\n## Use cases\n\n- Locating local town halls (mairies) or prefectures by postal code or city name.\n- Retrieving official phone numbers and email contacts for social assistance agencies like CCAS or CAF.\n- Looking up 14-digit SIRET registration numbers for public entities.\n- Embedding direct links to official Service-Public administration directory pages within civic applications.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/service-public-gouv-fr/search-directory\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `city` | string | No | Optional city or location name matched against address (adresse). |\n| `limit` | number | No | Maximum records to return (default 10). |\n| `offset` | number | No | Pagination offset (default 0). |\n| `postal_code` | string | No | Optional French postal code or department prefix (e.g. 75001, 69). Pattern: ^[0-9]{2,5}$. |\n| `query` | string | No | Optional keyword matched against organization name (nom). |\n| `service_type` | string | No | Optional official pivot service type (e.g. mairie, prefecture, ccas, caf, cpam, france_services). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"has_more\": true,\n  \"items\": [\n    {\n      \"address\": \"Place de la Mairie, 77120 Mouroux\",\n      \"category\": \"SL\",\n      \"city\": \"Mouroux\",\n      \"email\": null,\n      \"id\": \"41b84cf9-4618-40fe-8c0e-c87c2b8a5028\",\n      \"name\": \"Centre communal d'action sociale (CCAS) - Mouroux\",\n      \"phone\": \"+33164038946\",\n      \"postal_code\": \"77120\",\n      \"service_types\": [\n        \"ccas\"\n      ],\n      \"siret\": \"26770048200016\",\n      \"updated_at\": \"2026-06-18T22:45:39+00:00\",\n      \"url\": \"https://lannuaire.service-public.gouv.fr/ile-de-france/seine-et-marne/41b84cf9-4618-40fe-8c0e-c87c2b8a5028\",\n      \"website\": \"https://www.ville-mouroux.fr/\"\n    }\n  ],\n  \"offset\": 0,\n  \"returned\": 10,\n  \"total_count\": 93771,\n  \"url\": \"https://api-lannuaire.service-public.fr/api/explore/v2.1/catalog/datasets/api-lannuaire-administration/records?limit=10&offset=0\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total_count` | Total number of administrative records matching the search query across the entire directory. |\n| `has_more` | Boolean flag indicating whether additional records exist past the current pagination offset. |\n| `items[].id` | Unique UUID assigned to the administrative establishment record. |\n| `items[].name` | Official name of the public administration service or office. |\n| `items[].address` | Full physical street address, including city and postal code. |\n| `items[].postal_code` | Five-digit French postal code where the office is located. |\n| `items[].service_types[]` | Classification slug representing the functional type of office (such as ccas, mairie, or commissariat_police). |\n| `items[].siret` | 14-digit French establishment identification number (SIRET), or null if not registered. |\n| `items[].phone` | Telephone contact number for the facility, formatted in national or international notation. |\n| `items[].updated_at` | ISO 8601 timestamp recording when the directory entry was last updated. |\n\n## Notes\n\n- Pagination is managed via `limit` (default 10) and `offset` (default 0).\n- The `postal_code` parameter accepts 2 to 5 digits, allowing filtering by a specific postal code (e.g., 75001) or an entire department prefix (e.g., 69).\n- Fields such as `email`, `website`, and `siret` will return `null` when no data is recorded for the entity.\n- To find instructions and requirements for official administrative tasks linked to these offices, use [service-public-gouv-fr/search-procedures](/apis/service-public-gouv-fr/search-procedures).\n- Data comes from Service-Public.fr and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/service-public-gouv-fr/search-directory",
+  "created_at": "2026-12-28T05:24:26.632Z"
+}

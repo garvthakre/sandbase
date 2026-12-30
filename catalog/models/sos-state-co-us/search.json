@@ -1,0 +1,58 @@
+{
+  "name": "sos-state-co-us/search",
+  "display_name": "Colorado Secretary of State Search",
+  "type": "api",
+  "vendor": "Colorado Secretary of State",
+  "vendor_slug": "sos-state-co-us",
+  "description": "Start here to find the 11-digit entity_id for `entity` and `filings`.",
+  "tags": [
+    "api",
+    "sos-state-co-us",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "sos-state-co-us",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/sos-state-co-us/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "name"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "example": "Animal Clinic",
+        "description": "Business name, trade name or trademark text. The site matches every record whose name has a word starting with this text (a multi-word text as a phrase), case-insensitive, and caps the result set at a few hundred records: `Animal Clinic` (about 330 rows) passes, common words such as `Denver`, `Veterinary` or `Animal Hospital` exceed the cap and fail with invalid_input (issue code too_many_matches). There is no status, city, county or address filter to narrow with; add a distinguishing word of the name instead."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based results page (about 20 rows per page). Each page costs a fresh search session on the site."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Colorado Secretary of State Search API\n\nThis API searches the Colorado Secretary of State business registry by business name, trade name, or trademark text. It returns matching registration events, status values, formation dates, and 11-digit entity identifiers across paginated result sets. It requires a query string and optionally accepts a page number.\n\n## Use cases\n\n- Find an entity's 11-digit Colorado ID number before querying detailed business records.\n- Verify whether a proposed trade name or corporate name is already registered in Colorado.\n- Track historical registration events such as original formation, name changes, or withdrawals.\n- Check the current registration standing of a known Colorado company.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/sos-state-co-us/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\": \"Animal Clinic\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `name` | string | Yes | Business name, trade name or trademark text. The site matches every record whose name has a word starting with this text (a multi-word text as a phrase), case-insensitive, and caps the result set at a few hundred records: `Animal Clinic` (about 330 rows) passes, common words such as `Denver`, `Veterinary` or `Animal Hospital` exceed the cap and fail with invalid_input (issue code too_many_matches). There is no status, city, county or address filter to narrow with; add a distinguishing word of the name instead. |\n| `page` | number | No | 1-based results page (about 20 rows per page). Each page costs a fresh search session on the site. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"observed_at_ms\": 1798473477080,\n  \"page\": 1,\n  \"pages\": 17,\n  \"query\": \"Animal Clinic\",\n  \"results\": [\n    {\n      \"document_id\": \"19901072213\",\n      \"entity_id\": \"19901072213\",\n      \"event\": \"Articles of Incorporation\",\n      \"form\": \"DPC\",\n      \"formation_date\": \"1990-07-02\",\n      \"name\": \"4 PAWS ANIMAL CLINIC, P.C.\",\n      \"record_kind\": \"entity\",\n      \"source_url\": \"https://www.sos.state.co.us/biz/BusinessEntityDetail.do?quitButtonDestination=BusinessEntityResults&nameTyp=ENT&masterFileId=19901072213&entityId2=1990107221...\",\n      \"status\": \"Good Standing\"\n    }\n  ],\n  \"source_url\": \"https://www.sos.state.co.us/biz/BusinessEntityCriteriaExt.do\",\n  \"total\": 330\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `observed_at_ms` | Unix timestamp in milliseconds recording when the registry was queried. |\n| `page` | Current 1-based page number of the search results. |\n| `pages` | Total number of result pages available for the query. |\n| `total` | Total number of matching record events found across all pages. |\n| `results[].entity_id` | 11-digit string identifier assigned by the state to the business entity. |\n| `results[].document_id` | 11-digit filing document identifier associated with the specific event. |\n| `results[].name` | Registered business name, trade name, or trademark string. |\n| `results[].event` | Type of filing or registry event, such as 'Articles of Incorporation' or 'Trade Name'. |\n| `results[].status` | Entity status associated with the record, such as 'Good Standing', 'Withdrawn', or 'Name Changed'. |\n| `results[].formation_date` | Formation or initial filing date formatted as YYYY-MM-DD. |\n\n## Notes\n\n- Queries match words starting with the input text case-insensitively, but terms returning more than a few hundred records trigger an `invalid_input` error with issue code `too_many_matches`.\n- Results contain one row per record event rather than one per entity, meaning an entity can appear multiple times across the results.\n- No filters exist for status, city, or county; pass the returned `entity_id` to [sos-state-co-us/entity](/apis/sos-state-co-us/entity) to retrieve full entity addresses and details, or to [sos-state-co-us/filings](/apis/sos-state-co-us/filings) for filing history.\n- Data comes from Colorado Secretary of State and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/sos-state-co-us/search",
+  "created_at": "2026-12-28T15:27:11.859Z"
+}

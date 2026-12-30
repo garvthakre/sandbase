@@ -1,6 +1,6 @@
 # Data APIs with a shared free quota by platform
 
-200 endpoints across 25 platforms · snapshot 2026-12-28T00:45:04Z
+203 endpoints across 27 platforms · snapshot 2026-12-30T03:28:59Z
 
 Choose a platform, then open an endpoint for its schema and code examples. Required inputs are top-level fields. A dash means no required fields are listed.
 
@@ -8,7 +8,7 @@ Your organization shares 100 free calls per day across all eligible APIs. Extra 
 
 [Check eligibility and remaining calls](https://sandbaseai.github.io/cli/api-quota/) · [查询额度](https://sandbaseai.github.io/cli/zh/api-quota/) · [All platforms](../platforms/README.md)
 
-[App Store (1)](#quota-app-store) · [Bilibili (10)](#quota-bilibili) · [Bing Maps (1)](#quota-bing-maps) · [Douyin (37)](#quota-douyin) · [DuckDuckGo (1)](#quota-duckduckgo) · [FRED (3)](#quota-fred) · [Google Play (1)](#quota-google-play) · [Instagram (24)](#quota-instagram) · [Kuaishou (6)](#quota-kuaishou) · [Lemon8 (3)](#quota-lemon8) · [Pipixia (4)](#quota-pipixia) · [Polymarket (21)](#quota-polymarket) · [Reddit (2)](#quota-reddit) · [Semrush (2)](#quota-semrush) · [Telegram (2)](#quota-telegram) · [Threads (4)](#quota-threads) · [TikTok (27)](#quota-tiktok) · [Toutiao (2)](#quota-toutiao) · [Twitter (6)](#quota-twitter) · [Weibo (15)](#quota-weibo) · [Xigua (1)](#quota-xigua) · [Yelp (1)](#quota-yelp) · [YouTube (11)](#quota-youtube) · [Zhihu (13)](#quota-zhihu) · [Zillow (2)](#quota-zillow)
+[App Store (1)](#quota-app-store) · [Bilibili (10)](#quota-bilibili) · [Bing Maps (1)](#quota-bing-maps) · [Douban (1)](#quota-douban) · [Douyin (37)](#quota-douyin) · [DuckDuckGo (1)](#quota-duckduckgo) · [FRED (3)](#quota-fred) · [Google Play (1)](#quota-google-play) · [IMDb (1)](#quota-imdb) · [Instagram (24)](#quota-instagram) · [Kuaishou (7)](#quota-kuaishou) · [Lemon8 (3)](#quota-lemon8) · [Pipixia (4)](#quota-pipixia) · [Polymarket (21)](#quota-polymarket) · [Reddit (2)](#quota-reddit) · [Semrush (2)](#quota-semrush) · [Telegram (2)](#quota-telegram) · [Threads (4)](#quota-threads) · [TikTok (27)](#quota-tiktok) · [Toutiao (2)](#quota-toutiao) · [Twitter (6)](#quota-twitter) · [Weibo (15)](#quota-weibo) · [Xigua (1)](#quota-xigua) · [Yelp (1)](#quota-yelp) · [YouTube (11)](#quota-youtube) · [Zhihu (13)](#quota-zhihu) · [Zillow (2)](#quota-zillow)
 
 <a name="quota-app-store"></a>
 
@@ -48,6 +48,16 @@ Your organization shares 100 free calls per day across all eligible APIs. Extra 
 | Endpoint and code | Required inputs | Listed USD per call |
 |---|---|---|
 | [`bing-maps/maps`](../models/bing-maps/maps.md)<br>Bing Maps Maps | — | 0.00015 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=bing-maps%2Fmaps) |
+
+<a name="quota-douban"></a>
+
+## Douban
+
+[All Douban endpoints](../platforms/douban.md) · [Filter in browser](https://sandbaseai.github.io/cli/catalog/#filters=q=Douban%20free%20API) · [中文目录](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=Douban%20free%20API)
+
+| Endpoint and code | Required inputs | Listed USD per call |
+|---|---|---|
+| [`douban/weekly-reputation-chart`](../models/douban/weekly-reputation-chart.md)<br>Douban Weekly Movie Reputation Chart | — | 0.014286 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=douban%2Fweekly-reputation-chart) |
 
 <a name="quota-douyin"></a>
 
@@ -127,6 +137,16 @@ Your organization shares 100 free calls per day across all eligible APIs. Extra 
 |---|---|---|
 | [`google-play/reviews`](../models/google-play/reviews.md)<br>Google Play Reviews | `product_id` | 0.00015 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=google-play%2Freviews) |
 
+<a name="quota-imdb"></a>
+
+## IMDb
+
+[All IMDb endpoints](../platforms/imdb.md) · [Filter in browser](https://sandbaseai.github.io/cli/catalog/#filters=q=IMDb%20free%20API) · [中文目录](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=IMDb%20free%20API)
+
+| Endpoint and code | Required inputs | Listed USD per call |
+|---|---|---|
+| [`imdb/title-contribution-questions`](../models/imdb/title-contribution-questions.md)<br>IMDb Title Contribution Questions | `id` | 0.007143 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=imdb%2Ftitle-contribution-questions) |
+
 <a name="quota-instagram"></a>
 
 ## Instagram
@@ -173,6 +193,7 @@ Your organization shares 100 free calls per day across all eligible APIs. Extra 
 | [`kuaishou/app/shopping-top-list`](../models/kuaishou/app/shopping-top-list.md)<br>Kuaishou Shopping Top List | — | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=kuaishou%2Fapp%2Fshopping-top-list) |
 | [`kuaishou/app/user-live-info`](../models/kuaishou/app/user-live-info.md)<br>Kuaishou User Broadcast Details | `user_id` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=kuaishou%2Fapp%2Fuser-live-info) |
 | [`kuaishou/app/video-comment`](../models/kuaishou/app/video-comment.md)<br>Kuaishou Video Comments (App) | `photo_id` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=kuaishou%2Fapp%2Fvideo-comment) |
+| [`kuaishou/share-url-resolve`](../models/kuaishou/share-url-resolve.md)<br>Kuaishou Resolved Share Links | `shareUrl` | 0.014286 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=kuaishou%2Fshare-url-resolve) |
 | [`kuaishou/web/user-info`](../models/kuaishou/web/user-info.md)<br>Kuaishou Web User Info | `user_id` | 0.002 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=kuaishou%2Fweb%2Fuser-info) |
 
 <a name="quota-lemon8"></a>

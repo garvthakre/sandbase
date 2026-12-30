@@ -1,8 +1,8 @@
-# SandBase data APIs · `espn/teams` to `financial-datasets/insider-trades`
+# SandBase data APIs · `company-data/brand-search` to `crypto-market/trending-tokens`
 
-Page 10 of 30 · [All api ranges](../INDEX.md#api) · [Previous page](api-9.md) · [Next page](api-11.md)
+Page 10 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-9.md) · [Next page](api-11.md)
 
-[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1845 of 4384)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
+[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1882 of 7680)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
 
 Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https://sandbaseai.github.io/cli/#inspect) before running a request.
 
@@ -10,155 +10,155 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
-| [`espn/teams`](../models/espn/teams.md) | 0.03 / call | sync | Get all teams for a given league with IDs, names, logos, and links. Returns a complete roster of teams participating… |
-| [`etimad/get-tender`](../models/etimad/get-tender.md) | ~0.01 | sync | After search_tenders, to read one tender's full public notice. |
-| [`etimad/list-lookups`](../models/etimad/list-lookups.md) | ~0.01 | sync | To get valid ids for search_tenders, search_announcements, search_prequalifications and search_future_projects… |
-| [`etimad/search-announcements`](../models/etimad/search-announcements.md) | ~0.01 | sync | To list direct-buy / limited-tender notices, which are not in search_tenders. |
-| [`etimad/search-future-projects`](../models/etimad/search-future-projects.md) | ~0.01 | sync | To see procurement an agency plans to tender, before a tender is published. |
-| [`etimad/search-prequalifications`](../models/etimad/search-prequalifications.md) | ~0.01 | sync | To list pre-qualification invitations (a separate surface from tenders and announcements). |
-| [`etimad/search-tenders`](../models/etimad/search-tenders.md) | ~0.01 | sync | To find tenders by keyword/filters or to resolve a 12-digit reference number to its tender_id_string before calling… |
-| [`etsy/category-listings`](../models/etsy/category-listings.md) | ~0.00107 | sync | List product listings from a specified Etsy category path. Returns item titles, URLs, current and original pricing,… |
-| [`etsy/listing`](../models/etsy/listing.md) | ~0.01 | sync | You have a listing id or an etsy.com/listing/{id}/ URL. |
-| [`etsy/listing-variations`](../models/etsy/listing-variations.md) | ~0.01 | sync | A listing shows has_variation_pricing or you need the option values a buyer can pick. |
-| [`etsy/product`](../models/etsy/product.md) | ~0.00187 | sync | Look up one Etsy listing by id and get its price, images, description, rating, reviews count, shop, category,… |
-| [`etsy/reviews`](../models/etsy/reviews.md) | examples: 0.002084–0.01042 | sync | List customer feedback and ratings for a specific Etsy storefront using its shop name or URL. |
-| [`etsy/search`](../models/etsy/search.md) | ~0.0009 | sync | Search Etsy listings by keyword, the same results an Etsy search or /market page shows, with optional sort, price… |
-| [`etsy/search-suggestions`](../models/etsy/search-suggestions.md) | ~0.01 | sync | Expand or normalize a shopping query before looking for listings elsewhere. |
-| [`etsy/shop`](../models/etsy/shop.md) | ~0.0009 | sync | Look up one Etsy shop by name and get its id, location, sales, active listings, rating, reviews count, followers,… |
-| [`etsy/shop-listings`](../models/etsy/shop-listings.md) | ~0.0009 | sync | List one Etsy shop's active listings by shop name, a page at a time, and get title, price, original price and image… |
-| [`etsy/shop-reviews`](../models/etsy/shop-reviews.md) | ~0.00203 | sync | List customer reviews for an Etsy shop by shop name, sorted newest first. Each record includes the star rating, review… |
-| [`etsy/shop-sections`](../models/etsy/shop-sections.md) | ~0.01 | sync | You have a shop_id from a listing and want the shop's catalog structure and active listing counts. |
-| [`etsy/similar-listings`](../models/etsy/similar-listings.md) | ~0.01 | sync | Fan out from one known listing to related listings. |
-| [`eur-lex/law-act`](../models/eur-lex/law-act.md) | ~0.01 | sync | Metadata record for one EU legal act identified by CELEX number or by type/year/number (e.g. |
-| [`eur-lex/law-act-text`](../models/eur-lex/law-act-text.md) | ~0.01 | sync | Full text of one EU legal act (by CELEX or type/year/number) in a chosen official language, taken from the… |
-| [`eur-lex/law-official-journal`](../models/eur-lex/law-official-journal.md) | ~0.01 | sync | Acts published in the Official Journal of the EU on one date (the EUR-Lex OJ daily view), from Cellar: CELEX, series… |
-| [`eur-lex/law-search`](../models/eur-lex/law-search.md) | ~0.01 | sync | Find EU documents whose English title contains every word of `query` (Cellar full-text index over titles, not body… |
-| [`eur-lex/law-transposition`](../models/eur-lex/law-transposition.md) | ~0.01 | sync | National transposition measures (NIM) that Member States notified for one EU directive (by CELEX or type/year/number):… |
-| [`eur-lex/tenders-tender`](../models/eur-lex/tenders-tender.md) | ~0.01 | sync | One TED procurement notice by publication number (e.g. |
-| [`eur-lex/tenders-tenders`](../models/eur-lex/tenders-tenders.md) | ~0.01 | sync | Search EU public procurement notices on TED (Tenders Electronic Daily) by full-text words, buyer country, CPV code,… |
-| [`europepmc/annotations`](../models/europepmc/annotations.md) | ~0.01 | sync | After `search` or `get`, to list the genes, diseases, chemicals, organisms or accessions an article discusses with… |
-| [`europepmc/full-text`](../models/europepmc/full-text.md) | ~0.01 | sync | Read an article's methods, results or data-availability statement when `search` or `get` shows `full_text: available`. |
-| [`europepmc/get`](../models/europepmc/get.md) | ~0.01 | sync | Read one paper's abstract and metadata, check whether it was retracted or has a published version, or find which… |
-| [`europepmc/search`](../models/europepmc/search.md) | ~0.01 | sync | Start here to find papers or preprints on a topic, method, gene, dataset or grant, then call `get` for the abstract… |
-| [`eurostat/city-price-parities`](../models/eurostat/city-price-parities.md) | ~0.01 | sync | The 'how expensive is EU city X relative to Brussels' question at half-year granularity. |
-| [`eurostat/get-dataset`](../models/eurostat/get-dataset.md) | ~0.01 | sync | After search_datasets, to learn which dimensions and codes a dataset accepts before calling query_data. |
-| [`eurostat/goods-trade-by-product`](../models/eurostat/goods-trade-by-product.md) | ~0.01 | sync | Questions like 'EU imports of HS 8541 from China by month this year' or 'German exports of HS 870380 to the US since… |
-| [`eurostat/industrial-production-by-product`](../models/eurostat/industrial-production-by-product.md) | ~0.01 | sync | Questions like 'EU production value of plastic packaging by country' or 'how many tonnes of polyethylene bags did… |
-| [`eurostat/price-level-indices`](../models/eurostat/price-level-indices.md) | ~0.01 | sync | The 'how expensive is country X relative to the EU' question. |
-| [`eurostat/query-data`](../models/eurostat/query-data.md) | ~0.01 | sync | Any dataset code from search_datasets once get_dataset has shown its dimensions and codes. |
-| [`eurostat/search-datasets`](../models/eurostat/search-datasets.md) | ~0.01 | sync | Start here to find a dataset code (for example 'price level indices' -> prc_ppp_ind_1, tec00120) before calling… |
-| [`eventbrite/city-events`](../models/eventbrite/city-events.md) | example: 0.002459 | sync | List public events in an Eventbrite city by location slug, with optional filtering by category and search keyword. |
-| [`eventbrite/city-featured-events`](../models/eventbrite/city-featured-events.md) | example: 0.002459 | sync | List featured events from specific city page sections on Eventbrite, including top, nearby, free, or nightlife listings. |
-| [`eventbrite/city-venues`](../models/eventbrite/city-venues.md) | example: 0.045 | sync | List venues hosting events in a specified city, including addresses, geographic coordinates, and associated event… |
-| [`eventbrite/event-categories`](../models/eventbrite/event-categories.md) | example: 0.0045 | sync | List the predefined event categories used by Eventbrite, including their internal slugs, display names, and rankings. |
-| [`eventbrite/event-detail`](../models/eventbrite/event-detail.md) | example: 0.001 | sync | Look up full details for an individual Eventbrite event using its event ID or URL. Returns venue location, dates and… |
-| [`eventbrite/events-by-date`](../models/eventbrite/events-by-date.md) | example: 0.002459 | sync | List Eventbrite events happening within relative timeframes such as today, this weekend, or this month. Filter… |
-| [`eventbrite/free-events`](../models/eventbrite/free-events.md) | example: 0.002459 | sync | List free events on Eventbrite by location, category, and keyword. Returns event schedules, venue names, street… |
-| [`eventbrite/free-events-by-date`](../models/eventbrite/free-events-by-date.md) | example: 0.002459 | sync | List free Eventbrite events filtered by date range, location, category, or keyword. Returns venue addresses,… |
-| [`eventbrite/nearby-cities`](../models/eventbrite/nearby-cities.md) | example: 0.0045 | sync | List neighboring cities with active Eventbrite events based on a specified city location slug. |
-| [`eventbrite/online-events`](../models/eventbrite/online-events.md) | example: 0.002459 | sync | List public virtual events on Eventbrite with options to filter by category and search keywords. |
-| [`eventbrite/organizer-collections`](../models/eventbrite/organizer-collections.md) | example: 0.002459 | sync | List public event collections curated by an Eventbrite organizer using their organizer ID or profile URL. |
-| [`eventbrite/organizer-detail`](../models/eventbrite/organizer-detail.md) | example: 0.002876 | sync | Get profile information, audience metrics, and event counts for an Eventbrite organizer using their organizer ID or… |
-| [`eventbrite/organizer-events`](../models/eventbrite/organizer-events.md) | example: 0.002459 | sync | List events hosted by an Eventbrite organizer using their profile ID or URL. |
-| [`eventbrite/popular-cities`](../models/eventbrite/popular-cities.md) | example: 0.0045 | sync | List featured Eventbrite cities along with their location slugs and rankings. Accepts an optional limit parameter to… |
-| [`eventbrite/search`](../models/eventbrite/search.md) | 0.01 / call | sync | Search Eventbrite events by keyword and location, with title, date, venue, price, organizer and event link. |
-| [`eventbrite/top-organizers`](../models/eventbrite/top-organizers.md) | example: 0.023041 | sync | List popular event organizers and their follower counts for a specified city. Provide a formatted city slug to… |
-| [`eventbrite/trending-searches`](../models/eventbrite/trending-searches.md) | example: 0.0045 | sync | List popular search queries and ranking scores for a specific city on Eventbrite using a localized city slug. |
-| [`exa/answer`](../models/exa/answer.md) | 0.0075 / call | sync | Returns direct answers and cited web sources for a given query. Supports custom retrieval modes, optional full page… |
-| [`exa/contents`](../models/exa/contents.md) | 0.0045 / call | sync | Extract clean page contents for a list of URLs: full text, highlights, AI summaries and metadata, from cache or with a… |
-| [`exa/search`](../models/exa/search.md) | 0.0105 / call | sync | Neural web search for AI apps and agents. Ask in natural language and get the most relevant pages, with optional… |
-| [`expedia/car-rental`](../models/expedia/car-rental.md) | examples: 0.002084–0.01042 | sync | Search car rental quotes, vehicle categories, and vendor rates on Expedia using location keywords or car search URLs. |
-| [`expedia/profile`](../models/expedia/profile.md) | example: 0.002084 | sync | Retrieve comprehensive hotel information, star classifications, guest review scores, and physical location data from… |
-| [`expedia/reviews`](../models/expedia/reviews.md) | examples: 0.002084–0.02084 | sync | List guest reviews, ratings, and stay details for a specific property using an Expedia or Hotels.com hotel URL. |
-| [`expedia/search`](../models/expedia/search.md) | examples: 0.002084–0.018756 | sync | Search for hotels and accommodation listings on Expedia by destination keyword. Returns property details, nightly… |
-| [`facebook/ad-details`](../models/facebook/ad-details.md) | ~0.0012 | sync | Look up a single Meta Ad Library ad by ID or URL and get the advertiser, creative text, call-to-action, platforms, and… |
-| [`facebook/ad-details-full`](../models/facebook/ad-details-full.md) | ~0.00462 | sync | Pull one Meta Ad Library ad with its creative: every carousel variant, image and video URL, headline, body, and call… |
-| [`facebook/ad-transcript`](../models/facebook/ad-transcript.md) | ~0.0012 | sync | Get the spoken-word transcript of a Meta Ad Library video ad by ad ID or URL. |
-| [`facebook/ads-search`](../models/facebook/ads-search.md) | ~0.0011 | sync | Search the Meta Ad Library by keyword and get matching ads (advertiser, creative text, CTA, platforms, and run dates)… |
-| [`facebook/company-ads`](../models/facebook/company-ads.md) | ~0.0011 | sync | List the Meta Ad Library ads a company is running by page ID or company name (creative text, format, platforms, and… |
-| [`facebook/event-details`](../models/facebook/event-details.md) | ~0.0012 | sync | Fetch full details for a single Facebook event by ID or URL (name, schedule, venue, hosts, and attendance) as… |
-| [`facebook/events`](../models/facebook/events.md) | ~0.0012 | sync | List public Facebook events for a city or place by its events-page URL (event name, date, venue, and attendance) as… |
-| [`facebook/events-search`](../models/facebook/events-search.md) | ~0.0012 | sync | Search public Facebook events by keyword and get structured event records (name, schedule, venue, pricing, and… |
-| [`facebook/followers`](../models/facebook/followers.md) | ~0.12 | sync | List the public followers (or accounts followed) of any Facebook page or profile URL as normalized JSON records. |
-| [`facebook/group-posts`](../models/facebook/group-posts.md) | ~0.0012 | sync | Fetch recent posts from any public Facebook group by URL: text, author, reactions, and comment counts. |
-| [`facebook/marketplace`](../models/facebook/marketplace.md) | ~0.0012 | sync | Search Facebook Marketplace listings by keyword near a location, filter by price, condition, delivery, recency, and… |
-| [`facebook/marketplace-item`](../models/facebook/marketplace-item.md) | ~0.0012 | sync | Fetch full details for a single Facebook Marketplace listing by ID or URL (title, price, location, photos, and… |
-| [`facebook/marketplace-location-search`](../models/facebook/marketplace-location-search.md) | ~0.0012 | sync | Resolve a place name to Facebook Marketplace locations with coordinates and metadata as normalized JSON. |
-| [`facebook/page-contact`](../models/facebook/page-contact.md) | ~0.0012 | sync | Look up a Facebook Page's public contact details (email, phone, website, and address) by page URL or ID. |
-| [`facebook/page-lookup`](../models/facebook/page-lookup.md) | ~0.00975 | sync | Look up Facebook Pages and profiles by name with Facebook's own quick search. A name lookup that returns basic… |
-| [`facebook/photos`](../models/facebook/photos.md) | ~0.0012 | sync | Fetch recent photos posted by any public Facebook page or profile (image URLs, captions, and dimensions) as normalized… |
-| [`facebook/post`](../models/facebook/post.md) | ~0.0012 | sync | Fetch a single Facebook post by URL with its text and engagement counts (likes, comments, shares, views). |
-| [`facebook/post-comments`](../models/facebook/post-comments.md) | 0.028571 / call | sync | Get comments for a Facebook post ID with cursor pagination. Use it to review discussion associated with a known public… |
-| [`facebook/post-transcript`](../models/facebook/post-transcript.md) | ~0.0012 | sync | Get the spoken-word transcript of any public Facebook video post by URL as normalized JSON. |
-| [`facebook/posts-batch`](../models/facebook/posts-batch.md) | example: 0.002084 | sync | Retrieve content, author details, and engagement metrics for multiple Facebook posts using an array of post links. |
-| [`facebook/profile`](../models/facebook/profile.md) | ~0.0012 | sync | Fetch a Facebook page's public profile (likes, followers, category, about) by URL or handle. |
-| [`facebook/profile-events`](../models/facebook/profile-events.md) | ~0.0012 | sync | List upcoming and past events hosted by any public Facebook page by URL (name, schedule, venue, and host) as… |
-| [`facebook/profile-id`](../models/facebook/profile-id.md) | 0.028571 / call | sync | Resolve the numeric Facebook profile ID behind a profile path such as "zuck", for use with endpoints that need a… |
-| [`facebook/profile-posts`](../models/facebook/profile-posts.md) | 0.028571 / call | sync | Get public posts for a Facebook profile ID with cursor pagination. Use it to browse a known profile's public posting… |
-| [`facebook/profile-reels`](../models/facebook/profile-reels.md) | ~0.0012 | sync | List a Facebook page's reels by URL with cursor pagination (caption, view count, permalink, thumbnail). |
-| [`facebook/search-companies`](../models/facebook/search-companies.md) | ~0.0011 | sync | Search the Meta Ad Library for advertisers by keyword and get matching pages: page ID, category, verification,… |
-| [`facebook/search-pages`](../models/facebook/search-pages.md) | ~0.123 | sync | Search Facebook Pages by keyword, optionally narrowed to a location, and get structured page profiles (name, category,… |
-| [`facebook/search-post`](../models/facebook/search-post.md) | 0.028571 / call | sync | Search public Facebook posts by keyword with optional inclusive date-range filters and cursor pagination. Use it to… |
-| [`facebook/search-posts`](../models/facebook/search-posts.md) | ~0.03 | sync | Search public Facebook posts by keyword, optionally filtered by location, and get structured post records (text,… |
-| [`fanqie/book-detail`](../models/fanqie/book-detail.md) | example: 0.025001 | sync | Get detailed metadata for a Fanqie Novel book using its book identifier or page link. Returns author information,… |
-| [`fanqie/categories`](../models/fanqie/categories.md) | example: 0.0045 | sync | List ranking categories on Fanqie Novel along with their category identifiers and target reader demographics. Accepts… |
-| [`fanqie/ranking`](../models/fanqie/ranking.md) | example: 0.045 | sync | List top-ranked novels across Fanqie categories, segmented by reader audience and chart type. |
-| [`fca-register/get-firm`](../models/fca-register/get-firm.md) | ~0.01 | sync | You have a firm_id or FRN (from search_firms, a controlled function or a register URL) and need the full regulatory… |
-| [`fca-register/get-fund`](../models/fca-register/get-fund.md) | ~0.01 | sync | You have a fund_id (from search_funds, a sub-fund list or a register URL) and need the full record. |
-| [`fca-register/get-individual`](../models/fca-register/get-individual.md) | ~0.01 | sync | You have an individual_id (from search_individuals, a firm's individuals or a register URL) and need the full record. |
-| [`fca-register/list-downloads`](../models/fca-register/list-downloads.md) | ~0.01 | sync | You want a whole register extract (investment firms, PSD/EMD agents, appointed representatives ...) rather than… |
-| [`fca-register/list-register`](../models/fca-register/list-register.md) | ~0.01 | sync | You need the complete list of registered cryptoasset firms or of unregistered cryptoasset businesses the FCA warns… |
-| [`fca-register/search-firms`](../models/fca-register/search-firms.md) | ~0.01 | sync | You know (part of) a firm's name or its FRN and need its status, sectors, permission categories or the `firm_id` that… |
-| [`fca-register/search-funds`](../models/fca-register/search-funds.md) | ~0.01 | sync | You know (part of) a fund or umbrella name or a PRN and need its status, structure or the `fund_id` that get_fund takes. |
-| [`fca-register/search-individuals`](../models/fca-register/search-individuals.md) | ~0.01 | sync | You know an individual's name (or IRN) and need their status, roles, the firms they are approved at or the… |
-| [`fda/adverse-events-device-events`](../models/fda/adverse-events-device-events.md) | ~0.01 | sync | Post-market device safety: reports for a device or manufacturer in a period, deaths or injuries reported with a… |
-| [`fda/approvals-first-generics`](../models/fda/approvals-first-generics.md) | ~0.01 | sync | Loss of exclusivity in practice: when the first generic of a brand was approved and by whom. |
-| [`fda/approvals-novel-drug-approvals`](../models/fda/approvals-novel-drug-approvals.md) | ~0.01 | sync | Launch tracking: which new drugs FDA approved this year or in a past year (2021 on), or when a given new drug was… |
-| [`fda/biologics-cell-gene-therapies`](../models/fda/biologics-cell-gene-therapies.md) | ~0.01 | sync | Which cell and gene therapies FDA has approved, when, by whom, and when their exclusivities end. |
-| [`fda/biologics-purple-book`](../models/fda/biologics-purple-book.md) | ~0.01 | sync | Biologic loss of exclusivity: when a reference product's 12-year exclusivity ends, which biosimilars and… |
-| [`fda/devices-device-classifications`](../models/fda/devices-device-classifications.md) | ~0.01 | sync | What a product code means and how it is regulated, which product codes a regulation covers, or the class III codes for… |
-| [`fda/devices-device-udi`](../models/fda/devices-device-udi.md) | ~0.01 | sync | Identify a device from a UDI barcode or DI, list a brand's or company's GUDID versions and models, or link a marketed… |
-| [`fda/devices-pma-approvals`](../models/fda/devices-pma-approvals.md) | ~0.01 | sync | Class III device approvals: a PMA's supplement history (pma_number P160048), PMA approvals for a device, applicant or… |
-| [`fda/patent-challenges-paragraph-iv-certifications`](../models/fda/patent-challenges-paragraph-iv-certifications.md) | ~0.01 | sync | Small-molecule loss of exclusivity: whether generic makers have challenged a brand's patents and when, whether 180-day… |
-| [`fda/recall-stats`](../models/fda/recall-stats.md) | example: 0.027583 | sync | Retrieve aggregated recall totals for drugs and food products grouped by risk classification, firm name, or release… |
-| [`fda/records-complete-response-letter`](../models/fda/records-complete-response-letter.md) | ~0.01 | sync | Read the deficiencies FDA cited and the steps it asked for in a CRL, after complete_response_letters or straight from… |
-| [`fda/records-complete-response-letters`](../models/fda/records-complete-response-letters.md) | ~0.01 | sync | Find CRLs issued in a time window, to a company, for an application or citing a deficiency such as "Form 483" or… |
-| [`fda/records-device-clearances`](../models/fda/records-device-clearances.md) | ~0.01 | sync | Search device 510(k) submission decision records and resolve a k_number. |
-| [`fda/records-device-recalls`](../models/fda/records-device-recalls.md) | ~0.01 | sync | Search medical device enforcement recall records and resolve a recall_number. |
-| [`fda/records-drug-application-documents`](../models/fda/records-drug-application-documents.md) | ~0.01 | sync | Find an application's approval letters, labels or FDA reviews and their dates, e.g. |
-| [`fda/records-drug-applications`](../models/fda/records-drug-applications.md) | ~0.01 | sync | Search Drugs@FDA applications and submission histories, or resolve an application_number. |
-| [`fda/records-drug-events`](../models/fda/records-drug-events.md) | ~0.01 | sync | FAERS drug adverse event reports: patient reactions, suspect and concomitant drugs, seriousness and reporter… |
-| [`fda/records-drug-labels`](../models/fda/records-drug-labels.md) | ~0.01 | sync | Search structured drug labeling and resolve a source label id. |
-| [`fda/records-drug-ndc`](../models/fda/records-drug-ndc.md) | ~0.01 | sync | NDC Directory product listings: product NDC, brand and generic names, labeler, dosage form, route, active ingredients,… |
-| [`fda/records-drug-recalls`](../models/fda/records-drug-recalls.md) | ~0.01 | sync | Search drug enforcement recall records, including classification, reason and recall status. |
-| [`fda/records-drug-shortages`](../models/fda/records-drug-shortages.md) | ~0.01 | sync | FDA drug shortage entries: generic name, company, presentation, status (Current, Resolved, To Be Discontinued),… |
-| [`fda/records-food-recalls`](../models/fda/records-food-recalls.md) | ~0.01 | sync | Search food enforcement recall records and resolve a recall_number. |
-| [`fda/records-orange-book`](../models/fda/records-orange-book.md) | ~0.01 | sync | Check generic equivalence ratings, patent expiries, patent use codes and exclusivities for a drug, e.g. |
-| [`fda/records-orphan-designation`](../models/fda/records-orphan-designation.md) | ~0.01 | sync | Get a clean record for a pasted OOPD page (detailedIndex.cfm?cfgridkey=...) or re-read a designation found with… |
-| [`fda/records-orphan-designations`](../models/fda/records-orphan-designations.md) | ~0.01 | sync | Find orphan designations for a disease or drug, a sponsor's orphan programs, orphan approvals in a time window, or… |
-| [`fda/records-warning-letter`](../models/fda/records-warning-letter.md) | ~0.01 | sync | Read the violations, cited regulations and requested corrective actions in a letter found with warning_letters, or a… |
-| [`fda/records-warning-letters`](../models/fda/records-warning-letters.md) | ~0.01 | sync | Find warning letters about a company, product, ingredient or violation type, or recent letters from one FDA center. |
-| [`fda/substances-substances`](../models/fda/substances-substances.md) | ~0.01 | sync | Resolve an ingredient to its UNII or a UNII to its names, map between CAS, ATC, MeSH and RxNorm codes, or find a… |
-| [`fec/candidates`](../models/fec/candidates.md) | ~0.01 | sync | Find a federal candidate's FEC candidate ID and principal campaign committee before asking for totals, filings or… |
-| [`fec/committee-totals`](../models/fec/committee-totals.md) | ~0.01 | sync | How much a campaign, PAC or party committee raised, spent and has on hand in a cycle. |
-| [`fec/committees`](../models/fec/committees.md) | ~0.01 | sync | Resolve a campaign, PAC or party committee to its FEC committee ID, or list the committees linked to a candidate. |
-| [`fec/disbursements`](../models/fec/disbursements.md) | ~0.01 | sync | See what a campaign, PAC or party committee spent money on, or which committees paid a vendor or another committee. |
-| [`fec/filings`](../models/fec/filings.md) | ~0.01 | sync | List a committee's or candidate's FEC filings, find the latest quarterly report, or get links to the filed documents. |
-| [`fec/independent-expenditures`](../models/fec/independent-expenditures.md) | ~0.01 | sync | Who spent independently for or against a candidate and how much, or what a super PAC spent on which races. |
-| [`fec/receipt-aggregates`](../models/fec/receipt-aggregates.md) | ~0.01 | sync | Where a committee's individual money comes from: small versus large donors, top states or top employers. |
-| [`financial-datasets/analyst-estimates`](../models/financial-datasets/analyst-estimates.md) | 0.02 / call | sync | Get Analyst Estimates from Financial Datasets. Returns the official Financial Datasets API response unchanged. |
-| [`financial-datasets/company-facts`](../models/financial-datasets/company-facts.md) | 0.02 / call | sync | Get Company Facts from Financial Datasets. Returns the official Financial Datasets API response unchanged. |
-| [`financial-datasets/earnings`](../models/financial-datasets/earnings.md) | 0.02 / call | sync | Get the most recent earnings snapshot for a ticker. Optional change fields are returned only when available. |
-| [`financial-datasets/filings`](../models/financial-datasets/filings.md) | 0.02 / call | sync | Get Company SEC Filings from Financial Datasets. Returns the official Financial Datasets API response unchanged. |
-| [`financial-datasets/filings-items`](../models/financial-datasets/filings-items.md) | 0.02 / call | sync | Get SEC Filing Items from Financial Datasets. Returns the official Financial Datasets API response unchanged. |
-| [`financial-datasets/financial-metrics`](../models/financial-datasets/financial-metrics.md) | 0.02 / call | sync | Get financial metrics for a ticker, including valuation, profitability, efficiency, liquidity, leverage, growth, and… |
-| [`financial-datasets/financial-metrics-snapshot`](../models/financial-datasets/financial-metrics-snapshot.md) | 0.02 / call | sync | Get the real-time financial metrics snapshot for a stock, including valuation ratios, profitability, efficiency,… |
-| [`financial-datasets/financials`](../models/financial-datasets/financials.md) | 0.02 / call | sync | Get Financial Statements from Financial Datasets. Returns the official Financial Datasets API response unchanged. |
-| [`financial-datasets/financials-balance-sheets`](../models/financial-datasets/financials-balance-sheets.md) | 0.02 / call | sync | Get Balance Sheets from Financial Datasets. Returns the official Financial Datasets API response unchanged. |
-| [`financial-datasets/financials-cash-flow-statements`](../models/financial-datasets/financials-cash-flow-statements.md) | 0.02 / call | sync | Get Cash Flow Statements from Financial Datasets. Returns the official Financial Datasets API response unchanged. |
-| [`financial-datasets/financials-income-statements`](../models/financial-datasets/financials-income-statements.md) | 0.02 / call | sync | Get Income Statements from Financial Datasets. Returns the official Financial Datasets API response unchanged. |
-| [`financial-datasets/financials-search-screener`](../models/financial-datasets/financials-search-screener.md) | 0.02 / call | sync | Screen US public companies by financial metrics such as revenue, net income or P/E, with gt/lt/eq filters and ticker… |
-| [`financial-datasets/index-funds`](../models/financial-datasets/index-funds.md) | 0.02 / call | sync | Holdings of an ETF or index fund by ticker, with fund name, asset class, net assets and each holding's weight. |
-| [`financial-datasets/insider-trades`](../models/financial-datasets/insider-trades.md) | 0.02 / call | sync | Get insider trades like buys and sells for a ticker by a company insider. |
+| [`company-data/brand-search`](../models/company-data/brand-search.md) | example: 0.001 | sync | Search for company brands and websites using a brand name, domain, or partial text prefix. |
+| [`company-data/peers`](../models/company-data/peers.md) | example: 0.03 | sync | List peer companies and market competitors for a target company domain. |
+| [`company-registry/bic-lookup`](../models/company-registry/bic-lookup.md) | example: 0.001188 | sync | Look up company profiles and legal entity details associated with a SWIFT or BIC code. Returns organization status,… |
+| [`company-registry/charges`](../models/company-registry/charges.md) | example: 0.004791 | sync | List registered mortgages and charges for a UK company using its official company number. |
+| [`company-registry/commercial-register`](../models/company-registry/commercial-register.md) | example: 0.001791 | sync | Look up official Czech Commercial Register records for an entity using its identification number. Returns capital… |
+| [`company-registry/companies-by-country`](../models/company-registry/companies-by-country.md) | example: 0.024 | sync | List legal entities, funds, and branches registered with a Legal Entity Identifier in a specified country. Accepts a… |
+| [`company-registry/corporate-hierarchy`](../models/company-registry/corporate-hierarchy.md) | example: 0.048 | sync | List direct or ultimate parent companies or subsidiaries for an organization using its 20-character Legal Entity… |
+| [`company-registry/detail`](../models/company-registry/detail.md) | example: 0.001188 | sync | Look up an official company profile from an international or national register using its registration number. |
+| [`company-registry/filings`](../models/company-registry/filings.md) | example: 0.03 | sync | List historical filings for a United Kingdom company using its official company number. Results include submission… |
+| [`company-registry/finland-search`](../models/company-registry/finland-search.md) | example: 0.038395 | sync | Search Finnish companies by name, municipality, or industry classification. Returns company identifiers, operational… |
+| [`company-registry/legal-forms`](../models/company-registry/legal-forms.md) | example: 0.0045 | sync | List ISO 20275 entity legal form codes and jurisdictional metadata, or look up a specific four-character form code. |
+| [`company-registry/lei-issuers`](../models/company-registry/lei-issuers.md) | example: 0.0045 | sync | List accredited Legal Entity Identifier (LEI) issuers along with their identification codes, accreditation dates, and… |
+| [`company-registry/lei-lookup`](../models/company-registry/lei-lookup.md) | example: 0.001188 | sync | Look up a company's Legal Entity Identifier (LEI) using its national registration number. Returns LEI records… |
+| [`company-registry/officers`](../models/company-registry/officers.md) | example: 0.001791 | sync | List registered directors, secretaries, and corporate officers for UK and French entities using an official company… |
+| [`company-registry/registration-authorities`](../models/company-registry/registration-authorities.md) | example: 0.0045 | sync | List global business registries and their authority codes, or look up details for a specific registration authority. |
+| [`company-registry/search`](../models/company-registry/search.md) | example: 0.012 | sync | Search registered companies by name across global and regional business registers. Returns up to 10 matching entities… |
+| [`company-registry/securities`](../models/company-registry/securities.md) | example: 0.024 | sync | List International Securities Identification Numbers linked to a Legal Entity Identifier, or look up the entity behind… |
+| [`company-registry/trade-licenses`](../models/company-registry/trade-licenses.md) | example: 0.045 | sync | List active and historical trade licences for a Czech company or sole trader using its official registration number. |
+| [`composio/get-doc`](../models/composio/get-doc.md) | ~0.002 | sync | Reading a specific Composio developer guide, SDK quickstart, or reference page. |
+| [`composio/get-toolkit`](../models/composio/get-toolkit.md) | ~0.002 | sync | Inspecting a specific Composio integration's authentication options, available tool/trigger counts, and setup… |
+| [`composio/search-docs`](../models/composio/search-docs.md) | ~0.002 | sync | Finding Composio SDK quickstarts, session guides, authentication docs, and MCP setup pages. |
+| [`composio/search-toolkits`](../models/composio/search-toolkits.md) | ~0.002 | sync | Finding available Composio app toolkits (such as github, slack, gmail, notion, hubspot) and their canonical… |
+| [`comprasmx-buengobierno-gob-mx/get-procedure`](../models/comprasmx-buengobierno-gob-mx/get-procedure.md) | ~0.01 | sync | Pass a search row's uuid, a pasted sitio publico detail URL, or an exact procedure number such as… |
+| [`comprasmx-buengobierno-gob-mx/list-agencies`](../models/comprasmx-buengobierno-gob-mx/list-agencies.md) | ~0.01 | sync | List Mexican public procurement agencies, administrative codes, and branch classifications from ComprasMX by keyword… |
+| [`comprasmx-buengobierno-gob-mx/search-procedures`](../models/comprasmx-buengobierno-gob-mx/search-procedures.md) | ~0.01 | sync | Search Mexican federal procurement procedures and draft tenders by keyword, agency ID, status, and date to get… |
+| [`comptroller-texas/get-franchise-account`](../models/comptroller-texas/get-franchise-account.md) | ~0.01 | sync | The taxpayer_id comes from search_franchise_entities (or from a pasted account-status URL). |
+| [`comptroller-texas/get-sales-tax-permit-holder`](../models/comptroller-texas/get-sales-tax-permit-holder.md) | ~0.01 | sync | Confirm the sales tax permit record behind a taxpayer_id from any search; use list_sales_tax_locations for the… |
+| [`comptroller-texas/list-sales-tax-locations`](../models/comptroller-texas/list-sales-tax-locations.md) | ~0.01 | sync | After search_sales_tax_permits or get_sales_tax_permit_holder, to list every store, office or outlet a business holds… |
+| [`comptroller-texas/search-franchise-entities`](../models/comptroller-texas/search-franchise-entities.md) | ~0.01 | sync | Start here to find the 11-digit taxpayer_id of a Texas LLC, corporation or partnership; pass it to… |
+| [`comptroller-texas/search-sales-tax-locations`](../models/comptroller-texas/search-sales-tax-locations.md) | ~0.01 | sync | Find which businesses hold sales tax permits in a ZIP code, or locate a store by its trade name when the legal name is… |
+| [`comptroller-texas/search-sales-tax-permits`](../models/comptroller-texas/search-sales-tax-permits.md) | ~0.01 | sync | Find sole proprietors, out-of-state sellers and other permit holders that are not in the franchise tax register, or… |
+| [`congress/trades`](../models/congress/trades.md) | ~0.00905 | sync | Get US Congress members' financial disclosures and stock trades (member, ticker, transaction type, amount range, and… |
+| [`consumerfinance/get-complaint`](../models/consumerfinance/get-complaint.md) | ~0.002 | sync | Fetching full details for a specific CFPB consumer complaint ID. |
+| [`consumerfinance/list-newsroom`](../models/consumerfinance/list-newsroom.md) | ~0.002 | sync | Tracking latest CFPB rulemaking announcements, enforcement press releases, and policy updates. |
+| [`consumerfinance/search-complaints`](../models/consumerfinance/search-complaints.md) | ~0.002 | sync | Searching US consumer financial complaints filed with the CFPB against banks, lenders, mortgage servicers, or credit… |
+| [`contractsfinder-service-gov-uk/get-notice`](../models/contractsfinder-service-gov-uk/get-notice.md) | ~0.01 | sync | Get UK procurement notice details, award values, buyer contacts, and document links using a notice ID, OCID, or… |
+| [`contractsfinder-service-gov-uk/notices-by-date`](../models/contractsfinder-service-gov-uk/notices-by-date.md) | ~0.01 | sync | Use for 'what was published on Contracts Finder between X and Y' or to harvest the feed. |
+| [`contractsfinder-service-gov-uk/search-notices`](../models/contractsfinder-service-gov-uk/search-notices.md) | ~0.01 | sync | Search UK public sector procurement notices and awards by keyword, CPV code, region, or value. Get notice summaries,… |
+| [`coolblue-nl/product`](../models/coolblue-nl/product.md) | ~0.01 | sync | Get a Coolblue.nl product by product number or URL: name, brand, EUR price and list price, stock state and delivery… |
+| [`coolblue-nl/search`](../models/coolblue-nl/search.md) | ~0.01 | sync | Find Coolblue products and their product_id for product. |
+| [`copart/auction-calendar`](../models/copart/auction-calendar.md) | ~0.01 | sync | To see when a yard sells next or which sales run on a date. |
+| [`copart/categories`](../models/copart/categories.md) | ~0.01 | sync | To see what is on sale at a glance, to get the exact vehicle-type codes and make spellings Copart uses, or to build… |
+| [`copart/location`](../models/copart/location.md) | ~0.01 | sync | After locations, or with a lot's yard_number. |
+| [`copart/locations`](../models/copart/locations.md) | ~0.01 | sync | To find a yard's facility_id for location, or a yard_name for search_lots.location. |
+| [`copart/lot`](../models/copart/lot.md) | ~0.01 | sync | After search_lots gave you a lot_number, or when the user pastes a copart.com/lot/... |
+| [`copart/lot-images`](../models/copart/lot-images.md) | ~0.01 | sync | After search_lots or lot; the listing carries only one thumbnail. |
+| [`copart/search-lots`](../models/copart/search-lots.md) | ~0.01 | sync | Start here to find lots and their lot_number. |
+| [`core-ac-uk/get-data-provider`](../models/core-ac-uk/get-data-provider.md) | ~0.002 | sync | Use when looking up details and OAI-PMH endpoint information for a known CORE data provider ID. |
+| [`core-ac-uk/get-work`](../models/core-ac-uk/get-work.md) | ~0.002 | sync | Use when you have a CORE work ID or core.ac.uk/works/<id> URL and need full bibliographic metadata and download links. |
+| [`core-ac-uk/search-data-providers`](../models/core-ac-uk/search-data-providers.md) | ~0.002 | sync | Use when finding institutional repositories, OAI-PMH endpoints, or data provider IDs in CORE. |
+| [`core-ac-uk/search-works`](../models/core-ac-uk/search-works.md) | ~0.002 | sync | Use when searching CORE (core.ac.uk) for open-access scholarly articles, PDFs, DOIs, or citation metadata. |
+| [`costco-ca/check-stock`](../models/costco-ca/check-stock.md) | ~0.004 | sync | Is this item in stock near a Canadian postal code or at a given Costco, when would it arrive, and what does the… |
+| [`costco-ca/find-warehouses`](../models/costco-ca/find-warehouses.md) | ~0.002 | sync | Finding a Canadian Costco, its hours or its services, or the warehouse number for search_products and check_stock. |
+| [`costco-ca/get-product`](../models/costco-ca/get-product.md) | ~0.004 | sync | Checking one Costco Canada product: its current price, offer end date, specifications or variants. |
+| [`costco-ca/list-categories`](../models/costco-ca/list-categories.md) | ~0.001 | sync | Before a category search when the slug is not known. |
+| [`costco-ca/search-products`](../models/costco-ca/search-products.md) | ~0.004 | sync | Finding or comparing products and prices at Costco in Canada, reading a whole category, or listing everything on offer… |
+| [`costco/search`](../models/costco/search.md) | 0.01 / call | sync | Search for products on Costco by keyword or category to retrieve matching items, pricing, inventory availability,… |
+| [`coupang/best-sellers`](../models/coupang/best-sellers.md) | example: 0.042605 | sync | List top-ranked products in specific Coupang Taiwan categories along with pricing, stock status, and Rocket delivery… |
+| [`coupang/category-products`](../models/coupang/category-products.md) | example: 0.044646 | sync | List products from a top-level category on Coupang Korea by category identifier. |
+| [`coupang/product-detail`](../models/coupang/product-detail.md) | example: 0.003666 | sync | Look up listing details, stock status, seller data, and historical price records for a Coupang Korea item using a URL… |
+| [`coupang/ranking`](../models/coupang/ranking.md) | example: 0.044646 | sync | List popular items, recent price drops, or listings below their usual prices on Coupang Korea. Filter by list type and… |
+| [`coupang/search`](../models/coupang/search.md) | example: 0.0375 | sync | Search product listings on Coupang Taiwan by keyword with pricing in New Taiwan dollars, product identifiers, images,… |
+| [`coupons/list-top-offers`](../models/coupons/list-top-offers.md) | ~0.01 | sync | Use for today's featured or best coupons across stores when no store is named. |
+| [`coupons/search-stores`](../models/coupons/search-stores.md) | ~0.01 | sync | Resolve a store name to the slug get_store_coupons takes, or check whether coupons.com covers a store. |
+| [`coursera/get-course`](../models/coursera/get-course.md) | ~0.001 | sync | Retrieving structured details for a known Coursera course URL or slug. |
+| [`coursera/get-partner`](../models/coursera/get-partner.md) | ~0.001 | sync | Looking up a Coursera partner institution's official description, website, and location. |
+| [`coursera/get-specialization`](../models/coursera/get-specialization.md) | ~0.001 | sync | Inspecting a Coursera Specialization or Professional Certificate credential and its constituent course IDs. |
+| [`coursera/list-courses`](../models/coursera/list-courses.md) | ~0.002 | sync | Listing or paginating Coursera courses with institution metadata and subject classifications. |
+| [`courtlistener/courts-courts`](../models/courtlistener/courts-courts.md) | ~0.01 | sync | List the courts CourtListener indexes, with their ids for the court filter of the search functions. |
+| [`courtlistener/dockets-docket-entries`](../models/courtlistener/dockets-docket-entries.md) | ~0.01 | sync | List the most recent docket entries of one federal PACER docket identified by its CourtListener docket_id (from… |
+| [`courtlistener/dockets-search-dockets`](../models/courtlistener/dockets-search-dockets.md) | ~0.01 | sync | Search federal PACER dockets (RECAP archive) on CourtListener by party name, attorney, case name, docket number,… |
+| [`courtlistener/opinions-search-opinions`](../models/courtlistener/opinions-search-opinions.md) | ~0.01 | sync | Search published case law (opinions) from federal and state courts on CourtListener by full text, citation, case name,… |
+| [`courts-ca/form`](../models/courts-ca/form.md) | ~0.01 | sync | After forms_search or forms_list, or when you already know the form number. |
+| [`courts-ca/forms-list`](../models/courts-ca/forms-list.md) | ~0.01 | sync | To enumerate every court form. |
+| [`courts-ca/forms-search`](../models/courts-ca/forms-search.md) | ~0.01 | sync | To find a court form when you know a topic (`discovery`, `custody`) or a form number prefix. |
+| [`courts-ca/opinion`](../models/courts-ca/opinion.md) | ~0.01 | sync | After opinions_search, to get the DOCX link and confirm the record. |
+| [`courts-ca/opinions-search`](../models/courts-ca/opinions-search.md) | ~0.01 | sync | To list recent opinions or to locate one by case number (the case-number filter returns the row with its filing date,… |
+| [`courts-ca/rule`](../models/courts-ca/rule.md) | ~0.01 | sync | When you know the rule number and need the current text of a California Rule of Court (not a statute: the Code of… |
+| [`courts-ca/rules-index`](../models/courts-ca/rules-index.md) | ~0.01 | sync | To find rule numbers on a subject before calling rule, or to list a whole title. |
+| [`courts-ca/site-search`](../models/courts-ca/site-search.md) | ~0.01 | sync | When you do not know whether the answer is a rule, a form page or a program page. |
+| [`cpsc/get-news-release`](../models/cpsc/get-news-release.md) | ~0.01 | sync | Read a release behind a url from list_news_releases or search_site, or a pasted cpsc.gov/Newsroom/News-Releases/... |
+| [`cpsc/get-recall`](../models/cpsc/get-recall.md) | ~0.01 | sync | Read the full notice behind a url from list_recalls, latest_recalls or search_site, or a pasted cpsc.gov/Recalls/... |
+| [`cpsc/latest-recalls`](../models/cpsc/latest-recalls.md) | ~0.01 | sync | Check which recalls were announced most recently without filters. |
+| [`cpsc/list-news-releases`](../models/cpsc/list-news-releases.md) | ~0.01 | sync | Find CPSC press releases, safety alerts, civil penalties and enforcement actions; pass a row's url to get_news_release. |
+| [`cpsc/list-recalls`](../models/cpsc/list-recalls.md) | ~0.01 | sync | Browse or filter recalls by hazard or product category (ids from recall_filter_options), keyword or date window; pass… |
+| [`cpsc/recall-filter-options`](../models/cpsc/recall-filter-options.md) | ~0.01 | sync | Resolve a hazard such as Burn or a product category such as Air Fryer to the taxonomy id list_recalls filters on. |
+| [`cpsc/search-site`](../models/cpsc/search-site.md) | ~0.01 | sync | Full-text search across recall notices and other cpsc.gov content when the recall listing filters are not enough. |
+| [`craigslist/areas`](../models/craigslist/areas.md) | example: 0.001 | sync | List Craigslist regional site locations, host subdomains, coordinates, and subarea divisions, with an optional limit… |
+| [`craigslist/categories`](../models/craigslist/categories.md) | example: 0.001 | sync | List all Craigslist subcategories at their lowest level alongside their three-letter codes and parent section names.… |
+| [`craigslist/posting-detail`](../models/craigslist/posting-detail.md) | example: 0.001 | sync | Look up comprehensive data for an individual Craigslist listing using its post URL or 22-character listing ID. |
+| [`craigslist/search`](../models/craigslist/search.md) | examples: 0.002084–0.02084 | sync | Search Craigslist classified ads by keyword, category, and regional city subdomain. Retrieve matching listings with… |
+| [`craigslist/search-suggest`](../models/craigslist/search-suggest.md) | example: 0.001 | sync | Get autocomplete query suggestions for partial terms entered into the Craigslist search box. Accepts a search prefix… |
+| [`crates/get-crate`](../models/crates/get-crate.md) | ~0.01 | sync | Look a crate up by name or pasted crates.io URL. |
+| [`crates/get-downloads`](../models/crates/get-downloads.md) | ~0.01 | sync | Chart or compare recent download activity; `search_crates` and `get_crate` already carry all-time and 90-day totals. |
+| [`crates/get-owners`](../models/crates/get-owners.md) | ~0.01 | sync | Find who can post a crate; the ids feed `search_crates.user_id` / `team_id` and the login feeds `get_user`. |
+| [`crates/get-summary`](../models/crates/get-summary.md) | ~0.01 | sync | A snapshot of the registry: size, trending crates, popular keywords and categories. |
+| [`crates/get-user`](../models/crates/get-user.md) | ~0.01 | sync | Profile a crate owner; the id feeds `search_crates.user_id` to list their crates. |
+| [`crates/get-version`](../models/crates/get-version.md) | ~0.01 | sync | Inspect a specific version: what it depends on, who published it and when. |
+| [`crates/list-categories`](../models/crates/list-categories.md) | ~0.01 | sync | Discover category slugs for `search_crates.category`, or compare category sizes. |
+| [`crates/list-reverse-dependencies`](../models/crates/list-reverse-dependencies.md) | ~0.01 | sync | See who uses a crate and how (optional, dev-only, pinned requirement). |
+| [`crates/list-versions`](../models/crates/list-versions.md) | ~0.01 | sync | Enumerate a crate's version history or find the highest release of each track; `get_version` adds dependencies for one… |
+| [`crates/search-crates`](../models/crates/search-crates.md) | ~0.01 | sync | Find Rust crates by words, category, keyword or owner before looking one up with `get_crate`; or list the most… |
+| [`crexi/property-detail`](../models/crexi/property-detail.md) | example: 0.002084 | sync | Retrieve comprehensive listing details, pricing, location data, and property attributes for a specific commercial… |
+| [`crexi/search`](../models/crexi/search.md) | examples: 0.002084–0.01042 | sync | Search Crexi commercial real estate listings by location, keyword, property type, or price range. Returns property… |
+| [`crossref/funders-get`](../models/crossref/funders-get.md) | ~0.002 | sync | Look up a research funding organization in the Crossref Funder Registry by numeric ID or 10.13039 DOI to retrieve its… |
+| [`crossref/funders-search`](../models/crossref/funders-search.md) | ~0.002 | sync | Search the Crossref Funder Registry by organization name or acronym (for example National Institutes of Health or… |
+| [`crossref/works-get`](../models/crossref/works-get.md) | ~0.002 | sync | Verify a DOI and retrieve its canonical Crossref bibliographic metadata, authors, journal/container, references,… |
+| [`crossref/works-search`](../models/crossref/works-search.md) | ~0.002 | sync | Search ~180M Crossref DOIs by bibliographic query, title, or author with filters for work type, publication year… |
+| [`crunchbase/investor-profile`](../models/crunchbase/investor-profile.md) | 0.01 / call | async | Fetch a comprehensive investor profile by permalink/slug. Makes two API calls: one to retrieve investor-specific data… |
+| [`crunchbase/organization-profile`](../models/crunchbase/organization-profile.md) | 0.02 / call | async | Fetch a single organization's full profile by its slug (permalink). Returns the organization's properties including… |
+| [`crunchbase/search-investors`](../models/crunchbase/search-investors.md) | 0.02 / call | async | Full-text search over Crunchbase investors. Returns results with investor details including number of investments,… |
+| [`crunchbase/search-organizations`](../models/crunchbase/search-organizations.md) | 0.02 / call | async | Full-text search over Crunchbase organizations. Returns results with organization details including categories,… |
+| [`crux/current`](../models/crux/current.md) | ~0.002 | sync | Real-user Core Web Vitals from Chrome users for a website origin or a single page URL: p75 LCP, INP, CLS, FCP, and… |
+| [`crux/history`](../models/crux/history.md) | ~0.002 | sync | Weekly trend of real-user Core Web Vitals for a website origin or page URL from the Chrome UX Report History API: p75… |
+| [`crypto-market/bitcoin-network`](../models/crypto-market/bitcoin-network.md) | example: 0.002937 | sync | Get real-time Bitcoin network metrics including recommended transaction fees, current difficulty, hash rate, and… |
+| [`crypto-market/chain-tvl-history`](../models/crypto-market/chain-tvl-history.md) | example: 0.015647 | sync | Get daily historical total value locked metrics in USD for specific blockchains or across all chains combined. Provide… |
+| [`crypto-market/defi-chains`](../models/crypto-market/defi-chains.md) | example: 0.010854 | sync | List blockchains ranked by total value locked in decentralized finance, including network identifiers and token… |
+| [`crypto-market/defi-fees`](../models/crypto-market/defi-fees.md) | example: 0.035812 | sync | List crypto protocols ranked by user fee generation over various time horizons, with optional category and keyword… |
+| [`crypto-market/defi-hacks`](../models/crypto-market/defi-hacks.md) | example: 0.060063 | sync | List crypto project security exploits and hacks ordered from newest to oldest. Filter records by blockchain network… |
+| [`crypto-market/defi-protocols`](../models/crypto-market/defi-protocols.md) | example: 0.010854 | sync | List DeFi protocols and centralized exchanges ranked by total value locked, with filters for blockchain, category, or… |
+| [`crypto-market/defi-yields`](../models/crypto-market/defi-yields.md) | example: 0.010854 | sync | List DeFi yield pools sorted by total value locked or APY, with options to filter by chain, project, or stablecoin… |
+| [`crypto-market/dex-search`](../models/crypto-market/dex-search.md) | example: 0.007209 | sync | Search decentralized exchange trading pairs across blockchains by token name, symbol, or contract address. Returns… |
+| [`crypto-market/dex-trending`](../models/crypto-market/dex-trending.md) | example: 0.007791 | sync | List trending pools, boosted tokens, or new token profiles across decentralized exchanges. Filter by a specific… |
+| [`crypto-market/etf-aum-history`](../models/crypto-market/etf-aum-history.md) | example: 0.018063 | sync | Get historical assets under management for Bitcoin and Ethereum exchange-traded funds across custom time intervals.… |
+| [`crypto-market/etf-list`](../models/crypto-market/etf-list.md) | example: 0.045 | sync | List Bitcoin and Ethereum exchange-traded funds with metrics including price, assets under management, trading volume,… |
+| [`crypto-market/etf-net-flows`](../models/crypto-market/etf-net-flows.md) | example: 0.018063 | sync | Get historical net inflow and outflow volumes for Bitcoin and Ethereum spot ETFs filtered by asset category and time… |
+| [`crypto-market/exchange-detail`](../models/crypto-market/exchange-detail.md) | example: 0.002063 | sync | Get detailed profile information, fee structures, launch dates, and official URLs for a specific cryptocurrency… |
+| [`crypto-market/exchange-markets`](../models/crypto-market/exchange-markets.md) | example: 0.012063 | sync | List trading pairs for a specified cryptocurrency exchange along with prices, volumes, and market depth metrics. |
+| [`crypto-market/exchange-ranking`](../models/crypto-market/exchange-ranking.md) | example: 0.018479 | sync | List cryptocurrency exchanges ranked by score, 24-hour trading volume, or web traffic. Accepts an optional sort… |
+| [`crypto-market/fundraising-rounds`](../models/crypto-market/fundraising-rounds.md) | example: 0.045 | sync | List recent cryptocurrency project fundraising rounds with stage labels, amounts raised, participating investors, and… |
+| [`crypto-market/global-metrics`](../models/crypto-market/global-metrics.md) | example: 0.002396 | sync | Get aggregate cryptocurrency market statistics, including total market capitalization, 24-hour trading volume, asset… |
+| [`crypto-market/governance-proposals`](../models/crypto-market/governance-proposals.md) | example: 0.048 | sync | List the latest 20 governance proposals from Snapshot, with filtering options for voting state and DAO space… |
+| [`crypto-market/klines`](../models/crypto-market/klines.md) | example: 0.001 | sync | Get historical candlestick records for trading pairs across supported cryptocurrency exchanges. Input a market symbol… |
+| [`crypto-market/long-short-ratio`](../models/crypto-market/long-short-ratio.md) | example: 0.003605 | sync | Get the ratio of long versus short accounts for cryptocurrency perpetual contracts over time. Provide a coin symbol… |
+| [`crypto-market/mindshare-ranking`](../models/crypto-market/mindshare-ranking.md) | example: 0.045 | sync | List crypto tokens ranked by community discussion volume over a 1-hour or 24-hour window. Filter by time interval and… |
+| [`crypto-market/options-summary`](../models/crypto-market/options-summary.md) | example: 0.012 | sync | List the top 100 active cryptocurrency option contracts ranked by open interest, trading volume, or implied volatility… |
+| [`crypto-market/order-book`](../models/crypto-market/order-book.md) | example: 0.001 | sync | Get live crypto order book depth, top bid and ask quotes, and spread metrics for a chosen market across supported… |
+| [`crypto-market/perp-funding`](../models/crypto-market/perp-funding.md) | example: 0.006 | sync | List perpetual contract funding rates, open interest, and pricing across supported exchanges like Hyperliquid and OKX,… |
+| [`crypto-market/rwa-tokens`](../models/crypto-market/rwa-tokens.md) | example: 0.012063 | sync | List tokens representing real-world assets ordered by market capitalization, including price, valuation metrics, and… |
+| [`crypto-market/stablecoins`](../models/crypto-market/stablecoins.md) | example: 0.010854 | sync | List stablecoins ranked by circulating supply along with peg mechanisms, current prices, and historical circulation… |
+| [`crypto-market/tge-status`](../models/crypto-market/tge-status.md) | example: 0.014395 | sync | Look up token generation event status and trading venues for a cryptocurrency project using a name or symbol keyword. |
+| [`crypto-market/token-chart`](../models/crypto-market/token-chart.md) | example: 0.002084 | sync | Get historical USD price points and time series data for a specified cryptocurrency or token contract. |
+| [`crypto-market/token-history`](../models/crypto-market/token-history.md) | example: 0.005105 | sync | Retrieve daily open, high, low, and close prices, trading volume, and market capitalization for a specific… |
+| [`crypto-market/token-holders`](../models/crypto-market/token-holders.md) | example: 0.025001 | sync | Get token holder counts, top address holdings, and supply concentration percentages for a given cryptocurrency slug. |
+| [`crypto-market/token-price`](../models/crypto-market/token-price.md) | example: 0.002084 | sync | Get current cryptocurrency token prices in USD using contract addresses or CoinGecko identifiers. The endpoint accepts… |
+| [`crypto-market/token-ranking`](../models/crypto-market/token-ranking.md) | examples: 0.014395–0.071975 | sync | List ranked cryptocurrency tokens sorted by market capitalization, trading volume, or price change. Filter results by… |
+| [`crypto-market/token-security`](../models/crypto-market/token-security.md) | example: 0.001 | sync | Look up token contract security metrics, trading taxes, contract permissions, and top holder allocations by contract… |
+| [`crypto-market/token-supply-history`](../models/crypto-market/token-supply-history.md) | example: 0.014395 | sync | Look up daily historical token supply metrics, circulating percentages, and market valuations for a specific… |
+| [`crypto-market/tokenomics`](../models/crypto-market/tokenomics.md) | example: 0.014395 | sync | Get tokenomics supply metrics and token unlock schedules for cryptocurrency assets using their asset symbols. |
+| [`crypto-market/trending-tokens`](../models/crypto-market/trending-tokens.md) | example: 0.012 | sync | List trending cryptocurrency tokens by search popularity, 24-hour gainers, or 24-hour losers using the list_type… |
 
-Page 10 of 30 · [All api ranges](../INDEX.md#api) · [Previous page](api-9.md) · [Next page](api-11.md)
+Page 10 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-9.md) · [Next page](api-11.md)

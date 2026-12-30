@@ -1,0 +1,83 @@
+{
+  "name": "stackexchange/revisions",
+  "display_name": "Stack Exchange Revisions",
+  "type": "api",
+  "vendor": "Stack Exchange",
+  "vendor_slug": "stackexchange",
+  "description": "Edit history of one question or answer by `post_id` or URL, newest first, or one revision by `revision_guid`.",
+  "tags": [
+    "api",
+    "stackexchange",
+    "social-media"
+  ],
+  "capabilities": [
+    "api",
+    "stackexchange",
+    "social-media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/stackexchange/revisions"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "key": {
+        "type": "string",
+        "description": "Optional Stack Exchange application key. Raises the per-IP quota from 300 to 10,000 requests per day and unlocks pages above 25, which the API refuses anonymously. Keys are public identifiers, not secrets."
+      },
+      "url": {
+        "type": "string",
+        "description": "A pasted revision history URL (/posts/<id>/revisions), revision source URL (/revisions/<guid>/view-source) or revision page URL (/revisions/<post_id>/<n>, returns the whole history) on any Stack Exchange site. The site is derived from the host; an explicit `site` must match it."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Pages above 25 need `key`: Stack Exchange serves deeper pages only with an application key (`access_denied` otherwise). Without one the last page reports partial coverage."
+      },
+      "site": {
+        "type": "string",
+        "example": "stackoverflow",
+        "description": "Stack Exchange site API parameter, e.g. stackoverflow, superuser, math, askubuntu, english, physics. Use `sites` to list them. Pattern: ^[a-z0-9]+(\\.[a-z0-9]+)*$."
+      },
+      "post_id": {
+        "type": "string",
+        "example": "3940144",
+        "description": "Post id."
+      },
+      "pagesize": {
+        "type": "number",
+        "example": 30,
+        "description": "Pagesize."
+      },
+      "include_body": {
+        "type": "boolean",
+        "example": false,
+        "description": "Include body."
+      },
+      "revision_guid": {
+        "type": "string",
+        "description": "One revision by its GUID, as in /revisions/<guid>/view-source links. Pattern: ^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Stack Exchange Revisions API\n\nThis API returns the revision history for a Stack Exchange post, ordered newest first, or a single edit event matching a specified GUID. Requests require either a post identifier with its site name, a revision GUID, or a direct revision page URL. Each record includes the modified post body HTML, tags, title, edit comment, and editor profile details.\n\n## Use cases\n\n- Track how code snippets or answers have evolved over time to find when an error or fix was introduced.\n- Inspect edit summaries and rollbacks to moderate vandalism or unauthorized content removals.\n- Verify the author and content license of a specific edit for copyright attribution.\n- Extract historical versions of questions to analyze title and tag refinements.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/stackexchange/revisions\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"post_id\": \"3940144\", \"site\": \"stackoverflow\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `include_body` | boolean | No | Include body. |\n| `key` | string | No | Optional Stack Exchange application key. Raises the per-IP quota from 300 to 10,000 requests per day and unlocks pages above 25, which the API refuses anonymously. Keys are public identifiers, not secrets. |\n| `page` | number | No | Pages above 25 need `key`: Stack Exchange serves deeper pages only with an application key (`access_denied` otherwise). Without one the last page reports partial coverage. |\n| `pagesize` | number | No | Pagesize. |\n| `post_id` | string | No | Post id. |\n| `revision_guid` | string | No | One revision by its GUID, as in /revisions/<guid>/view-source links. Pattern: ^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$. |\n| `site` | string | No | Stack Exchange site API parameter, e.g. stackoverflow, superuser, math, askubuntu, english, physics. Use `sites` to list them. Pattern: ^[a-z0-9]+(\\.[a-z0-9]+)*$. |\n| `url` | string | No | A pasted revision history URL (/posts/<id>/revisions), revision source URL (/revisions/<guid>/view-source) or revision page URL (/revisions/<post_id>/<n>, returns the whole history) on any Stack Exchange site. The site is derived from the host; an explicit `site` must match it. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 11,\n  \"has_more\": false,\n  \"history_url\": \"https://stackoverflow.com/posts/3940144/revisions\",\n  \"observed_at_ms\": 1798442956327,\n  \"page\": 1,\n  \"post_id\": 3940144,\n  \"quota\": {\n    \"backoff_seconds\": null,\n    \"max\": 300,\n    \"remaining\": 297\n  },\n  \"revision_guid\": null,\n  \"revisions\": [\n    {\n      \"body_html\": \"<p>To get a <em>new</em> reversed list, apply the <a href=\\\"https://docs.python.org/3/library/functions.html#reversed\\\" rel=\\\"nofollow noreferrer\\\"><code>reverse...\",\n      \"comment\": \"Accuracy.\",\n      \"content_license\": \"CC BY-SA 4.0\",\n      \"created_at_ms\": 1660588390000,\n      \"is_rollback\": false,\n      \"last_tags\": null,\n      \"last_title\": null,\n      \"post_id\": 3940144,\n      \"post_type\": \"answer\",\n      \"revision_guid\": \"CB322AD9-6248-4D59-9ABA-D85C2D000877\",\n      \"revision_number\": 11,\n      \"revision_type\": \"single_user\",\n      \"set_community_wiki\": false,\n      \"site\": \"stackoverflow\",\n      \"source_url\": \"https://stackoverflow.com/revisions/3940144/11\",\n      \"tags\": null,\n      \"title\": null,\n      \"user\": {\n        \"display_name\": \"Mateen Ulhaq\",\n        \"link\": \"https://stackoverflow.com/users/365102/mateen-ulhaq\",\n        \"reputation\": 28148,\n        \"user_id\": 365102,\n        \"user_type\": \"registered\"\n      }\n    }\n  ],\n  \"site\": \"stackoverflow\",\n  \"source_url\": \"https://api.stackexchange.com/2.3/posts/3940144/revisions?site=stackoverflow&page=1&pagesize=30&filter=%2120aKG._8Oscv*6c2blRrG\",\n  \"total\": 11\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | Total count of revisions recorded for the queried post. |\n| `quota.remaining` | Number of remaining API requests allowed for the caller within the current 24-hour quota window. |\n| `revisions[].revision_number` | Sequential integer of the revision, starting at 1 for the original post creation. |\n| `revisions[].revision_guid` | Unique UUID string identifying the specific revision event. |\n| `revisions[].body_html` | Rendered HTML content of the post at this specific revision point. |\n| `revisions[].comment` | Summary explanation provided by the editor describing the change. |\n| `revisions[].created_at_ms` | Timestamp indicating when the edit was submitted, in Unix milliseconds. |\n| `revisions[].is_rollback` | Boolean indicating whether this edit was a rollback to a prior revision state. |\n| `revisions[].user.display_name` | Screen name of the user who submitted the edit. |\n| `history_url` | Web URL pointing to the human-readable revision history page on the target site. |\n\n## Notes\n\n- Posts can be identified by supplying `post_id` and `site`, a revision `url`, or a standalone `revision_guid`. Valid site keys can be found using [stackexchange/sites](/apis/stackexchange/sites).\n- Pagination defaults to 30 items per page; fetching beyond page 25 requires a valid application `key`.\n- Set `include_body` to false to exclude `body_html` and return only edit metadata, titles, tags, and comments.\n- Individual posts linked to revisions can be queried directly via [stackexchange/question](/apis/stackexchange/question) or [stackexchange/answer](/apis/stackexchange/answer).\n- Data comes from Stack Exchange and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/stackexchange/revisions",
+  "created_at": "2026-12-28T05:25:29.641Z"
+}

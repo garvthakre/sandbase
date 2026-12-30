@@ -1,0 +1,73 @@
+{
+  "name": "fftoday/weekly-projections",
+  "display_name": "FFToday NFL projections and rankings Weekly Projections",
+  "type": "api",
+  "vendor": "FFToday NFL projections and rankings",
+  "vendor_slug": "fftoday",
+  "description": "Projected points and stat lines for a position in one NFL week, in a specific league's scoring.",
+  "tags": [
+    "api",
+    "fftoday",
+    "sports"
+  ],
+  "capabilities": [
+    "api",
+    "fftoday",
+    "sports"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/fftoday/weekly-projections"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "position"
+    ],
+    "properties": {
+      "week": {
+        "type": "number",
+        "example": 1,
+        "description": "NFL week: 1-18, or 21-24 for the wild-card, divisional, conference and Super Bowl rounds. Omit for the site's current week. A week the site has not published is not_found."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Return only the top N players. Omit for the full list."
+      },
+      "season": {
+        "type": "number",
+        "example": 2010,
+        "description": "Season year; requires week. Omit for the current season."
+      },
+      "scoring": {
+        "type": "string",
+        "example": "PPR",
+        "description": "Scoring preset: FFToday STD, HALF or PPR, or the ESPN, Yahoo, FFPC, Underdog, CBS Sports, NFL.com or NFFC default league scoring. Default PPR."
+      },
+      "position": {
+        "type": "string",
+        "example": "QB",
+        "description": "Position. The site posts no weekly defense or IDP projections."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FFToday NFL projections and rankings Weekly Projections API\n\nThis API returns weekly NFL player fantasy projections for a specified offensive position, including projected statistical lines, fantasy points, and editorial risk or upside notes. It requires a position code such as QB, RB, WR, or TE, and accepts optional parameters for season year, NFL week, scoring preset, and player limits.\n\n## Use cases\n\n- Display projected weekly fantasy points and stat lines inside a fantasy football lineup optimizer.\n- Compare projected starter output across different scoring systems like standard, half-PPR, or full PPR.\n- Flag weekly injury or performance concerns using editorial risk notes alongside projected point totals.\n- Power automated start-or-sit recommendation tools for weekly fantasy matchups.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/fftoday/weekly-projections\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"position\": \"QB\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Return only the top N players. Omit for the full list. |\n| `position` | string | Yes | Position. The site posts no weekly defense or IDP projections. |\n| `scoring` | string | No | Scoring preset: FFToday STD, HALF or PPR, or the ESPN, Yahoo, FFPC, Underdog, CBS Sports, NFL.com or NFFC default league scoring. Default PPR. |\n| `season` | number | No | Season year; requires week. Omit for the current season. |\n| `week` | number | No | NFL week: 1-18, or 21-24 for the wild-card, divisional, conference and Super Bowl rounds. Omit for the site's current week. A week the site has not published is not_found. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 32,\n  \"observed_at_ms\": 1798475947833,\n  \"players\": [\n    {\n      \"name\": \"Josh Allen\",\n      \"opponent\": \"at DEN\",\n      \"opponent_id\": \"DEN\",\n      \"player_id\": 16228,\n      \"player_url\": \"https://www.fftoday.com/stats/players/16228/Josh_Allen\",\n      \"projected_points\": 26.7,\n      \"rank_change\": null,\n      \"risk\": null,\n      \"stats\": {\n        \"pass_att\": 30,\n        \"pass_cmp\": 19,\n        \"pass_ints\": 1,\n        \"pass_tds\": 1.5,\n        \"pass_yds\": 240,\n        \"rush_att\": 8,\n        \"rush_tds\": 0.8,\n        \"rush_yds\": 39\n      },\n      \"team\": \"BUF\",\n      \"upside\": null\n    }\n  ],\n  \"position\": \"QB\",\n  \"scoring\": \"PPR\",\n  \"scoring_label\": \"FFToday PPR\",\n  \"season\": 2026,\n  \"source_url\": \"https://www.fftoday.com/rankings/playerwkproj.php?PosID=10&LeagueID=107644&order_by=FFPts&sort_order=DESC&cur_page=0\",\n  \"total_count\": 32,\n  \"week\": 16\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Number of players returned in the current response. |\n| `players[].name` | Full name of the projected player. |\n| `players[].team` | Three-letter abbreviation for the player's current NFL team. |\n| `players[].opponent` | Display string indicating matchup location and opponent, such as 'at DEN' or 'vs. JAC'. |\n| `players[].projected_points` | Total projected fantasy points for the week based on the selected scoring format. |\n| `players[].risk` | Editorial note detailing player health or workload risk factors, or null if none. |\n| `players[].stats.pass_yds` | Projected passing yards for the week. |\n| `players[].stats.pass_tds` | Projected passing touchdowns for the week. |\n| `players[].stats.rush_yds` | Projected rushing yards for the week. |\n| `scoring_label` | Human-readable label of the active scoring rule preset, such as 'FFToday PPR'. |\n\n## Notes\n\n- Weekly projections do not cover team defense/special teams (DST) or individual defensive players (IDP).\n- Use weeks 1–18 for the regular season, or 21–24 for the postseason (wild-card through Super Bowl rounds).\n- If the requested week has not yet been published by the source site, the endpoint returns a not_found error.\n- For full-year expectations rather than single-week matchups, query [fftoday/season-projections](/apis/fftoday/season-projections) or check [fftoday/weekly-rankings](/apis/fftoday/weekly-rankings).\n- Data comes from FFToday NFL projections and rankings and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/fftoday/weekly-projections",
+  "created_at": "2026-12-28T14:36:01.264Z"
+}

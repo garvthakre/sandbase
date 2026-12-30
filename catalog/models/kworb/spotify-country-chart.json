@@ -1,0 +1,68 @@
+{
+  "name": "kworb/spotify-country-chart",
+  "display_name": "Kworb music charts Spotify Country Chart",
+  "type": "api",
+  "vendor": "Kworb music charts",
+  "vendor_slug": "kworb",
+  "description": "Start here for chart ranks and artists in a market.",
+  "tags": [
+    "api",
+    "kworb",
+    "social-media"
+  ],
+  "capabilities": [
+    "api",
+    "kworb",
+    "social-media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/kworb/spotify-country-chart"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "country"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 200,
+        "description": "Rows to return from the 200-row chart (client-side slice; the page has no pagination)."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Zero-based row offset into the chart; pass the previous call's next_cursor as an integer."
+      },
+      "period": {
+        "type": "string",
+        "example": "daily",
+        "description": "Period."
+      },
+      "country": {
+        "type": "string",
+        "example": "se",
+        "description": "Lowercase ISO-3166 alpha-2 code as kworb uses it (se, us, gb, de ...) or `global`. Spotify uses `gb`, not `uk`. Pattern: ^([a-z]{2}|global)$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Kworb music charts Spotify Country Chart API\n\nThis endpoint returns the Spotify top-200 chart for a specified country or global market across daily or weekly periods. It provides current ranks, movement, stream counts, peak statistics, and Spotify identifiers for both tracks and artists. Requests require a country code and accept optional parameters for period selection and row pagination.\n\n## Use cases\n\n- Track the top-performing songs and their daily stream volumes in a specific regional market.\n- Identify market movers by monitoring rank position changes and daily stream deltas.\n- Extract Spotify track and artist IDs from current chart entries for deeper catalog lookups.\n- Analyze long-term chart durability by evaluating days on chart and historical peak placements.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/kworb/spotify-country-chart\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"country\": \"se\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `country` | string | Yes | Lowercase ISO-3166 alpha-2 code as kworb uses it (se, us, gb, de ...) or `global`. Spotify uses `gb`, not `uk`. Pattern: ^([a-z]{2}/global)$. |\n| `limit` | number | No | Rows to return from the 200-row chart (client-side slice; the page has no pagination). |\n| `offset` | number | No | Zero-based row offset into the chart; pass the previous call's next_cursor as an integer. |\n| `period` | string | No | Period. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"chart_date\": \"2026-12-26\",\n  \"country\": \"se\",\n  \"country_name\": \"Sweden\",\n  \"entries\": [\n    {\n      \"artist\": {\n        \"kworb_url\": \"https://kworb.net/spotify/artist/73nQT8Arf05XV666SlvrVQ.html\",\n        \"name\": \"Humlan Djojj\",\n        \"spotify_artist_id\": \"73nQT8Arf05XV666SlvrVQ\",\n        \"spotify_url\": \"https://open.spotify.com/artist/73nQT8Arf05XV666SlvrVQ\"\n      },\n      \"change\": \"+2\",\n      \"change_positions\": 2,\n      \"features\": [\n        {\n          \"kworb_url\": \"https://kworb.net/spotify/artist/42OtrLDsfIE3pD915uvaju.html\",\n          \"name\": \"Josefine Götestam\",\n          \"spotify_artist_id\": \"42OtrLDsfIE3pD915uvaju\",\n          \"spotify_url\": \"https://open.spotify.com/artist/42OtrLDsfIE3pD915uvaju\"\n        }\n      ],\n      \"peak\": 1,\n      \"periods_on_chart\": 1917,\n      \"position\": 1,\n      \"streams\": 112114,\n      \"streams_7day\": 770490,\n      \"streams_7day_change\": 4924,\n      \"streams_change\": 3424,\n      \"times_at_peak\": 141,\n      \"total_streams\": 145058421,\n      \"track\": {\n        \"kworb_url\": \"https://kworb.net/spotify/track/0j2JcSeuF8ElJTrC8g6493.html\",\n        \"spotify_track_id\": \"0j2JcSeuF8ElJTrC8g6493\",\n        \"spotify_url\": \"https://open.spotify.com/track/0j2JcSeuF8ElJTrC8g6493\",\n        \"title\": \"Djurens vaggvisa\"\n      }\n    }\n  ],\n  \"next_cursor\": null,\n  \"observed_at_ms\": 1798441195911,\n  \"offset\": 0,\n  \"period\": \"daily\",\n  \"service\": \"spotify\",\n  \"source_url\": \"https://kworb.net/spotify/country/se_daily.html\",\n  \"total_entries\": 200\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `chart_date` | The date of the published chart in YYYY-MM-DD format, which typically lags the current date by one to two days. |\n| `country` | The two-letter ISO-3166 alpha-2 country code or the literal string 'global'. |\n| `entries[].position` | The 1-based rank of the track on the chart for the specified period. |\n| `entries[].change_positions` | The signed integer difference in chart positions compared to the previous period. |\n| `entries[].streams` | The total number of streams recorded for the track during the chart period. |\n| `entries[].streams_change` | The net difference in stream count compared to the previous period. |\n| `entries[].periods_on_chart` | The cumulative number of periods (days or weeks) the track has remained on the chart. |\n| `entries[].artist.spotify_artist_id` | The unique Spotify identifier string for the primary artist. |\n| `entries[].track.spotify_track_id` | The unique Spotify identifier string for the track. |\n| `next_cursor` | The integer offset to pass in subsequent requests for pagination, or null if all available entries have been returned. |\n\n## Notes\n\n- Use lowercase ISO-3166 alpha-2 codes (e.g., 'se', 'us', 'gb') or 'global' for the country parameter; note that the United Kingdom uses 'gb' rather than 'uk'.\n- Pagination is controlled via 'limit' and 'offset' to slice the fixed 200-row chart; pass 'next_cursor' directly as the 'offset' parameter for subsequent pages.\n- To look up historical chart trajectories for a specific song, use [kworb/spotify-track-history](/apis/kworb/spotify-track-history), or view an artist's full streaming catalog using [kworb/spotify-artist-songs](/apis/kworb/spotify-artist-songs).\n- Data comes from Kworb music charts and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/kworb/spotify-country-chart",
+  "created_at": "2026-12-28T05:15:18.937Z"
+}

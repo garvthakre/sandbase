@@ -1,0 +1,68 @@
+{
+  "name": "carsandbids/auction-comments",
+  "display_name": "Cars & Bids Auction Comments",
+  "type": "api",
+  "vendor": "Cars & Bids",
+  "vendor_slug": "carsandbids",
+  "description": "Bid history (`filter: bids`) or the discussion for an auction id from `search_auctions` or `auction`.",
+  "tags": [
+    "api",
+    "carsandbids",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "carsandbids",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/carsandbids/auction-comments"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "auction_id"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 20,
+        "description": "Items per page."
+      },
+      "filter": {
+        "type": "string",
+        "example": "bids",
+        "description": "all = comments and bids newest first (site filter 1), top = most upvoted (2), seller = seller comments (3), bids = bid history only (4)."
+      },
+      "after_id": {
+        "type": "string",
+        "example": "next_after_id",
+        "description": "Cursor: `next_after_id` from the previous page (the id of its last item). Pattern: ^[A-Za-z0-9]{8}$."
+      },
+      "auction_id": {
+        "type": "string",
+        "example": "K1N4Qwxx",
+        "description": "8-character Cars & Bids auction id, e.g. `K1N4Qwxx` (the segment after /auctions/ in a listing URL, and `id` in search results). Pattern: ^[A-Za-z0-9]{8}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Cars & Bids Auction Comments API\n\nThis API retrieves comments and bid records for a specific Cars & Bids auction listing. It requires an 8-character `auction_id` and supports filtering by all activity, top upvoted comments, seller comments, or bid history. Results are ordered newest first and use cursor-based pagination.\n\n## Use cases\n\n- Track bidding progression and price increments over the duration of an auction.\n- Extract seller responses to questions regarding vehicle condition and history.\n- Monitor community discussion and sentiment on high-interest collector vehicle listings.\n- Identify verified bidders and frequent community participants by username and reputation.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/carsandbids/auction-comments\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"auction_id\": \"K1N4Qwxx\", \"filter\": \"bids\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `after_id` | string | No | Cursor: `next_after_id` from the previous page (the id of its last item). Pattern: ^[A-Za-z0-9]{8}$. |\n| `auction_id` | string | Yes | 8-character Cars & Bids auction id, e.g. `K1N4Qwxx` (the segment after /auctions/ in a listing URL, and `id` in search results). Pattern: ^[A-Za-z0-9]{8}$. |\n| `filter` | string | No | all = comments and bids newest first (site filter 1), top = most upvoted (2), seller = seller comments (3), bids = bid history only (4). |\n| `limit` | number | No | Items per page. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"auction_id\": \"K1N4Qwxx\",\n  \"count\": 20,\n  \"currency\": \"USD\",\n  \"filter\": \"bids\",\n  \"items\": [\n    {\n      \"amount\": 93500,\n      \"attachments\": [],\n      \"deleted_at\": null,\n      \"edited_at\": null,\n      \"flags\": null,\n      \"id\": \"3gpM7nRK\",\n      \"is_bidder\": null,\n      \"is_seller\": null,\n      \"is_staff\": false,\n      \"pinned\": false,\n      \"reply_to\": null,\n      \"reputation\": 13,\n      \"text\": null,\n      \"timestamp\": \"2026-10-12T17:29:04.526+00:00\",\n      \"type\": \"bid\",\n      \"upvotes\": 2,\n      \"user_id\": \"3oxbggxa\",\n      \"username\": \"dm_dm_dm\",\n      \"verified\": true\n    }\n  ],\n  \"next_after_id\": \"KDnRzpp9\",\n  \"observed_at_ms\": 1798477443383\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `auction_id` | The 8-character identifier of the auction being queried. |\n| `count` | The number of items returned in the current response page. |\n| `currency` | The ISO currency code for all bid amounts in the auction, typically USD. |\n| `filter` | The active filter applied to the results, such as 'bids', 'all', 'top', or 'seller'. |\n| `items[].id` | An 8-character unique identifier for the comment or bid entry. |\n| `items[].type` | The kind of record represented, such as 'bid' or comment. |\n| `items[].amount` | The monetary value of the bid in whole currency units, or null for standard comments. |\n| `items[].timestamp` | The ISO 8601 UTC timestamp recording when the comment or bid was submitted. |\n| `items[].username` | The Cars & Bids display username of the author or bidder. |\n| `next_after_id` | The cursor string to provide as `after_id` in subsequent requests to fetch the next page. |\n\n## Notes\n\n- Auction IDs can be retrieved from search results using [carsandbids/search-auctions](/apis/carsandbids/search-auctions) or from individual listing data via [carsandbids/auction](/apis/carsandbids/auction).\n- Pagination is handled via cursors by passing the `next_after_id` value from the response into the `after_id` parameter of the next request.\n- When `filter` is set to `bids`, the `amount` field contains the numeric offer and `text` is returned as null.\n- Data comes from Cars & Bids and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/carsandbids/auction-comments",
+  "created_at": "2026-12-28T14:17:45.147Z"
+}

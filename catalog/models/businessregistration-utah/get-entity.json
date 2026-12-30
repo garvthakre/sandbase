@@ -1,0 +1,62 @@
+{
+  "name": "businessregistration-utah/get-entity",
+  "display_name": "Utah business registry Get Entity",
+  "type": "api",
+  "vendor": "Utah business registry",
+  "vendor_slug": "businessregistration-utah",
+  "description": "You have a business_id (and reservation_id for a Name Reservation row) from search_entities and need the registration record, registered agent, principals or addresses.",
+  "tags": [
+    "api",
+    "businessregistration-utah",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "businessregistration-utah",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/businessregistration-utah/get-entity"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "business_id"
+    ],
+    "properties": {
+      "business_id": {
+        "type": "string",
+        "example": "6296390",
+        "description": "The registry's internal business id (digits, e.g. 12470848; the part before the dash of an entity number), or a pasted BusinessSearch/BusinessInformation URL carrying businessId=."
+      },
+      "reservation_id": {
+        "type": "string",
+        "description": "For Name Reservation rows: the reservation_id of the search row. Omit (or pass 0) for entities. Pattern: ^[0-9]{1,12}$."
+      },
+      "principals_page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page of the principals grid (5 rows per page). Every other section is the same on every page."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Utah business registry Get Entity API\n\nThis endpoint returns the complete Utah business registry details for a specific entity or name reservation, including legal status, formation dates, registered agent details, addresses, and listed principals. It requires a registry `business_id` (obtained from entity search), along with an optional `reservation_id` for name reservations and a `principals_page` number to paginate through officers.\n\n## Use cases\n\n- Verify the active standing, jurisdiction, and legal structure of a business registered in Utah.\n- Identify current corporate officers and directors along with their reported addresses.\n- Retrieve service-of-process contact details and street addresses for a company's registered agent.\n- Extract physical and mailing addresses for compliance audits and background checks.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/businessregistration-utah/get-entity\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"business_id\": \"6296390\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `business_id` | string | Yes | The registry's internal business id (digits, e.g. 12470848; the part before the dash of an entity number), or a pasted BusinessSearch/BusinessInformation URL carrying businessId=. |\n| `principals_page` | number | No | 1-based page of the principals grid (5 rows per page). Every other section is the same on every page. |\n| `reservation_id` | string | No | For Name Reservation rows: the reservation_id of the search row. Omit (or pass 0) for entities. Pattern: ^[0-9]{1,12}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"addresses\": [\n    {\n      \"address\": \"345 Park Ave, San Jose, CA, 95110 - 2704, USA\",\n      \"type\": \"Physical Address\",\n      \"updated\": \"7/8/2026 4:22:38 AM\"\n    }\n  ],\n  \"business_id\": \"6296390\",\n  \"domicile_name\": \"N/A\",\n  \"duration_date\": \"Perpetual\",\n  \"entity_name\": \"ADOBE INC.\",\n  \"entity_number\": \"6296390-0143\",\n  \"entity_subtype\": \"Foreign Corporation\",\n  \"entity_type\": \"Foreign Business Corporation\",\n  \"formation_date\": \"08/11/2006\",\n  \"formation_date_iso\": \"2006-08-11\",\n  \"jurisdiction\": \"DE\",\n  \"last_renewed_date\": \"07/08/2026\",\n  \"observed_at_ms\": 1798473433940,\n  \"other_fields\": {},\n  \"other_tables\": {},\n  \"principals\": [\n    {\n      \"address\": \"345 Park Ave, San Jose, CA, 95110 - 2704, USA\",\n      \"last_updated\": \"07/08/2026\",\n      \"name\": \"Dan Durn\",\n      \"title\": \"Chief Financial Officer\"\n    }\n  ],\n  \"principals_page\": 1,\n  \"principals_page_count\": 3,\n  \"principals_total\": 15,\n  \"profession\": \"N/A\",\n  \"registered_agent\": {\n    \"business_id\": \"7156715\",\n    \"entity_number\": \"7156715-0250\",\n    \"last_updated\": \"7/8/2026 4:22:39 AM\",\n    \"name\": \"CORPORATION SERVICE COMPANY\",\n    \"status\": \"Active\",\n    \"street_address\": \"15 WEST SOUTH TEMPLE, SUITE 600, Salt Lake City, UT, 84101, USA\"\n  },\n  \"renew_by_date\": \"08/31/2027\",\n  \"reservation_id\": null,\n  \"source_url\": \"https://businessregistration.utah.gov/BusinessSearch/BusinessInformation?businessId=6296390\",\n  \"status\": \"Active\",\n  \"status_details\": \"Current\",\n  \"status_updated_on\": \"07/08/2026\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `entity_name` | The full legal registered name of the business entity in Utah. |\n| `entity_number` | The complete Utah entity identifier, typically consisting of the business ID followed by a dash and suffix. |\n| `formation_date_iso` | The date when the entity was originally formed or registered, formatted as YYYY-MM-DD. |\n| `status` | The current operational status of the entity, such as 'Active'. |\n| `renew_by_date` | The deadline date by which the entity must submit its next renewal filing, in MM/DD/YYYY format. |\n| `registered_agent.name` | Name of the entity or individual serving as the designated registered agent for service of process. |\n| `registered_agent.street_address` | The full street address on file for the entity's registered agent. |\n| `addresses[]` | List of reported addresses for the entity, including address type and last update timestamp. |\n| `principals[]` | List of company principals, including officer names, corporate titles, addresses, and update dates. |\n| `principals_total` | Total count of principals recorded across all pages for the business. |\n\n## Notes\n\n- Input `business_id` can be retrieved using [businessregistration-utah/search-entities](/apis/businessregistration-utah/search-entities) and accepts either numeric IDs or full registry URLs containing `businessId=`.\n- The principals list is paginated at 5 rows per page; set `principals_page` to retrieve subsequent pages while the rest of the entity data remains unchanged.\n- The `reservation_id` parameter is only required when looking up a Name Reservation record; otherwise, omit it or pass 0.\n- Data comes from Utah business registry and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/businessregistration-utah/get-entity",
+  "created_at": "2026-12-28T14:14:57.753Z"
+}

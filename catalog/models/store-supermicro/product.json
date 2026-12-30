@@ -1,0 +1,55 @@
+{
+  "name": "store-supermicro/product",
+  "display_name": "Supermicro eStore Product",
+  "type": "api",
+  "vendor": "Supermicro eStore",
+  "vendor_slug": "store-supermicro",
+  "description": "Details and base price for a known SKU or store.supermicro.com/us_en/<product>.html URL.",
+  "tags": [
+    "api",
+    "store-supermicro",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "store-supermicro",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/store-supermicro/product"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "sku": {
+        "type": "string",
+        "example": "SYS-112H-TN",
+        "description": "Supermicro part or system SKU, as the store shows it (e.g. SYS-112H-TN, AS -1115CS-TNR; AS- is read as AS -)."
+      },
+      "url": {
+        "type": "string",
+        "description": "A store.supermicro.com/us_en/<product>.html URL."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Supermicro eStore Product API\n\nReturns product details, pricing, hardware specifications, and system configurations for a single Supermicro eStore item. It requires either a product SKU or a full store.supermicro.com product URL. For configurable systems, it provides base and maximum build prices alongside available configuration baselines.\n\n## Use cases\n\n- Look up base hardware specifications and motherboard models for a specific Supermicro system SKU.\n- Monitor starting and maximum build prices for configurable server bundles.\n- Retrieve product image URLs and summary descriptions for e-commerce catalog integration.\n- Determine whether a system or replacement part is currently orderable on the eStore.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/store-supermicro/product\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"sku\": \"SYS-112H-TN\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `sku` | string | No | Supermicro part or system SKU, as the store shows it (e.g. SYS-112H-TN, AS -1115CS-TNR; AS- is read as AS -). |\n| `url` | string | No | A store.supermicro.com/us_en/<product>.html URL. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"availability_notice\": null,\n  \"categories\": [\n    \"Systems\"\n  ],\n  \"configurable\": true,\n  \"configurations\": [\n    {\n      \"components\": [],\n      \"config_num\": 1,\n      \"description\": [\n        \"8x 2.5\\\" NVMe/SATA/SAS (SAS controller require for SATA/SAS option)\"\n      ],\n      \"fixed\": false,\n      \"name\": null,\n      \"ship_description\": null\n    }\n  ],\n  \"currency\": \"USD\",\n  \"generation\": \"X14\",\n  \"images\": [\n    \"https://store.supermicro.com/us_en/pub/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/s/y/sys-112h-tnmainview.jpg\"\n  ],\n  \"key_features\": [\n    {\n      \"label\": \"Key Features/Applications\",\n      \"value\": \"Virtualization, Financial, Scale Out All-Flash NVMe Storage, Cloud Computing, Data Center Enterprise Applications, AI Inference, CDN/vCDN/Cloud CDN\"\n    }\n  ],\n  \"maximum_price\": 505784.11,\n  \"motherboard\": \"X14SBH\",\n  \"name\": \"Supermicro 1U Hyper SuperServer (SYS-112H-TN)\",\n  \"node_count\": 1,\n  \"observed_at_ms\": 1798477581453,\n  \"orderable\": true,\n  \"price\": 9368.98,\n  \"price_is_starting_at\": true,\n  \"product_type\": \"bundle\",\n  \"region\": \"US\",\n  \"regular_price\": 9368.98,\n  \"sku\": \"SYS-112H-TN\",\n  \"stock_status\": null,\n  \"summary\": \"Configure Supermicro Hyper SYS-112H-TN, a 1U / 1 node rackmount server powered by Intel® Xeon® for virtualization, scale out all-flash NVMe storage, and AI i...\",\n  \"url\": \"https://store.supermicro.com/us_en/x14-1u-hyper-sys-112h-tn.html\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `sku` | The Supermicro product SKU as formatted on the store. |\n| `price` | The standard or starting price of the item as a float in the indicated currency. |\n| `maximum_price` | The highest possible price for a fully configured system build as a float in the indicated currency. |\n| `price_is_starting_at` | Boolean flag indicating whether the price field represents a base configuration starting price. |\n| `orderable` | Boolean flag indicating whether the item can currently be ordered. |\n| `motherboard` | The specific motherboard model used in the server system, or null for non-system parts. |\n| `generation` | The Supermicro server generation identifier, such as X14. |\n| `key_features[].label` | The specification category name, such as CPU, Chassis, or Key Features/Applications. |\n| `key_features[].value` | The specification details associated with the category label. |\n| `configurations[].config_num` | An integer identifier for an available hardware layout configuration. |\n\n## Notes\n\n- Requests accept either sku or url; provide exact store SKUs (for example, 'SYS-112H-TN' or 'AS -1115CS-TNR' where 'AS-' contains a space).\n- To retrieve component-level options for configurable systems, pass the SKU to [store-supermicro/configurator-options](/apis/store-supermicro/configurator-options).\n- To calculate exact pricing for a customized build with specific components, use [store-supermicro/price-configuration](/apis/store-supermicro/price-configuration).\n- Data comes from Supermicro eStore and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/store-supermicro/product",
+  "created_at": "2026-12-28T15:29:38.285Z"
+}

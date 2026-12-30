@@ -1,0 +1,74 @@
+{
+  "name": "letterboxd/reviews",
+  "display_name": "Letterboxd Reviews",
+  "type": "api",
+  "vendor": "Letterboxd",
+  "vendor_slug": "letterboxd",
+  "description": "What members think of a film, beyond the average: pass `film` (slug, Letterboxd URL or boxd.it link), `tmdb_id` or `imdb_id`, pick a `sort` and page through with `page`.",
+  "tags": [
+    "api",
+    "letterboxd",
+    "media"
+  ],
+  "capabilities": [
+    "api",
+    "letterboxd",
+    "media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/letterboxd/reviews"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "film": {
+        "type": "string",
+        "example": "parasite-2019",
+        "description": "Film slug, Letterboxd film URL or boxd.it link."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page of twelve reviews."
+      },
+      "sort": {
+        "type": "string",
+        "example": "popular",
+        "description": "popular = review activity (the film page's Popular reviews); newest/earliest = when reviewed; highest_rated/lowest_rated = by the review's star rating."
+      },
+      "imdb_id": {
+        "type": "string",
+        "description": "IMDb title id; resolved through letterboxd.com/imdb/<id>/. Pattern: ^tt[0-9]+$."
+      },
+      "tmdb_id": {
+        "type": "string",
+        "description": "TMDB movie id; resolved through letterboxd.com/tmdb/<id>/. Pattern: ^[0-9]+$."
+      },
+      "full_text": {
+        "type": "boolean",
+        "example": false,
+        "description": "Expand previews the page truncates (one extra small request per truncated review). false returns the preview with `truncated: true`."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Letterboxd Reviews API\n\nThis API retrieves member reviews for a specific film from Letterboxd, returning up to 12 reviews per page. Requests require identifying the film by its slug, URL, short link, TMDb ID, or IMDb ID. It returns review text, star ratings, reviewer metadata, engagement counts, and pagination details.\n\n## Use cases\n\n- Read the top community reviews for a film sorted by popularity or rating.\n- Track incoming audience reviews and sentiment for a new release over time.\n- Identify reviews that contain spoilers or track rewatch frequency for a title.\n- Extract reviewer profiles and engagement metrics like likes and comment counts.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/letterboxd/reviews\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"film\": \"parasite-2019\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `film` | string | No | Film slug, Letterboxd film URL or boxd.it link. |\n| `full_text` | boolean | No | Expand previews the page truncates (one extra small request per truncated review). false returns the preview with `truncated: true`. |\n| `imdb_id` | string | No | IMDb title id; resolved through letterboxd.com/imdb/<id>/. Pattern: ^tt[0-9]+$. |\n| `page` | number | No | 1-based page of twelve reviews. |\n| `sort` | string | No | popular = review activity (the film page's Popular reviews); newest/earliest = when reviewed; highest_rated/lowest_rated = by the review's star rating. |\n| `tmdb_id` | string | No | TMDB movie id; resolved through letterboxd.com/tmdb/<id>/. Pattern: ^[0-9]+$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"lid\": \"hTha\",\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798478119792,\n  \"page\": 1,\n  \"reviews\": [\n    {\n      \"comment_count\": 253,\n      \"language\": \"en\",\n      \"lid\": \"MV5qJ\",\n      \"like_count\": 45878,\n      \"liked\": true,\n      \"rating\": 5,\n      \"review_id\": \"72286970\",\n      \"reviewer\": {\n        \"display_name\": \"Philbert Dy\",\n        \"handle\": \"philbertdy\",\n        \"url\": \"https://letterboxd.com/philbertdy/\"\n      },\n      \"rewatch\": false,\n      \"short_url\": \"https://boxd.it/MV5qJ\",\n      \"spoilers\": true,\n      \"text\": \"Update: Now in video form\\n\\nThere is a house on a hill, and there are people in it. And they're nice, but not really. There is a garden, and there they get a ...\",\n      \"truncated\": false,\n      \"url\": \"https://letterboxd.com/philbertdy/film/parasite-2019/\",\n      \"watched_date\": \"2019-08-14\"\n    }\n  ],\n  \"slug\": \"parasite-2019\",\n  \"sort\": \"popular\",\n  \"url\": \"https://letterboxd.com/film/parasite-2019/\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `next_page` | The page number for the next set of reviews, or null if there are no further pages. |\n| `page` | The 1-based page number of the current response. |\n| `reviews[].review_id` | The unique numerical identifier for the Letterboxd review as a string. |\n| `reviews[].rating` | The star rating assigned by the reviewer on a scale up to 5, or null if no rating was given. |\n| `reviews[].like_count` | The total number of likes the review has received. |\n| `reviews[].comment_count` | The total number of comments posted under the review. |\n| `reviews[].spoilers` | A boolean indicating whether the review contains spoiler warnings. |\n| `reviews[].reviewer.handle` | The Letterboxd username handle of the reviewer. |\n| `reviews[].text` | The written content of the review, which may be truncated unless full_text is requested. |\n| `reviews[].watched_date` | The date the reviewer watched the film in ISO YYYY-MM-DD format, or null if unspecified. |\n\n## Notes\n\n- Identify the film using `film` (slug or URL), `imdb_id` (e.g., 'tt6751668'), or `tmdb_id` (numeric string).\n- Pagination returns 12 reviews per page; pass the next integer to `page` using the `next_page` value to continue.\n- Set `full_text` to true to expand long reviews that Letterboxd truncates by default on the web interface.\n- To retrieve the conversation thread under a specific review, use [letterboxd/review-comments](/apis/letterboxd/review-comments).\n- Data comes from Letterboxd and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/letterboxd/reviews",
+  "created_at": "2026-12-28T14:56:15.456Z"
+}

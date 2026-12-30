@@ -1,0 +1,94 @@
+{
+  "name": "be-synxis/get-lead-rates",
+  "display_name": "SynXis booking engine (be.synxis.com) Get Lead Rates",
+  "type": "api",
+  "vendor": "SynXis booking engine (be.synxis.com)",
+  "vendor_slug": "be-synxis",
+  "description": "Compare a chain's hotels for one stay before fetching full availability for one of them.",
+  "tags": [
+    "api",
+    "be-synxis",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "be-synxis",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/be-synxis/get-lead-rates"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "arrive",
+      "chain_id",
+      "depart",
+      "hotel_ids"
+    ],
+    "properties": {
+      "rooms": {
+        "type": "number",
+        "example": 1,
+        "description": "Rooms."
+      },
+      "adults": {
+        "type": "number",
+        "example": 2,
+        "description": "Adults."
+      },
+      "arrive": {
+        "type": "string",
+        "description": "Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "depart": {
+        "type": "string",
+        "description": "Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "chain_id": {
+        "type": "string",
+        "example": "5154",
+        "description": "Pattern: ^[0-9]{1,8}$."
+      },
+      "children": {
+        "type": "number",
+        "example": 0,
+        "description": "Children."
+      },
+      "currency": {
+        "type": "string",
+        "example": "USD",
+        "description": "Pattern: ^[A-Z]{3}$."
+      },
+      "hotel_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "45755"
+        ],
+        "description": "Hotel ids."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# SynXis booking engine (be.synxis.com) Get Lead Rates API\n\nThis API returns the lead room rates (minimum, maximum, and average) for up to 10 hotels within a single chain for a given stay. It requires a chain ID, check-in and check-out dates, and an array of hotel IDs, with optional parameters for guests, rooms, and currency. When a hotel has no inventory available, the response details the specific restriction reasons preventing booking.\n\n## Use cases\n\n- Compare starting stay prices across multiple hotels in the same brand before selecting one.\n- Determine whether an unavailable property is blocked by minimum stay rules or sold-out dates.\n- Generate prefilled SynXis booking engine URLs for direct checkout links.\n- Identify which rate and room codes produce the lowest public price for a property.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/be-synxis/get-lead-rates\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"arrive\": \"2027-03-10\", \"chain_id\": \"5154\", \"depart\": \"2027-03-12\", \"hotel_ids\": [\"45755\"]}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `adults` | number | No | Adults. |\n| `arrive` | string | Yes | Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `chain_id` | string | Yes | Pattern: ^[0-9]{1,8}$. |\n| `children` | number | No | Children. |\n| `currency` | string | No | Pattern: ^[A-Z]{3}$. |\n| `depart` | string | Yes | Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `hotel_ids` | array<string> | Yes | Hotel ids. |\n| `rooms` | number | No | Rooms. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"adults\": 2,\n  \"arrive\": \"2027-03-10\",\n  \"chain_id\": \"5154\",\n  \"children\": 0,\n  \"currency\": \"USD\",\n  \"depart\": \"2027-03-12\",\n  \"hotels\": [\n    {\n      \"available\": true,\n      \"booking_url\": \"https://be.synxis.com/?chain=5154&hotel=45755&level=hotel&locale=en-US&arrive=2027-03-10&depart=2027-03-12&adult=2&child=0&rooms=1&currency=USD\",\n      \"failures\": [\n        {\n          \"cause\": \"NoAvailableInventory\",\n          \"percentage\": 12\n        }\n      ],\n      \"hotel_id\": \"45755\",\n      \"least_restrictive_failure\": null,\n      \"minimum_inventory\": 45,\n      \"prices\": [\n        {\n          \"amount\": 2848,\n          \"amount_with_taxes_fees\": 3252.94,\n          \"currency\": \"USD\",\n          \"fees_amount\": null,\n          \"rate_code\": \"DRIFTDINE\",\n          \"room_code\": \"PEET\",\n          \"tax_amount\": 404.94,\n          \"type\": \"Maximum\"\n        }\n      ]\n    }\n  ],\n  \"nights\": 2,\n  \"observed_at_ms\": 1798442847895,\n  \"rooms\": 1\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `hotels[].available` | Whether the hotel has at least one bookable room for the requested dates and occupancy. |\n| `hotels[].booking_url` | Direct URL to the SynXis booking engine preloaded with the query parameters. |\n| `hotels[].failures[].cause` | Restriction code indicating why inventory was unavailable, such as NoAvailableInventory or MaxStayThrough. |\n| `hotels[].failures[].percentage` | Percentage of evaluated inventory or rate combinations blocked by this restriction cause. |\n| `hotels[].minimum_inventory` | The lowest number of available rooms recorded on any single night of the stay. |\n| `hotels[].prices[].type` | Category of the price record, with values such as Minimum, Maximum, or Average. |\n| `hotels[].prices[].amount` | Total base room cost for the stay before taxes and fees, in the specified currency. |\n| `hotels[].prices[].amount_with_taxes_fees` | Total stay cost inclusive of all estimated taxes and fees. |\n| `hotels[].prices[].rate_code` | Alphanumeric code for the rate plan tied to the minimum or maximum price. |\n| `hotels[].prices[].room_code` | Alphanumeric code for the room type tied to the minimum or maximum price. |\n\n## Notes\n\n- Dates in `arrive` and `depart` must strictly match the `YYYY-MM-DD` format.\n- The `hotel_ids` parameter accepts up to 10 property IDs belonging to the provided `chain_id`.\n- You can find valid property IDs for a given chain using [be-synxis/list-chain-hotels](/apis/be-synxis/list-chain-hotels).\n- Once a property is selected, use [be-synxis/get-availability](/apis/be-synxis/get-availability) to view all available rooms and packages.\n- Data comes from SynXis booking engine (be.synxis.com) and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/be-synxis/get-lead-rates",
+  "created_at": "2026-12-28T04:17:42.414Z"
+}

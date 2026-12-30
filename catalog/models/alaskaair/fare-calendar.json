@@ -1,0 +1,77 @@
+{
+  "name": "alaskaair/fare-calendar",
+  "display_name": "Alaska Airlines Fare Calendar",
+  "type": "api",
+  "vendor": "Alaska Airlines",
+  "vendor_slug": "alaskaair",
+  "description": "Find the cheapest days to fly a city pair before running `fare_search` for one date.",
+  "tags": [
+    "api",
+    "alaskaair",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "alaskaair",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/alaskaair/fare-calendar"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "destination",
+      "origin"
+    ],
+    "properties": {
+      "adults": {
+        "type": "number",
+        "example": 1,
+        "description": "Adults."
+      },
+      "origin": {
+        "type": "string",
+        "example": "SEA",
+        "description": "3-letter IATA station code, e.g. SEA. Pattern: ^[A-Za-z0-9]{3}$."
+      },
+      "children": {
+        "type": "number",
+        "example": 0,
+        "description": "Children."
+      },
+      "depart_date": {
+        "type": "string",
+        "description": "Departure date, YYYY-MM-DD. Defaults to 30 days from today (UTC). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "destination": {
+        "type": "string",
+        "example": "LAX",
+        "description": "3-letter IATA station code, e.g. SEA. Pattern: ^[A-Za-z0-9]{3}$."
+      },
+      "return_date": {
+        "type": "string",
+        "description": "Set for a round trip; omit or null for one way. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Alaska Airlines Fare Calendar API\n\nThis API returns the lowest trip cash price and award point requirement for departure dates across an approximate 30-day window centered around a target date. It requires 3-letter IATA airport codes for the origin and destination, with optional parameters for passenger counts, departure date, and return date. It allows consumers to scan fare levels across a broad calendar window before requesting specific flight options.\n\n## Use cases\n\n- Identify the cheapest departure days across a month for flexible-date flight searches.\n- Graph fare variations and seasonal price shifts for a specific city pair over time.\n- Check whether award point redemptions are available across a consecutive range of travel dates.\n- Pre-filter candidate travel dates before requesting detailed itinerary options using [alaskaair/fare-search](/apis/alaskaair/fare-search).\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/alaskaair/fare-calendar\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"destination\": \"LAX\", \"origin\": \"SEA\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `adults` | number | No | Adults. |\n| `children` | number | No | Children. |\n| `depart_date` | string | No | Departure date, YYYY-MM-DD. Defaults to 30 days from today (UTC). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `destination` | string | Yes | 3-letter IATA station code, e.g. SEA. Pattern: ^[A-Za-z0-9]{3}$. |\n| `origin` | string | Yes | 3-letter IATA station code, e.g. SEA. Pattern: ^[A-Za-z0-9]{3}$. |\n| `return_date` | string | No | Set for a round trip; omit or null for one way. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"adults\": 1,\n  \"advisories\": [],\n  \"children\": 0,\n  \"count\": 31,\n  \"currency\": \"USD\",\n  \"dates\": [\n    {\n      \"award_points\": null,\n      \"date\": \"2027-01-12\",\n      \"discounted\": false,\n      \"price_usd\": 228.4,\n      \"solution_id\": \"SmDI38208QCODqMYPGRCwG002\"\n    }\n  ],\n  \"depart_date\": \"2027-01-27\",\n  \"destination\": \"LAX\",\n  \"observed_at_ms\": 1798441201628,\n  \"origin\": \"SEA\",\n  \"priced_count\": 31,\n  \"return_date\": null,\n  \"source\": \"alaskaair.com\",\n  \"trip_type\": \"one_way\",\n  \"url\": \"https://www.alaskaair.com/search/api/shoulderDates\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `dates[].date` | The departure date evaluated in YYYY-MM-DD format. |\n| `dates[].price_usd` | The lowest total price in USD for this date, or null if the date has not been priced. |\n| `dates[].award_points` | The minimum loyalty points required for an award ticket on this date, or null if not available. |\n| `dates[].discounted` | Boolean indicating whether the price reflects a discounted fare. |\n| `dates[].solution_id` | Opaque identifier corresponding to the specific flight solution pricing this date. |\n| `count` | Total count of calendar dates included in the response array. |\n| `priced_count` | Number of dates in the response that have an active price quote. |\n| `trip_type` | Indicates the trip configuration, such as one_way or round trip. |\n\n## Notes\n\n- Airport codes must be 3-letter IATA station codes (e.g., SEA or LAX).\n- Dates must use YYYY-MM-DD format; omitting depart_date defaults to 30 days from the current UTC date, and omitting return_date triggers a one-way search.\n- Dates that the underlying system has not priced carry a price_usd value of null.\n- After identifying an optimal date, use [alaskaair/fare-search](/apis/alaskaair/fare-search) to retrieve individual flight numbers, times, and seat categories.\n- Data comes from Alaska Airlines and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/alaskaair/fare-calendar",
+  "created_at": "2026-12-28T04:11:21.559Z"
+}

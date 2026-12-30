@@ -1,0 +1,58 @@
+{
+  "name": "b3-com-br/company",
+  "display_name": "B3 listed companies and indices Company",
+  "type": "api",
+  "vendor": "B3 listed companies and indices",
+  "vendor_slug": "b3-com-br",
+  "description": "After `search_companies` returned a `code_cvm`, or when the CVM code is known.",
+  "tags": [
+    "api",
+    "b3-com-br",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "b3-com-br",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/b3-com-br/company"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "code_cvm"
+    ],
+    "properties": {
+      "code_cvm": {
+        "type": "string",
+        "example": "9512",
+        "description": "CVM registration code, e.g. `9512` (Petrobras). Pattern: ^[0-9]+$."
+      },
+      "include_financials": {
+        "type": "boolean",
+        "example": false,
+        "description": "Also fetch the economic-financial summary (one more request)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# B3 listed companies and indices Company API\n\nThis API returns detailed profile information for a company listed on the B3 Brazilian exchange, including official names, tax ID (CNPJ), industry classification, and registered trading tickers with their corresponding ISINs. It requires a CVM registration code and optionally accepts a flag to include economic-financial summaries.\n\n## Use cases\n\n- Map a company's CVM code to its primary B3 trading ticker and international securities identifiers (ISINs).\n- Retrieve corporate profile data such as corporate name, CNPJ, and business activity description for regulatory verification.\n- Determine a company's B3 market governance segment and industry classification levels (sector, subsector, and segment).\n- Identify the designated share bookkeeper banks for common and preferred stock classes.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/b3-com-br/company\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"code_cvm\": \"9512\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `code_cvm` | string | Yes | CVM registration code, e.g. `9512` (Petrobras). Pattern: ^[0-9]+$. |\n| `include_financials` | boolean | No | Also fetch the economic-financial summary (one more request). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"activity\": \"Pesquisa. lavra. refinação. processamento. comércio e transporte de petróleo. de seus derivados. de gás natural e de outros hidrocarbonetos fluidos. além das...\",\n  \"bdr_type\": null,\n  \"bookkeeper_common\": \"BRADESCO\",\n  \"bookkeeper_preferred\": \"BRADESCO\",\n  \"cnpj\": \"33000167000101\",\n  \"code_cvm\": \"9512\",\n  \"codes\": [\n    {\n      \"code\": \"PETR3\",\n      \"isin\": \"BRPETRACNOR9\"\n    }\n  ],\n  \"company_name\": \"PETROLEO BRASILEIRO S.A. PETROBRAS\",\n  \"country\": \"BR\",\n  \"financials\": null,\n  \"has_bdr\": false,\n  \"has_emissions\": false,\n  \"has_quotation\": true,\n  \"industry_classification\": {\n    \"sector\": \"Petróleo. Gás e Biocombustíveis\",\n    \"segment\": \"Exploração. Refino e Distribuição\",\n    \"subsector\": \"Petróleo. Gás e Biocombustíveis\",\n    \"text\": \"Petróleo. Gás e Biocombustíveis / Petróleo. Gás e Biocombustíveis / Exploração. Refino e Distribuição\"\n  },\n  \"industry_classification_en\": null,\n  \"issuing_company\": \"PETR\",\n  \"last_update\": \"2026-12-23T23:44:19\",\n  \"main_code\": \"PETR4\",\n  \"market\": \"BOVESPA NIVEL 2\",\n  \"market_indicator\": \"17\",\n  \"observed_at_ms\": 1798474757551,\n  \"quoted_since\": \"1977-07-20\",\n  \"source\": \"b3.com.br\",\n  \"status\": \"A\",\n  \"trading_name\": \"PETROBRAS\",\n  \"url\": \"https://sistemaswebb3-listados.b3.com.br/listedCompaniesPage/main/9512/PETR/overview?language=pt-br\",\n  \"website\": \"www.petrobras.com.br\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `code_cvm` | The company's numeric registration code with the Brazilian Securities and Exchange Commission (CVM). |\n| `cnpj` | The company's 14-digit Brazilian corporate tax identification number without punctuation. |\n| `company_name` | The full legal entity name registered with regulatory authorities. |\n| `trading_name` | The abbreviated or commercial name used for trading display on B3. |\n| `main_code` | The primary stock ticker symbol used for trading on the exchange. |\n| `codes[].code` | An individual security ticker symbol, such as an equity share or debenture. |\n| `codes[].isin` | The 12-character International Securities Identification Number corresponding to the ticker. |\n| `market` | The B3 market listing segment or corporate governance tier (for example, BOVESPA NIVEL 2). |\n| `industry_classification.sector` | The top-level economic sector category defined by B3. |\n| `quoted_since` | The date the company's securities were first quoted on the exchange, formatted as YYYY-MM-DD. |\n\n## Notes\n\n- The `code_cvm` parameter must consist only of digits, which can be retrieved first using [b3-com-br/search-companies](/apis/b3-com-br/search-companies).\n- Setting `include_financials` to `true` populates the `financials` object with economic and financial summaries, which defaults to `null`.\n- Trading tickers and ISINs are returned in the `codes` array, while `main_code` indicates the primary listing ticker.\n- Data comes from B3 listed companies and indices and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/b3-com-br/company",
+  "created_at": "2026-12-28T14:03:19.774Z"
+}

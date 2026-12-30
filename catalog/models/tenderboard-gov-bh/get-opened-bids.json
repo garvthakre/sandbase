@@ -1,0 +1,68 @@
+{
+  "name": "tenderboard-gov-bh/get-opened-bids",
+  "display_name": "Bahrain Tender Board Get Opened Bids",
+  "type": "api",
+  "vendor": "Bahrain Tender Board",
+  "vendor_slug": "tenderboard-gov-bh",
+  "description": "After search_opened_bids.",
+  "tags": [
+    "api",
+    "tenderboard-gov-bh",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "tenderboard-gov-bh",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/tenderboard-gov-bh/get-opened-bids"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "tender_id"
+    ],
+    "properties": {
+      "source": {
+        "type": "string",
+        "example": "New",
+        "description": "Source."
+      },
+      "bid_type": {
+        "type": "string",
+        "example": "1",
+        "description": "Bid type."
+      },
+      "envelope": {
+        "type": "string",
+        "example": "TQ/PB/PQ",
+        "description": "Envelope."
+      },
+      "tender_id": {
+        "type": "string",
+        "example": "55/2025/BTB (T78717(20))",
+        "description": "Tender Board number as in the opening results row, e.g. '55/2025/BTB (T78717(20))', or a pasted /OpenedTenderDetails/?id=... URL (its query parameters are used)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Bahrain Tender Board Get Opened Bids API\n\nThis API retrieves the opened bid details for a specific tender published by the Bahrain Tender Board. It returns high-level metadata such as the issuing authority, category, and opening date, alongside a list of submitted bids containing bidder names, price amounts, currencies, and bid statuses. You must provide a valid tender ID or a full opened tender detail URL.\n\n## Use cases\n\n- Track public bid amounts submitted by competing contractors for specific public tenders.\n- Check the preliminary acceptance or suspension status of individual vendor proposals.\n- Extract structured pricing options and currencies for procurement market intelligence.\n- Audit the total number of received bids against the listed opened submissions.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/tenderboard-gov-bh/get-opened-bids\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"tender_id\": \"55/2025/BTB (T78717(20))\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `bid_type` | string | No | Bid type. |\n| `envelope` | string | No | Envelope. |\n| `source` | string | No | Source. |\n| `tender_id` | string | Yes | Tender Board number as in the opening results row, e.g. '55/2025/BTB (T78717(20))', or a pasted /OpenedTenderDetails/?id=... URL (its query parameters are used). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"bids\": [\n    {\n      \"bid_values\": [\n        {\n          \"amount\": 133602.26,\n          \"currency\": \"BHD\",\n          \"option\": null,\n          \"text\": \"BHD 133,602.260\"\n        }\n      ],\n      \"bidder_name\": \"CONTRACT RESOURCES OIL FIELD SERVICES LLC\",\n      \"rank\": 1,\n      \"remarks\": [],\n      \"status\": \"Accepted\"\n    }\n  ],\n  \"bids_submitted\": 5,\n  \"category\": \"Services\",\n  \"date_opened\": \"2025-02-17\",\n  \"date_opened_text\": \"Monday, 17 February 2025\",\n  \"description\": \"The scope of work shall comprise all activities associated with the mechanical cleaning of tubes internally by pigging and subsequent intelligent pigging for...\",\n  \"details\": [\n    {\n      \"label\": \"Issued by\",\n      \"value\": \"Bapco Refining\"\n    }\n  ],\n  \"invitation_method\": \"Public (LOCAL GCC)\",\n  \"issued_by\": \"Bapco Refining\",\n  \"observed_at_ms\": 1798441871773,\n  \"pa_ref\": \"T78717(20)\",\n  \"procedure\": \"RFP\",\n  \"subject\": \"Internal Cleaning and Intelligent Pigging Service for 6VDU Heater in Shutdown 2025\",\n  \"tender_id\": \"55/2025/BTB (T78717(20))\",\n  \"tender_type\": \"External\",\n  \"url\": \"https://www.tenderboard.gov.bh/OpenedTenderDetails/?id=55%2F2025%2FBTB+%28T78717%2820%29%29&source=New&envelope=TQ%2FPB%2FPQ&type=1\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `tender_id` | The official Tender Board identification string, including year and reference code. |\n| `date_opened` | The date when bids were publicly unsealed, formatted as YYYY-MM-DD. |\n| `bids_submitted` | The total integer count of tender bids received. |\n| `bids[].bidder_name` | The legal name of the company or consortium that submitted the bid. |\n| `bids[].status` | The opening evaluation status assigned to the bid, such as 'Accepted', 'Accepted with Condition', or 'Suspended'. |\n| `bids[].bid_values[].amount` | The numeric bid value submitted by the bidder. |\n| `bids[].bid_values[].currency` | The three-letter currency code for the bid amount, such as BHD. |\n| `issued_by` | The purchasing authority or entity that issued the tender. |\n\n## Notes\n\n- Use the `tender_id` returned from [tenderboard-gov-bh/search-opened-bids](/apis/tenderboard-gov-bh/search-opened-bids) or pass a full detail URL into the `tender_id` parameter.\n- These values reflect public bid openings at submission time and do not represent final contract award decisions, which are published in [tenderboard-gov-bh/list-award-reports](/apis/tenderboard-gov-bh/list-award-reports).\n- Tenders originating from older legacy archives (source 'Old') return a not found response because the source portal does not serve structured data for them.\n- Data comes from Bahrain Tender Board and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/tenderboard-gov-bh/get-opened-bids",
+  "created_at": "2026-12-28T05:27:09.587Z"
+}

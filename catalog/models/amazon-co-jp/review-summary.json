@@ -1,0 +1,55 @@
+{
+  "name": "amazon-co-jp/review-summary",
+  "display_name": "Amazon Japan Review Summary",
+  "type": "api",
+  "vendor": "Amazon Japan",
+  "vendor_slug": "amazon-co-jp",
+  "description": "Get the review summary the public Amazon.co.jp product page shows: average rating, rating count, the 5-to-1 star histogram and the top reviews on the page (text, stars, date, verified buy).",
+  "tags": [
+    "api",
+    "amazon-co-jp",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "amazon-co-jp",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/amazon-co-jp/review-summary"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "HTTPS amazon.co.jp product URL (/dp/{asin} or /gp/product/{asin}). Pattern: ^https://(?:www\\.)?amazon\\.co\\.jp/(?:[^?#]*/)?(?:dp|gp/product)/[A-Za-z0-9]{10}(?:[/?#]|$)."
+      },
+      "asin": {
+        "type": "string",
+        "example": "B0C93G2M83",
+        "description": "Amazon.co.jp ASIN, or ISBN-10 for books. Pattern: ^[A-Za-z0-9]{10}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Amazon Japan Review Summary API\n\nThis API retrieves the public review summary and featured top customer reviews displayed on an Amazon.co.jp product page. It accepts either a 10-character Amazon.co.jp ASIN (or ISBN-10) or a canonical product page URL as input. Returned data includes average star ratings, review counts, the star percentage breakdown, and top review details.\n\n## Use cases\n\n- Monitor customer sentiment and rating distributions for specific ASINs on Amazon Japan.\n- Display verified purchaser feedback and star ratings on external e-commerce comparison sites.\n- Track changes in a product's review volume and aggregate score over time.\n- Extract sample review text and helpful vote counts for product feedback analysis.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/amazon-co-jp/review-summary\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"asin\": \"B0C93G2M83\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `asin` | string | No | Amazon.co.jp ASIN, or ISBN-10 for books. Pattern: ^[A-Za-z0-9]{10}$. |\n| `url` | string | No | HTTPS amazon.co.jp product URL (/dp/{asin} or /gp/product/{asin}). Pattern: ^https://(?:www\\.)?amazon\\.co\\.jp/(?:[^?#]*/)?(?:dp/gp/product)/[A-Za-z0-9]{10}(?:[/?#]/$). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"asin\": \"B0C93G2M83\",\n  \"asin_redirected\": false,\n  \"count\": 13,\n  \"count_text\": \"(2,223)\",\n  \"country\": \"JP\",\n  \"coverage\": \"histogram_only\",\n  \"histogram\": [\n    {\n      \"percent\": 65,\n      \"stars\": 5\n    }\n  ],\n  \"observed_at_ms\": 1798477240620,\n  \"rating\": 4.4,\n  \"rating_count\": 2223,\n  \"rating_text\": \"5つ星のうち4.4\",\n  \"requested_asin\": \"B0C93G2M83\",\n  \"title\": \"Amazonベーシック USB4ケーブル USB-C - USB-C 240W 40Gbps 1m Thunderbolt 3/4対応 8Kビデオ 急速充電ケーブル USB-IF認証取得\",\n  \"top_reviews\": [\n    {\n      \"author\": \"雪国カメラマン\",\n      \"country\": \"日本\",\n      \"date\": \"2026-11-25\",\n      \"date_text\": \"2026年11月25日に日本でレビュー済み\",\n      \"helpful_votes\": 1,\n      \"id\": \"RYQIXMQ79J6BP\",\n      \"rating\": 5,\n      \"text\": \"伝送速度が速いのにも関わらず安価である。ケーブル本体も柔らかく、信頼して使用可能。\",\n      \"title\": \"コスパ優良\",\n      \"url\": \"https://www.amazon.co.jp/gp/customer-reviews/RYQIXMQ79J6BP\",\n      \"variation\": [],\n      \"verified_purchase\": true\n    }\n  ],\n  \"url\": \"https://www.amazon.co.jp/dp/B0C93G2M83\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `asin` | The resolved 10-character Amazon Standard Identification Number for the product. |\n| `rating` | The average overall product rating expressed as a decimal out of 5 stars. |\n| `rating_count` | The total number of customer ratings recorded for the product. |\n| `coverage` | The scope of review data parsed from the page layout, such as 'histogram_only'. |\n| `histogram[].stars` | The specific star rating tier, ranging from 1 to 5. |\n| `histogram[].percent` | The percentage of total ratings attributed to this star level, as an integer. |\n| `top_reviews[].id` | The unique Amazon customer review identifier string. |\n| `top_reviews[].rating` | The star rating given by the reviewer, as an integer from 1 to 5. |\n| `top_reviews[].verified_purchase` | Boolean indicating whether the reviewer is confirmed to have bought the item on Amazon. |\n| `top_reviews[].helpful_votes` | The number of users who marked the review as helpful. |\n\n## Notes\n\n- Requires either a 10-character ASIN/ISBN-10 via 'asin' or a full HTTPS Amazon.co.jp product URL via 'url'.\n- When Amazon serves a simplified product page, histogram ratings are extracted from the popover element and 'top_reviews' will be an empty array.\n- Paginated review pages requiring user login are not accessed; only reviews visible on the main product landing page are returned.\n- To retrieve non-review product details such as descriptions and core attributes, use the [amazon-co-jp/product](/apis/amazon-co-jp/product) API.\n- Data comes from Amazon Japan and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/amazon-co-jp/review-summary",
+  "created_at": "2026-12-28T13:56:26.964Z"
+}

@@ -1,0 +1,56 @@
+{
+  "name": "freelancer/get-project",
+  "display_name": "Freelancer.com open projects Get Project",
+  "type": "api",
+  "vendor": "Freelancer.com open projects",
+  "vendor_slug": "freelancer",
+  "description": "After search_projects returned a project, or when the user pastes a freelancer.com/projects/ URL, to read the full brief, when it was posted, where the buyer is and whether bidding is still open.",
+  "tags": [
+    "api",
+    "freelancer",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "freelancer",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/freelancer/get-project"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "id": {
+        "type": "number",
+        "example": 10,
+        "description": "Project number from search_projects. Prefer url: Freelancer does not resolve every project number."
+      },
+      "url": {
+        "type": "string",
+        "example": "https://www.freelancer.com/projects/javascript-website-design/website-overhaul-for-skincare-website",
+        "description": "The project page URL, such as the url of a search_projects row. Preferred over id. Pattern: ^https?://(www\\.)?freelancer\\.com/projects/.+$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Freelancer.com open projects Get Project API\n\nThis endpoint returns detailed data for a single Freelancer.com project, including its full brief, bidding status, budget, buyer profile, and required skills. It requires either a project page URL or a numeric project ID, with the URL preferred for reliable resolution.\n\n## Use cases\n\n- Retrieving the full project description and skill requirements after finding a listing in search results.\n- Checking whether a project is currently active and accepting new bids before preparing a proposal.\n- Evaluating client credibility by inspecting their country, verification flags, and account age.\n- Analyzing project budgets and average bid amounts to estimate market rates for specific skills.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/freelancer/get-project\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"url\": \"https://www.freelancer.com/projects/javascript-website-design/website-overhaul-for-skincare-website\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `id` | number | No | Project number from search_projects. Prefer url: Freelancer does not resolve every project number. |\n| `url` | string | No | The project page URL, such as the url of a search_projects row. Preferred over id. Pattern: ^https?://(www\\.)?freelancer\\.com/projects/.+$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"average_bid\": 309,\n  \"bid_count\": 25,\n  \"budget\": {\n    \"currency\": \"USD\",\n    \"formatted\": \"$100-500 USD\",\n    \"max\": 500,\n    \"min\": 100,\n    \"per\": \"project\",\n    \"usd_rate\": 1\n  },\n  \"category\": \"JavaScript\",\n  \"client\": {\n    \"country\": \"United States\",\n    \"country_code\": \"US\",\n    \"deposit_made\": true,\n    \"email_verified\": true,\n    \"member_since\": \"2004-12-24T22:53:33Z\",\n    \"payment_verified\": false,\n    \"phone_verified\": false,\n    \"rating\": 0,\n    \"review_count\": 0\n  },\n  \"description\": \"We are getting ready to launch a new website to spin-off our skincare products into their own site.  A very crude start is at [login to view URL]\\r\\n\\r\\nThis pro...\",\n  \"ends_at\": \"2005-02-17T02:40:38Z\",\n  \"how_to_reply\": {\n    \"method\": \"bid\",\n    \"note\": \"Bids are placed on the project page by a signed-in Freelancer.com account; the buyer reads bids and messages there. Freelancer.com shows no buyer contact det...\",\n    \"url\": \"https://www.freelancer.com/projects/javascript-website-design/website-overhaul-for-skincare-website\"\n  },\n  \"id\": 12345,\n  \"local\": false,\n  \"observed_at_ms\": 1798442034243,\n  \"open_for_bids\": false,\n  \"posted_at\": \"2005-02-10T02:40:38Z\",\n  \"skills\": [\n    {\n      \"id\": 9,\n      \"name\": \"JavaScript\",\n      \"slug\": \"javascript\"\n    }\n  ],\n  \"source\": \"Freelancer.com public job search and project pages\",\n  \"status\": \"closed\",\n  \"sub_status\": \"cancel_buyer\",\n  \"title\": \"Website overhaul for skincare website\",\n  \"type\": \"fixed\",\n  \"url\": \"https://www.freelancer.com/projects/javascript-website-design/website-overhaul-for-skincare-website\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `title` | The headline title of the project. |\n| `description` | The complete project brief and specification written by the client. |\n| `open_for_bids` | Boolean flag indicating whether the project is actively accepting proposals. |\n| `budget.currency` | Three-letter currency code for the client's listed budget. |\n| `budget.min` | Minimum budget amount specified by the client in their local currency. |\n| `budget.usd_rate` | Conversion rate from the client's project currency to US Dollars. |\n| `average_bid` | Average value of all proposals currently submitted for this project. |\n| `client.country` | Country where the client's account is registered. |\n| `client.member_since` | ISO 8601 UTC timestamp of when the client registered their account. |\n| `skills[].name` | Display name of a required skill or category tag associated with the project. |\n\n## Notes\n\n- Supply `url` instead of `id` when possible, as Freelancer does not resolve every project number and may return not found for valid projects.\n- When providing `url`, the input must match the pattern `^https?://(www\\.)?freelancer\\.com/projects/.+$`.\n- You can source valid project URLs and IDs using [freelancer/search-projects](/apis/freelancer/search-projects).\n- Data comes from Freelancer.com open projects and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/freelancer/get-project",
+  "created_at": "2026-12-28T05:09:48.24Z"
+}

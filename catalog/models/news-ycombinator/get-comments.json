@@ -1,0 +1,69 @@
+{
+  "name": "news-ycombinator/get-comments",
+  "display_name": "Hacker News Get Comments",
+  "type": "api",
+  "vendor": "Hacker News",
+  "vendor_slug": "news-ycombinator",
+  "description": "Read a discussion.",
+  "tags": [
+    "api",
+    "news-ycombinator",
+    "search"
+  ],
+  "capabilities": [
+    "api",
+    "news-ycombinator",
+    "search"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/news-ycombinator/get-comments"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "id": {
+        "type": "number",
+        "example": 49938521,
+        "description": "HN item id (news.ycombinator.com/item?id=<id>)"
+      },
+      "url": {
+        "type": "string",
+        "description": "Alternative to `id`: an item page URL such as https://news.ycombinator.com/item?id=49938521"
+      },
+      "limit": {
+        "type": "number",
+        "example": 100,
+        "description": "Comments per page (1-200, default 100)"
+      },
+      "cursor": {
+        "type": "string",
+        "description": "`next_cursor` from a previous page. Omit for the first page. Pattern: ^[0-9]{1,6}$."
+      },
+      "max_depth": {
+        "type": "number",
+        "example": 10,
+        "description": "Deepest reply level to include (1 = direct replies only). Default: unlimited."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Hacker News Get Comments API\n\nThis API retrieves the comment tree for a given Hacker News story or comment, flattened in depth-first display order. Requests require either an item `id` or an item page `url`. You can filter the discussion depth using `max_depth` and paginate through large threads using cursor-based pagination.\n\n## Use cases\n\n- Render full discussion threads beneath a post in their original nested reading order.\n- Extract only top-level responses to a submission by setting the maximum depth to 1.\n- Perform sentiment analysis or topic modeling across all comments in a story.\n- Archive comment hierarchies and author reply chains for offline data analysis.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/news-ycombinator/get-comments\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"id\": 49938521}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | `next_cursor` from a previous page. Omit for the first page. Pattern: ^[0-9]{1,6}$. |\n| `id` | number | No | HN item id (news.ycombinator.com/item?id=<id>) |\n| `limit` | number | No | Comments per page (1-200, default 100) |\n| `max_depth` | number | No | Deepest reply level to include (1 = direct replies only). Default: unlimited. |\n| `url` | string | No | Alternative to `id`: an item page URL such as https://news.ycombinator.com/item?id=49938521 |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"comments\": [\n    {\n      \"author\": \"ErenayDev\",\n      \"children_count\": 0,\n      \"created_at\": \"2026-10-02T20:56:36.000Z\",\n      \"created_at_i\": 1790974596,\n      \"depth\": 1,\n      \"hn_url\": \"https://news.ycombinator.com/item?id=49938522\",\n      \"id\": 49938522,\n      \"parent_id\": 49938521,\n      \"points\": null,\n      \"story_id\": 49938521,\n      \"text\": \"<a href=\\\"https:&#x2F;&#x2F;ziglang.org&#x2F;news&#x2F;0.17.0-released&#x2F;\\\" rel=\\\"nofollow\\\">https:&#x2F;&#x2F;ziglang.org&#x2F;news&#x2F;0.17.0-released&#x2F...\"\n    }\n  ],\n  \"count\": 100,\n  \"next_cursor\": \"100\",\n  \"observed_at_ms\": 1798476390082,\n  \"offset\": 0,\n  \"root\": {\n    \"author\": \"ErenayDev\",\n    \"created_at\": \"2026-10-02T20:56:36.000Z\",\n    \"created_at_i\": 1790974596,\n    \"hn_url\": \"https://news.ycombinator.com/item?id=49938521\",\n    \"id\": 49938521,\n    \"parent_id\": null,\n    \"points\": 279,\n    \"story_id\": 49938521,\n    \"text\": null,\n    \"title\": \"Zig v0.17.0\",\n    \"type\": \"story\",\n    \"url\": \"https://ziglang.org/download/0.17.0/release-notes.html\"\n  },\n  \"source_url\": \"https://hn.algolia.com/api/v1/items/49938521\",\n  \"total_comments\": 207\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `root.id` | The numeric ID of the parent story or comment root item. |\n| `root.title` | The title of the root submission, or null if the root is a comment. |\n| `comments[].id` | The unique numeric ID of the comment. |\n| `comments[].parent_id` | The numeric ID of the direct parent item or story this comment replies to. |\n| `comments[].author` | The Hacker News username of the comment author. |\n| `comments[].depth` | The nesting level of the reply, where 1 indicates a direct reply to the root item. |\n| `comments[].text` | The HTML content of the comment. |\n| `comments[].children_count` | The total number of replies nested beneath this comment. |\n| `next_cursor` | The pagination token to supply in the `cursor` parameter to load the next page of comments. |\n| `total_comments` | The total count of comments in the entire discussion thread. |\n\n## Notes\n\n- Identify the thread using either a numeric `id` or a full Hacker News item `url`.\n- Pagination is controlled using `limit` (1 to 200, default 100) and the `cursor` string received from `next_cursor`.\n- Set `max_depth` to constrain responses to shallower reply levels (for example, `1` for direct replies only).\n- To retrieve live moderation statuses such as dead or deleted flags on a single comment, use [news-ycombinator/get-item](/apis/news-ycombinator/get-item).\n- Data comes from Hacker News and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/news-ycombinator/get-comments",
+  "created_at": "2026-12-28T15:04:27.961Z"
+}

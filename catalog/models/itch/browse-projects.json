@@ -1,0 +1,82 @@
+{
+  "name": "itch/browse-projects",
+  "display_name": "itch.io Browse Projects",
+  "type": "api",
+  "vendor": "itch.io",
+  "vendor_slug": "itch",
+  "description": "Start here to find projects by category filters (for example free game assets tagged furniture).",
+  "tags": [
+    "api",
+    "itch",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "itch",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/itch/browse-projects"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "classification"
+    ],
+    "properties": {
+      "free": {
+        "type": "boolean",
+        "example": false,
+        "description": "Only free projects (the /free segment). Counts as one filter segment."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Page number, 36 projects per page. Pass the next_page from a previous response."
+      },
+      "sort": {
+        "type": "string",
+        "example": "newest",
+        "description": "Optional sort/collection segment. Counts as one filter segment."
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Tag slugs (see list_tags), at most two. Each counts as one filter segment."
+      },
+      "genre": {
+        "type": "string",
+        "description": "Genre slug without the genre- prefix, e.g. rpg, platformer, action. Counts as one filter segment. Pattern: ^[a-z0-9]+(-[a-z0-9]+)*$."
+      },
+      "classification": {
+        "type": "string",
+        "example": "games",
+        "description": "Browse section: games or game-assets."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# itch.io Browse Projects API\n\nReturns paginated lists of itch.io projects based on taxonomy filters such as classification, genre, tags, pricing, and sort order. It requires selecting a classification ('games' or 'game-assets') and accepts optional filtering criteria including up to two tags and a page number. Each response yields up to 36 project summaries containing pricing, platform support, creator metadata, and media links.\n\n## Use cases\n\n- Discover newly published free games within a specific genre like RPG or platformer.\n- Retrieve game assets tagged with specific categories such as furniture or 2D sprites.\n- Monitor active discounts and sales across popular simulation or action games.\n- Build a category-based discovery feed by stepping through successive project pages.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/itch/browse-projects\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"classification\": \"games\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `classification` | string | Yes | Browse section: games or game-assets. |\n| `free` | boolean | No | Only free projects (the /free segment). Counts as one filter segment. |\n| `genre` | string | No | Genre slug without the genre- prefix, e.g. rpg, platformer, action. Counts as one filter segment. Pattern: ^[a-z0-9]+(-[a-z0-9]+)*$. |\n| `page` | number | No | Page number, 36 projects per page. Pass the next_page from a previous response. |\n| `sort` | string | No | Optional sort/collection segment. Counts as one filter segment. |\n| `tags` | array<string> | No | Tag slugs (see list_tags), at most two. Each counts as one filter segment. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"classification\": \"games\",\n  \"next_page\": 2,\n  \"num_items\": 36,\n  \"observed_at_ms\": 1798474127946,\n  \"page\": 1,\n  \"path\": \"/games\",\n  \"projects\": [\n    {\n      \"creator\": {\n        \"name\": \"Remina\",\n        \"url\": \"https://hereisremina.itch.io\",\n        \"user_id\": \"11728634\"\n      },\n      \"game_id\": \"3213391\",\n      \"genre\": \"Visual Novel\",\n      \"has_gif\": true,\n      \"platforms\": [],\n      \"price_note\": null,\n      \"price_text\": null,\n      \"rating\": null,\n      \"sale_tag\": null,\n      \"sale_url\": null,\n      \"short_text\": \"A winter getaway takes a dangerous turn\",\n      \"thumbnail\": \"https://img.itch.zone/aW1nLzM0ODUwNjcxLmdpZg==/315x250%23c/0wCCwB.gif\",\n      \"title\": \"Chilling Devotion (Day 1-2 Update!)\",\n      \"url\": \"https://hereisremina.itch.io/chilling-devotion\"\n    }\n  ],\n  \"source_url\": \"https://itch.io/games?format=json\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `classification` | The browse category queried, such as 'games' or 'game-assets'. |\n| `next_page` | The integer page number to pass in subsequent requests to retrieve the next set of results, or null if no further pages exist. |\n| `num_items` | The number of project records returned in the current response page. |\n| `projects[].game_id` | The unique numerical identifier for the project on itch.io as a string. |\n| `projects[].title` | The display name of the project. |\n| `projects[].creator.name` | The username or display name of the project's developer or publisher. |\n| `projects[].platforms[]` | Supported operating systems or delivery methods, such as 'Play in browser' or 'Download for Windows'. |\n| `projects[].price_text` | The formatted minimum price string including currency symbol, or null if the item is free. |\n| `projects[].sale_tag` | The current discount percentage label (e.g., '-75%'), or null if the project is not on sale. |\n| `projects[].thumbnail` | The full HTTPS image URL for the project's cover thumbnail or animated GIF. |\n\n## Notes\n\n- Results are paginated at 36 items per page; supply the value from `next_page` to the `page` request parameter to fetch the next set.\n- The `tags` array accepts a maximum of two tag slugs, which can be looked up using [itch/list-tags](/apis/itch/list-tags).\n- For keyword-based queries rather than structured category browsing, use [itch/search-projects](/apis/itch/search-projects), or use [itch/get-project](/apis/itch/get-project) to view detailed metadata for an individual `game_id`.\n- Data comes from itch.io and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/itch/browse-projects",
+  "created_at": "2026-12-28T14:51:48.948Z"
+}

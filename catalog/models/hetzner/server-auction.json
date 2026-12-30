@@ -1,0 +1,104 @@
+{
+  "name": "hetzner/server-auction",
+  "display_name": "Hetzner pricing Server Auction",
+  "type": "api",
+  "vendor": "Hetzner pricing",
+  "vendor_slug": "hetzner",
+  "description": "Find available servers in the Hetzner Server Auction by CPU, RAM, and datacenter to return hardware specs, pricing, and scheduled price reductions.",
+  "tags": [
+    "api",
+    "hetzner",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "hetzner",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/hetzner/server-auction"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "ecc": {
+        "type": "boolean",
+        "example": false,
+        "description": "When true, keep only servers with ECC RAM."
+      },
+      "gpu": {
+        "type": "boolean",
+        "example": false,
+        "description": "When true, keep only servers listed with a GPU."
+      },
+      "sort": {
+        "type": "string",
+        "example": "price_asc",
+        "description": "Sort."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "`next_cursor` of the previous page. Pattern: ^[0-9]{1,6}$."
+      },
+      "currency": {
+        "type": "string",
+        "example": "EUR",
+        "description": "Currency."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 20,
+        "description": "Page size."
+      },
+      "cpu_vendor": {
+        "type": "string",
+        "example": "AMD",
+        "description": "Cpu vendor."
+      },
+      "datacenter": {
+        "type": "string",
+        "description": "Datacenter prefix: FSN, HEL, NBG, FSN1, or a hall such as FSN1-DC8. Pattern: ^[A-Za-z0-9-]+$."
+      },
+      "drive_type": {
+        "type": "string",
+        "example": "nvme",
+        "description": "Keep servers with at least one drive of this type."
+      },
+      "min_ram_gb": {
+        "type": "number",
+        "example": 10,
+        "description": "Min ram gb."
+      },
+      "min_storage_gb": {
+        "type": "number",
+        "example": 10,
+        "description": "Total installed storage in GB."
+      },
+      "max_monthly_price": {
+        "type": "number",
+        "example": 10,
+        "description": "Server monthly price (excluding IPv4 and VAT) in `currency`."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Hetzner pricing Server Auction API\n\nThis API searches available servers in the Hetzner Server Auction (Serverbörse), where prices for used dedicated hardware decrease over time until purchased. It accepts filtering parameters such as CPU vendor, minimum RAM, storage size, drive type, datacenter location, and maximum monthly price. The response includes detailed server hardware specifications, pricing, and upcoming reduction schedules.\n\n## Use cases\n\n- Find dedicated servers with at least 64 GB of RAM and NVMe storage in Helsinki under a specific monthly budget.\n- Monitor upcoming price reductions on specific Intel or AMD hardware configurations.\n- Locate budget-friendly storage servers with large HDD capacities for backup workloads.\n- Compare current auction prices against standard catalog rates using [hetzner/dedicated-servers](/apis/hetzner/dedicated-servers).\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/hetzner/server-auction\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cpu_vendor` | string | No | Cpu vendor. |\n| `currency` | string | No | Currency. |\n| `cursor` | string | No | `next_cursor` of the previous page. Pattern: ^[0-9]{1,6}$. |\n| `datacenter` | string | No | Datacenter prefix: FSN, HEL, NBG, FSN1, or a hall such as FSN1-DC8. Pattern: ^[A-Za-z0-9-]+$. |\n| `drive_type` | string | No | Keep servers with at least one drive of this type. |\n| `ecc` | boolean | No | When true, keep only servers with ECC RAM. |\n| `gpu` | boolean | No | When true, keep only servers listed with a GPU. |\n| `max_monthly_price` | number | No | Server monthly price (excluding IPv4 and VAT) in `currency`. |\n| `min_ram_gb` | number | No | Min ram gb. |\n| `min_storage_gb` | number | No | Total installed storage in GB. |\n| `page_size` | number | No | Page size. |\n| `sort` | string | No | Sort. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"auction_count\": 113,\n  \"count\": 20,\n  \"currency\": \"EUR\",\n  \"matching_count\": 113,\n  \"next_cursor\": \"20\",\n  \"observed_at_ms\": 1798474197114,\n  \"offset\": 0,\n  \"servers\": [\n    {\n      \"bandwidth_mbit\": 1000,\n      \"cpu\": {\n        \"count\": 1,\n        \"name\": \"Intel Core i7-6700\"\n      },\n      \"datacenter\": \"FSN1-DC1\",\n      \"description\": [\n        \"IPv4\"\n      ],\n      \"id\": 3134574,\n      \"ipv4\": {\n        \"amount\": 1,\n        \"hourly\": 0.0027,\n        \"monthly\": 1.7\n      },\n      \"next_price_reduction_at\": \"2026-12-29T10:28:32Z\",\n      \"next_price_reduction_in_s\": 65969,\n      \"price\": {\n        \"currency\": \"EUR\",\n        \"fixed\": false,\n        \"hourly\": 0.1346,\n        \"monthly\": 84,\n        \"setup\": 0\n      },\n      \"ram\": {\n        \"ecc\": false,\n        \"module_mb\": 16384,\n        \"modules\": 2,\n        \"total_gb\": 32\n      },\n      \"specials\": [\n        \"IPv4\"\n      ],\n      \"storage\": {\n        \"disk_count\": 2,\n        \"disks\": [\n          \"500 GB SSD\"\n        ],\n        \"hdd_gb\": [],\n        \"nvme_gb\": [],\n        \"sata_gb\": [\n          500\n        ],\n        \"total_gb\": 1000\n      },\n      \"traffic\": \"unlimited\"\n    }\n  ],\n  \"source_last_modified\": \"Mon, 28 Dec 2026 16:09:03 GMT\",\n  \"source_url\": \"https://www.hetzner.com/_resources/app/data/app/live_data_sb.json\",\n  \"vat_included\": false\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `auction_count` | Total number of servers currently available in the entire auction. |\n| `matching_count` | Number of auction servers matching the provided query filters. |\n| `next_cursor` | Numeric offset string used as the cursor parameter to retrieve the next page of results. |\n| `servers[].id` | Unique numeric identifier for the specific auction server listing. |\n| `servers[].datacenter` | Datacenter code and server room where the machine is located, such as FSN1-DC1. |\n| `servers[].next_price_reduction_at` | ISO 8601 UTC timestamp indicating when the server's price is scheduled to drop next. |\n| `servers[].price.monthly` | Base monthly server price in the requested currency, excluding VAT and additional IPv4 fees. |\n| `servers[].ipv4.monthly` | Monthly cost for the assigned IPv4 address in the specified currency. |\n| `servers[].ram.total_gb` | Total installed system memory in gigabytes. |\n| `servers[].storage.total_gb` | Total installed storage capacity across all drives in gigabytes. |\n\n## Notes\n\n- Pagination uses an offset-based `cursor` matching the numeric index of subsequent items, controlled by `page_size`.\n- Reported prices are net of VAT (`vat_included` is false) and separate from the dedicated IPv4 add-on fee.\n- The `datacenter` parameter accepts broad region prefixes (FSN, HEL, NBG) or specific hall identifiers (such as FSN1-DC8).\n- To calculate gross totals including regional taxes, query [hetzner/tax-rates](/apis/hetzner/tax-rates).\n- Data comes from Hetzner pricing and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/hetzner/server-auction",
+  "created_at": "2026-12-28T14:46:37.116Z"
+}

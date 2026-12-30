@@ -1,0 +1,79 @@
+{
+  "name": "pichau-com-br/category",
+  "display_name": "Pichau Category",
+  "type": "api",
+  "vendor": "Pichau",
+  "vendor_slug": "pichau-com-br",
+  "description": "Get product cards, stock status, promotions, and filter facets for a Pichau department by providing a category path or URL with pagination options.",
+  "tags": [
+    "api",
+    "pichau-com-br",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "pichau-com-br",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/pichau-com-br/category"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A pasted pichau.com.br category URL, e.g. https://www.pichau.com.br/hardware/placa-de-video. Give either path or url."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page number; 36 products per page."
+      },
+      "path": {
+        "type": "string",
+        "example": "hardware/placa-de-video",
+        "description": "Category path without leading slash, 1-4 slug segments, e.g. hardware/placa-de-video. Give either path or url."
+      },
+      "sort": {
+        "type": "string",
+        "example": "price-asc",
+        "description": "Sort order: price-asc, price-desc, name-asc or name-desc; omitted = the site's default order."
+      },
+      "limit": {
+        "type": "number",
+        "example": 36,
+        "description": "Return at most this many of the page's 36 cards (the page is fetched whole; items_on_page reports its size). Default 36."
+      },
+      "filters": {
+        "type": "object",
+        "description": "Aggregation filters as `<attribute_code>: <option value>` pairs taken from a previous result's facets, e.g. {\"marcas\": \"275\"} (brand Galax) or {\"category_uid\": \"MTk=\"}. Keys are lowercase attribute codes; values are option values. Passed through to the listing URL as query parameters."
+      },
+      "include_facets": {
+        "type": "boolean",
+        "example": false,
+        "description": "Include the facets (aggregations) block; false to keep the answer small."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Pichau Category API\n\nThe Pichau Category API returns paginated category metadata, product cards, and filter facets for a specified department on Pichau. It requires either a category relative path (such as 'hardware/placa-de-video') or a full category URL. The response includes up to 36 product listings per page along with pricing, stock status, promotions, and aggregation filters.\n\n## Use cases\n\n- Retrieve product listings and prices under specific hardware categories like graphics cards or processors.\n- Extract available category facets and attributes to power secondary filtering interfaces.\n- Collect category metadata including navigation breadcrumbs, category IDs, and total product counts.\n- Monitor stock status and promotional discounts across entire catalog departments.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/pichau-com-br/category\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"path\": \"hardware/placa-de-video\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `filters` | object | No | Aggregation filters as `<attribute_code>: <option value>` pairs taken from a previous result's facets, e.g. {\"marcas\": \"275\"} (brand Galax) or {\"category_uid\": \"MTk=\"}. Keys are lowercase attribute codes; values are option values. Passed through to the listing URL as query parameters. |\n| `include_facets` | boolean | No | Include the facets (aggregations) block; false to keep the answer small. |\n| `limit` | number | No | Return at most this many of the page's 36 cards (the page is fetched whole; items_on_page reports its size). Default 36. |\n| `page` | number | No | 1-based page number; 36 products per page. |\n| `path` | string | No | Category path without leading slash, 1-4 slug segments, e.g. hardware/placa-de-video. Give either path or url. |\n| `sort` | string | No | Sort order: price-asc, price-desc, name-asc or name-desc; omitted = the site's default order. |\n| `url` | string | No | A pasted pichau.com.br category URL, e.g. https://www.pichau.com.br/hardware/placa-de-video. Give either path or url. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"category\": {\n    \"breadcrumbs\": [\n      {\n        \"id\": 4,\n        \"name\": \"Hardware\",\n        \"url\": \"https://www.pichau.com.br/hardware\",\n        \"url_path\": \"hardware\"\n      }\n    ],\n    \"id\": 19,\n    \"meta_description\": \"Confira as melhores opções de placa de vídeo (VGA) para notebook ou PC aqui na Pichau. NVidia, AMD, Intel Arc, Melhores marcas!\",\n    \"meta_title\": \"Placas de Vídeo: Confira as Melhores Opções do Mercado | Pichau\",\n    \"name\": \"Placa de Vídeo\",\n    \"product_count\": 960,\n    \"url\": \"https://www.pichau.com.br/hardware/placa-de-video\",\n    \"url_key\": \"placa-de-video\",\n    \"url_path\": \"hardware/placa-de-video\"\n  },\n  \"current_page\": 1,\n  \"facets\": [\n    {\n      \"code\": \"price\",\n      \"label\": \"Price\",\n      \"options\": [\n        {\n          \"count\": 882,\n          \"label\": \"0-100000\",\n          \"value\": \"0_100000\"\n        }\n      ]\n    }\n  ],\n  \"filters\": [],\n  \"items\": [\n    {\n      \"brand\": {\n        \"id\": 213,\n        \"name\": \"Vinik \",\n        \"url_key\": \"vinik\"\n      },\n      \"categories\": [\n        {\n          \"name\": \"Hardware\",\n          \"url\": \"https://www.pichau.com.br/hardware\",\n          \"url_path\": \"hardware\"\n        }\n      ],\n      \"club_exclusive\": false,\n      \"distribution_center\": \"santa-catarina\",\n      \"gtin\": \"7908445451704\",\n      \"id\": 69374,\n      \"image_url\": \"https://media.pichau.com.br/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/g/p/gpuvkr52302gbbh34.jpg\",\n      \"in_stock\": true,\n      \"is_openbox\": false,\n      \"is_presale\": false,\n      \"labels\": [\n        \"Frete Grátis: Sul e Sudeste\"\n      ],\n      \"name\": \"Placa de Video Vinik Radeon R5 230, 2GB, GDDR3, Low Profile, 64-bit, GPUVKR52302GBH3\",\n      \"only_x_left_in_stock\": null,\n      \"price\": {\n        \"base\": 423.52,\n        \"cash\": 279.99,\n        \"cash_discount_percent\": 15,\n        \"cash_method\": \"PIX\",\n        \"currency\": \"BRL\",\n        \"final\": 329.4,\n        \"max_installments\": 12,\n        \"min_installment\": 27.45\n      },\n      \"product_type\": \"SimpleProduct\",\n      \"promotion\": null,\n      \"rating\": {\n        \"count\": null,\n        \"percent\": null\n      },\n      \"sku\": \"GPUVKR52302GBH3\",\n      \"stock_status\": \"IN_STOCK\",\n      \"url\": \"https://www.pichau.com.br/placa-de-video-vinik-radeon-r5-230-2gb-gddr3-low-profile-64-bit-gpuvkr52302gbh3\",\n      \"url_key\": \"placa-de-video-vinik-radeon-r5-230-2gb-gddr3-low-profile-64-bit-gpuvkr52302gbh3\",\n      \"warranty\": \"12 Meses\"\n    }\n  ],\n  \"items_on_page\": 36,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798477348344,\n  \"page\": 1,\n  \"page_size\": 36,\n  \"path\": \"hardware/placa-de-video\",\n  \"sort\": null,\n  \"total_count\": 885,\n  \"total_pages\": 25,\n  \"url\": \"https://www.pichau.com.br/hardware/placa-de-video\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `category.breadcrumbs[].name` | Display name of a parent category in the navigational hierarchy. |\n| `category.product_count` | Total number of products assigned to this category. |\n| `facets[].code` | Attribute identifier key used to apply facet filtering on subsequent requests. |\n| `facets[].options[].value` | Value identifier to pass under the filters parameter for this facet option. |\n| `items[].sku` | Stock keeping unit identifier for the product item. |\n| `items[].price.cash` | Discounted purchase price in Brazilian Real (BRL) when paying via instant cash methods like PIX. |\n| `items[].price.final` | Standard full purchase price in Brazilian Real (BRL). |\n| `items[].stock_status` | Current product availability state, such as 'IN_STOCK'. |\n| `items[].promotion.discount_percent` | Active promotional discount rate expressed as a percentage. |\n| `total_pages` | Total number of available pages based on the 36-item default page size. |\n\n## Notes\n\n- You must supply either `path` (without a leading slash) or `url`; both accept nested categories up to 4 slug levels deep.\n- Pagination is 1-based with a default of 36 items per page; use the `limit` parameter to restrict the count of returned cards.\n- Set `include_facets` to false to reduce payload size when filter options are not required.\n- To retrieve detailed specs, warranties, or media for a single item found in the listing, pass its URL to [pichau-com-br/product](/apis/pichau-com-br/product).\n- Data comes from Pichau and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/pichau-com-br/category",
+  "created_at": "2026-12-28T15:13:42.872Z"
+}

@@ -1,0 +1,87 @@
+{
+  "name": "afcd-foodstandards-gov-au/foods-by-nutrient",
+  "display_name": "Australian Food Composition Database Foods by Nutrient",
+  "type": "api",
+  "vendor": "Australian Food Composition Database",
+  "vendor_slug": "afcd-foodstandards-gov-au",
+  "description": "Get food nutrient concentrations per 100g from the AFCD by nutrient ID. Filter results by food group, sub-group, or keyword, and sort by value or name.",
+  "tags": [
+    "api",
+    "afcd-foodstandards-gov-au",
+    "places"
+  ],
+  "capabilities": [
+    "api",
+    "afcd-foodstandards-gov-au",
+    "places"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/afcd-foodstandards-gov-au/foods-by-nutrient"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "nutrient_id"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page of the client-side paginated result (the API returns the whole list)."
+      },
+      "sort": {
+        "type": "string",
+        "example": "value_desc",
+        "description": "Row order: value_desc (default), value_asc or name (AFCD alphabetical)."
+      },
+      "query": {
+        "type": "string",
+        "description": "Case-insensitive substring matched against the food name and inclusions."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 50,
+        "description": "Rows per page (1-200)."
+      },
+      "nutrient_id": {
+        "type": "string",
+        "example": "FE",
+        "description": "AFCD nutrient code from list_nutrients (e.g. FE, NA, PROT, ENERGY-04, 'ENERGY - AHS'); case-insensitive."
+      },
+      "food_group_id": {
+        "type": "number",
+        "example": 10,
+        "description": "Restrict to one AFCD food group (see list_food_groups); joins the food catalogue."
+      },
+      "sub_food_group_id": {
+        "type": "number",
+        "example": 10,
+        "description": "Restrict to one AFCD sub food group (see list_food_groups); joins the food catalogue."
+      },
+      "include_food_groups": {
+        "type": "boolean",
+        "example": false,
+        "description": "Fill the food group fields of every row by joining the food catalogue even without a group filter (one extra request)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Australian Food Composition Database Foods by Nutrient API\n\nThis API returns nutrient concentrations per 100 grams across all items in the Australian Food Composition Database (AFCD) along with metadata for the selected nutrient. It requires a valid `nutrient_id` and can be filtered by food group, sub-group, or name substring. Results can be sorted by value or name and are paginated.\n\n## Use cases\n\n- Ranking foods from highest to lowest concentration for a target nutrient like protein or dietary fiber.\n- Comparing sodium content across items within a single category by filtering with `sub_food_group_id`.\n- Searching for high-iron foods matching a specific search keyword such as \"cereal\" or \"spinach\".\n- Extracting standardized nutrient values per 100 g across the full database for recipe analysis or dietary modeling.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/afcd-foodstandards-gov-au/foods-by-nutrient\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"nutrient_id\": \"FE\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `food_group_id` | number | No | Restrict to one AFCD food group (see list_food_groups); joins the food catalogue. |\n| `include_food_groups` | boolean | No | Fill the food group fields of every row by joining the food catalogue even without a group filter (one extra request). |\n| `nutrient_id` | string | Yes | AFCD nutrient code from list_nutrients (e.g. FE, NA, PROT, ENERGY-04, 'ENERGY - AHS'); case-insensitive. |\n| `page` | number | No | 1-based page of the client-side paginated result (the API returns the whole list). |\n| `page_size` | number | No | Rows per page (1-200). |\n| `query` | string | No | Case-insensitive substring matched against the food name and inclusions. |\n| `sort` | string | No | Row order: value_desc (default), value_asc or name (AFCD alphabetical). |\n| `sub_food_group_id` | number | No | Restrict to one AFCD sub food group (see list_food_groups); joins the food catalogue. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"catalogue_size\": 1588,\n  \"food_group_id\": null,\n  \"foods\": [\n    {\n      \"food_group\": null,\n      \"food_group_id\": null,\n      \"inclusions\": null,\n      \"name\": \"Thyme, dried, ground\",\n      \"pfk\": \"F009160\",\n      \"sub_food_group\": null,\n      \"sub_food_group_id\": null,\n      \"units\": \"mg\",\n      \"url\": \"https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd/search/food/F009160\",\n      \"value_per_100\": 123.6\n    }\n  ],\n  \"nutrient\": {\n    \"decimal_places\": 2,\n    \"definition\": \"Determined largely by using inductively coupled plasma mass spectrometry (ICP-MS).\",\n    \"name\": \"Iron (Fe)\",\n    \"nutrient_id\": \"FE\",\n    \"order_by\": 60,\n    \"units\": \"mg\"\n  },\n  \"observed_at_ms\": 1798475796636,\n  \"page\": 1,\n  \"page_size\": 50,\n  \"query\": null,\n  \"sort\": \"value_desc\",\n  \"source_url\": \"https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd/search/api/nutrients/FE\",\n  \"sub_food_group_id\": null,\n  \"total_matches\": 1588,\n  \"total_pages\": 32\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `catalogue_size` | Total count of food items present in the entire AFCD database. |\n| `total_matches` | Number of food items matching the query and category filter criteria. |\n| `foods[].pfk` | Unique primary food key assigned to the food item by the AFCD. |\n| `foods[].name` | Full descriptive name of the food item. |\n| `foods[].value_per_100` | Amount of the nutrient present per 100 grams of the edible portion. |\n| `foods[].units` | Unit of measurement for the nutrient value, such as \"mg\" or \"g\". |\n| `foods[].url` | Web link to the official public AFCD entry for this specific food. |\n| `nutrient.name` | Display name of the queried nutrient, including common abbreviations or chemical symbols. |\n| `nutrient.definition` | Analytical or calculation method used to derive the nutrient values. |\n\n## Notes\n\n- Nutrient codes are case-insensitive and can be discovered using [afcd-foodstandards-gov-au/list-nutrients](/apis/afcd-foodstandards-gov-au/list-nutrients).\n- Filter parameters `food_group_id` and `sub_food_group_id` accept IDs available from [afcd-foodstandards-gov-au/list-food-groups](/apis/afcd-foodstandards-gov-au/list-food-groups).\n- By default, results are ordered by `value_desc`; other accepted sort options are `value_asc` and `name`.\n- The `page_size` parameter accepts values between 1 and 200, and group name strings remain null unless a category filter is applied or `include_food_groups` is set to true.\n- Data comes from Australian Food Composition Database and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/afcd-foodstandards-gov-au/foods-by-nutrient",
+  "created_at": "2026-12-28T13:53:52.959Z"
+}

@@ -1,0 +1,73 @@
+{
+  "name": "hibid/auctioneers",
+  "display_name": "HiBid Auctioneers",
+  "type": "api",
+  "vendor": "HiBid",
+  "vendor_slug": "hibid",
+  "description": "To find an auctioneer_id for `search_auctions`, or to resolve an auctioneer subdomain (its site id) to the company record.",
+  "tags": [
+    "api",
+    "hibid",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "hibid",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/hibid/auctioneers"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "An auctioneer page URL, https://hibid.com/auctioneer/{id}/{slug}, optionally with HiBid's region prefix."
+      },
+      "name": {
+        "type": "string",
+        "description": "Company name or its beginning (wildcard match)."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Page."
+      },
+      "state": {
+        "type": "string",
+        "description": "Two-letter US state or Canadian province code. Pattern: ^[A-Za-z]{2}$."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 25,
+        "description": "Page size."
+      },
+      "auctioneer_id": {
+        "type": "string",
+        "example": "87212",
+        "description": "Look up one auction company by HiBid company id, e.g. 87212. Pattern: ^[0-9]{1,12}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# HiBid Auctioneers API\n\nThe HiBid Auctioneers API queries the HiBid auction company directory to return business profiles, contact details, and locations. It accepts filters such as an auctioneer ID, company name prefix, state or province code, or a full auctioneer URL. Use it to resolve company identifiers or discover auction houses operating in specific regions.\n\n## Use cases\n\n- Find an auctioneer ID to filter events in [hibid/search-auctions](/apis/hibid/search-auctions).\n- Resolve a HiBid auctioneer profile URL to its canonical company details and identifiers.\n- Look up verified contact information, phone numbers, and physical addresses for an auction house.\n- Search for active auction companies located within a specific US state or Canadian province.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/hibid/auctioneers\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"auctioneer_id\": \"87212\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `auctioneer_id` | string | No | Look up one auction company by HiBid company id, e.g. 87212. Pattern: ^[0-9]{1,12}$. |\n| `name` | string | No | Company name or its beginning (wildcard match). |\n| `page` | number | No | Page. |\n| `page_size` | number | No | Page size. |\n| `state` | string | No | Two-letter US state or Canadian province code. Pattern: ^[A-Za-z]{2}$. |\n| `url` | string | No | An auctioneer page URL, https://hibid.com/auctioneer/{id}/{slug}, optionally with HiBid's region prefix. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"auctioneers\": [\n    {\n      \"address\": \"162 Charlotte St Uptown\",\n      \"city\": \"Saint John\",\n      \"country\": \"Canada\",\n      \"id\": \"87212\",\n      \"logo_url\": \"https://cdn.hibid.com/img.axd?id=8349360976&wid=&rwl=false&p=&ext=&w=1136&h=640&t=&lp=&c=true&wt=false&sz=MAX&checksum=7BlXDHOQ24YnRdR7olMWcj6jVkUr%2bDUT\",\n      \"name\": \"Citadel Gallery Auctions\",\n      \"phone\": \"506-651-0318 / 506-642-9004\",\n      \"postal_code\": \"E2L 2J7\",\n      \"state\": \"NB\",\n      \"url\": \"https://hibid.com/auctioneer/87212\",\n      \"website\": \"www.citadelgalleryauctions.com\"\n    }\n  ],\n  \"count\": 1,\n  \"filters\": {\n    \"auctioneer_id\": \"87212\",\n    \"name\": null,\n    \"state\": null\n  },\n  \"has_next\": false,\n  \"next_page\": null,\n  \"observed_at_ms\": 1798477224307,\n  \"page\": 1,\n  \"page_size\": 1,\n  \"total_count\": 1\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `auctioneers[].id` | Unique HiBid numerical identifier for the auction company as a string. |\n| `auctioneers[].name` | The legal or operating business name of the auctioneer. |\n| `auctioneers[].address` | Street address of the auctioneer's physical location or office. |\n| `auctioneers[].city` | City name where the auctioneer is located. |\n| `auctioneers[].state` | Two-letter abbreviation of the US state or Canadian province. |\n| `auctioneers[].postal_code` | Postal or ZIP code of the business address. |\n| `auctioneers[].phone` | Primary business phone numbers, often separated by a slash. |\n| `auctioneers[].logo_url` | Direct URL to the company's hosted logo image asset. |\n| `auctioneers[].website` | External website URL for the auction company. |\n| `total_count` | Total number of auctioneer records matching the submitted query parameters. |\n\n## Notes\n\n- State filters require a standard two-letter US state or Canadian province code (e.g., 'NB', 'CA').\n- Auctioneer IDs are numeric strings up to 12 digits that can be passed directly into [hibid/search-auctions](/apis/hibid/search-auctions).\n- Pagination is handled using the 'page' and 'page_size' parameters, with pagination state tracked via 'has_next' and 'next_page'.\n- Data comes from HiBid and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/hibid/auctioneers",
+  "created_at": "2026-12-28T14:46:58.916Z"
+}

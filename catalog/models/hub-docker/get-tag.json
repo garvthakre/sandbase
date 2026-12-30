@@ -1,0 +1,64 @@
+{
+  "name": "hub-docker/get-tag",
+  "display_name": "Docker Hub Get Tag",
+  "type": "api",
+  "vendor": "Docker Hub",
+  "vendor_slug": "hub-docker",
+  "description": "Resolve a tag such as `latest` to its digests and supported architectures, or check when a specific tag was last pushed.",
+  "tags": [
+    "api",
+    "hub-docker",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "hub-docker",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/hub-docker/get-tag"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "repository",
+      "tag"
+    ],
+    "properties": {
+      "tag": {
+        "type": "string",
+        "example": "latest",
+        "description": "Tag name exactly as Docker Hub lists it (e.g. `latest`, `1.29.1-alpine`). Pattern: ^[A-Za-z0-9_][A-Za-z0-9_.-]*$."
+      },
+      "namespace": {
+        "type": "string",
+        "example": "library",
+        "description": "Docker Hub namespace: an organization or user name; `library` for Docker Official Images. Pattern: ^[a-z0-9]+(?:[._-][a-z0-9]+)*$."
+      },
+      "repository": {
+        "type": "string",
+        "example": "nginx",
+        "description": "Repository name within the namespace (e.g. `nginx`, `grafana`). Pattern: ^[a-z0-9]+(?:[._-][a-z0-9]+)*$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Docker Hub Get Tag API\n\nThis API retrieves metadata for a specific tag within a Docker Hub repository. It returns manifest digests, push and pull timestamps, media types, and per-platform image specifications. The endpoint requires a namespace, a repository name, and the exact tag name.\n\n## Use cases\n\n- Resolving a mutable tag like latest to its immutable manifest digest.\n- Checking which CPU architectures and operating systems are supported by a specific release.\n- Verifying the timestamp and size of an image before initiating deployment workflows.\n- Monitoring tag status and identifying the user account that published the last update.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/hub-docker/get-tag\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"repository\": \"nginx\", \"tag\": \"latest\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `namespace` | string | No | Docker Hub namespace: an organization or user name; `library` for Docker Official Images. Pattern: ^[a-z0-9]+(?:[._-][a-z0-9]+)*$. |\n| `repository` | string | Yes | Repository name within the namespace (e.g. `nginx`, `grafana`). Pattern: ^[a-z0-9]+(?:[._-][a-z0-9]+)*$. |\n| `tag` | string | Yes | Tag name exactly as Docker Hub lists it (e.g. `latest`, `1.29.1-alpine`). Pattern: ^[A-Za-z0-9_][A-Za-z0-9_.-]*$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"content_type\": \"image\",\n  \"digest\": \"sha256:d7651a0bea498cc758e97b83fd83bfd43971169f4a5ef8009ccda1cec48813e7\",\n  \"full_size\": 64035074,\n  \"id\": 19451,\n  \"images\": [\n    {\n      \"architecture\": \"amd64\",\n      \"digest\": \"sha256:144b24fd704def7924df78fac0fc838b95c576bdf332d36884b285eca2a010ad\",\n      \"last_pulled\": \"2026-12-28T16:11:19.732170016Z\",\n      \"last_pushed\": \"2026-12-19T07:50:20.990066384Z\",\n      \"os\": \"linux\",\n      \"os_version\": null,\n      \"size\": 64035074,\n      \"status\": \"active\",\n      \"variant\": null\n    }\n  ],\n  \"last_updated\": \"2026-12-19T10:52:22.665516Z\",\n  \"last_updater_username\": \"doijanky\",\n  \"media_type\": \"application/vnd.oci.image.index.v1+json\",\n  \"name\": \"latest\",\n  \"namespace\": \"library\",\n  \"observed_at_ms\": 1798475372059,\n  \"repository\": \"nginx\",\n  \"source_url\": \"https://hub.docker.com/v2/repositories/library/nginx/tags/latest\",\n  \"tag_last_pulled\": \"2026-12-28T16:19:12.46235661Z\",\n  \"tag_last_pushed\": \"2026-12-19T10:52:22.665516Z\",\n  \"tag_status\": \"active\",\n  \"url\": \"https://hub.docker.com/_/nginx/tags?name=latest\",\n  \"v2\": true\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `digest` | The overall manifest list or image manifest SHA-256 digest string. |\n| `media_type` | The MIME type of the image manifest or manifest list, such as an OCI image index. |\n| `tag_last_pushed` | The ISO 8601 UTC timestamp indicating when the tag was most recently pushed. |\n| `last_updater_username` | The Docker Hub username of the account that last updated the tag. |\n| `images[].architecture` | The target CPU architecture for the image, such as amd64, 386, or ppc64le. |\n| `images[].os` | The operating system for the specific image build, such as linux. |\n| `images[].digest` | The specific SHA-256 content digest for that platform's image layer manifest. |\n| `images[].size` | The uncompressed or compressed layer size for that platform's image in bytes. |\n\n## Notes\n\n- For Docker Official Images, set the namespace parameter to 'library'.\n- Tag names must match Docker tag syntax and are case-sensitive.\n- To discover available tag names for a repository before calling this endpoint, use [hub-docker/list-tags](/apis/hub-docker/list-tags).\n- Data comes from Docker Hub and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/hub-docker/get-tag",
+  "created_at": "2026-12-28T14:49:41.684Z"
+}

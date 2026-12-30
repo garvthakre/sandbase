@@ -1,0 +1,69 @@
+{
+  "name": "seatgeek/search-venues",
+  "display_name": "SeatGeek Search Venues",
+  "type": "api",
+  "vendor": "SeatGeek",
+  "vendor_slug": "seatgeek",
+  "description": "Find a venue id by name or list venues in a city before listing events at a venue.",
+  "tags": [
+    "api",
+    "seatgeek",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "seatgeek",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/seatgeek/search-venues"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "city": {
+        "type": "string",
+        "description": "City name, e.g. chicago."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page; use next_page from the previous call."
+      },
+      "query": {
+        "type": "string",
+        "example": "Yankee Stadium",
+        "description": "Free-text venue name."
+      },
+      "state": {
+        "type": "string",
+        "description": "Two-letter state/province code, e.g. IL; only meaningful with city. Pattern: ^[A-Za-z]{2}$."
+      },
+      "per_page": {
+        "type": "number",
+        "example": 20,
+        "description": "Results per page; the API caps at 100."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# SeatGeek Search Venues API\n\nThe SeatGeek Search Venues API searches for event venues and returns matching records with their IDs, geographic coordinates, physical addresses, capacity, and counts of upcoming events. Queries can be filtered using a free-text name search or filtered geographically by city and a two-letter state code. Results support pagination using page numbers and result counts per page.\n\n## Use cases\n\n- Look up a venue ID by name to query its upcoming events with [seatgeek/search-events](/apis/seatgeek/search-events).\n- List all recognized event venues within a specific city and state.\n- Retrieve the seating capacity and exact street address for a known venue.\n- Check whether a specific venue currently has scheduled events before retrieving full venue details.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/seatgeek/search-venues\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"Yankee Stadium\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `city` | string | No | City name, e.g. chicago. |\n| `page` | number | No | 1-based page; use next_page from the previous call. |\n| `per_page` | number | No | Results per page; the API caps at 100. |\n| `query` | string | No | Free-text venue name. |\n| `state` | string | No | Two-letter state/province code, e.g. IL; only meaningful with city. Pattern: ^[A-Za-z]{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"filters\": {\n    \"city\": null,\n    \"query\": \"Yankee Stadium\",\n    \"state\": null\n  },\n  \"next_page\": null,\n  \"observed_at_ms\": 1798442668385,\n  \"page\": 1,\n  \"per_page\": 20,\n  \"returned\": 2,\n  \"source_url\": \"https://api.seatgeek.com/2/venues?client_id=MTY2MnwxMzgzMzIwMTU4&q=Yankee+Stadium&per_page=20&page=1\",\n  \"total\": 2,\n  \"venues\": [\n    {\n      \"address\": \"1 East 161st Street\",\n      \"capacity\": 47309,\n      \"city\": \"Bronx\",\n      \"country\": \"US\",\n      \"display_location\": \"Bronx, NY\",\n      \"extended_address\": \"Bronx, NY 10451\",\n      \"has_upcoming_events\": true,\n      \"id\": 8,\n      \"latitude\": 40.8296,\n      \"longitude\": -73.9262,\n      \"name\": \"Yankee Stadium\",\n      \"num_upcoming_events\": 90,\n      \"postal_code\": \"10451\",\n      \"slug\": \"yankee-stadium\",\n      \"state\": \"NY\",\n      \"timezone\": \"America/New_York\",\n      \"url\": \"https://seatgeek.com/venues/yankee-stadium/tickets\"\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `next_page` | The page number for the next set of results, or null if no further pages exist. |\n| `total` | The total number of venues matching the query criteria across all pages. |\n| `venues[].id` | The unique integer identifier for the venue, used to query venue details or filter events. |\n| `venues[].name` | The official display name of the venue. |\n| `venues[].capacity` | The total seating capacity of the venue as an integer, or 0 if unrecorded. |\n| `venues[].address` | The street address of the venue. |\n| `venues[].display_location` | The city and state of the venue formatted as a single string, such as 'Bronx, NY'. |\n| `venues[].timezone` | The IANA time zone identifier where the venue is located, such as 'America/New_York'. |\n| `venues[].has_upcoming_events` | A boolean indicating whether the venue currently has one or more events scheduled. |\n| `venues[].num_upcoming_events` | The integer count of upcoming scheduled events at the venue. |\n\n## Notes\n\n- Pagination is 1-based; set `per_page` up to a maximum of 100, and pass `next_page` as `page` in subsequent requests.\n- The `state` parameter requires a two-letter abbreviation (matching `^[A-Za-z]{2}$`) and is only evaluated when a `city` is also provided.\n- Use the returned `venues[].id` with [seatgeek/venue](/apis/seatgeek/venue) to fetch complete profile details or [seatgeek/search-events](/apis/seatgeek/search-events) to find tickets at the location.\n- Data comes from SeatGeek and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/seatgeek/search-venues",
+  "created_at": "2026-12-28T05:30:02.017Z"
+}

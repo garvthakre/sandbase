@@ -1,0 +1,82 @@
+{
+  "name": "servicodados-ibge-gov-br/agregados",
+  "display_name": "IBGE service data API Agregados",
+  "type": "api",
+  "vendor": "IBGE service data API",
+  "vendor_slug": "servicodados-ibge-gov-br",
+  "description": "Find the agregado id (and then, with agregado_metadados, the variable and classification ids) before calling agregado_dados.",
+  "tags": [
+    "api",
+    "servicodados-ibge-gov-br",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "servicodados-ibge-gov-br",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/servicodados-ibge-gov-br/agregados"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 50,
+        "description": "Rows per page (default 50)."
+      },
+      "nivel": {
+        "type": "string",
+        "description": "Territorial level the table must offer: N1 Brazil, N2 macro-region, N3 UF, N6 municipality... Pattern: ^N[0-9]{1,3}$."
+      },
+      "query": {
+        "type": "string",
+        "description": "Substring matched (case- and accent-insensitive) against the table name or the survey name, e.g. `ipca`, `populacao residente estimada`."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "next_offset from the previous page."
+      },
+      "assunto": {
+        "type": "number",
+        "example": 148,
+        "description": "Subject id (e.g. 148). See the agregados docs for the list."
+      },
+      "periodo": {
+        "type": "string",
+        "description": "Period the table must cover (e.g. 2024 or 202401). Pattern: ^[0-9]{4,6}$."
+      },
+      "classificacao": {
+        "type": "number",
+        "example": 10,
+        "description": "Classification id the table must carry."
+      },
+      "periodicidade": {
+        "type": "string",
+        "description": "Periodicity code: P1 annual, P5 monthly, P8 quarterly, P13 census... Pattern: ^P[0-9]{1,2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# IBGE service data API Agregados API\n\nThis endpoint searches and filters the IBGE SIDRA catalog of statistical aggregate tables (agregados). It returns a paginated list of tables matching server-side criteria such as subject, geographic level, and periodicity, or a client-side text query. You must provide at least one filter parameter or text query to narrow down the ~8,000 available tables.\n\n## Use cases\n\n- Locate the table ID for a specific survey topic like water treatment or basic sanitation.\n- Filter available tables that provide municipal-level (N6) statistics for a specific subject.\n- Find tables covering quarterly or monthly indicators using periodicity codes like P5 or P8.\n- Retrieve the table identifier needed to query metadata and data in downstream SIDRA endpoints.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/servicodados-ibge-gov-br/agregados\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"assunto\": 148}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `assunto` | number | No | Subject id (e.g. 148). See the agregados docs for the list. |\n| `classificacao` | number | No | Classification id the table must carry. |\n| `limit` | number | No | Rows per page (default 50). |\n| `nivel` | string | No | Territorial level the table must offer: N1 Brazil, N2 macro-region, N3 UF, N6 municipality... Pattern: ^N[0-9]{1,3}$. |\n| `offset` | number | No | next_offset from the previous page. |\n| `periodicidade` | string | No | Periodicity code: P1 annual, P5 monthly, P8 quarterly, P13 census... Pattern: ^P[0-9]{1,2}$. |\n| `periodo` | string | No | Period the table must cover (e.g. 2024 or 202401). Pattern: ^[0-9]{4,6}$. |\n| `query` | string | No | Substring matched (case- and accent-insensitive) against the table name or the survey name, e.g. `ipca`, `populacao residente estimada`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 50,\n  \"items\": [\n    {\n      \"id\": \"1364\",\n      \"nome\": \"Número de municípios, total e os com serviço de abastecimento de água, por tipo de tratamento da água\",\n      \"pesquisa_id\": \"SB\",\n      \"pesquisa_nome\": \"Pesquisa Nacional de Saneamento Básico\",\n      \"url\": \"https://sidra.ibge.gov.br/tabela/1364\"\n    }\n  ],\n  \"next_offset\": 50,\n  \"observed_at_ms\": 1798477805776,\n  \"source_url\": \"https://servicodados.ibge.gov.br/api/v3/agregados?assunto=148\",\n  \"total\": 83\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of table records returned in the current response page. |\n| `items[]` | List of aggregate table definitions matching the search criteria. |\n| `items[].id` | The unique numeric identifier of the SIDRA aggregate table, represented as a string. |\n| `items[].nome` | The descriptive title of the aggregate table. |\n| `items[].pesquisa_id` | The short code identifying the survey source, such as 'SB' for basic sanitation. |\n| `items[].pesquisa_nome` | The full name of the survey that generated the table. |\n| `items[].url` | Direct URL to view the table on the public IBGE SIDRA web portal. |\n| `next_offset` | The offset value to pass into the next request to fetch the subsequent page of results. |\n| `total` | The total number of tables matching the query across all pages. |\n\n## Notes\n\n- Results do not include variable or period details; use [servicodados-ibge-gov-br/agregado-metadados](/apis/servicodados-ibge-gov-br/agregado-metadados) with the returned `id` to discover available variables and classifications.\n- Filter by territorial level using strings formatted as `N` followed by digits (e.g., `N1` for Brazil, `N6` for municipalities), and periodicity with `P` followed by digits (e.g., `P1` for annual, `P5` for monthly).\n- Pagination is controlled via `limit` (default 50) and `offset`, where the next page index is provided by `next_offset`.\n- Data comes from IBGE service data API and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/servicodados-ibge-gov-br/agregados",
+  "created_at": "2026-12-28T15:25:10.774Z"
+}

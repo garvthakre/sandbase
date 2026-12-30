@@ -1,0 +1,63 @@
+{
+  "name": "amazon-it/search",
+  "display_name": "Amazon Italy Search",
+  "type": "api",
+  "vendor": "Amazon Italy",
+  "vendor_slug": "amazon-it",
+  "description": "Search Amazon.it by keyword and return one result page: ASIN, title, EUR price and struck list price, rating and rating count, Prime badge, status badge, delivery text, sponsored flag and product URL.",
+  "tags": [
+    "api",
+    "amazon-it",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "amazon-it",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/amazon-it/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Page."
+      },
+      "query": {
+        "type": "string",
+        "example": "cavo camera raspberry pi 4 15 pin",
+        "description": "Search keywords, as typed in the Amazon.it search box."
+      },
+      "deliver_to_italy": {
+        "type": "boolean",
+        "example": false,
+        "description": "Move the guest session's delivery location to Italy before reading the page (one extra request pair), so Italian offers, prices, delivery promises and Prime eligibility are shown. False keeps Amazon's default location for the leased exit (outside Italy: export catalogue, 'Amazon US' offers)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Amazon Italy Search API\n\nThis API queries Amazon Italy (Amazon.it) by keyword and retrieves a single page of product search results. It returns core item details including ASINs, titles, EUR prices, list prices, review ratings, Prime eligibility, and delivery estimates. Requests accept a search query string, an optional page number, and a flag to set an Italian delivery location.\n\n## Use cases\n\n- Monitor competitor pricing and product visibility across keyword search results on Amazon Italy.\n- Track Prime badge availability and estimated delivery speed for relevant product listings.\n- Collect ASINs matching specific search terms to fetch detailed product specs using the product API.\n- Identify sponsored search placements versus organic search rankings for target search queries.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/amazon-it/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"cavo camera raspberry pi 4 15 pin\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `deliver_to_italy` | boolean | No | Move the guest session's delivery location to Italy before reading the page (one extra request pair), so Italian offers, prices, delivery promises and Prime eligibility are shown. False keeps Amazon's default location for the leased exit (outside Italy: export catalogue, 'Amazon US' offers). |\n| `page` | number | No | Page. |\n| `query` | string | Yes | Search keywords, as typed in the Amazon.it search box. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 48,\n  \"country\": \"IT\",\n  \"deliver_to_italy\": true,\n  \"delivery_location\": \"Il tuo indirizzo di consegna: 26100\",\n  \"has_more\": true,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798473876400,\n  \"page\": 1,\n  \"query\": \"cavo camera raspberry pi 4 15 pin\",\n  \"results\": [\n    {\n      \"asin\": \"B0DQBHNT9C\",\n      \"badge\": null,\n      \"delivery_text\": \"Consegna GRATUITA sab, 2 gen sul tuo primo ordine idoneo\",\n      \"image_url\": \"https://m.media-amazon.com/images/I/61iQbQpq2-L._AC_UL320_.jpg\",\n      \"list_price\": {\n        \"amount\": 12.99,\n        \"currency\": \"EUR\",\n        \"display\": \"12,99 €\"\n      },\n      \"price\": {\n        \"amount\": 9.99,\n        \"currency\": \"EUR\",\n        \"display\": \"9,99 €\"\n      },\n      \"prime\": false,\n      \"rating\": 4.8,\n      \"rating_count\": 11,\n      \"sponsored\": false,\n      \"title\": \"ZDE 2 pezzi 30CM cavi per fotocamera CSI FPC per Raspberry Pi 5 Zero Zero W Ribbon Flex Extension Cable Adapter 15 Pin a 22 Pin\",\n      \"url\": \"https://www.amazon.it/dp/B0DQBHNT9C\"\n    }\n  ],\n  \"results_text\": \"1-48 dei 101 risultati in\",\n  \"total_is_lower_bound\": false,\n  \"total_results\": 101,\n  \"url\": \"https://www.amazon.it/s?k=cavo+camera+raspberry+pi+4+15+pin&page=1\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `results[].asin` | The unique 10-character Amazon Standard Identification Number for the listing. |\n| `results[].title` | The complete title of the product listing as displayed in the search results. |\n| `results[].price` | The current selling price in EUR, including numeric amount, currency code, and formatted text. |\n| `results[].list_price` | The original or struck-through reference price in EUR, which may be null if no discount applies. |\n| `results[].rating` | The average customer review score on a 5-star scale. |\n| `results[].rating_count` | The total number of customer reviews and ratings submitted for the product. |\n| `results[].prime` | A boolean indicating whether the item is eligible for Amazon Prime shipping. |\n| `results[].sponsored` | A boolean flag indicating whether the listing is a paid sponsored advertisement. |\n| `results[].delivery_text` | The shipping estimate or cost text displayed to the shopper for the listing. |\n| `results_text` | The total estimated count of listings matching the search query. |\n\n## Notes\n\n- Pagination is controlled using the `page` parameter up to a maximum limit of 20 pages.\n- Setting `deliver_to_italy` to true sets an Italian postal address session to return domestic shipping rates, Prime eligibility, and local prices.\n- To retrieve full catalog specifications or specific merchant buy-box details for a found ASIN, pass the ID to [amazon-it/product](/apis/amazon-it/product) or [amazon-it/offer](/apis/amazon-it/offer).\n- Data comes from Amazon Italy and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/amazon-it/search",
+  "created_at": "2026-12-28T13:57:54.749Z"
+}

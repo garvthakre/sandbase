@@ -1,0 +1,69 @@
+{
+  "name": "foreverdb/bis",
+  "display_name": "ForeverDB Bis",
+  "type": "api",
+  "vendor": "ForeverDB",
+  "vendor_slug": "foreverdb",
+  "description": "Answer what gear a WoW Forever character should wear or aim for at its level: pass class, spec, level and mode.",
+  "tags": [
+    "api",
+    "foreverdb",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "foreverdb",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/foreverdb/bis"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "class",
+      "spec"
+    ],
+    "properties": {
+      "mode": {
+        "type": "string",
+        "example": "pve",
+        "description": "pve (default, raid stat weights), pvp, or leveling (ForeverDB's leveling weights: more Stamina and armor)."
+      },
+      "spec": {
+        "type": "string",
+        "example": "balance",
+        "description": "Spec slug of that class: druid balance/feral/restoration, hunter beast-mastery/marksmanship/survival, mage arcane/fire/frost, paladin holy/protection/retribution, priest discipline/holy/shadow, rogue assassination/combat/subtlety, shaman elemental/enhancement/restoration, warlock affliction/demonology/destruction, warrior arms/fury/protection."
+      },
+      "class": {
+        "type": "string",
+        "example": "druid",
+        "description": "Class."
+      },
+      "level": {
+        "type": "number",
+        "example": 10,
+        "description": "Character level, 1-60. Default: the beta level cap (30). Items above the cap are labelled Speculation by the site."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# ForeverDB Bis API\n\nReturns best-in-slot gear recommendations across every equipment slot for a specific World of Warcraft: Forever class, specialization, character level, and game mode. Each slot includes the top item, calculated score, stat breakdown, source, recommended enchantments, and runner-up alternatives. Requests require at least a class and specialization slug, with optional parameters for level and mode.\n\n## Use cases\n\n- Display optimal end-game or leveling gear sets for a selected class and spec in character planning tools.\n- Recommend immediate gear upgrades by comparing a player's equipped items against top alternatives and their percentage gaps.\n- Identify recommended item enhancements, such as enchants and armor kits, for each gear slot.\n- Retrieve the active stat weighting values used to rank gear choices for PvE, PvP, or leveling contexts.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/foreverdb/bis\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"class\": \"druid\", \"spec\": \"balance\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `class` | string | Yes | Class. |\n| `level` | number | No | Character level, 1-60. Default: the beta level cap (30). Items above the cap are labelled Speculation by the site. |\n| `mode` | string | No | pve (default, raid stat weights), pvp, or leveling (ForeverDB's leveling weights: more Stamina and armor). |\n| `spec` | string | Yes | Spec slug of that class: druid balance/feral/restoration, hunter beast-mastery/marksmanship/survival, mage arcane/fire/frost, paladin holy/protection/retribution, priest discipline/holy/shadow, rogue assassination/combat/subtlety, shaman elemental/enhancement/restoration, warlock affliction/demonology/destruction, warrior arms/fury/protection. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"class\": \"druid\",\n  \"data_build\": \"1.60.1.71619\",\n  \"data_date\": \"2026-12-28\",\n  \"level\": 60,\n  \"mode\": \"PvE\",\n  \"notes\": [\n    \"A one-hander and an off-hand beat the best two-hander here.\"\n  ],\n  \"observed_at_ms\": 1798474212220,\n  \"slots\": [\n    {\n      \"acquisition\": \"Where it comes from isn't known yet: the Companion and Helper addons record it when players get one. Not known: where it comes from isn't known yet.\",\n      \"alternatives\": [\n        {\n          \"behind_best_pct\": 11,\n          \"item_id\": 278280,\n          \"name\": \"Tempestwing Circlet\",\n          \"url\": \"https://foreverdb.net/item/278280\"\n        }\n      ],\n      \"effort\": \"Not known\",\n      \"enhancement\": \"Enchant or enhancement: Arcanum of Rapidity (Haste +1%, +9), Quest reward: Quest 7483, level 60 (Seen in Forever) (Forever client).\",\n      \"faction_alternative\": null,\n      \"item\": {\n        \"id\": 278457,\n        \"name\": \"Starsong Circlet\",\n        \"url\": \"https://foreverdb.net/item/278457\"\n      },\n      \"note\": null,\n      \"score\": 57.9,\n      \"slot\": \"Head\",\n      \"stats\": [\n        \"+29 spell power\"\n      ]\n    }\n  ],\n  \"spec\": \"balance\",\n  \"stat_weights\": [\n    {\n      \"stat\": \"hit\",\n      \"weight\": 1.2\n    }\n  ],\n  \"title\": \"Best in slot gear for Balance Druid at level 60 (PvE)\",\n  \"url\": \"https://foreverdb.net/bis/druid/balance\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `slots[].slot` | The equipment slot name, such as Head, Neck, or Shoulder. |\n| `slots[].item.id` | The unique numerical identifier of the best-in-slot item. |\n| `slots[].score` | The calculated performance score for the recommended item based on active stat weights. |\n| `slots[].stats[]` | A specific stat value provided by the item that contributed to its ranking, formatted as a string. |\n| `slots[].acquisition` | Text describing where the item drops or how it is obtained in-game. |\n| `slots[].enhancement` | The recommended enchantment, armor kit, or arcanum for the slot, including recipe and source details. |\n| `slots[].alternatives[].behind_best_pct` | The percentage gap representing how far this alternative item scores behind the top choice. |\n| `stat_weights[].weight` | The numerical multiplier assigned to a specific character stat for calculating item scores. |\n| `notes[]` | General commentary or equipment rules relevant to the class and spec build, such as dual-wielding versus two-handers. |\n\n## Notes\n\n- Valid `mode` parameter values are `pve` (default), `pvp`, and `leveling`.\n- Character `level` accepts an integer between 1 and 60; if omitted, it defaults to the beta level cap of 30.\n- Item IDs returned in `slots[].item.id` and `slots[].alternatives[].item_id` can be passed to [foreverdb/item](/apis/foreverdb/item) to fetch full drop tables and item statistics.\n- Data comes from ForeverDB and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/foreverdb/bis",
+  "created_at": "2026-12-28T14:40:17.507Z"
+}

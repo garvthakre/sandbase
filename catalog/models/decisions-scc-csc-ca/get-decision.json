@@ -1,0 +1,70 @@
+{
+  "name": "decisions-scc-csc-ca/get-decision",
+  "display_name": "Supreme Court of Canada Judgments Get Decision",
+  "type": "api",
+  "vendor": "Supreme Court of Canada Judgments",
+  "vendor_slug": "decisions-scc-csc-ca",
+  "description": "Read what the Court held and why, quote a paragraph, or get a judgment's citations, docket and panel.",
+  "tags": [
+    "api",
+    "decisions-scc-csc-ca",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "decisions-scc-csc-ca",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/decisions-scc-csc-ca/get-decision"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A decision URL instead of item_id, e.g. https://decisions.scc-csc.ca/scc-csc/scc-csc/en/item/2382/index.do (scc-csc.lexum.com links work too)."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Character offset into the reasons (default 0); use the continuation cursor."
+      },
+      "item_id": {
+        "type": "number",
+        "example": 2382,
+        "description": "Decisia item id, from the other functions or a decision URL (/item/2382/)."
+      },
+      "language": {
+        "type": "string",
+        "example": "en",
+        "description": "Page language: 'en' (default) or 'fr'. Every judgment is published in both official languages."
+      },
+      "max_chars": {
+        "type": "number",
+        "example": 500,
+        "description": "Most characters of reasons to return (default 30000)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Supreme Court of Canada Judgments Get Decision API\n\nThis API retrieves a single Supreme Court of Canada judgment by its numeric item ID or decision URL. It returns case metadata—including citations, docket number, presiding judges, and filing links—alongside the plain text of the reasons for judgment. Input requires either an item_id or a direct decision URL, with optional pagination parameters for reading the text in chunks.\n\n## Use cases\n\n- Extract the official reasons for judgment as plain text to analyze legal holdings or cite specific paragraphs.\n- Retrieve core case metadata including neutral citations, Supreme Court Reports citations, and docket numbers.\n- Identify the panel of presiding judges and the originating jurisdiction for a specific appeal.\n- Fetch direct links to official court resources like the case dossier and the judgment PDF.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/decisions-scc-csc-ca/get-decision\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"item_id\": 2382}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `item_id` | number | No | Decisia item id, from the other functions or a decision URL (/item/2382/). |\n| `language` | string | No | Page language: 'en' (default) or 'fr'. Every judgment is published in both official languages. |\n| `max_chars` | number | No | Most characters of reasons to return (default 30000). |\n| `offset` | number | No | Character offset into the reasons (default 0); use the continuation cursor. |\n| `url` | string | No | A decision URL instead of item_id, e.g. https://decisions.scc-csc.ca/scc-csc/scc-csc/en/item/2382/index.do (scc-csc.lexum.com links work too). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"case_information_url\": \"https://www.scc-csc.ca/cases-dossiers/search-recherche/31227/\",\n  \"collection\": \"Supreme Court Judgments\",\n  \"decision_date\": \"2007-10-04\",\n  \"docket_number\": \"31227\",\n  \"item_id\": 2382,\n  \"judges\": [\n    \"McLachlin, Beverley\"\n  ],\n  \"language\": \"en\",\n  \"neutral_citation\": \"2007 SCC 41\",\n  \"observed_at_ms\": 1798442915359,\n  \"on_appeal_from\": \"Ontario\",\n  \"pdf_url\": \"https://decisions.scc-csc.ca/scc-csc/scc-csc/en/2382/1/document.do\",\n  \"reasons_offset\": 0,\n  \"reasons_text\": \"The judgment of McLachlin C.J. and Binnie, LeBel, Deschamps, Fish and Abella JJ. was delivered by\\nThe Chief Justice —\\nI. Introduction\\n1 The police must inves...\",\n  \"reasons_total_chars\": 156661,\n  \"report_citation\": \"[2007] 3 SCR 129\",\n  \"source_url\": \"https://decisions.scc-csc.ca/scc-csc/scc-csc/en/item/2382/index.do\",\n  \"subjects\": [\n    \"Professional law\"\n  ],\n  \"title\": \"Hill v. Hamilton-Wentworth Regional Police Services Board\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `item_id` | The numeric Decisia identifier for the decision. |\n| `title` | The style of cause or official title of the legal action. |\n| `decision_date` | The date the judgment was released, formatted as YYYY-MM-DD. |\n| `neutral_citation` | The official neutral citation assigned to the decision (e.g., '2007 SCC 41'). |\n| `report_citation` | The Canada Supreme Court Reports (SCR) volume and page citation. |\n| `judges[]` | A list of judges who heard the case, formatted as 'Lastname, Firstname'. |\n| `reasons_text` | The plain text slice of the court's reasons for judgment starting from reasons_offset. |\n| `reasons_total_chars` | The total character count across the full reasons for judgment. |\n| `reasons_offset` | The character index where the current chunk of reasons_text begins. |\n| `pdf_url` | A direct URL to download the official PDF version of the judgment. |\n\n## Notes\n\n- Locate the required item ID using [decisions-scc-csc-ca/search-decisions](/apis/decisions-scc-csc-ca/search-decisions), [decisions-scc-csc-ca/list-decisions](/apis/decisions-scc-csc-ca/list-decisions), or [decisions-scc-csc-ca/resolve-citation](/apis/decisions-scc-csc-ca/resolve-citation).\n- Reasons are paginated by character count using max_chars (default 30,000) and offset; increment offset using the previous length to stream longer decisions.\n- Judgments are available in both official languages by setting language to 'en' (default) or 'fr'.\n- The returned text excludes editorial headnotes, counsel lists, and cited authorities.\n- Data comes from Supreme Court of Canada Judgments and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/decisions-scc-csc-ca/get-decision",
+  "created_at": "2026-12-28T05:05:43.611Z"
+}

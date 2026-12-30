@@ -1,0 +1,137 @@
+{
+  "name": "euclinicaltrials-eu/search",
+  "display_name": "EU Clinical Trials Search",
+  "type": "api",
+  "vendor": "EU Clinical Trials",
+  "vendor_slug": "euclinicaltrials-eu",
+  "description": "Find EU trials on a condition or medicine, from a sponsor, in an EU/EEA country, with a status or decided in a period, before calling study for the full record.",
+  "tags": [
+    "api",
+    "euclinicaltrials-eu",
+    "health"
+  ],
+  "capabilities": [
+    "api",
+    "euclinicaltrials-eu",
+    "health"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/euclinicaltrials-eu/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "sort": {
+        "type": "string",
+        "example": "newest_decision",
+        "description": "Order by authorisation decision date. CTIS serves the first 10,000 trials of either order."
+      },
+      "phase": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"PHASE1\"]"
+        ],
+        "description": "Any of these phases; integrated phases match both (PHASE2 matches Phase I/II, Phase II and Phase II/III)."
+      },
+      "query": {
+        "type": "string",
+        "description": "Words that must all appear in the trial record, matched as whole words without case, e.g. \"cardiac arrest\", a drug code, or an NCT, EudraCT or WHO UTN number."
+      },
+      "status": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"UNDER_EVALUATION\"]"
+        ],
+        "description": "Overall trial status is any of these. Recruiting trials are AUTHORISED_RECRUITING (authorised, recruitment not started) and ONGOING_RECRUITING."
+      },
+      "product": {
+        "type": "string",
+        "description": "Medicinal product or active substance, brand name or INN, e.g. semaglutide or Keytruda. ATC codes are not matched."
+      },
+      "sponsor": {
+        "type": "string",
+        "description": "Sponsor organisation, e.g. Novo Nordisk."
+      },
+      "condition": {
+        "type": "string",
+        "description": "Medical condition, matched within the condition field without case, e.g. melanoma."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 10,
+        "description": "Trials per page."
+      },
+      "decided_to": {
+        "type": "string",
+        "description": "Authorisation decision on or before this date, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "page_token": {
+        "type": "string",
+        "description": "next_page_token from the previous page; return the same inputs again."
+      },
+      "started_to": {
+        "type": "string",
+        "description": "Trial started in the EU/EEA on or before this date, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "has_results": {
+        "type": "boolean",
+        "example": false,
+        "description": "true keeps trials with results submitted to CTIS, false keeps the rest."
+      },
+      "decided_from": {
+        "type": "string",
+        "description": "Authorisation decision on or after this date, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "rare_disease": {
+        "type": "boolean",
+        "example": false,
+        "description": "true keeps trials on a rare disease, false keeps the rest."
+      },
+      "started_from": {
+        "type": "string",
+        "description": "Trial started in the EU/EEA on or after this date, YYYY-MM-DD; trials without a start date are excluded. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "member_states": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"AT\"]"
+        ],
+        "description": "Trials in any of these EU/EEA countries (ISO 3166-1 alpha-2)."
+      },
+      "orphan_designation": {
+        "type": "boolean",
+        "example": false,
+        "description": "true keeps trials of a product with an EU orphan designation."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# EU Clinical Trials Search API\n\nThis API searches the Clinical Trials Information System (CTIS) registry and returns paginated summaries of clinical trials evaluated in the EU and EEA. It filters records by keywords, medical condition, active substance or product name, sponsor, participating member states, trial phase, trial status, and date ranges. Each matched record includes core identifiers, authorization status, participating countries, conditions, products, and key timeline dates.\n\n## Use cases\n\n- Monitor recently authorized clinical trials for a specific medical condition or therapeutic area across the EU.\n- Track clinical trial pipelines and active investigational products sponsored by a specific pharmaceutical company.\n- Identify active or recruiting clinical studies running within specific EU/EEA member states.\n- Discover EU CT trial numbers to look up complete protocol records and site details using the study endpoint.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/euclinicaltrials-eu/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `condition` | string | No | Medical condition, matched within the condition field without case, e.g. melanoma. |\n| `decided_from` | string | No | Authorisation decision on or after this date, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `decided_to` | string | No | Authorisation decision on or before this date, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `has_results` | boolean | No | true keeps trials with results submitted to CTIS, false keeps the rest. |\n| `member_states` | array<string> | No | Trials in any of these EU/EEA countries (ISO 3166-1 alpha-2). |\n| `orphan_designation` | boolean | No | true keeps trials of a product with an EU orphan designation. |\n| `page_size` | number | No | Trials per page. |\n| `page_token` | string | No | next_page_token from the previous page; return the same inputs again. |\n| `phase` | array<string> | No | Any of these phases; integrated phases match both (PHASE2 matches Phase I/II, Phase II and Phase II/III). |\n| `product` | string | No | Medicinal product or active substance, brand name or INN, e.g. semaglutide or Keytruda. ATC codes are not matched. |\n| `query` | string | No | Words that must all appear in the trial record, matched as whole words without case, e.g. \"cardiac arrest\", a drug code, or an NCT, EudraCT or WHO UTN number. |\n| `rare_disease` | boolean | No | true keeps trials on a rare disease, false keeps the rest. |\n| `sort` | string | No | Order by authorisation decision date. CTIS serves the first 10,000 trials of either order. |\n| `sponsor` | string | No | Sponsor organisation, e.g. Novo Nordisk. |\n| `started_from` | string | No | Trial started in the EU/EEA on or after this date, YYYY-MM-DD; trials without a start date are excluded. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `started_to` | string | No | Trial started in the EU/EEA on or before this date, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `status` | array<string> | No | Overall trial status is any of these. Recruiting trials are AUTHORISED_RECRUITING (authorised, recruitment not started) and ONGOING_RECRUITING. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"api_url\": \"https://euclinicaltrials.eu/ctis-public-api/search\",\n  \"license\": {\n    \"attribution\": \"Source: EU Clinical Trials Information System (CTIS), European Medicines Agency, https://euclinicaltrials.eu. EMA permits reproduction, including commercial,...\",\n    \"name\": \"EMA legal notice (reuse with acknowledgement)\",\n    \"url\": \"https://www.ema.europa.eu/en/about-us/about-website/legal-notice\"\n  },\n  \"next_page_token\": \"10_10000_1747e5ed\",\n  \"observed_at_ms\": 1798476249679,\n  \"search_criteria\": {},\n  \"sort\": \"newest_decision\",\n  \"studies\": [\n    {\n      \"conditions\": \"Solid Tumors\",\n      \"decision_date\": \"2026-12-24\",\n      \"end_date\": null,\n      \"eu_ct_number\": \"2026-528634-37-00\",\n      \"global_end_date\": null,\n      \"has_results\": false,\n      \"last_updated_date\": \"2026-12-24\",\n      \"member_states\": [\n        {\n          \"code\": \"FR\",\n          \"decision_date\": \"2026-12-24\",\n          \"name\": \"France\",\n          \"status\": \"AUTHORISED_RECRUITMENT_PENDING\"\n        }\n      ],\n      \"official_title\": \"RMC-6236-200: A Rollover Study of Continued Daraxonrasib Monotherapy in Patients from Parent Study Amgen 20230223 Subprotocol C in France\",\n      \"outside_eea\": false,\n      \"overall_status\": \"AUTHORISED_RECRUITMENT_PENDING\",\n      \"phase\": \"Phase I and Phase II (Integrated) - Other\",\n      \"phases\": [\n        \"PHASE1\"\n      ],\n      \"planned_enrollment_eea\": 4,\n      \"products\": \"DARAXONRASIB (RMC-6236)\",\n      \"protocol_code\": \"RMC-6236-200\",\n      \"source_url\": \"https://euclinicaltrials.eu/ctis-public/view/2026-528634-37-00?lang=en\",\n      \"sponsor\": \"Revolution Medicines Inc.\",\n      \"start_date\": null,\n      \"therapeutic_areas\": [\n        \"Diseases [C] - Neoplasms [C04]\"\n      ]\n    }\n  ],\n  \"total_count\": 13112\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total_count` | Total number of clinical trial records matching the provided search filters. |\n| `next_page_token` | Opaque cursor string passed to the page_token parameter to retrieve the next page of results. |\n| `studies[].eu_ct_number` | Unique European Union Clinical Trial identifier assigned to the trial in CTIS (format YYYY-NNNNNN-NN-NN). |\n| `studies[].official_title` | Full registered scientific or official title of the clinical trial. |\n| `studies[].overall_status` | Current overall regulatory status of the trial across CTIS, such as AUTHORISED_RECRUITMENT_PENDING. |\n| `studies[].sponsor` | Name of the sponsor organization responsible for initiating and managing the trial. |\n| `studies[].conditions` | Medical conditions or target indications addressed by the study as text. |\n| `studies[].products` | Investigational medicinal products or active substances evaluated in the study. |\n| `studies[].member_states[].code` | ISO 3166-1 alpha-2 country code of an EU/EEA member state participating in the trial. |\n| `studies[].decision_date` | Date of the authorization decision formatted as YYYY-MM-DD. |\n\n## Notes\n\n- Date parameters (decided_from, decided_to, started_from, started_to) require the YYYY-MM-DD format.\n- CTIS returns results sorted by authorization decision date and caps pagination depth at the first 10,000 trials.\n- Pagination is cursor-based: pass next_page_token into page_token alongside the original request filters to fetch subsequent pages.\n- To retrieve full trial dossiers using an identifier from studies[].eu_ct_number, call [euclinicaltrials-eu/study](/apis/euclinicaltrials-eu/study).\n- Data comes from EU Clinical Trials and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/euclinicaltrials-eu/search",
+  "created_at": "2026-12-28T14:33:59.967Z"
+}

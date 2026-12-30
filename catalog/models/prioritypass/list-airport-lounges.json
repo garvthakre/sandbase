@@ -1,0 +1,64 @@
+{
+  "name": "prioritypass/list-airport-lounges",
+  "display_name": "Priority Pass lounge directory, List Airport Lounges",
+  "type": "api",
+  "vendor": "Priority Pass lounge directory,",
+  "vendor_slug": "prioritypass",
+  "description": "List the lounges and restaurants at an airport; feed lounge_slug into get_lounge.",
+  "tags": [
+    "api",
+    "prioritypass",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "prioritypass",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/prioritypass/list-airport-lounges"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "airport_slug",
+      "country_slug"
+    ],
+    "properties": {
+      "locale": {
+        "type": "string",
+        "example": "en-GB",
+        "description": "Site locale prefix; default en-GB."
+      },
+      "airport_slug": {
+        "type": "string",
+        "example": "heathrow",
+        "description": "Airport slug from search_airports or list_country_airports, e.g. heathrow. Pattern: ^[a-z0-9]+(-[a-z0-9]+)*$."
+      },
+      "country_slug": {
+        "type": "string",
+        "example": "united-kingdom",
+        "description": "Pattern: ^[a-z0-9]+(-[a-z0-9]+)*$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Priority Pass lounge directory, List Airport Lounges API\n\nThis API retrieves all Priority Pass outlets, such as lounges and dining locations, available at a specified airport. It requires the airport slug and country slug, with an optional locale parameter to control response language and regional formatting.\n\n## Use cases\n\n- Displaying available lounges and dining options for travelers departing from a specific airport terminal.\n- Checking which airport lounges support pre-booking reservations ahead of travel.\n- Extracting outlet slugs to fetch detailed amenity and access data via [prioritypass/get-lounge](/apis/prioritypass/get-lounge).\n- Filtering lounges by terminal, operating hours, or average customer review ratings.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/prioritypass/list-airport-lounges\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"airport_slug\": \"heathrow\", \"country_slug\": \"united-kingdom\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `airport_slug` | string | Yes | Airport slug from search_airports or list_country_airports, e.g. heathrow. Pattern: ^[a-z0-9]+(-[a-z0-9]+)*$. |\n| `country_slug` | string | Yes | Pattern: ^[a-z0-9]+(-[a-z0-9]+)*$. |\n| `locale` | string | No | Site locale prefix; default en-GB. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"airport\": {\n    \"code\": \"LHR\",\n    \"location\": \"London, United Kingdom\",\n    \"name\": \"Heathrow\",\n    \"terminals\": [\n      \"Terminal 2\"\n    ]\n  },\n  \"airport_guide_url\": \"https://www.prioritypass.com/en-GB/airport-guides/london-heathrow\",\n  \"airport_slug\": \"heathrow\",\n  \"count\": 11,\n  \"country_slug\": \"united-kingdom\",\n  \"locale\": \"en-GB\",\n  \"observed_at_ms\": 1798473127490,\n  \"outlets\": [\n    {\n      \"award\": null,\n      \"category\": \"LOUNGE\",\n      \"image_url\": \"https://images.ctfassets.net/687qsr16btly/4ypVjNXLjtNoFiUjEmKy6M/a0a3387bcd982b6f8b2a3918eef8c309/IMG_2188.jpeg\",\n      \"lounge_code\": \"LHR33\",\n      \"name\": \"No.1 Lounge\",\n      \"open_hours\": \"05:00 - 21:00\",\n      \"prebook_available\": false,\n      \"rating\": {\n        \"average\": 3.99,\n        \"count\": 3368\n      },\n      \"slug\": \"lhr33-no-1-lounge-heathrow-t2\",\n      \"tags\": [],\n      \"terminal\": \"Terminal 2\",\n      \"url\": \"https://www.prioritypass.com/en-GB/lounges/united-kingdom/heathrow/lhr33-no-1-lounge-heathrow-t2\"\n    }\n  ],\n  \"source_url\": \"https://www.prioritypass.com/en-GB/lounges/united-kingdom/heathrow\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `airport.code` | The three-letter IATA code identifying the airport, such as LHR. |\n| `airport.terminals[]` | List of terminal names associated with the airport where facilities are present. |\n| `count` | Total number of outlets returned for the specified airport. |\n| `outlets[].category` | The facility classification type, such as LOUNGE or EAT. |\n| `outlets[].lounge_code` | Unique alphanumeric identifier assigned to the specific lounge or outlet. |\n| `outlets[].open_hours` | Operating hours of the outlet represented as a 24-hour time range string (HH:MM - HH:MM). |\n| `outlets[].prebook_available` | Boolean flag indicating whether advance reservations can be made for this outlet. |\n| `outlets[].rating.average` | Average user rating score on a numerical scale. |\n| `outlets[].slug` | URL-friendly identifier for the outlet, used as an input parameter for [prioritypass/get-lounge](/apis/prioritypass/get-lounge). |\n| `outlets[].terminal` | The airport terminal name where the outlet is physically located. |\n\n## Notes\n\n- Both airport_slug and country_slug must match kebab-case lowercase strings (^[a-z0-9]+(-[a-z0-9]+)*$), which can be retrieved via [prioritypass/search-airports](/apis/prioritypass/search-airports) or [prioritypass/list-country-airports](/apis/prioritypass/list-country-airports).\n- The locale parameter defaults to en-GB if omitted from the request.\n- The response returns all outlets in a single list without pagination parameters.\n- Data comes from Priority Pass lounge directory, and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/prioritypass/list-airport-lounges",
+  "created_at": "2026-12-28T15:17:03.01Z"
+}

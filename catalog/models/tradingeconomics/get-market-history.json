@@ -1,0 +1,65 @@
+{
+  "name": "tradingeconomics/get-market-history",
+  "display_name": "Trading Economics Get Market History",
+  "type": "api",
+  "vendor": "Trading Economics",
+  "vendor_slug": "tradingeconomics",
+  "description": "Pull historical market price series, closing values, and percentage changes by instrument symbol or page URL, interval, and span.",
+  "tags": [
+    "api",
+    "tradingeconomics",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "tradingeconomics",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/tradingeconomics/get-market-history"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Market page URL, e.g. https://tradingeconomics.com/commodity/brent-crude-oil or https://tradingeconomics.com/euro-area/currency; the page names the instrument. Alternative to symbol."
+      },
+      "span": {
+        "type": "string",
+        "example": "1m",
+        "description": "Span."
+      },
+      "symbol": {
+        "type": "string",
+        "example": "co1:com",
+        "description": "Market symbol {ticker}:{type}, e.g. spx:ind, cl1:com. Alternative to url. Pattern: ^[A-Za-z0-9._-]+:[A-Za-z]+$."
+      },
+      "interval": {
+        "type": "string",
+        "example": "1d",
+        "description": "Bar interval: 1d daily, 1w weekly, 1m monthly (not one-minute bars). Spans 25y and max only have monthly bars, so 1d or 1w there is refused. Default 1d, or 1m for spans 25y and max."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Trading Economics Get Market History API\n\nThis API returns historical price series for market instruments, including stock indices, commodities, bond yields, and currency pairs. Each request accepts either a formatted market symbol or a direct Trading Economics market page URL along with interval and span settings. It provides time-series points containing closing values, period changes, and percentage changes alongside instrument metadata.\n\n## Use cases\n\n- Track daily closing prices and day-over-day price fluctuations for commodities like Brent crude oil.\n- Retrieve weekly or monthly historical trends for major currency pairs like EUR/USD.\n- Chart long-term equity index performance by passing a Trading Economics market URL.\n- Monitor historical bond yields over multi-year spans using monthly bar aggregates.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/tradingeconomics/get-market-history\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"interval\": \"1d\", \"span\": \"1m\", \"symbol\": \"co1:com\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `interval` | string | No | Bar interval: 1d daily, 1w weekly, 1m monthly (not one-minute bars). Spans 25y and max only have monthly bars, so 1d or 1w there is refused. Default 1d, or 1m for spans 25y and max. |\n| `span` | string | No | Span. |\n| `symbol` | string | No | Market symbol {ticker}:{type}, e.g. spx:ind, cl1:com. Alternative to url. Pattern: ^[A-Za-z0-9._-]+:[A-Za-z]+$. |\n| `url` | string | No | Market page URL, e.g. https://tradingeconomics.com/commodity/brent-crude-oil or https://tradingeconomics.com/euro-area/currency; the page names the instrument. Alternative to symbol. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"data\": [\n    {\n      \"change\": null,\n      \"change_pct\": null,\n      \"date\": \"2026-11-30\",\n      \"timestamp\": 1795996800,\n      \"value\": 90.44\n    }\n  ],\n  \"decimals\": 3,\n  \"full_name\": \"Brent Oil\",\n  \"interval\": \"1d\",\n  \"name\": \"Brent\",\n  \"observed_at_ms\": 1798478576443,\n  \"shortname\": \"Brent\",\n  \"source_url\": \"https://d3ii0wo49og5mi.cloudfront.net/markets/co1:com?interval=1d&span=1m&ohlc=0\",\n  \"span\": \"1m\",\n  \"symbol\": \"co1:com\",\n  \"type\": \"commodity\",\n  \"unit\": \"USD/Bbl\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `data[].date` | Trading date for the bar in YYYY-MM-DD format. |\n| `data[].timestamp` | Unix epoch timestamp in seconds corresponding to the start of the date. |\n| `data[].value` | Closing market price or yield for the given date. |\n| `data[].change` | Absolute price change from the preceding bar, or null for the initial bar in the series. |\n| `data[].change_pct` | Percentage price change from the preceding bar, or null for the initial bar in the series. |\n| `full_name` | Full descriptive name of the market instrument. |\n| `symbol` | Market ticker identifier formatted as {ticker}:{type}. |\n| `unit` | Unit of measurement or currency denomination for the values, such as USD/Bbl. |\n| `decimals` | Standard number of decimal places used when displaying values for this instrument. |\n\n## Notes\n\n- You must specify either `symbol` (formatted as `{ticker}:{type}`, such as `spx:ind` or `co1:com`) or `url`; if the symbol is unknown, find it using [tradingeconomics/search](/apis/tradingeconomics/search).\n- The `interval` parameter supports `1d` (daily), `1w` (weekly), and `1m` (monthly); `1m` is monthly, not one-minute.\n- When `span` is set to `25y` or `max`, only monthly bars (`1m`) are supported, and `1d` or `1w` requests are rejected.\n- Data comes from Trading Economics and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/tradingeconomics/get-market-history",
+  "created_at": "2026-12-28T15:34:42.157Z"
+}

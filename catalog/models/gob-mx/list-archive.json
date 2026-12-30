@@ -1,0 +1,85 @@
+{
+  "name": "gob-mx/list-archive",
+  "display_name": "gob.mx List Archive",
+  "type": "api",
+  "vendor": "gob.mx",
+  "vendor_slug": "gob-mx",
+  "description": "Discover content of one agency: galleries of road projects (agency sict, section galerias), press releases mentioning a keyword in a date range (section prensa with q/from/to).",
+  "tags": [
+    "api",
+    "gob-mx",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "gob-mx",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/gob-mx/list-archive"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "agency",
+      "section"
+    ],
+    "properties": {
+      "q": {
+        "type": "string",
+        "description": "Keyword filter on card titles (the archive's advanced search; works in every section). The site applies keyword and dates only together, so the program completes whatever you omit: no keyword means every title, a missing date bound is left open."
+      },
+      "to": {
+        "type": "string",
+        "description": "Latest publication date, YYYY-MM-DD, inclusive of the whole day. Usable alone, like `from`. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "from": {
+        "type": "string",
+        "description": "Earliest publication date, YYYY-MM-DD, inclusive (sent to the site as dd/mm/yyyy). Usable alone: the program supplies the keyword and end bound the site insists on. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page number, 9 cards per page. Use `next_page` from the previous output."
+      },
+      "order": {
+        "type": "string",
+        "example": "DESC",
+        "description": "Publication order; DESC is newest first."
+      },
+      "agency": {
+        "type": "string",
+        "example": "sict",
+        "description": "Agency slug from list_agencies (for example `sict`, `presidencia`). Pattern: ^[a-z0-9][a-z0-9_-]*$."
+      },
+      "section": {
+        "type": "string",
+        "example": "prensa",
+        "description": "Archive section. `galerias` are photo galleries, `prensa` press releases."
+      },
+      "category": {
+        "type": "string",
+        "description": "Category tag as displayed on prensa cards (for example `Comunicado`, `Comunicados`, `Boletín`)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# gob.mx List Archive API\n\nThis API retrieves a paginated list of archived content cards from a specified Mexican government agency on gob.mx. It requires an agency identifier and an archive section, such as press releases or photo galleries. Results can be filtered by keyword, publication date range, and category.\n\n## Use cases\n\n- Find recent press releases published by a specific ministry like SICT.\n- Locate photo galleries documenting regional public infrastructure and transit projects.\n- Track press communications matching targeted keywords across a defined date range.\n- Discover content slugs to pass into detail extraction endpoints.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/gob-mx/list-archive\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"agency\": \"sict\", \"section\": \"prensa\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `agency` | string | Yes | Agency slug from list_agencies (for example `sict`, `presidencia`). Pattern: ^[a-z0-9][a-z0-9_-]*$. |\n| `category` | string | No | Category tag as displayed on prensa cards (for example `Comunicado`, `Comunicados`, `Boletín`). |\n| `from` | string | No | Earliest publication date, YYYY-MM-DD, inclusive (sent to the site as dd/mm/yyyy). Usable alone: the program supplies the keyword and end bound the site insists on. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `order` | string | No | Publication order; DESC is newest first. |\n| `page` | number | No | 1-based page number, 9 cards per page. Use `next_page` from the previous output. |\n| `q` | string | No | Keyword filter on card titles (the archive's advanced search; works in every section). The site applies keyword and dates only together, so the program completes whatever you omit: no keyword means every title, a missing date bound is left open. |\n| `section` | string | Yes | Archive section. `galerias` are photo galleries, `prensa` press releases. |\n| `to` | string | No | Latest publication date, YYYY-MM-DD, inclusive of the whole day. Usable alone, like `from`. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"agency\": \"sict\",\n  \"count\": 9,\n  \"has_more\": true,\n  \"items\": [\n    {\n      \"category\": \"Comunicado\",\n      \"image_alt\": \"Personal del Centro SICT Chiapas trabaja arduamente con tres excavadoras, un cargador frontal, una retroexcavadora y camiones de volteo\",\n      \"image_url\": \"https://www.gob.mx/cms/uploads/press/main_image/326965/post_FOTO.jpeg\",\n      \"published_at\": \"2026-12-27 18:00:00\",\n      \"published_date\": \"2026-12-27\",\n      \"slug\": \"atiende-sict-afectaciones-en-un-tramo-de-la-carretera-villahermosa-tuxtla-gutierrez\",\n      \"title\": \"Atiende SICT afectaciones en un tramo de la carretera Villahermosa-Tuxtla Gutiérrez\",\n      \"url\": \"https://www.gob.mx/sict/prensa/atiende-sict-afectaciones-en-un-tramo-de-la-carretera-villahermosa-tuxtla-gutierrez?idiom=es\"\n    }\n  ],\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798473425162,\n  \"order\": \"DESC\",\n  \"page\": 1,\n  \"section\": \"prensa\",\n  \"source_url\": \"https://www.gob.mx/sict/archivo/prensa?order=DESC&page=1\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `agency` | The unique slug identifier of the government agency. |\n| `count` | The number of items returned in the current page. |\n| `has_more` | A boolean indicating whether additional pages of content are available. |\n| `next_page` | The next 1-based page number to request, or null if on the last page. |\n| `items[].slug` | The URL slug identifier used to query specific item detail endpoints. |\n| `items[].title` | The headline or title of the published item. |\n| `items[].category` | The classification label assigned to the item, such as Comunicado. |\n| `items[].published_at` | The publication timestamp in YYYY-MM-DD HH:MM:SS format. |\n| `items[].url` | The canonical URL to the item on the gob.mx website. |\n| `items[].image_url` | The direct URL to the item's preview thumbnail image. |\n\n## Notes\n\n- Valid agency slugs can be identified using [gob-mx/list-agencies](/apis/gob-mx/list-agencies).\n- Pagination uses 1-based indexing with fixed blocks of 9 items per page; pass the returned `next_page` value to advance.\n- Date filters (`from` and `to`) must follow the YYYY-MM-DD format.\n- The returned `items[].slug` value can be used with [gob-mx/get-press-release](/apis/gob-mx/get-press-release) or [gob-mx/get-gallery](/apis/gob-mx/get-gallery) to fetch full records.\n- Data comes from gob.mx and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/gob-mx/list-archive",
+  "created_at": "2026-12-28T14:44:17.91Z"
+}

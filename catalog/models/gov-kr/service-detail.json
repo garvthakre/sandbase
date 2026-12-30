@@ -1,0 +1,59 @@
+{
+  "name": "gov-kr/service-detail",
+  "display_name": "gov.kr benefit catalogue and Service Detail",
+  "type": "api",
+  "vendor": "gov.kr benefit catalogue and",
+  "vendor_slug": "gov-kr",
+  "description": "After service_search returned srvc_id/type_sn, or when given a plus.gov.kr searchdtl URL or a www.gov.kr AA020InfoCappView.do URL.",
+  "tags": [
+    "api",
+    "gov-kr",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "gov-kr",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/gov-kr/service-detail"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A plus.gov.kr searchdtl URL (?srvcId=…&typeSn=…) or www.gov.kr AA020InfoCappView.do URL (?CappBizCD=…&tp_seq=…) instead of srvc_id."
+      },
+      "srvc_id": {
+        "type": "string",
+        "description": "Civil-service id from service_search items[].srvc_id, e.g. 13100000026. Pattern: ^[A-Za-z0-9]{1,20}$."
+      },
+      "type_sn": {
+        "type": "string",
+        "example": "01",
+        "description": "Service type sequence, default 01. Pattern: ^[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# gov.kr benefit catalogue and Service Detail API\n\nThis API retrieves consolidated guide details for a specific South Korean civil service (민원), combining outline information, verification dates, and administrative metadata. It accepts either a service identifier (`srvc_id`) with a service type sequence (`type_sn`), or a direct portal URL from gov.kr or plus.gov.kr. The endpoint returns detailed eligibility criteria, required submission documents, associated legal bases, and online application availability.\n\n## Use cases\n\n- Displaying comprehensive requirements and application documents for a civil service found via [gov-kr/service-search](/apis/gov-kr/service-search).\n- Resolving direct gov.kr or plus.gov.kr service URLs into structured JSON metadata.\n- Checking whether a specific government benefit or administrative procedure supports online application.\n- Extracting statutory references and managing department codes for Korean administrative procedures.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/gov-kr/service-detail\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"srvc_id\": \"17410000001\", \"type_sn\": \"01\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `srvc_id` | string | No | Civil-service id from service_search items[].srvc_id, e.g. 13100000026. Pattern: ^[A-Za-z0-9]{1,20}$. |\n| `type_sn` | string | No | Service type sequence, default 01. Pattern: ^[0-9]{2}$. |\n| `url` | string | No | A plus.gov.kr searchdtl URL (?srvcId=…&typeSn=…) or www.gov.kr AA020InfoCappView.do URL (?CappBizCD=…&tp_seq=…) instead of srvc_id. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"application_documents\": [\n    {\n      \"article\": \"2\",\n      \"law\": \"임신·출산관련 서비스 통합처리에 관한 규정\",\n      \"name\": \"출산서비스 통합처리 신청서\"\n    }\n  ],\n  \"application_methods\": [\n    \"방문\"\n  ],\n  \"apply_button_label\": \"신청하기\",\n  \"apply_url\": null,\n  \"approved_at\": \"2024-05-02\",\n  \"country\": \"KR\",\n  \"description\": \"출생신고와 함께 각종 출산지원 서비스를 읍면동 또는 정부24에서 한 번에 통합신청하는 서비스입니다.\",\n  \"eligibility\": \"본인 또는 대리인(온라인은 대리인 신청 불가)\",\n  \"faqs\": [],\n  \"fee\": \"수수료 없음</br> ※ 구비서류 제출을 위한 수수료는 별도\",\n  \"jurisdiction\": {\n    \"department\": \"행정정보공유과\",\n    \"department_code\": \"1741937\",\n    \"institution_code\": \"1741000\",\n    \"organization\": \"행정안전부 인공지능정부실 인공지능정부서비스국 행정정보공유과\",\n    \"phone\": null\n  },\n  \"language\": \"ko\",\n  \"legal_basis\": [\n    {\n      \"article\": \"제14조\",\n      \"moleg_id\": \"1359\",\n      \"name\": \"민원 처리에 관한 법률\",\n      \"statute_id\": \"11308\"\n    }\n  ],\n  \"mobile_url\": null,\n  \"name\": \"출산 관련 서비스 통합처리 신청(행복출산)\",\n  \"observed_at_ms\": 1798476681235,\n  \"online_apply\": true,\n  \"srvc_id\": \"17410000001\",\n  \"suspended\": false,\n  \"suspension_notice\": null,\n  \"topics\": [\n    {\n      \"name\": \"임신 및 출산 지원\",\n      \"parent_name\": \"출산 및 육아 지원\",\n      \"parent_sn\": 17,\n      \"sn\": 86\n    }\n  ],\n  \"type_sn\": \"01\",\n  \"url\": \"https://plus.gov.kr/search/searchdtl?srvcId=17410000001&typeSn=01\",\n  \"verified_at\": \"2024-07-03\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `srvc_id` | The unique civil-service identifier string matching pattern `^[A-Za-z0-9]{1,20}$`. |\n| `type_sn` | The two-digit sequence number identifying the specific service variation. |\n| `name` | The official Korean title of the civil service or benefit. |\n| `online_apply` | A boolean indicating whether the service can be submitted directly online. |\n| `application_documents[].name` | The name of a document required for filing the application. |\n| `application_methods[]` | Channels through which an application can be submitted, such as visit or internet. |\n| `jurisdiction.department` | The name of the government department responsible for processing or administering the service. |\n| `legal_basis[].name` | The statutory law, enforcement decree, or regulation governing the service. |\n| `verified_at` | The date when the service details were last officially verified, formatted as YYYY-MM-DD. |\n| `observed_at_ms` | The timestamp when this record was captured, represented as epoch milliseconds. |\n\n## Notes\n\n- Requests can supply either `srvc_id` (paired optionally with `type_sn`, which defaults to \"01\") or a complete `url` query parameter pointing to a valid searchdtl or AA020InfoCappView page.\n- If an unrecognized identifier or URL is provided, the API returns a `not_found` error status.\n- Obtain service identifiers and type sequences by first querying [gov-kr/service-search](/apis/gov-kr/service-search).\n- Data comes from gov.kr benefit catalogue and and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/gov-kr/service-detail",
+  "created_at": "2026-12-28T14:45:46.327Z"
+}

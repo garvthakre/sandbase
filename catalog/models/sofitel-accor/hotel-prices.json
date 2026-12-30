@@ -1,0 +1,87 @@
+{
+  "name": "sofitel-accor/hotel-prices",
+  "display_name": "Sofitel Hotels & Resorts (Accor) Hotel Prices",
+  "type": "api",
+  "vendor": "Sofitel Hotels & Resorts (Accor)",
+  "vendor_slug": "sofitel-accor",
+  "description": "For a price on given dates.",
+  "tags": [
+    "api",
+    "sofitel-accor",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "sofitel-accor",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/sofitel-accor/hotel-prices"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "date_in",
+      "date_out",
+      "rid"
+    ],
+    "properties": {
+      "rid": {
+        "type": "string",
+        "example": "1295",
+        "description": "Pattern: ^[A-Za-z0-9]{3,6}$."
+      },
+      "adults": {
+        "type": "number",
+        "example": 1,
+        "description": "Adults."
+      },
+      "locale": {
+        "type": "string",
+        "example": "en",
+        "description": "Language of labels."
+      },
+      "date_in": {
+        "type": "string",
+        "description": "Check-in date, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "currency": {
+        "type": "string",
+        "example": "USD",
+        "description": "Pattern: ^[A-Z]{3}$."
+      },
+      "date_out": {
+        "type": "string",
+        "description": "Check-out date, after date_in. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "room_code": {
+        "type": "string",
+        "description": "Only offers for this room product code (from hotel_rooms), e.g. QEB. Omit for every room. Pattern: ^[A-Za-z0-9]{2,6}$."
+      },
+      "country_market": {
+        "type": "string",
+        "example": "united-states-of-america",
+        "description": "Accor country market slug (as sent by the site for the visitor's country). Pattern: ^[a-z0-9-]+$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Sofitel Hotels & Resorts (Accor) Hotel Prices API\n\nReturns live room rates and booking offers for a specific Sofitel or Accor hotel over a defined stay period. It requires the hotel identifier (`rid`), check-in date (`date_in`), and check-out date (`date_out`), with optional filters for currency, market, and room code. The payload includes total stay costs, member discounts, tax breakdowns, and alternative public prices.\n\n## Use cases\n\n- Checking live room rates and bookable offers for specific stay dates at a selected hotel.\n- Comparing Accor member rate discounts against public standard prices for the same room.\n- Retrieving itemized tax and fee inclusions for room bookings in a target currency.\n- Fetching price quotes filtered to a specific room product code obtained from room inventories.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/sofitel-accor/hotel-prices\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"date_in\": \"2027-06-15\", \"date_out\": \"2027-06-16\", \"rid\": \"1295\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `adults` | number | No | Adults. |\n| `country_market` | string | No | Accor country market slug (as sent by the site for the visitor's country). Pattern: ^[a-z0-9-]+$. |\n| `currency` | string | No | Pattern: ^[A-Z]{3}$. |\n| `date_in` | string | Yes | Check-in date, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `date_out` | string | Yes | Check-out date, after date_in. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `locale` | string | No | Language of labels. |\n| `rid` | string | Yes | Pattern: ^[A-Za-z0-9]{3,6}$. |\n| `room_code` | string | No | Only offers for this room product code (from hotel_rooms), e.g. QEB. Omit for every room. Pattern: ^[A-Za-z0-9]{2,6}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"adults\": 1,\n  \"count\": 55,\n  \"country_market\": \"united-states-of-america\",\n  \"currency\": \"USD\",\n  \"date_in\": \"2027-06-15\",\n  \"date_out\": \"2027-06-16\",\n  \"observed_at_ms\": 1798437963165,\n  \"offers\": [\n    {\n      \"aggregation_type\": \"TOTAL_STAY\",\n      \"alternative\": {\n        \"bookable\": true,\n        \"categories\": [\n          \"STANDARD\"\n        ],\n        \"formatted_amount\": \"$1,232.35\",\n        \"label\": null\n      },\n      \"amount\": 1171.36,\n      \"categories\": [\n        \"MEMBER_RATE\"\n      ],\n      \"currency\": \"USD\",\n      \"deductions\": [\n        {\n          \"formatted_amount\": \"$60.99\",\n          \"percent\": 5,\n          \"type\": \"MEMBER_RATE\"\n        }\n      ],\n      \"formatted_amount\": \"$1,171.36\",\n      \"length_of_stay\": {\n        \"unit\": \"NIGHT\",\n        \"value\": 1\n      },\n      \"quantity\": 1,\n      \"room_code\": \"QEB\",\n      \"tax_note\": \"Taxes and fees included.\",\n      \"taxes_excluded_label\": null,\n      \"taxes_included_breakdown\": [\n        \"of which VAT National taxes on accommodation : 10.0% (per night/per product)\"\n      ],\n      \"taxes_included_label\": \"Taxes included : $117.88\"\n    }\n  ],\n  \"rid\": \"1295\",\n  \"room_code\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of available room offers returned for the requested stay. |\n| `observed_at_ms` | Unix timestamp in milliseconds indicating when the pricing data was recorded. |\n| `offers[].room_code` | The product code identifying the specific room type, such as 'QEB'. |\n| `offers[].amount` | The total monetary amount for the stay as a numeric float in the specified currency. |\n| `offers[].formatted_amount` | The total stay price formatted as a display string with the currency symbol. |\n| `offers[].alternative.formatted_amount` | The formatted total price of the standard public alternative rate when a member rate is applied. |\n| `offers[].deductions[].percent` | The discount percentage subtracted from the standard rate to calculate the offer amount. |\n| `offers[].tax_note` | Human-readable summary describing whether taxes and service fees are included in the price. |\n| `offers[].taxes_included_breakdown[]` | Itemized list of included fees, taxes, and percentage levies applied per night, person, or product. |\n\n## Notes\n\n- Dates must be provided in `YYYY-MM-DD` format with `date_out` set strictly after `date_in`.\n- An empty `offers` array indicates no bookable rooms exist for the requested dates, which is a warning condition rather than an error.\n- Providing an unrecognized or invalid `rid` returns a `not_found` error status.\n- Room codes can be looked up beforehand using [sofitel-accor/hotel-rooms](/apis/sofitel-accor/hotel-rooms) to filter pricing for a single room type.\n- Data comes from Sofitel Hotels & Resorts (Accor) and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/sofitel-accor/hotel-prices",
+  "created_at": "2026-12-28T05:25:53.844Z"
+}

@@ -1,0 +1,68 @@
+{
+  "name": "hemkop-se/list-category-products",
+  "display_name": "Hemköp List Category Products",
+  "type": "api",
+  "vendor": "Hemköp",
+  "vendor_slug": "hemkop-se",
+  "description": "Browse an assortment (all milk, all coffee) instead of searching by keyword.",
+  "tags": [
+    "api",
+    "hemkop-se",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "hemkop-se",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/hemkop-se/list-category-products"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "category_path"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "Zero-based page index; default 0. Use next_page from the previous call."
+      },
+      "size": {
+        "type": "number",
+        "example": 10,
+        "description": "Results per page; default 30."
+      },
+      "sort": {
+        "type": "string",
+        "example": "topRated",
+        "description": "Sort order as offered by the site for category listings; default is the site's own ordering."
+      },
+      "category_path": {
+        "type": "string",
+        "example": "mejeri-ost-och-agg/mjolk/mellanmjolk",
+        "description": "Category path such as mejeri-ost-och-agg/mjolk. Pattern: ^[a-z0-9-]+(/[a-z0-9-]+)*$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Hemköp List Category Products API\n\nThis API retrieves products listed under a specific Hemköp category path, including pricing in SEK, promotional details, and item availability for Hemköp's national online store. It also provides category hierarchy information, returning parent categories and sub-categories alongside available sorting options. Requests require a valid category path string and accept optional pagination and sorting parameters.\n\n## Use cases\n\n- Load complete category aisles like milk or coffee for a digital storefront without keyword search.\n- Monitor regular and promotional grocery prices across specific Hemköp product lines.\n- Build category breadcrumbs and navigation menus using the returned super-category hierarchy.\n- Track product stock status and unit comparison prices across designated assortment segments.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/hemkop-se/list-category-products\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"category_path\": \"mejeri-ost-och-agg/mjolk/mellanmjolk\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `category_path` | string | Yes | Category path such as mejeri-ost-och-agg/mjolk. Pattern: ^[a-z0-9-]+(/[a-z0-9-]+)*$. |\n| `page` | number | No | Zero-based page index; default 0. Use next_page from the previous call. |\n| `size` | number | No | Results per page; default 30. |\n| `sort` | string | No | Sort order as offered by the site for category listings; default is the site's own ordering. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"category\": {\n    \"code\": \"N060105\",\n    \"name\": \"Mellanmjölk\",\n    \"parent_name\": \"Mjölk\",\n    \"path\": \"mejeri-ost-och-agg/mjolk/mellanmjolk\",\n    \"url\": \"https://www.hemkop.se/sortiment/mejeri-ost-och-agg/mjolk/mellanmjolk\"\n  },\n  \"count\": 10,\n  \"country\": \"SE\",\n  \"currency\": \"SEK\",\n  \"language\": \"sv\",\n  \"next_page\": null,\n  \"observed_at_ms\": 1798474474074,\n  \"page\": 0,\n  \"page_size\": 30,\n  \"products\": [\n    {\n      \"basket_type\": \"ST\",\n      \"category_path\": \"mejeri-ost-och-agg/mjolk/mellanmjolk\",\n      \"code\": \"101233933_ST\",\n      \"compare_price\": \"11,63 kr\",\n      \"compare_price_unit\": \"l\",\n      \"deposit_price\": null,\n      \"display_volume\": \"1,5l\",\n      \"image_url\": \"https://assets.axfood.se/image/upload/f_auto,t_200/07340083443893_C1L1_s06\",\n      \"labels\": [\n        \"swedish_flag\"\n      ],\n      \"lowest_historical_price\": null,\n      \"manufacturer\": \"Garant\",\n      \"name\": \"Mellanmjölk Längre Hållbarhet 1,5%\",\n      \"online\": true,\n      \"out_of_stock\": false,\n      \"price\": \"17,45 kr\",\n      \"price_unit\": \"kr/st\",\n      \"price_value\": 17.45,\n      \"promotions\": [],\n      \"savings_amount\": null,\n      \"url\": \"https://www.hemkop.se/produkt/mellanmjolk-langre-hallbarhet-1-5procent-101233933_ST\"\n    }\n  ],\n  \"sort\": \"topRated\",\n  \"sorts\": [\n    {\n      \"code\": \"topRated\",\n      \"name\": \"Populärast\"\n    }\n  ],\n  \"sub_categories\": [],\n  \"super_categories\": [\n    {\n      \"code\": \"N00\",\n      \"name\": \"Alla varor\",\n      \"path\": \"alla-varor/c\"\n    }\n  ],\n  \"total_pages\": 1,\n  \"total_results\": 10\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `category.path` | The relative category slug path identifying the queried category level. |\n| `products[].code` | The unique product identifier string, typically suffixed by the unit type. |\n| `products[].price_value` | The item's current selling price as a numeric value in SEK. |\n| `products[].compare_price` | The formatted comparative unit price string, such as price per liter or kilogram. |\n| `products[].out_of_stock` | A boolean indicating whether the item is currently out of stock online. |\n| `products[].labels[]` | Standardized tags describing product certifications or origins, such as 'krav' or 'from_sweden'. |\n| `super_categories[].path` | The path slug for an ancestor category in the store's navigational hierarchy. |\n| `sorts[].code` | The sort identifier string accepted by the 'sort' parameter in API requests. |\n| `next_page` | The zero-based index for the next page of results, or null when on the last page. |\n\n## Notes\n\n- Category paths follow the format `^[a-z0-9-]+(/[a-z0-9-]+)*$` and can be discovered using [hemkop-se/get-category-tree](/apis/hemkop-se/get-category-tree).\n- Pagination is zero-based via the `page` parameter; use the value of `next_page` to retrieve subsequent sets of results.\n- Sort ordering options vary by category and should be matched against the codes returned in the `sorts` array.\n- Data comes from Hemköp and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/hemkop-se/list-category-products",
+  "created_at": "2026-12-28T14:46:33.457Z"
+}

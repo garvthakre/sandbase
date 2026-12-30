@@ -1,0 +1,56 @@
+{
+  "name": "federalregister/issue-toc",
+  "display_name": "Federal Register Issue Toc",
+  "type": "api",
+  "vendor": "Federal Register",
+  "vendor_slug": "federalregister",
+  "description": "Everything published on a given day, by agency; `not_found` on days without an issue (weekends, federal holidays).",
+  "tags": [
+    "api",
+    "federalregister",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "federalregister",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/federalregister/issue-toc"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "publication_date"
+    ],
+    "properties": {
+      "agency": {
+        "type": "string",
+        "description": "Only this agency's entry. Pattern: ^[a-z0-9]+(-[a-z0-9]+)*$."
+      },
+      "publication_date": {
+        "type": "string",
+        "description": "Issue date (YYYY-MM-DD). The Federal Register posts on federal business days; other dates are `not_found`. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Federal Register Issue Toc API\n\nThis API returns the complete table of contents for a specified daily issue of the Federal Register, organized by agency and document category. It requires a publication date in YYYY-MM-DD format and optionally accepts an agency slug to filter entries to a single agency.\n\n## Use cases\n\n- Compile a daily digest of all federal regulatory actions published on a specific business day.\n- Monitor a specific agency's daily publications such as rules, proposed rules, and notices.\n- Extract newly assigned document numbers to fetch full text or metadata using [federalregister/get-document](/apis/federalregister/get-document).\n- Identify cross-referenced agency entries and subordinate bureaus for published notices.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/federalregister/issue-toc\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"publication_date\": \"2026-10-23\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `agency` | string | No | Only this agency's entry. Pattern: ^[a-z0-9]+(-[a-z0-9]+)*$. |\n| `publication_date` | string | Yes | Issue date (YYYY-MM-DD). The Federal Register posts on federal business days; other dates are `not_found`. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"agencies\": [\n    {\n      \"document_categories\": [\n        {\n          \"documents\": [\n            {\n              \"document_numbers\": [\n                \"2026-21663\"\n              ],\n              \"subject_1\": \"Agency Information Collection Activities; Proposals, Submissions, and Approvals:\",\n              \"subject_2\": \"Federal Seed Act Labeling and Enforcement\",\n              \"subject_3\": null\n            }\n          ],\n          \"type\": \"Notice\"\n        }\n      ],\n      \"name\": \"Agricultural Marketing Service\",\n      \"see_also\": [],\n      \"slug\": \"agricultural-marketing-service\"\n    }\n  ],\n  \"agency_count\": 45,\n  \"document_count\": 82,\n  \"observed_at_ms\": 1798442570061,\n  \"publication_date\": \"2026-10-23\",\n  \"source_url\": \"https://www.federalregister.gov/api/v1/issues/2026-10-23.json\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `publication_date` | The issue publication date in YYYY-MM-DD format. |\n| `agency_count` | The total number of agencies with published entries in this issue. |\n| `document_count` | The total number of documents published across all agencies in this issue. |\n| `observed_at_ms` | Unix timestamp in milliseconds recording when the issue data was retrieved or processed. |\n| `agencies[].name` | The display name of the federal agency or sub-agency. |\n| `agencies[].slug` | The URL-safe kebab-case identifier for the agency. |\n| `agencies[].see_also[].slug` | The identifier of a related agency or sub-agency associated with the publication. |\n| `agencies[].document_categories[].type` | The category classification of the entries, such as Notice, Rule, or Proposed Rule. |\n| `agencies[].document_categories[].documents[].document_numbers[]` | The unique federal document identifier string, such as 2026-21663. |\n| `agencies[].document_categories[].documents[].subject_1` | The primary subject line or action description for the document. |\n\n## Notes\n\n- The publication_date parameter must be in YYYY-MM-DD format; queries for non-issue dates like weekends and federal holidays return a not_found error.\n- The agency parameter accepts a kebab-case slug (for example, 'agricultural-marketing-service') matching the list available via [federalregister/agencies](/apis/federalregister/agencies).\n- Each document item can include hierarchical subject headings across subject_1, subject_2, and subject_3, with unused levels set to null.\n- Data comes from Federal Register and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/federalregister/issue-toc",
+  "created_at": "2026-12-28T05:10:21.549Z"
+}

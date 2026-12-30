@@ -1,0 +1,58 @@
+{
+  "name": "money-tmx/search-symbols",
+  "display_name": "TMX Money Search Symbols",
+  "type": "api",
+  "vendor": "TMX Money",
+  "vendor_slug": "money-tmx",
+  "description": "First step: resolve a company name to the `symbol` the other functions take.",
+  "tags": [
+    "api",
+    "money-tmx",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "money-tmx",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/money-tmx/search-symbols"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "query": {
+        "type": "string",
+        "example": "royal bank",
+        "description": "Company name or ticker fragment, e.g. `royal bank`, `shopify`, `BAM`."
+      },
+      "include_alternate_venues": {
+        "type": "boolean",
+        "example": false,
+        "description": "Keep `:CC` and alternative-trading-system listings (OMEGA, PURE, CXD, CHIX, CXB, CX2, ALPHA, LYNX, ...) of the same security."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# TMX Money Search Symbols API\n\nThe TMX Money Search Symbols API searches TSX, TSXV, and US-listed financial instruments by company name or ticker fragment. It requires a text query and returns a list of matching securities with their ticker symbol, formal name, exchange, and instrument type. You can also specify whether to include alternative trading system venues and consolidated quote symbols in the output.\n\n## Use cases\n\n- Resolving user-entered company names into valid ticker symbols for stock search interfaces.\n- Mapping Canadian preferred share series and dual-listed US tickers to their primary exchange symbols.\n- Building real-time autocomplete suggestions for financial search bars and investment dashboards.\n- Looking up the primary symbol needed to query downstream quote and company profile endpoints.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/money-tmx/search-symbols\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"royal bank\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `include_alternate_venues` | boolean | No | Keep `:CC` and alternative-trading-system listings (OMEGA, PURE, CXD, CHIX, CXB, CX2, ALPHA, LYNX, ...) of the same security. |\n| `query` | string | Yes | Company name or ticker fragment, e.g. `royal bank`, `shopify`, `BAM`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 7,\n  \"observed_at_ms\": 1798474608911,\n  \"query\": \"royal bank\",\n  \"results\": [\n    {\n      \"exchange\": \"TSX\",\n      \"instrument_type\": \"equity\",\n      \"name\": \"Royal Bank of Canada\",\n      \"source_url\": \"https://money.tmx.com/en/quote/RY\",\n      \"symbol\": \"RY\"\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of matching instruments returned in the current response. |\n| `observed_at_ms` | Unix epoch timestamp in milliseconds indicating when the search query was executed. |\n| `query` | The original text search string submitted in the request. |\n| `results[]` | A list of matching instrument records matching the search criteria. |\n| `results[].exchange` | The trading venue or stock exchange code where the security is listed, such as TSX or NYE. |\n| `results[].instrument_type` | The asset class or security category, such as equity. |\n| `results[].name` | The full legal or corporate name of the issuing company or specific share class. |\n| `results[].source_url` | The direct web address for the quote page on money.tmx.com. |\n| `results[].symbol` | The standardized ticker symbol used to identify the instrument across market data endpoints. |\n\n## Notes\n\n- An empty `results` array with a `count` of 0 indicates that no matching symbols were found for the query.\n- Set `include_alternate_venues` to `true` if you require consolidated (`:CC`) listings or ATS venues like OMEGA, PURE, CXD, and ALPHA.\n- Use the returned `results[].symbol` values as input parameters for endpoints like [money-tmx/quotes](/apis/money-tmx/quotes) and [money-tmx/company-profile](/apis/money-tmx/company-profile).\n- Data comes from TMX Money and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/money-tmx/search-symbols",
+  "created_at": "2026-12-28T15:03:14.034Z"
+}

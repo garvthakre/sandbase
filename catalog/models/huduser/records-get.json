@@ -1,0 +1,67 @@
+{
+  "name": "huduser/records-get",
+  "display_name": "HUD USER Fair Market Records Get",
+  "type": "api",
+  "vendor": "HUD USER Fair Market",
+  "vendor_slug": "huduser",
+  "description": "Look up one county, town or ZIP; also accepts a full source_record_id such as fmr:2027:0100199999.",
+  "tags": [
+    "api",
+    "huduser",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "huduser",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/huduser/records-get"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "dataset",
+      "id"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "10-digit FIPS entity id (0100199999 = Autauga County, AL; 2500343300 = Mount Washington town, MA), a 5-digit ZIP for safmr, or a full source_record_id."
+      },
+      "dataset": {
+        "type": "string",
+        "example": "fmr",
+        "description": "fmr: county/metro Fair Market Rents (FY{YY}_FMRs[_revised].xlsx, 4,764 rows); safmr: Small Area FMRs by ZIP (fy{YYYY}_safmrs[_revised].xlsx / FY{YY}_safmrs.xlsx, ~51,900 rows); fmr_history: FMR_All_1983_{YYYY}.csv unpivoted to one record per area and fiscal year (segment key: fiscal_year); income_limits: Section 8 income limits (il/il{YY}/Section8-FY{YY}.xlsx, 4,764 rows)."
+      },
+      "fiscal_year": {
+        "type": "number",
+        "example": 1983,
+        "description": "Fiscal year. fmr/safmr: 2018 or later (the file published for that year, the newest `_revised` file winning); income_limits: 2020 or later; fmr_history: the year column group to unpivot (FY1983 onwards; default the newest year in the file). Omitted: the current publication."
+      },
+      "hud_area_code": {
+        "type": "string",
+        "description": "safmr only: the HUD area code when the ZIP belongs to several areas (METRO33860M33860)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# HUD USER Fair Market Records Get API\n\nThis endpoint returns a single HUD housing data record matching a specific geographic identifier or source record ID. Requests require a dataset name and an identifier, such as a 10-digit FIPS code or 5-digit ZIP code. You can optionally specify a fiscal year or a HUD area code to target revisions or multi-area postal codes.\n\n## Use cases\n\n- Look up Fair Market Rent tiers for a specific county or town by its 10-digit FIPS code.\n- Retrieve Small Area Fair Market Rent (SAFMR) values for an individual ZIP code.\n- Inspect historical rent rates or Section 8 income limits for a given area in a past fiscal year.\n- Directly resolve a full composite source_record_id string to fetch unit rent benchmarks.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/huduser/records-get\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"dataset\": \"fmr\", \"id\": \"0100199999\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `dataset` | string | Yes | fmr: county/metro Fair Market Rents (FY{YY}_FMRs[_revised].xlsx, 4,764 rows); safmr: Small Area FMRs by ZIP (fy{YYYY}_safmrs[_revised].xlsx / FY{YY}_safmrs.xlsx, ~51,900 rows); fmr_history: FMR_All_1983_{YYYY}.csv unpivoted to one record per area and fiscal year (segment key: fiscal_year); income_limits: Section 8 income limits (il/il{YY}/Section8-FY{YY}.xlsx, 4,764 rows). |\n| `fiscal_year` | number | No | Fiscal year. fmr/safmr: 2018 or later (the file published for that year, the newest `_revised` file winning); income_limits: 2020 or later; fmr_history: the year column group to unpivot (FY1983 onwards; default the newest year in the file). Omitted: the current publication. |\n| `hud_area_code` | string | No | safmr only: the HUD area code when the ZIP belongs to several areas (METRO33860M33860). |\n| `id` | string | Yes | 10-digit FIPS entity id (0100199999 = Autauga County, AL; 2500343300 = Mount Washington town, MA), a 5-digit ZIP for safmr, or a full source_record_id. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"dataset\": \"fmr\",\n  \"file_url\": \"https://www.huduser.gov/portal/datasets/fmr/fmr2027/FY27_FMRs.xlsx\",\n  \"fiscal_year\": 2027,\n  \"observed_at_ms\": 1798473385246,\n  \"publication_id\": \"fmr:2027:257195c16735dd1:0\",\n  \"published_at\": \"2026-08-26T14:32:43Z\",\n  \"record\": {\n    \"county_town_name\": null,\n    \"countyname\": \"Autauga County\",\n    \"dataset\": \"fmr\",\n    \"fair_market_rent\": [\n      986\n    ],\n    \"fips\": \"0100199999\",\n    \"fiscal_year\": 2027,\n    \"fmr_0\": 986,\n    \"fmr_1\": 1003,\n    \"fmr_2\": 1150,\n    \"fmr_3\": 1476,\n    \"fmr_4\": 1708,\n    \"geo_id\": \"0100199999\",\n    \"hud_area_code\": \"METRO33860M33860\",\n    \"hud_area_name\": \"Montgomery, AL MSA\",\n    \"metro\": 1,\n    \"period\": \"FY2027\",\n    \"population\": 59947,\n    \"population_year\": 2024,\n    \"publication_id\": \"fmr:2027:257195c16735dd1:0\",\n    \"retrieved_at\": \"2026-12-28T15:56:25Z\",\n    \"source_record_id\": \"fmr:2027:0100199999\",\n    \"source_url\": \"https://www.huduser.gov/portal/datasets/fmr/fmr2027/FY27_FMRs.xlsx\",\n    \"state\": \"01\",\n    \"stusps\": \"AL\"\n  },\n  \"source_url\": \"https://www.huduser.gov/portal/datasets/fmr/fmr2027/FY27_FMRs.xlsx\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `publication_id` | Identifier for the specific HUD publication file release containing this data record. |\n| `record.fips` | 10-digit FIPS entity identifier representing the state, county, and local jurisdiction. |\n| `record.countyname` | Name of the county corresponding to the entity record. |\n| `record.hud_area_name` | Name of the HUD-defined metropolitan area or non-metropolitan county designation. |\n| `record.fmr_0` | Fair Market Rent for a zero-bedroom (studio) unit, in whole US dollars. |\n| `record.fmr_2` | Fair Market Rent for a two-bedroom unit, in whole US dollars. |\n| `record.fair_market_rent[]` | Ordered list of Fair Market Rent values across bedroom sizes, in whole US dollars. |\n| `record.metro` | Binary indicator showing whether the area is inside a metropolitan statistical area (1) or non-metropolitan (0). |\n| `record.population` | Total estimated population count for the designated jurisdiction. |\n\n## Notes\n\n- The id parameter accepts a 10-digit FIPS code, a 5-digit ZIP code (for safmr), or a composite string such as fmr:2027:0100199999.\n- When querying the safmr dataset for a ZIP code that crosses multiple metropolitan regions, supply the hud_area_code parameter to resolve the specific area.\n- To retrieve multiple records in batch or page through an entire file release, use [huduser/records-list](/apis/huduser/records-list).\n- Data comes from HUD USER Fair Market and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/huduser/records-get",
+  "created_at": "2026-12-28T14:49:32.857Z"
+}

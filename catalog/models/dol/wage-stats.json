@@ -1,0 +1,91 @@
+{
+  "name": "dol/wage-stats",
+  "display_name": "US DOL Labor Certification Wage Stats",
+  "type": "api",
+  "vendor": "US DOL Labor Certification",
+  "vendor_slug": "dol",
+  "description": "Benchmark what employers report paying for a role in an area, from H-1B LCA, PERM or prevailing wage records.",
+  "tags": [
+    "api",
+    "dol",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "dol",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/dol/wage-stats"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "city": {
+        "type": "string",
+        "description": "Worksite city."
+      },
+      "state": {
+        "type": "string",
+        "description": "Worksite state code or name."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page. Repeat the same other inputs."
+      },
+      "program": {
+        "type": "string",
+        "example": "lca",
+        "description": "lca: H-1B, H-1B1 and E-3 labor condition applications. perm: permanent labor certifications. pw: prevailing wage determinations."
+      },
+      "quarter": {
+        "type": "number",
+        "example": 4,
+        "description": "Fiscal quarter of the file. Default: the newest for the fiscal year."
+      },
+      "variant": {
+        "type": "string",
+        "example": "new_form",
+        "description": "Layout variant where OFLC published two files for one period."
+      },
+      "employer": {
+        "type": "string",
+        "description": "Only this employer (whole-word match)."
+      },
+      "soc_code": {
+        "type": "string",
+        "description": "SOC code or prefix, e.g. 15-1252."
+      },
+      "job_title": {
+        "type": "string",
+        "example": "software engineer",
+        "description": "Words that must appear in the job title or SOC title."
+      },
+      "fiscal_year": {
+        "type": "number",
+        "example": 2020,
+        "description": "Federal fiscal year (October to September). Default: the newest published."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# US DOL Labor Certification Wage Stats API\n\nThis API calculates wage distribution statistics from US Department of Labor foreign labor certification disclosure files, excluding withdrawn and denied records. Requests filter on a target job title or SOC code, with optional constraints for worksite city, state, employer, fiscal year, and filing program. The response returns counts, annualized percentiles for offered and prevailing wages, wage level distributions, and scan progression status.\n\n## Use cases\n\n- Benchmark compensation bands for specific occupations across different worksite cities and states.\n- Compare employer-offered salaries against certified prevailing wage levels for H-1B or PERM filings.\n- Analyze the distribution of experience tiers (Wage Levels I through IV) for roles at a specific company.\n- Track historical median wage trends across fiscal quarters for targeted SOC codes.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/dol/wage-stats\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"job_title\": \"software engineer\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `city` | string | No | Worksite city. |\n| `cursor` | string | No | next_cursor from the previous page. Repeat the same other inputs. |\n| `employer` | string | No | Only this employer (whole-word match). |\n| `fiscal_year` | number | No | Federal fiscal year (October to September). Default: the newest published. |\n| `job_title` | string | No | Words that must appear in the job title or SOC title. |\n| `program` | string | No | lca: H-1B, H-1B1 and E-3 labor condition applications. perm: permanent labor certifications. pw: prevailing wage determinations. |\n| `quarter` | number | No | Fiscal quarter of the file. Default: the newest for the fiscal year. |\n| `soc_code` | string | No | SOC code or prefix, e.g. 15-1252. |\n| `state` | string | No | Worksite state code or name. |\n| `variant` | string | No | Layout variant where OFLC published two files for one period. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"file\": {\n    \"fiscal_year\": 2026,\n    \"name\": \"LCA_Disclosure_Data_FY2026_Q4.xlsx\",\n    \"period\": \"FY2026 Q4\",\n    \"program\": \"lca\",\n    \"quarter\": 4,\n    \"size_bytes\": 80152538,\n    \"url\": \"https://www.dol.gov/media/LCA_Disclosure_Data_FY2026_Q4.xlsx\",\n    \"variant\": null\n  },\n  \"fiscal_year\": 2026,\n  \"next_cursor\": \"lV3rctw2k91HSen3lE3cAVe-VJG0ZF1Gt5Esy9racimynKgiX9aSnWRTefdFg6AloBsCxj88FHHYALrRwDkEOfPPxq839xsvhFCdNUbKxcbV59u7jRf_3S3Ygi_EQi30wizswi2YP8UWjC-YW_BuwcWCywVXC...\",\n  \"period\": \"FY2026 Q4\",\n  \"program\": \"lca\",\n  \"program_name\": \"H-1B, H-1B1 and E-3 Labor Condition Applications (LCA)\",\n  \"quarter\": 4,\n  \"query\": {\n    \"case_number\": null,\n    \"city\": null,\n    \"employer\": null,\n    \"fiscal_year\": null,\n    \"job_title\": \"software engineer\",\n    \"limit\": 1,\n    \"program\": \"lca\",\n    \"quarter\": null,\n    \"soc_code\": null,\n    \"state\": null,\n    \"variant\": null\n  },\n  \"scan\": {\n    \"complete\": false,\n    \"compressed_bytes_scanned\": 41885968,\n    \"compressed_bytes_total\": 75512258,\n    \"percent_complete\": 55.5,\n    \"resolved_from_string_table\": false,\n    \"rows_scanned\": 84412\n  },\n  \"source\": {\n    \"license\": \"U.S. Government work; public domain (DOL web policies: https://www.dol.gov/general/aboutdol/copyright). Values are employer-reported as published by OFLC.\",\n    \"name\": \"U.S. Department of Labor, Employment and Training Administration, Office of Foreign Labor Certification (OFLC) disclosure data\",\n    \"publisher\": \"U.S. Department of Labor\",\n    \"url\": \"https://www.dol.gov/agencies/eta/foreign-labor/performance\"\n  },\n  \"stats\": {\n    \"cases_matched\": 8068,\n    \"complete\": false,\n    \"method\": \"Cases whose job title or SOC title contains the job_title words (or whose SOC code starts with soc_code) at a worksite in the given state and city; withdrawn...\",\n    \"offered_wage_annual\": {\n      \"count\": 8066,\n      \"max\": 1700000,\n      \"mean\": 164226.69,\n      \"median\": 155500,\n      \"min\": 60000,\n      \"p10\": 108500,\n      \"p25\": 125500,\n      \"p75\": 199500,\n      \"p90\": 236500\n    },\n    \"offered_wage_basis\": \"Wage rate of pay offered on the LCA (from), annualized\",\n    \"prevailing_wage_annual\": {\n      \"count\": 8068,\n      \"max\": 306503,\n      \"mean\": 148502.28,\n      \"median\": 138500,\n      \"min\": 48984,\n      \"p10\": 100500,\n      \"p25\": 116500,\n      \"p75\": 178500,\n      \"p90\": 216500\n    },\n    \"prevailing_wage_basis\": \"Prevailing wage on the LCA, annualized\",\n    \"wage_level_counts\": {\n      \"I\": 807,\n      \"II\": 2603,\n      \"III\": 1172,\n      \"IV\": 1963,\n      \"unspecified\": 1523\n    }\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `file.name` | Filename of the Department of Labor OFLC disclosure file analyzed for the query. |\n| `scan.percent_complete` | Percentage of the underlying disclosure file scanned so far, formatted as a float from 0 to 100. |\n| `stats.complete` | Boolean indicating whether the entire disclosure file has been evaluated; if false, additional calls are needed. |\n| `stats.cases_matched` | Total number of qualifying application records that matched the query criteria in the scanned portion of the file. |\n| `stats.offered_wage_annual.median` | Median annualized offered wage in US dollars across matched filings. |\n| `stats.offered_wage_annual.p75` | 75th percentile annualized offered wage in US dollars across matched filings. |\n| `stats.prevailing_wage_annual.mean` | Mean annualized prevailing wage determination in US dollars for matched filings. |\n| `stats.wage_level_counts.I` | Count of matched filings categorized under prevailing wage Level I (entry level). |\n| `next_cursor` | Opaque pagination token to pass in the cursor parameter of the next call when stats.complete is false. |\n\n## Notes\n\n- Because disclosure files can be tens of megabytes, queries scan incrementally; send repeat requests with the received next_cursor value until stats.complete is true.\n- The program parameter selects the filing type: lca for H-1B, H-1B1, and E-3 filings, perm for permanent certifications, or pw for prevailing wage determinations.\n- To retrieve individual underlying records rather than aggregate salary statistics, use [dol/search-filings](/apis/dol/search-filings).\n- Data comes from US DOL Labor Certification and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/dol/wage-stats",
+  "created_at": "2026-12-28T05:08:46.051Z"
+}

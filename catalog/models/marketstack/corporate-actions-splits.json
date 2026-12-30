@@ -1,0 +1,76 @@
+{
+  "name": "marketstack/corporate-actions-splits",
+  "display_name": "Marketstack Corporate Actions Splits",
+  "type": "api",
+  "vendor": "Marketstack",
+  "vendor_slug": "marketstack",
+  "description": "Read the stock split history of one ticker: the date, the ratio such as 4-for-1, and the numeric factor.",
+  "tags": [
+    "api",
+    "marketstack",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "marketstack",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/marketstack/corporate-actions-splits"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "symbols"
+    ],
+    "properties": {
+      "sort": {
+        "type": "string",
+        "example": "DESC",
+        "description": "Order by date. DESC, newest first, is the default."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Rows per page, from 1 to 100. Default 100. The request costs the same whatever the row count."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Rows to skip for the next page. Default 0."
+      },
+      "date_to": {
+        "type": "string",
+        "description": "Latest date, YYYY-MM-DD."
+      },
+      "symbols": {
+        "type": "string",
+        "example": "AAPL",
+        "description": "One ticker, such as AAPL. A comma-separated list is not accepted. Use a hyphen for a class share, such as BRK-B."
+      },
+      "date_from": {
+        "type": "string",
+        "description": "Earliest date, YYYY-MM-DD."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.02)",
+    "formula_variables": [],
+    "reference_price": 0.02
+  },
+  "readme": "# Marketstack Corporate Actions Splits API\n\nThis API returns the historical stock split records for a single equity ticker, including the execution date and the numeric split multiplier. Requests require a single stock symbol, with optional parameters for date filtering, sorting, and pagination. Results are sorted with the most recent split events first by default.\n\n## Use cases\n\n- Adjusting raw historical share prices and trading volumes prior to a split event.\n- Auditing corporate actions to calculate cost basis and share counts for investment portfolios.\n- Verifying historical share multiplier changes when modeling long-term equity performance.\n- Updating securities master records after an announced forward or reverse stock split.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/marketstack/corporate-actions-splits\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"symbols\": \"AAPL\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `symbols` | string | Yes | One ticker, such as AAPL. A comma-separated list is not accepted. Use a hyphen for a class share, such as BRK-B. |\n| `sort` | string | No | Order by date. DESC, newest first, is the default. |\n| `date_from` | string | No | Earliest date, YYYY-MM-DD. |\n| `date_to` | string | No | Latest date, YYYY-MM-DD. |\n| `limit` | number | No | Rows per page, from 1 to 100. Default 100. The request costs the same whatever the row count. |\n| `offset` | number | No | Rows to skip for the next page. Default 0. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"data\": [\n    {\n      \"date\": \"2020-08-31\",\n      \"split_factor\": 4,\n      \"stock_split\": null,\n      \"symbol\": \"AAPL\"\n    }\n  ],\n  \"pagination\": {\n    \"count\": 5,\n    \"limit\": 100,\n    \"offset\": 0,\n    \"total\": 5\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `data[].date` | The effective execution date of the stock split in YYYY-MM-DD format. |\n| `data[].split_factor` | The numeric multiplier applied to the share count, such as 4 for a 4-for-1 split. |\n| `data[].stock_split` | The textual ratio description of the split, or null if only the numeric factor is provided. |\n| `data[].symbol` | The stock ticker symbol associated with the corporate action. |\n| `pagination.count` | The number of split records returned in the current response page. |\n| `pagination.limit` | The maximum number of records allowed per page, between 1 and 100. |\n| `pagination.offset` | The number of records skipped from the beginning of the dataset. |\n| `pagination.total` | The total number of recorded split events found for the requested query. |\n\n## Notes\n\n- The symbols parameter accepts only one ticker at a time; comma-separated lists are not supported, and share classes use hyphens (such as BRK-B).\n- Pagination is configured using limit (up to 100, default 100) and offset (default 0).\n- Date range filters date_from and date_to must be supplied in YYYY-MM-DD format.\n- To retrieve cash payout corporate actions, use [marketstack/corporate-actions-dividends](/apis/marketstack/corporate-actions-dividends), or fetch split-adjusted historical quotes via [marketstack/prices-eod](/apis/marketstack/prices-eod).\n- Data comes from Marketstack and is returned as the source publishes it.\n\n## Pricing\n\n$0.02 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/marketstack/corporate-actions-splits",
+  "created_at": "2026-12-28T14:58:47.593Z"
+}

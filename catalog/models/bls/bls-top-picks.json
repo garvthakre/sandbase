@@ -1,0 +1,67 @@
+{
+  "name": "bls/bls-top-picks",
+  "display_name": "BLS labor statistics Bls Top Picks",
+  "type": "api",
+  "vendor": "BLS labor statistics",
+  "vendor_slug": "bls",
+  "description": "The cheapest way to find well-known series ids for a survey before calling bls_series; use bls_series_search for anything not in the curated list.",
+  "tags": [
+    "api",
+    "bls",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "bls",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/bls/bls-top-picks"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "survey"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 100,
+        "description": "Limit."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Skip this many picks; pass `next_offset` from the previous page."
+      },
+      "survey": {
+        "type": "string",
+        "example": "cu",
+        "description": "2-letter survey abbreviation: cu (CPI), ce (national employment), la (local unemployment), sm (state and metro employment), ln (labor force), ap (average prices), wp (PPI), ... Pattern: ^[A-Za-z]{2}$."
+      },
+      "state_fips": {
+        "type": "string",
+        "description": "2-digit state FIPS code (06 California, 48 Texas). Only meaningful for state-level surveys such as la and sm. Pattern: ^[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# BLS labor statistics Bls Top Picks API\n\nThis API returns the curated top-picks list of popular series for a specific Bureau of Labor Statistics survey, providing human-readable titles alongside their corresponding series IDs. It requires a two-letter survey code such as 'cu' for Consumer Price Index or 'la' for Local Area Unemployment Statistics. For state-level programs, an optional two-digit state FIPS code can be supplied to filter series to a specific state.\n\n## Use cases\n\n- Discover standard Consumer Price Index series IDs without manual catalog lookups.\n- Identify headline unemployment and payroll employment series for a specific state using its FIPS code.\n- Populate application dropdown menus with curated, commonly monitored macroeconomic indicators.\n- Collect target series IDs to feed into the [bls/bls-series](/apis/bls/bls-series) endpoint for historical time series extraction.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/bls/bls-top-picks\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"survey\": \"cu\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Limit. |\n| `offset` | number | No | Skip this many picks; pass `next_offset` from the previous page. |\n| `state_fips` | string | No | 2-digit state FIPS code (06 California, 48 Texas). Only meaningful for state-level surveys such as la and sm. Pattern: ^[0-9]{2}$. |\n| `survey` | string | Yes | 2-letter survey abbreviation: cu (CPI), ce (national employment), la (local unemployment), sm (state and metro employment), ln (labor force), ap (average prices), wp (PPI), ... Pattern: ^[A-Za-z]{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 30,\n  \"next_offset\": null,\n  \"observed_at_ms\": 1798474742364,\n  \"offset\": 0,\n  \"picks\": [\n    {\n      \"name\": \"U.S. city average, All items\",\n      \"series_ids\": [\n        \"CUUR0000SA0\"\n      ]\n    }\n  ],\n  \"source_url\": \"https://data.bls.gov/toppicks/getSeries?survey=cu\",\n  \"state_fips\": null,\n  \"survey\": \"cu\",\n  \"total\": 30\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of curated pick entries returned in the current page. |\n| `next_offset` | The offset value to request the next page of results, or null if on the last page. |\n| `observed_at_ms` | Unix epoch timestamp in milliseconds when the top picks data was observed. |\n| `offset` | The zero-based item index where the current page begins. |\n| `picks[].name` | Human-readable descriptive label for the curated measure. |\n| `picks[].series_ids[]` | BLS series identifier code string corresponding to the curated measure. |\n| `survey` | The two-letter survey identifier code evaluated in the request. |\n| `total` | Total number of curated series available for the given survey and state filter. |\n\n## Notes\n\n- The `survey` parameter accepts a two-letter survey code matching pattern `^[A-Za-z]{2}$` (e.g., `cu`, `ce`, `la`, `sm`, `ln`, `ap`, or `wp`).\n- The `state_fips` parameter requires a two-digit string (e.g., `06` for California) and only applies to state-level surveys such as `la` and `sm`.\n- Pagination is handled using `offset` and `limit`, with `next_offset` providing the token for subsequent pages.\n- For BLS series not present in this curated top-picks list, search for IDs using [bls/bls-series-search](/apis/bls/bls-series-search).\n- Data comes from BLS labor statistics and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/bls/bls-top-picks",
+  "created_at": "2026-12-28T14:09:36.259Z"
+}

@@ -1,0 +1,53 @@
+{
+  "name": "szukajwarchiwach-gov-pl/find-by-reference",
+  "display_name": "Szukaj w Archiwach Find by Reference",
+  "type": "api",
+  "vendor": "Szukaj w Archiwach",
+  "vendor_slug": "szukajwarchiwach-gov-pl",
+  "description": "Turning a citation such as 39/1/0/4/18512 or 11/739/0 into the unit_id or fonds_id that unit, fonds and list_units take.",
+  "tags": [
+    "api",
+    "szukajwarchiwach-gov-pl",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "szukajwarchiwach-gov-pl",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/szukajwarchiwach-gov-pl/find-by-reference"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "reference"
+    ],
+    "properties": {
+      "reference": {
+        "type": "string",
+        "example": "39/1/0/4/18512",
+        "description": "Complete, as the archives report it: archive/fonds/subfonds for a fonds (11/739/0), then series and unit (39/1/0/4/18512). A series left blank is a dash: 38/425/0/-/6."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.004)",
+    "formula_variables": [],
+    "reference_price": 0.004
+  },
+  "readme": "# Szukaj w Archiwach Find by Reference API\n\nThis API resolves a complete Polish archival reference signature (sygnatura) into its exact record entity. It returns metadata including titles, dates, holding archive, description, scan count, and internal entity IDs for matching fonds, series, units, or objects. The only required input is the full reference string.\n\n## Use cases\n\n- Convert citation references from academic literature directly into internal unit or fonds IDs.\n- Verify whether a specific archival signature exists in the central registry before running deeper queries.\n- Retrieve the scan count and preview thumbnail for an archival unit using its physical signature.\n- Obtain the primary `unit_id` needed to request full unit metadata via the unit API.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/szukajwarchiwach-gov-pl/find-by-reference\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"reference\": \"39/1/0/4/18512\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `reference` | string | Yes | Complete, as the archives report it: archive/fonds/subfonds for a fonds (11/739/0), then series and unit (39/1/0/4/18512). A series left blank is a dash: 38/425/0/-/6. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"matches\": [\n    {\n      \"act_type\": null,\n      \"archive\": \"Archiwum Państwowe w Łodzi\",\n      \"dates\": \"1912\",\n      \"denomination\": null,\n      \"description\": \"Plany instalacji nowych obiektów. Obecnie ul. Targowa 18\",\n      \"description_cut\": false,\n      \"fonds_id\": null,\n      \"index_terms\": [\n        \"Łódź ul. Targowa 18\"\n      ],\n      \"kind\": \"unit\",\n      \"object_id\": null,\n      \"reference\": \"39/1/0/4/18512\",\n      \"scan_count\": 15,\n      \"series_id\": null,\n      \"thumbnail_url\": \"https://photos.szukajwarchiwach.gov.pl/99d62fede8f43f1b613b1d16c31eeb129474ee9733c2a1a397843b26cb03b5da_mid\",\n      \"title\": \"[Projekty budowy nowych obiektów na nieruchomości gazowni miejskiej pod numerem 34 przy ulicy Targowej w mieście Łodzi]\",\n      \"unit_id\": 10118645,\n      \"url\": \"https://www.szukajwarchiwach.gov.pl/jednostka/-/jednostka/10118645\"\n    }\n  ],\n  \"observed_at_ms\": 1798473275783,\n  \"reference\": \"39/1/0/4/18512\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `matches` | List of archival records matching the supplied reference string. |\n| `matches[].kind` | The classification level of the archival record, such as \"unit\", \"fonds\", or \"series\". |\n| `matches[].reference` | The complete archival signature as cataloged by the holding institution. |\n| `matches[].archive` | Name of the state archive institution holding the physical material. |\n| `matches[].title` | Official title or description of the archival record. |\n| `matches[].dates` | Creation year or date span associated with the record as a string. |\n| `matches[].scan_count` | Number of digitized document images available for the record. |\n| `matches[].unit_id` | Internal integer identifier for the unit, populated when the matched entity is a unit. |\n| `matches[].thumbnail_url` | URL pointing to an image preview scan of the item, or null if unindexed. |\n| `observed_at_ms` | Unix epoch timestamp in milliseconds when the lookup was performed. |\n\n## Notes\n\n- References must be exact and fully qualified (e.g., `archive/fonds/subfonds` or `archive/fonds/subfonds/series/unit`); omitted series must be represented by a dash (`-`).\n- Fuzzy matching and partial strings are not supported; use [szukajwarchiwach-gov-pl/list-units](/apis/szukajwarchiwach-gov-pl/list-units) with `reference_contains` to search by partial references.\n- Returned internal IDs can be passed directly to [szukajwarchiwach-gov-pl/unit](/apis/szukajwarchiwach-gov-pl/unit) or [szukajwarchiwach-gov-pl/fonds](/apis/szukajwarchiwach-gov-pl/fonds) for detailed item payloads.\n- Data comes from Szukaj w Archiwach and is returned as the source publishes it.\n\n## Pricing\n\n$0.004 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/szukajwarchiwach-gov-pl/find-by-reference",
+  "created_at": "2026-12-28T15:31:43.651Z"
+}

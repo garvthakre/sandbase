@@ -6,7 +6,7 @@
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 
-Start here to find open UN tenders by keyword, agency (e.g.
+Search active and expired UN procurement notices by agency, country, keyword, and UNSPSC code. Retrieve tender metadata, agency codes, and deadlines.
 
 ## Pricing
 

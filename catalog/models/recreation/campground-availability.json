@@ -1,0 +1,71 @@
+{
+  "name": "recreation/campground-availability",
+  "display_name": "Recreation.gov Campground Availability",
+  "type": "api",
+  "vendor": "Recreation.gov",
+  "vendor_slug": "recreation",
+  "description": "Which nights and which sites are open at a campground in a given month; distinguish reserved from closed and not-yet-released.",
+  "tags": [
+    "api",
+    "recreation",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "recreation",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/recreation/campground-availability"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "campground_id"
+    ],
+    "properties": {
+      "loop": {
+        "type": "string",
+        "description": "Return only campsites in this loop (exact, case-insensitive)."
+      },
+      "month": {
+        "type": "string",
+        "description": "Month YYYY-MM (facility local calendar). Default: the current month (UTC). Pattern: ^[0-9]{4}-(0[1-9]|1[0-2])$."
+      },
+      "campsite_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Return only these campsite ids."
+      },
+      "campground_id": {
+        "type": "string",
+        "example": "232447",
+        "description": "Recreation.gov campground id (digits), e.g. from `search`, or a pasted https://www.recreation.gov/camping/campgrounds/{id} URL."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Recreation.gov Campground Availability API\n\nReturns a month-long availability grid showing reservation statuses for every campsite in a Recreation.gov campground. Requests require a numeric campground ID or campground URL, with optional parameters for target month, specific campsite IDs, or loop name.\n\n## Use cases\n\n- Scan an entire campground across a specific month to find bookable nights.\n- Distinguish between sites that are actively reserved, closed for the season, or not yet released for booking.\n- Monitor specific campsite IDs in high-demand loops for last-minute cancellations.\n- Aggregate daily reservation rates to determine the busiest dates at a campground.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/recreation/campground-availability\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"campground_id\": \"232447\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `campground_id` | string | Yes | Recreation.gov campground id (digits), e.g. from `search`, or a pasted https://www.recreation.gov/camping/campgrounds/{id} URL. |\n| `campsite_ids` | array<string> | No | Return only these campsite ids. |\n| `loop` | string | No | Return only campsites in this loop (exact, case-insensitive). |\n| `month` | string | No | Month YYYY-MM (facility local calendar). Default: the current month (UTC). Pattern: ^[0-9]{4}-(0[1-9]/1[0-2])$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"campground_id\": \"232447\",\n  \"campsite_count\": 237,\n  \"campsites\": [\n    {\n      \"availability\": {\n        \"2026-12-02\": \"Reserved\",\n        \"2026-12-03\": \"Reserved\",\n        \"2026-12-04\": \"Reserved\",\n        \"2026-12-05\": \"Reserved\",\n        \"2026-12-06\": \"Reserved\",\n        \"2026-12-08\": \"Reserved\",\n        \"2026-12-09\": \"Reserved\",\n        \"2026-12-10\": \"Reserved\",\n        \"2026-12-11\": \"Reserved\",\n        \"2026-12-12\": \"Reserved\",\n        \"2026-12-13\": \"Reserved\",\n        \"2026-12-14\": \"Reserved\",\n        \"2026-12-15\": \"Reserved\",\n        \"2026-12-16\": \"Reserved\",\n        \"2026-12-18\": \"Reserved\",\n        \"2026-12-19\": \"Reserved\",\n        \"2026-12-20\": \"Reserved\",\n        \"2026-12-21\": \"Reserved\",\n        \"2026-12-22\": \"Reserved\",\n        \"2026-12-23\": \"Reserved\",\n        \"2026-12-24\": \"Reserved\",\n        \"2026-12-25\": \"Reserved\",\n        \"2026-12-26\": \"Reserved\",\n        \"2026-12-27\": \"Reserved\",\n        \"2026-12-28\": \"Reserved\",\n        \"2026-12-29\": \"Available\",\n        \"2026-12-30\": \"Reserved\",\n        \"2026-12-31\": \"Reserved\"\n      },\n      \"campsite_id\": \"105\",\n      \"campsite_type\": \"STANDARD NONELECTRIC\",\n      \"capacity_rating\": \"Single\",\n      \"loop\": \"Upper Pines\",\n      \"max_people\": 6,\n      \"min_people\": 0,\n      \"reserve_type\": \"Site-Specific\",\n      \"site\": \"001\",\n      \"status_counts\": {\n        \"available\": 1,\n        \"closed\": 0,\n        \"not_reservable\": 0,\n        \"not_yet_released\": 0,\n        \"open\": 0,\n        \"other\": 0,\n        \"reserved\": 27\n      },\n      \"type_of_use\": \"Overnight\"\n    }\n  ],\n  \"daily_counts\": [\n    {\n      \"counts\": {\n        \"available\": 0,\n        \"closed\": 0,\n        \"not_reservable\": 0,\n        \"not_yet_released\": 0,\n        \"open\": 0,\n        \"other\": 0,\n        \"reserved\": 45\n      },\n      \"date\": \"2026-12-01\"\n    }\n  ],\n  \"dates\": [\n    \"2026-12-01\"\n  ],\n  \"month\": \"2026-12\",\n  \"observed_at_ms\": 1798473193037,\n  \"returned_count\": 237,\n  \"source_url\": \"https://www.recreation.gov/camping/campgrounds/232447\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `campground_id` | The unique numerical identifier of the campground on Recreation.gov. |\n| `campsite_count` | Total number of campsites associated with the campground. |\n| `campsites[].campsite_id` | The unique numerical identifier for the individual campsite. |\n| `campsites[].availability` | Key-value map of ISO dates (YYYY-MM-DD) to availability statuses such as Available, Reserved, Closed, Not Reservable, NYR, or Open. |\n| `campsites[].status_counts` | Summary count of days within the queried month categorized by each availability status for this campsite. |\n| `campsites[].loop` | Name of the campground loop or sub-area where the campsite is located. |\n| `campsites[].max_people` | Maximum number of occupants allowed at the campsite. |\n| `daily_counts[].counts` | Aggregated status counts across all campground sites for a single date. |\n| `month` | The calendar month queried, formatted as YYYY-MM based on the facility's local time. |\n| `observed_at_ms` | Unix epoch timestamp in milliseconds when the availability data was captured. |\n\n## Notes\n\n- Input `campground_id` accepts either the numeric ID from [recreation/search](/apis/recreation/search) or a full Recreation.gov campground URL.\n- The `month` parameter requires `YYYY-MM` format; omitting it defaults to the current month in UTC.\n- If an invalid or non-existent `campground_id` is supplied, the API returns a `not_found` error response.\n- Detailed campsite attributes can be cross-referenced using [recreation/campsites](/apis/recreation/campsites).\n- Data comes from Recreation.gov and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/recreation/campground-availability",
+  "created_at": "2026-12-28T15:19:30.896Z"
+}

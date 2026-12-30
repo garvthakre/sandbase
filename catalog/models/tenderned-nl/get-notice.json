@@ -1,0 +1,60 @@
+{
+  "name": "tenderned-nl/get-notice",
+  "display_name": "TenderNed Get Notice",
+  "type": "api",
+  "vendor": "TenderNed",
+  "vendor_slug": "tenderned-nl",
+  "description": "Pass `publication_id` from a search_notices row or the public URL.",
+  "tags": [
+    "api",
+    "tenderned-nl",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "tenderned-nl",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/tenderned-nl/get-notice"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A pasted https://www.tenderned.nl/aankondigingen/overzicht/{publicatieId} URL (tabs, query strings and fragments are ignored)."
+      },
+      "publication_id": {
+        "type": "string",
+        "example": "443070",
+        "description": "TenderNed `publicatieId` of one notice version, e.g. `443070` (from a search_notices row or the public URL). Pattern: ^[0-9]{1,12}$."
+      },
+      "include_related": {
+        "type": "boolean",
+        "example": false,
+        "description": "Also fetch /gerelateerd: the other publications of the same procedure."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# TenderNed Get Notice API\n\nThis endpoint returns the full metadata for a single TenderNed procurement notice, including authority details, CPV classifications, procedures, deadlines, and reference identifiers. It requires either a numeric TenderNed publication ID or a direct TenderNed announcement URL. You can optionally include sibling publications to track related notices and rectifications across the same procurement procedure.\n\n## Use cases\n\n- Retrieve comprehensive metadata and submission deadlines for a specific procurement notice found via search.\n- Obtain the official PDF export URL to review detailed tender specifications and lot structures.\n- Track rectifications, prior notices, and award publications linked to an overarching procedure ID.\n- Cross-reference Dutch public tenders against European notices using the TED publication number.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/tenderned-nl/get-notice\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"publication_id\": \"443070\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `include_related` | boolean | No | Also fetch /gerelateerd: the other publications of the same procedure. |\n| `publication_id` | string | No | TenderNed `publicatieId` of one notice version, e.g. `443070` (from a search_notices row or the public URL). Pattern: ^[0-9]{1,12}$. |\n| `url` | string | No | A pasted https://www.tenderned.nl/aankondigingen/overzicht/{publicatieId} URL (tabs, query strings and fragments are ignored). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"award_only_procedure\": false,\n  \"awarded\": false,\n  \"closing_date\": \"2026-10-29T13:00:00\",\n  \"completed\": false,\n  \"contract_nature\": {\n    \"code\": \"OOP\",\n    \"label\": \"Overheidsopdracht\"\n  },\n  \"contract_type\": {\n    \"code\": \"D\",\n    \"label\": \"Diensten\"\n  },\n  \"contracting_authority\": \"Gemeente Teylingen\",\n  \"country\": \"NL\",\n  \"cpv_codes\": [\n    {\n      \"code\": \"71300000\",\n      \"label\": \"Dienstverlening door ingenieurs\",\n      \"main\": true\n    }\n  ],\n  \"days_until_closing\": -1,\n  \"description\": \"Deze opdracht betreft de herinrichting van de drie dorpscentra van de gemeente Teylingen. Doelstelling van de nieuwe centrumplannen is om de drie centra toek...\",\n  \"digital_submission\": {\n    \"code\": \"TEN\",\n    \"label\": \"TenderNed\"\n  },\n  \"early_termination\": null,\n  \"form_code\": \"EF16\",\n  \"form_type\": \"competition\",\n  \"imported\": false,\n  \"language\": \"nl\",\n  \"latest_rectification_id\": \"443070\",\n  \"legal_framework\": {\n    \"code\": \"NAW\",\n    \"label\": \"Aanbestedingswet 2012\"\n  },\n  \"notice_type\": {\n    \"code\": \"REC\",\n    \"label\": \"Rectificatie\"\n  },\n  \"nuts_codes\": [\n    {\n      \"code\": \"NL363\",\n      \"label\": \"Agglomeratie Leiden en Bollenstreek\"\n    }\n  ],\n  \"observed_at_ms\": 1798476629127,\n  \"pdf_document_id\": null,\n  \"pdf_url\": \"https://www.tenderned.nl/papi/tenderned-rs-tns/v2/publicaties/443070/pdf\",\n  \"procedure\": {\n    \"code\": \"OPE\",\n    \"label\": \"Openbaar\"\n  },\n  \"procedure_id\": 608893,\n  \"publication_date\": \"2026-10-05T17:16:00.720063\",\n  \"publication_id\": \"443070\",\n  \"publication_type_label\": \"Aankondiging van een opdracht - algemene richtlijn, standaardregeling\",\n  \"reference_number\": \"HLT TEY 202605 PRJ-2600171\",\n  \"related\": null,\n  \"scope\": {\n    \"code\": \"EU\",\n    \"label\": \"Europees\"\n  },\n  \"source_url\": \"https://www.tenderned.nl/aankondigingen/overzicht/443070\",\n  \"ted_number\": \"690542-2026\",\n  \"time_zone\": \"Europe/Amsterdam\",\n  \"title\": \"Uitwerking centrumplannen Teylingen\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `publication_id` | The unique identifier of the specific notice publication version as a numeric string. |\n| `procedure_id` | The numeric identifier of the overall procurement procedure grouping related notices. |\n| `contracting_authority` | The legal name of the public organization or entity issuing the tender. |\n| `closing_date` | The submission deadline for the notice in ISO 8601 date-time format (Europe/Amsterdam). |\n| `cpv_codes[].code` | The Common Procurement Vocabulary classification code indicating the nature of the procurement. |\n| `nuts_codes[].code` | The NUTS regional classification code identifying the location of contract execution. |\n| `pdf_url` | Direct link to download the complete official notice document as a PDF. |\n| `ted_number` | The Tenders Electronic Daily identifier formatted as notice-year for European-scope tenders. |\n| `latest_rectification_id` | The publication identifier of the most recent modification or correction to this notice. |\n\n## Notes\n\n- Identifiers can be supplied as a direct `publication_id` (digits up to 12 characters) or extracted from a standard TenderNed URL using `url`.\n- Setting `include_related` to true performs an additional lookup to populate sibling notices and rectifications under the `related` field.\n- Detailed award winners, lot values, and tender forms are only rendered in HTML or PDF; use `pdf_url` or fetch procedure files using [tenderned-nl/get-notice-documents](/apis/tenderned-nl/get-notice-documents).\n- To discover notice identifiers across procurement categories, query [tenderned-nl/search-notices](/apis/tenderned-nl/search-notices).\n- Data comes from TenderNed and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/tenderned-nl/get-notice",
+  "created_at": "2026-12-28T15:32:11.949Z"
+}

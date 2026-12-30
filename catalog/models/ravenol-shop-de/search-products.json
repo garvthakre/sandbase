@@ -1,0 +1,63 @@
+{
+  "name": "ravenol-shop-de/search-products",
+  "display_name": "Ravenol Shop Search Products",
+  "type": "api",
+  "vendor": "Ravenol Shop",
+  "vendor_slug": "ravenol-shop-de",
+  "description": "Start here to find a RAVENOL product by name, oil type, viscosity (`5W-30`) or specification and get its detail URL / article_id for get_product.",
+  "tags": [
+    "api",
+    "ravenol-shop-de",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "ravenol-shop-de",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/ravenol-shop-de/search-products"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page. Default 1."
+      },
+      "query": {
+        "type": "string",
+        "example": "5W-30",
+        "description": "Search text (German product names, viscosities like `5W-30`, specifications, ordernumbers of default variants). Not blank."
+      },
+      "per_page": {
+        "type": "number",
+        "example": 20,
+        "description": "Hits per page (Doofinder `rpp`), 1-100. Default 20."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Ravenol Shop Search Products API\n\nThis API performs full-text product searches across the Ravenol catalog, returning titles, gross EUR prices, availability, manufacturer part numbers, and approval specifications. It requires a non-empty search query and accepts optional pagination parameters.\n\n## Use cases\n\n- Find engine oils that match specific viscosity grades like 5W-30 or 0W-20.\n- Look up Ravenol lubricants certified under manufacturer specifications such as BMW Longlife-04 or VW 504 00.\n- Retrieve base product identifiers and detail page URLs to feed into downstream product lookup workflows.\n- Search for specific base order numbers to check current stock status and baseline retail pricing.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/ravenol-shop-de/search-products\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"5W-30\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `page` | number | No | 1-based page. Default 1. |\n| `per_page` | number | No | Hits per page (Doofinder `rpp`), 1-100. Default 20. |\n| `query` | string | Yes | Search text (German product names, viscosities like `5W-30`, specifications, ordernumbers of default variants). Not blank. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 20,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798474273401,\n  \"page\": 1,\n  \"per_page\": 20,\n  \"products\": [\n    {\n      \"approvals\": \"Spezifikationen: ACEA C3 API SN Freigaben: MB 229.51 (MB-Freigabe 229.51) VW 504 00 VW 507 00 BMW Longlife-04 Porsche C30 Praxisbewährt und erprobt in Aggreg...\",\n      \"article_id\": 579,\n      \"availability\": \"in stock\",\n      \"best_price\": 66.95,\n      \"brand\": \"RAVENOL\",\n      \"categories\": [\n        \"PKW > Motoröl > Alle\"\n      ],\n      \"currency\": \"EUR\",\n      \"description\": \"RAVENOL SMP SAE 5W-30 ist ein Mid SAPS  Motorenöl mit CleanSynto® Technologie für PKW Benzin- und Dieselmotoren mit und ohne Turboaufladung und Direkteinspri...\",\n      \"gtin\": \"4014835857049\",\n      \"image_url\": \"https://www.ravenol-shop.de/media/image/a4/01/83/1111126-005-Motoroel-SMP-5w30-synthetisch-Mid-SAPS_600x600.jpg\",\n      \"mpn\": \"1111126-005-01-999\",\n      \"ordernumber\": \"1111126-005\",\n      \"price\": 66.95,\n      \"title\": \"RAVENOL SMP SAE 5W-30\",\n      \"url\": \"https://www.ravenol-shop.de/motoroel/5w-30/ravenol-smp-5w30-vw-bmw\"\n    }\n  ],\n  \"query\": \"5W-30\",\n  \"total\": 48\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | The total number of products matching the search query across all pages. |\n| `next_page` | The 1-based index of the subsequent results page, or null if on the last page. |\n| `products[].article_id` | The numeric Shopware identifier for the article. |\n| `products[].title` | The full product name and grade description. |\n| `products[].price` | The gross retail price formatted as a floating-point number in the specified currency. |\n| `products[].currency` | The three-letter ISO currency code for the product pricing, such as EUR. |\n| `products[].availability` | The stock status string, such as 'in stock'. |\n| `products[].ordernumber` | The base product SKU representing the default packaging variant. |\n| `products[].approvals` | A raw text string listing manufacturer approvals, specifications (e.g., ACEA, API), and OEM recommendations. |\n| `products[].categories[]` | Breadcrumb path string defining the store hierarchy for the product. |\n\n## Notes\n\n- Results represent only the default package variant for each product; use [ravenol-shop-de/get-product](/apis/ravenol-shop-de/get-product) with the `article_id` to access all available pack sizes and variant SKUs.\n- Search queries must be non-empty strings and work best with German product names, viscosity codes (like `5W-30`), or OEM specifications.\n- Pagination is controlled using 1-based `page` and `per_page` (1 to 100), with the total available hits reflected in the `total` field.\n- Data comes from Ravenol Shop and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/ravenol-shop-de/search-products",
+  "created_at": "2026-12-28T15:18:50.519Z"
+}

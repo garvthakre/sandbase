@@ -1,0 +1,91 @@
+{
+  "name": "data-boston/code-violations-search-violations",
+  "display_name": "Analyze Boston Code Violations Search Violations",
+  "type": "api",
+  "vendor": "Analyze Boston",
+  "vendor_slug": "data-boston",
+  "description": "Use to check a Boston property's code-enforcement history (address, or property_id from a permit) or to watch new open violations (status open, status_since the last day you checked).",
+  "tags": [
+    "api",
+    "data-boston",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "data-boston",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-boston/code-violations-search-violations"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "zip": {
+        "type": "string",
+        "description": "5-digit ZIP code (02127). Pattern: ^[0-9]{5}$."
+      },
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Rows per page."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page; repeat the same filters with it. Pattern: ^[0-9]+$."
+      },
+      "status": {
+        "type": "string",
+        "description": "Case-insensitive substring of the status: open or closed."
+      },
+      "violation": {
+        "type": "string",
+        "description": "Case-insensitive substring of the violation description or code section (permit, unsafe, 121.2)."
+      },
+      "case_number": {
+        "type": "string",
+        "description": "ISD case number, exact (V91983). Pattern: ^[A-Za-z0-9]+$."
+      },
+      "property_id": {
+        "type": "string",
+        "description": "Boston SAM address id, exact; a permit's property_id (132380). Pattern: ^[0-9]+$."
+      },
+      "neighborhood": {
+        "type": "string",
+        "description": "Case-insensitive substring of the neighborhood or mailing city (East Boston, Dorchester)."
+      },
+      "status_since": {
+        "type": "string",
+        "description": "Only rows whose status day is on or after this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "status_until": {
+        "type": "string",
+        "description": "Only rows whose status day is on or before this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "address_param": {
+        "type": "string",
+        "description": "Street line, case-insensitive substring (50 Cromwell Road, 840 Columbus Ave). Text after a comma is ignored; a trailing Street, Avenue, Road, Boulevard, Place and similar becomes ISD's abbreviation (ST, AV, RD, BL, PL). Ranges are written 140-148 Brookline AV, so a number inside a range does not match."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Analyze Boston Code Violations Search Violations API\n\nThis API searches building and property code violations issued by the City of Boston's Inspectional Services Department (ISD). It returns details including case numbers, violation codes, descriptions, resolution statuses, and property identifiers. Queries can be filtered by address, property ID, case number, violation keywords, status, date windows, or neighborhood.\n\n## Use cases\n\n- Check open or historical code enforcement violations against a specific Boston address before purchasing property.\n- Cross-reference permit records with ISD property violations using a shared property ID from [data-boston/building-permits-search-permits](/apis/data-boston/building-permits-search-permits).\n- Monitor newly issued building violations across a neighborhood by filtering for open status and recent dates.\n- Track the resolution or closure status of a specific violation case using its ISD case number.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-boston/code-violations-search-violations\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `address_param` | string | No | Street line, case-insensitive substring (50 Cromwell Road, 840 Columbus Ave). Text after a comma is ignored; a trailing Street, Avenue, Road, Boulevard, Place and similar becomes ISD's abbreviation (ST, AV, RD, BL, PL). Ranges are written 140-148 Brookline AV, so a number inside a range does not match. |\n| `case_number` | string | No | ISD case number, exact (V91983). Pattern: ^[A-Za-z0-9]+$. |\n| `cursor` | string | No | next_cursor from the previous page; repeat the same filters with it. Pattern: ^[0-9]+$. |\n| `limit` | number | No | Rows per page. |\n| `neighborhood` | string | No | Case-insensitive substring of the neighborhood or mailing city (East Boston, Dorchester). |\n| `property_id` | string | No | Boston SAM address id, exact; a permit's property_id (132380). Pattern: ^[0-9]+$. |\n| `status` | string | No | Case-insensitive substring of the status: open or closed. |\n| `status_since` | string | No | Only rows whose status day is on or after this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `status_until` | string | No | Only rows whose status day is on or before this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `violation` | string | No | Case-insensitive substring of the violation description or code section (permit, unsafe, 121.2). |\n| `zip` | string | No | 5-digit ZIP code (02127). Pattern: ^[0-9]{5}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 25,\n  \"dataset\": {\n    \"id\": \"800a2663-1d6a-46e7-9356-bedb70f5332c\",\n    \"name\": \"Building and Property Violations\",\n    \"portal\": \"data.boston.gov\",\n    \"updated_at\": \"2026-12-28T15:00:02Z\",\n    \"url\": \"https://data.boston.gov/dataset/building-and-property-violations1\"\n  },\n  \"jurisdiction\": {\n    \"county\": \"Suffolk\",\n    \"name\": \"Boston\",\n    \"state\": \"MA\"\n  },\n  \"license\": {\n    \"attribution\": \"City of Boston Inspectional Services Department, via Analyze Boston (data.boston.gov)\",\n    \"name\": \"Open Data Commons Public Domain Dedication and License (PDDL)\",\n    \"url\": \"https://opendatacommons.org/licenses/pddl/1-0/\"\n  },\n  \"next_cursor\": \"25\",\n  \"observed_at_ms\": 1798473926299,\n  \"source_url\": \"https://data.boston.gov/api/3/action/datastore_search_sql?sql=SELECT+case_no%2C+status_dttm%2C+status%2C+code%2C+description%2C+violation_stno%2C+violation_s...\",\n  \"violations\": [\n    {\n      \"address\": \"27 Bellevue ST\",\n      \"case_number\": \"V958118\",\n      \"city\": \"Dorchester\",\n      \"code\": \"105.1\",\n      \"description\": \"Failure to Obtain Permit\",\n      \"latitude\": 42.31093000003491,\n      \"license\": {\n        \"attribution\": \"City of Boston Inspectional Services Department, via Analyze Boston (data.boston.gov)\",\n        \"name\": \"Open Data Commons Public Domain Dedication and License (PDDL)\",\n        \"url\": \"https://opendatacommons.org/licenses/pddl/1-0/\"\n      },\n      \"longitude\": -71.06787000168607,\n      \"property_id\": \"13850\",\n      \"source_url\": \"https://data.boston.gov/api/3/action/datastore_search?resource_id=800a2663-1d6a-46e7-9356-bedb70f5332c&filters=%7B%22case_no%22%3A%22V958118%22%7D\",\n      \"state\": \"MA\",\n      \"status\": \"Open\",\n      \"status_date\": \"2026-12-24\",\n      \"ward\": \"15\",\n      \"zip\": \"02125\"\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of violation records returned in the current response page. |\n| `next_cursor` | The pagination token to provide in subsequent requests to retrieve the next set of records. |\n| `violations[].case_number` | The unique ISD violation case identifier, such as 'V958118'. |\n| `violations[].status` | The current state of the violation, typically 'Open' or 'Closed'. |\n| `violations[].status_date` | The date when the violation status was recorded or updated, formatted as YYYY-MM-DD. |\n| `violations[].code` | The specific building code section cited in the violation, such as '105.1'. |\n| `violations[].description` | The descriptive text for the cited violation, such as 'Failure to Obtain Permit'. |\n| `violations[].address` | The standardized street address of the cited property using ISD road abbreviations. |\n| `violations[].property_id` | The numeric Boston SAM address identifier assigned to the property. |\n| `violations[].latitude` | The geographic latitude coordinate of the property in decimal degrees. |\n\n## Notes\n\n- A single ISD case can contain multiple violation items; each violation item appears as its own object in the 'violations' array, resulting in repeated case numbers.\n- Use 'property_id' to correlate violations directly with permit data retrieved via [data-boston/building-permits-get-permit](/apis/data-boston/building-permits-get-permit).\n- Pagination is handled via 'cursor' using the 'next_cursor' value returned from the preceding response, and an empty 'violations' list is returned when no matching records exist.\n- Street address searches normalize standard suffixes (like 'Avenue' or 'Road') to ISD abbreviations ('AV', 'RD'), and street number ranges (e.g., '140-148') must be queried explicitly rather than matching an intermediate number.\n- Data comes from Analyze Boston and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-boston/code-violations-search-violations",
+  "created_at": "2026-12-28T14:25:00.449Z"
+}

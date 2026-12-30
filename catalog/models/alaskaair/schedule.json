@@ -1,0 +1,68 @@
+{
+  "name": "alaskaair/schedule",
+  "display_name": "Alaska Airlines Schedule",
+  "type": "api",
+  "vendor": "Alaska Airlines",
+  "vendor_slug": "alaskaair",
+  "description": "Find which flights operate between two airports on a date (no prices).",
+  "tags": [
+    "api",
+    "alaskaair",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "alaskaair",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/alaskaair/schedule"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "destination",
+      "origin"
+    ],
+    "properties": {
+      "date": {
+        "type": "string",
+        "description": "Calendar date, YYYY-MM-DD. Defaults to today (UTC). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "limit": {
+        "type": "number",
+        "example": 200,
+        "description": "Maximum number of itineraries to return, in the site's order."
+      },
+      "origin": {
+        "type": "string",
+        "example": "SEA",
+        "description": "3-letter IATA station code, e.g. SEA. Pattern: ^[A-Za-z0-9]{3}$."
+      },
+      "destination": {
+        "type": "string",
+        "example": "LAX",
+        "description": "3-letter IATA station code, e.g. SEA. Pattern: ^[A-Za-z0-9]{3}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Alaska Airlines Schedule API\n\nReturns all nonstop and connecting flight schedules sold by Alaska Airlines between an origin and destination airport on a given date. It requires 3-letter IATA codes for origin and destination, and accepts an optional departure date in YYYY-MM-DD format. Each result includes departure and arrival times in UTC with local timezones, aircraft models, segment details, and live status information when available.\n\n## Use cases\n\n- Look up all scheduled Alaska Airlines flights and connections operating between two airports on a travel date.\n- Inspect aircraft models and operating carriers assigned to specific routes.\n- Determine meal service codes across cabin classes for scheduled flights.\n- Verify whether a scheduled flight on a given date has active delay or cancellation flags.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/alaskaair/schedule\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"destination\": \"LAX\", \"origin\": \"SEA\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `date` | string | No | Calendar date, YYYY-MM-DD. Defaults to today (UTC). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `destination` | string | Yes | 3-letter IATA station code, e.g. SEA. Pattern: ^[A-Za-z0-9]{3}$. |\n| `limit` | number | No | Maximum number of itineraries to return, in the site's order. |\n| `origin` | string | Yes | 3-letter IATA station code, e.g. SEA. Pattern: ^[A-Za-z0-9]{3}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 45,\n  \"date\": \"2026-12-28\",\n  \"destination\": \"LAX\",\n  \"flights\": [\n    {\n      \"aircraft\": [\n        \"7M9\"\n      ],\n      \"arrival_time\": \"2026-12-28T16:44:00.000Z\",\n      \"arrival_timezone\": \"America/Los_Angeles\",\n      \"brand\": \"AS\",\n      \"carriers\": [\n        {\n          \"code\": \"AS\",\n          \"name\": \"Alaska\"\n        }\n      ],\n      \"connecting_cities\": [],\n      \"connecting_city_names\": null,\n      \"departure_time\": \"2026-12-28T14:00:00.000Z\",\n      \"departure_timezone\": \"America/Los_Angeles\",\n      \"destination\": \"LAX\",\n      \"destination_name\": \"Los Angeles, CA\",\n      \"flight_number\": \"AS 524\",\n      \"meals\": {\n        \"coach\": \"None\",\n        \"first\": \"B\"\n      },\n      \"origin\": \"SEA\",\n      \"origin_name\": \"Seattle, WA\",\n      \"segments\": [\n        {\n          \"arrival_time\": \"2026-12-28T16:44:00.000Z\",\n          \"arrival_timezone\": \"America/Los_Angeles\",\n          \"departure_time\": \"2026-12-28T14:00:00.000Z\",\n          \"departure_timezone\": \"America/Los_Angeles\"\n        }\n      ],\n      \"status\": {\n        \"cancelled\": false,\n        \"delayed\": false,\n        \"diverted\": false,\n        \"estimated_arrival\": \"2026-12-28T08:44:00-08:00\",\n        \"estimated_departure\": \"2026-12-28T06:00:00-08:00\",\n        \"status\": \"scheduled\"\n      },\n      \"status_url\": \"https://www.alaskaair.com/status/524/2026-12-28\",\n      \"stops\": 0,\n      \"weekly_schedule\": [\n        false\n      ]\n    }\n  ],\n  \"observed_at_ms\": 1798441208392,\n  \"origin\": \"SEA\",\n  \"source\": \"alaskaair.com\",\n  \"total\": 45,\n  \"url\": \"https://www.alaskaair.com/schedule/results?from=SEA&to=LAX&date=2026-12-28\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Number of itineraries returned in the response array. |\n| `flights[].flight_number` | Marketing airline code and flight number string, such as AS 524. |\n| `flights[].departure_time` | Scheduled departure time represented as an ISO 8601 UTC timestamp. |\n| `flights[].arrival_timezone` | IANA timezone identifier for the destination airport. |\n| `flights[].aircraft[]` | IATA aircraft equipment code, such as 7M9 or 7M8. |\n| `flights[].stops` | Total count of intermediate stops in the itinerary. |\n| `flights[].meals` | Object detailing meal service codes available for coach and first class. |\n| `flights[].status.status` | Current operational status string of the flight, such as scheduled. |\n| `flights[].weekly_schedule[]` | Array of boolean flags indicating operational service across the days of the week. |\n| `observed_at_ms` | Unix epoch timestamp in milliseconds when the schedule data was recorded. |\n\n## Notes\n\n- Origin and destination inputs must be 3-letter IATA station codes; invalid or unknown codes return a not_found error.\n- Valid airport pairs without scheduled service on the requested date return an empty flights array.\n- The date parameter defaults to the current UTC date if omitted and must follow the YYYY-MM-DD format.\n- To retrieve ticket pricing for these itineraries, query [alaskaair/fare-search](/apis/alaskaair/fare-search), or use [alaskaair/flight-status](/apis/alaskaair/flight-status) for detailed gate and terminal updates on a specific flight.\n- Data comes from Alaska Airlines and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/alaskaair/schedule",
+  "created_at": "2026-12-28T04:11:34.504Z"
+}

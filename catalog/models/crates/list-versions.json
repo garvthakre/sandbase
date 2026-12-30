@@ -1,0 +1,67 @@
+{
+  "name": "crates/list-versions",
+  "display_name": "crates.io List Versions",
+  "type": "api",
+  "vendor": "crates.io",
+  "vendor_slug": "crates",
+  "description": "Enumerate a crate's version history or find the highest release of each track; `get_version` adds dependencies for one version.",
+  "tags": [
+    "api",
+    "crates",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "crates",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/crates/list-versions"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "name"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "example": "serde",
+        "description": "Crate name exactly as published on crates.io (case-sensitive; `-` and `_` are distinct). Pattern: ^[A-Za-z0-9_-]+$."
+      },
+      "sort": {
+        "type": "string",
+        "example": "date",
+        "description": "Sort."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "`next_cursor` from a previous page (crates.io `seek` token). Pattern: ^[A-Za-z0-9_=-]+$."
+      },
+      "per_page": {
+        "type": "number",
+        "example": 100,
+        "description": "Per page."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# crates.io List Versions API\n\nThis endpoint returns the version history and release tracks for a specific Rust crate. Each version record includes details such as download counts, yank status, Minimum Supported Rust Version (MSRV), checksums, and declared features. It requires the exact crate name and supports pagination and sorting parameters.\n\n## Use cases\n\n- Identify the latest release available on a specific major or minor branch using release tracks.\n- Audit a crate's release history to detect yanked versions and compiler edition changes.\n- Retrieve package checksums and archive sizes to verify release integrity in build systems.\n- Analyze version-level download numbers to track user adoption across historical releases.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/crates/list-versions\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\": \"serde\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | `next_cursor` from a previous page (crates.io `seek` token). Pattern: ^[A-Za-z0-9_=-]+$. |\n| `name` | string | Yes | Crate name exactly as published on crates.io (case-sensitive; `-` and `_` are distinct). Pattern: ^[A-Za-z0-9_-]+$. |\n| `per_page` | number | No | Per page. |\n| `sort` | string | No | Sort. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"crate\": \"serde\",\n  \"observed_at_ms\": 1798477971323,\n  \"release_tracks\": [\n    {\n      \"highest\": \"0.0.0\",\n      \"track\": \"0.0\"\n    }\n  ],\n  \"sort\": \"date\",\n  \"source_url\": \"https://crates.io/api/v1/crates/serde/versions?sort=date&per_page=100&include=release_tracks\",\n  \"total\": 317,\n  \"versions\": [\n    {\n      \"bin_names\": [],\n      \"checksum\": \"8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9\",\n      \"crate\": \"serde\",\n      \"crate_size\": 83171,\n      \"created_at\": \"2026-12-08T22:29:31.624491Z\",\n      \"description\": \"A generic serialization/deserialization framework\",\n      \"documentation\": \"https://docs.rs/serde\",\n      \"download_url\": \"https://crates.io/api/v1/crates/serde/1.0.230/download\",\n      \"downloads\": 55993622,\n      \"edition\": \"2021\",\n      \"features\": [\n        {\n          \"enables\": [\n            \"serde_core/alloc\"\n          ],\n          \"name\": \"alloc\"\n        }\n      ],\n      \"has_lib\": true,\n      \"homepage\": \"https://serde.rs\",\n      \"id\": 4118835,\n      \"license\": \"MIT OR Apache-2.0\",\n      \"lines_of_code\": {\n        \"code\": 11540,\n        \"comments\": 293\n      },\n      \"num\": \"1.0.230\",\n      \"published_by\": {\n        \"avatar\": \"https://avatars.githubusercontent.com/u/1940490?v=4\",\n        \"id\": 3618,\n        \"login\": \"dtolnay\",\n        \"name\": \"David Tolnay\",\n        \"url\": \"https://github.com/dtolnay\"\n      },\n      \"repository\": \"https://github.com/serde-rs/serde\",\n      \"rust_version\": \"1.71\",\n      \"trusted_publishing\": false,\n      \"updated_at\": \"2026-12-08T22:29:31.624491Z\",\n      \"version_url\": \"https://crates.io/crates/serde/1.0.230\",\n      \"yank_message\": null,\n      \"yanked\": false\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `release_tracks[].track` | The major and minor release branch identifier, such as '0.2' or '1.0'. |\n| `release_tracks[].highest` | The highest SemVer release number published within that specific track. |\n| `versions[].num` | The SemVer string identifying the published crate release. |\n| `versions[].yanked` | Boolean flag indicating whether the version has been yanked and hidden from automatic resolution. |\n| `versions[].crate_size` | The size of the compressed crate archive file in bytes. |\n| `versions[].downloads` | The total number of downloads recorded for this specific version. |\n| `versions[].checksum` | The SHA-256 hash of the crate archive file. |\n| `versions[].rust_version` | The Minimum Supported Rust Version (MSRV) declared for the release. |\n| `versions[].features[].name` | The name of a Cargo feature flag declared by this version. |\n\n## Notes\n\n- The crate `name` parameter is case-sensitive, and hyphens (`-`) and underscores (`_`) are treated as distinct characters.\n- Results are paginated using `per_page` and an opaque seek string passed via `cursor`.\n- This endpoint lists version metadata without dependencies; use [crates/get-version](/apis/crates/get-version) to inspect dependencies for an individual release.\n- Data comes from crates.io and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/crates/list-versions",
+  "created_at": "2026-12-28T14:23:59.853Z"
+}

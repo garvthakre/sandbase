@@ -121,7 +121,7 @@ The balance check before a run assumes 10 minutes when the video length cannot b
 - Input must be wider than 9:16 and include audio.
 - Output is 9:16 H.264 MP4 at the source height, at most 1080x1920, with the source audio.
 ### Also on SandBase
-- `veed/subtitles`: add styled subtitles without reframing.
+- [`veed/subtitles`](subtitles.md): add styled subtitles without reframing.
 - `veed/fabric-1.0/image-to-video`: talking video from an image and audio.
 
 ---

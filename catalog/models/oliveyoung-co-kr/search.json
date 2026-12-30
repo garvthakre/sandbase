@@ -1,0 +1,76 @@
+{
+  "name": "oliveyoung-co-kr/search",
+  "display_name": "Olive Young Search",
+  "type": "api",
+  "vendor": "Olive Young",
+  "vendor_slug": "oliveyoung-co-kr",
+  "description": "Start here to find goods numbers for product, reviews and review_stats.",
+  "tags": [
+    "api",
+    "oliveyoung-co-kr",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "oliveyoung-co-kr",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/oliveyoung-co-kr/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page; the upstream offset is (page-1)*page_size. The output's next_page / continuation gives the next value."
+      },
+      "sort": {
+        "type": "string",
+        "example": "popular",
+        "description": "Sort order as offered by the search page: popular (인기순, WEIGHT/DESC,RANK/DESC), sales (판매순), price_asc/price_desc (낮은/높은 가격순), reviews (리뷰 많은 순), discount (할인율순), newest (신상품순)."
+      },
+      "query": {
+        "type": "string",
+        "example": "토너",
+        "description": "Search keyword, usually Korean (e.g. 선크림, 토너); sent raw in UTF-8 as the site does."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 24,
+        "description": "Items per page (listnum). The site uses 24."
+      },
+      "brand_code": {
+        "type": "string",
+        "description": "Online brand code from search_filters brands[] or a product's brand.code (brandCheck). Pattern: ^A[0-9]{6}$."
+      },
+      "category_id": {
+        "type": "string",
+        "description": "Search category facet id from search_filters: an 11-digit middle category (cateId) or a 15-digit sub category (cateId2, whose first 11 digits are its parent). Pattern: ^[0-9]{11}([0-9]{4})?$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Olive Young Search API\n\nThis API performs keyword-based product searches against the Olive Young Korean storefront. It returns a paginated list of product cards containing identifiers, brand metadata, prices in KRW, discounts, review counts, ratings, and stock status. Requests require a search keyword and support optional category, brand, pagination, and sorting filters.\n\n## Use cases\n\n- Discover product identifiers (goods_no) to fetch complete item specifications or review data.\n- Track search rank positions for specific cosmetic brands or Korean skincare keywords over time.\n- Monitor competitor pricing, active discounts, and stock availability across search queries.\n- Analyze review counts and average ratings across top-ranking products in a product category.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/oliveyoung-co-kr/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"토너\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `brand_code` | string | No | Online brand code from search_filters brands[] or a product's brand.code (brandCheck). Pattern: ^A[0-9]{6}$. |\n| `category_id` | string | No | Search category facet id from search_filters: an 11-digit middle category (cateId) or a 15-digit sub category (cateId2, whose first 11 digits are its parent). Pattern: ^[0-9]{11}([0-9]{4})?$. |\n| `page` | number | No | 1-based page; the upstream offset is (page-1)*page_size. The output's next_page / continuation gives the next value. |\n| `page_size` | number | No | Items per page (listnum). The site uses 24. |\n| `query` | string | Yes | Search keyword, usually Korean (e.g. 선크림, 토너); sent raw in UTF-8 as the site does. |\n| `sort` | string | No | Sort order as offered by the search page: popular (인기순, WEIGHT/DESC,RANK/DESC), sales (판매순), price_asc/price_desc (낮은/높은 가격순), reviews (리뷰 많은 순), discount (할인율순), newest (신상품순). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 24,\n  \"country\": \"KR\",\n  \"currency\": \"KRW\",\n  \"items\": [\n    {\n      \"barcode\": \"8809962546432\",\n      \"base_price_krw\": 29800,\n      \"brand\": {\n        \"code\": \"A002756\",\n        \"name\": \"라운드랩\",\n        \"name_en\": \"Round Lab\"\n      },\n      \"category\": {\n        \"detail_id\": \"1000001000100130001\",\n        \"detail_name\": \"스킨/토너\",\n        \"display_id\": \"1000001000100130001\",\n        \"display_name\": \"스킨/토너\",\n        \"large_id\": \"1000001\",\n        \"large_name\": \"뷰티\",\n        \"mid_id\": \"10000010001\",\n        \"mid_name\": \"스킨케어\",\n        \"small_id\": \"100000100010013\",\n        \"small_name\": \"스킨/토너\"\n      },\n      \"discounted\": true,\n      \"flags\": {\n        \"adult_only\": false,\n        \"best\": true,\n        \"coupon\": false,\n        \"downloadable_coupon\": false,\n        \"free_delivery\": false,\n        \"gift\": false,\n        \"quick_delivery\": true,\n        \"today_special\": false\n      },\n      \"goods_no\": \"A000001005354\",\n      \"image_url\": \"https://image.oliveyoung.co.kr/cfimages/cf-goods/uploads/images/thumbnails/10/0000/0100/A00000100535402ko.png?l=ko\",\n      \"max_price_krw\": 29800,\n      \"min_price_krw\": 29800,\n      \"name\": \"[7년수상/국민토너] 라운드랩 1025 독도 토너 500ml 어워즈 한정기획 (+토너 200ml +드롭세럼 20ml)\",\n      \"option_count\": 1,\n      \"original_price_krw\": 45000,\n      \"price_krw\": 29800,\n      \"rating_score\": 9.6,\n      \"representative_item_no\": \"001\",\n      \"review_count\": 41753,\n      \"sold_out\": false,\n      \"sold_out_code\": \"N\",\n      \"url\": \"https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000001005354\"\n    }\n  ],\n  \"language\": \"ko\",\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798474109682,\n  \"page\": 1,\n  \"page_size\": 24,\n  \"query\": \"토너\",\n  \"sort\": \"popular\",\n  \"total_count\": 633\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total_count` | Total number of products matching the search query and active filters. |\n| `items[].goods_no` | Unique Olive Young product identifier string. |\n| `items[].brand.code` | Unique brand identifier code starting with an 'A' followed by six digits. |\n| `items[].price_krw` | Current displayed selling price in South Korean Won (KRW). |\n| `items[].original_price_krw` | Original catalog price in KRW before discounts are applied. |\n| `items[].discounted` | Boolean flag indicating whether the item is discounted below its original price. |\n| `items[].rating_score` | Customer satisfaction score evaluated on a 10-point decimal scale. |\n| `items[].review_count` | Total number of user-submitted reviews for the product. |\n| `items[].sold_out` | Boolean flag indicating whether the item is currently out of stock. |\n\n## Notes\n\n- Search terms are standard UTF-8 strings and usually expect Korean text (such as 토너 or 선크림).\n- Pagination uses 1-based indexing via `page` and `page_size` (defaulting to 24), and the response returns `next_page` for traversal.\n- Valid facet IDs for `brand_code` and `category_id` can be retrieved in advance using [oliveyoung-co-kr/search-filters](/apis/oliveyoung-co-kr/search-filters).\n- Product IDs extracted from `items[].goods_no` can be passed into [oliveyoung-co-kr/product](/apis/oliveyoung-co-kr/product) or [oliveyoung-co-kr/reviews](/apis/oliveyoung-co-kr/reviews).\n- Data comes from Olive Young and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/oliveyoung-co-kr/search",
+  "created_at": "2026-12-28T15:08:43.706Z"
+}

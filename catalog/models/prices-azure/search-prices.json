@@ -1,0 +1,105 @@
+{
+  "name": "prices-azure/search-prices",
+  "display_name": "Azure Retail Prices Search Prices",
+  "type": "api",
+  "vendor": "Azure Retail Prices",
+  "vendor_slug": "prices-azure",
+  "description": "Start here for any 'what does X cost on Azure in region Y' question: Synapse dedicated SQL pool DWUs, virtual machine sizes, managed disks, storage tiers.",
+  "tags": [
+    "api",
+    "prices-azure",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "prices-azure",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/prices-azure/search-prices"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "meter_id": {
+        "type": "string",
+        "example": "meterId eq",
+        "description": "Billing meter GUID (`meterId eq`). Pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$."
+      },
+      "sku_name": {
+        "type": "string",
+        "description": "Exact `skuName`, e.g. `D2s v3`, `P30 LRS`, `DW500c`."
+      },
+      "price_type": {
+        "type": "string",
+        "example": "Consumption",
+        "description": "`priceType eq`: Consumption (salary-as-you-go, spot, low priority), DevTestConsumption or Reservation. Omit for all types. Narrow a Reservation listing with a product or SKU filter."
+      },
+      "arm_sku_name": {
+        "type": "string",
+        "example": "Standard_D2s_v3",
+        "description": "Exact `armSkuName`, e.g. `Standard_D2s_v3`, `Premium_SSD_Managed_Disks_P30`. Pattern: ^[A-Za-z0-9_.-]{1,120}$."
+      },
+      "continuation": {
+        "type": "string",
+        "description": "`continuation` from the previous page (the API's `$skip` offset). return the same filters again. Pattern: ^[0-9]{1,9}$."
+      },
+      "product_name": {
+        "type": "string",
+        "description": "Exact `productName`, e.g. `Premium SSD Managed Disks`, `Azure Synapse Analytics Dedicated SQL Pool`. Mutually exclusive with `product_name_contains`."
+      },
+      "service_name": {
+        "type": "string",
+        "description": "Exact `serviceName`, e.g. `Virtual Machines`, `Storage`, `Azure Synapse Analytics`."
+      },
+      "currency_code": {
+        "type": "string",
+        "example": "USD",
+        "description": "Billing currency (`currencyCode`), ISO 4217. Default USD; EUR verified. Pattern: ^[A-Z]{3}$."
+      },
+      "service_family": {
+        "type": "string",
+        "description": "Exact `serviceFamily`, e.g. `Compute`, `Storage`, `Analytics`."
+      },
+      "arm_region_name": {
+        "type": "string",
+        "example": "eastus",
+        "description": "ARM region slug (`armRegionName eq`), e.g. `eastus`, `westeurope`. Unknown regions return an empty result, not an error. Pattern: ^[a-z0-9]{2,40}$."
+      },
+      "include_savings_plan": {
+        "type": "boolean",
+        "example": false,
+        "description": "Request api-version 2023-01-01-preview, which adds `savings_plan` (1 Year / 3 Years) to eligible Consumption rows."
+      },
+      "product_name_contains": {
+        "type": "string",
+        "description": "Substring of `productName` (OData `contains(productName, ...)`). Mutually exclusive with `product_name`."
+      },
+      "primary_meter_region_only": {
+        "type": "boolean",
+        "example": false,
+        "description": "return `meterRegion='primary'`: only rows where the region is the meter's primary region."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Azure Retail Prices Search Prices API\n\nThis API searches Azure retail pricing records filtered by region, service, product, SKU, and meter identifiers. Queries require at least one selective parameter such as a service, family, product, SKU, or meter ID. Results return tiered billing rates, unit definitions, and currency information for matching resources.\n\n## Use cases\n\n- Look up hourly on-demand and spot rates for specific Azure virtual machine sizes across different regions.\n- Retrieve storage tier and provisioned capacity rates for managed disks using exact SKU names.\n- Compare standard Consumption, DevTest, and Reservation rates for dedicated SQL pool units.\n- Collect unique meter IDs and ARM SKU names to query dedicated detail endpoints.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/prices-azure/search-prices\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"arm_region_name\": \"eastus\", \"arm_sku_name\": \"Standard_D2s_v3\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `arm_region_name` | string | No | ARM region slug (`armRegionName eq`), e.g. `eastus`, `westeurope`. Unknown regions return an empty result, not an error. Pattern: ^[a-z0-9]{2,40}$. |\n| `arm_sku_name` | string | No | Exact `armSkuName`, e.g. `Standard_D2s_v3`, `Premium_SSD_Managed_Disks_P30`. Pattern: ^[A-Za-z0-9_.-]{1,120}$. |\n| `continuation` | string | No | `continuation` from the previous page (the API's `$skip` offset). return the same filters again. Pattern: ^[0-9]{1,9}$. |\n| `currency_code` | string | No | Billing currency (`currencyCode`), ISO 4217. Default USD; EUR verified. Pattern: ^[A-Z]{3}$. |\n| `include_savings_plan` | boolean | No | Request api-version 2023-01-01-preview, which adds `savings_plan` (1 Year / 3 Years) to eligible Consumption rows. |\n| `meter_id` | string | No | Billing meter GUID (`meterId eq`). Pattern: ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$. |\n| `price_type` | string | No | `priceType eq`: Consumption (salary-as-you-go, spot, low priority), DevTestConsumption or Reservation. Omit for all types. Narrow a Reservation listing with a product or SKU filter. |\n| `primary_meter_region_only` | boolean | No | return `meterRegion='primary'`: only rows where the region is the meter's primary region. |\n| `product_name` | string | No | Exact `productName`, e.g. `Premium SSD Managed Disks`, `Azure Synapse Analytics Dedicated SQL Pool`. Mutually exclusive with `product_name_contains`. |\n| `product_name_contains` | string | No | Substring of `productName` (OData `contains(productName, ...)`). Mutually exclusive with `product_name`. |\n| `service_family` | string | No | Exact `serviceFamily`, e.g. `Compute`, `Storage`, `Analytics`. |\n| `service_name` | string | No | Exact `serviceName`, e.g. `Virtual Machines`, `Storage`, `Azure Synapse Analytics`. |\n| `sku_name` | string | No | Exact `skuName`, e.g. `D2s v3`, `P30 LRS`, `DW500c`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"billing_currency\": \"USD\",\n  \"continuation\": null,\n  \"count\": 9,\n  \"customer_entity_id\": \"Default\",\n  \"customer_entity_type\": \"Retail\",\n  \"items\": [\n    {\n      \"arm_region_name\": \"eastus\",\n      \"arm_sku_name\": \"Standard_D2s_v3\",\n      \"currency_code\": \"USD\",\n      \"effective_end_date\": null,\n      \"effective_start_date\": \"2018-06-01T00:00:00Z\",\n      \"is_primary_meter_region\": false,\n      \"location\": \"US East\",\n      \"meter_id\": \"2c872941-5870-447f-a296-b394ebf018c6\",\n      \"meter_name\": \"D2s v3 Low Priority\",\n      \"price_type\": \"Consumption\",\n      \"product_id\": \"DZH318Z0BPWD\",\n      \"product_name\": \"Virtual Machines DSv3 Series Windows\",\n      \"reservation_term\": null,\n      \"retail_price\": 0.075,\n      \"savings_plan\": null,\n      \"service_family\": \"Compute\",\n      \"service_id\": \"DZH313Z7MMC8\",\n      \"service_name\": \"Virtual Machines\",\n      \"sku_id\": \"DZH318Z0BPWD/00FP\",\n      \"sku_name\": \"D2s v3 Low Priority\",\n      \"tier_minimum_units\": 0,\n      \"unit_of_measure\": \"1 Hour\",\n      \"unit_price\": 0.075\n    }\n  ],\n  \"next_page_link\": null,\n  \"observed_at_ms\": 1798477436766,\n  \"query\": {\n    \"api_version\": null,\n    \"currency_code\": \"USD\",\n    \"filter\": \"armRegionName eq 'eastus' and armSkuName eq 'Standard_D2s_v3'\",\n    \"meter_region\": null,\n    \"skip\": 0\n  },\n  \"source_url\": \"https://prices.azure.com/api/retail/prices?$filter=armRegionName%20eq%20%27eastus%27%20and%20armSkuName%20eq%20%27Standard_D2s_v3%27\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `billing_currency` | Three-letter ISO 4217 currency code used for all monetary amounts in the response. |\n| `continuation` | Numeric offset token used to fetch the next page of results, or null when on the final page. |\n| `count` | Number of price items returned in the current response page, up to a maximum of 1000. |\n| `items[].arm_region_name` | Target Azure Resource Manager region slug, such as eastus or westeurope. |\n| `items[].meter_id` | Unique UUID assigned to the billing meter. |\n| `items[].price_type` | Pricing model tier, such as Consumption, DevTestConsumption, or Reservation. |\n| `items[].unit_price` | Rate charged per billing increment, expressed as a decimal number in the specified billing currency. |\n| `items[].unit_of_measure` | Billing measurement increment for the rate, such as 1 Hour. |\n| `items[].effective_start_date` | ISO 8601 UTC timestamp indicating when the specific pricing record took effect. |\n\n## Notes\n\n- At least one selective filter (`service_name`, `service_family`, `product_name`, `product_name_contains`, `sku_name`, `arm_sku_name`, or `meter_id`) must be provided with each query.\n- Pagination is handled via the `continuation` parameter, returning up to 1000 items per page; pass the returned offset integer with the same query filters to fetch subsequent rows.\n- Requests are limited to 10 calls per 60 seconds per client IP, returning an HTTP 429 status code if exceeded.\n- Extract an `arm_sku_name` from the items array to query [prices-azure/get-sku-prices](/apis/prices-azure/get-sku-prices), or take a `meter_id` to look up meter specifics with [prices-azure/get-meter](/apis/prices-azure/get-meter).\n- Data comes from Azure Retail Prices and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/prices-azure/search-prices",
+  "created_at": "2026-12-28T15:16:37.804Z"
+}

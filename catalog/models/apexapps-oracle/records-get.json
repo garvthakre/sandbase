@@ -1,0 +1,58 @@
+{
+  "name": "apexapps-oracle/records-get",
+  "display_name": "Oracle Cloud Infrastructure price list Records Get",
+  "type": "api",
+  "vendor": "Oracle Cloud Infrastructure price list",
+  "vendor_slug": "apexapps-oracle",
+  "description": "To price one OCI SKU by its part number (from `records_list`, `search` or Oracle's price list page).",
+  "tags": [
+    "api",
+    "apexapps-oracle",
+    "gen-ai"
+  ],
+  "capabilities": [
+    "api",
+    "apexapps-oracle",
+    "gen-ai"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/apexapps-oracle/records-get"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "part_number"
+    ],
+    "properties": {
+      "currency": {
+        "type": "string",
+        "example": "USD",
+        "description": "ISO 4217 currency of the price slice, e.g. `USD`, `EUR`, `JPY` (case-insensitive; default `USD`). Oracle published 50 currencies on 2026-10-17; a code it does not post fails with `not_found`. Pattern: ^[A-Za-z]{3}$."
+      },
+      "part_number": {
+        "type": "string",
+        "example": "B107951",
+        "description": "Oracle part number, e.g. `B107951` (case-insensitive). Pattern: ^[A-Za-z0-9]+$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Oracle Cloud Infrastructure price list Records Get API\n\nReturns list price tiers and metadata for a single Oracle Cloud Infrastructure (OCI) part number in a requested currency. It requires an Oracle part number, such as those found via [apexapps-oracle/search](/apis/apexapps-oracle/search), and optionally accepts a three-letter ISO currency code.\n\n## Use cases\n\n- Look up the current pay-as-you-go unit price for a specific OCI part number.\n- Verify pricing tiers and usage metrics for cloud storage or compute SKUs.\n- Retrieve price values in alternative supported global currencies for a known SKU.\n- Audit effective price publication timestamps against historical cloud billing data.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/apexapps-oracle/records-get\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"part_number\": \"B107951\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `currency` | string | No | ISO 4217 currency of the price slice, e.g. `USD`, `EUR`, `JPY` (case-insensitive; default `USD`). Oracle published 50 currencies on 2026-10-17; a code it does not post fails with `not_found`. Pattern: ^[A-Za-z]{3}$. |\n| `part_number` | string | Yes | Oracle part number, e.g. `B107951` (case-insensitive). Pattern: ^[A-Za-z0-9]+$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"currency\": \"USD\",\n  \"observed_at_ms\": 1798475699478,\n  \"part_number\": \"B107951\",\n  \"publication_id\": \"2026-12-10T17:15:23.037Z\",\n  \"record_count\": 1,\n  \"records\": [\n    {\n      \"currency\": \"USD\",\n      \"derived_fields\": [\n        \"region\"\n      ],\n      \"description\": null,\n      \"display_name\": \"Oracle Exadata Exascale VM Filesystem Storage\",\n      \"effective_at\": \"2026-12-10T17:15:23.037Z\",\n      \"memory_gb\": null,\n      \"metric_name\": \"Gigabyte (GB) Storage Capacity Per Month\",\n      \"operating_system\": null,\n      \"part_number\": \"B107951\",\n      \"price_model\": \"PAY_AS_YOU_GO\",\n      \"publication_id\": \"2026-12-10T17:15:23.037Z\",\n      \"range_max\": null,\n      \"range_min\": null,\n      \"region\": \"global\",\n      \"retrieved_at\": \"2026-12-28T16:34:59Z\",\n      \"service_category\": \"Exadata Exascale Infrastructure\",\n      \"shape\": null,\n      \"source_record_id\": \"oracle:B107951:USD:0\",\n      \"source_url\": \"https://apexapps.oracle.com/pls/apex/cetools/api/v1/products/?partNumber=B107951&currencyCode=USD\",\n      \"tenancy\": null,\n      \"term_type\": \"on_demand\",\n      \"tier_count\": 1,\n      \"tier_index\": 0,\n      \"unit_price\": 0.0999,\n      \"vcpu\": null\n    }\n  ],\n  \"retrieved_at\": \"2026-12-28T16:34:59Z\",\n  \"source_url\": \"https://apexapps.oracle.com/pls/apex/cetools/api/v1/products/?partNumber=B107951&currencyCode=USD\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `part_number` | The queried Oracle part number identifier. |\n| `currency` | The 3-letter ISO 4217 currency code for the returned price records. |\n| `record_count` | The total number of pricing tier records returned in the response. |\n| `records[].display_name` | The public product or service name associated with the part number. |\n| `records[].metric_name` | The billing unit and interval applied to the price, such as Gigabyte Storage Capacity Per Month. |\n| `records[].unit_price` | The numeric unit rate billed for the metric in the specified currency. |\n| `records[].price_model` | The billing model for the part, such as PAY_AS_YOU_GO. |\n| `records[].effective_at` | An ISO 8601 timestamp indicating when this list price became active. |\n| `records[].tier_index` | Zero-based index identifying the specific pricing tier within tiered pricing structures. |\n| `records[].source_url` | The canonical URL used to fetch the product pricing data directly from Oracle. |\n\n## Notes\n\n- Requests take a mandatory alphanumeric `part_number` and an optional case-insensitive 3-letter `currency` code, which defaults to `USD`.\n- If the part number is invalid, unknown, or has no published price in the chosen currency, the endpoint returns a `not_found` error.\n- To discover valid part numbers, browse the catalog using [apexapps-oracle/records-list](/apis/apexapps-oracle/records-list) or search by keyword using [apexapps-oracle/search](/apis/apexapps-oracle/search).\n- Data comes from Oracle Cloud Infrastructure price list and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/apexapps-oracle/records-get",
+  "created_at": "2026-12-28T13:57:40.777Z"
+}

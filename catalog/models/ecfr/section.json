@@ -1,0 +1,69 @@
+{
+  "name": "ecfr/section",
+  "display_name": "eCFR (Code of Federal Regulations) Section",
+  "type": "api",
+  "vendor": "eCFR (Code of Federal Regulations)",
+  "vendor_slug": "ecfr",
+  "description": "To read a regulation.",
+  "tags": [
+    "api",
+    "ecfr",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "ecfr",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/ecfr/section"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "An ecfr.gov section URL, e.g. https://www.ecfr.gov/current/title-14/chapter-I/subchapter-C/part-48/subpart-B/section-48.105 or https://www.ecfr.gov/on/2021-03-10/title-14/section-48.105. Mutually exclusive with title/section/part/date."
+      },
+      "date": {
+        "type": "string",
+        "example": "current",
+        "description": "'current' or YYYY-MM-DD: the text in force on that date. Pattern: ^(current|[0-9]{4}-[0-9]{2}-[0-9]{2})$."
+      },
+      "part": {
+        "type": "string",
+        "description": "Part number; only needed when it cannot be derived from the section number. Pattern: ^[0-9A-Za-z][0-9A-Za-z._\\-]*$."
+      },
+      "title": {
+        "type": "string",
+        "example": "14",
+        "description": "CFR title number, 1-50, as a string ('14'). Pattern: ^[1-9][0-9]?$."
+      },
+      "section": {
+        "type": "string",
+        "example": "48.105",
+        "description": "Section number such as '48.105'. The part is derived from the digits before the dot unless part is given. Pattern: ^[0-9A-Za-z][0-9A-Za-z._\\-]*$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# eCFR (Code of Federal Regulations) Section API\n\nThis API retrieves the full text and metadata for an individual Code of Federal Regulations (CFR) section as it existed on a specified date or in the current edition. Requests require either a combination of title and section identifiers or a direct ecfr.gov section URL. The response includes paragraph text, official citations, source notes, and the hierarchical path.\n\n## Use cases\n\n- Display the current legal text and paragraphs of a specific federal regulation.\n- Inspect historical regulation text as it was enforced on a past date.\n- Extract regulatory hierarchy details and section headings for legal research tools.\n- Retrieve source and amendment note histories for tracking rule updates.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/ecfr/section\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"section\": \"48.105\", \"title\": \"14\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `date` | string | No | 'current' or YYYY-MM-DD: the text in force on that date. Pattern: ^(current/[0-9]{4}-[0-9]{2}-[0-9]{2})$. |\n| `part` | string | No | Part number; only needed when it cannot be derived from the section number. Pattern: ^[0-9A-Za-z][0-9A-Za-z._\\-]*$. |\n| `section` | string | No | Section number such as '48.105'. The part is derived from the digits before the dot unless part is given. Pattern: ^[0-9A-Za-z][0-9A-Za-z._\\-]*$. |\n| `title` | string | No | CFR title number, 1-50, as a string ('14'). Pattern: ^[1-9][0-9]?$. |\n| `url` | string | No | An ecfr.gov section URL, e.g. https://www.ecfr.gov/current/title-14/chapter-I/subchapter-C/part-48/subpart-B/section-48.105 or https://www.ecfr.gov/on/2021-03-10/title-14/section-48.105. Mutually exclusive with title/section/part/date. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"alternate_reference\": \"FAR 48.105\",\n  \"ancestors\": [\n    {\n      \"descendant_range\": null,\n      \"identifier\": \"14\",\n      \"label\": \"Title 14—Aeronautics and Space\",\n      \"label_description\": \"Aeronautics and Space\",\n      \"label_level\": \"Title 14\",\n      \"received_on\": null,\n      \"reserved\": false,\n      \"size\": 16981676,\n      \"type\": \"title\",\n      \"volumes\": null\n    }\n  ],\n  \"citation\": \"14 CFR 48.105\",\n  \"date\": \"2026-12-22\",\n  \"heading\": \"§ 48.105 Registration: Small unmanned aircraft intended exclusively for limited recreational operations.\",\n  \"hierarchy\": {\n    \"appendix\": null,\n    \"chapter\": \"I\",\n    \"part\": \"48\",\n    \"section\": \"48.105\",\n    \"subchapter\": \"C\",\n    \"subject_group\": null,\n    \"subpart\": \"B\",\n    \"subtitle\": null,\n    \"title\": \"14\"\n  },\n  \"observed_at_ms\": 1798442104542,\n  \"paragraphs\": [\n    \"(a) Certificate of Aircraft Registration. A Certificate of Aircraft Registration issued in accordance with § 48.110 for small unmanned aircraft to be operate...\"\n  ],\n  \"part\": \"48\",\n  \"received_on\": \"2021-04-23T06:00:04-0400\",\n  \"requested_date\": \"current\",\n  \"reserved\": false,\n  \"section\": \"48.105\",\n  \"source_note\": \"[Doc. No. FAA-2015-7396; Amdt. No. 48-1; 80 FR 78645, Dec. 16, 2015. Redesignated and amended by Doc. No. FAA-2019-1100; Amdt. No. 48-3, 86 FR 4504, Jan. 15,...\",\n  \"source_url\": \"https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-12-22/title-14?chapter=I&subchapter=C&part=48&subpart=B&section=48.105\",\n  \"text\": \"(a) Certificate of Aircraft Registration. A Certificate of Aircraft Registration issued in accordance with § 48.110 for small unmanned aircraft to be operate...\",\n  \"title\": 14,\n  \"url\": \"https://www.ecfr.gov/current/title-14/section-48.105\",\n  \"xml_url\": \"https://www.ecfr.gov/api/versioner/v1/full/2026-12-22/title-14.xml?part=48&section=48.105\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `citation` | Official Code of Federal Regulations citation string combining title, code, and section. |\n| `heading` | Full title and section number heading for the regulation. |\n| `text` | Full rendered text of the section content as a single string. |\n| `paragraphs[]` | Individual parsed paragraphs of the regulation text ordered sequentially. |\n| `source_note` | Federal Register document and amendment history citations related to the section. |\n| `ancestors[].label` | Display label for each structural level above the section, such as title, chapter, or subchapter. |\n| `hierarchy.subpart` | Identifier for the subpart containing the section, or null if unassigned. |\n| `received_on` | ISO 8601 timestamp with timezone offset indicating when the text revision was received. |\n| `url` | Direct URL to view the regulation section on ecfr.gov. |\n\n## Notes\n\n- Requests can accept either a 'url' parameter or distinct 'title' and 'section' parameters, but the two approaches are mutually exclusive.\n- Dates must be 'current' or formatted as YYYY-MM-DD; dates prior to 2017-01-03 or beyond the title's latest issue date return a not_found error.\n- The 'part' parameter is optional and automatically parsed from the characters before the dot in 'section' unless explicitly provided.\n- Use [ecfr/versions](/apis/ecfr/versions) to identify valid historical dates for a section, or [ecfr/search](/apis/ecfr/search) to locate sections by keyword.\n- Data comes from eCFR (Code of Federal Regulations) and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/ecfr/section",
+  "created_at": "2026-12-28T05:07:00.8Z"
+}

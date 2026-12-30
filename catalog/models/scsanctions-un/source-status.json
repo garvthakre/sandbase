@@ -1,0 +1,51 @@
+{
+  "name": "scsanctions-un/source-status",
+  "display_name": "UN Security Council Consolidated Source Status",
+  "type": "api",
+  "vendor": "UN Security Council Consolidated",
+  "vendor_slug": "scsanctions-un",
+  "description": "Decide whether a new snapshot of the UN list is worth collecting, or get the publication_id to compare with a cursor or a previous collection.",
+  "tags": [
+    "api",
+    "scsanctions-un",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "scsanctions-un",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/scsanctions-un/source-status"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "lang": {
+        "type": "string",
+        "example": "en",
+        "description": "Language edition of the list: en (default), fr, ar, ru, sp (Spanish), ch (Chinese). The router's own codes; es and zh are not accepted upstream. Reference numbers and DATAIDs are the same in every edition, the publication id is not."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# UN Security Council Consolidated Source Status API\n\nThis API returns status metadata, publication hashes, and record counts for the UN Security Council Consolidated Sanctions list in a specified language edition. It inspects the remote consolidated XML file to generate canonical identifiers, publication timestamps, and breakdown counts by sanction regime. The only input is an optional language code parameter.\n\n## Use cases\n\n- Determine whether the UN sanctions list has changed before triggering a full dataset ingest.\n- Verify the publication state and canonical SHA-256 ID against locally cached sanctions data.\n- Monitor individual and entity counts across specific sanctions committees like DRC or CAR.\n- Audit file delivery attributes including remote file size, ETag, and MD5 checksums.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/scsanctions-un/source-status\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `lang` | string | No | Language edition of the list: en (default), fr, ar, ru, sp (Spanish), ch (Chinese). The router's own codes; es and zh are not accepted upstream. Reference numbers and DATAIDs are the same in every edition, the publication id is not. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"changes_feed\": false,\n  \"content_md5\": \"SyHmCC57RP7TSYysoqc1mQ==\",\n  \"entities\": 275,\n  \"etag\": \"0x8DF63ACABC8DD58\",\n  \"file_size\": 2186710,\n  \"file_url\": \"https://scsanctions.un.org/resources/xml/en/consolidated.xml\",\n  \"individuals\": 733,\n  \"lang\": \"en\",\n  \"last_modified\": \"Sun, 27 Dec 2026 00:02:17 GMT\",\n  \"observed_at_ms\": 1798473476645,\n  \"publication_id\": \"sha256:8cc9ddd24f36509e69840870cb15b6e6aeea407b5ca3eeae42f1e829bff3d606\",\n  \"published_at\": \"2026-12-27T00:00:07.723Z\",\n  \"record_count\": 1008,\n  \"regimes\": [\n    {\n      \"committee\": \"1533 Sanctions Committee\",\n      \"entities\": 11,\n      \"individuals\": 50,\n      \"name\": \"DRC\",\n      \"records\": 61,\n      \"slug\": \"drc\"\n    }\n  ],\n  \"retrieved_at\": \"2026-12-28T15:57:56Z\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `publication_id` | Canonical SHA-256 hash computed over the file's records, formatted as a sha256-prefixed hex string that remains stable across empty regenerations. |\n| `published_at` | The generation timestamp extracted from the consolidated XML file's dateGenerated attribute, represented as an ISO 8601 UTC string. |\n| `last_modified` | HTTP Last-Modified header value returned by the underlying storage blob, formatted as an RFC 7231 date-time string. |\n| `record_count` | Total number of sanctions entries in the specified edition, matching the sum of individuals and entities. |\n| `individuals` | Total count of individual persons listed in the consolidated edition. |\n| `entities` | Total count of entities, groups, and undertakings listed in the consolidated edition. |\n| `file_size` | Size of the complete consolidated XML file in bytes. |\n| `regimes[].committee` | Official UN Security Council committee designation governing the specific sanctions regime. |\n| `regimes[].records` | Total number of listings assigned to the sanctions regime. |\n| `changes_feed` | Boolean flag indicating whether delta feeds are available, which is always false for this dataset. |\n\n## Notes\n\n- Accepts the `lang` parameter with values `en` (default), `fr`, `ar`, `ru`, `sp` (Spanish), or `ch` (Chinese); standard codes like `es` and `zh` are not supported.\n- The `publication_id` hash varies by language edition, though underlying reference numbers and DATAIDs are identical across editions.\n- To retrieve individual entries after verifying the publication state, use [scsanctions-un/records-list](/apis/scsanctions-un/records-list) or [scsanctions-un/records-get](/apis/scsanctions-un/records-get).\n- Data comes from UN Security Council Consolidated and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/scsanctions-un/source-status",
+  "created_at": "2026-12-28T15:23:48.364Z"
+}

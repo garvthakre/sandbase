@@ -1,0 +1,65 @@
+{
+  "name": "b3-com-br/search-companies",
+  "display_name": "B3 listed companies and indices Search Companies",
+  "type": "api",
+  "vendor": "B3 listed companies and indices",
+  "vendor_slug": "b3-com-br",
+  "description": "First step to find a company's CVM code (`code_cvm`), issuer code and trading name for the detail functions.",
+  "tags": [
+    "api",
+    "b3-com-br",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "b3-com-br",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/b3-com-br/search-companies"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page number."
+      },
+      "query": {
+        "type": "string",
+        "description": "Company name or ticker prefix (e.g. `petro`, `PETR`). Omit to enumerate the registry."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 10,
+        "description": "Rows per page; B3 returns an empty page above 120."
+      },
+      "listing_year": {
+        "type": "number",
+        "example": 1900,
+        "description": "List companies that listed in this year instead of searching; cannot be combined with `query`."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# B3 listed companies and indices Search Companies API\n\nThis endpoint searches B3's official registry of listed companies or enumerates all entries page by page. It accepts an optional search query for company names or ticker prefixes, or a specific listing year to filter companies that debuted in that year. The response returns company profiles including their regulatory CVM code, issuing company symbol, CNPJ, and market classification.\n\n## Use cases\n\n- Look up a company's CVM code (`code_cvm`) or issuing code by name to query detailed corporate endpoints.\n- Resolve ticker prefixes like 'PETR' or 'VALE' to their registered legal names and CNPJ numbers.\n- List all corporate entities and financial vehicles that officially debuted on B3 in a specific year.\n- Enumerate the entire registry of B3-listed issuers to build or sync an internal security master database.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/b3-com-br/search-companies\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `listing_year` | number | No | List companies that listed in this year instead of searching; cannot be combined with `query`. |\n| `page` | number | No | 1-based page number. |\n| `page_size` | number | No | Rows per page; B3 returns an empty page above 120. |\n| `query` | string | No | Company name or ticker prefix (e.g. `petro`, `PETR`). Omit to enumerate the registry. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"companies\": [\n    {\n      \"bdr_type\": null,\n      \"cnpj\": \"46639922000144\",\n      \"code_cvm\": \"900049\",\n      \"company_name\": \"1461 INVESTIMENTOS S.A\",\n      \"issuing_company\": \"UQMU\",\n      \"listing_date\": null,\n      \"market\": null,\n      \"market_indicator\": \"99\",\n      \"segment\": \"Não Classificados\",\n      \"segment_en\": \"Not Classified\",\n      \"status\": \"A\",\n      \"trading_name\": \"1461 INVEST\",\n      \"url\": \"https://sistemaswebb3-listados.b3.com.br/listedCompaniesPage/main/900049/UQMU/overview?language=pt-br\"\n    }\n  ],\n  \"country\": \"BR\",\n  \"listing_year\": null,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798474769046,\n  \"page\": 1,\n  \"page_size\": 20,\n  \"query\": null,\n  \"source\": \"b3.com.br\",\n  \"total_pages\": 181,\n  \"total_records\": 3603,\n  \"url\": \"https://sistemaswebb3-listados.b3.com.br/listedCompaniesPage/?language=pt-br\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `companies[].code_cvm` | The unique regulatory identifier code assigned to the company by the Brazilian Securities and Exchange Commission (CVM). |\n| `companies[].issuing_company` | The issuer identifier code on B3, typically matching the initial 4-letter prefix of its traded stock tickers. |\n| `companies[].company_name` | The full registered legal corporate name of the company. |\n| `companies[].trading_name` | The abbreviated trading name used for display on the exchange. |\n| `companies[].cnpj` | The Brazilian corporate taxpayer registration number (CNPJ), without formatting. |\n| `companies[].listing_date` | The date the company was listed on the exchange, formatted as YYYY-MM-DD, or null if unrecorded. |\n| `companies[].segment_en` | The English-language sector or listing segment classification on B3. |\n| `companies[].status` | A single-letter status code indicating the company's registration standing (for example, 'A' for active). |\n| `page` | The current 1-based page number of the result set. |\n| `total_records` | The total number of companies matching the requested search criteria or year filter. |\n\n## Notes\n\n- You cannot combine `listing_year` with `query`; specify one or neither.\n- Results are paginated with `page` (1-based) and `page_size`, which returns empty results if set above 120.\n- Omitting both `query` and `listing_year` returns all registered companies across multiple pages.\n- Retrieve company identifiers here to query specific operational data using [b3-com-br/company](/apis/b3-com-br/company) or [b3-com-br/company-filings](/apis/b3-com-br/company-filings).\n- Data comes from B3 listed companies and indices and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/b3-com-br/search-companies",
+  "created_at": "2026-12-28T14:03:37.493Z"
+}

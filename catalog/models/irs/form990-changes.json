@@ -1,0 +1,67 @@
+{
+  "name": "irs/form990-changes",
+  "display_name": "IRS Form990 Changes",
+  "type": "api",
+  "vendor": "IRS",
+  "vendor_slug": "irs",
+  "description": "Incremental collection: pass the last batch already collected; page until next_cursor is null.",
+  "tags": [
+    "api",
+    "irs",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "irs",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/irs/form990-changes"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "after_batch"
+    ],
+    "properties": {
+      "form": {
+        "type": "string",
+        "example": "ALL",
+        "description": "Filter by form family (OBJECT_ID digits 9-13). 990PF carries Part XV grants; 990 may carry Schedule I."
+      },
+      "limit": {
+        "type": "number",
+        "example": 20,
+        "description": "Filings per page; each costs one Range request."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque `next_cursor` from the previous page; pins the batch publication (ETag) and the central-directory offset."
+      },
+      "after_batch": {
+        "type": "string",
+        "example": "2026_TEOS_XML_07A",
+        "description": "The last batch already collected, e.g. `2026_TEOS_XML_07A`. Pattern: ^[A-Za-z0-9_-]{6,64}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# IRS Form990 Changes API\n\nThe IRS Form990 Changes API returns tax filings published after a specified historical monthly batch release. It accepts a reference batch identifier along with optional pagination cursor, form family filter, and limit parameters. The endpoint walks sequentially through subsequent batches to provide newly published Form 990 records.\n\n## Use cases\n\n- Syncing downstream databases with newly published Form 990 filings since the last sync checkpoint.\n- Monitoring recently added nonprofit filings filtered by specific form types like 990, 990PF, or 990T.\n- Tracking grant and foundation disbursement updates published in the latest monthly IRS releases.\n- Detecting when new bulk IRS monthly ZIP batches become available by checking the new_batches list.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/irs/form990-changes\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"after_batch\": \"2026_TEOS_XML_07A\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `after_batch` | string | Yes | The last batch already collected, e.g. `2026_TEOS_XML_07A`. Pattern: ^[A-Za-z0-9_-]{6,64}$. |\n| `cursor` | string | No | Opaque `next_cursor` from the previous page; pins the batch publication (ETag) and the central-directory offset. |\n| `form` | string | No | Filter by form family (OBJECT_ID digits 9-13). 990PF carries Part XV grants; 990 may carry Schedule I. |\n| `limit` | number | No | Filings per page; each costs one Range request. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"after_batch\": \"2026_TEOS_XML_07A\",\n  \"batch\": \"2026_TEOS_XML_08A\",\n  \"count\": 20,\n  \"form\": \"ALL\",\n  \"new_batches\": [\n    \"2026_TEOS_XML_08A\"\n  ],\n  \"next_cursor\": \"{\\\"v\\\":1,\\\"b\\\":\\\"2026_TEOS_XML_08A\\\",\\\"p\\\":\\\"2026_TEOS_XML_08A@12c20342-65b9948927a78\\\",\\\"o\\\":1500,\\\"n\\\":20,\\\"f\\\":\\\"ALL\\\",\\\"a\\\":\\\"2026_TEOS_XML_07A\\\"}\",\n  \"page\": {\n    \"entries_before\": 0,\n    \"entries_scanned\": 20,\n    \"etag\": \"12c20342-65b9948927a78\",\n    \"last_modified\": \"2026-09-16T13:02:45Z\",\n    \"member_count\": 50349,\n    \"publication_id\": \"2026_TEOS_XML_08A@12c20342-65b9948927a78\",\n    \"size_bytes\": 314704706,\n    \"year\": 2026,\n    \"zip64\": false,\n    \"zip_url\": \"https://apps.irs.gov/pub/epostcard/990/xml/2026/2026_TEOS_XML_08A.zip\"\n  },\n  \"records\": [\n    {\n      \"application_info\": null,\n      \"batch\": \"2026_TEOS_XML_08A\",\n      \"form\": \"990T\",\n      \"funder\": {\n        \"address\": {\n          \"city\": \"Smithfield\",\n          \"country\": \"US\",\n          \"line1\": \"706 WILKINS ST STE C\",\n          \"line2\": null,\n          \"postal_code\": \"275774662\",\n          \"state\": \"NC\"\n        },\n        \"ein\": \"834046846\",\n        \"name\": \"N C Educational and Charitable Foundation Inc\",\n        \"state\": \"NC\"\n      },\n      \"grants_paid\": [],\n      \"member_name\": \"202602059339300000_public.xml\",\n      \"object_id\": \"202602059339300000\",\n      \"pf\": null,\n      \"publication_id\": \"2026_TEOS_XML_08A@12c20342-65b9948927a78\",\n      \"retrieved_at\": \"2026-12-28T06:58:02Z\",\n      \"return_ts\": \"2026-07-23T22:43:06-04:00\",\n      \"return_type\": \"990T\",\n      \"return_version\": \"2025v6.1\",\n      \"schedule_i\": null,\n      \"source_record_id\": \"202602059339300000\",\n      \"source_url\": \"https://apps.irs.gov/pub/epostcard/990/xml/2026/2026_TEOS_XML_08A.zip#202602059339300000_public.xml\",\n      \"tax_period_begin\": \"2025-01-01\",\n      \"tax_period_end\": \"2025-12-31\",\n      \"tax_year\": \"2025\",\n      \"total_grants_paid\": null,\n      \"year\": 2026,\n      \"zip_url\": \"https://apps.irs.gov/pub/epostcard/990/xml/2026/2026_TEOS_XML_08A.zip\"\n    }\n  ],\n  \"retrieved_at\": \"2026-12-28T06:58:02Z\",\n  \"skipped\": []\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `after_batch` | The reference batch identifier passed in the request to mark the collection cutoff point. |\n| `batch` | The current monthly batch release identifier containing the filings on this page. |\n| `new_batches[]` | List of monthly batch identifiers published after the requested after_batch cutoff, ordered chronologically. |\n| `next_cursor` | Opaque pagination token encoding the batch, file publication ETag, and byte offset for retrieving the next page, or null if no further pages exist. |\n| `page.member_count` | Total count of individual XML filing records contained inside the current batch's ZIP archive. |\n| `page.zip_url` | Direct URL to download the full IRS source ZIP archive for the current batch. |\n| `records[].object_id` | The 18-digit unique filing return identifier assigned by the IRS. |\n| `records[].funder.ein` | The 9-digit Employer Identification Number (EIN) of the filing organization. |\n| `records[].return_type` | The specific form type submitted, such as 990, 990PF, or 990T. |\n| `records[].tax_period_end` | The ending date of the organization's reporting tax period in YYYY-MM-DD format. |\n\n## Notes\n\n- An empty new_batches array indicates no new batches have been published since the after_batch parameter.\n- To paginate through filings, pass the opaque string from next_cursor into subsequent requests until next_cursor is null.\n- Filings can be restricted to specific form families using the form parameter (such as 990 or 990PF); for point lookups of single returns, see [irs/form990-get](/apis/irs/form990-get).\n- Data comes from IRS and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/irs/form990-changes",
+  "created_at": "2026-12-28T05:41:18.119Z"
+}

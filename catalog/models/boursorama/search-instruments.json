@@ -1,0 +1,68 @@
+{
+  "name": "boursorama/search-instruments",
+  "display_name": "Boursorama Search Instruments",
+  "type": "api",
+  "vendor": "Boursorama",
+  "vendor_slug": "boursorama",
+  "description": "Start here to resolve a name or ISIN to a Boursorama symbol, then call get_quote / get_bond / get_history with it.",
+  "tags": [
+    "api",
+    "boursorama",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "boursorama",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/boursorama/search-instruments"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page (10 rows per page)."
+      },
+      "query": {
+        "type": "string",
+        "example": "credit agricole",
+        "description": "Free text: name, ticker or ISIN."
+      },
+      "country": {
+        "type": "string",
+        "example": "33",
+        "description": "Site country filter code: 33 France, 1 États-Unis, 49 Allemagne, 44 Royaume-Uni, 39 Italie, 41 Suisse, 34 Espagne, 32 Belgique, 31 Pays-Bas, 35 Portugal, 2 Canada."
+      },
+      "category": {
+        "type": "string",
+        "example": "STK",
+        "description": "Site category filter: STK action, WNT warrant/certificat, FND OPCVM, ETF tracker, BND obligation, FCP FCPI, FUT future, IND indice, PIN introduction, SPI devises/matières premières, OPT options."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Boursorama Search Instruments API\n\nThis API searches for financial instruments across Boursorama using a free-text name, ticker, or ISIN code. It returns a paginated list of up to 10 matching assets per page with their symbol identifier, asset category, market name, and latest trading quotes. Queries can be optionally filtered by instrument category and country code.\n\n## Use cases\n\n- Resolve a company name or ISIN to an internal Boursorama symbol for downstream quote lookup.\n- Filter debt instruments by entity name using the BND category filter to locate corporate or government bonds.\n- Restrict equity searches to specific exchanges using listing country codes such as 33 for France or 1 for the United States.\n- Paginate through matching ETFs and mutual funds to display search results in an investment portal.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/boursorama/search-instruments\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"credit agricole\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `category` | string | No | Site category filter: STK action, WNT warrant/certificat, FND OPCVM, ETF tracker, BND obligation, FCP FCPI, FUT future, IND indice, PIN introduction, SPI devises/matières premières, OPT options. |\n| `country` | string | No | Site country filter code: 33 France, 1 États-Unis, 49 Allemagne, 44 Royaume-Uni, 39 Italie, 41 Suisse, 34 Espagne, 32 Belgique, 31 Pays-Bas, 35 Portugal, 2 Canada. |\n| `page` | number | No | 1-based page (10 rows per page). |\n| `query` | string | Yes | Free text: name, ticker or ISIN. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"category\": null,\n  \"count\": 10,\n  \"country\": null,\n  \"has_next_page\": true,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798474673647,\n  \"page\": 1,\n  \"query\": \"credit agricole\",\n  \"results\": [\n    {\n      \"category\": \"STK\",\n      \"exchange_code\": \"PAR\",\n      \"high\": 15.83,\n      \"high_limit\": 16.28,\n      \"last\": 15.81,\n      \"low\": 15.765,\n      \"low_limit\": 15.34,\n      \"market\": \"Euronext Paris\",\n      \"name\": \"CREDIT AGRICOLE SA\",\n      \"open\": null,\n      \"previous_close\": 15.72,\n      \"price_text\": \"15,81 EUR\",\n      \"symbol\": \"1rPACA\",\n      \"trade_date\": \"2026-12-28 16:44:52\",\n      \"url\": \"https://www.boursorama.com/cours/1rPACA/\",\n      \"variation_pct\": 0.5725,\n      \"volume\": 853091\n    }\n  ],\n  \"source_url\": \"https://www.boursorama.com/recherche/_instruments/credit%20agricole?page=1\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `results[].symbol` | Internal instrument symbol used to query detailed quotes or historical prices. |\n| `results[].name` | Official display name of the security or instrument. |\n| `results[].category` | Instrument category code, such as STK for stocks, BND for bonds, or ETF for trackers. |\n| `results[].market` | Exchange or market where the instrument is traded, such as Euronext Paris. |\n| `results[].last` | Last traded price as a decimal number, expressed in local currency or percentage of par for bonds. |\n| `results[].price_text` | Formatted string representing the last price alongside its currency or percentage symbol. |\n| `results[].variation_pct` | Percentage price change relative to the previous trading session's close. |\n| `results[].trade_date` | Timestamp of the last recorded trade in YYYY-MM-DD HH:MM:SS format. |\n| `has_next_page` | Boolean flag indicating whether more search result pages exist. |\n| `page` | Current 1-based page number of the search results. |\n\n## Notes\n\n- Each page yields a maximum of 10 rows; increment the 1-based `page` parameter when `has_next_page` is true to retrieve more results.\n- Common category filters include `STK` (equities), `BND` (bonds), `ETF` (trackers), `FND` (mutual funds), and `IND` (indices).\n- Pass the returned `results[].symbol` to [boursorama/get-quote](/apis/boursorama/get-quote) for full market depth or [boursorama/get-bond](/apis/boursorama/get-bond) for fixed-income details.\n- Data comes from Boursorama and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/boursorama/search-instruments",
+  "created_at": "2026-12-28T14:11:09.469Z"
+}

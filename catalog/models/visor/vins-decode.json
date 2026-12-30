@@ -1,0 +1,57 @@
+{
+  "name": "visor/vins-decode",
+  "display_name": "Visor Vins Decode",
+  "type": "api",
+  "vendor": "Visor",
+  "vendor_slug": "visor",
+  "description": "Decode any 17-character VIN (beta), including vehicles Visor never listed: OpenSpec spec_ref, candidates, build, and base pricing.",
+  "tags": [
+    "api",
+    "visor",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "visor",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/visor/vins-decode"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "vin"
+    ],
+    "properties": {
+      "vin": {
+        "type": "string",
+        "example": "5YJ3E1EB5KF123456",
+        "description": "17-character VIN, case-insensitive. I, O, and Q are not valid VIN characters."
+      },
+      "include": {
+        "type": "string",
+        "description": "Comma-separated optional expansions: evidence (VIN-specific trim, colors, installed options, build month, original market, and combined MSRP when available), window_sticker (implies evidence and adds a short-lived window sticker PDF link), attributes (full OpenSpec attributes). Omit for a free pattern decode."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.2)",
+    "formula_variables": [],
+    "reference_price": 0.2
+  },
+  "readme": "# Visor Vins Decode API\n\nThe Visor Vins Decode API decodes 17-character vehicle identification numbers (VINs) into vehicle specifications, candidate trim configurations, and build details. It requires a 17-character VIN string and supports an optional parameter to request extended evidence, window sticker links, or full specification attributes.\n\n## Use cases\n\n- Identify the make, model, year, and powertrain type from a raw VIN string.\n- Validate the check digit and structural validity of an input VIN.\n- Retrieve assembly plant and production location details for a specific vehicle.\n- List potential vehicle trims and configurations matching a pattern-decoded VIN.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/visor/vins-decode\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"vin\": \"5YJ3E1EB5KF123456\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `vin` | string | Yes | 17-character VIN, case-insensitive. I, O, and Q are not valid VIN characters. |\n| `include` | string | No | Comma-separated optional expansions: evidence (VIN-specific trim, colors, installed options, build month, original market, and combined MSRP when available), window_sticker (implies evidence and adds a short-lived window sticker PDF link), attributes (full OpenSpec attributes). Omit for a free pattern decode. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"data\": {\n    \"basis\": \"vin_pattern\",\n    \"build\": {\n      \"attributes\": null,\n      \"axis_values\": {\n        \"body_style\": \"sedan\"\n      },\n      \"configuration\": null,\n      \"exterior_color\": null,\n      \"interior_color\": null,\n      \"make\": \"Tesla\",\n      \"model\": \"Model 3\",\n      \"options\": null,\n      \"pricing\": {\n        \"base_msrp\": null,\n        \"combined_msrp\": null,\n        \"destination_charge\": null\n      },\n      \"production\": {\n        \"build_month\": null,\n        \"build_month_source\": null,\n        \"city\": \"Fremont\",\n        \"country\": \"United States\",\n        \"original_market\": null,\n        \"plant\": \"Fremont\",\n        \"state\": \"California\"\n      },\n      \"summary\": {\n        \"body_style\": \"sedan\",\n        \"cylinders\": null,\n        \"doors\": 4,\n        \"drivetrain\": \"awd\",\n        \"engine\": null,\n        \"horsepower\": null,\n        \"powertrain_type\": \"bev\",\n        \"seating_capacity\": 5,\n        \"transmission\": \"direct_drive\",\n        \"transmission_speeds\": null\n      },\n      \"trim\": null,\n      \"window_sticker\": null,\n      \"year\": 2019,\n      \"year_label\": \"2019\"\n    },\n    \"candidates\": [\n      \"us/tesla/model_3/2019/long_range_awd/base\"\n    ],\n    \"check_digit_valid\": true,\n    \"explorer_url\": \"https://openspec.visor.vin/us/tesla/model-3/2019\",\n    \"grain\": \"year\",\n    \"release\": \"04a6b5d\",\n    \"spec_ref\": \"us/tesla/model_3/2019\",\n    \"unroutable_reason\": null,\n    \"vin\": \"5YJ3E1EB5KF123456\"\n  },\n  \"meta\": {\n    \"attribution\": \"Catalog fields (identity, attributes, base pricing, and assembly plant) contain information from OpenSpec (https://openspec.visor.vin), made available under ...\",\n    \"billed\": false,\n    \"terms\": \"https://visor.vin/legal/api-license/2026-12-26.html\"\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `data.basis` | The fidelity level used to decode the vehicle, such as 'factory_build', 'market_evidence', 'archive_evidence', 'vin_pattern', or 'unroutable'. |\n| `data.build.make` | The manufacturing brand name of the vehicle. |\n| `data.build.model` | The model designation of the vehicle. |\n| `data.build.production.plant` | The name of the assembly plant where the vehicle was manufactured. |\n| `data.build.summary.powertrain_type` | The category of propulsion system, such as 'bev' for battery electric vehicles. |\n| `data.candidates[]` | A spec identifier string for a possible trim and configuration variant matching the VIN pattern. |\n| `data.check_digit_valid` | A boolean indicating whether the VIN's internal check digit passes validation rules. |\n| `data.spec_ref` | The standard OpenSpec catalog reference string representing the resolved vehicle specification. |\n| `data.unroutable_reason` | The reason why a VIN could not be decoded, or null if decoding succeeded. |\n| `meta.billed` | A boolean indicating whether the API execution counted as a billable transaction. |\n\n## Notes\n\n- Input VINs must be 17 characters, case-insensitive, and cannot contain the letters I, O, or Q.\n- When a VIN is invalid or cannot be decoded, `data.basis` returns as 'unroutable' and `data.build` is null.\n- To obtain active listing status, dealer information, and vehicle photos for a decoded VIN, use [visor/vins-lookup](/apis/visor/vins-lookup).\n- Data comes from Visor and is returned as the source publishes it.\n\n## Pricing\n\n$0.2 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/visor/vins-decode",
+  "created_at": "2026-12-28T15:38:45.949Z"
+}

@@ -1,0 +1,51 @@
+{
+  "name": "hetzner/tax-rates",
+  "display_name": "Hetzner pricing Tax Rates",
+  "type": "api",
+  "vendor": "Hetzner pricing",
+  "vendor_slug": "hetzner",
+  "description": "Turn a net Hetzner price into the gross price for a customer country.",
+  "tags": [
+    "api",
+    "hetzner",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "hetzner",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/hetzner/tax-rates"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "country_code": {
+        "type": "string",
+        "example": "DE",
+        "description": "Optional ISO 3166-1 alpha-2 filter; `OT` is Hetzner's 'all other countries' row. Unknown codes return an empty list. Pattern: ^[A-Za-z]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Hetzner pricing Tax Rates API\n\nThis API returns the VAT percentages Hetzner applies to customer invoices by country. It accepts an optional two-letter ISO country code parameter to filter for a specific rate, or returns all regional rates if no filter is provided. It is designed to compute gross checkout amounts from net catalog prices.\n\n## Use cases\n\n- Calculate localized gross prices by applying the customer's national VAT rate to net catalog listings.\n- Display accurate end-consumer checkout estimates within hosting cost calculators.\n- Verify VAT percentages applied to existing invoices against Hetzner's current tax table.\n- Determine fallback tax obligations for international customers using the general non-EU rate entry.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/hetzner/tax-rates\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"country_code\": \"DE\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `country_code` | string | No | Optional ISO 3166-1 alpha-2 filter; `OT` is Hetzner's 'all other countries' row. Unknown codes return an empty list. Pattern: ^[A-Za-z]{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 1,\n  \"observed_at_ms\": 1798477283668,\n  \"rates\": [\n    {\n      \"category\": \"EU\",\n      \"country_code\": \"DE\",\n      \"country_name_de\": \"Deutschland\",\n      \"country_name_en\": \"Germany\",\n      \"vat_percent\": 19\n    }\n  ],\n  \"source_url\": \"https://website-price-api.hetzner.com/api/v1/tax-rates\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Total number of tax rate records returned in the rates array. |\n| `observed_at_ms` | Unix epoch timestamp in milliseconds when the tax rate data was retrieved. |\n| `source_url` | URL of the upstream price API endpoint where the rates were fetched. |\n| `rates[]` | Array of tax rate objects matching the requested criteria. |\n| `rates[].category` | Regional or tax category identifier, such as EU. |\n| `rates[].country_code` | Two-letter ISO 3166-1 alpha-2 country code, or OT for all other unlisted countries. |\n| `rates[].country_name_de` | Name of the country written in German. |\n| `rates[].country_name_en` | Name of the country written in English. |\n| `rates[].vat_percent` | Value Added Tax rate expressed as a percentage number. |\n\n## Notes\n\n- The country_code parameter requires a two-letter string matching the regular expression ^[A-Za-z]{2}$.\n- Providing an unknown or invalid country code returns an empty rates array and a count of 0.\n- Hetzner uses the country code OT to represent 'all other countries' not explicitly assigned an individual tax rate.\n- These rates can be applied directly to net server costs retrieved from [hetzner/product-price](/apis/hetzner/product-price) or [hetzner/cloud-servers](/apis/hetzner/cloud-servers).\n- Data comes from Hetzner pricing and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/hetzner/tax-rates",
+  "created_at": "2026-12-28T14:46:42.479Z"
+}

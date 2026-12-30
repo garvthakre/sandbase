@@ -1,0 +1,65 @@
+{
+  "name": "geckoterminal/token-prices",
+  "display_name": "GeckoTerminal Token Prices",
+  "type": "api",
+  "vendor": "GeckoTerminal",
+  "vendor_slug": "geckoterminal",
+  "description": "Cheap batch price check; one call for a whole watchlist on one network.",
+  "tags": [
+    "api",
+    "geckoterminal",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "geckoterminal",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/geckoterminal/token-prices"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "addresses",
+      "network"
+    ],
+    "properties": {
+      "network": {
+        "type": "string",
+        "example": "solana",
+        "description": "GeckoTerminal network id, e.g. `solana`, `eth`, `base`, `bsc` (see list_networks). Pattern: ^[A-Za-z0-9_-]+$."
+      },
+      "addresses": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk",
+          "So11111111111111111111111111111111111111112"
+        ],
+        "description": "1 to 30 token addresses on `network`."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# GeckoTerminal Token Prices API\n\nThis endpoint returns current USD pricing, market capitalization, 24-hour volume, 24-hour percentage price changes, and total liquidity reserves for multiple tokens on a single network. It requires a target network identifier and an array of 1 to 30 token contract addresses.\n\n## Use cases\n\n- Refresh spot prices and 24-hour price changes across a user's multi-token portfolio on a single network.\n- Track aggregate liquidity reserves and trading volumes for custom watchlist tokens.\n- Detect unlisted or unsupported token addresses by evaluating which items fail to return pricing data.\n- Display compact price summaries in decentralized wallet interfaces without querying individual token endpoints.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/geckoterminal/token-prices\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"addresses\": [\"Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk\", \"So11111111111111111111111111111111111111112\"], \"network\": \"solana\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `addresses` | array<string> | Yes | 1 to 30 token addresses on `network`. |\n| `network` | string | Yes | GeckoTerminal network id, e.g. `solana`, `eth`, `base`, `bsc` (see list_networks). Pattern: ^[A-Za-z0-9_-]+$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 2,\n  \"missing\": [],\n  \"network\": \"solana\",\n  \"observed_at_ms\": 1798477759339,\n  \"prices\": [\n    {\n      \"address\": \"Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk\",\n      \"h24_price_change_percentage\": \"-6.361485358965223\",\n      \"h24_volume_usd\": \"1447278.05017393\",\n      \"market_cap_usd\": \"113097088.79721147\",\n      \"price_usd\": \"0.113103834081406347032754929578518256441938427057458205161945335\",\n      \"total_reserve_in_usd\": \"2396584.440709474507039688647142540926400795624215488482312630825474870424706\"\n    }\n  ],\n  \"source_url\": \"https://api.geckoterminal.com/api/v2/simple/networks/solana/token_price/Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk,So11111111111111111111111111111111111111...\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The total number of token records successfully priced and returned in the prices array. |\n| `missing` | An array of requested token addresses that could not be priced or found on the network. |\n| `observed_at_ms` | The Unix epoch timestamp in milliseconds when the pricing data was recorded. |\n| `prices[].address` | The on-chain contract address of the priced token. |\n| `prices[].price_usd` | The current spot price of the token represented in USD as a string formatted decimal. |\n| `prices[].market_cap_usd` | The calculated market capitalization of the token in USD as a numeric string. |\n| `prices[].h24_volume_usd` | The total 24-hour trading volume for the token across liquidity pools in USD as a numeric string. |\n| `prices[].h24_price_change_percentage` | The percentage change in token price over the trailing 24 hours as a signed decimal string. |\n| `prices[].total_reserve_in_usd` | The combined value of pooled token reserves across decentralized exchange pools in USD as a numeric string. |\n\n## Notes\n\n- Each request accepts a minimum of 1 and a maximum of 30 token addresses per call, all belonging to the specified network.\n- Valid network identifiers such as `solana`, `eth`, and `base` can be retrieved using [geckoterminal/list-networks](/apis/geckoterminal/list-networks).\n- Addresses that cannot be priced appear in the `missing` array; if none of the requested tokens can be priced, the endpoint returns a `not_found` status.\n- For full token metadata or individual pool listings rather than batch prices, refer to [geckoterminal/token](/apis/geckoterminal/token) and [geckoterminal/token-pools](/apis/geckoterminal/token-pools).\n- Data comes from GeckoTerminal and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/geckoterminal/token-prices",
+  "created_at": "2026-12-28T14:41:36.63Z"
+}

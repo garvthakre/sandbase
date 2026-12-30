@@ -4,12 +4,12 @@ Call 7 EUR-Lex endpoints through SandBase with one API key: no separate account,
 
 | Endpoint | What it does | Price |
 |---|---|---|
-| [`eur-lex/law-act`](../models/eur-lex/law-act.md) | Metadata record for one EU legal act identified by CELEX number or by type/year/number (e.g. | variable (reference: $0.01) |
+| [`eur-lex/law-act`](../models/eur-lex/law-act.md) | Look up EU legal act metadata, validity status, ELI identifiers, and dates by CELEX ID, document type, year, and number, or direct EUR-Lex… | variable (reference: $0.01) |
 | [`eur-lex/law-act-text`](../models/eur-lex/law-act-text.md) | Full text of one EU legal act (by CELEX or type/year/number) in a chosen official language, taken from the Publications Office (Cellar)… | variable (reference: $0.01) |
 | [`eur-lex/law-official-journal`](../models/eur-lex/law-official-journal.md) | Acts published in the Official Journal of the EU on one date (the EUR-Lex OJ daily view), from Cellar: CELEX, series (L or C), act-by-act… | variable (reference: $0.01) |
 | [`eur-lex/law-search`](../models/eur-lex/law-search.md) | Find EU documents whose English title contains every word of `query` (Cellar full-text index over titles, not body text), optionally… | variable (reference: $0.01) |
 | [`eur-lex/law-transposition`](../models/eur-lex/law-transposition.md) | National transposition measures (NIM) that Member States notified for one EU directive (by CELEX or type/year/number): per-country totals… | variable (reference: $0.01) |
-| [`eur-lex/tenders-tender`](../models/eur-lex/tenders-tender.md) | One TED procurement notice by publication number (e.g. | variable (reference: $0.01) |
+| [`eur-lex/tenders-tender`](../models/eur-lex/tenders-tender.md) | Get TED public procurement notice metadata by publication number, including buyer details, submission deadlines, contract values, and CPV… | variable (reference: $0.01) |
 | [`eur-lex/tenders-tenders`](../models/eur-lex/tenders-tenders.md) | Search EU public procurement notices on TED (Tenders Electronic Daily) by full-text words, buyer country, CPV code, publication date range… | variable (reference: $0.01) |
 
 ## Quick start

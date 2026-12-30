@@ -1,0 +1,108 @@
+{
+  "name": "banks-data-fdic/institutions",
+  "display_name": "FDIC BankFind Suite Institutions",
+  "type": "api",
+  "vendor": "FDIC BankFind Suite",
+  "vendor_slug": "banks-data-fdic",
+  "description": "Find a US bank or savings institution and its FDIC certificate number (CERT), which every other function filters on, or list banks by state, size or status.",
+  "tags": [
+    "api",
+    "banks-data-fdic",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "banks-data-fdic",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/banks-data-fdic/institutions"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "cert": {
+        "type": "number",
+        "example": 10,
+        "description": "FDIC certificate number, the institution id shared by every BankFind dataset (3511 = Wells Fargo Bank, N.A.; 628 = JPMorgan Chase Bank, N.A.). Find it with `institutions`. A number no institution has ever held is not_found."
+      },
+      "city": {
+        "type": "string",
+        "description": "Exact city, matched against `CITY` as BankFind stores it, case included (`Sioux Falls`, not `sioux falls`). Pattern: ^[^\"\\\\]+$."
+      },
+      "name": {
+        "type": "string",
+        "example": "search=NAME:...",
+        "description": "Fuzzy name search over current and prior names (BankFind `search=NAME:...`), tolerant of misspelling: `Wells Fargo`, `Silvergate`. Pattern: ^[^\"\\\\]+$."
+      },
+      "state": {
+        "type": "string",
+        "description": "Two-letter state or territory code, matched against `STALP`, the headquarters state. Pattern: ^[A-Za-z]{2,3}$."
+      },
+      "active": {
+        "type": "boolean",
+        "example": false,
+        "description": "true for institutions open and insured today, false for closed ones. Omit for both."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page of the same query (the record offset)."
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Projection: column names to return instead of the default set, e.g. [\"ASSET\", \"DEP\", \"ROA\", \"WEBADDR\"]. The identity columns are always added and every record carries `ID`. An unknown name is ignored. The FDIC's column definitions are at https://api.fdic.gov/banks/docs/."
+      },
+      "filters": {
+        "type": "string",
+        "example": "FIELD:value",
+        "description": "Raw BankFind filter, ANDed with the other inputs. Lucene-style: `FIELD:value`, `FIELD:\"two words\"`, `FIELD:(\"A\",\"B\")` for any of several, `FIELD:[low TO high]` for an inclusive range (`*` open), `!(FIELD:value)` to exclude, `AND`/`OR` between terms. Column names are upper case and values match exactly as stored, case included. An unknown column matches nothing (an empty result, not an error); a syntax error is invalid_input."
+      },
+      "sort_by": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Columns to sort by, in priority order, e.g. [\"DEP\"] or [\"NAME\"]. Defaults to `ASSET` descending (largest first). Unique tiebreak columns are always appended so offset paging is stable. An unsortable or unknown column is invalid_input."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 25,
+        "description": "Records per page."
+      },
+      "sort_order": {
+        "type": "string",
+        "example": "asc",
+        "description": "Direction for every sort column. Defaults to the direction of the default sort."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FDIC BankFind Suite Institutions API\n\nThis API retrieves records for open and closed FDIC-insured institutions operating since 1934 from the BankFind dataset. It provides regulatory metadata, headquarters addresses, holding companies, prior names, and latest quarter balance sheet summaries like assets and deposits. Requests can be filtered by FDIC certificate number (CERT), state, city, active status, or fuzzy name search.\n\n## Use cases\n\n- Look up an institution's FDIC certificate number (CERT) to use as an identifier across related datasets.\n- Filter banks by state and asset size to build regional market share rankings.\n- Track historical name changes and successor entities (ULTCERT) for institutions involved in past mergers.\n- Identify the primary regulator, charter class, and holding company for a specific bank.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/banks-data-fdic/institutions\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `active` | boolean | No | true for institutions open and insured today, false for closed ones. Omit for both. |\n| `cert` | number | No | FDIC certificate number, the institution id shared by every BankFind dataset (3511 = Wells Fargo Bank, N.A.; 628 = JPMorgan Chase Bank, N.A.). Find it with `institutions`. A number no institution has ever held is not_found. |\n| `city` | string | No | Exact city, matched against `CITY` as BankFind stores it, case included (`Sioux Falls`, not `sioux falls`). Pattern: ^[^\"\\\\]+$. |\n| `cursor` | string | No | next_cursor from the previous page of the same query (the record offset). |\n| `fields` | array<string> | No | Projection: column names to return instead of the default set, e.g. [\"ASSET\", \"DEP\", \"ROA\", \"WEBADDR\"]. The identity columns are always added and every record carries `ID`. An unknown name is ignored. The FDIC's column definitions are at https://api.fdic.gov/banks/docs/. |\n| `filters` | string | No | Raw BankFind filter, ANDed with the other inputs. Lucene-style: `FIELD:value`, `FIELD:\"two words\"`, `FIELD:(\"A\",\"B\")` for any of several, `FIELD:[low TO high]` for an inclusive range (`*` open), `!(FIELD:value)` to exclude, `AND`/`OR` between terms. Column names are upper case and values match exactly as stored, case included. An unknown column matches nothing (an empty result, not an error); a syntax error is invalid_input. |\n| `name` | string | No | Fuzzy name search over current and prior names (BankFind `search=NAME:...`), tolerant of misspelling: `Wells Fargo`, `Silvergate`. Pattern: ^[^\"\\\\]+$. |\n| `page_size` | number | No | Records per page. |\n| `sort_by` | array<string> | No | Columns to sort by, in priority order, e.g. [\"DEP\"] or [\"NAME\"]. Defaults to `ASSET` descending (largest first). Unique tiebreak columns are always appended so offset paging is stable. An unsortable or unknown column is invalid_input. |\n| `sort_order` | string | No | Direction for every sort column. Defaults to the direction of the default sort. |\n| `state` | string | No | Two-letter state or territory code, matched against `STALP`, the headquarters state. Pattern: ^[A-Za-z]{2,3}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 25,\n  \"dataset\": \"institutions\",\n  \"filters\": null,\n  \"index_created_at\": \"2026-12-25T13:03:35Z\",\n  \"next_cursor\": \"25\",\n  \"observed_at_ms\": 1798474952050,\n  \"offset\": 0,\n  \"records\": [\n    {\n      \"ACTIVE\": 1,\n      \"ADDRESS\": \"1111 Polaris Pkwy\",\n      \"ADDRESS2\": \"\",\n      \"ASSET\": 4174631000,\n      \"BKCLASS\": \"N\",\n      \"CALLFORM\": 31,\n      \"CB\": \"0\",\n      \"CBSA\": \"Columbus, OH\",\n      \"CBSA_DIV\": \"\",\n      \"CBSA_DIV_FLG\": \"0\",\n      \"CBSA_DIV_NO\": \"\",\n      \"CBSA_METRO\": \"18140\",\n      \"CBSA_METRO_FLG\": \"1\",\n      \"CBSA_METRO_NAME\": \"Columbus, OH\",\n      \"CBSA_MICRO_FLG\": \"0\",\n      \"CBSA_NO\": \"18140\",\n      \"CERT\": 628,\n      \"CFPBEFFDTE\": \"2011-07-21\",\n      \"CFPBENDDTE\": \"9999-12-31\",\n      \"CFPBFLAG\": 1,\n      \"CHANGEC1\": 820,\n      \"CHARTER\": \"8\",\n      \"CHRTAGNT\": \"OCC\",\n      \"CITY\": \"Columbus\",\n      \"CITYHCR\": \"NEW YORK\",\n      \"CLCODE\": \"3\",\n      \"CONSERVE\": \"N\",\n      \"COUNTY\": \"Delaware\",\n      \"CSA\": \"Columbus-Marion-Zanesville, OH\",\n      \"CSA_FLG\": \"1\",\n      \"CSA_NO\": \"198\",\n      \"DATEUPDT\": \"11/24/2026\",\n      \"DENOVO\": \"0\",\n      \"DEP\": 2901316000,\n      \"DEPDOM\": 2285468000,\n      \"DOCKET\": \"0\",\n      \"EFFDATE\": \"10/02/2026\",\n      \"ENDEFYMD\": \"12/31/9999\",\n      \"EQ\": \"331583000\",\n      \"ESTYMD\": \"01/01/1824\"\n    }\n  ],\n  \"search\": null,\n  \"sort_by\": [\n    \"ASSET\"\n  ],\n  \"sort_order\": \"desc\",\n  \"source_url\": \"https://api.fdic.gov/banks/institutions?sort_by=ASSET%2CCERT&sort_order=DESC&limit=25&offset=0\",\n  \"total_count\": 27839\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `records[].CERT` | The institution's unique FDIC certificate number. |\n| `records[].NAME` | Current legal name of the insured institution. |\n| `records[].ACTIVE` | Institution status indicator, where 1 indicates an active open institution and 0 indicates closed. |\n| `records[].ASSET` | Total assets reported for the most recent quarter, expressed in thousands of dollars. |\n| `records[].DEP` | Total deposits reported for the most recent quarter, expressed in thousands of dollars. |\n| `records[].ROA` | Annualized return on assets expressed as a percentage. |\n| `records[].ULTCERT` | FDIC certificate number of the successor institution following a merger or acquisition. |\n| `records[].WEBADDR` | Primary website address of the institution. |\n| `next_cursor` | Pagination token representing the record offset to pass into subsequent requests. |\n\n## Notes\n\n- Results sort by `ASSET` descending by default; custom sorting requires valid column names in `sort_by`.\n- Pagination uses `cursor` populated by the `next_cursor` value from the prior page response.\n- Dates are formatted as `MM/DD/YYYY` strings, and financial metrics (such as `ASSET`, `DEP`, and `NETINC`) are reported in thousands of US dollars.\n- To retrieve historical quarterly reporting beyond the latest figures, use the CERT with [banks-data-fdic/financials](/apis/banks-data-fdic/financials).\n- Data comes from FDIC BankFind Suite and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/banks-data-fdic/institutions",
+  "created_at": "2026-12-28T14:07:06.787Z"
+}

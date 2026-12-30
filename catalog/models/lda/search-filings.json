@@ -1,0 +1,137 @@
+{
+  "name": "lda/search-filings",
+  "display_name": "Lobbying Disclosure Act filings Search Filings",
+  "type": "api",
+  "vendor": "Lobbying Disclosure Act filings",
+  "vendor_slug": "lda",
+  "description": "Who lobbies for a company or on an issue, how much a client paid a firm in a year, which firms or lobbyists worked a bill topic.",
+  "tags": [
+    "api",
+    "lda",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "lda",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/lda/search-filings"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "sort": {
+        "type": "string",
+        "example": "newest_posted",
+        "description": "Order by posting time. Omit for lda.gov's default order."
+      },
+      "issue": {
+        "type": "string",
+        "description": "Full-text search of the specific lobbying issues text. Words are OR-ed; \"quoted text\" is a phrase; OR and a leading - (NOT) are supported, e.g. \"artificial intelligence\" -defense. lda.gov has no filter on the general issue code; it is returned per activity."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page of the same search; keep every other input unchanged. Pattern: ^[0-9]{1,6}$."
+      },
+      "client_id": {
+        "type": "number",
+        "example": 10,
+        "description": "Client id from search_clients (one registrant-client relationship)."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 25,
+        "description": "Results per page (lda.gov caps pages at 25)."
+      },
+      "amount_max": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum reported income or expenses, US dollars."
+      },
+      "amount_min": {
+        "type": "number",
+        "example": 10,
+        "description": "Minimum reported income or expenses, US dollars."
+      },
+      "client_name": {
+        "type": "string",
+        "example": "GOOGLE CLIENT SERVICES LLC",
+        "description": "Client name, case-insensitive substring (google matches GOOGLE CLIENT SERVICES LLC)."
+      },
+      "filing_type": {
+        "type": "string",
+        "example": "RR",
+        "description": "LDA filing type code: RR registration (LD-1), RA its amendment, Q1-Q4 quarterly reports (LD-2), 1A-4A amendments, 1T-4T terminations; Y suffix = no activity; M*/Y* are the pre-2008 semiannual forms."
+      },
+      "filing_year": {
+        "type": "number",
+        "example": 1999,
+        "description": "Reporting year (filings from 1999)."
+      },
+      "lobbyist_id": {
+        "type": "number",
+        "example": 10,
+        "description": "Lobbyist id from a filing's lobbying_activities."
+      },
+      "client_state": {
+        "type": "string",
+        "description": "Client state, two-letter USPS code. Pattern: ^[A-Z]{2}$."
+      },
+      "posted_after": {
+        "type": "string",
+        "description": "Posted on or after this date (YYYY-MM-DD). Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      },
+      "filing_period": {
+        "type": "string",
+        "example": "first_quarter",
+        "description": "Reporting period; quarterly since 2008, mid_year/year_end before."
+      },
+      "lobbyist_name": {
+        "type": "string",
+        "description": "Lobbyist name, case-insensitive substring."
+      },
+      "posted_before": {
+        "type": "string",
+        "description": "Posted on or before this date (YYYY-MM-DD). Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      },
+      "registrant_id": {
+        "type": "number",
+        "example": 10,
+        "description": "Registrant id from search_registrants."
+      },
+      "registrant_name": {
+        "type": "string",
+        "description": "Registrant (lobbying firm or in-house organization) name, case-insensitive substring."
+      },
+      "foreign_entity_name": {
+        "type": "string",
+        "description": "Foreign entity named on the filing, substring."
+      },
+      "affiliated_organization_name": {
+        "type": "string",
+        "description": "Affiliated organization named on the filing, substring."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Lobbying Disclosure Act filings Search Filings API\n\nThis endpoint searches Lobbying Disclosure Act (LDA) records, including LD-1 registrations and LD-2 quarterly activity filings. It accepts filters such as client or registrant names, specific issues, lobbying amounts, filing periods, and individual lobbyists. Each result contains complete filing details, including reported expenses or income, contacted government agencies, and active lobbyists.\n\n## Use cases\n\n- Find all lobbying firms and in-house lobbyists registered to represent a specific corporation.\n- Calculate the annual lobbying expenditures reported by an organization across multiple filing periods.\n- Search for filings mentioning specific policy topics or legislative keywords to identify active advocacy groups.\n- Track which government entities and agencies were contacted by lobbyists on a given issue.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/lda/search-filings\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"client_name\": \"GOOGLE CLIENT SERVICES LLC\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `affiliated_organization_name` | string | No | Affiliated organization named on the filing, substring. |\n| `amount_max` | number | No | Maximum reported income or expenses, US dollars. |\n| `amount_min` | number | No | Minimum reported income or expenses, US dollars. |\n| `client_id` | number | No | Client id from search_clients (one registrant-client relationship). |\n| `client_name` | string | No | Client name, case-insensitive substring (google matches GOOGLE CLIENT SERVICES LLC). |\n| `client_state` | string | No | Client state, two-letter USPS code. Pattern: ^[A-Z]{2}$. |\n| `cursor` | string | No | next_cursor from the previous page of the same search; keep every other input unchanged. Pattern: ^[0-9]{1,6}$. |\n| `filing_period` | string | No | Reporting period; quarterly since 2008, mid_year/year_end before. |\n| `filing_type` | string | No | LDA filing type code: RR registration (LD-1), RA its amendment, Q1-Q4 quarterly reports (LD-2), 1A-4A amendments, 1T-4T terminations; Y suffix = no activity; M*/Y* are the pre-2008 semiannual forms. |\n| `filing_year` | number | No | Reporting year (filings from 1999). |\n| `foreign_entity_name` | string | No | Foreign entity named on the filing, substring. |\n| `issue` | string | No | Full-text search of the specific lobbying issues text. Words are OR-ed; \"quoted text\" is a phrase; OR and a leading - (NOT) are supported, e.g. \"artificial intelligence\" -defense. lda.gov has no filter on the general issue code; it is returned per activity. |\n| `lobbyist_id` | number | No | Lobbyist id from a filing's lobbying_activities. |\n| `lobbyist_name` | string | No | Lobbyist name, case-insensitive substring. |\n| `page_size` | number | No | Results per page (lda.gov caps pages at 25). |\n| `posted_after` | string | No | Posted on or after this date (YYYY-MM-DD). Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `posted_before` | string | No | Posted on or before this date (YYYY-MM-DD). Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `registrant_id` | number | No | Registrant id from search_registrants. |\n| `registrant_name` | string | No | Registrant (lobbying firm or in-house organization) name, case-insensitive substring. |\n| `sort` | string | No | Order by posting time. Omit for lda.gov's default order. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 641,\n  \"next_cursor\": \"2\",\n  \"notice\": \"Source: U.S. Senate Office of Public Records, Lobbying Disclosure Act database (lda.gov), retrieved at observed_at_ms. Senate Office of Public Records cannot...\",\n  \"observed_at_ms\": 1798442558946,\n  \"page\": 1,\n  \"page_size\": 25,\n  \"results\": [\n    {\n      \"affiliated_organizations\": [],\n      \"client\": {\n        \"client_government_entity\": false,\n        \"client_id\": 12,\n        \"client_self_select\": true,\n        \"country\": \"US\",\n        \"country_display\": \"United States of America\",\n        \"effective_date\": \"1999-12-30\",\n        \"general_description\": null,\n        \"id\": 186593,\n        \"name\": \"GOOGLE CLIENT SERVICES LLC\",\n        \"ppb_country\": \"US\",\n        \"ppb_country_display\": \"United States of America\",\n        \"ppb_state\": \"DC\",\n        \"ppb_state_display\": \"District of Columbia\",\n        \"state\": \"DC\",\n        \"state_display\": \"District of Columbia\",\n        \"url\": \"https://lda.gov/api/v1/clients/186593/\"\n      },\n      \"conviction_disclosures\": [],\n      \"dt_posted\": \"2007-08-02T00:00:00-04:00\",\n      \"expenses\": null,\n      \"expenses_method\": null,\n      \"expenses_method_display\": null,\n      \"filing_document_content_type\": \"application/pdf\",\n      \"filing_document_url\": \"https://lda.gov/filings/public/filing/41f030d0-4fd5-43b3-a00e-a2c7716963ed/print/\",\n      \"filing_period\": \"year_end\",\n      \"filing_period_display\": \"Year-End (July 1 - Dec 31)\",\n      \"filing_type\": \"RR\",\n      \"filing_type_display\": \"Registration\",\n      \"filing_uuid\": \"41f030d0-4fd5-43b3-a00e-a2c7716963ed\",\n      \"filing_year\": 2007,\n      \"foreign_entities\": [],\n      \"income\": null,\n      \"lobbying_activities\": [\n        {\n          \"description\": null,\n          \"foreign_entity_issues\": null,\n          \"general_issue_code\": \"TRD\",\n          \"general_issue_code_display\": \"Trade (domestic/foreign)\",\n          \"government_entities\": [],\n          \"lobbyists\": [\n            {\n              \"covered_position\": \"N/A\",\n              \"lobbyist\": {\n                \"first_name\": \"PABLO\",\n                \"id\": 6716,\n                \"last_name\": \"CHAVEZ\",\n                \"middle_name\": \"L\",\n                \"nickname\": null,\n                \"prefix\": \"mr\",\n                \"prefix_display\": \"MR.\",\n                \"suffix\": null,\n                \"suffix_display\": null\n              },\n              \"new\": true\n            }\n          ]\n        }\n      ],\n      \"posted_by_name\": null,\n      \"registrant\": {\n        \"address_1\": \"25 Massachusetts Avenue, NW\",\n        \"address_2\": \"Ninth Floor - Google Inc.\",\n        \"address_3\": null,\n        \"address_4\": null,\n        \"city\": \"Washington\",\n        \"contact_name\": \"JOHN CONNELL\",\n        \"contact_telephone\": \"+1 202-346-1100\",\n        \"country\": \"US\",\n        \"country_display\": \"United States of America\",\n        \"description\": null,\n        \"dt_updated\": \"2026-07-30T16:36:39.620866-04:00\",\n        \"house_registrant_id\": 39479,\n        \"id\": 320510,\n        \"name\": \"GOOGLE CLIENT SERVICES LLC\",\n        \"ppb_country\": \"US\",\n        \"ppb_country_display\": \"United States of America\",\n        \"state\": \"DC\",\n        \"state_display\": \"District of Columbia\",\n        \"url\": \"https://lda.gov/api/v1/registrants/320510/\",\n        \"zip\": \"20001\"\n      },\n      \"registrant_address_1\": null,\n      \"registrant_address_2\": null,\n      \"registrant_city\": null,\n      \"registrant_country\": \"United States of America\",\n      \"registrant_different_address\": null,\n      \"registrant_ppb_country\": \"United States of America\",\n      \"registrant_state\": null,\n      \"registrant_zip\": null,\n      \"termination_date\": null,\n      \"url\": \"https://lda.gov/api/v1/filings/41f030d0-4fd5-43b3-a00e-a2c7716963ed/\"\n    }\n  ],\n  \"source_url\": \"https://lda.gov/api/v1/filings/?client_name=GOOGLE+CLIENT+SERVICES+LLC&page_size=25\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Total number of filings matching the search criteria across all pages. |\n| `next_cursor` | Pagination token used as the cursor query parameter to retrieve the next page of results. |\n| `results[].filing_uuid` | Unique UUID identifying the specific LDA filing. |\n| `results[].filing_type` | Standard LDA filing code, such as 'RR' for registrations or 'MM' and 'Q1'-'Q4' for activity reports. |\n| `results[].expenses` | Total lobbying expenses incurred during the reporting period, formatted as a string in US dollars, or null. |\n| `results[].income` | Total lobbying income received from the client during the reporting period in US dollars, or null. |\n| `results[].client.name` | Legal name of the client organization represented in the lobbying disclosure. |\n| `results[].registrant.name` | Name of the lobbying firm or self-filing organization. |\n| `results[].lobbying_activities[].general_issue_code` | Three-letter LDA issue code designating the broad subject area, such as 'TRD' for Trade or 'SCI' for Science/Technology. |\n| `results[].lobbying_activities[].government_entities[].name` | Name of the government body or agency contacted, such as the House of Representatives or FCC. |\n\n## Notes\n\n- Pagination is handled using cursor-based navigation; pass `next_cursor` from the response into the `cursor` parameter while keeping all other query parameters unchanged.\n- The maximum page size is 25 records per request, with default ordering by filing posting date.\n- Use [lda/search-registrants](/apis/lda/search-registrants) or [lda/search-clients](/apis/lda/search-clients) to obtain exact entity IDs for narrowing down filing searches.\n- Data comes from Lobbying Disclosure Act filings and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/lda/search-filings",
+  "created_at": "2026-12-28T05:20:47.826Z"
+}

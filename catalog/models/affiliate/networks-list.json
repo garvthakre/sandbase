@@ -1,0 +1,65 @@
+{
+  "name": "affiliate/networks-list",
+  "display_name": "Affiliate.com Networks List",
+  "type": "api",
+  "vendor": "Affiliate.com",
+  "vendor_slug": "affiliate",
+  "description": "Find which affiliate networks (Impact, Awin, Rakuten, CJ and their regional instances) Affiliate.com indexes, with merchant and product counts per network.",
+  "tags": [
+    "api",
+    "affiliate",
+    "seo"
+  ],
+  "capabilities": [
+    "api",
+    "affiliate",
+    "seo"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/affiliate/networks-list"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "Page number, starting at 1."
+      },
+      "fields": {
+        "type": "string",
+        "example": "id,name,logo_url",
+        "description": "Comma-separated field names to keep in each record, for example `id,name,logo_url`. Omit for every field."
+      },
+      "search": {
+        "type": "string",
+        "description": "Case-insensitive name fragment, for example `impact` or `awin`."
+      },
+      "per_page": {
+        "type": "number",
+        "example": 10,
+        "description": "Networks per page, 1 to 100. Upstream default 100."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.05)",
+    "formula_variables": [],
+    "reference_price": 0.05
+  },
+  "readme": "# Affiliate.com Networks List API\n\nThis API returns a paginated list of regional affiliate networks, including their active merchant counts, product inventory volumes, and supported countries. It requires no mandatory parameters, but accepts optional filters for text search, field projection, and page navigation.\n\n## Use cases\n\n- Discover numeric network IDs needed to filter results in affiliate/merchants-search.\n- Identify which affiliate platforms operate in specific countries using ISO region codes.\n- Compare catalog coverage and active merchant counts across competing affiliate networks.\n- Fetch official website links and logo image URLs to display network directories.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/affiliate/networks-list\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `search` | string | No | Case-insensitive name fragment, for example `impact` or `awin`. |\n| `per_page` | number | No | Networks per page, 1 to 100. Upstream default 100. |\n| `page` | number | No | Page number, starting at 1. |\n| `fields` | string | No | Comma-separated field names to keep in each record, for example `id,name,logo_url`. Omit for every field. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"data\": [\n    {\n      \"canonical_id\": \"net_01kkgbymywvbf5qjdcdwchxdh5\",\n      \"countries\": [\n        \"RO\"\n      ],\n      \"icon_url\": \"https://img.affiliate.com/logos/groups/10039/64x64.png\",\n      \"id\": 18,\n      \"links\": {\n        \"canonical\": \"https://api.affiliate.com/v1/networks/net_01kkgbymywvbf5qjdcdwchxdh5?extended=1\",\n        \"self\": \"https://api.affiliate.com/v1/networks/rnet_01kkgbyn4dnmmk5nestj5e8f0j?extended=1\",\n        \"view\": \"https://api.affiliate.com/v1/networks/rnet_01kkgbyn4dnmmk5nestj5e8f0j?extended=1\"\n      },\n      \"logo_url\": \"https://img.affiliate.com/logos/groups/10039/64x64.png\",\n      \"merchant_count\": 258,\n      \"merchant_count_active\": 101,\n      \"merchant_network_types\": [\n        \"standard\"\n      ],\n      \"name\": \"2Performant\",\n      \"object_id\": \"rnet_01kkgbyn4dnmmk5nestj5e8f0j\",\n      \"product_count\": 2114357,\n      \"promotion_count\": 0,\n      \"record_types\": [\n        \"products\"\n      ],\n      \"region\": \"RO\",\n      \"slug\": \"rnet_tj5e8f0j\",\n      \"url\": \"https://2performant.com\"\n    }\n  ],\n  \"meta\": {\n    \"current_page\": 1,\n    \"fields\": [\n      \"id\"\n    ],\n    \"from\": 1,\n    \"last_page\": 2,\n    \"per_page\": 100,\n    \"to\": 100,\n    \"total\": 175\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `data[].id` | Unique integer identifier for the regional affiliate network. |\n| `data[].name` | Display name of the regional network instance. |\n| `data[].canonical_id` | Global identifier representing the parent affiliate network entity across regions. |\n| `data[].countries[]` | Two-letter ISO country code representing an operating market for the network. |\n| `data[].merchant_count` | Total number of merchants tracked on this network. |\n| `data[].merchant_count_active` | Number of currently active merchants tracked on this network. |\n| `data[].product_count` | Total count of indexed products available through the network. |\n| `data[].region` | Primary regional or country code assigned to this network instance. |\n| `meta.total` | Total number of regional affiliate networks matching the query. |\n| `meta.per_page` | Number of network records returned per page. |\n\n## Notes\n\n- Pagination is controlled using `page` (starting at 1) and `per_page` (between 1 and 100, defaulting to 100).\n- Use the `search` parameter with a case-insensitive name fragment like `impact` or `awin` to narrow results.\n- You can specify a comma-separated list of keys in `fields` (e.g., `id,name,logo_url`) to omit unwanted properties.\n- Use the returned numeric `id` to fetch detailed network records via [affiliate/networks-get](/apis/affiliate/networks-get) or filter merchant listings in [affiliate/merchants-search](/apis/affiliate/merchants-search).\n- Data comes from Affiliate.com and is returned as the source publishes it.\n\n## Pricing\n\n$0.05 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/affiliate/networks-list",
+  "created_at": "2026-12-28T13:54:13.655Z"
+}

@@ -6,7 +6,7 @@
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 
-Screening and prospect lists of French companies: e.g.
+Search French legal units across Sirene and RNE by name, NAF code, or location. Get corporate profiles with financials, executive rosters, and SIREN IDs.
 
 ## Pricing
 

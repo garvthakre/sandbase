@@ -1,0 +1,85 @@
+{
+  "name": "vast/search-gpu-offers",
+  "display_name": "Vast.ai Search Gpu Offers",
+  "type": "api",
+  "vendor": "Vast.ai",
+  "vendor_slug": "vast",
+  "description": "Finding real-time GPU cloud instances, hourly prices, VRAM, DLPerf, bandwidth, and locations on Vast.ai.",
+  "tags": [
+    "api",
+    "vast",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "vast",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/vast/search-gpu-offers"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "sort": {
+        "type": "string",
+        "example": "price_asc",
+        "description": "Sort order (default 'price_asc')."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum number of offers to return (default 20, max 100)."
+      },
+      "gpu_name": {
+        "type": "string",
+        "description": "Optional exact GPU model name (e.g. 'RTX 4090', 'H100 SXM', 'A100 SXM4', 'RTX 3090')."
+      },
+      "num_gpus": {
+        "type": "number",
+        "example": 10,
+        "description": "Optional exact number of GPUs per instance."
+      },
+      "offer_type": {
+        "type": "string",
+        "example": "on-demand",
+        "description": "Rental type: 'on-demand' (default) or 'bid' (interruptible)."
+      },
+      "verified_only": {
+        "type": "boolean",
+        "example": false,
+        "description": "Restrict to verified hosts only (default true)."
+      },
+      "min_gpu_ram_gb": {
+        "type": "number",
+        "example": 10,
+        "description": "Optional minimum VRAM per GPU in GB."
+      },
+      "max_price_per_hour": {
+        "type": "number",
+        "example": 10,
+        "description": "Optional maximum total hourly price in USD."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Vast.ai Search Gpu Offers API\n\nThe Vast.ai Search Gpu Offers API returns currently available GPU rental instances along with their hardware specifications, network speeds, and hourly rates. It accepts optional filtering criteria such as GPU model name, GPU count, minimum VRAM, maximum price per hour, and rental type. When called without parameters, it returns verified on-demand instances sorted by ascending price.\n\n## Use cases\n\n- Locate available instances equipped with a specific GPU model such as an RTX 4090 or A100.\n- Filter rentable machines by minimum VRAM and disk space thresholds for training machine learning models.\n- Identify instances below a target hourly rate using fixed on-demand or interruptible bid pricing.\n- Select high-bandwidth host machines in specific geographic regions to reduce data transfer latency.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/vast/search-gpu-offers\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `gpu_name` | string | No | Optional exact GPU model name (e.g. 'RTX 4090', 'H100 SXM', 'A100 SXM4', 'RTX 3090'). |\n| `limit` | number | No | Maximum number of offers to return (default 20, max 100). |\n| `max_price_per_hour` | number | No | Optional maximum total hourly price in USD. |\n| `min_gpu_ram_gb` | number | No | Optional minimum VRAM per GPU in GB. |\n| `num_gpus` | number | No | Optional exact number of GPUs per instance. |\n| `offer_type` | string | No | Rental type: 'on-demand' (default) or 'bid' (interruptible). |\n| `sort` | string | No | Sort order (default 'price_asc'). |\n| `verified_only` | boolean | No | Restrict to verified hosts only (default true). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 20,\n  \"gpu_name\": null,\n  \"offer_type\": \"on-demand\",\n  \"offers\": [\n    {\n      \"cpu_cores\": 5,\n      \"cpu_ram_gb\": 6.83,\n      \"cuda_max_good\": 13,\n      \"disk_space_gb\": 19.34,\n      \"dlperf\": 1.02,\n      \"dlperf_per_dollar\": 33.51,\n      \"dph_base\": 0.0267,\n      \"dph_total\": 0.0304,\n      \"flops_per_dollar\": 92.84,\n      \"geolocation\": \"Nevada, US\",\n      \"gpu_name\": \"Quadro P2000\",\n      \"gpu_ram_gb\": 5,\n      \"id\": 60729326,\n      \"inet_down_mbps\": 563.9,\n      \"inet_up_mbps\": 488.9,\n      \"is_bid\": false,\n      \"num_gpus\": 1,\n      \"reliability\": 0.9933,\n      \"verified\": true\n    }\n  ],\n  \"source_url\": \"https://console.vast.ai/api/v0/bundles/\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of offers returned in the current response. |\n| `offers[].id` | Unique integer identifier for the specific host machine offer. |\n| `offers[].gpu_name` | Hardware model name of the installed graphics card. |\n| `offers[].num_gpus` | Count of GPUs provisioned on the machine. |\n| `offers[].gpu_ram_gb` | Video memory per GPU measured in gigabytes. |\n| `offers[].dph_total` | Total hourly cost to rent the instance, including storage and base host fees. |\n| `offers[].dlperf` | Deep learning performance benchmark score relative to baseline hardware. |\n| `offers[].geolocation` | Geographic location of the host machine, typically formatted as region and country code. |\n| `offers[].inet_down_mbps` | Measured internet download bandwidth in megabits per second. |\n| `offers[].reliability` | Historical uptime and connection reliability score for the host, expressed as a decimal up to 1.0. |\n\n## Notes\n\n- The `limit` parameter controls the number of results returned, supporting up to a maximum of 100 offers.\n- The `offer_type` parameter accepts either 'on-demand' for guaranteed instances or 'bid' for interruptible instances.\n- Use [vast/gpu-pricing-summary](/apis/vast/gpu-pricing-summary) if you need aggregated market rates across GPU types rather than individual machine listings.\n- Data comes from Vast.ai and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/vast/search-gpu-offers",
+  "created_at": "2026-12-28T15:37:50.561Z"
+}

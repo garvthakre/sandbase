@@ -1,0 +1,103 @@
+{
+  "name": "mercari-us/search",
+  "display_name": "Mercari US listings Search",
+  "type": "api",
+  "vendor": "Mercari US listings",
+  "vendor_slug": "mercari-us",
+  "description": "Start here to find listings, compare asking prices, or read sold prices (status sold).",
+  "tags": [
+    "api",
+    "mercari-us",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "mercari-us",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/mercari-us/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A pasted www.mercari.com/search/ URL; its keyword, sortBy, itemStatuses (or the older status=on_sale|sold_out), itemConditions, categoryIds, brandIds, minPrice and maxPrice (cents) are read. Combine only with cursor."
+      },
+      "sort": {
+        "type": "string",
+        "example": "best_match",
+        "description": "Result order. Default best_match."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page of the same search. Pattern: ^[0-9]{1,6}:-?[0-9]{1,6}:-?[0-9]{1,6}$."
+      },
+      "status": {
+        "type": "string",
+        "example": "any",
+        "description": "any (default: the site's mix of on-sale listings with a few sold ones), on_sale, or sold (sale pending or completed: realized prices)."
+      },
+      "keyword": {
+        "type": "string",
+        "example": "nintendo switch",
+        "description": "Free-text query, e.g. \"nintendo switch\". Required unless category_ids or brand_ids is given."
+      },
+      "brand_ids": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "description": "Mercari brand ids (from items[].brand.id), e.g. [4591] for Nintendo."
+      },
+      "max_price": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum price in USD."
+      },
+      "min_price": {
+        "type": "number",
+        "example": 10,
+        "description": "Minimum price in USD."
+      },
+      "conditions": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"new\"]"
+        ],
+        "description": "Only these item conditions."
+      },
+      "category_ids": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "description": "Mercari category ids (from items[].category.id or a mercari.com URL), e.g. [796] for Video games > Games."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Mercari US listings Search API\n\nThis API searches product listings on Mercari US using keywords, category IDs, brand IDs, or raw search URLs. It returns a paginated list of matching items containing pricing, product condition, item status, and seller identifiers. Results can be filtered by price range, item condition, or listing status to find active products or historical sold prices.\n\n## Use cases\n\n- Track realized sold prices for specific electronics or collectibles by searching with status set to sold.\n- Monitor newly listed items for a brand or category ID to identify competitive pricing opportunities.\n- Gather listing URLs and item identifiers to queue up detailed product data retrieval.\n- Import search queries directly from Mercari US web URLs without manually parsing parameters.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/mercari-us/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"keyword\": \"nintendo switch\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `brand_ids` | array<number> | No | Mercari brand ids (from items[].brand.id), e.g. [4591] for Nintendo. |\n| `category_ids` | array<number> | No | Mercari category ids (from items[].category.id or a mercari.com URL), e.g. [796] for Video games > Games. |\n| `conditions` | array<string> | No | Only these item conditions. |\n| `cursor` | string | No | next_cursor from the previous page of the same search. Pattern: ^[0-9]{1,6}:-?[0-9]{1,6}:-?[0-9]{1,6}$. |\n| `keyword` | string | No | Free-text query, e.g. \"nintendo switch\". Required unless category_ids or brand_ids is given. |\n| `max_price` | number | No | Maximum price in USD. |\n| `min_price` | number | No | Minimum price in USD. |\n| `sort` | string | No | Result order. Default best_match. |\n| `status` | string | No | any (default: the site's mix of on-sale listings with a few sold ones), on_sale, or sold (sale pending or completed: realized prices). |\n| `url` | string | No | A pasted www.mercari.com/search/ URL; its keyword, sortBy, itemStatuses (or the older status=on_sale/sold_out), itemConditions, categoryIds, brandIds, minPrice and maxPrice (cents) are read. Combine only with cursor. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"brand_ids\": [],\n  \"category_ids\": [],\n  \"conditions\": [],\n  \"count\": 30,\n  \"currency\": \"USD\",\n  \"cursor\": null,\n  \"items\": [\n    {\n      \"brand\": {\n        \"id\": 4591,\n        \"name\": \"Nintendo\"\n      },\n      \"category\": {\n        \"id\": 796,\n        \"name\": \"Games\"\n      },\n      \"category_path\": [\n        \"Electronics\"\n      ],\n      \"condition\": \"New\",\n      \"id\": \"m71193799913\",\n      \"image_url\": \"https://u-mercari-images.mercdn.net/photos/m71193799913_1.jpg?1785021194\",\n      \"listed_at\": \"2026-07-25T23:13:14Z\",\n      \"name\": \"Pokemon Violet Nintendo Switch New\",\n      \"original_price\": 59,\n      \"price\": 59,\n      \"seller_id\": 152470088,\n      \"size\": null,\n      \"sold\": false,\n      \"status\": \"on_sale\",\n      \"thumbnail_url\": \"https://u-mercari-images.mercdn.net/photos/m71193799913_1.jpg?1785021194&width=200&height=200\",\n      \"url\": \"https://www.mercari.com/us/item/m71193799913/\"\n    }\n  ],\n  \"keyword\": \"nintendo switch\",\n  \"max_price\": null,\n  \"min_price\": null,\n  \"next_cursor\": \"29:1:-1\",\n  \"observed_at_ms\": 1798476427955,\n  \"sort\": \"best_match\",\n  \"status\": \"any\",\n  \"total\": 20000\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `items[].id` | The unique alphanumeric identifier for the Mercari item listing. |\n| `items[].name` | The title of the product listing as provided by the seller. |\n| `items[].price` | Current listing or final sale price in USD. |\n| `items[].status` | Availability state of the listing, such as 'on_sale' or 'sold'. |\n| `items[].condition` | Condition of the item, such as 'New', 'Like new', or 'Good'. |\n| `items[].category_path[]` | Array of strings representing the hierarchical category taxonomy from broadest to narrowest. |\n| `items[].seller_id` | The numeric account identifier of the user who created the listing. |\n| `next_cursor` | Pagination token used as the 'cursor' parameter to retrieve the next page of results. |\n| `total` | Estimated total number of listings matching the search criteria. |\n\n## Notes\n\n- A 'keyword' query is required unless at least one entry in 'category_ids' or 'brand_ids' is provided.\n- Each page yields up to 30 items; pass 'next_cursor' into the 'cursor' parameter to fetch subsequent pages.\n- Setting 'status' to 'sold' allows filtering for completed sales and pending transactions to view realized prices.\n- To retrieve full item descriptions, shipping details, and all product images, supply 'items[].id' to [mercari-us/item](/apis/mercari-us/item).\n- Data comes from Mercari US listings and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/mercari-us/search",
+  "created_at": "2026-12-28T14:59:04.081Z"
+}

@@ -1,0 +1,70 @@
+{
+  "name": "ffiec-cfpb/filers",
+  "display_name": "FFIEC HMDA Data Browser Filers",
+  "type": "api",
+  "vendor": "FFIEC HMDA Data Browser",
+  "vendor_slug": "ffiec-cfpb",
+  "description": "Who the lenders in a segment are, and how many records each contributes; the LEIs feed the `lei` selector of records_list, source_status and aggregations.",
+  "tags": [
+    "api",
+    "ffiec-cfpb",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "ffiec-cfpb",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/ffiec-cfpb/filers"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "year"
+    ],
+    "properties": {
+      "year": {
+        "type": "string",
+        "example": "2024",
+        "description": "HMDA activity year. The Data Browser serves 2018 onward (prod-config dataBrowserYears); one year per call."
+      },
+      "msamd": {
+        "type": "string",
+        "description": "Five-digit MSA/MD code (`msamds` parameter; CSV column derived_msa-md), e.g. 16984. Pattern: ^[0-9]{5}$."
+      },
+      "state": {
+        "type": "string",
+        "description": "Two-letter USPS state or territory code as the API's `states` parameter takes it (WY, CA, PR, GU, VI, AS, MP, DC). Pattern: ^[A-Za-z]{2}$."
+      },
+      "county": {
+        "type": "string",
+        "description": "Five-digit county FIPS code (`counties` parameter; CSV column county_code), e.g. 56021. Pattern: ^[0-9]{5}$."
+      },
+      "min_count": {
+        "type": "number",
+        "example": 10,
+        "description": "Keep only institutions with at least this many records in the segment. Default: all."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FFIEC HMDA Data Browser Filers API\n\nThis API returns the list of financial institutions that submitted Home Mortgage Disclosure Act (HMDA) records for a given activity year. Users can query filers nationwide or narrow the results by state, county, or MSA/MD, with optional thresholds on minimum record counts.\n\n## Use cases\n\n- Identify the largest mortgage lenders by record volume within a specific county or metropolitan area.\n- Collect Legal Entity Identifiers (LEIs) to supply as query filters for the records-list endpoint.\n- Filter out low-volume institutions to focus market share analysis on active mortgage lenders.\n- Verify whether a specific lending institution reported HMDA activity in a target year.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/ffiec-cfpb/filers\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"year\": \"2024\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `county` | string | No | Five-digit county FIPS code (`counties` parameter; CSV column county_code), e.g. 56021. Pattern: ^[0-9]{5}$. |\n| `min_count` | number | No | Keep only institutions with at least this many records in the segment. Default: all. |\n| `msamd` | string | No | Five-digit MSA/MD code (`msamds` parameter; CSV column derived_msa-md), e.g. 16984. Pattern: ^[0-9]{5}$. |\n| `state` | string | No | Two-letter USPS state or territory code as the API's `states` parameter takes it (WY, CA, PR, GU, VI, AS, MP, DC). Pattern: ^[A-Za-z]{2}$. |\n| `year` | string | Yes | HMDA activity year. The Data Browser serves 2018 onward (prod-config dataBrowserYears); one year per call. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 4926,\n  \"geography_kind\": \"nationwide\",\n  \"geography_value\": null,\n  \"institutions\": [\n    {\n      \"lei\": \"549300FGXN1K3HLB1R50\",\n      \"name\": \"Rocket Mortgage, LLC\",\n      \"period\": \"2024\",\n      \"record_count\": 553854\n    }\n  ],\n  \"min_count\": null,\n  \"observed_at_ms\": 1798473696338,\n  \"query_url\": \"https://ffiec.cfpb.gov/v2/data-browser-api/view/filers?years=2024\",\n  \"retrieved_at\": \"2026-12-28T16:01:36Z\",\n  \"source_url\": \"https://ffiec.cfpb.gov/data-browser/data/2024?category=nationwide&items=\",\n  \"total_institutions\": 4926,\n  \"year\": \"2024\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of institutions returned in the response after applying any filters. |\n| `geography_kind` | The geographic scope of the query, such as nationwide, state, county, or msamd. |\n| `institutions[].lei` | The 20-character Legal Entity Identifier of the filing institution. |\n| `institutions[].name` | The legal name of the financial institution as reported in HMDA filings. |\n| `institutions[].period` | The activity year associated with the filing records as a four-digit string. |\n| `institutions[].record_count` | The total number of HMDA records submitted by the institution for the given year and geography. |\n| `total_institutions` | The total count of institutions filing within the specified segment prior to filtering. |\n| `year` | The four-digit HMDA activity year requested in the query. |\n\n## Notes\n\n- Data is available starting from activity year 2018 onward, accepting one year per request.\n- Geography parameters are mutually exclusive; supply only one of state (two-letter code), county (5-digit FIPS), or msamd (5-digit code).\n- Extracted LEIs can be used directly in the `lei` filter of [ffiec-cfpb/records-list](/apis/ffiec-cfpb/records-list) and [ffiec-cfpb/aggregations](/apis/ffiec-cfpb/aggregations).\n- Data comes from FFIEC HMDA Data Browser and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/ffiec-cfpb/filers",
+  "created_at": "2026-12-28T14:35:57.675Z"
+}

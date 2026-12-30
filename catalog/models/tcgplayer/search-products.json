@@ -1,0 +1,75 @@
+{
+  "name": "tcgplayer/search-products",
+  "display_name": "TCGplayer US Search Products",
+  "type": "api",
+  "vendor": "TCGplayer US",
+  "vendor_slug": "tcgplayer",
+  "description": "Start here to find a productId by name.",
+  "tags": [
+    "api",
+    "tcgplayer",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "tcgplayer",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/tcgplayer/search-products"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "set": {
+        "type": "string",
+        "description": "Set url name from sets (url_name) or the setName facet, e.g. me-30th-celebration. Requires product_line. Pattern: ^[a-z0-9-]+$."
+      },
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "1-based page number; default 1."
+      },
+      "size": {
+        "type": "number",
+        "example": 10,
+        "description": "Products per page, 1-48; default 24 (what the site uses)."
+      },
+      "query": {
+        "type": "string",
+        "example": "charizard",
+        "description": "Free-text search, 1-200 characters."
+      },
+      "product_line": {
+        "type": "string",
+        "example": "pokemon",
+        "description": "Product line url name from product_lines or the productLineName facet, e.g. pokemon, magic, yugioh. Pattern: ^[a-z0-9-]+$."
+      },
+      "product_type": {
+        "type": "string",
+        "example": "Cards",
+        "description": "Restrict to single cards or sealed products."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# TCGplayer US Search Products API\n\nThis endpoint searches the TCGplayer US catalog by text query, game product line, set name, and product type. It returns matching products with current pricing metrics, listing counts, and filterable search facets. Requests require at least one search parameter: query, product_line, or set.\n\n## Use cases\n\n- Locate a specific card or product to retrieve its unique product_id.\n- Monitor current market, median, and lowest available prices across matching products.\n- Browse all cards or sealed items within a specific trading card game set.\n- Inspect catalog facet counts such as card types, conditions, and energy types for a search query.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/tcgplayer/search-products\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"product_line\": \"pokemon\", \"query\": \"charizard\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `page` | number | No | 1-based page number; default 1. |\n| `product_line` | string | No | Product line url name from product_lines or the productLineName facet, e.g. pokemon, magic, yugioh. Pattern: ^[a-z0-9-]+$. |\n| `product_type` | string | No | Restrict to single cards or sealed products. |\n| `query` | string | No | Free-text search, 1-200 characters. |\n| `set` | string | No | Set url name from sets (url_name) or the setName facet, e.g. me-30th-celebration. Requires product_line. Pattern: ^[a-z0-9-]+$. |\n| `size` | number | No | Products per page, 1-48; default 24 (what the site uses). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"algorithm\": \"sales_dismax\",\n  \"country\": \"US\",\n  \"currency\": \"USD\",\n  \"facets\": [\n    {\n      \"name\": \"cardType\",\n      \"options\": [\n        {\n          \"active\": false,\n          \"count\": 214,\n          \"url_value\": \"Pokemon\",\n          \"value\": \"Pokemon\"\n        }\n      ]\n    }\n  ],\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798477189246,\n  \"page\": 1,\n  \"product_line\": \"pokemon\",\n  \"product_type\": null,\n  \"products\": [\n    {\n      \"image_url\": \"https://tcgplayer-cdn.tcgplayer.com/product/654213_in_1000x1000.jpg\",\n      \"lowest_price\": 5.99,\n      \"lowest_price_with_shipping\": 217.92,\n      \"market_price\": 223.63,\n      \"max_fulfillable_quantity\": 0,\n      \"median_price\": 280,\n      \"name\": \"Mega Charizard X ex Ultra Premium Collection\",\n      \"number\": null,\n      \"product_id\": 654213,\n      \"product_line_id\": 3,\n      \"product_line_name\": \"Pokemon\",\n      \"product_line_url_name\": \"Pokemon\",\n      \"product_type_id\": 0,\n      \"rarity\": null,\n      \"release_date\": null,\n      \"score\": 33.010174,\n      \"sealed\": false,\n      \"set_code\": \"MCAP\",\n      \"set_id\": 2374,\n      \"set_name\": \"Miscellaneous Cards & Products\",\n      \"set_url_name\": \"Miscellaneous Cards and Products\",\n      \"total_listings\": 196,\n      \"url\": \"https://www.tcgplayer.com/product/654213\"\n    }\n  ],\n  \"query\": \"charizard\",\n  \"search_type\": \"strict\",\n  \"set\": null,\n  \"size\": 24,\n  \"total_pages\": 16,\n  \"total_results\": 382\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `products[].product_id` | Unique integer identifier for the product on TCGplayer. |\n| `products[].name` | Full display name of the card or sealed product. |\n| `products[].market_price` | Estimated market price for the item in USD. |\n| `products[].median_price` | Median listing price for the item in USD. |\n| `products[].lowest_price_with_shipping` | Lowest active listing price including shipping costs in USD. |\n| `products[].total_listings` | Total count of active seller listings available for the product. |\n| `products[].set_name` | Display name of the set or expansion the product belongs to. |\n| `facets[].options[].url_value` | Slug or parameter value used to filter subsequent searches by this facet. |\n| `total_results` | Total number of products matching the search parameters across all pages. |\n\n## Notes\n\n- Results default to 24 items per page and can be customized up to 48 using the size parameter.\n- Filtering by set requires also providing the product_line parameter.\n- Use the retrieved product_id with [tcgplayer/product](/apis/tcgplayer/product) for full item details or [tcgplayer/listings](/apis/tcgplayer/listings) to view specific seller offers.\n- Data comes from TCGplayer US and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/tcgplayer/search-products",
+  "created_at": "2026-12-28T15:32:04.295Z"
+}

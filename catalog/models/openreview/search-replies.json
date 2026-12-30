@@ -1,0 +1,68 @@
+{
+  "name": "openreview/search-replies",
+  "display_name": "OpenReview Search Replies",
+  "type": "api",
+  "vendor": "OpenReview",
+  "vendor_slug": "openreview",
+  "description": "Find public reviews or discussion that mention a topic, or read how a venue's reviewers rated papers on a subject.",
+  "tags": [
+    "api",
+    "openreview",
+    "search"
+  ],
+  "capabilities": [
+    "api",
+    "openreview",
+    "search"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/openreview/search-replies"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Results per page, 1-100 (default 25)."
+      },
+      "query": {
+        "type": "string",
+        "example": "\"prior art\"",
+        "description": "Search terms matched against the reply content (full-text). Unquoted terms are matched individually (a note matching any one term is a hit, so broad multi-term queries fill the 10000-hit cap with noise); wrap the whole query in double quotes (`\"prior art\"`) for an exact phrase match. Quotes around only part of the query and operators such as `+` are ignored. Must contain a non-whitespace character."
+      },
+      "venue": {
+        "type": "string",
+        "example": "ICLR.cc/2025/Conference",
+        "description": "Venue group id to scope the search to, e.g. `ICLR.cc/2025/Conference`. The index matches the id as a case-sensitive prefix: a parent id such as `NeurIPS.cc/2026` covers every track and workshop of that year, `NeurIPS.cc/2026/Conference` only the main track. A venue that has not released its reviews publicly (a NeurIPS main track before the conference, get_venue `public_submissions` unset) yields an empty page, with an `empty_venue_scope` warning. Omit or pass `all` for every venue."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Zero-based offset of the first result; pass the previous page's `next_offset` to continue."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# OpenReview Search Replies API\n\nThis API performs full-text search across public OpenReview reply notes, including reviews, meta-reviews, decisions, and comments. It requires a search query string and accepts optional pagination parameters and a venue group identifier to scope results.\n\n## Use cases\n\n- Find peer reviews that discuss specific methodologies, baselines, or datasets.\n- Examine reviewer feedback and ratings for submissions across a specific conference year.\n- Identify common reviewer criticisms, such as issues concerning prior art, within a research subfield.\n- Analyze meta-reviews and final decisions to track recurring reasons for paper rejections or acceptances.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/openreview/search-replies\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"\\\"prior art\\\"\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Results per page, 1-100 (default 25). |\n| `offset` | number | No | Zero-based offset of the first result; pass the previous page's `next_offset` to continue. |\n| `query` | string | Yes | Search terms matched against the reply content (full-text). Unquoted terms are matched individually (a note matching any one term is a hit, so broad multi-term queries fill the 10000-hit cap with noise); wrap the whole query in double quotes (`\"prior art\"`) for an exact phrase match. Quotes around only part of the query and operators such as `+` are ignored. Must contain a non-whitespace character. |\n| `venue` | string | No | Venue group id to scope the search to, e.g. `ICLR.cc/2025/Conference`. The index matches the id as a case-sensitive prefix: a parent id such as `NeurIPS.cc/2026` covers every track and workshop of that year, `NeurIPS.cc/2026/Conference` only the main track. A venue that has not released its reviews publicly (a NeurIPS main track before the conference, get_venue `public_submissions` unset) yields an empty page, with an `empty_venue_scope` warning. Omit or pass `all` for every venue. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 25,\n  \"limit\": 25,\n  \"next_offset\": 25,\n  \"observed_at_ms\": 1798441386863,\n  \"offset\": 0,\n  \"query\": \"\\\"prior art\\\"\",\n  \"replies\": [\n    {\n      \"comment\": null,\n      \"confidence\": \"3: You are fairly confident in your assessment. It is possible that you did not understand some parts of the submission or that you are unfamiliar with some ...\",\n      \"content\": {\n        \"code_of_conduct\": \"Yes\",\n        \"confidence\": \"3: You are fairly confident in your assessment. It is possible that you did not understand some parts of the submission or that you are unfamiliar with some ...\",\n        \"contribution\": \"3 good\",\n        \"flag_for_ethics_review\": [\n          \"No ethics review needed.\"\n        ],\n        \"limitations\": \"1) An important limitation of this method is that it is sensitive to the scale of the face of the driving video. For example, around the 1:47 of the suppleme...\",\n        \"presentation\": \"4 excellent\",\n        \"questions\": \"N/A\",\n        \"rating\": \"6: Weak Accept: Technically solid, moderate-to-high impact paper, with no major concerns with respect to evaluation, resources, reproducibility, ethical cons...\",\n        \"soundness\": \"3 good\",\n        \"strengths\": \"1) Qualitative results show that the proposed method is clearly model finer facial movement much better than prior art, especially around the eye. FNeVR is v...\",\n        \"summary\": \"This paper proposes a method for face animation via learning to refine a coarse motion field. The refinement is performed in a recurrent manner using the pre...\",\n        \"weaknesses\": \"1) Across all the results, I notice a strong identity shift during animation. While this is common (and seemingly worse) in prior art as well, it is importan...\"\n      },\n      \"contribution\": \"3 good\",\n      \"created_at_ms\": 1688420942962,\n      \"domain\": \"NeurIPS.cc/2023/Conference\",\n      \"forum\": \"m9uHv1Pxq7\",\n      \"forum_url\": \"https://openreview.net/forum?id=m9uHv1Pxq7&noteId=UcTOm4AtSa\",\n      \"id\": \"UcTOm4AtSa\",\n      \"invitation\": \"NeurIPS.cc/2023/Conference/Submission1156/-/Official_Review\",\n      \"kind\": \"Official_Review\",\n      \"modified_at_ms\": 1702410772204,\n      \"number\": 2,\n      \"paper_title\": \"Learning Motion Refinement for Unsupervised Face Animation\",\n      \"paper_venue\": \"NeurIPS 2023 poster\",\n      \"paper_venue_id\": \"NeurIPS.cc/2023/Conference\",\n      \"presentation\": \"4 excellent\",\n      \"questions\": \"N/A\",\n      \"rating\": \"6: Weak Accept: Technically solid, moderate-to-high impact paper, with no major concerns with respect to evaluation, resources, reproducibility, ethical cons...\",\n      \"readers\": [\n        \"everyone\"\n      ],\n      \"reply_to\": \"m9uHv1Pxq7\",\n      \"signatures\": [\n        \"NeurIPS.cc/2023/Conference/Submission1156/Reviewer_SbHP\"\n      ],\n      \"soundness\": \"3 good\",\n      \"strengths\": \"1) Qualitative results show that the proposed method is clearly model finer facial movement much better than prior art, especially around the eye. FNeVR is v...\",\n      \"summary\": \"This paper proposes a method for face animation via learning to refine a coarse motion field. The refinement is performed in a recurrent manner using the pre...\",\n      \"title\": null,\n      \"weaknesses\": \"1) Across all the results, I notice a strong identity shift during animation. While this is common (and seemingly worse) in prior art as well, it is importan...\"\n    }\n  ],\n  \"source_url\": \"https://api2.openreview.net/notes/search?term=%22prior+art%22&type=terms&content=all&group=all&source=reply&limit=25&offset=0\",\n  \"total\": 1339,\n  \"total_capped\": false,\n  \"venue\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | The total number of reply notes matching the search criteria. |\n| `next_offset` | The zero-based offset index to provide in subsequent requests to retrieve the next page of results. |\n| `replies[].id` | The unique identifier of the specific reply note. |\n| `replies[].forum` | The unique paper or submission ID that this reply belongs to. |\n| `replies[].kind` | The category of the reply, such as Official_Review, Official_Comment, Meta_Review, or Decision. |\n| `replies[].rating` | The score or evaluation string submitted by the reviewer, or null if not applicable to the reply kind. |\n| `replies[].content` | An object containing the full structured form responses, such as strengths, weaknesses, summary, and questions. |\n| `replies[].paper_title` | The title of the submission thread that this reply note is attached to. |\n| `replies[].created_at_ms` | The creation timestamp of the reply note in milliseconds since the Unix epoch. |\n\n## Notes\n\n- Unquoted search terms match notes containing any single term; wrap the entire query in double quotes for an exact phrase match.\n- Replies cannot be filtered to a single paper ID through this endpoint; search broadly and group results client-side using the `forum` field, or use [openreview/search-submissions](/apis/openreview/search-submissions) to locate submissions first.\n- Results depend on individual venue disclosure policies; searching a venue before its reviews are released publicly returns an empty response.\n- To target specific venues or sub-tracks, check venue group IDs with [openreview/get-venue](/apis/openreview/get-venue) or [openreview/list-venues](/apis/openreview/list-venues).\n- Data comes from OpenReview and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/openreview/search-replies",
+  "created_at": "2026-12-28T05:20:39.103Z"
+}

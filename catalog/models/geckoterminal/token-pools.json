@@ -1,0 +1,74 @@
+{
+  "name": "geckoterminal/token-pools",
+  "display_name": "GeckoTerminal Token Pools",
+  "type": "api",
+  "vendor": "GeckoTerminal",
+  "vendor_slug": "geckoterminal",
+  "description": "Find every venue for a token and pick the most liquid pool for `pool_ohlcv` / `pool_trades`.",
+  "tags": [
+    "api",
+    "geckoterminal",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "geckoterminal",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/geckoterminal/token-pools"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "address_param",
+      "network"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Page 1-10 (the public API refuses page > 10)."
+      },
+      "sort": {
+        "type": "string",
+        "example": "h24_volume_usd_liquidity_desc",
+        "description": "Sort order."
+      },
+      "network": {
+        "type": "string",
+        "example": "solana",
+        "description": "GeckoTerminal network id, e.g. `solana`, `eth`, `base`, `bsc` (see list_networks). Pattern: ^[A-Za-z0-9_-]+$."
+      },
+      "max_results": {
+        "type": "number",
+        "example": 20,
+        "description": "Keep at most this many of the 20 rows the API serves per page (client-side trim; `served_count` and `next_page` still reflect the full page)."
+      },
+      "address_param": {
+        "type": "string",
+        "example": "Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk",
+        "description": "Token address (bare or `{network}_{address}`). Pattern: ^[A-Za-z0-9_.:-]+$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# GeckoTerminal Token Pools API\n\nReturns a paginated list of liquidity pools trading a specific token on a designated blockchain network. Requires the network identifier and the token contract address, returning pool addresses, price data, liquidity reserves, and trade volumes for each market venue.\n\n## Use cases\n\n- Identify the most liquid pool for a token to use as a pricing reference.\n- Retrieve target pool addresses to supply into OHLCV or trade stream endpoints.\n- Compare token pricing discrepancies across different decentralized exchanges on the same network.\n- Measure total 24-hour trading volume and liquidity distribution across all venues trading a token.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/geckoterminal/token-pools\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"address_param\": \"Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk\", \"network\": \"solana\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `address_param` | string | Yes | Token address (bare or `{network}_{address}`). Pattern: ^[A-Za-z0-9_.:-]+$. |\n| `max_results` | number | No | Keep at most this many of the 20 rows the API serves per page (client-side trim; `served_count` and `next_page` still reflect the full page). |\n| `network` | string | Yes | GeckoTerminal network id, e.g. `solana`, `eth`, `base`, `bsc` (see list_networks). Pattern: ^[A-Za-z0-9_-]+$. |\n| `page` | number | No | Page 1-10 (the public API refuses page > 10). |\n| `sort` | string | No | Sort order. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"address\": \"Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk\",\n  \"count\": 20,\n  \"network\": \"solana\",\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798477758080,\n  \"page\": 1,\n  \"pools\": [\n    {\n      \"address\": \"Q2sPHPdUWFMg7M7wwrQKLrn619cAucfRsmhVJffodSp\",\n      \"base_token\": null,\n      \"base_token_address\": \"Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk\",\n      \"base_token_price_native_currency\": \"0.00192031662218512\",\n      \"base_token_price_quote_token\": \"0.001920316622\",\n      \"base_token_price_usd\": \"0.1137177112\",\n      \"dex\": \"raydium\",\n      \"fdv_usd\": \"113612703.105637\",\n      \"id\": \"solana_Q2sPHPdUWFMg7M7wwrQKLrn619cAucfRsmhVJffodSp\",\n      \"locked_liquidity_percentage\": null,\n      \"market_cap_usd\": \"113710929.305414\",\n      \"name\": \"USELESS / SOL\",\n      \"network\": \"solana\",\n      \"pool_created_at\": \"2026-05-01T00:03:14Z\",\n      \"pool_fee_percentage\": null,\n      \"price_change_percentage\": {\n        \"h1\": \"0.68\",\n        \"h24\": \"-6.36\",\n        \"h6\": \"6.23\",\n        \"m15\": \"-0.011\",\n        \"m30\": \"1.284\",\n        \"m5\": \"0.3\"\n      },\n      \"quote_token\": null,\n      \"quote_token_address\": \"So11111111111111111111111111111111111111112\",\n      \"quote_token_price_base_token\": \"520.74745823\",\n      \"quote_token_price_native_currency\": \"1.0\",\n      \"quote_token_price_usd\": \"59.167255058133983845285900566854251390447984105\",\n      \"reserve_in_usd\": \"2718418.1271\",\n      \"token_price_usd\": \"0.1137177112\",\n      \"transactions\": {\n        \"h1\": {\n          \"buyers\": 34,\n          \"buys\": 77,\n          \"sellers\": 25,\n          \"sells\": 52\n        },\n        \"h24\": {\n          \"buyers\": 230,\n          \"buys\": 1365,\n          \"sellers\": 322,\n          \"sells\": 1634\n        },\n        \"h6\": {\n          \"buyers\": 78,\n          \"buys\": 500,\n          \"sellers\": 145,\n          \"sells\": 789\n        },\n        \"m15\": {\n          \"buyers\": 10,\n          \"buys\": 26,\n          \"sellers\": 7,\n          \"sells\": 9\n        },\n        \"m30\": {\n          \"buyers\": 12,\n          \"buys\": 41,\n          \"sellers\": 9,\n          \"sells\": 11\n        },\n        \"m5\": {\n          \"buyers\": 4,\n          \"buys\": 11,\n          \"sellers\": 1,\n          \"sells\": 1\n        }\n      },\n      \"url\": \"https://www.geckoterminal.com/solana/pools/Q2sPHPdUWFMg7M7wwrQKLrn619cAucfRsmhVJffodSp\",\n      \"volume_usd\": {\n        \"h1\": \"54877.1175593261\",\n        \"h24\": \"778708.532286614\",\n        \"h6\": \"370191.97315023\",\n        \"m15\": \"13400.6249802908\",\n        \"m30\": \"18839.2759181629\",\n        \"m5\": \"2155.8150989512\"\n      }\n    }\n  ],\n  \"served_count\": 20,\n  \"sort\": \"h24_volume_usd_liquidity_desc\",\n  \"source_url\": \"https://api.geckoterminal.com/api/v2/networks/solana/tokens/Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk/pools?page=1&sort=h24_volume_usd_liquidity_desc\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `pools[].address` | Contract address of the liquidity pool. |\n| `pools[].dex` | Identifier of the decentralized exchange running the pool, such as raydium or orca. |\n| `pools[].name` | Display pair name representing base and quote tokens. |\n| `pools[].token_price_usd` | Current price of the queried token within this specific pool, formatted as a USD string. |\n| `pools[].reserve_in_usd` | Total value of token reserves locked in the pool, denominated in USD. |\n| `pools[].volume_usd.h24` | Trading volume executed in the pool over the past 24 hours, formatted as a USD string. |\n| `pools[].transactions.h24.buys` | Total count of buy transactions recorded in the pool over the past 24 hours. |\n| `next_page` | Next page number to request, or null when no further pages exist. |\n\n## Notes\n\n- Pagination is limited to pages 1 through 10 with up to 20 pools per page; requesting a page number above 10 results in an error.\n- The address parameter accepts either a bare token address or a prefixed string in the format {network}_{address}.\n- Use the returned pool address to fetch granular candlestick or trade data via [geckoterminal/pool-ohlcv](/apis/geckoterminal/pool-ohlcv) and [geckoterminal/pool-trades](/apis/geckoterminal/pool-trades).\n- Data comes from GeckoTerminal and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/geckoterminal/token-pools",
+  "created_at": "2026-12-28T14:41:31.525Z"
+}

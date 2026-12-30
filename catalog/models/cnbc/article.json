@@ -1,0 +1,55 @@
+{
+  "name": "cnbc/article",
+  "display_name": "CNBC Article",
+  "type": "api",
+  "vendor": "CNBC",
+  "vendor_slug": "cnbc",
+  "description": "You have an asset id from search_news, section_articles, tag_articles or most_popular, or a pasted cnbc.com article URL.",
+  "tags": [
+    "api",
+    "cnbc",
+    "search"
+  ],
+  "capabilities": [
+    "api",
+    "cnbc",
+    "search"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/cnbc/article"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "id": {
+        "type": "number",
+        "example": 108577541,
+        "description": "CNBC asset id (search_news results[].id)."
+      },
+      "url": {
+        "type": "string",
+        "description": "Article URL (https://www.cnbc.com/2026/09/22/....html) or its path."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# CNBC Article API\n\nThe CNBC Article API retrieves full metadata and content for a single CNBC article using either its numeric asset ID or article URL. The response provides the headline, summary, publication dates, section, author details, associated tags, lead image, and the plain-text article body. It also flags whether the content is marked as premium CNBC Pro material.\n\n## Use cases\n\n- Displaying full article text and lead images in a custom financial news reader.\n- Extracting plain-text bodies for natural language processing and sentiment analysis on financial news.\n- Resolving article details and tags from IDs collected via discovery feeds or search endpoints.\n- Auditing article revisions and publication timing using standardized timestamps.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/cnbc/article\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"id\": 108577541}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `id` | number | No | CNBC asset id (search_news results[].id). |\n| `url` | string | No | Article URL (https://www.cnbc.com/2026/09/22/....html) or its path. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"authors\": [\n    {\n      \"id\": 107189829,\n      \"name\": \"Lim Hui Jie\",\n      \"url\": \"https://www.cnbc.com/lim-hui-jie/\"\n    }\n  ],\n  \"body_text\": \"U.S. President Donald Trump has called the Federal Reserve the country's \\\"most dangerous enemy,\\\" as he renewed his calls for lower interest rates. On Sunday ...\",\n  \"brand\": \"cnbc\",\n  \"date_last_published\": \"2026-12-28T02:29:02+0000\",\n  \"date_modified\": \"2026-12-28T02:29:02+0000\",\n  \"date_published\": \"2026-12-28T02:28:16+0000\",\n  \"description\": \"\\\"The Federal Reserve, not China, Russia, or anyone else, is our Country's biggest and most dangerous enemy\\\": Trump\",\n  \"headline\": \"The Federal Reserve is the 'most dangerous enemy' of the U.S., Trump says, calling for lower rates \",\n  \"id\": 108577541,\n  \"image\": {\n    \"caption\": \"US President Donald Trump, center, after signing a bill during a Made in America Grown in America event at the Mar-a-Lago Club in Palm Beach, Florida, US, on...\",\n    \"height\": 2667,\n    \"url\": \"https://image.cnbcfm.com/api/v1/image/108577075-1798065667536-gettyimages-2310650504-TRUMP_FARM_BILL.jpeg?v=1798065702\",\n    \"width\": 4000\n  },\n  \"native\": false,\n  \"observed_at_ms\": 1798442307144,\n  \"premium\": false,\n  \"related_tags\": [\n    {\n      \"id\": 105056584,\n      \"name\": \"Interest Rates\",\n      \"type\": \"tag\",\n      \"url\": \"https://www.cnbc.com/search/?query=Interest%20Rates\"\n    }\n  ],\n  \"section\": {\n    \"id\": 10000113,\n    \"title\": \"Politics & Policy\",\n    \"url\": \"https://www.cnbc.com/politics/\"\n  },\n  \"source_organizations\": [\n    \"CNBC.com\"\n  ],\n  \"summary\": \"\\\"The Federal Reserve, not China, Russia, or anyone else, is our Country's biggest and most dangerous enemy\\\": Trump\",\n  \"ticker_symbols\": [],\n  \"title\": \"The Federal Reserve is the 'most dangerous enemy' of the U.S., Trump says, calling for lower rates \",\n  \"type\": \"cnbcnewsstory\",\n  \"url\": \"https://www.cnbc.com/2026/12/28/trump-fed-rates-inflation-warsh.html\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `id` | The unique numeric identifier for the CNBC asset. |\n| `headline` | The primary editorial headline of the article. |\n| `body_text` | The full editorial article content formatted as plain text. |\n| `date_published` | The original publication timestamp in ISO 8601 format with timezone offset. |\n| `premium` | A boolean indicating if the article is restricted CNBC Pro content. |\n| `authors[].name` | The full name of an author credited on the article. |\n| `image.url` | Direct URL to the promotional lead image asset. |\n| `section.title` | The name of the CNBC editorial section the article belongs to. |\n| `related_tags[].name` | The text label of a topic or category tag linked to the article. |\n| `ticker_symbols` | An array of stock ticker symbols mentioned or tagged in the article. |\n\n## Notes\n\n- Articles can be looked up either by a numeric `id` or a full CNBC `url` string.\n- Asset IDs can be discovered using listing endpoints such as [cnbc/search-news](/apis/cnbc/search-news) or [cnbc/most-popular](/apis/cnbc/most-popular).\n- For articles where `premium` is true, the `body_text` field only returns the text preview accessible without subscriber authentication.\n- Data comes from CNBC and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/cnbc/article",
+  "created_at": "2026-12-28T05:03:26.485Z"
+}

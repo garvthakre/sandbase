@@ -1,0 +1,55 @@
+{
+  "name": "ti-com/product",
+  "display_name": "Texas Instruments Product",
+  "type": "api",
+  "vendor": "Texas Instruments",
+  "vendor_slug": "ti-com",
+  "description": "Specs, lifecycle status, datasheet link, document list or pricing of a TI device when you know its part number or have a ti.com/product URL.",
+  "tags": [
+    "api",
+    "ti-com",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "ti-com",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/ti-com/product"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A pasted ti.com URL instead of part_number."
+      },
+      "part_number": {
+        "type": "string",
+        "example": "LM358",
+        "description": "TI part number, e.g. TPS2595 (case-insensitive)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Texas Instruments Product API\n\nThis API retrieves product overview details for a Texas Instruments device, including lifecycle status, parametric specifications, package dimensions, technical document links, and orderable part numbers with tier pricing. Requests accept either a generic TI part number or a direct ti.com product folder URL.\n\n## Use cases\n\n- Check component lifecycle status, such as ACTIVE or OBSOLETE, before finalizing a circuit design.\n- Retrieve current datasheet links, revision codes, and application notes for part tracking.\n- Import electrical parameters and package dimensions into an internal component catalog.\n- Look up all orderable variants and their volume price tiers to estimate bill-of-materials costs.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/ti-com/product\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"part_number\": \"LM358\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `part_number` | string | No | TI part number, e.g. TPS2595 (case-insensitive). |\n| `url` | string | No | A pasted ti.com URL instead of part_number. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"currency\": \"USD\",\n  \"datasheet\": {\n    \"date\": \"2024-10-18\",\n    \"html_url\": \"https://www.ti.com/document-viewer/LM358/datasheet\",\n    \"literature_number\": \"SLOS068AB\",\n    \"title\": \"Industry-Standard Dual Operational Amplifiers datasheet (Rev. AB)\",\n    \"url\": \"https://www.ti.com/lit/gpn/LM358\"\n  },\n  \"description\": \"The LM358B and LM2904B devices are the next-generation versions of the industry-standard operational amplifiers (op amps) LM358 and LM2904, which include two...\",\n  \"documents\": [\n    {\n      \"date\": \"2024-10-18\",\n      \"featured\": true,\n      \"html_url\": \"https://www.ti.com/document-viewer/LM358/datasheet\",\n      \"literature_number\": \"SLOS068AB\",\n      \"title\": \"Industry-Standard Dual Operational Amplifiers datasheet (Rev. AB)\",\n      \"type\": \"Data sheet\",\n      \"url\": \"https://www.ti.com/lit/gpn/LM358\"\n    }\n  ],\n  \"family_path\": [\n    \"Amplifiers\"\n  ],\n  \"features\": [\n    \"Wide supply range of 3V to 36V (B, BA versions)\"\n  ],\n  \"observed_at_ms\": 1798477417382,\n  \"orderable_parts\": [\n    {\n      \"base_price_1ku\": 0.16,\n      \"carrier\": \"TUBE\",\n      \"lead_finish\": \"NiPdAu\",\n      \"msl_rating\": \"N/A for Pkg Type\",\n      \"operating_temperature_max_c\": 70,\n      \"operating_temperature_min_c\": 0,\n      \"package\": \"PDIP (P)\",\n      \"package_quantity\": 50,\n      \"part_number\": \"LM358APE4\",\n      \"pins\": 8,\n      \"price_breaks\": [\n        {\n          \"max_quantity\": 99,\n          \"min_quantity\": 1,\n          \"unit_price\": 0.459\n        }\n      ],\n      \"reach\": true,\n      \"rohs\": true,\n      \"status\": \"ACTIVE\",\n      \"url\": \"https://www.ti.com/product/LM358/part-details/LM358APE4\"\n    }\n  ],\n  \"orderable_parts_count\": 14,\n  \"packages\": [\n    {\n      \"package\": \"SOIC (D)\",\n      \"pins\": 8,\n      \"size\": \"29.4 mm² (4.9 mm × 6 mm)\"\n    }\n  ],\n  \"parameters\": [\n    {\n      \"name\": \"Number of channels\",\n      \"value\": \"2\"\n    }\n  ],\n  \"part_number\": \"LM358\",\n  \"status\": \"ACTIVE\",\n  \"title\": \"Dual, 30-V, 700-kHz operational amplifier\",\n  \"url\": \"https://www.ti.com/product/LM358\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `status` | Overall lifecycle status of the generic device family, such as ACTIVE, NRND, or OBSOLETE. |\n| `datasheet.url` | Direct URL to download the primary PDF datasheet. |\n| `documents[].type` | Category of the technical document, such as Data sheet, Application note, or E-book. |\n| `parameters[].name` | Name of the electrical or thermal parametric specification, often including units. |\n| `parameters[].value` | Parametric value corresponding to the specification name. |\n| `orderable_parts[].part_number` | Specific manufacturer part number (MPN) available for order. |\n| `orderable_parts[].base_price_1ku` | Published unit price in USD for a quantity of 1,000 units. |\n| `orderable_parts[].price_breaks[].unit_price` | Unit price in USD applied between min_quantity and max_quantity. |\n\n## Notes\n\n- Provide either part_number (case-insensitive generic part name like LM358) or a full ti.com product folder url.\n- Orderable part details reflect generic folder-level listings; for focused single-MPN attributes, see [ti-com/part-details](/apis/ti-com/part-details).\n- If you only have general keywords or partial terms, query [ti-com/search](/apis/ti-com/search) first to locate the generic part number.\n- Data comes from Texas Instruments and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/ti-com/product",
+  "created_at": "2026-12-28T15:33:36.198Z"
+}

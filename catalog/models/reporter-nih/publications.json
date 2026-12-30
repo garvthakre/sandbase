@@ -1,0 +1,63 @@
+{
+  "name": "reporter-nih/publications",
+  "display_name": "NIH RePORTER Publications",
+  "type": "api",
+  "vendor": "NIH RePORTER",
+  "vendor_slug": "reporter-nih",
+  "description": "List the papers a grant produced; fetch their titles and abstracts from PubMed with the PMIDs.",
+  "tags": [
+    "api",
+    "reporter-nih",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "reporter-nih",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/reporter-nih/publications"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "core_project_num"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Limit."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Rows to skip; pass next_offset from the previous page. RePORTER pages no further than offset 9,999."
+      },
+      "core_project_num": {
+        "type": "string",
+        "example": "P01CA244114",
+        "description": "Core project number, e.g. P01CA244114. A full project number such as 5P01CA244114-05 is reduced to its core. Pattern: ^\\s*[A-Za-z0-9-]+\\s*$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NIH RePORTER Publications API\n\nThis API returns PubMed publications that cite and acknowledge a specific NIH core project, sorted newest first. It requires a core project number such as P01CA244114, with optional pagination controls for row limits and offsets.\n\n## Use cases\n\n- List all scientific papers produced by a specific research grant.\n- Collect PubMed IDs (PMIDs) to fetch article titles, abstracts, and author details from PubMed.\n- Track ongoing publication output for active multi-year NIH awards.\n- Map specific grant application IDs to the journal articles that cite them.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/reporter-nih/publications\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"core_project_num\": \"P01CA244114\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `core_project_num` | string | Yes | Core project number, e.g. P01CA244114. A full project number such as 5P01CA244114-05 is reduced to its core. Pattern: ^\\s*[A-Za-z0-9-]+\\s*$. |\n| `limit` | number | No | Limit. |\n| `offset` | number | No | Rows to skip; pass next_offset from the previous page. RePORTER pages no further than offset 9,999. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"core_project_num\": \"P01CA244114\",\n  \"limit\": 25,\n  \"next_offset\": null,\n  \"observed_at_ms\": 1798473313372,\n  \"offset\": 0,\n  \"publications\": [\n    {\n      \"appl_id\": 11171443,\n      \"core_project_num\": \"P01CA244114\",\n      \"pmid\": 41811433,\n      \"pubmed_url\": \"https://pubmed.ncbi.nlm.nih.gov/41811433/\"\n    }\n  ],\n  \"total\": 16\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `core_project_num` | The normalized NIH core project identifier passed in the query. |\n| `limit` | Maximum number of publication records requested per page. |\n| `offset` | Number of publication records skipped before returning results. |\n| `next_offset` | Offset value to pass in the next request for pagination, or null if there are no more pages. |\n| `observed_at_ms` | Unix timestamp in milliseconds when the query was processed. |\n| `total` | Total number of publications associated with the core project. |\n| `publications[].appl_id` | Unique NIH grant application identifier that directly acknowledges or cites the paper. |\n| `publications[].core_project_num` | Core project identifier linked to the publication. |\n| `publications[].pmid` | PubMed identifier (PMID) for the citing publication. |\n| `publications[].pubmed_url` | Direct URL to view the article citation and abstract on PubMed. |\n\n## Notes\n\n- Full project numbers like 5P01CA244114-05 are automatically stripped down to their core project number (P01CA244114).\n- Pagination uses `offset` and `limit`, with RePORTER capping the maximum offset at 9,999.\n- A valid project with no linked papers returns an empty `publications` array, whereas an invalid or unknown project number returns a not_found error.\n- To retrieve metadata about the underlying grant award rather than its papers, use [reporter-nih/project](/apis/reporter-nih/project).\n- Data comes from NIH RePORTER and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/reporter-nih/publications",
+  "created_at": "2026-12-28T15:20:42.814Z"
+}

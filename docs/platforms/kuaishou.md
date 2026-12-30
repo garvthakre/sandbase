@@ -1,10 +1,10 @@
-# Kuaishou API: 44 endpoints with pricing and code examples
+# Kuaishou API: 45 endpoints with pricing and code examples
 
-Call 44 Kuaishou endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
+Call 45 Kuaishou endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
 
 [Search Kuaishou in the CLI catalog](https://sandbaseai.github.io/cli/catalog/#filters=q=platform%3A%22Kuaishou%22) · Add keywords or filter by type and price. No API key required.
 
-[View 6 endpoints with a shared daily allowance](../browse/free-quota.md#quota-kuaishou) · [Check remaining calls](https://sandbaseai.github.io/cli/api-quota/)
+[View 7 endpoints with a shared daily allowance](../browse/free-quota.md#quota-kuaishou) · [Check remaining calls](https://sandbaseai.github.io/cli/api-quota/)
 
 | Endpoint | What it does | Price |
 |---|---|---|
@@ -36,6 +36,7 @@ Call 44 Kuaishou endpoints through SandBase with one API key: no separate accoun
 | [`kuaishou/reviews`](../models/kuaishou/reviews.md) | List customer reviews containing photos or videos for a specific Kuaishou shop item using its product ID or link. The endpoint provides… | $0.025001 per run in this example (actual price may vary) |
 | [`kuaishou/search-user`](../models/kuaishou/search-user.md) | Search public Kuaishou user accounts by keyword with page-number pagination. Use it to discover relevant creators or accounts before… | $0.014286 per call |
 | [`kuaishou/search-video`](../models/kuaishou/search-video.md) | Search public Kuaishou videos by keyword with cursor-based pagination. Use it to discover relevant videos and continue through additional… | $0.014286 per call |
+| [`kuaishou/share-url-resolve`](../models/kuaishou/share-url-resolve.md) | Look up the full redirect destination for a Kuaishou short share link. Takes a shortened share URL and outputs its expanded public target… | $0.014286 per call (free daily quota) |
 | [`kuaishou/shop-info`](../models/kuaishou/shop-info.md) | Look up performance metrics, review tags, total sales, and search trends for a specific Kuaishou shop using a seller ID or shop URL. | $0.009 per run in this example (actual price may vary) |
 | [`kuaishou/transcript`](../models/kuaishou/transcript.md) | Retrieve spoken dialogue transcripts with timestamps and segment breakdowns from a Kuaishou video link. Optional parameters extract… | $0.025001 per run in this example (actual price may vary) |
 | [`kuaishou/user-detail`](../models/kuaishou/user-detail.md) | Get the public profile for a Kuaishou user identified by user ID. Use it to inspect an account found through user or video results. | $0.014286 per call |

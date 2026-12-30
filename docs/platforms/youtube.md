@@ -1,6 +1,6 @@
-# YouTube API: 60 endpoints with pricing and code examples
+# YouTube API: 61 endpoints with pricing and code examples
 
-Call 60 YouTube endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
+Call 61 YouTube endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
 
 [Search YouTube in the CLI catalog](https://sandbaseai.github.io/cli/catalog/#filters=q=platform%3A%22YouTube%22) · Add keywords or filter by type and price. No API key required.
 
@@ -32,6 +32,7 @@ Call 60 YouTube endpoints through SandBase with one API key: no separate account
 | [`youtube/video-comment`](../models/youtube/video-comment.md) | Get first-level comments for a YouTube video with sorting, locale options, and cursor pagination. Use it to review audience discussion or… | $0.014286 per call |
 | [`youtube/video-comments`](../models/youtube/video-comments.md) | List the comments on a YouTube video or Short by URL with cursor pagination (text, author, likes, reply count). | variable (reference: $0.0008) |
 | [`youtube/video-detail`](../models/youtube/video-detail.md) | Get public details for a YouTube video identified by video ID. Use it to inspect a known video before further content or comment analysis. | $0.014286 per call |
+| [`youtube/video-most-replayed`](../models/youtube/video-most-replayed.md) | Get the most replayed progress bar curve and engagement peaks for a YouTube video using its ID or URL. | variable (reference: $0.00141) |
 | [`youtube/video-sponsors`](../models/youtube/video-sponsors.md) | Detect suspected sponsors and paid promotions in a YouTube video by URL (sponsor names, websites, confidence). | variable (reference: $0.0012) |
 | [`youtube/video-transcript`](../models/youtube/video-transcript.md) | Fetch the transcript/captions of a YouTube video or Short by URL or ID. | variable (reference: $0.0009) |
 | [`youtube/video-transcript-full`](../models/youtube/video-transcript-full.md) | Fetch a YouTube video or Short transcript with timed segments and its provenance: whether the words are creator-written captions or… | variable (reference: $0.002) |

@@ -1,0 +1,60 @@
+{
+  "name": "peerspot/reviews",
+  "display_name": "PeerSpot Reviews",
+  "type": "api",
+  "vendor": "PeerSpot",
+  "vendor_slug": "peerspot",
+  "description": "One page (10 reviews) of full-text PeerSpot reviews for a product: star rating, title, date, reviewer role and labels, company size, industry, pros, cons, every interview section (use case, valuable features, room for…",
+  "tags": [
+    "api",
+    "peerspot",
+    "places"
+  ],
+  "capabilities": [
+    "api",
+    "peerspot",
+    "places"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/peerspot/reviews"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "https://www.peerspot.com/products/<slug>-reviews URL. Supply this or slug."
+      },
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page of 10 reviews, newest first."
+      },
+      "slug": {
+        "type": "string",
+        "example": "slack-business-enterprise",
+        "description": "PeerSpot product slug, the part between /products/ and -reviews in the product URL, e.g. slack-business-enterprise. Obtain it from search. Pattern: ^[a-z0-9-]{1,200}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# PeerSpot Reviews API\n\nThis API returns paginated full-text reviews for a software product listed on PeerSpot, ordered with the newest first. Each page includes reviewer professional details, overall ratings, pros and cons, and categorized interview questions. You must supply either the PeerSpot product slug or the full product reviews URL.\n\n## Use cases\n\n- Analyze detailed customer pros, cons, and improvement suggestions for competitive research.\n- Track user sentiment and star ratings over time for enterprise software solutions.\n- Extract structured use-case interview responses to evaluate product fit against business requirements.\n- Monitor verified buyer feedback categorized by company size, industry, and job role.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/peerspot/reviews\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"slug\": \"slack-business-enterprise\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `page` | number | No | 1-based page of 10 reviews, newest first. |\n| `slug` | string | No | PeerSpot product slug, the part between /products/ and -reviews in the product URL, e.g. slack-business-enterprise. Obtain it from search. Pattern: ^[a-z0-9-]{1,200}$. |\n| `url` | string | No | https://www.peerspot.com/products/<slug>-reviews URL. Supply this or slug. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 10,\n  \"has_next\": true,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798478257079,\n  \"page\": 1,\n  \"product\": {\n    \"average_rating\": 4.2,\n    \"id\": \"29323\",\n    \"name\": \"Slack Business - Enterprise\",\n    \"review_count\": 12,\n    \"slug\": \"slack-business-enterprise\",\n    \"url\": \"https://www.peerspot.com/products/slack-business-enterprise-reviews\",\n    \"vendor\": null\n  },\n  \"reviews\": [\n    {\n      \"author\": \"Akhil Viswam\",\n      \"author_job_title\": \"Senior Consultant at a consultancy with 10,001+ employees\",\n      \"author_profile_url\": \"https://www.peerspot.com/users/akhil-viswam\",\n      \"company_size\": \"I\",\n      \"cons\": [\n        \"One suggestion I would make for improving Slack Business - Enterprise is the support of multimedia such as images and videos that we can easily share through...\"\n      ],\n      \"date_label\": \"Jan 11, 2026\",\n      \"id\": \"10448384\",\n      \"industry\": \"consultancy\",\n      \"job_level\": \"senior_manager\",\n      \"pricing_text\": null,\n      \"pros\": [\n        \"Slack Business - Enterprise has impacted our organization positively; it is performing very positively compared to other chat applications and is very helpfu...\"\n      ],\n      \"published_at_ms\": 1768166591000,\n      \"rating\": 4,\n      \"rating_scale\": 5,\n      \"reviewer_labels\": [\n        \"Real User\"\n      ],\n      \"sections\": [\n        {\n          \"heading\": \"What is our primary use case?\",\n          \"key\": \"use_case\",\n          \"text\": \"Our main use case for Slack Business - Enterprise is internal communication within the team, especially test communications, which primarily happens through ...\"\n        }\n      ],\n      \"text\": \"Our main use case for Slack Business - Enterprise is internal communication within the team, especially test communications, which primarily happens through ...\",\n      \"title\": \"Threaded collaboration has transformed how our team tracks tickets and monitors automation updates\",\n      \"url\": \"https://www.peerspot.com/product_reviews/slack-business-enterprise-review-10448384-by-akhil-viswam\",\n      \"word_count\": 713\n    }\n  ],\n  \"source\": \"peerspot.com\",\n  \"source_url\": \"https://www.peerspot.com/products/slack-business-enterprise-reviews?page=1\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `product.average_rating` | Overall average score for the product on a 5-point scale. |\n| `product.review_count` | Total count of reviews published for the product. |\n| `reviews[].author_job_title` | Self-reported job title, employer type, and company employee count for the reviewer. |\n| `reviews[].published_at_ms` | Review publication timestamp expressed in milliseconds since the Unix epoch. |\n| `reviews[].rating` | Numerical rating given by the reviewer out of the value in rating_scale. |\n| `reviews[].sections[]` | Structured interview segments containing a heading, categorized key, and full question response. |\n| `reviews[].company_size` | Single-letter code representing the size tier of the reviewer's organization. |\n| `has_next` | Boolean flag indicating whether another page of reviews is available. |\n| `next_page` | Integer page number to supply in subsequent requests to retrieve the next batch. |\n\n## Notes\n\n- Provide either `slug` or `url` to identify the product; you can look up slugs using [peerspot/search](/apis/peerspot/search).\n- Pagination uses 1-based indexing via the `page` parameter, returning 10 reviews per page.\n- Inspect `has_next` and pass `next_page` to fetch subsequent pages until all reviews are gathered.\n- You can retrieve higher-level product overview data through [peerspot/product](/apis/peerspot/product).\n- Data comes from PeerSpot and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/peerspot/reviews",
+  "created_at": "2026-12-28T15:13:20.169Z"
+}

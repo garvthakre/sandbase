@@ -6,7 +6,7 @@
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 
-Find current expired-domain auctions or buy-now domains matching keywords (e.g.
+Search Namecheap domain auction and buy-now listings by keyword patterns, character rules, price limits, bid counts, and specific TLD filters.
 
 ## Pricing
 

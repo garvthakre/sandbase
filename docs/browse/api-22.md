@@ -1,8 +1,8 @@
-# SandBase data APIs · `shop-app/merchant-products` to `sunbiz/fictitious-names-by-owner`
+# SandBase data APIs · `golfnow/facility-tee-times` to `gov-pl/list-ministries`
 
-Page 22 of 30 · [All api ranges](../INDEX.md#api) · [Previous page](api-21.md) · [Next page](api-23.md)
+Page 22 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-21.md) · [Next page](api-23.md)
 
-[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1845 of 4384)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
+[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1882 of 7680)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
 
 Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https://sandbaseai.github.io/cli/#inspect) before running a request.
 
@@ -10,155 +10,155 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
-| [`shop-app/merchant-products`](../models/shop-app/merchant-products.md) | 0.03 / call | sync | Retrieves one page of a merchant's in-stock product listing, sorted by the site's most-sales order, in a single… |
-| [`shop-app/product-details`](../models/shop-app/product-details.md) | 0.03 / call | sync | Retrieves full details for a single product including current price, original price (if discounted), images, rating,… |
-| [`shop-app/search-autocomplete`](../models/shop-app/search-autocomplete.md) | 0.03 / call | sync | Fetches search autocomplete suggestions for a query prefix. Returns both query suggestions (text completions) and… |
-| [`shop-app/search-merchants-by-category`](../models/shop-app/search-merchants-by-category.md) | 0.03 / call | sync | Searches for merchants within a shop.app category page. |
-| [`shop-app/search-products`](../models/shop-app/search-products.md) | 0.03 / call | sync | Searches shop.app products globally by a free-text keyword and returns one page of matching products from the site's… |
-| [`shopee/categories`](../models/shopee/categories.md) | example: 0.001 | sync | List the full category hierarchy for a specific regional Shopee store. |
-| [`shopee/flash-sales`](../models/shopee/flash-sales.md) | example: 0.025397 | sync | List flash sale products displayed on the home page of a regional Shopee store. Takes an optional country code and an… |
-| [`shopee/home-feed`](../models/shopee/home-feed.md) | example: 0.045 | sync | List products featured in the Daily Discover home page feed across supported Shopee country stores. Returns platform… |
-| [`shopee/official-shops`](../models/shopee/official-shops.md) | example: 0.045 | sync | List official brand shops for a specific Shopee regional market using country codes. Returns 100 shops per page with… |
-| [`shopee/search-suggest`](../models/shopee/search-suggest.md) | example: 0.001 | sync | Get autocomplete search query recommendations and their platform rankings for a keyword on Shopee regional marketplaces. |
-| [`shopee/search/facets`](../models/shopee/search/facets.md) | 0.028571 / call | sync | Get the category facets Shopee shows for a search keyword, to see which categories a query maps to on each site. |
-| [`shopee/trending-searches`](../models/shopee/trending-searches.md) | example: 0.001 | sync | List current trending search terms across regional Shopee marketplaces by country code. |
-| [`shopify/catalog-lookup-catalog`](../models/shopify/catalog-lookup-catalog.md) | ~0.01 | sync | Look up 1–50 products using product_ids returned by search, or product URLs. |
-| [`shopify/catalog-search-catalog`](../models/shopify/catalog-search-catalog.md) | ~0.01 | sync | Search products across Shopify merchants by query, such as trail running shoes under $150. |
-| [`shopify/collections`](../models/shopify/collections.md) | example: 0.097188 | sync | List product collections from any public Shopify store using its domain. |
-| [`shopify/product`](../models/shopify/product.md) | ~0.00085 | sync | Look up one product on any public Shopify store by its handle or product page URL and get title, vendor, type, tags,… |
-| [`shopify/products`](../models/shopify/products.md) | ~0.00085 | sync | List the products of any public Shopify store by its domain, a page at a time, with title, vendor, type, tags, price… |
-| [`shopify/search`](../models/shopify/search.md) | ~0.00085 | sync | Search one public Shopify store's products by keyword with the store's own search and get its top matches with title,… |
-| [`shopify/store`](../models/shopify/store.md) | ~0.00085 | sync | Look up any public Shopify store by its domain and get its name, description, currency, country and city, the… |
-| [`shopify/storefront-lookup-catalog`](../models/shopify/storefront-lookup-catalog.md) | ~0.01 | sync | Look up 1–10 product_ids within store_domain. |
-| [`shopify/storefront-search-catalog`](../models/shopify/storefront-search-catalog.md) | ~0.01 | sync | Search products in a Shopify store by store_domain and query, or leave query empty to browse. |
-| [`similarweb/marketing-channel-share`](../models/similarweb/marketing-channel-share.md) | ~0.5 | sync | Get the share of a website's visits from each marketing channel (direct, search, social, referrals, mail, display) for… |
-| [`similarweb/outgoing-referrals`](../models/similarweb/outgoing-referrals.md) | ~0.3 | sync | Get the websites a site's visitors go to next, with visits, share and change for each destination. |
-| [`similarweb/ppc-spend`](../models/similarweb/ppc-spend.md) | ~0.075 | sync | Get a website's estimated monthly paid-search (PPC) ad spend in USD. |
-| [`similarweb/referrals`](../models/similarweb/referrals.md) | ~0.3 | sync | Get the websites a site's referral traffic comes from, with visits, share and change for each referrer. |
-| [`similarweb/search`](../models/similarweb/search.md) | example: 0.002084 | sync | Look up estimated traffic metrics, engagement rates, and category rankings for a target domain. |
-| [`similarweb/traffic-engagement`](../models/similarweb/traffic-engagement.md) | ~0.075 | sync | Get a website's traffic and engagement metrics month by month: visits, page views, visit duration, bounce rate and more. |
-| [`similarweb/website-top-geographies`](../models/similarweb/website-top-geographies.md) | ~0.225 | sync | Get the countries a website's traffic comes from, with share and visits for each country. |
-| [`sketchfab/get-model`](../models/sketchfab/get-model.md) | ~0.01 | sync | Details and the credit line for a model found with search_models or pasted from sketchfab.com. |
-| [`sketchfab/get-user`](../models/sketchfab/get-user.md) | ~0.01 | sync | Who made a model, or how active a creator or institution (e.g. |
-| [`sketchfab/search-models`](../models/sketchfab/search-models.md) | ~0.01 | sync | Find a usable 3D asset, e.g. |
-| [`skills-sh/get-skill`](../models/skills-sh/get-skill.md) | ~0.002 | sync | Inspecting a specific agent skill's instructions, description, and CLI install command. |
-| [`skills-sh/list-leaderboard`](../models/skills-sh/list-leaderboard.md) | ~0.002 | sync | Discovering the most-installed agent skills on skills.sh. |
-| [`skills-sh/search-skills`](../models/skills-sh/search-skills.md) | ~0.002 | sync | Finding reusable AI agent skills by framework, tool, or capability. |
-| [`skyscanner/autocomplete`](../models/skyscanner/autocomplete.md) | 0.01 / call | sync | Search for Skyscanner location suggestions including airports, cities, countries, and landmarks based on a text query. |
-| [`skyscanner/car-rental`](../models/skyscanner/car-rental.md) | 0.01 / call | sync | Search car rental options across suppliers on Skyscanner using location identifiers and travel dates. Returns vehicle… |
-| [`skyscanner/flights`](../models/skyscanner/flights.md) | 0.01 / call | sync | Search flight itineraries, schedules, and ticket rates across travel agencies and airlines. Requires departure and… |
-| [`skyscanner/hotels`](../models/skyscanner/hotels.md) | 0.01 / call | sync | Search hotel listings, property details, and partner room rates for specific travel dates using Skyscanner location… |
-| [`slickdeals/deal`](../models/slickdeals/deal.md) | ~0.00213 | sync | Fetch one Slickdeals deal by URL and get title, price, list price, store, coupon code, score, views, comments, and… |
-| [`slickdeals/search`](../models/slickdeals/search.md) | ~0.00213 | sync | Search Slickdeals deals by keyword with optional sort, price, discount, and page filters and get title, price, list… |
-| [`smartrecruiters/find-companies`](../models/smartrecruiters/find-companies.md) | ~0.01 | sync | When you know an employer's name but not its SmartRecruiters identifier. |
-| [`smartrecruiters/get-job`](../models/smartrecruiters/get-job.md) | ~0.01 | sync | For a pasted posting URL in any SmartRecruiters shape (jobs.smartrecruiters.com/<company>/<id>-<slug>,… |
-| [`smartrecruiters/list-company-jobs`](../models/smartrecruiters/list-company-jobs.md) | ~0.01 | sync | To enumerate a company's openings, e.g. |
-| [`smartrecruiters/search-jobs`](../models/smartrecruiters/search-jobs.md) | ~0.01 | sync | Start here for a keyword or cross-company search, or for a company's newest openings. |
-| [`snapchat/highlights`](../models/snapchat/highlights.md) | example: 0.002459 | sync | Get permanent Story highlights from a Snapchat profile using a username or profile URL. |
-| [`snapchat/profile`](../models/snapchat/profile.md) | ~0.0011 | sync | Fetch a Snapchat user's public profile by username: display name, bio, subscriber count, and recent public content. |
-| [`snapchat/spotlight`](../models/snapchat/spotlight.md) | ~0.0012 | sync | Get metadata, engagement statistics, and media links for a public Snapchat Spotlight post using its URL or video… |
-| [`snapchat/stories`](../models/snapchat/stories.md) | example: 0.002084 | sync | Retrieve currently active public stories for a given Snapchat creator using their username or profile URL. |
-| [`snapchat/user-posts`](../models/snapchat/user-posts.md) | example: 0.002084 | sync | List public Spotlight videos and clip metrics from a specified Snapchat creator profile. Provide a handle or profile… |
-| [`snapchat/video`](../models/snapchat/video.md) | example: 0.002084 | sync | Look up metadata, media links, and engagement metrics for a public Snapchat Spotlight video using its URL. |
-| [`soundcloud/artist`](../models/soundcloud/artist.md) | example: 0.002084 | sync | Look up public metadata and account statistics for a SoundCloud artist using their profile URL. |
-| [`soundcloud/artist-albums`](../models/soundcloud/artist-albums.md) | example: 0.00575 | sync | List public albums released by a specific SoundCloud artist using their profile URL, numeric user ID, or track link. |
-| [`soundcloud/artist-feed`](../models/soundcloud/artist-feed.md) | example: 0.00575 | sync | List chronological profile activity, including uploads and reposts, for a specified SoundCloud artist. Accepts an… |
-| [`soundcloud/artist-likes`](../models/soundcloud/artist-likes.md) | example: 0.00575 | sync | List tracks and playlists liked by a specific SoundCloud user, ordered with the most recent likes first. |
-| [`soundcloud/artist-links`](../models/soundcloud/artist-links.md) | example: 0.001249 | sync | List the external website URLs and social media links displayed on a SoundCloud artist profile using their profile URL… |
-| [`soundcloud/artist-playlists`](../models/soundcloud/artist-playlists.md) | example: 0.00575 | sync | List public playlists curated by a specific SoundCloud artist using their profile link or numeric ID. |
-| [`soundcloud/artist-spotlight`](../models/soundcloud/artist-spotlight.md) | example: 0.00575 | sync | List pinned tracks and playlists from a SoundCloud artist profile using their profile URL or artist ID. |
-| [`soundcloud/artist-top-tracks`](../models/soundcloud/artist-top-tracks.md) | example: 0.00575 | sync | Get up to 20 of an artist's most played tracks on SoundCloud using an artist profile URL, track URL, or user ID. |
-| [`soundcloud/artist-tracks`](../models/soundcloud/artist-tracks.md) | example: 0.00575 | sync | List the most recent public tracks uploaded by a SoundCloud artist using their profile URL or artist ID. |
-| [`soundcloud/chart-selections`](../models/soundcloud/chart-selections.md) | example: 0.00575 | sync | List curated playlist groups featured on the SoundCloud Charts page, including category titles, playlist links, and… |
-| [`soundcloud/comments`](../models/soundcloud/comments.md) | example: 0.00575 | sync | List public comments for a specific SoundCloud track ordered from newest to oldest. Requires a numeric track ID and… |
-| [`soundcloud/followers`](../models/soundcloud/followers.md) | example: 0.00575 | sync | List accounts following a specified SoundCloud artist using their profile URL, numeric ID, or track link. Returns… |
-| [`soundcloud/following`](../models/soundcloud/following.md) | example: 0.00575 | sync | List the accounts that a specific SoundCloud user follows using a profile link, track link, or numeric user ID. |
-| [`soundcloud/likers`](../models/soundcloud/likers.md) | example: 0.00575 | sync | List user accounts that liked a specific SoundCloud track in reverse chronological order. Requires a numeric track ID. |
-| [`soundcloud/playlist`](../models/soundcloud/playlist.md) | example: 0.002084 | sync | Get metadata, track counts, and engagement statistics for a SoundCloud playlist using its URL. |
-| [`soundcloud/playlist-likers`](../models/soundcloud/playlist-likers.md) | example: 0.00575 | sync | List accounts that liked a specific SoundCloud playlist or album, ordered from most recent to oldest. Requires a… |
-| [`soundcloud/playlist-reposters`](../models/soundcloud/playlist-reposters.md) | example: 0.00575 | sync | List SoundCloud accounts that reposted a specific playlist or album, ordered from most recent to oldest. Takes a… |
-| [`soundcloud/related-tracks`](../models/soundcloud/related-tracks.md) | example: 0.00575 | sync | List recommended and related tracks for a given SoundCloud track ID. Returns track metadata, artist details, and… |
-| [`soundcloud/reposters`](../models/soundcloud/reposters.md) | example: 0.00575 | sync | List SoundCloud profiles that reposted a specific track, ordered from most recent to oldest. Requires a numeric track… |
-| [`soundcloud/search`](../models/soundcloud/search.md) | examples: 0.002084–0.01042 | sync | Search tracks on SoundCloud by keyword to retrieve audio metadata, engagement metrics, and artist information. |
-| [`soundcloud/search-albums`](../models/soundcloud/search-albums.md) | example: 0.00575 | sync | Search for SoundCloud albums matching a specified keyword query. Returns album metadata, track totals, artist details,… |
-| [`soundcloud/search-playlists`](../models/soundcloud/search-playlists.md) | examples: 0.002084–0.006252 | sync | Search playlists and audio sets on SoundCloud using keyword queries. Returns playlist metadata including track counts,… |
-| [`soundcloud/search-users`](../models/soundcloud/search-users.md) | examples: 0.002084–0.006252 | sync | Search for SoundCloud user profiles, artists, and creators using a text query. Returns account details including… |
-| [`soundcloud/tag`](../models/soundcloud/tag.md) | example: 0.00575 | sync | List the newest public tracks on SoundCloud associated with a specific tag. Filter by tag name to retrieve track… |
-| [`soundcloud/track`](../models/soundcloud/track.md) | 0.00015 / call | async | Get a SoundCloud track by artist and track slug with title, duration, plays, likes, reposts, comments, genre, artwork… |
-| [`soundcloud/track-playlists`](../models/soundcloud/track-playlists.md) | example: 0.00575 | sync | List public SoundCloud playlists that include a specific track ID. Returns playlist metadata, track counts, and… |
-| [`soundcloud/user-comments`](../models/soundcloud/user-comments.md) | example: 0.00575 | sync | List public comments posted by a specific SoundCloud account across any track. Provide an artist profile URL, numeric… |
-| [`soundcloud/user-reposts`](../models/soundcloud/user-reposts.md) | example: 0.00575 | sync | List tracks and playlists reposted by a specific SoundCloud user using their profile URL or user ID. |
-| [`spotify/album`](../models/spotify/album.md) | ~0.0012 | sync | Fetch a Spotify album's tracklist, play counts, label, and release details by album URL or ID. |
-| [`spotify/artist`](../models/spotify/artist.md) | ~0.0012 | sync | Fetch a Spotify artist's discography (albums, singles, top tracks) and metadata by artist URL or ID. |
-| [`spotify/episode`](../models/spotify/episode.md) | example: 0.002084 | sync | Get metadata and media details for a specific Spotify podcast episode using its URL, URI, or episode ID. |
-| [`spotify/lyrics`](../models/spotify/lyrics.md) | example: 0.001791 | sync | Get plain text lyrics and synchronized line timestamps for a track using its Spotify URL, URI, or ID. |
-| [`spotify/play-count`](../models/spotify/play-count.md) | ~0.0022 | sync | Fetch stream counts and stats for a Spotify track, album, or artist URL. |
-| [`spotify/playlist`](../models/spotify/playlist.md) | example: 0.002084 | sync | Retrieve metadata and track listings for a Spotify playlist using its URL, URI, or identifier. |
-| [`spotify/podcast`](../models/spotify/podcast.md) | ~0.0012 | sync | Fetch a Spotify podcast show's name, publisher, description, rating, and topics by show URL or ID. |
-| [`spotify/podcast-episodes`](../models/spotify/podcast-episodes.md) | ~0.0012 | sync | List a Spotify podcast show's episodes with titles, durations, descriptions, and release dates by show URL or ID. |
-| [`spotify/profile`](../models/spotify/profile.md) | example: 0.002084 | sync | Look up metadata and track listings for Spotify entities using an open.spotify.com URL, Spotify URI, or raw entity ID. |
-| [`spotify/search`](../models/spotify/search.md) | ~0.0012 | sync | Search Spotify for matching tracks, albums, artists, podcasts, and playlists by keyword. |
-| [`spotify/track`](../models/spotify/track.md) | ~0.0012 | sync | Fetch a Spotify track's play count, popularity, duration, and album details by track URL or ID. |
-| [`spotify/user`](../models/spotify/user.md) | example: 0.002084 | sync | Get public profile information, verification status, and public playlists for a Spotify user account using their… |
-| [`sprouts/product`](../models/sprouts/product.md) | 0.00015 / call | async | Get a Sprouts Farmers Market product by URL with name, price, size, description and store availability. |
-| [`sprouts/search`](../models/sprouts/search.md) | 0.00015 / call | async | Search Sprouts Farmers Market grocery products by keyword with name, price, size and product URL, optionally for a… |
-| [`sspai/feed`](../models/sspai/feed.md) | example: 0.012 | sync | List recommended articles from the SSPAI front page with metadata including title, author, summary, and engagement… |
-| [`sspai/post-detail`](../models/sspai/post-detail.md) | example: 0.025001 | sync | Retrieve full article text and metadata from SSPAI using an article link or post ID. |
-| [`sspai/search`](../models/sspai/search.md) | example: 0.045 | sync | Search SSPAI articles with titles matching a given keyword. Returns up to 20 article summaries per page along with… |
-| [`sspai/tag-posts`](../models/sspai/tag-posts.md) | example: 0.045 | sync | List SSPAI articles filed under a specific tag in reverse chronological order. Accepts a tag name and returns article… |
-| [`stackoverflow/answers`](../models/stackoverflow/answers.md) | example: 0.019188 | sync | List answers for a specific Stack Overflow or Stack Exchange question by providing its link or numeric ID. Each entry… |
-| [`stackoverflow/post-detail`](../models/stackoverflow/post-detail.md) | example: 0.001 | sync | Get full question details from Stack Overflow or Stack Exchange sites using a question URL or ID. Returns the… |
-| [`stackoverflow/profile`](../models/stackoverflow/profile.md) | example: 0.009 | sync | Get public profile details for a Stack Overflow or Stack Exchange user using their account ID or profile link. |
-| [`stackoverflow/search`](../models/stackoverflow/search.md) | example: 0.006 | sync | Search questions across Stack Overflow or other Stack Exchange communities using keywords and optional tag filters.… |
-| [`stackoverflow/trending`](../models/stackoverflow/trending.md) | example: 0.006 | sync | List hot, top-voted, or recently active questions from Stack Overflow and other Stack Exchange sites, with optional… |
-| [`startpage/search`](../models/startpage/search.md) | 0.01 / call | sync | Search Startpage and retrieve organic web results, snippets, source URLs, and pagination details for a text query. |
-| [`statcan/changed-tables`](../models/statcan/changed-tables.md) | ~0.01 | sync | To see what was published on a given day, or to check whether a table was refreshed before re-reading it. |
-| [`statcan/daily-release`](../models/statcan/daily-release.md) | ~0.01 | sync | To read or cite a StatCan release (CPI, Labour Force Survey, GDP) as published, and to find the tables behind it. |
-| [`statcan/daily-releases`](../models/statcan/daily-releases.md) | ~0.01 | sync | To see what Statistics Canada released most recently. |
-| [`statcan/search-tables`](../models/statcan/search-tables.md) | ~0.01 | sync | Start here to find the table for a topic (CPI, population estimates, labour force, farm cash receipts) or to resolve a… |
-| [`statcan/table-data`](../models/statcan/table-data.md) | ~0.01 | sync | To get numbers from a table: CPI for Edmonton, Alberta population, labour force by province, farm cash receipts. |
-| [`statcan/table-metadata`](../models/statcan/table-metadata.md) | ~0.01 | sync | After search_tables, to see a table's dimensions and member names before calling table_data; or to resolve a table… |
-| [`statcan/vector-data`](../models/statcan/vector-data.md) | ~0.01 | sync | When a vector id is already known (from table_data, a StatCan page or a citation), e.g. |
-| [`steam/app`](../models/steam/app.md) | 0.00015 / call | async | Get a Steam game or app by app ID with title, price, discount, release date, developer, publisher, genres, review… |
-| [`steam/app-reviews`](../models/steam/app-reviews.md) | 0.03 / call | sync | Get user reviews for a Steam product with filtering and cursor-based pagination. Returns reviews with author info… |
-| [`steam/browse-games`](../models/steam/browse-games.md) | ~0.01 | sync | Free games feed (filter free) or a deal feed (filter discounted, optionally min_discount_percent). |
-| [`steam/current-players`](../models/steam/current-players.md) | ~0.01 | sync | How many people are playing a game right now. |
-| [`steam/featured`](../models/steam/featured.md) | 0.03 / call | sync | Get featured, special, trending, and top-selling products from the Steam store. Returns products grouped by category… |
-| [`steam/game-news`](../models/steam/game-news.md) | ~0.01 | sync | Latest announcements or patch notes for a game. |
-| [`steam/game-prices`](../models/steam/game-prices.md) | ~0.01 | sync | Compare prices or discounts for a batch of known appids in one storefront country. |
-| [`steam/most-played`](../models/steam/most-played.md) | ~0.01 | sync | What is being played right now. |
-| [`steam/search`](../models/steam/search.md) | 0.00015 / call | async | Search the Steam store by keyword and get games and apps with app ID, title, price, discount, release date and review… |
-| [`steam/top-sellers`](../models/steam/top-sellers.md) | ~0.01 | sync | Best-selling games this week in a country, with prices. |
-| [`stepstone/company`](../models/stepstone/company.md) | example: 0.001 | sync | Fetch company profile details from StepStone using a company page URL, slug, or company identifier. |
-| [`stepstone/company-jobs`](../models/stepstone/company-jobs.md) | example: 0.0075 | sync | List active job postings for a specific company on StepStone using a company URL, slug, or ID. Returns up to 25 job… |
-| [`stepstone/job-detail`](../models/stepstone/job-detail.md) | example: 0.001 | sync | Look up full job posting details from StepStone Germany or Austria using a job ID or URL. |
-| [`stepstone/search`](../models/stepstone/search.md) | examples: 0.002084–0.02084 | sync | Search job listings on StepStone by job title or skill keyword and optional location. Returns matching postings with… |
-| [`stockanalysis/market-movers-premarket`](../models/stockanalysis/market-movers-premarket.md) | 0.01 / call | async | Top gainers, losers, and most active stocks in the pre-market session. Each category contains query metadata and a… |
-| [`stockanalysis/search-stocks`](../models/stockanalysis/search-stocks.md) | 0.01 / call | async | Full-text search for stocks and ETFs by company name or ticker symbol. Returns matches across multiple global… |
-| [`stockanalysis/stock-financials-income`](../models/stockanalysis/stock-financials-income.md) | 0.01 / call | async | Detailed income statement for a stock. Returns annual financial data including revenue, gross profit, operating… |
-| [`stockanalysis/stock-list`](../models/stockanalysis/stock-list.md) | 0.01 / call | async | Stocks from a curated stock list by URL slug. Returns the list title, description, stock count, and an array of stock… |
-| [`stockanalysis/stock-overview`](../models/stockanalysis/stock-overview.md) | 0.01 / call | async | Real-time quote overview for a stock symbol. Returns current price, change, volume, exchange, market status, 52-week… |
-| [`stockanalysis/stock-statistics`](../models/stockanalysis/stock-statistics.md) | 0.01 / call | async | Comprehensive statistics for a stock organized into categorized sections. Each section contains a text summary and a… |
-| [`stockx/browse-options`](../models/stockx/browse-options.md) | ~0.01 | sync | Look up valid sort ids and brand aliases before calling search_products or browse_products. |
-| [`stockx/browse-products`](../models/stockx/browse-products.md) | ~0.01 | sync | Walk a catalogue slice by category, brand, size, price range or gender instead of free text. |
-| [`stockx/get-price-levels`](../models/stockx/get-price-levels.md) | ~0.01 | sync | Market depth for a product or one size variant. |
-| [`stockx/get-product`](../models/stockx/get-product.md) | ~0.01 | sync | Price and market check for one known product. |
-| [`stockx/get-sales`](../models/stockx/get-sales.md) | ~0.01 | sync | Recent sale prices for a product or one size. |
-| [`stockx/search-products`](../models/stockx/search-products.md) | ~0.01 | sync | Find products and their url_key by keyword. |
-| [`stubhub/search`](../models/stubhub/search.md) | ~0.01 | sync | Search public StubHub events by keywords such as an artist, team, venue or city. |
-| [`substack/comments`](../models/substack/comments.md) | examples: 0.002084–0.01042 | sync | List comments, replies, like counts, and commenter profiles from a specific Substack post URL. |
-| [`substack/notes`](../models/substack/notes.md) | examples: 0.002084–0.016672 | sync | List short-form notes and restacks for a specific Substack creator using their username or profile URL. |
-| [`substack/post-search`](../models/substack/post-search.md) | example: 0.002876 | sync | Search public Substack posts across all publications by keyword. Returns matching articles with engagement metrics,… |
-| [`substack/posts`](../models/substack/posts.md) | ~0.0444 | sync | Pull posts from any Substack publication by its URL, or pass a single post URL (…/p/slug) to fetch just that one… |
-| [`substack/profile`](../models/substack/profile.md) | example: 0.002084 | sync | Look up account metadata, follower counts, and associated newsletters for any Substack author using their handle or… |
-| [`substack/publication`](../models/substack/publication.md) | example: 0.002084 | sync | Look up profile metadata and author information for a Substack newsletter using its URL. |
-| [`substack/search`](../models/substack/search.md) | examples: 0.002084–0.006252 | sync | Search Substack newsletters and creator profiles using a keyword query. |
-| [`successfactors/get-job`](../models/successfactors/get-job.md) | ~0.01 | sync | With a pasted SuccessFactors posting URL (https://{site}/[...]/job/{slug}/{id}/), or career_site plus a search_jobs… |
-| [`successfactors/search-jobs`](../models/successfactors/search-jobs.md) | ~0.01 | sync | Start here with any career-site URL running on SAP SuccessFactors / jobs2web (rmkcdn.successfactors.com assets,… |
-| [`sunbiz/entity`](../models/sunbiz/entity.md) | ~0.01 | sync | Look up a Florida corporate registration by document number. |
-| [`sunbiz/fictitious-name`](../models/sunbiz/fictitious-name.md) | ~0.01 | sync | Resolve a DBA registration number from fictitious_names or fictitious_names_by_owner to its owning entity or individual. |
-| [`sunbiz/fictitious-name-events`](../models/sunbiz/fictitious-name-events.md) | ~0.01 | sync | Inspect the amendments filed against a DBA registration; the detail function's events_filed says whether any exist. |
-| [`sunbiz/fictitious-names`](../models/sunbiz/fictitious-names.md) | ~0.01 | sync | Find a Florida trade name / DBA and the registration number behind it; then call fictitious_name for the owner entity. |
-| [`sunbiz/fictitious-names-by-owner`](../models/sunbiz/fictitious-names-by-owner.md) | ~0.01 | sync | Reverse lookup: from a Florida entity (document number or FEI/EIN) to the trade names it operates under. |
+| [`golfnow/facility-tee-times`](../models/golfnow/facility-tee-times.md) | ~0.01 | sync | Availability and displayed prices for a known `facility_id` on one day. |
+| [`golfnow/search-courses`](../models/golfnow/search-courses.md) | ~0.01 | sync | Find a `facility_id` from a course name; every id-keyed function needs one. |
+| [`golfnow/suggest-locations`](../models/golfnow/suggest-locations.md) | ~0.01 | sync | Turn a place name into latitude/longitude for `courses_near`. |
+| [`golfnow/tee-time-rates`](../models/golfnow/tee-time-rates.md) | ~0.01 | sync | Expand `has_more_rates` on a `facility_tee_times` row. |
+| [`goodreads/author`](../models/goodreads/author.md) | ~0.01 | sync | Pass an author id or URL (book.authors[].author_id). |
+| [`goodreads/author-books`](../models/goodreads/author-books.md) | ~0.01 | sync | An author's bibliography with ratings, most popular first. |
+| [`goodreads/book`](../models/goodreads/book.md) | ~0.01 | sync | Ratings, genres, series and identifiers for one book. |
+| [`goodreads/book-reviews`](../models/goodreads/book-reviews.md) | ~0.01 | sync | What readers say about a book beyond the average rating. |
+| [`goodreads/choice-awards`](../models/goodreads/choice-awards.md) | ~0.01 | sync | Readers' book-of-the-year picks by genre. |
+| [`goodreads/list-books`](../models/goodreads/list-books.md) | ~0.01 | sync | Community-voted book lists such as 'Best Books Ever' (list 1). |
+| [`goodreads/quotes`](../models/goodreads/quotes.md) | ~0.01 | sync | Pass exactly one of `book` (id, URL or ISBN) or `author` (id or URL). |
+| [`goodreads/search-books`](../models/goodreads/search-books.md) | ~0.01 | sync | Find the Goodreads book id for a title or author before calling book, book_reviews or quotes. |
+| [`goodreads/series`](../models/goodreads/series.md) | ~0.01 | sync | Reading order and ratings across a series. |
+| [`google-flights/autocomplete`](../models/google-flights/autocomplete.md) | 0.01 / call | sync | Get Google Flights airport and city suggestions for a partial place name, with IATA codes and location IDs. |
+| [`google-flights/calendar`](../models/google-flights/calendar.md) | 0.01 / call | sync | Get the lowest Google Flights fare for each departure date in a range between two airports, for one-way or round trips. |
+| [`google-flights/deals`](../models/google-flights/deals.md) | 0.01 / call | sync | Find discounted Google Flights fares from a departure airport, with destination, price, discount, dates and airline. |
+| [`google-flights/search`](../models/google-flights/search.md) | 0.015 / call | sync | Google Flights itineraries for a route and date: airlines, times, stops, durations, prices and price insights. |
+| [`google-hotels/autocomplete`](../models/google-hotels/autocomplete.md) | 0.01 / call | sync | Get Google Hotels destination and property suggestions for a partial name, with property tokens for hotel lookups. |
+| [`google-hotels/photos`](../models/google-hotels/photos.md) | 0.01 / call | sync | Get photos of a hotel on Google Hotels by property token, with image URLs, categories and paging. |
+| [`google-hotels/price-calendar`](../models/google-hotels/price-calendar.md) | 0.01 / call | sync | Get the nightly price of a hotel on Google Hotels for each date in a range, by property token and guest count. |
+| [`google-hotels/reviews`](../models/google-hotels/reviews.md) | 0.01 / call | sync | Get guest reviews for a hotel on Google Hotels by property token, with rating, text, date, source and category filters. |
+| [`google-hotels/search`](../models/google-hotels/search.md) | 0.015 / call | sync | Google Hotels results for a destination and stay dates: hotels, nightly rates, ratings, amenities and offers. |
+| [`google-maps/autocomplete`](../models/google-maps/autocomplete.md) | 0.01 / call | sync | Get Google Maps search box suggestions for a partial query near a location, with place names, addresses and place IDs. |
+| [`google-maps/contributor-reviews`](../models/google-maps/contributor-reviews.md) | 0.00015 / call | async | Get up to 200 reviews written by one Google Maps contributor. |
+| [`google-maps/directions`](../models/google-maps/directions.md) | 0.01 / call | sync | Get Google Maps directions between two places by car, transit, walking, cycling or flight, with routes, distance,… |
+| [`google-maps/order-providers`](../models/google-maps/order-providers.md) | 0.01 / call | sync | Get online delivery and pickup ordering options for Google Maps locations using a Knowledge Graph ID. |
+| [`google-maps/photo-metadata`](../models/google-maps/photo-metadata.md) | 0.00015 / call | sync | Contributor, place, coordinates, type and date of one Google Maps photo by its data ID. |
+| [`google-maps/photos`](../models/google-maps/photos.md) | 0.01 / call | sync | Get photos of a Google Maps place by data ID, with image URLs, categories and paging. |
+| [`google-maps/place-menu`](../models/google-maps/place-menu.md) | 0.01 / call | sync | Retrieve full restaurant menus, categories, dish descriptions, prices, and photo highlights using a Google place menu… |
+| [`google-maps/posts`](../models/google-maps/posts.md) | 0.01 / call | sync | Get the owner posts and updates published on a Google Maps place by data ID, with text, images, date and links. |
+| [`google-maps/reviews`](../models/google-maps/reviews.md) | 0.00015 / call | async | Get Google Maps reviews for one place with sorting, filtering, and paging. |
+| [`google-maps/reviews-profile`](../models/google-maps/reviews-profile.md) | example: 0.002084 | sync | Retrieve comprehensive business details, ratings, review summaries, and preview reviews from a Google Maps place URL. |
+| [`google-maps/search`](../models/google-maps/search.md) | 0.01 / call | sync | Search places on Google Maps by keyword around a location, with name, rating, reviews, address, hours, phone, website,… |
+| [`google-maps/search-nearby`](../models/google-maps/search-nearby.md) | ~0.0013 | sync | Search for places around an exact latitude and longitude on Google Maps. Returns up to 20 matching locations with… |
+| [`google-maps/table-reservation`](../models/google-maps/table-reservation.md) | 0.01 / call | sync | Retrieve dining reservation time slots, party size options, and booking links for venues on Google Maps using a… |
+| [`google-maps/traffic`](../models/google-maps/traffic.md) | 0.01 / call | sync | List real-time road incidents such as crashes, road closures, and construction zones within a specified geographic… |
+| [`google-news/article-link`](../models/google-news/article-link.md) | example: 0.001 | sync | Look up the original news website link and domain behind a Google News article URL. |
+| [`google-news/breaking-news`](../models/google-news/breaking-news.md) | example: 0.009584 | sync | List breaking news articles across multiple topics combined into a single chronological feed. Filter results by… |
+| [`google-news/editions`](../models/google-news/editions.md) | example: 0.0045 | sync | List supported country and language edition pairs alongside available topics for Google News. |
+| [`google-news/entity-news`](../models/google-news/entity-news.md) | example: 0.009584 | sync | List Google News articles about a specific person, company, or location using a Google entity ID. Filter stories by… |
+| [`google-news/local-news`](../models/google-news/local-news.md) | example: 0.024 | sync | List local news stories from Google News for a specific city, state, or region. It takes a location name along with… |
+| [`google-news/publication-news`](../models/google-news/publication-news.md) | example: 0.009584 | sync | List recent news articles from a specific media domain, filtered by keyword, edition, and time window. |
+| [`google-news/story-coverage`](../models/google-news/story-coverage.md) | example: 0.009584 | sync | List news articles from multiple media outlets covering a specific story using its story identifier or link. |
+| [`google-news/top-headlines`](../models/google-news/top-headlines.md) | example: 0.009584 | sync | List current top stories from the Google News home page for a designated country and language edition. |
+| [`google-news/topic-sections`](../models/google-news/topic-sections.md) | example: 0.0045 | sync | List the sections available under a specific Google News topic. Provide either a standard topic name or a unique topic… |
+| [`google-news/topics`](../models/google-news/topics.md) | example: 0.0045 | sync | Lists the active news sections, standard topic categories, and featured story identifiers from a specific Google News… |
+| [`google-play/app-data-safety`](../models/google-play/app-data-safety.md) | example: 0.004791 | sync | Get the declared data safety disclosures, privacy policies, and developer contact details for an Android application… |
+| [`google-play/app-permissions`](../models/google-play/app-permissions.md) | example: 0.004791 | sync | Look up the permissions requested by any Android app on Google Play using its package name. Returns grouped access… |
+| [`google-play/apps`](../models/google-play/apps.md) | 0.00015 / call | sync | Search Google Play apps by keyword or browse categories and top charts, with rating, price and developer. |
+| [`google-play/autocomplete`](../models/google-play/autocomplete.md) | 0.01 / call | sync | Get autocomplete query suggestions from the Google Play Store search box based on a partial or full search term. |
+| [`google-play/book-author`](../models/google-play/book-author.md) | example: 0.009 | sync | Get profile details, biography, and a catalog of titles for a Google Play Books author using an author ID or profile… |
+| [`google-play/book-categories`](../models/google-play/book-categories.md) | example: 0.0045 | sync | List book categories and subcategories on Google Play for a specified country and language. |
+| [`google-play/books`](../models/google-play/books.md) | 0.00015 / call | sync | Search Google Play ebooks and audiobooks by keyword or browse categories and charts. |
+| [`google-play/bulk-metrics`](../models/google-play/bulk-metrics.md) | example: 0.017271 | sync | Get keyword performance metrics and shared ranking keywords for multiple Google Play apps using package names. |
+| [`google-play/competitors`](../models/google-play/competitors.md) | example: 0.017271 | sync | List competitor application package IDs and keyword overlap metrics for a specified Android app in the US Google Play… |
+| [`google-play/developer-apps`](../models/google-play/developer-apps.md) | example: 0.003583 | sync | List all Google Play applications released by a specific developer using their numeric developer ID or exact store name. |
+| [`google-play/games`](../models/google-play/games.md) | 0.00015 / call | sync | Search Google Play games by keyword or browse game categories and top charts. |
+| [`google-play/keyword-intersection`](../models/google-play/keyword-intersection.md) | example: 0.017271 | sync | List search keywords that multiple Android apps rank for simultaneously in the US Google Play store. Provide between… |
+| [`google-play/keywords-for-app`](../models/google-play/keywords-for-app.md) | example: 0.017271 | sync | Get search keyword rankings for an Android application in the Google Play US store using its package name or store URL. |
+| [`google-play/movies`](../models/google-play/movies.md) | 0.00015 / call | async | Search or browse movies, TV shows, episodes, categories, and charts on Google Play. |
+| [`google-play/product`](../models/google-play/product.md) | 0.00015 / call | sync | Details of a Google Play app, game, ebook, audiobook or movie by product ID: rating, downloads, price, developer and… |
+| [`google-play/reviews`](../models/google-play/reviews.md) | 0.00015 / call (free quota) | async | Get Google Play reviews for a product with rating, sort, platform, and paging. |
+| [`google-play/search-suggest`](../models/google-play/search-suggest.md) | example: 0.011 | sync | Get autocomplete suggestions and search rankings from the Google Play search box for a partial query. Returns… |
+| [`google-play/similar-apps`](../models/google-play/similar-apps.md) | example: 0.004791 | sync | List applications that Google Play suggests as similar to a given Android app package. |
+| [`google-shopping/immersive-product`](../models/google-shopping/immersive-product.md) | 0.01 / call | sync | Get the full Google Shopping product view by page token: specifications, ratings, reviews and offers from each store… |
+| [`google-shopping/product`](../models/google-shopping/product.md) | 0.00015 / call | sync | One Google Shopping product's merchant offers, prices, specifications, reviews and related products. |
+| [`google-shopping/search`](../models/google-shopping/search.md) | 0.015 / call | async | Search Google Shopping by keyword: product title, price, old price, store, rating, reviews, delivery and product ID,… |
+| [`google/ads`](../models/google/ads.md) | 0.01 / call | sync | Get the paid ads Google shows for a query in a location, with advertiser, headline, description, displayed link,… |
+| [`google/ads-transparency`](../models/google/ads-transparency.md) | 0.015 / call | sync | Ads an advertiser is running on Google, from the Ads Transparency Center: creatives, formats, first and last shown… |
+| [`google/ads-transparency-ad-detail`](../models/google/ads-transparency-ad-detail.md) | example: 0.002396 | sync | Get detailed metadata, geographic reach, targeting criteria, and creative assets for a specific advertisement from the… |
+| [`google/ads-transparency-ad-details`](../models/google/ads-transparency-ad-details.md) | ~0.0012 | sync | Look up details for a single ad from the Google Ads Transparency Center using its URL. Returns ad formats, run dates,… |
+| [`google/ads-transparency-advertiser-detail`](../models/google/ads-transparency-advertiser-detail.md) | example: 0.002396 | sync | Look up full profile details, verification status, and annual ad volume estimates for an advertiser on Google's Ads… |
+| [`google/ads-transparency-advertiser-search`](../models/google/ads-transparency-advertiser-search.md) | ~0.0012 | sync | Search the Google Ads Transparency Center by company name or keyword. Returns matching advertiser identifiers, entity… |
+| [`google/ads-transparency-political-ads`](../models/google/ads-transparency-political-ads.md) | example: 0.011 | sync | List election and political ads from the Google Ads Transparency Center for specified regions, advertisers, or… |
+| [`google/ads-transparency-political-stats`](../models/google/ads-transparency-political-stats.md) | example: 0.009 | sync | Get aggregate political and election ad metrics across specified regions, including total spend, format breakdowns,… |
+| [`google/ads-transparency-removed-ad-detail`](../models/google/ads-transparency-removed-ad-detail.md) | example: 0.025001 | sync | Look up enforcement and targeting details for an ad taken down from Google Ads using its ad identifier or URL. |
+| [`google/ads-transparency-removed-ads`](../models/google/ads-transparency-removed-ads.md) | example: 0.118791 | sync | List ads taken down by Google for violating advertising policies, ordered from newest to oldest. Provide an optional… |
+| [`google/ads-transparency-search-suggest`](../models/google/ads-transparency-search-suggest.md) | example: 0.0045 | sync | Search for advertiser and domain suggestions from the Google Ads Transparency Center using a keyword query. |
+| [`google/ai-mode`](../models/google/ai-mode.md) | ~0.002 | sync | Ask Google AI Mode a prompt and receive the cited answer it generates. AI Mode composes the answer at search time, so… |
+| [`google/ai-overview`](../models/google/ai-overview.md) | ~0.0015 | sync | Ask Google Search a prompt and receive the AI Overview it generated for that scrape, with every source Google listed.… |
+| [`google/autocomplete`](../models/google/autocomplete.md) | 0.01 / call | sync | Get Google search box suggestions for a partial query, localized by country and language. |
+| [`google/books`](../models/google/books.md) | 0.01 / call | sync | Search Google Books by keyword and get titles, authors, snippets, publication info and preview links. |
+| [`google/events`](../models/google/events.md) | 0.01 / call | sync | Search events listed on Google by keyword and place, with title, date, venue, address, ticket links and thumbnails. |
+| [`google/finance`](../models/google/finance.md) | 0.01 / call | sync | Get a Google Finance quote page for a ticker such as GOOGL:NASDAQ: price, movement, key stats, financials, news and… |
+| [`google/finance-autocomplete`](../models/google/finance-autocomplete.md) | 0.01 / call | sync | Get Google Finance ticker suggestions for a partial company name or symbol, with exchange and instrument type. |
+| [`google/finance-markets`](../models/google/finance-markets.md) | 0.01 / call | sync | List Google Finance market movers and overviews such as indexes, most active, gainers, losers, crypto and currencies,… |
+| [`google/forums`](../models/google/forums.md) | 0.01 / call | sync | Get Google's Forums results for a query: discussion threads from Reddit, Quora and other forums with title, snippet,… |
+| [`google/gemini-answer`](../models/google/gemini-answer.md) | 0.01 / call | sync | Get the answer Google Gemini gives for a question in the Gemini web app, with answer text, cited sources and a token… |
+| [`google/images`](../models/google/images.md) | ~0.00085 | sync | Run a Google Images search and get structured results: image URLs, dimensions, titles, and source pages. |
+| [`google/job`](../models/google/job.md) | ~0.00085 | sync | Fetch detailed information for a single job opening using a listing token from a search result. Returns full job… |
+| [`google/jobs`](../models/google/jobs.md) | 0.01 / call | sync | Search job listings aggregated by Google Jobs with title, company, location, posting date, salary and apply links,… |
+| [`google/lens`](../models/google/lens.md) | ~0.00085 | sync | Reverse image search: find web pages and visual matches for an image URL. |
+| [`google/local`](../models/google/local.md) | 0.01 / call | sync | Search local businesses on Google by keyword and location, with name, rating, reviews, address, hours, phone and place… |
+| [`google/local-services`](../models/google/local-services.md) | 0.01 / call | sync | Search local service advertisements, business ratings, contact phone numbers, and operating hours by trade query and… |
+| [`google/news`](../models/google/news.md) | 0.01 / call | sync | Search Google News by keyword, topic or publication and get headlines with source, date, thumbnail and story clusters,… |
+| [`google/patent-details`](../models/google/patent-details.md) | 0.01 / call | sync | Get a Google Patents record by patent ID with title, abstract, claims, inventors, assignees, dates, classifications,… |
+| [`google/patents`](../models/google/patents.md) | ~0.00085 | sync | Search Google Patents with title, patent number, inventor, assignee, key dates, and PDF link. |
+| [`google/places-sites`](../models/google/places-sites.md) | 0.01 / call | sync | Retrieve directories, guides, and place comparison results from the Google Places sites tab for a target search query. |
+| [`google/related-questions`](../models/google/related-questions.md) | 0.01 / call | sync | Retrieve additional People Also Ask questions from Google search results using a continuation token. |
+| [`google/resolve-links`](../models/google/resolve-links.md) | ~0.0005 | sync | Look up destination web addresses from Google redirect links found in search, video, jobs, or AI Overview results.… |
+| [`google/reverse-image`](../models/google/reverse-image.md) | 0.01 / call | sync | Search Google using an image link to retrieve matching web pages and related visual search results. Accepts an image… |
+| [`google/scholar`](../models/google/scholar.md) | ~0.00085 | sync | Search Google Scholar for academic papers with title, authors, citation count, and PDF link. |
+| [`google/scholar-author`](../models/google/scholar-author.md) | 0.01 / call | sync | Get a Google Scholar author profile by author ID with affiliation, interests, citation counts, h-index, co-authors and… |
+| [`google/scholar-case-law`](../models/google/scholar-case-law.md) | 0.01 / call | sync | Retrieve legal case details from Google Scholar using a case identifier. The response contains court data, citations,… |
+| [`google/search`](../models/google/search.md) | 0.01 / call | sync | Get Google web results for a query with organic results, knowledge graph, local pack, top stories, related questions… |
+| [`google/short-videos`](../models/google/short-videos.md) | 0.01 / call | sync | Get Google's Short Videos results for a query: short-form clips from YouTube Shorts, TikTok, Instagram and others with… |
+| [`google/sports`](../models/google/sports.md) | 0.01 / call | sync | Retrieve sports data including schedules, standings, player rosters, and tournament brackets using Google Knowledge… |
+| [`google/translate`](../models/google/translate.md) | 0.01 / call | sync | Translate text with Google Translate between a source and target language code and get the translation with detected… |
+| [`google/travel-explore`](../models/google/travel-explore.md) | 0.01 / call | sync | Explore destinations from a departure airport on Google Travel, with cheapest flight and hotel prices, dates and… |
+| [`google/trends`](../models/google/trends.md) | 0.01 / call | sync | Get Google Trends data for up to five keywords: interest over time, interest by region, related topics and related… |
+| [`google/trends-autocomplete`](../models/google/trends-autocomplete.md) | 0.01 / call | sync | Get Google Trends topic and query suggestions for a keyword, with the topic ID to use in Google Trends lookups. |
+| [`google/trends-trending-now`](../models/google/trends-trending-now.md) | 0.01 / call | sync | List searches trending right now on Google in a country, with search volume, growth, start time and related queries,… |
+| [`google/videos`](../models/google/videos.md) | ~0.00085 | sync | Search Google for video results (YouTube and others) with title, link, thumbnail, and source. |
+| [`gotracker-ca/lines`](../models/gotracker-ca/lines.md) | ~0.01 | sync | Look up station and line codes for the other functions, list the stations on a line, or map a trip number to its line. |
+| [`gotracker-ca/station-alerts`](../models/gotracker-ca/station-alerts.md) | ~0.01 | sync | Are there service changes or notices affecting a GO station. |
+| [`gotracker-ca/station-departures`](../models/gotracker-ca/station-departures.md) | ~0.01 | sync | When is the next GO train from a station, is it late, and which track. |
+| [`gotracker-ca/train-positions`](../models/gotracker-ca/train-positions.md) | ~0.01 | sync | Where is my GO train now, how late are trains on a line, or which trains are running. |
+| [`gotracker-ca/trip-detail`](../models/gotracker-ca/trip-detail.md) | ~0.01 | sync | How late is trip 1620 at each stop, or when did a train reach a station. |
+| [`gotracker-ca/union-departures`](../models/gotracker-ca/union-departures.md) | ~0.01 | sync | Which platform is my GO train at Union, or what leaves Union next on a line. |
+| [`gov-br/list-agencies`](../models/gov-br/list-agencies.md) | ~0.01 | sync | Search Brazilian federal agency portals hosted on gov.br with an optional query to retrieve agency names,… |
+| [`gov-br/list-news`](../models/gov-br/list-news.md) | ~0.01 | sync | To see what a Brazilian federal agency or ministry has published recently (Receita Federal tax and customs news,… |
+| [`gov-br/read-page`](../models/gov-br/read-page.md) | ~0.01 | sync | Pull full content, metadata, and linked file attachments from any gov.br webpage by submitting a target URL and… |
+| [`gov-contracts/au-contracts`](../models/gov-contracts/au-contracts.md) | example: 0.024 | sync | List recently released Australian federal government contracts within a chosen date range of up to 31 days. |
+| [`gov-contracts/cl-tender-detail`](../models/gov-contracts/cl-tender-detail.md) | example: 0.002396 | sync | Retrieve comprehensive metadata for a single Chilean public procurement tender using its tender identifier, OCID, or… |
+| [`gov-contracts/cl-tenders`](../models/gov-contracts/cl-tenders.md) | example: 0.0045 | sync | List public tender identifiers and official reference URLs for Chilean government procurement by month and year. |
+| [`gov-contracts/eu-awards`](../models/gov-contracts/eu-awards.md) | example: 0.019188 | sync | Search EU and EEA public contract award notices by country, CPV classification, date range, or keyword. Returns… |
+| [`gov-contracts/eu-tender-detail`](../models/gov-contracts/eu-tender-detail.md) | example: 0.002876 | sync | Look up details for an EU public procurement notice using its TED notice number or URL. Returns buyer details, tender… |
+| [`gov-contracts/pl-tender-detail`](../models/gov-contracts/pl-tender-detail.md) | example: 0.002396 | sync | Look up full details for a Polish public procurement notice using its BZP number. |
+| [`gov-contracts/pl-tenders`](../models/gov-contracts/pl-tenders.md) | example: 0.024 | sync | Search public procurement notices from the Polish BZP bulletin by keyword, CPV code, buyer name, or publication date… |
+| [`gov-contracts/ua-recent-tenders`](../models/gov-contracts/ua-recent-tenders.md) | example: 0.0045 | sync | List recently modified public procurement tenders from Ukraine with an optional row count limit. |
+| [`gov-contracts/ua-tender-detail`](../models/gov-contracts/ua-tender-detail.md) | example: 0.002396 | sync | Look up detailed procurement information for a single Ukrainian Prozorro tender by its 32-character internal… |
+| [`gov-contracts/ua-tenders`](../models/gov-contracts/ua-tenders.md) | example: 0.028791 | sync | Search Ukrainian public tenders on Prozorro by keyword, buyer name, or notice ID. Returns procurement details… |
+| [`gov-contracts/uk-tenders`](../models/gov-contracts/uk-tenders.md) | example: 0.024 | sync | Search UK public procurement notices from Contracts Finder by keyword, date range, or procurement stage. |
+| [`gov-contracts/us-agencies`](../models/gov-contracts/us-agencies.md) | example: 0.003 | sync | List top-level United States federal agencies with their current fiscal year budget authority, obligations, and… |
+| [`gov-contracts/us-grant-detail`](../models/gov-contracts/us-grant-detail.md) | example: 0.001437 | sync | Get comprehensive details for a specific United States federal funding opportunity using its opportunity identifier or… |
+| [`gov-contracts/us-grants`](../models/gov-contracts/us-grants.md) | example: 0.019188 | sync | Search federal funding opportunities from Grants.gov using keywords, agency codes, funding categories, and opportunity… |
+| [`gov-contracts/us-spending-by-agency`](../models/gov-contracts/us-spending-by-agency.md) | example: 0.024 | sync | List federal award totals aggregated by awarding agency across optional date ranges, categories, and keyword filters. |
+| [`gov-contracts/us-spending-by-industry`](../models/gov-contracts/us-spending-by-industry.md) | example: 0.024 | sync | List total United States federal contract spending aggregated by NAICS industry code. Filter results by award… |
+| [`gov-contracts/us-spending-by-product`](../models/gov-contracts/us-spending-by-product.md) | example: 0.024 | sync | List total federal contract spending aggregated and ranked by Product and Service Code for specified date ranges or… |
+| [`gov-contracts/us-spending-by-state`](../models/gov-contracts/us-spending-by-state.md) | example: 0.067188 | sync | Get federal award totals, population counts, and per-capita spending figures across US states and territories. |
+| [`gov-contracts/us-spending-trend`](../models/gov-contracts/us-spending-trend.md) | example: 0.016791 | sync | Get US federal spending totals aggregated by fiscal quarter, month, or fiscal year. Filter results by award category,… |
+| [`gov-contracts/us-top-recipients`](../models/gov-contracts/us-top-recipients.md) | example: 0.024 | sync | List companies and institutions ranked by total federal award amounts for a chosen date range and award category. |
+| [`gov-kr/benefit-detail`](../models/gov-kr/benefit-detail.md) | ~0.01 | sync | After benefit_search or benefit_suggest returned a svc_seq, or when given a plus.gov.kr benefitSrvcDtl URL. |
+| [`gov-kr/benefit-filters`](../models/gov-kr/benefit-filters.md) | ~0.01 | sync | Before benefit_search with a region, field or situation filter. |
+| [`gov-kr/benefit-search`](../models/gov-kr/benefit-search.md) | ~0.01 | sync | Search South Korean public benefit programs by keyword, province, district, or category code to retrieve service IDs… |
+| [`gov-kr/benefit-suggest`](../models/gov-kr/benefit-suggest.md) | ~0.01 | sync | Resolve a partial or colloquial benefit name to a svc_seq for benefit_detail. |
+| [`gov-kr/service-detail`](../models/gov-kr/service-detail.md) | ~0.01 | sync | After service_search returned srvc_id/type_sn, or when given a plus.gov.kr searchdtl URL or a www.gov.kr… |
+| [`gov-kr/service-search`](../models/gov-kr/service-search.md) | ~0.01 | sync | Find an administrative service (certificate, registration, application) by keyword; then call service_detail with… |
+| [`gov-pl/get-page`](../models/gov-pl/get-page.md) | ~0.002 | sync | Reading the full text, publication date, summary, and links of a specific gov.pl page. |
+| [`gov-pl/list-ministries`](../models/gov-pl/list-ministries.md) | ~0.002 | sync | Discovering official Polish ministries, their portal slugs, and ministry URLs. |
 
-Page 22 of 30 · [All api ranges](../INDEX.md#api) · [Previous page](api-21.md) · [Next page](api-23.md)
+Page 22 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-21.md) · [Next page](api-23.md)

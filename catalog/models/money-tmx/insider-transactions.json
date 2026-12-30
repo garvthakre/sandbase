@@ -1,0 +1,63 @@
+{
+  "name": "money-tmx/insider-transactions",
+  "display_name": "TMX Money Insider Transactions",
+  "type": "api",
+  "vendor": "TMX Money",
+  "vendor_slug": "money-tmx",
+  "description": "You need who the insiders (directors, officers, major holders) of a TSX/TSXV company are and what they traded.",
+  "tags": [
+    "api",
+    "money-tmx",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "money-tmx",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/money-tmx/insider-transactions"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "symbol"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 50,
+        "description": "Maximum rows returned (newest first)."
+      },
+      "months": {
+        "type": "number",
+        "example": 3,
+        "description": "Look-back window in months."
+      },
+      "symbol": {
+        "type": "string",
+        "example": "SHOP",
+        "description": "Symbol as shown on money.tmx.com: TSX/TSXV ticker (SHOP, RY, BAM.A), `:US` for a US listing (SHOP:US), `^` for an index (^TSX), `$` for FX ($CADUSD). Pattern: ^[A-Za-z0-9.^$/:-]{1,24}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# TMX Money Insider Transactions API\n\nThis API returns SEDI insider trading records for Canadian-listed equities, covering transactions by directors, senior officers, and major shareholders. Each record details trade dates, transaction types, execution prices, quantities, and post-trade holdings. Requests require a ticker symbol and accept optional parameters to configure the look-back window and row limits.\n\n## Use cases\n\n- Tracking open-market stock purchases and sales by corporate executives to evaluate insider sentiment.\n- Identifying active directors and officers of a TSX or TSXV issuer based on recent reporting history.\n- Monitoring equity compensation activity, including option exercises and share plan dispositions.\n- Auditing changes in beneficial ownership stakes and resulting share balances following regulatory disclosures.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/money-tmx/insider-transactions\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"symbol\": \"SHOP\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Maximum rows returned (newest first). |\n| `months` | number | No | Look-back window in months. |\n| `symbol` | string | Yes | Symbol as shown on money.tmx.com: TSX/TSXV ticker (SHOP, RY, BAM.A), `:US` for a US listing (SHOP:US), `^` for an index (^TSX), `$` for FX ($CADUSD). Pattern: ^[A-Za-z0-9.^$/:-]{1,24}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 50,\n  \"months\": 3,\n  \"observed_at_ms\": 1798477674778,\n  \"source_url\": \"https://money.tmx.com/en/quote/SHOP/insider-activity\",\n  \"symbol\": \"SHOP\",\n  \"total_available\": 219,\n  \"transactions\": [\n    {\n      \"amount\": -1000,\n      \"amount_owned\": 6177,\n      \"date\": \"2026-12-24\",\n      \"filer\": \"Finkelstein, Harley Michael\",\n      \"filing_date\": \"2026-12-24\",\n      \"form\": \"sedi\",\n      \"insider_number\": \"HFINKEL001\",\n      \"insider_since\": \"2015-05-20\",\n      \"market_value\": -183001.5,\n      \"price\": 183.0015,\n      \"price_currency\": \"USD\",\n      \"registered_holder\": null,\n      \"relationship\": \"Senior Officer of Issuer\",\n      \"security\": \"Subordinate Voting Shares Class A Subordinate Voting Shares\",\n      \"transaction_id\": \"4825066\",\n      \"transaction_type\": \"Acquisition or disposition under a purchase/ownership plan\",\n      \"transaction_type_code\": 6\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total_available` | Total count of insider transactions matching the requested look-back window. |\n| `transactions[].filer` | Full name of the reporting insider. |\n| `transactions[].relationship` | Position or role of the filer relative to the company, such as Senior Officer or Director. |\n| `transactions[].insider_since` | Date the individual first registered as an insider for the issuer, formatted as YYYY-MM-DD. |\n| `transactions[].date` | Date the trade took place, formatted as YYYY-MM-DD. |\n| `transactions[].transaction_type` | Descriptive classification of the trade, such as an option exercise or plan acquisition. |\n| `transactions[].amount` | Volume of securities traded, where positive integers denote acquisitions and negative values indicate dispositions. |\n| `transactions[].amount_owned` | Total number of securities held by the insider immediately following the transaction. |\n| `transactions[].price` | Execution price per security in the currency defined by price_currency. |\n| `transactions[].market_value` | Total monetary value of the transaction, expressed as a negative number for dispositions and positive for acquisitions. |\n\n## Notes\n\n- Symbols follow TMX conventions, such as SHOP, BAM.A for share classes, and SHOP:US for dual-listed US shares.\n- Results are returned in reverse chronological order; if total_available is larger than count, the response represents a truncated subset capped by limit.\n- To retrieve related issuer background data or regulatory documents, use [money-tmx/company-profile](/apis/money-tmx/company-profile) and [money-tmx/filings](/apis/money-tmx/filings).\n- Data comes from TMX Money and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/money-tmx/insider-transactions",
+  "created_at": "2026-12-28T15:02:55.882Z"
+}

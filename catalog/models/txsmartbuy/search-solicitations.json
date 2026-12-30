@@ -1,0 +1,89 @@
+{
+  "name": "txsmartbuy/search-solicitations",
+  "display_name": "Texas SmartBuy ESBD Search Solicitations",
+  "type": "api",
+  "vendor": "Texas SmartBuy ESBD",
+  "vendor_slug": "txsmartbuy",
+  "description": "Finding Texas state procurement opportunities and their public ids before calling get_solicitation.",
+  "tags": [
+    "api",
+    "txsmartbuy",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "txsmartbuy",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/txsmartbuy/search-solicitations"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page; 24 rows per page (fixed by the site). Use next_page from the previous call."
+      },
+      "status": {
+        "type": "string",
+        "description": "Site status code: 1 Posted, 2 Awarded, 3 Posting Cancelled, 5 Closed, 6 Addendum Posted, 10 Expired (pre-solicitations), 11 No Award. Pattern: ^[0-9]{1,2}$."
+      },
+      "keyword": {
+        "type": "string",
+        "description": "Free-text keyword. On the solicitation list a keyword with no other filter scans every notice and takes about 65 s upstream, more than a hosted call allows: such a search is refused with invalid_input (code too_broad) unless the call budget fits it. Combine it with status (1 = Posted answers in seconds), agency_number, nigp_code, solicitation_id or a posted_from/posted_to range (about 10 s per year covered)."
+      },
+      "nigp_code": {
+        "type": "string",
+        "description": "NIGP class (3 digits) or class-item (5 digits) code, e.g. 925 or 92500 (see list_nigp_codes). Pattern: ^[0-9]{3}([0-9]{2})?$."
+      },
+      "posted_to": {
+        "type": "string",
+        "description": "Posting-date upper bound, YYYY-MM-DD (Texas local). Requires posted_from. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "notice_type": {
+        "type": "string",
+        "example": "solicitation",
+        "description": "Which ESBD list to search: solicitations (default) or pre-solicitation notices."
+      },
+      "posted_from": {
+        "type": "string",
+        "description": "Posting-date lower bound, YYYY-MM-DD (Texas local). Requires posted_to. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "agency_number": {
+        "type": "string",
+        "description": "Texas agency / SmartBuy member number, e.g. 529 (see list_agencies; the suffix of agency_name). Pattern: ^[A-Za-z0-9]+$."
+      },
+      "solicitation_id": {
+        "type": "string",
+        "description": "Exact public solicitation id, e.g. HHS0017399v3."
+      },
+      "include_presolicitations": {
+        "type": "boolean",
+        "example": false,
+        "description": "Solicitation list only: also include pre-solicitation notices (the site's includePreSolicitation flag)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Texas SmartBuy ESBD Search Solicitations API\n\nSearches procurement solicitations and pre-solicitation notices published on the Texas Electronic State Business Daily (ESBD). Results return in reverse chronological order at 24 records per page. Searches accept filters including keyword, posting date range, state agency ID, status code, and NIGP commodity code.\n\n## Use cases\n\n- Discover active Texas state government bidding opportunities matching specific NIGP commodity codes.\n- Retrieve public solicitation IDs for an agency to fetch complete documentation using [txsmartbuy/get-solicitation](/apis/txsmartbuy/get-solicitation).\n- Monitor newly posted advance notices by querying with notice_type set to presolicitation.\n- Track status updates and addenda on specific solicitations within a defined posting date window.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/txsmartbuy/search-solicitations\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `agency_number` | string | No | Texas agency / SmartBuy member number, e.g. 529 (see list_agencies; the suffix of agency_name). Pattern: ^[A-Za-z0-9]+$. |\n| `include_presolicitations` | boolean | No | Solicitation list only: also include pre-solicitation notices (the site's includePreSolicitation flag). |\n| `keyword` | string | No | Free-text keyword. On the solicitation list a keyword with no other filter scans every notice and takes about 65 s upstream, more than a hosted call allows: such a search is refused with invalid_input (code too_broad) unless the call budget fits it. Combine it with status (1 = Posted answers in seconds), agency_number, nigp_code, solicitation_id or a posted_from/posted_to range (about 10 s per year covered). |\n| `nigp_code` | string | No | NIGP class (3 digits) or class-item (5 digits) code, e.g. 925 or 92500 (see list_nigp_codes). Pattern: ^[0-9]{3}([0-9]{2})?$. |\n| `notice_type` | string | No | Which ESBD list to search: solicitations (default) or pre-solicitation notices. |\n| `page` | number | No | 1-based page; 24 rows per page (fixed by the site). Use next_page from the previous call. |\n| `posted_from` | string | No | Posting-date lower bound, YYYY-MM-DD (Texas local). Requires posted_to. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `posted_to` | string | No | Posting-date upper bound, YYYY-MM-DD (Texas local). Requires posted_from. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `solicitation_id` | string | No | Exact public solicitation id, e.g. HHS0017399v3. |\n| `status` | string | No | Site status code: 1 Posted, 2 Awarded, 3 Posting Cancelled, 5 Closed, 6 Addendum Posted, 10 Expired (pre-solicitations), 11 No Award. Pattern: ^[0-9]{1,2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 24,\n  \"items\": [\n    {\n      \"agency_name\": \"Dept Of State Health Services - 537\",\n      \"agency_number\": \"537\",\n      \"cancelled_date\": null,\n      \"created\": \"12/10/2026 5:22 pm\",\n      \"external_url\": null,\n      \"internal_id\": \"581407\",\n      \"last_modified\": \"12/27/2026 10:31 pm\",\n      \"nigp_codes\": [\n        {\n          \"code\": \"26972\",\n          \"description\": \"Miscellaneous Drugs And Pharmaceuticals (Not Otherwise Classified)\"\n        }\n      ],\n      \"notice_type\": \"solicitation\",\n      \"posting_date\": \"12/10/2026\",\n      \"posting_date_iso\": \"2026-12-10\",\n      \"repost_url\": null,\n      \"response_due_date\": \"12/28/2026\",\n      \"response_due_local\": \"2026-12-28T22:30:00\",\n      \"response_due_time\": \"10:30 PM\",\n      \"solicitation_id\": \"HHS0018226\",\n      \"source_url\": \"https://www.txsmartbuy.gov/esbd/HHS0018226\",\n      \"status\": \"Addendum Posted\",\n      \"status_code\": \"6\",\n      \"title\": \"Lentocilin® (benzathine benzylpenicillin tetrahydrate)\"\n    }\n  ],\n  \"next_page\": 2,\n  \"notice_type\": \"solicitation\",\n  \"observed_at_ms\": 1798441750324,\n  \"page\": 1,\n  \"page_size\": 24,\n  \"query\": {\n    \"agency_number\": null,\n    \"include_presolicitations\": false,\n    \"keyword\": null,\n    \"nigp_code\": null,\n    \"notice_type\": \"solicitation\",\n    \"posted_from\": null,\n    \"posted_to\": null,\n    \"solicitation_id\": null,\n    \"status\": null\n  },\n  \"source_url\": \"https://www.txsmartbuy.gov/esbd\",\n  \"time_zone\": \"America/Chicago\",\n  \"total\": 61272\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `items[].solicitation_id` | The unique public identifier for the solicitation, such as HHS0018226. |\n| `items[].agency_number` | The state agency or SmartBuy member number, formatted as a numeric string. |\n| `items[].status_code` | Numeric code indicating the posting status, such as '1' for Posted or '6' for Addendum Posted. |\n| `items[].posting_date_iso` | The date the notice was published, formatted as YYYY-MM-DD. |\n| `items[].response_due_local` | The submission deadline expressed in Texas local time as an ISO 8601 timestamp (YYYY-MM-DDTHH:MM:SS). |\n| `items[].nigp_codes[].code` | The 3-digit class or 5-digit class-item National Institute of Governmental Purchasing commodity code. |\n| `items[].source_url` | The canonical public URL for viewing the notice on the TxSmartBuy ESBD portal. |\n| `next_page` | The 1-based index of the subsequent page of results, or null if no further pages exist. |\n| `total` | Total count of matching solicitations across all pages. |\n\n## Notes\n\n- Pagination is fixed at 24 items per page; advance through records by passing the returned `next_page` value into the `page` parameter.\n- When filtering by date, both `posted_from` and `posted_to` are required and must be provided in YYYY-MM-DD format.\n- Unfiltered `keyword` searches scan the entire notice database and may trigger an invalid_input error; pair keywords with a `status`, `agency_number`, or date range.\n- Use [txsmartbuy/list-agencies](/apis/txsmartbuy/list-agencies) to find valid agency numbers and [txsmartbuy/list-nigp-codes](/apis/txsmartbuy/list-nigp-codes) for commodity codes.\n- Data comes from Texas SmartBuy ESBD and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/txsmartbuy/search-solicitations",
+  "created_at": "2026-12-28T05:32:36.105Z"
+}

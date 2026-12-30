@@ -1,0 +1,55 @@
+{
+  "name": "streeteasy/building",
+  "display_name": "StreetEasy Building",
+  "type": "api",
+  "vendor": "StreetEasy",
+  "vendor_slug": "streeteasy",
+  "description": "Who manages a NYC building, its leasing office, and which rental units are available there now.",
+  "tags": [
+    "api",
+    "streeteasy",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "streeteasy",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/streeteasy/building"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A building or unit URL. Pattern: ^https?://(www\\.)?streeteasy\\.com/building/."
+      },
+      "building": {
+        "type": "string",
+        "example": "the-eugene",
+        "description": "Building slug (the-eugene, 440-west-34-street-new_york) or numeric building id."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# StreetEasy Building API\n\nThis API retrieves building profile data from StreetEasy, including physical characteristics, property management and leasing contacts, policies, and active rental listings. It accepts a building slug, numeric building ID, or a full StreetEasy building or unit URL.\n\n## Use cases\n\n- Look up property management and leasing office contact information for a residential building.\n- Track currently available rental units, listing brokerages, and asking rents within a specific property.\n- Verify NYC municipal identifiers such as the Building Identification Number (BIN) and community district.\n- Analyze rental pricing ranges and inventory distribution broken down by bedroom count.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/streeteasy/building\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"building\": \"the-eugene\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `building` | string | No | Building slug (the-eugene, 440-west-34-street-new_york) or numeric building id. |\n| `url` | string | No | A building or unit URL. Pattern: ^https?://(www\\.)?streeteasy\\.com/building/. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"amenities\": [\n    \"BIKE_ROOM\"\n  ],\n  \"architect\": \"SLCE Architects, LLP\",\n  \"area\": {\n    \"id\": 146,\n    \"name\": \"Hudson Yards\",\n    \"slug\": \"hudson-yards\"\n  },\n  \"available_unit_count\": 13,\n  \"available_units\": [\n    {\n      \"available_at\": \"2027-03-11\",\n      \"beds\": 1,\n      \"full_baths\": 1,\n      \"half_baths\": 0,\n      \"listed_by\": \"LyvWell Apartments NYC\",\n      \"listing_id\": \"5227272\",\n      \"net_effective_rent\": null,\n      \"no_fee\": false,\n      \"price\": 6675,\n      \"sqft\": 694,\n      \"status\": \"ACTIVE\",\n      \"unit\": \"#36H\",\n      \"url\": \"https://streeteasy.com/building/the-eugene/036h\"\n    }\n  ],\n  \"building_id\": \"11373\",\n  \"city\": \"NEW YORK\",\n  \"currency\": \"USD\",\n  \"developer\": \"LyvWell Apartments\",\n  \"floors\": 62,\n  \"latitude\": 40.7523,\n  \"leasing_office\": {\n    \"address\": \"435 West 31st Street, New York, NY 10001\",\n    \"hours\": \"Monday–Friday: 9:00 AM–6:00 PM Saturday–Sunday: 10:00 AM–5:00 PM\",\n    \"name\": \"LyvWell Apartments\",\n    \"phone\": \"+18446209356\"\n  },\n  \"longitude\": -73.9984,\n  \"management_company\": \"LyvWell Apartments NYC\",\n  \"manager\": \"LyvWell Apartments\",\n  \"marketing_team\": \"LyvWell Apartments\",\n  \"name\": \"The Eugene\",\n  \"nyc\": {\n    \"bin\": 1012840,\n    \"building_class\": \"D6\",\n    \"building_class_description\": \"Elevator Apartments, Fireproof - with Stores\",\n    \"community_district\": 104,\n    \"council_district\": 3,\n    \"police_precinct\": 10\n  },\n  \"observed_at_ms\": 1798442102843,\n  \"owner\": null,\n  \"policies\": [\n    \"PETS_ALLOWED\"\n  ],\n  \"rental_availability\": [\n    {\n      \"available_count\": 6,\n      \"bedrooms\": \"0\",\n      \"max_price\": 6860,\n      \"min_price\": 4445,\n      \"unavailable_count\": 189\n    }\n  ],\n  \"residential_units\": 844,\n  \"sales_office\": null,\n  \"slug\": \"the-eugene\",\n  \"state\": \"NY\",\n  \"status\": \"COMPLETED\",\n  \"street\": \"435 West 31st Street\",\n  \"type\": \"RENTAL\",\n  \"url\": \"https://streeteasy.com/building/the-eugene\",\n  \"website\": \"http://www.theeugenenyc.com/?utm_source=street-easy&utm_medium=ils\",\n  \"year_built\": 2017,\n  \"zip_code\": \"10001\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `building_id` | StreetEasy's unique internal identifier for the building. |\n| `nyc.bin` | The NYC Department of Buildings Building Identification Number (BIN). |\n| `leasing_office.phone` | Contact telephone number for the on-site leasing office in E.164 format. |\n| `rental_availability[].min_price` | The lowest current rental price in USD for units with the specified bedroom count. |\n| `available_units[].listing_id` | Unique StreetEasy identifier for the active rental listing. |\n| `available_units[].available_at` | Expected move-in or availability date for the unit formatted as YYYY-MM-DD. |\n| `available_units[].price` | Monthly asking rent for the unit in USD. |\n| `observed_at_ms` | Unix timestamp in milliseconds indicating when the building record was retrieved. |\n\n## Notes\n\n- You can query using either the `building` parameter (slug or numeric ID) or the `url` parameter (a valid `streeteasy.com/building/` URL, including individual unit URLs).\n- To look up individual unit details beyond this summary, use [streeteasy/rental-listing](/apis/streeteasy/rental-listing).\n- Contact fields such as `owner` or `sales_office` return `null` if the building is strictly a rental property or if the data is unpublished.\n- Data comes from StreetEasy and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/streeteasy/building",
+  "created_at": "2026-12-28T05:26:31.888Z"
+}

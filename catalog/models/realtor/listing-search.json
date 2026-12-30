@@ -1,0 +1,149 @@
+{
+  "name": "realtor/listing-search",
+  "display_name": "Realtor.com Property Listings",
+  "type": "api",
+  "vendor": "Realtor.com",
+  "vendor_slug": "realtor",
+  "description": "Search real estate listings on Realtor.com by location with optional filters for price, beds, baths, and property type. Returns normalized property details including address, list price, agent contact info, and media.",
+  "tags": [
+    "api",
+    "realtor",
+    "real-estate"
+  ],
+  "capabilities": [
+    "api",
+    "realtor",
+    "real-estate"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/realtor/listing-search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "location"
+    ],
+    "properties": {
+      "limit": {
+        "type": "integer",
+        "example": 3,
+        "maximum": 25,
+        "minimum": 1,
+        "description": "Maximum number of results to return (1-25, default 25). You are billed per result returned, so a lower limit costs less."
+      },
+      "bedsMin": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Minimum number of bedrooms (e.g. 3)."
+      },
+      "keyword": {
+        "type": "string",
+        "description": "Free-text keyword that must appear in the listing description (e.g. 'pool')."
+      },
+      "bathsMin": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Minimum number of bathrooms (e.g. 2)."
+      },
+      "location": {
+        "type": "string",
+        "example": "Austin, TX",
+        "description": "City, ZIP code, neighborhood or state to search (e.g. Las Vegas, NV)."
+      },
+      "priceMax": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Maximum listing price in USD (e.g. 750000)."
+      },
+      "priceMin": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Minimum listing price in USD (e.g. 250000)."
+      },
+      "searchMode": {
+        "enum": [
+          "for_sale",
+          "sold"
+        ],
+        "type": "string",
+        "default": "for_sale",
+        "description": "Listing type to search: for_sale or sold (e.g. for_sale)."
+      },
+      "propertyTypes": {
+        "type": "array",
+        "items": {
+          "enum": [
+            "single_family",
+            "townhomes",
+            "condo_townhome",
+            "multi_family",
+            "land",
+            "farm",
+            "manufactured",
+            "mobile",
+            "apartment",
+            "coop",
+            "duplex_triplex"
+          ],
+          "type": "string"
+        },
+        "description": "Filter by one or more property types; omit for all types (e.g. [\"single_family\", \"townhomes\"])."
+      },
+      "searchStatuses": {
+        "type": "array",
+        "items": {
+          "enum": [
+            "for_sale",
+            "ready_to_build",
+            "pending",
+            "coming_soon",
+            "contingent"
+          ],
+          "type": "string"
+        },
+        "description": "Listing statuses to include in for_sale mode; omit for active For Sale + Ready to Build. Ignored in sold mode (e.g. [\"for_sale\", \"pending\"])."
+      }
+    },
+    "additionalProperties": false
+  },
+  "response_schema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "model": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "outputs": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "object",
+              "description": "Normalized result for this request."
+            }
+          }
+        }
+      }
+    }
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "usage_based",
+    "note": "Billed per call from metered usage; the reference price is typical.",
+    "reference_price": 0.042
+  },
+  "readme": "# Realtor.com Property Listings API\n\nThis endpoint retrieves real estate property records matching geographic and property criteria from Realtor.com. Each result supplies data on listing prices, addresses, dimensions, bedroom and bathroom counts, broker contacts, and photo links. You provide a location string such as a city, neighborhood, or ZIP code, along with optional numeric ranges and status filters.\n\n## Use cases\n\n- Track active single-family home inventory across target ZIP codes.\n- Identify recently sold residential lots within specific price ranges.\n- Aggregate agent and broker contact information for local market analysis.\n- Filter condominium listings that contain specific keywords like pool or patio.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/realtor/listing-search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"limit\": 3, \"location\": \"Austin, TX\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `location` | string | Yes | City, ZIP code, neighborhood or state to search (e.g. Las Vegas, NV). |\n| `limit` | integer | No | Maximum number of results to return (1-25, default 25). You are billed per result returned, so a lower limit costs less. |\n| `bedsMin` | integer | No | Minimum number of bedrooms (e.g. 3). |\n| `keyword` | string | No | Free-text keyword that must appear in the listing description (e.g. 'pool'). |\n| `bathsMin` | integer | No | Minimum number of bathrooms (e.g. 2). |\n| `priceMax` | integer | No | Maximum listing price in USD (e.g. 750000). |\n| `priceMin` | integer | No | Minimum listing price in USD (e.g. 250000). |\n| `searchMode` | string | No | Listing type to search: for_sale or sold (e.g. for_sale). |\n| `propertyTypes` | array<string> | No | Filter by one or more property types; omit for all types (e.g. [\"single_family\", \"townhomes\"]). |\n| `searchStatuses` | array<string> | No | Listing statuses to include in for_sale mode; omit for active For Sale + Ready to Build. Ignored in sold mode (e.g. [\"for_sale\", \"pending\"]). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"data\": {\n    \"items\": [\n      {\n        \"addressLine\": \"14812 Avery Ranch Blvd Apt 20\",\n        \"agentEmail\": \"saekyungkim100@gmail.com\",\n        \"agentName\": \"Sae Kim\",\n        \"agentPhone\": \"(703) 303-5676\",\n        \"baths\": \"3.0\",\n        \"beds\": 3,\n        \"brokerName\": \"Msa Realty, Llc\",\n        \"city\": \"Austin\",\n        \"country\": \"US\",\n        \"county\": \"Williamson\",\n        \"createdUtc\": 1798500747,\n        \"description\": \"Location, location, location! Move-in ready 3-bedroom townhome-style condo in sought-after Avery Ranch! Enjoy an open living area with a fireplace, dining, a...\",\n        \"garageSpaces\": 2,\n        \"image\": \"http://ap.rdcpix.com/783aeac7fc3fd75873ed522b944a5a56l-m1948022299s.jpg\",\n        \"images\": [\n          \"http://ap.rdcpix.com/783aeac7fc3fd75873ed522b944a5a56l-m1948022299s.jpg\"\n        ],\n        \"latitude\": 30.498342,\n        \"listingId\": \"3004832363\",\n        \"longitude\": -97.778308,\n        \"mlsName\": \"mls\",\n        \"postalCode\": \"78717\",\n        \"price\": 399000,\n        \"pricePerSqft\": 217,\n        \"propertyId\": \"8085485526\",\n        \"propertyType\": \"condos\",\n        \"sqft\": 1836,\n        \"state\": \"TX\",\n        \"status\": \"for_sale\",\n        \"stories\": 2,\n        \"tags\": [\n          \"central_air\"\n        ],\n        \"taxAssessedValue\": null,\n        \"title\": \"14812 Avery Ranch Blvd Apt 20\",\n        \"updatedUtc\": 1798504689,\n        \"url\": \"https://www.realtor.com/realestateandhomes-detail/14812-Avery-Ranch-Blvd-Apt-20_Austin_TX_78717_M80854-85526\",\n        \"yearBuilt\": 2005\n      }\n    ]\n  },\n  \"found\": true\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `data.items[].listingId` | Unique identifier for the property listing. |\n| `data.items[].addressLine` | Street address of the property. |\n| `data.items[].price` | Listing price of the property in USD. |\n| `data.items[].beds` | Total count of bedrooms in the residence. |\n| `data.items[].baths` | Total count of bathrooms in the residence. |\n| `data.items[].sqft` | Interior living space measured in square feet. |\n| `data.items[].agentName` | Full name of the designated listing agent. |\n| `data.items[].images[]` | Web address of a listing photograph. |\n| `data.items[].status` | Current listing state, such as for_sale. |\n| `found` | Boolean flag indicating whether matching records were discovered. |\n\n## Notes\n\n- The location parameter accepts a city and state, neighborhood name, or postal code.\n- The limit parameter accepts an integer from 1 to 25, defaulting to 25.\n- The searchMode parameter switches between active market inventory (for_sale) and closed transactions (sold).\n- Filtering by searchStatuses is evaluated only when searchMode is set to for_sale.\n\n## Pricing\n\nBilled at the data source's reported cost for the call, at most $0.042 per call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/realtor/listing-search",
+  "created_at": "2026-12-29T00:56:17.701Z"
+}

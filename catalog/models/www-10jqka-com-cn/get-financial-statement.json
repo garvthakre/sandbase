@@ -1,0 +1,74 @@
+{
+  "name": "www-10jqka-com-cn/get-financial-statement",
+  "display_name": "10jqka China Stock Fundamentals Get Financial Statement",
+  "type": "api",
+  "vendor": "10jqka China Stock Fundamentals",
+  "vendor_slug": "www-10jqka-com-cn",
+  "description": "Inspecting line-item balance sheet, income statement, or cash flow statement data for a mainland China A-share stock.",
+  "tags": [
+    "api",
+    "www-10jqka-com-cn",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "www-10jqka-com-cn",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/www-10jqka-com-cn/get-financial-statement"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "code",
+      "statement"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "example": "600519",
+        "description": "6-digit mainland China A-share stock code (e.g. '600519'). Pattern: ^[0-9]{6}$."
+      },
+      "period": {
+        "type": "string",
+        "example": "report",
+        "description": "Reporting cadence: 'report' (cumulative), 'year' (annual), or 'simple' (single-quarter)."
+      },
+      "statement": {
+        "type": "string",
+        "example": "debt",
+        "description": "Financial statement type: 'debt' (balance sheet), 'benefit' (income statement), or 'cash' (cash flow statement)."
+      },
+      "metrics_limit": {
+        "type": "number",
+        "example": 40,
+        "description": "Maximum line items to return."
+      },
+      "periods_limit": {
+        "type": "number",
+        "example": 6,
+        "description": "Number of most recent reporting periods to include per line item."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# 10jqka China Stock Fundamentals Get Financial Statement API\n\nThis API retrieves line-item financial statement data for mainland China A-share stocks across reporting periods. It accepts a 6-digit stock code and statement type—balance sheet ('debt'), income statement ('benefit'), or cash flow statement ('cash')—with optional parameters to configure reporting cadence and item limits. The response provides structured metrics, measurement units, and period-by-period values.\n\n## Use cases\n\n- Extracting historical balance sheet items like total assets, liabilities, and equity for solvency analysis.\n- Auditing revenue and net profit line items from income statements for fundamental valuation modeling.\n- Tracking operating, investing, and financing cash flows across consecutive quarterly reporting cycles.\n- Evaluating multi-year capital structure and balance trends before making equity investment decisions.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/www-10jqka-com-cn/get-financial-statement\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"code\": \"600519\", \"statement\": \"debt\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `code` | string | Yes | 6-digit mainland China A-share stock code (e.g. '600519'). Pattern: ^[0-9]{6}$. |\n| `metrics_limit` | number | No | Maximum line items to return. |\n| `period` | string | No | Reporting cadence: 'report' (cumulative), 'year' (annual), or 'simple' (single-quarter). |\n| `periods_limit` | number | No | Number of most recent reporting periods to include per line item. |\n| `statement` | string | Yes | Financial statement type: 'debt' (balance sheet), 'benefit' (income statement), or 'cash' (cash flow statement). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"code\": \"600519\",\n  \"metrics\": [\n    {\n      \"name\": \"*所有者权益（或股东权益）合计\",\n      \"unit\": \"元\",\n      \"values\": [\n        {\n          \"period\": \"2026-09-30\",\n          \"value\": \"2804.22亿\"\n        }\n      ]\n    }\n  ],\n  \"period\": \"report\",\n  \"periods\": [\n    \"2026-09-30\"\n  ],\n  \"returned\": 40,\n  \"source_url\": \"https://basic.10jqka.com.cn/api/stock/finance/600519_debt.json\",\n  \"statement\": \"debt\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `code` | The 6-digit mainland China A-share stock code. |\n| `statement` | The financial statement type returned ('debt' for balance sheet, 'benefit' for income statement, or 'cash' for cash flow statement). |\n| `period` | The reporting cadence of the statement, such as 'report' (cumulative), 'year' (annual), or 'simple' (single-quarter). |\n| `periods[]` | A list of reporting period end dates in YYYY-MM-DD format included in the statement data. |\n| `returned` | The total number of financial line-item metrics included in the response. |\n| `source_url` | The underlying URL location of the raw financial statement document. |\n| `metrics[].name` | The name of the accounting line item or heading in Chinese. |\n| `metrics[].unit` | The currency or scale unit applied to the metric, such as Chinese Yuan (元). |\n| `metrics[].values[].period` | The end date of the reporting period for the specific value in YYYY-MM-DD format. |\n| `metrics[].values[].value` | The reported financial value as a string, often including Chinese unit suffixes such as 亿 (hundred million). |\n\n## Notes\n\n- Stock codes must be exactly 6 numeric digits matching the regex pattern ^[0-9]{6}$.\n- Reported amounts in the values array are returned as formatted strings containing Chinese scale suffixes (such as 亿) rather than raw numbers.\n- The output size can be tuned by passing 'metrics_limit' for maximum line items and 'periods_limit' for historical period count.\n- For standardized financial ratios and calculated metrics instead of full line items, use [www-10jqka-com-cn/get-financial-indicators](/apis/www-10jqka-com-cn/get-financial-indicators).\n- Data comes from 10jqka China Stock Fundamentals and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/www-10jqka-com-cn/get-financial-statement",
+  "created_at": "2026-12-28T15:41:17.426Z"
+}

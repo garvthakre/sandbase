@@ -1,0 +1,87 @@
+{
+  "name": "hirebase/jobs-neural-search",
+  "display_name": "Hirebase Jobs Neural Search",
+  "type": "api",
+  "vendor": "Hirebase",
+  "vendor_slug": "hirebase",
+  "description": "Find jobs by meaning from a free-text description, from jobs you already have, or from a resume, optionally with hard filters.",
+  "tags": [
+    "api",
+    "hirebase",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "hirebase",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/hirebase/jobs-neural-search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "Page number, from 1."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Jobs per page, 1 to 100. Defaults to 10. Each job returned costs 4 credits."
+      },
+      "query": {
+        "type": "string",
+        "example": "Software Engineer",
+        "description": "Free-text description of the job wanted, matched by meaning, such as \"remote ML infra role at an early-stage startup\"."
+      },
+      "job_ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Hirebase job ids to find jobs similar to."
+      },
+      "lexical": {
+        "type": "object",
+        "description": "Hard filters applied with the semantic match, in the jobs/search filter shape, such as {\"job_titles\": [\"Data Engineer\"], \"location_types\": [\"Remote\"], \"days_ago\": 30}. Set page and limit at the top level, not inside lexical. Passing job_titles narrows the search and cuts the wait to about 10 seconds."
+      },
+      "embedding": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "description": "A 768-number embedding to match jobs against, such as result.embedding from resumes/embed."
+      },
+      "score_threshold": {
+        "type": "number",
+        "example": 1,
+        "description": "Minimum similarity, 0 to 1."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.008 * Math.max(1.0, Math.min(100.0, (output.data?.jobs != nil ? len(output.data.jobs) : 10) * 1.0)))",
+    "formula_variables": [],
+    "reference_price": 0.08
+  },
+  "readme": "# Hirebase Jobs Neural Search API\n\nThis API performs semantic searches across live job postings from company career sites. It accepts a natural-language text query, existing job IDs, or a 768-dimension vector embedding, along with optional lexical filters. Results are returned ordered by semantic similarity alongside pagination metadata.\n\n## Use cases\n\n- Match candidates to open roles by querying with vector embeddings generated from resumes.\n- Find conceptually similar jobs using existing Hirebase job IDs as reference points.\n- Search for roles using complex conceptual queries like 'early-stage startup founding engineer' instead of rigid keywords.\n- Filter semantic search results by specific constraints such as job titles, location types, or publication dates.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/hirebase/jobs-neural-search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"Software Engineer\", \"limit\": 10}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `query` | string | No | Free-text description of the job wanted, matched by meaning, such as \"remote ML infra role at an early-stage startup\". |\n| `job_ids` | array<string> | No | Hirebase job ids to find jobs similar to. |\n| `embedding` | array<number> | No | A 768-number embedding to match jobs against, such as result.embedding from resumes/embed. |\n| `score_threshold` | number | No | Minimum similarity, 0 to 1. |\n| `lexical` | object | No | Hard filters applied with the semantic match, in the jobs/search filter shape, such as {\"job_titles\": [\"Data Engineer\"], \"location_types\": [\"Remote\"], \"days_ago\": 30}. Set page and limit at the top level, not inside lexical. Passing job_titles narrows the search and cuts the wait to about 10 seconds. |\n| `page` | number | No | Page number, from 1. |\n| `limit` | number | No | Jobs per page, 1 to 100. Defaults to 10. Each job returned costs 4 credits. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"jobs\": [\n    {\n      \"_id\": \"6b2c33da1e50484cca726d65\",\n      \"application_link\": \"https://recruitingbypaycor.com/career/JobIntroduction.action?clientId=8a7883d07acff70f017ad01dafc00000&id=8a78839ea2397fdc01a29d47a2147020\",\n      \"benefits\": null,\n      \"benefits_score\": 4.1,\n      \"company_data\": {},\n      \"company_link\": null,\n      \"company_logo\": null,\n      \"company_name\": \"z_Greendale Community College\",\n      \"company_slug\": \"z-greendale-community-college-new-york-ny-949260\",\n      \"compensation_value_score\": 5.7,\n      \"contact_email\": null,\n      \"contact_phone\": null,\n      \"coolness_score\": 5.3,\n      \"date_posted\": \"2026-12-22\",\n      \"description\": \"<h2>Role Overview</h2><p>Software Engineer role on a dynamic team in Los Angeles, CA. The role designs, develops and maintains high-quality software solution...\",\n      \"description_raw\": null,\n      \"education_level\": \"Bachelor's degree\",\n      \"equity\": null,\n      \"experience_level\": null,\n      \"expired\": null,\n      \"first_ingested\": \"2026-12-23T20:49:29.410000\",\n      \"flexibility_score\": 3.9,\n      \"ghost_reasons\": [],\n      \"ghost_score\": 0,\n      \"growth_score\": 5.3,\n      \"impact_autonomy_score\": 6,\n      \"job_board\": \"paycor\",\n      \"job_board_link\": \"https://recruitingbypaycor.com/career/CareerHome.action?clientId=8a7883d07acff70f017ad01dafc00000\",\n      \"job_categories\": [\n        \"Engineering Jobs\"\n      ],\n      \"job_slug\": \"software-engineer-611ac1ca\",\n      \"job_title\": \"Software Engineer\",\n      \"job_title_en\": null,\n      \"job_type\": \"Full Time\",\n      \"language\": \"en\",\n      \"location_raw\": \"Los Angeles, CA, United States\",\n      \"location_type\": \"In-Person\",\n      \"locations\": [\n        {\n          \"address\": \"Los Angeles, Los Angeles County, California, United States\",\n          \"bbox\": [\n            33.659541\n          ],\n          \"city\": \"Los Angeles\",\n          \"coordinates\": {\n            \"coordinates\": [\n              -118.242766\n            ],\n            \"type\": \"Point\"\n          },\n          \"country\": \"United States\",\n          \"region\": \"California\"\n        }\n      ],\n      \"meta_completeness\": false,\n      \"meta_targetability\": null,\n      \"offers_equity\": null\n    }\n  ],\n  \"limit\": 10,\n  \"page\": 1,\n  \"total_count\": 1000,\n  \"total_pages\": 100\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `jobs[]._id` | Unique alphanumeric identifier for the job posting. |\n| `jobs[].application_link` | Direct URL to apply for the position on the host applicant tracking system or career portal. |\n| `jobs[].company_name` | Name of the hiring company. |\n| `jobs[].date_posted` | Date the job posting was published, formatted as YYYY-MM-DD. |\n| `jobs[].description` | Full text of the job description, containing HTML markup. |\n| `jobs[].requirements_summary` | Plain-text summary of education, experience, and skill requirements for the position. |\n| `jobs[].locations[].city` | City name where the job is located. |\n| `jobs[].technologies[]` | Specific programming languages, frameworks, or tools extracted from the job post. |\n| `jobs[].yoe_range.min` | Minimum years of experience required for the role, expressed as an integer. |\n| `total_count` | Total number of job postings matching the query and filters across all pages. |\n\n## Notes\n\n- Requests take 15 to 25 seconds to complete, but providing specific job titles inside the `lexical` object reduces the response time to around 10 seconds.\n- Pagination is configured via the top-level `page` and `limit` parameters, with `limit` supporting between 1 and 100 jobs per page.\n- Individual matches do not include a similarity score; supply a `score_threshold` between 0 and 1 to set a minimum similarity cutoff.\n- For standard keyword and attribute filtering without semantic search, use [hirebase/jobs-search](/apis/hirebase/jobs-search) for faster responses.\n- Data comes from Hirebase and is returned as the source publishes it.\n\n## Pricing\n\n$0.008 per job returned, up to 100 per call ($0.8). Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/hirebase/jobs-neural-search",
+  "created_at": "2026-12-28T05:13:16.229Z"
+}

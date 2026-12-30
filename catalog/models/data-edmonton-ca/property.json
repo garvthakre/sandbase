@@ -1,0 +1,72 @@
+{
+  "name": "data-edmonton-ca/property",
+  "display_name": "City of Edmonton Open Data Property",
+  "type": "api",
+  "vendor": "City of Edmonton Open Data",
+  "vendor_slug": "data-edmonton-ca",
+  "description": "Assessed value, zoning, lot size or year built of an Edmonton property by address or tax roll account; listing assessments on a street or in a neighbourhood.",
+  "tags": [
+    "api",
+    "data-edmonton-ca",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "data-edmonton-ca",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-edmonton-ca/property"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Records per page."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Record offset to start from: the next_cursor of the previous page. Pattern: ^[0-9]{1,12}$."
+      },
+      "street_name": {
+        "type": "string",
+        "description": "Case-insensitive substring of the street name, for example SIR WINSTON CHURCHILL or 90 STREET NW."
+      },
+      "house_number": {
+        "type": "string",
+        "description": "House number, exact (case-insensitive), used with street_name."
+      },
+      "neighbourhood": {
+        "type": "string",
+        "description": "Neighbourhood name, case-insensitive exact match, for example DOWNTOWN."
+      },
+      "account_number": {
+        "type": "string",
+        "example": "3603008",
+        "description": "Tax roll account number, for example 3603008. Pattern: ^ *[0-9]{1,12} *$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# City of Edmonton Open Data Property API\n\nThis API returns City of Edmonton current-year property assessment data joined with physical parcel attributes such as zoning, lot dimensions, and construction year. Queries require a tax roll account number, or search terms by street name (with an optional house number) or neighbourhood name. Responses exclude property owner names.\n\n## Use cases\n\n- Look up the current assessed property value and tax class for a specific tax roll account number.\n- List all property assessments, zoning codes, and lot sizes along a specific street.\n- Retrieve building characteristics such as total gross area and year built for properties in a neighbourhood.\n- Obtain municipal parcel coordinates and legal descriptions for Edmonton street addresses.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-edmonton-ca/property\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"account_number\": \"3603008\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `account_number` | string | No | Tax roll account number, for example 3603008. Pattern: ^ *[0-9]{1,12} *$. |\n| `cursor` | string | No | Record offset to start from: the next_cursor of the previous page. Pattern: ^[0-9]{1,12}$. |\n| `house_number` | string | No | House number, exact (case-insensitive), used with street_name. |\n| `limit` | number | No | Records per page. |\n| `neighbourhood` | string | No | Neighbourhood name, case-insensitive exact match, for example DOWNTOWN. |\n| `street_name` | string | No | Case-insensitive substring of the street name, for example SIR WINSTON CHURCHILL or 90 STREET NW. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 1,\n  \"data_last_modified\": \"Mon, 28 Dec 2026 09:17:19 GMT\",\n  \"dataset_id\": \"q7d6-ambg\",\n  \"dataset_url\": \"https://data.edmonton.ca/d/q7d6-ambg\",\n  \"details_dataset_id\": \"dkk9-cj3x\",\n  \"details_source_url\": \"https://data.edmonton.ca/resource/dkk9-cj3x.json?%24where=account_number+in+%28%273603008%27%29&%24order=account_number%2C+%3Aid&%24limit=2\",\n  \"limit\": 10,\n  \"next_cursor\": null,\n  \"observed_at_ms\": 1798476952393,\n  \"offset\": 0,\n  \"properties\": [\n    {\n      \"account_number\": \"3603008\",\n      \"address\": \"2 SIR WINSTON CHURCHILL SQUARE NW\",\n      \"assessed_value\": 44211500,\n      \"assessment_classes\": [\n        {\n          \"class\": \"COMMERCIAL\",\n          \"percent\": 100\n        }\n      ],\n      \"garage\": false,\n      \"house_number\": \"2\",\n      \"latitude\": 53.54491483564406,\n      \"legal_description\": \"Plan: 4390NY  Block: A  Lot: 1\",\n      \"longitude\": -113.48853833296867,\n      \"lot_size\": 2644.48,\n      \"neighbourhood\": \"DOWNTOWN\",\n      \"neighbourhood_id\": \"1090\",\n      \"street_name\": \"SIR WINSTON CHURCHILL SQUARE NW\",\n      \"suite\": null,\n      \"tax_class\": \"Non Residential\",\n      \"total_gross_area\": 7645.949,\n      \"ward\": \"O-day'min\",\n      \"year_built\": 2009,\n      \"zoning\": \"CCA\"\n    }\n  ],\n  \"source_url\": \"https://data.edmonton.ca/resource/q7d6-ambg.json?%24where=account_number+%3D+%273603008%27&%24order=account_number%2C+%3Aid&%24limit=10\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `properties[].account_number` | Municipal tax roll account identifier as a numeric string. |\n| `properties[].assessed_value` | Current-year assessed property value in Canadian dollars. |\n| `properties[].tax_class` | General property tax category, such as Non Residential or Residential. |\n| `properties[].assessment_classes[].class` | Assessment classification breakdown, such as COMMERCIAL or RESIDENTIAL. |\n| `properties[].lot_size` | Parcel land area measured in square metres. |\n| `properties[].total_gross_area` | Total gross building floor area measured in square metres. |\n| `properties[].year_built` | Four-digit calendar year of construction completion. |\n| `properties[].zoning` | Municipal land use zoning code, such as CCA. |\n| `next_cursor` | Record offset token to pass into the cursor parameter for the next page, or null if no further records exist. |\n\n## Notes\n\n- Looking up an unknown account number returns a not_found error, while an address or neighbourhood search with no matches returns an empty properties array.\n- Street name parameters accept case-insensitive substring matches, whereas house number and neighbourhood filters require exact case-insensitive matches.\n- Pagination is controlled using the limit parameter and passing next_cursor into cursor.\n- Prior-year assessment records are available in dataset qi6a-xuwt via [data-edmonton-ca/rows](/apis/data-edmonton-ca/rows).\n- Data comes from City of Edmonton Open Data and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-edmonton-ca/property",
+  "created_at": "2026-12-28T14:26:21.951Z"
+}

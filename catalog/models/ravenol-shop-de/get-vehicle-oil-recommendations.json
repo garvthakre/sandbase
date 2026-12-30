@@ -1,0 +1,53 @@
+{
+  "name": "ravenol-shop-de/get-vehicle-oil-recommendations",
+  "display_name": "Ravenol Shop Get Vehicle Oil Recommendations",
+  "type": "api",
+  "vendor": "Ravenol Shop",
+  "vendor_slug": "ravenol-shop-de",
+  "description": "After find_vehicle_types: which RAVENOL oils and fluids the shop recommends for a specific engine type, with fill quantities.",
+  "tags": [
+    "api",
+    "ravenol-shop-de",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "ravenol-shop-de",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/ravenol-shop-de/get-vehicle-oil-recommendations"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "type_id"
+    ],
+    "properties": {
+      "type_id": {
+        "type": "string",
+        "example": "3e146219df00e5f8",
+        "description": "16-hex engine type id from find_vehicle_types, e.g. 5aab34965756be00. Pattern: ^[0-9a-fA-F]{16}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Ravenol Shop Get Vehicle Oil Recommendations API\n\nThis API retrieves vehicle fluid and lubricant recommendations for a specified engine type. It returns required fill quantities, service intervals, and suitable RAVENOL products grouped by vehicle component such as the engine, gearbox, or brake system. Requests require a 16-character hexadecimal engine type identifier.\n\n## Use cases\n\n- Look up recommended motor oil grades and required service capacities for a specific car model.\n- Determine which transmission fluid and fill volumes are required for a gearbox service.\n- Check recommended brake fluid types and maintenance replacement intervals for a vehicle.\n- Retrieve product order numbers and direct shop URLs for fluids matched to an engine type.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/ravenol-shop-de/get-vehicle-oil-recommendations\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"type_id\": \"3e146219df00e5f8\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `type_id` | string | Yes | 16-hex engine type id from find_vehicle_types, e.g. 5aab34965756be00. Pattern: ^[0-9a-fA-F]{16}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"components\": [\n    {\n      \"fill_quantities\": [\n        \"(gesamt) 4 Liter (Servicebefüllung)\"\n      ],\n      \"name\": \"Motor CUKB\",\n      \"notes\": [],\n      \"products\": [\n        {\n          \"article_id\": 407,\n          \"badges\": [\n            \"TIPP!\"\n          ],\n          \"base_price\": 19.62,\n          \"base_unit\": \"1 Liter\",\n          \"currency\": \"EUR\",\n          \"description\": null,\n          \"image_url\": \"https://www.ravenol-shop.de/media/image/b7/1d/e2/1141091-004-Motoroel-RUP-5w40-Racing-oel-vollsynthetisch_200x200.jpg\",\n          \"ordernumber\": \"1141091-004\",\n          \"pack_sizes\": [],\n          \"price_from\": 78.49,\n          \"title\": \"RAVENOL RUP Racing Ultra Performance SAE 5W-40\",\n          \"unit_content\": \"4 Liter\",\n          \"unit_text\": \"4 Liter (19,62 € * / 1 Liter)\",\n          \"url\": \"https://www.ravenol-shop.de/motoroel/5w-40/ravenol-rup-5w40-racing\"\n        }\n      ],\n      \"usage\": \"Normal\"\n    }\n  ],\n  \"count\": 7,\n  \"observed_at_ms\": 1798474271403,\n  \"title\": \"Auswahlhilfe für Volkswagen (VW) (BRA), Golf VII 1.4 GTE Hybrid, 2017 - 2020\",\n  \"type_id\": \"3e146219df00e5f8\",\n  \"url\": \"https://www.ravenol-shop.de/oil_finder/productList/type/3e146219df00e5f8\",\n  \"vehicle\": {\n    \"brand\": \"Volkswagen (VW) (BRA)\",\n    \"model\": \"Golf VII, 5G (2012- )\",\n    \"type\": \"Golf VII 1.4 GTE Hybrid\",\n    \"years\": \"2017 - 2020\"\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `vehicle.brand` | Vehicle manufacturer name, such as 'Volkswagen (VW) (BRA)'. |\n| `vehicle.model` | Vehicle model series and chassis code designation. |\n| `components[].name` | Name of the vehicle system or component, such as the specific engine code or gearbox. |\n| `components[].fill_quantities[]` | Fluid capacity description and volume in liters, distinguishing between service fills and dry fills. |\n| `components[].notes[]` | Service notes, inspection instructions, or maintenance intervals associated with the component. |\n| `components[].products[].article_id` | Internal numeric identifier for the recommended product. |\n| `components[].products[].ordernumber` | Manufacturer catalog or order number for the specific product package. |\n| `components[].products[].price_from` | Starting gross price for the product package in the currency designated by currency. |\n| `components[].products[].base_price` | Unit price per standard measure, such as cost per liter, or null if not applicable. |\n| `components[].products[].unit_content` | Package volume or quantity, such as '4 Liter' or '1 Liter'. |\n\n## Notes\n\n- The type_id input must be a 16-character hexadecimal string obtained from [ravenol-shop-de/find-vehicle-types](/apis/ravenol-shop-de/find-vehicle-types).\n- Components requiring manufacturer-restricted or special fluids may return service instructions in notes while leaving the products array empty.\n- Product details such as article_id and ordernumber can be used to query additional product attributes with [ravenol-shop-de/get-product](/apis/ravenol-shop-de/get-product).\n- Data comes from Ravenol Shop and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/ravenol-shop-de/get-vehicle-oil-recommendations",
+  "created_at": "2026-12-28T15:18:42.516Z"
+}

@@ -1,0 +1,74 @@
+{
+  "name": "law-cornell-edu/get-us-code-section",
+  "display_name": "Cornell LII Get Us Code Section",
+  "type": "api",
+  "vendor": "Cornell LII",
+  "vendor_slug": "law-cornell-edu",
+  "description": "Get United States Code section text in Markdown and statutory metadata using a legal citation, title and section number, or Cornell LII URL.",
+  "tags": [
+    "api",
+    "law-cornell-edu",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "law-cornell-edu",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/law-cornell-edu/get-us-code-section"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "LII section page URL, e.g. https://www.law.cornell.edu/uscode/text/25/1912."
+      },
+      "title": {
+        "type": "number",
+        "example": 10,
+        "description": "US Code title number; pass with section."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Character offset into the section text (default 0); pass the previous call's next_offset to continue."
+      },
+      "section": {
+        "type": "string",
+        "description": "Section number, e.g. '1912' or '2000e-2'."
+      },
+      "citation": {
+        "type": "string",
+        "example": "25 U.S.C. § 1912",
+        "description": "Citation such as '25 U.S.C. § 1912'."
+      },
+      "max_chars": {
+        "type": "number",
+        "example": 10,
+        "description": "Characters of Markdown text to return (default 50000). Long sections (some CFR sections exceed 250,000 characters) are paged with offset."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Cornell LII Get Us Code Section API\n\nThis API retrieves a single section of the United States Code formatted as Markdown alongside statutory metadata and contextual navigation. Requests accept a formal legal citation, a title and section number, or a direct Cornell Legal Information Institute (LII) URL.\n\n## Use cases\n\n- Retrieve the operative statutory text of 42 U.S.C. § 1983 for legal analysis or brief generation.\n- Resolve direct law.cornell.edu/uscode/text/ URLs into structured legal metadata and body text.\n- Extract enacting public law citations and statutory history from the source credits of federal statutes.\n- Navigate sequential provisions of a federal act by tracking previous and next section links.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/law-cornell-edu/get-us-code-section\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"citation\": \"25 U.S.C. § 1912\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `citation` | string | No | Citation such as '25 U.S.C. § 1912'. |\n| `max_chars` | number | No | Characters of Markdown text to return (default 50000). Long sections (some CFR sections exceed 250,000 characters) are paged with offset. |\n| `offset` | number | No | Character offset into the section text (default 0); pass the previous call's next_offset to continue. |\n| `section` | string | No | Section number, e.g. '1912' or '2000e-2'. |\n| `title` | number | No | US Code title number; pass with section. |\n| `url` | string | No | LII section page URL, e.g. https://www.law.cornell.edu/uscode/text/25/1912. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"breadcrumbs\": [\n    {\n      \"name\": \"U.S. Code\",\n      \"url\": \"https://www.law.cornell.edu/uscode/text\"\n    }\n  ],\n  \"chars\": 3434,\n  \"citation\": \"25 U.S.C. § 1912\",\n  \"heading\": \"Pending court proceedings\",\n  \"next\": {\n    \"label\": \"Parental rights; voluntary termination\",\n    \"url\": \"https://www.law.cornell.edu/uscode/text/25/1913\"\n  },\n  \"next_offset\": null,\n  \"notes\": null,\n  \"observed_at_ms\": 1798442464908,\n  \"offset\": 0,\n  \"page_title\": \"25 U.S. Code § 1912 - Pending court proceedings\",\n  \"previous\": {\n    \"label\": \"Indian tribe jurisdiction over Indian child custody proceedings\",\n    \"url\": \"https://www.law.cornell.edu/uscode/text/25/1911\"\n  },\n  \"section\": \"1912\",\n  \"source_credit\": \"(Pub. L. 95–608, title I, § 102, Nov. 8, 1978, 92 Stat. 3071.)\",\n  \"status\": null,\n  \"text\": \"(a) **Notice; time for commencement of proceedings; additional time for preparation**\\n\\nIn any involuntary proceeding in a State court, where the court knows ...\",\n  \"title_number\": \"25\",\n  \"truncated\": false,\n  \"url\": \"https://www.law.cornell.edu/uscode/text/25/1912\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `citation` | Standard legal citation string identifying the section, such as '25 U.S.C. § 1912'. |\n| `heading` | The title or section heading text as published in the code. |\n| `text` | Statutory body text formatted in Markdown. |\n| `source_credit` | Enacting public law history and Statutes at Large references enclosed in parentheses. |\n| `breadcrumbs[]` | Ordered list of hierarchical parent levels, containing the display name and URL for each level. |\n| `chars` | Total character count of the returned Markdown text segment. |\n| `truncated` | Boolean flag indicating whether the text was cut off by character limits and requires pagination. |\n| `next_offset` | Character index to pass to offset in the next request to fetch the remaining text, or null if complete. |\n| `previous` | Object containing the label and URL for the preceding statutory section in the code. |\n| `observed_at_ms` | Timestamp indicating when the section was retrieved, measured in milliseconds since the Unix epoch. |\n\n## Notes\n\n- Sections can be located using `citation` (e.g., '25 U.S.C. § 1912'), a paired `title` and `section` parameter, or a direct LII `url`.\n- Large sections default to a limit of 50,000 characters; when `truncated` is true, pass the value from `next_offset` into the `offset` parameter of subsequent calls.\n- To access federal administrative rules instead of statutory code, use [law-cornell-edu/get-cfr-section](/apis/law-cornell-edu/get-cfr-section).\n- Data comes from Cornell LII and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/law-cornell-edu/get-us-code-section",
+  "created_at": "2026-12-28T05:20:07.102Z"
+}

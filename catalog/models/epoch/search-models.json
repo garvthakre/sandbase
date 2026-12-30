@@ -1,0 +1,87 @@
+{
+  "name": "epoch/search-models",
+  "display_name": "Epoch AI Search Models",
+  "type": "api",
+  "vendor": "Epoch AI",
+  "vendor_slug": "epoch",
+  "description": "Finding AI models with training compute, parameter counts, hardware, and release dates from Epoch AI.",
+  "tags": [
+    "api",
+    "epoch",
+    "gen-ai"
+  ],
+  "capabilities": [
+    "api",
+    "epoch",
+    "gen-ai"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/epoch/search-models"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum number of models to return (default 20, max 100)."
+      },
+      "query": {
+        "type": "string",
+        "description": "Optional search keywords matched against model name, organization, domain, and task."
+      },
+      "domain": {
+        "type": "string",
+        "description": "Optional domain substring filter (e.g. Language, Vision, Multimodal, Biology)."
+      },
+      "country": {
+        "type": "string",
+        "description": "Optional organization country substring filter (e.g. United States, China, France)."
+      },
+      "max_year": {
+        "type": "number",
+        "example": 1950,
+        "description": "Optional maximum publication year."
+      },
+      "min_year": {
+        "type": "number",
+        "example": 1950,
+        "description": "Optional minimum publication year."
+      },
+      "open_weights": {
+        "type": "boolean",
+        "example": false,
+        "description": "Optional filter for open-weight models."
+      },
+      "organization": {
+        "type": "string",
+        "description": "Optional organization substring filter (e.g. OpenAI, Anthropic, Google DeepMind)."
+      },
+      "frontier_only": {
+        "type": "boolean",
+        "example": false,
+        "description": "When true, query the Frontier AI Models dataset instead of all Notable AI Models."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Epoch AI Search Models API\n\nThis API searches and filters Epoch AI's dataset of Notable or Frontier AI models. It returns model specifications including parameter counts, estimated training compute, publication dates, and developer organizations based on optional keyword queries and attribute filters. All parameters are optional, allowing broad catalog retrieval or targeted filtering by domain, country, or year.\n\n## Use cases\n\n- Tracking historical training compute trends across major language and vision models.\n- Filtering for open-weights models released by specific organizations within a given publication year range.\n- Identifying AI systems developed within particular countries across multimodal and language domains.\n- Retrieving source announcement links and technical specifications for notable AI models.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/epoch/search-models\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `country` | string | No | Optional organization country substring filter (e.g. United States, China, France). |\n| `domain` | string | No | Optional domain substring filter (e.g. Language, Vision, Multimodal, Biology). |\n| `frontier_only` | boolean | No | When true, query the Frontier AI Models dataset instead of all Notable AI Models. |\n| `limit` | number | No | Maximum number of models to return (default 20, max 100). |\n| `max_year` | number | No | Optional maximum publication year. |\n| `min_year` | number | No | Optional minimum publication year. |\n| `open_weights` | boolean | No | Optional filter for open-weight models. |\n| `organization` | string | No | Optional organization substring filter (e.g. OpenAI, Anthropic, Google DeepMind). |\n| `query` | string | No | Optional search keywords matched against model name, organization, domain, and task. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"dataset\": \"notable\",\n  \"models\": [\n    {\n      \"country\": \"France,United States of America\",\n      \"domain\": \"Language,Multimodal,Vision\",\n      \"frontier_model\": null,\n      \"link\": \"https://mistral.ai/news/mistral-5/\\nhttps://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview\",\n      \"model\": \"Mistral 5 Nano Preview\",\n      \"open_weights\": true,\n      \"organization\": \"Mistral AI,Nvidia\",\n      \"parameters\": 95200000000,\n      \"publication_date\": \"2026-12-17\",\n      \"training_compute_flop\": 8.44e+23,\n      \"training_hardware\": null\n    }\n  ],\n  \"query\": null,\n  \"source_url\": \"https://epoch.ai/data/notable_ai_models.csv\",\n  \"total_matches\": 1119\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `dataset` | The name of the queried Epoch AI dataset subset, such as 'notable'. |\n| `total_matches` | The total number of models matching the search criteria. |\n| `source_url` | The direct URL to the source dataset CSV file from Epoch AI. |\n| `models[].model` | The official name of the AI model. |\n| `models[].organization` | Comma-separated list of organizations and companies that developed the model. |\n| `models[].publication_date` | The release or publication date of the model in YYYY-MM-DD format. |\n| `models[].parameters` | Total count of model parameters as an integer, or null if undisclosed. |\n| `models[].training_compute_flop` | Estimated total floating-point operations (FLOP) used to train the model, expressed in scientific notation. |\n| `models[].open_weights` | Boolean flag indicating whether the model weights are publicly available. |\n| `models[].link` | One or more URLs linking to model announcements or repository pages, separated by newlines. |\n\n## Notes\n\n- Results default to 20 models per response, with a maximum limit of 100 configured via the 'limit' parameter.\n- Fields like 'parameters', 'training_compute_flop', 'training_hardware', and 'frontier_model' will be null when data is not disclosed or verified.\n- Set 'frontier_only' to true to restrict results exclusively to Frontier AI models instead of the default Notable AI Models dataset.\n- To retrieve detailed specifications for a specific model identified through search, use [epoch/get-model](/apis/epoch/get-model).\n- Data comes from Epoch AI and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/epoch/search-models",
+  "created_at": "2026-12-28T14:33:59.844Z"
+}

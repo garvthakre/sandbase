@@ -1,0 +1,74 @@
+{
+  "name": "ffiec-cfpb/source-status",
+  "display_name": "FFIEC HMDA Data Browser Source Status",
+  "type": "api",
+  "vendor": "FFIEC HMDA Data Browser",
+  "vendor_slug": "ffiec-cfpb",
+  "description": "Before records_list, to learn the publication id, the file size (pages = size / window) and the expected record count, or on a schedule to detect a new vintage or a rebuilt file.",
+  "tags": [
+    "api",
+    "ffiec-cfpb",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "ffiec-cfpb",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/ffiec-cfpb/source-status"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "year"
+    ],
+    "properties": {
+      "lei": {
+        "type": "string",
+        "description": "Twenty-character Legal Entity Identifier of the filer (`leis` parameter; CSV column lei). Pattern: ^[A-Za-z0-9]{20}$."
+      },
+      "year": {
+        "type": "string",
+        "example": "2024",
+        "description": "HMDA activity year. The Data Browser serves 2018 onward (prod-config dataBrowserYears); one year per call."
+      },
+      "msamd": {
+        "type": "string",
+        "description": "Five-digit MSA/MD code (`msamds` parameter; CSV column derived_msa-md), e.g. 16984. Pattern: ^[0-9]{5}$."
+      },
+      "state": {
+        "type": "string",
+        "example": "WY",
+        "description": "Two-letter USPS state or territory code as the API's `states` parameter takes it (WY, CA, PR, GU, VI, AS, MP, DC). Pattern: ^[A-Za-z]{2}$."
+      },
+      "county": {
+        "type": "string",
+        "description": "Five-digit county FIPS code (`counties` parameter; CSV column county_code), e.g. 56021. Pattern: ^[0-9]{5}$."
+      },
+      "filters": {
+        "type": "object",
+        "description": "Data filters passed through to the API as query parameters. The API requires at least one and accepts at most two (400 provide-two-or-less-filter-criteria otherwise); when none is given the program sends actions_taken=1,2,3,4,5,6,7,8 (every record). Values are the Data Browser's own codes or labels, comma-separated."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FFIEC HMDA Data Browser Source Status API\n\nThis endpoint returns metadata and cache status for a specific HMDA data segment without downloading raw records. It requires an activity year from 2018 onward paired with a geographic identifier (state, county, or MSA/MD) or a filer LEI, and optionally accepts up to two filter criteria. The response provides the cached CSV download URL, byte size, S3 ETag, publication identifiers, and aggregated record counts.\n\n## Use cases\n\n- Inspect dataset file size and total record counts before paginating data with records-list.\n- Poll the publication ID and ETag on a schedule to detect when HMDA data is rebuilt or updated to a new vintage.\n- Obtain direct download links to the official pre-generated CSV archive for a specific segment.\n- Warm the upstream file cache for an unmaterialized query segment prior to running bulk extraction jobs.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/ffiec-cfpb/source-status\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"state\": \"WY\", \"year\": \"2024\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `county` | string | No | Five-digit county FIPS code (`counties` parameter; CSV column county_code), e.g. 56021. Pattern: ^[0-9]{5}$. |\n| `filters` | object | No | Data filters passed through to the API as query parameters. The API requires at least one and accepts at most two (400 provide-two-or-less-filter-criteria otherwise); when none is given the program sends actions_taken=1,2,3,4,5,6,7,8 (every record). Values are the Data Browser's own codes or labels, comma-separated. |\n| `lei` | string | No | Twenty-character Legal Entity Identifier of the filer (`leis` parameter; CSV column lei). Pattern: ^[A-Za-z0-9]{20}$. |\n| `msamd` | string | No | Five-digit MSA/MD code (`msamds` parameter; CSV column derived_msa-md), e.g. 16984. Pattern: ^[0-9]{5}$. |\n| `state` | string | No | Two-letter USPS state or territory code as the API's `states` parameter takes it (WY, CA, PR, GU, VI, AS, MP, DC). Pattern: ^[A-Za-z]{2}$. |\n| `year` | string | Yes | HMDA activity year. The Data Browser serves 2018 onward (prod-config dataBrowserYears); one year per call. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"aggregations\": [\n    {\n      \"actions_taken\": \"2\",\n      \"count\": 508,\n      \"sum\": 169200000\n    }\n  ],\n  \"content_hash\": \"dd933af6e546c7209798b2c69744c152-2\",\n  \"etag\": \"dd933af6e546c7209798b2c69744c152-2\",\n  \"file_id\": \"d2e1a25925acad45175e4bb33c881f0a\",\n  \"file_url\": \"https://files.ffiec.cfpb.gov/data-browser/datasets/2024/filtered-queries/one-year/d2e1a25925acad45175e4bb33c881f0a.csv\",\n  \"filters\": {\n    \"actions_taken\": \"1,2,3,4,5,6,7,8\"\n  },\n  \"geography_kind\": \"state\",\n  \"geography_value\": \"WY\",\n  \"hash_source\": \"s3_etag\",\n  \"lei\": null,\n  \"observed_at_ms\": 1798476850541,\n  \"publication_id\": \"hmda:2024:one-year:d2e1a25925acad45175e4bb33c881f0a:dd933af6e546c7209798b2c69744c152-2\",\n  \"published_at\": \"2026-12-07T16:16:00Z\",\n  \"query_url\": \"https://ffiec.cfpb.gov/v2/data-browser-api/view/csv?years=2024&states=WY&actions_taken=1,2,3,4,5,6,7,8\",\n  \"record_count\": 21228,\n  \"retrieved_at\": \"2026-12-28T16:54:10Z\",\n  \"size_bytes\": 8003144,\n  \"source_url\": \"https://ffiec.cfpb.gov/data-browser/data/2024?category=states&items=WY&actions_taken=1,2,3,4,5,6,7,8\",\n  \"vintage\": \"one-year\",\n  \"year\": \"2024\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `file_url` | Direct HTTPS URL to the cached CSV export file hosted on files.ffiec.cfpb.gov. |\n| `publication_id` | Unique string combining the dataset year, vintage, file ID, and ETag hash to identify this specific build. |\n| `record_count` | Total integer count of loan records contained in the dataset for the requested filters. |\n| `size_bytes` | Size of the cached CSV file in bytes. |\n| `etag` | HTTP entity tag of the cached CSV file, typically matching the S3 multipart hash. |\n| `published_at` | ISO 8601 UTC timestamp indicating when the cached CSV file was generated. |\n| `vintage` | Data release vintage classification, such as one-year. |\n| `aggregations[].actions_taken` | HMDA categorical action taken code representing the disposition of the loan or application. |\n| `aggregations[].count` | Number of records in the segment associated with the specific action taken code. |\n| `aggregations[].sum` | Sum of loan amounts in dollars for the specific action taken code. |\n\n## Notes\n\n- Requests require `year` (2018 or later) and exactly one target entity: `state` (two-letter code), `county` (5-digit FIPS), `msamd` (5-digit code), or `lei` (20-character string).\n- The `filters` object accepts up to two criteria; if omitted, the query defaults to `actions_taken=1,2,3,4,5,6,7,8` to include all records.\n- If a segment has never been generated, the service starts building the file and returns a retryable `segment_warming` status.\n- Use the returned `publication_id` and `record_count` to plan data ingestion windows with [ffiec-cfpb/records-list](/apis/ffiec-cfpb/records-list).\n- Data comes from FFIEC HMDA Data Browser and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/ffiec-cfpb/source-status",
+  "created_at": "2026-12-28T14:36:11.88Z"
+}

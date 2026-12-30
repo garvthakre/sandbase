@@ -1,0 +1,63 @@
+{
+  "name": "gov-kr/service-search",
+  "display_name": "gov.kr benefit catalogue and Service Search",
+  "type": "api",
+  "vendor": "gov.kr benefit catalogue and",
+  "vendor_slug": "gov-kr",
+  "description": "Find an administrative service (certificate, registration, application) by keyword; then call service_detail with srvc_id and type_sn.",
+  "tags": [
+    "api",
+    "gov-kr",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "gov-kr",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/gov-kr/service-search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "count": {
+        "type": "number",
+        "example": 10,
+        "description": "Items per page (default 10)."
+      },
+      "query": {
+        "type": "string",
+        "example": "출산",
+        "description": "Korean search terms, e.g. 출산, 토지대장."
+      },
+      "start": {
+        "type": "number",
+        "example": 10,
+        "description": "0-based offset; pass the previous result's `next_start`."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# gov.kr benefit catalogue and Service Search API\n\nSearches the South Korean civil-service guide (민원) for administrative procedures, applications, and official certificates matching a Korean text query. It returns service titles, managing departments, summaries, topic facets, and portal links. The primary input is a Korean keyword string with optional offset pagination parameters.\n\n## Use cases\n\n- Find administrative service IDs and type numbers required to fetch full application guides from [gov-kr/service-detail](/apis/gov-kr/service-detail).\n- Locate direct Gov24 application URLs for specific civil complaints such as parental leave pay or birth registration.\n- Check whether an administrative service supports mobile submission or is currently undergoing maintenance.\n- Aggregate service counts by topic and subtopic facets for a given search term.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/gov-kr/service-search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"출산\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `count` | number | No | Items per page (default 10). |\n| `query` | string | Yes | Korean search terms, e.g. 출산, 토지대장. |\n| `start` | number | No | 0-based offset; pass the previous result's `next_start`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 10,\n  \"country\": \"KR\",\n  \"items\": [\n    {\n      \"demand_code\": \"SVCSD003\",\n      \"department\": \"행정안전부\",\n      \"doc_id\": \"1741000000101\",\n      \"gov24_url\": \"https://www.gov.kr/mw/AA020InfoCappView.do?&CappBizCD=17410000001&tp_seq=01\",\n      \"mobile_apply\": true,\n      \"service_class_code\": \"SVCSC001\",\n      \"srvc_id\": \"17410000001\",\n      \"subtopic_code\": \"0086\",\n      \"subtopic_name\": \"임신 및 출산 지원\",\n      \"summary\": \"출생신고와 함께 각종 출산지원 서비스를 읍면동 또는 정부24에서 한 번에 통합신청하는 서비스입니다.\",\n      \"suspended\": false,\n      \"suspension_notice\": \"주민등록정보시스템 재해복구 모의훈련으로 인해 서비스를 일시 중단합니다.\\n이용에 참고해주세요.\\n\\n중단일시 : 2026.12.15.(화) 22:30 ~ 12.16.(수) 00:30 (2시간)\",\n      \"title\": \"출산 관련 서비스 통합처리 신청(행복출산)\",\n      \"topic_code\": \"0017\",\n      \"topic_name\": \"출산 및 육아 지원\",\n      \"type_code\": \"01\",\n      \"type_sn\": \"01\",\n      \"updated_at\": \"2024-04-30T00:00:00\",\n      \"url\": \"https://plus.gov.kr/search/searchdtl?srvcId=17410000001&typeSn=01\"\n    }\n  ],\n  \"language\": \"ko\",\n  \"next_start\": 10,\n  \"observed_at_ms\": 1798473345579,\n  \"query\": \"출산\",\n  \"start\": 0,\n  \"subtopics\": [\n    {\n      \"code\": \"0086\",\n      \"count\": 2,\n      \"name\": \"임신 및 출산 지원\",\n      \"parent_code\": \"0017\"\n    }\n  ],\n  \"topics\": [\n    {\n      \"code\": \"0017\",\n      \"count\": 3,\n      \"name\": \"출산 및 육아 지원\"\n    }\n  ],\n  \"total_count\": 16\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total_count` | Total number of administrative services matching the query across all pages. |\n| `next_start` | Zero-based offset value to pass into the `start` parameter for the next page of results. |\n| `items[].srvc_id` | Unique identifier for the administrative service, required when calling [gov-kr/service-detail](/apis/gov-kr/service-detail). |\n| `items[].type_sn` | Service type serial number associated with the service ID. |\n| `items[].title` | Official title of the civil service or application. |\n| `items[].department` | Government ministry or department responsible for administering the service. |\n| `items[].summary` | Text description of the service eligibility, purpose, and submission requirements. |\n| `items[].mobile_apply` | Boolean flag indicating whether the application can be submitted via a mobile device. |\n| `items[].suspended` | Boolean flag indicating if the service is temporarily offline, or null if no outage status is reported. |\n| `items[].gov24_url` | Direct link to the service information and application page on Gov.kr. |\n\n## Notes\n\n- Search terms must be provided in Korean (e.g., 출산, 토지대장).\n- Pagination uses zero-based offset `start` and page size `count` (default 10); use `next_start` from the response to fetch consecutive pages.\n- Queries with no matching services return an empty `items` array with `total_count` set to 0.\n- To retrieve comprehensive requirements, forms, and processing steps, pass `items[].srvc_id` and `items[].type_sn` into [gov-kr/service-detail](/apis/gov-kr/service-detail).\n- Data comes from gov.kr benefit catalogue and and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/gov-kr/service-search",
+  "created_at": "2026-12-28T14:45:49.436Z"
+}

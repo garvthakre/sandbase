@@ -6,7 +6,7 @@
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 
-Find the election id of a county's or state's election (e.g.
+List past and current elections published on Clarity ENR portals by state, county, or results URL to retrieve election IDs and event dates.
 
 ## Pricing
 

@@ -1,0 +1,71 @@
+{
+  "name": "parkopedia/match-lot",
+  "display_name": "Parkopedia parking Match Lot",
+  "type": "api",
+  "vendor": "Parkopedia parking",
+  "vendor_slug": "parkopedia",
+  "description": "Bulk hygiene or enrichment of a list of known lots (address and/or coordinate, optionally the lot name): one call per lot returns the matched lot's operator, spaces and rates, with a confidence to triage.",
+  "tags": [
+    "api",
+    "parkopedia",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "parkopedia",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/parkopedia/match-lot"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "name": {
+        "type": "string",
+        "example": "South Loop Garage",
+        "description": "Lot or facility name you hold, e.g. 'South Loop Garage' (optional; improves ranking)."
+      },
+      "latitude": {
+        "type": "number",
+        "example": 10,
+        "description": "Latitude (WGS84) of the place; give with longitude."
+      },
+      "longitude": {
+        "type": "number",
+        "example": 10,
+        "description": "Longitude (WGS84) of the place; give with latitude."
+      },
+      "address_param": {
+        "type": "string",
+        "example": "318 S Federal St, Chicago, IL 60604",
+        "description": "US street address or place, e.g. '318 S Federal St, Chicago, IL 60604'. Parkopedia geocodes it server-side; when latitude and longitude are also given they set the search point and the address is used only for matching."
+      },
+      "max_distance_meters": {
+        "type": "number",
+        "example": 10,
+        "description": "How far from the point a lot may be (default 150)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Parkopedia parking Match Lot API\n\nThis API verifies if an off-street parking lot exists at a specified address or coordinate and returns the best-matching facility's details, operator, capacity, and rate tables. It accepts a US address string or geographic coordinates, with optional parameters for facility name and maximum search distance in meters. Results include a confidence score, match breakdown signals, and a list of alternative candidate facilities.\n\n## Use cases\n\n- Enriching proprietary location records with parking operator names, total space capacities, and published rate tables.\n- Validating whether an address in a fleet or real estate database contains an active commercial parking structure.\n- Resolving ambiguous parking facilities by comparing input facility names against nearby lot operators and identifiers.\n- Triaging bulk inventory updates by filtering for records with low confidence or unmatched status for manual review.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/parkopedia/match-lot\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"address_param\": \"318 S Federal St, Chicago, IL 60604\", \"name\": \"South Loop Garage\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `address_param` | string | No | US street address or place, e.g. '318 S Federal St, Chicago, IL 60604'. Parkopedia geocodes it server-side; when latitude and longitude are also given they set the search point and the address is used only for matching. |\n| `latitude` | number | No | Latitude (WGS84) of the place; give with longitude. |\n| `longitude` | number | No | Longitude (WGS84) of the place; give with latitude. |\n| `max_distance_meters` | number | No | How far from the point a lot may be (default 150). |\n| `name` | string | No | Lot or facility name you hold, e.g. 'South Loop Garage' (optional; improves ranking). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"candidates\": [\n    {\n      \"distance_meters\": 34,\n      \"lot_id\": \"176308\",\n      \"name\": \"South Loop Garage\",\n      \"operator\": \"InterPark, LLC\",\n      \"score\": 7.97,\n      \"street\": \"318 S Federal St\"\n    }\n  ],\n  \"candidates_considered\": 5,\n  \"confidence\": \"high\",\n  \"lot\": {\n    \"accessible_spaces\": null,\n    \"additional_info\": \"Early bird rate 4 hours minimum stay required.\",\n    \"address\": {\n      \"city\": \"Chicago\",\n      \"country\": \"US\",\n      \"lines\": [\n        \"InterPark, LLC\"\n      ],\n      \"neighborhood\": \"Loop\",\n      \"postal_code\": \"60604\",\n      \"state\": \"IL\",\n      \"street\": \"318 S Federal St\"\n    },\n    \"distance_meters\": 34,\n    \"facility_type\": \"Garage\",\n    \"features\": [\n      \"DISABLED_SPACES\"\n    ],\n    \"hours\": [\n      {\n        \"days\": [\n          \"MON\"\n        ],\n        \"from\": \"0000\",\n        \"to\": \"2400\"\n      }\n    ],\n    \"latitude\": 41.877484,\n    \"longitude\": -87.6298,\n    \"lot_id\": \"176308\",\n    \"max_height_cm\": 208,\n    \"name\": \"South Loop Garage\",\n    \"operator\": \"InterPark, LLC\",\n    \"operator_url\": \"https://www.iparkit.com/locations/south-loop-parking/purchase?start=2026-07-10T11:30:00.000Z&end=2026-07-10T12:30:00.000Z&timezone=America/Chicago\",\n    \"parking_type\": \"off_street\",\n    \"payment_method\": \"PAY_ON_FOOT\",\n    \"payment_types\": [\n      \"CARDS\"\n    ],\n    \"phone\": \"+1 312-935-2894\",\n    \"rate_tables\": [\n      {\n        \"active_times\": [\n          {\n            \"days\": [\n              \"MON\"\n            ],\n            \"from\": \"0000\",\n            \"to\": \"2400\"\n          }\n        ],\n        \"eligibility\": \"DEFAULT\",\n        \"rates\": [\n          {\n            \"duration_minutes\": 30,\n            \"label\": \"30 Mins\",\n            \"price\": 7,\n            \"type\": \"DURATION\",\n            \"value\": \"PT30M\"\n          }\n        ]\n      }\n    ],\n    \"rates\": {\n      \"currency\": \"USD\",\n      \"daily_max\": 67,\n      \"daily_max_basis\": \"24_hour_rate\",\n      \"early_bird\": 19,\n      \"hourly\": 45\n    },\n    \"restrictions\": [],\n    \"spaces\": 801,\n    \"time_zone\": \"America/Chicago\",\n    \"url\": \"https://en.parkopedia.com/parking/garage/south_loop_garage/60604/chicago/\"\n  },\n  \"match_signals\": {\n    \"distance_meters\": 34,\n    \"house_number\": true,\n    \"name_similarity\": 1,\n    \"street_name\": true\n  },\n  \"matched\": true,\n  \"observed_at_ms\": 1798476596558,\n  \"query\": {\n    \"address\": \"318 S Federal St, Chicago, IL 60604\",\n    \"latitude\": null,\n    \"longitude\": null,\n    \"max_distance_meters\": 150,\n    \"name\": \"South Loop Garage\"\n  },\n  \"rates_note\": \"Rates are Parkopedia's published static tariffs in the stated currency units (not minor units), per rate table: eligibility DEFAULT is the public rate; other...\",\n  \"reference_point\": {\n    \"geocoded_query\": \"318 S Federal St Chicago Il 60604\",\n    \"latitude\": 41.87721,\n    \"longitude\": -87.629975,\n    \"source\": \"parkopedia_geocoder\"\n  },\n  \"source_url\": \"https://en.parkopedia.com/parking/318_s_federal_st_chicago_il_60604/?country=us\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `matched` | Boolean flag indicating whether a parking lot was identified within the specified distance threshold. |\n| `confidence` | Assessment of match quality, returning 'high', 'medium', or 'low' based on address agreement, name similarity, and proximity. |\n| `lot.lot_id` | Unique string identifier assigned to the matched parking facility. |\n| `lot.spaces` | Total number of parking stalls available at the facility. |\n| `lot.rates.daily_max` | Maximum published rate for a 24-hour period in the facility's currency units. |\n| `match_signals.name_similarity` | Similarity score from 0 to 1 comparing the requested name against the lot and operator names. |\n| `candidates[].distance_meters` | Distance in meters from the reference point to the candidate parking facility. |\n| `candidates[].score` | Relative ranking score assigned to the candidate based on address match, name match, and distance. |\n\n## Notes\n\n- When both coordinates and an address string are supplied, latitude and longitude determine the search origin while the address string is used solely for matching and scoring.\n- If no off-street facilities are found within max_distance_meters (default is 150 meters), matched returns false and lot returns null.\n- To look up a known facility directly by identifier or search an area for all available lots, use [parkopedia/lot](/apis/parkopedia/lot) or [parkopedia/search-parking](/apis/parkopedia/search-parking).\n- Data comes from Parkopedia parking and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/parkopedia/match-lot",
+  "created_at": "2026-12-28T15:12:59.942Z"
+}

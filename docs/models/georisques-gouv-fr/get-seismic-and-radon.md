@@ -1,0 +1,157 @@
+# Géorisques Get Seismic and Radon API: pricing, parameters and code examples
+
+`georisques-gouv-fr/get-seismic-and-radon` · data API · Géorisques · callable with one SandBase API key from curl, Python, TypeScript and Go.
+
+[Platform directory](../../../docs/platforms/g-orisques.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=georisques-gouv-fr%2Fget-seismic-and-radon#inspect)
+
+**Price:** variable (reference: $0.002) · **Modes:** sync
+
+Checking seismic hazard level (1-5) and radon potential category (1-3) for a French municipality.
+
+## Pricing
+
+- Depends on parameters ().
+
+Formula: `output.data?.alexandria != nil ? 0.0 : (0.002)`
+
+## Call it
+
+[Set your API key](https://sandbaseai.github.io/cli/api-key/?model=georisques-gouv-fr%2Fget-seismic-and-radon#format) and [check authentication](https://sandbaseai.github.io/cli/api-key/?model=georisques-gouv-fr%2Fget-seismic-and-radon#sdk) first. Choose one example. Live calls may use quota or credits.
+
+Modes: sync (default `sync`). Only pass `mode` values listed here. The SDKs' `run()` waits for async results; `submit()` + `wait()` split the two steps.
+
+**curl**
+
+```bash
+curl https://api.sandbase.ai/v1/run \
+  -H "Authorization: Bearer $SANDBASE_API_KEY" -H 'Content-Type: application/json' \
+  -d '{"model": "georisques-gouv-fr/get-seismic-and-radon", "code_insee": "06088"}'
+```
+
+**Python** ([sdk/python](../../../sdk/python))
+
+```python
+from sandbase import SandBase
+
+result = SandBase().run('georisques-gouv-fr/get-seismic-and-radon', {'code_insee': '06088'})
+print(result["output"] if result.get("output") is not None else result.get("outputs", result))
+```
+
+**TypeScript / JavaScript** · [Build the SDK](../../../sdk/typescript) and save as `example.mjs` in `sdk/typescript`. Run with `node example.mjs`.
+
+```js
+import { SandBase } from "./dist/index.js";
+
+const result = await new SandBase().run("georisques-gouv-fr/get-seismic-and-radon", {
+  "code_insee": "06088"
+});
+console.log(result.output ?? result.outputs ?? result);
+```
+
+**Go** · [Set up the Go module](../../../sdk/go) and save as `main.go`. Run with `go run .`.
+
+```go
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"log"
+	"os"
+	"time"
+
+	sandbase "github.com/sandbaseai/sandbase/sdk/go"
+)
+
+func main() {
+	c, err := sandbase.NewClient("")
+	if err != nil {
+		log.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Minute)
+	defer cancel()
+	result, err := c.Run(ctx, "georisques-gouv-fr/get-seismic-and-radon", sandbase.Params{
+		"code_insee": "06088",
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+	if err := json.NewEncoder(os.Stdout).Encode(result); err != nil {
+		log.Fatal(err)
+	}
+}
+```
+
+Same call via the path form: `POST /v1/api/georisques-gouv-fr/get-seismic-and-radon` with the body above minus `model`.
+
+## Parameters
+
+| name | type | required | description |
+|---|---|---|---|
+| `code_insee` | string | yes | 5-character French INSEE commune code (e.g. '06088' for Nice).  |
+
+## Details
+
+The Géorisques Get Seismic and Radon API retrieves the official seismic hazard classification and radon potential category for a French municipality. It requires a 5-character French INSEE commune code. The returned data provides the municipality name, radon level rating, and seismic zone code with its hazard label.
+
+### Use cases
+
+- Verifying earthquake-resistant construction code standards applicable to a building site.
+- Generating environmental and regulatory risk reports for real estate transactions.
+- Identifying whether a property sits in a category 3 zone requiring radon gas screening.
+- Enriching property insurance underwriting datasets with seismic and geological hazard metrics.
+
+### Request
+
+```bash
+curl -X POST "https://api.sandbase.ai/v1/api/georisques-gouv-fr/get-seismic-and-radon" \
+  -H "Authorization: Bearer $SANDBASE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"code_insee": "06088"}'
+```
+
+The result is returned in `outputs[0].data`.
+
+### Parameters
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `code_insee` | string | Yes | 5-character French INSEE commune code (e.g. '06088' for Nice). |
+
+### Example response
+
+Real response for the request above, trimmed: lists keep their first item and long strings are cut.
+
+```json
+{
+  "code_insee": "06088",
+  "libelle_commune": "NICE",
+  "radon_potential_class": "1",
+  "seismic_zone_code": "4",
+  "seismic_zone_label": "4 - MOYENNE"
+}
+```
+
+### Response fields
+
+| Field | Meaning |
+|---|---|
+| `code_insee` | The 5-character official French INSEE commune identifier. |
+| `libelle_commune` | The official name of the municipality. |
+| `radon_potential_class` | The radon potential classification category, represented as a string ranking from 1 (low) to 3 (significant). |
+| `seismic_zone_code` | The regulatory seismic zone level as a string ranking from 1 (very low) to 5 (strong). |
+| `seismic_zone_label` | The descriptive label of the seismic zone combining the numeric rating and French intensity descriptor (e.g., '4 - MOYENNE'). |
+
+### Notes
+
+- The input `code_insee` must be a valid 5-character string, preserving any leading zeros (such as '06088').
+- Radon classes scale from 1 to 3, and seismic hazard levels scale from 1 to 5 according to French regulatory definitions.
+- To review comprehensive multi-hazard risk profiles for a municipality, see [georisques-gouv-fr/get-commune-risks](get-commune-risks.md).
+- Data comes from Géorisques and is returned as the source publishes it.
+
+### Pricing
+
+$0.002 per successful call. Failed calls are not charged.
+
+---
+Machine-readable: [`catalog/models/georisques-gouv-fr/get-seismic-and-radon.json`](../../../catalog/models/georisques-gouv-fr/get-seismic-and-radon.json) · Store page: https://www.sandbase.ai/model/georisques-gouv-fr/get-seismic-and-radon

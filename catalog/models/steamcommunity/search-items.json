@@ -1,0 +1,69 @@
+{
+  "name": "steamcommunity/search-items",
+  "display_name": "Steam Community Workshop and discussions Search Items",
+  "type": "api",
+  "vendor": "Steam Community Workshop and discussions",
+  "vendor_slug": "steamcommunity",
+  "description": "Search public Steam Workshop items by game app ID and text query. Retrieve file metadata, user engagement counts, star ratings, and direct URLs.",
+  "tags": [
+    "api",
+    "steamcommunity",
+    "media"
+  ],
+  "capabilities": [
+    "api",
+    "steamcommunity",
+    "media"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/steamcommunity/search-items"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "app_id",
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page of 30 results. Default 1."
+      },
+      "sort": {
+        "type": "string",
+        "example": "relevance",
+        "description": "Result order. relevance (default), most_recent (newest first), last_updated, top_rated, trending (last 7 days)."
+      },
+      "query": {
+        "type": "string",
+        "example": "harmony",
+        "description": "Search text, e.g. harmony."
+      },
+      "app_id": {
+        "type": "number",
+        "example": 294100,
+        "description": "Steam app id of the game whose Workshop to search, e.g. 294100 for RimWorld, 4000 for Garry's Mod."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Steam Community Workshop and discussions Search Items API\n\nSearches public Steam Workshop items for a specified game using keyword text matched against item titles and descriptions. Requires a Steam app ID and returns a paginated list of up to 30 Workshop items along with summary statistics and total match counts. Results include file metadata, user engagement counts, star ratings, and direct URLs.\n\n## Use cases\n\n- Find and display popular or trending mods for a specific game within a community tool.\n- Track subscription, favorite, and view counts for mods matching specific keyword queries.\n- Filter Workshop items by compatibility tags, star ratings, or file sizes.\n- Obtain published file IDs to fetch full item details and required dependencies.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/steamcommunity/search-items\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"app_id\": 294100, \"query\": \"harmony\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `app_id` | number | Yes | Steam app id of the game whose Workshop to search, e.g. 294100 for RimWorld, 4000 for Garry's Mod. |\n| `page` | number | No | 1-based page of 30 results. Default 1. |\n| `query` | string | Yes | Search text, e.g. harmony. |\n| `sort` | string | No | Result order. relevance (default), most_recent (newest first), last_updated, top_rated, trending (last 7 days). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"app_id\": 294100,\n  \"app_name\": \"RimWorld\",\n  \"items\": [\n    {\n      \"app_id\": 294100,\n      \"created_at\": \"2020-02-28T18:13:27Z\",\n      \"favorited\": 145852,\n      \"file_size_bytes\": 7854143,\n      \"preview_image_url\": \"https://images.steamusercontent.com/ugc/779624067826598337/7EED02FFB4AE4DA8D029623C2C82F5D8F0FD77FF/\",\n      \"published_file_id\": \"2009463077\",\n      \"required_items_count\": 0,\n      \"short_description\": \"Harmony is the shared patch library used by many RimWorld mods. This mod provides Harmony to the game so other mods can depend on one common version instead ...\",\n      \"star_rating\": 5,\n      \"subscriptions\": 3409793,\n      \"tags\": [\n        \"Mod\"\n      ],\n      \"time_created\": 1582913607,\n      \"time_updated\": 1797094663,\n      \"title\": \"Harmony\",\n      \"total_votes\": 28974,\n      \"updated_at\": \"2026-12-12T16:57:43Z\",\n      \"url\": \"https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077\",\n      \"views\": 3012786\n    }\n  ],\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798478111570,\n  \"page\": 1,\n  \"query\": \"harmony\",\n  \"sort\": \"relevance\",\n  \"total_count\": 7912,\n  \"total_pages\": 264\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `app_id` | Steam application ID of the game whose Workshop was searched. |\n| `items[].published_file_id` | Unique numeric string identifier for the Steam Workshop item. |\n| `items[].title` | Display title of the Workshop item. |\n| `items[].short_description` | Truncated plain text description of the Workshop item. |\n| `items[].file_size_bytes` | Size of the Workshop file in bytes. |\n| `items[].subscriptions` | Total number of Steam users subscribed to the item. |\n| `items[].star_rating` | Community rating score on a scale from 1 to 5. |\n| `items[].required_items_count` | Number of prerequisite items or dependency mods required for this item to function. |\n| `items[].tags[]` | Category and version labels assigned to the Workshop item. |\n| `total_count` | Total number of Workshop items matching the search query across all pages. |\n\n## Notes\n\n- Results are paginated in sets of up to 30 items; use the integer from `next_page` in the `page` parameter to retrieve the next set.\n- Supported sort values are `relevance` (default), `most_recent`, `last_updated`, `top_rated`, and `trending`.\n- Pass an item's `published_file_id` to [steamcommunity/get-item](/apis/steamcommunity/get-item) to retrieve its full description, author details, and required dependencies.\n- Data comes from Steam Community Workshop and discussions and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/steamcommunity/search-items",
+  "created_at": "2026-12-28T15:31:03.26Z"
+}

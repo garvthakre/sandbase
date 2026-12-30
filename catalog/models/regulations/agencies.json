@@ -1,0 +1,59 @@
+{
+  "name": "regulations/agencies",
+  "display_name": "Regulations.gov Agencies",
+  "type": "api",
+  "vendor": "Regulations.gov",
+  "vendor_slug": "regulations",
+  "description": "Turn an agency name into the `agency_id` filter value, or check whether an agency posts to regulations.gov at all.",
+  "tags": [
+    "api",
+    "regulations",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "regulations",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/regulations/agencies"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "agency_id": {
+        "type": "string",
+        "description": "Agency acronym as regulations.gov uses it (`EPA`, `FDA`, `DOT`); see `agencies`. Pattern: ^[A-Za-z0-9-]{1,20}$."
+      },
+      "name_contains": {
+        "type": "string",
+        "description": "Case-insensitive substring of the agency name."
+      },
+      "participating_only": {
+        "type": "boolean",
+        "example": false,
+        "description": "Only agencies with `participate: true`."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Regulations.gov Agencies API\n\nThis API returns a list of government agencies tracked by Regulations.gov along with their identifiers, organizational hierarchy, and participation status. It accepts optional filters for exact agency acronym, case-insensitive name fragments, or active participation flags. Calling the endpoint with an empty request returns all known agencies.\n\n## Use cases\n\n- Look up the official agency_id acronym needed to filter document and docket searches.\n- Verify whether a specific federal agency actively publishes dockets on Regulations.gov.\n- Map parent-child reporting hierarchies between federal departments and their sub-agencies.\n- Build a localized dropdown or lookup index of all federal agencies involved in public rulemaking.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/regulations/agencies\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `agency_id` | string | No | Agency acronym as regulations.gov uses it (`EPA`, `FDA`, `DOT`); see `agencies`. Pattern: ^[A-Za-z0-9-]{1,20}$. |\n| `name_contains` | string | No | Case-insensitive substring of the agency name. |\n| `participating_only` | boolean | No | Only agencies with `participate: true`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"agencies\": [\n    {\n      \"agency_id\": \"ABMC\",\n      \"agency_type\": \"Federal\",\n      \"name\": \"American Battle Monuments Commission\",\n      \"parent\": null,\n      \"participate\": false,\n      \"partner\": false\n    }\n  ],\n  \"count\": 332,\n  \"observed_at_ms\": 1798473441566,\n  \"total_count\": 332\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `agencies[]` | List of agency records matching the query filters. |\n| `agencies[].agency_id` | Unique acronym identifier for the agency, used as a filter in other endpoints. |\n| `agencies[].agency_type` | Classification category of the agency, such as Federal. |\n| `agencies[].name` | Full official name of the agency. |\n| `agencies[].parent` | Agency acronym of the parent organization, or null if top-level. |\n| `agencies[].participate` | Boolean indicating whether the agency actively posts records on Regulations.gov. |\n| `agencies[].partner` | Boolean flag indicating whether the agency is designated as a partner. |\n| `count` | Number of agency objects returned in the current response. |\n| `total_count` | Total count of agency records matching the search criteria. |\n| `observed_at_ms` | Unix timestamp in milliseconds at which the dataset was recorded. |\n\n## Notes\n\n- The agency_id filter accepts alphanumeric strings and hyphens between 1 and 20 characters.\n- Set participating_only to true to exclude inactive or non-participating agencies from the results.\n- Use the agency_id values returned here to narrow results in [regulations/dockets](/apis/regulations/dockets) and [regulations/documents](/apis/regulations/documents).\n- Data comes from Regulations.gov and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/regulations/agencies",
+  "created_at": "2026-12-28T15:20:06.603Z"
+}

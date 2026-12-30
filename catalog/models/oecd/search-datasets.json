@@ -1,0 +1,70 @@
+{
+  "name": "oecd/search-datasets",
+  "display_name": "OECD data and publications Search Datasets",
+  "type": "api",
+  "vendor": "OECD data and publications",
+  "vendor_slug": "oecd",
+  "description": "First step for any OECD statistics question: find the dataset (crude steel capacity, bilateral trade by HS code, economic outlook, ...) before asking for its structure or observations.",
+  "tags": [
+    "api",
+    "oecd",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "oecd",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/oecd/search-datasets"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Free-text search, for example `steel` or `bilateral trade HS`. Optional when `topic` is given."
+      },
+      "start": {
+        "type": "number",
+        "example": 0,
+        "description": "Offset of the first dataset; use `next_start` from the previous page."
+      },
+      "topic": {
+        "type": "string",
+        "example": "topic_facets[].value",
+        "description": "Topic facet value from a previous result's `topic_facets[].value` or `datasets[].topics[].value`, for example `0|Economy#ECO#`."
+      },
+      "language": {
+        "type": "string",
+        "example": "en",
+        "description": "Catalogue language."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 20,
+        "description": "Datasets per page (1-50)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# OECD data and publications Search Datasets API\n\nSearches the OECD Data Explorer catalogue of SDMX dataflows by keyword and topic facet. It returns dataset metadata including agency identifiers, dataflow IDs, versions, dimension names, and update timestamps. An empty request body browses the full catalog from the beginning.\n\n## Use cases\n\n- Find dataflow identifiers for specific topics like bilateral trade or steel capacity before querying observations.\n- Browse available datasets across economic, tax, and regional policy domains using topic facets.\n- Identify the structural dimensions of an OECD dataset before fetching its code lists.\n- Track recently updated or indexed dataflows to refresh local statistical caches.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/oecd/search-datasets\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `language` | string | No | Catalogue language. |\n| `page_size` | number | No | Datasets per page (1-50). |\n| `query` | string | No | Free-text search, for example `steel` or `bilateral trade HS`. Optional when `topic` is given. |\n| `start` | number | No | Offset of the first dataset; use `next_start` from the previous page. |\n| `topic` | string | No | Topic facet value from a previous result's `topic_facets[].value` or `datasets[].topics[].value`, for example `0/Economy#ECO#`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"datasets\": [\n    {\n      \"agency_id\": \"OECD.STI.PIE\",\n      \"data_explorer_url\": \"https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_TIVA_IMGRVA@DF_IMGRVA&df[ag]=OECD.STI.PIE&df[vs]=1.2\",\n      \"dataflow_id\": \"DSD_TIVA_IMGRVA@DF_IMGRVA\",\n      \"datasource_id\": \"dsDisseminateFinalDMZ\",\n      \"description\": \"The origin of value added in gross imports is derived from the OECD’s Inter-Country Input-Output (ICIO) database . The four dimensions link the • imports of ...\",\n      \"dimensions\": [\n        \"Importing area\"\n      ],\n      \"indexed_at\": \"2026-11-16T14:36:34.006Z\",\n      \"last_updated\": \"2026-11-16T02:11:22.000Z\",\n      \"name\": \"Trade in Value Added (TiVA) 2026 edition: Origin of value added in gross imports\",\n      \"score\": 8.500151,\n      \"topics\": [\n        {\n          \"code\": \"STI_IND\",\n          \"count\": null,\n          \"level\": 1,\n          \"name\": \"Industry dynamics and globalisation\",\n          \"path\": \"Industry, business and entrepreneurship > Industry dynamics and globalisation\",\n          \"value\": \"1|Industry, business and entrepreneurship#STI#|Industry dynamics and globalisation#STI_IND#\"\n        }\n      ],\n      \"version\": \"1.2\"\n    }\n  ],\n  \"language\": \"en\",\n  \"next_start\": \"20\",\n  \"observed_at_ms\": 1798475038832,\n  \"query\": \"\",\n  \"returned\": 20,\n  \"source_url\": \"https://dotstat-search.oecd.org/api/search?tenant=oecd\",\n  \"start\": 0,\n  \"topic\": null,\n  \"topic_facets\": [\n    {\n      \"code\": \"ECO\",\n      \"count\": 309,\n      \"level\": 0,\n      \"name\": \"Economy\",\n      \"path\": \"Economy\",\n      \"value\": \"0|Economy#ECO#\"\n    }\n  ],\n  \"total\": 1384\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `datasets[].agency_id` | Identifier of the OECD agency or directorate responsible for maintaining the dataflow. |\n| `datasets[].dataflow_id` | SDMX dataflow identifier required as input for downstream data queries. |\n| `datasets[].version` | Version string of the dataflow definition, such as '1.2'. |\n| `datasets[].dimensions[]` | Name of a structural dimension in the dataset, such as 'Reference area' or 'Measure'. |\n| `datasets[].last_updated` | UTC timestamp in ISO 8601 format indicating when the dataset was last updated. |\n| `datasets[].topics[].value` | Full hierarchical topic facet string that can be passed into the 'topic' request parameter. |\n| `topic_facets[].count` | Number of available datasets categorized under this topic facet. |\n| `next_start` | String representation of the offset value to supply in 'start' for the next page of results. |\n| `total` | Total number of datasets matching the search query or topic filter. |\n\n## Notes\n\n- Pass 'dataflow_id', 'agency_id', and 'version' into [oecd/get-dataset](/apis/oecd/get-dataset) or [oecd/get-observations](/apis/oecd/get-observations) to retrieve structure definitions and raw data points.\n- Paginate by setting 'start' to the integer value returned in 'next_start', adjusting 'page_size' up to a maximum of 50.\n- Filter by topic by copying exact facet values from 'topic_facets[].value' or 'datasets[].topics[].value', such as '0|Economy#ECO#'.\n- Data comes from OECD data and publications and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/oecd/search-datasets",
+  "created_at": "2026-12-28T15:08:10.01Z"
+}

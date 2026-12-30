@@ -1,0 +1,58 @@
+{
+  "name": "biorxiv/get-preprint",
+  "display_name": "bioRxiv & medRxiv Get Preprint",
+  "type": "api",
+  "vendor": "bioRxiv & medRxiv",
+  "vendor_slug": "biorxiv",
+  "description": "Use when you have a bioRxiv or medRxiv DOI and need its title, authors, abstract, category, license, JATS XML link and version history.",
+  "tags": [
+    "api",
+    "biorxiv",
+    "search"
+  ],
+  "capabilities": [
+    "api",
+    "biorxiv",
+    "search"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/biorxiv/get-preprint"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "doi"
+    ],
+    "properties": {
+      "doi": {
+        "type": "string",
+        "example": "10.1101/2024.12.31.630767",
+        "description": "Preprint DOI (e.g. '10.1101/2024.12.31.630767') or bioRxiv/medRxiv content URL."
+      },
+      "server": {
+        "type": "string",
+        "example": "biorxiv",
+        "description": "Preprint server to query (default 'biorxiv')."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.001)",
+    "formula_variables": [],
+    "reference_price": 0.001
+  },
+  "readme": "# bioRxiv & medRxiv Get Preprint API\n\nThis API retrieves complete metadata and revision history for a single preprint published on bioRxiv or medRxiv. It requires a preprint DOI or content URL, along with an optional server parameter to designate the host platform.\n\n## Use cases\n\n- Fetching the full abstract and author list of a preprint by its DOI.\n- Obtaining the direct JATS XML source URL for automated text mining and structured parsing.\n- Reviewing the chronological posting dates and updates across all submitted versions of a study.\n- Checking whether a preprint has been linked to a peer-reviewed journal publication DOI.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/biorxiv/get-preprint\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"doi\": \"10.1101/2024.12.31.630767\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `doi` | string | Yes | Preprint DOI (e.g. '10.1101/2024.12.31.630767') or bioRxiv/medRxiv content URL. |\n| `server` | string | No | Preprint server to query (default 'biorxiv'). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"doi\": \"10.1101/2024.12.31.630767\",\n  \"latest\": {\n    \"abstract\": \"Epilepsy is a debilitating neurological disorder characterized by recurrent seizures, affecting millions of patients worldwide. Retrospective studies in Temp...\",\n    \"author_corresponding\": \"Alberto Javier Ramos\",\n    \"author_corresponding_institution\": \"CONICET\",\n    \"authors\": \"Gomez Cuautle, D. D.; Rossi, A. R.; Villarreal, A.; D Alessio, L.; Ramos, A. J.\",\n    \"category\": \"neuroscience\",\n    \"date\": \"2025-01-01\",\n    \"doi\": \"10.1101/2024.12.31.630767\",\n    \"jatsxml_url\": \"https://www.biorxiv.org/content/early/2025/01/01/2024.12.31.630767.source.xml\",\n    \"license\": \"cc_no\",\n    \"published_doi\": null,\n    \"server\": \"bioRxiv\",\n    \"title\": \"Persistent DNA methylation and downregulation of homeostatic genes in astrocytes after pilocarpine-induced status epilepticus: Implications for epileptogenesis\",\n    \"type\": \"new results\",\n    \"version\": 1\n  },\n  \"server\": \"biorxiv\",\n  \"versions\": [\n    {\n      \"abstract\": \"Epilepsy is a debilitating neurological disorder characterized by recurrent seizures, affecting millions of patients worldwide. Retrospective studies in Temp...\",\n      \"author_corresponding\": \"Alberto Javier Ramos\",\n      \"author_corresponding_institution\": \"CONICET\",\n      \"authors\": \"Gomez Cuautle, D. D.; Rossi, A. R.; Villarreal, A.; D Alessio, L.; Ramos, A. J.\",\n      \"category\": \"neuroscience\",\n      \"date\": \"2025-01-01\",\n      \"doi\": \"10.1101/2024.12.31.630767\",\n      \"jatsxml_url\": \"https://www.biorxiv.org/content/early/2025/01/01/2024.12.31.630767.source.xml\",\n      \"license\": \"cc_no\",\n      \"published_doi\": null,\n      \"server\": \"bioRxiv\",\n      \"title\": \"Persistent DNA methylation and downregulation of homeostatic genes in astrocytes after pilocarpine-induced status epilepticus: Implications for epileptogenesis\",\n      \"type\": \"new results\",\n      \"version\": 1\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `doi` | The Digital Object Identifier (DOI) of the queried preprint. |\n| `server` | The preprint repository name, such as 'biorxiv' or 'medrxiv'. |\n| `latest.title` | The title of the most recently posted version of the preprint. |\n| `latest.abstract` | The full abstract text of the latest version. |\n| `latest.authors` | A semicolon-separated string of author names. |\n| `latest.date` | The posting date of the latest version in YYYY-MM-DD format. |\n| `latest.jatsxml_url` | Direct URL to download the preprint full text in JATS XML format. |\n| `latest.published_doi` | The DOI of the journal-published version, or null if not yet linked. |\n| `latest.version` | The sequential integer version number of the latest submission. |\n| `versions[].date` | The date when a specific revision was posted, in YYYY-MM-DD format. |\n\n## Notes\n\n- The 'doi' field accepts either raw DOIs (such as '10.1101/2024.12.31.630767') or complete bioRxiv/medRxiv article URLs.\n- The 'server' parameter defaults to 'biorxiv'; set this to 'medrxiv' when querying medical preprints.\n- To look up publication details when a preprint transitions to a journal, see [biorxiv/get-published-version](/apis/biorxiv/get-published-version).\n- Data comes from bioRxiv & medRxiv and is returned as the source publishes it.\n\n## Pricing\n\n$0.001 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/biorxiv/get-preprint",
+  "created_at": "2026-12-28T14:09:59.564Z"
+}

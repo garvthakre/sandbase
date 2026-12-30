@@ -1,0 +1,72 @@
+{
+  "name": "uniprot/search",
+  "display_name": "UniProt Search",
+  "type": "api",
+  "vendor": "UniProt",
+  "vendor_slug": "uniprot",
+  "description": "Start here to find the UniProt accession of a protein or gene (\"human CD52\", \"insulin receptor\", `gene_exact:TP53`), then call `get` for its function, subcellular location with evidence, GO terms, diseases and…",
+  "tags": [
+    "api",
+    "uniprot",
+    "health"
+  ],
+  "capabilities": [
+    "api",
+    "uniprot",
+    "health"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/uniprot/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Results per page."
+      },
+      "query": {
+        "type": "string",
+        "example": "CD52",
+        "description": "Free text or UniProt query syntax (uniprot.org/help/query-fields), e.g. `CD52`, `insulin receptor`, `gene_exact:TP53`, `protein_name:\"CAMPATH-1 antigen\"`, `cc_scl_term:SL-0039` (subcellular location term), `cc_disease:\"Li-Fraumeni syndrome\"`, `go:0005886`, `ec:2.7.11.1`, combined with AND/OR/NOT."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "`next_cursor` from the previous page. Repeat the same query, organism, reviewed and limit with it."
+      },
+      "organism": {
+        "type": "string",
+        "example": "9606",
+        "description": "Restrict to an organism: an NCBI taxonomy ID (`9606` for human, `10090` mouse, `562` E. coli with all strains) or a name (`Homo sapiens`, `human`)."
+      },
+      "reviewed": {
+        "type": "boolean",
+        "example": false,
+        "description": "true: only reviewed Swiss-Prot entries (curated, the usual choice); false: only unreviewed TrEMBL entries. Omit for both."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# UniProt Search API\n\nSearches the UniProtKB protein knowledgebase by free text or standard UniProt query syntax. It returns matching protein entries with their accession numbers, gene names, organism details, review status, and curated metadata. Queries can optionally be filtered by organism taxonomy or restricted to reviewed Swiss-Prot versus unreviewed TrEMBL records.\n\n## Use cases\n\n- Find the primary UniProt accession for a specific gene symbol or protein alias.\n- Retrieve all reviewed human proteins associated with a particular disease or phenotype.\n- Filter protein candidates within a specific organism taxonomy ID such as mouse or E. coli.\n- Identify proteins localized to specific cellular compartments using subcellular location query terms.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/uniprot/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"CD52\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | `next_cursor` from the previous page. Repeat the same query, organism, reviewed and limit with it. |\n| `limit` | number | No | Results per page. |\n| `organism` | string | No | Restrict to an organism: an NCBI taxonomy ID (`9606` for human, `10090` mouse, `562` E. coli with all strains) or a name (`Homo sapiens`, `human`). |\n| `query` | string | Yes | Free text or UniProt query syntax (uniprot.org/help/query-fields), e.g. `CD52`, `insulin receptor`, `gene_exact:TP53`, `protein_name:\"CAMPATH-1 antigen\"`, `cc_scl_term:SL-0039` (subcellular location term), `cc_disease:\"Li-Fraumeni syndrome\"`, `go:0005886`, `ec:2.7.11.1`, combined with AND/OR/NOT. |\n| `reviewed` | boolean | No | true: only reviewed Swiss-Prot entries (curated, the usual choice); false: only unreviewed TrEMBL entries. Omit for both. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"license\": {\n    \"attribution\": \"UniProt Consortium, UniProtKB release 2026_04 (https://www.uniprot.org), licensed under CC BY 4.0\",\n    \"name\": \"CC BY 4.0\",\n    \"url\": \"https://creativecommons.org/licenses/by/4.0/\"\n  },\n  \"limit\": 10,\n  \"next_cursor\": \"67fjdpb2tj2ipm72qiqdd42csndaf4frd5cglc5gozqiv0al.e8518a0696858b7c\",\n  \"observed_at_ms\": 1798476306025,\n  \"query\": \"CD52\",\n  \"release\": \"2026_04\",\n  \"release_date\": \"04-November-2026\",\n  \"results\": [\n    {\n      \"accession\": \"P31358\",\n      \"annotation_score\": 5,\n      \"entry_name\": \"CD52_HUMAN\",\n      \"gene_name\": \"CD52\",\n      \"gene_synonyms\": [\n        \"CDW52\"\n      ],\n      \"length\": 61,\n      \"license\": \"CC BY 4.0\",\n      \"organism\": {\n        \"common_name\": \"Human\",\n        \"scientific_name\": \"Homo sapiens\",\n        \"taxon_id\": 9606\n      },\n      \"protein_existence\": \"1: Evidence at protein level\",\n      \"protein_name\": \"CAMPATH-1 antigen\",\n      \"protein_synonyms\": [\n        \"CDw52\"\n      ],\n      \"reviewed\": true,\n      \"source_url\": \"https://www.uniprot.org/uniprotkb/P31358/entry\",\n      \"subcellular_locations\": [\n        \"Cell membrane\"\n      ]\n    }\n  ],\n  \"source_url\": \"https://www.uniprot.org/uniprotkb?query=CD52\",\n  \"total_count\": 118,\n  \"uniprot_query\": \"CD52\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total_count` | Total number of entries matching the search query across the entire database. |\n| `next_cursor` | Opaque pagination string used to retrieve the next page of results. |\n| `results[].accession` | Primary UniProtKB identifier for the protein entry, such as P31358. |\n| `results[].entry_name` | Unique mnemonic entry name combining protein identifier and organism code, such as CD52_HUMAN. |\n| `results[].gene_name` | Recommended official gene symbol associated with the protein. |\n| `results[].protein_name` | Recommended standard name of the protein. |\n| `results[].organism.taxon_id` | NCBI taxonomy identifier for the source organism, such as 9606 for human. |\n| `results[].length` | Length of the canonical protein sequence in amino acid residues. |\n| `results[].annotation_score` | Quality score of the entry's annotation on an integer scale from 1 to 5. |\n| `results[].reviewed` | Boolean indicating whether the entry is curated in Swiss-Prot (true) or unreviewed in TrEMBL (false). |\n\n## Notes\n\n- To paginate, pass `next_cursor` as the `cursor` parameter while keeping the original `query`, `organism`, `reviewed`, and `limit` values unchanged.\n- An empty `results` array represents a valid search with zero matches.\n- After retrieving a protein accession, call [uniprot/get](/apis/uniprot/get) for detailed sequence features, functional annotations, and cross-references, or use [uniprot/map-ids](/apis/uniprot/map-ids) to convert multiple gene symbols at once.\n- Data comes from UniProt and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/uniprot/search",
+  "created_at": "2026-12-28T15:36:05.577Z"
+}

@@ -1,0 +1,73 @@
+{
+  "name": "cbc-ca/search-articles",
+  "display_name": "CBC News Search Articles",
+  "type": "api",
+  "vendor": "CBC News",
+  "vendor_slug": "cbc-ca",
+  "description": "Find CBC stories by keyword, optionally within a section, then call get_article with a hit's source_id for the full text.",
+  "tags": [
+    "api",
+    "cbc-ca",
+    "search"
+  ],
+  "capabilities": [
+    "api",
+    "cbc-ca",
+    "search"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/cbc-ca/search-articles"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page of 10 hits. Pass the `next_cursor` of the previous call to continue."
+      },
+      "sort": {
+        "type": "string",
+        "example": "relevance",
+        "description": "`relevance` (default) or `newest` (the search page's Most recent)."
+      },
+      "media": {
+        "type": "string",
+        "example": "all",
+        "description": "`video` restricts hits to video content."
+      },
+      "query": {
+        "type": "string",
+        "example": "Edmonton budget",
+        "description": "Search keywords, for example `Edmonton budget`."
+      },
+      "section": {
+        "type": "string",
+        "example": "all",
+        "description": "Site section as offered by the search page. `all` (default) searches every section."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# CBC News Search Articles API\n\nThis API searches CBC News articles, videos, and media items by keyword across cbc.ca sections. It requires a search query string and supports optional filters for site section, media format, and sorting order. Results are returned in pages of 10 items containing metadata, summaries, and unique article identifiers.\n\n## Use cases\n\n- Search for historical and breaking coverage on specific municipal, provincial, or federal topics.\n- Retrieve article `source_id` keys to fetch complete body text and details via get-article.\n- Filter CBC search results specifically for video broadcast segments using keywords.\n- Discover topical reporting within specific regional desks such as Edmonton or Calgary.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/cbc-ca/search-articles\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"Edmonton budget\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `media` | string | No | `video` restricts hits to video content. |\n| `page` | number | No | 1-based page of 10 hits. Pass the `next_cursor` of the previous call to continue. |\n| `query` | string | Yes | Search keywords, for example `Edmonton budget`. |\n| `section` | string | No | Site section as offered by the search page. `all` (default) searches every section. |\n| `sort` | string | No | `relevance` (default) or `newest` (the search page's Most recent). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 10,\n  \"keymatches\": [\n    {\n      \"title\": \"Edmonton - CBC News\",\n      \"url\": \"https://www.cbc.ca/news/canada/edmonton\"\n    }\n  ],\n  \"media\": \"all\",\n  \"observed_at_ms\": 1798472980659,\n  \"page\": 1,\n  \"page_size\": 10,\n  \"query\": \"Edmonton budget\",\n  \"results\": [\n    {\n      \"authors\": [],\n      \"category_names\": [\n        \"News\"\n      ],\n      \"category_slugs\": [\n        \"news\"\n      ],\n      \"content_area\": \"news\",\n      \"content_type\": \"story\",\n      \"description\": \"Edmonton homeowners could be facing a 10.9 per cent property tax increase if council accepts the recommendations of city manager Al Maurer.\",\n      \"image_url\": \"https://i.cbc.ca/1.470050.1712091385!/fileImage/httpImage/image.jpg_gen/derivatives/16x9_1180/default-headline-image-news.jpg?im=\",\n      \"published_at\": \"2007-11-08T19:25:04.000Z\",\n      \"published_at_ms\": 1194549904000,\n      \"region\": \"edmonton\",\n      \"source_id\": \"1.633085\",\n      \"subsection\": \"regions\",\n      \"title\": \"Draft Edmonton budget proposes hefty tax hike\",\n      \"updated_at\": \"2007-11-08T19:13:06.000Z\",\n      \"updated_at_ms\": 1194549186000,\n      \"url\": \"https://www.cbc.ca/news/canada/edmonton/draft-edmonton-budget-proposes-hefty-tax-hike-1.633085\"\n    }\n  ],\n  \"section\": null,\n  \"sort\": \"relevance\",\n  \"source_url\": \"https://www.cbc.ca/search?q=Edmonton+budget&section=all&sortOrder=relevance&media=all\",\n  \"total_count\": 750\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of search results returned in the current response page. |\n| `total_count` | The total number of search items matching the query in the CBC search index. |\n| `results[].source_id` | CBC's internal dotted identifier for the content item, used to fetch the full article. |\n| `results[].title` | The headline of the article or media item. |\n| `results[].description` | A short summary or opening excerpt of the content. |\n| `results[].content_type` | The format of the content item, such as `story` or `video`. |\n| `results[].published_at` | The initial publication timestamp in RFC 3339 UTC format. |\n| `results[].region` | The regional bureau or coverage market assigned to the story, such as `edmonton`. |\n| `results[].url` | The canonical web URL of the story on cbc.ca. |\n| `keymatches[]` | List of curated top links or portal landing pages associated with the query term. |\n\n## Notes\n\n- Results are paginated in fixed increments of 10 items using the 1-based `page` parameter.\n- Pass the `source_id` value from a result item to [cbc-ca/get-article](/apis/cbc-ca/get-article) to retrieve full article body content.\n- This endpoint does not accept date range parameters; use [cbc-ca/list-articles](/apis/cbc-ca/list-articles) to filter stories by section, region, and date range.\n- Data comes from CBC News and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/cbc-ca/search-articles",
+  "created_at": "2026-12-28T14:19:47.66Z"
+}

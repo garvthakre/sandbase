@@ -1,0 +1,72 @@
+{
+  "name": "data-medicaid/drug-utilization-source-status",
+  "display_name": "Medicaid open data: SDUD and NADAC Drug Utilization Source Status",
+  "type": "api",
+  "vendor": "Medicaid open data: SDUD and NADAC",
+  "vendor_slug": "data-medicaid",
+  "description": "Before or between collections, to see whether SDUD {year} or NADAC {year} moved since the last snapshot, and to hand off the bulk file URL, size and hash.",
+  "tags": [
+    "api",
+    "data-medicaid",
+    "health"
+  ],
+  "capabilities": [
+    "api",
+    "data-medicaid",
+    "health"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-medicaid/drug-utilization-source-status"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "dataset",
+      "year"
+    ],
+    "properties": {
+      "year": {
+        "type": "number",
+        "example": 1991,
+        "description": "Calendar year of the dataset; resolved to its dataset id through the catalogue title."
+      },
+      "state": {
+        "type": "string",
+        "description": "SDUD only: two-letter state code as published (AK..WY, DC, PR, and XX for the national total). Pattern: ^[A-Z]{2}$."
+      },
+      "dataset": {
+        "type": "string",
+        "example": "sdud",
+        "description": "sdud = State Drug Utilization Data (one dataset per year, 1991 onwards); nadac = NADAC (National Average Drug Acquisition Cost), one dataset per year, 2013 onwards."
+      },
+      "quarter": {
+        "type": "number",
+        "example": 4,
+        "description": "SDUD only: calendar quarter."
+      },
+      "as_of_date": {
+        "type": "string",
+        "description": "NADAC only: weekly as_of_date (YYYY-MM-DD, Wednesdays). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Medicaid open data: SDUD and NADAC Drug Utilization Source Status API\n\nThis API returns metadata and source status for a single dataset year of State Drug Utilization Data (SDUD) or National Average Drug Acquisition Cost (NADAC). It provides publication timestamps, record counts, file sizes, and download URLs along with HTTP ETags. Requests require the target dataset and year, with optional filters for quarters, states, or specific weekly report dates.\n\n## Use cases\n\n- Detecting whether an annual SDUD or NADAC dataset has updated since your last sync without downloading the entire file.\n- Retrieving the direct bulk CSV download URL and verifying its byte size before running an ingest pipeline.\n- Validating expected record counts for a dataset or segment prior to pulling individual rows through [data-medicaid/drug-utilization-records-list](/apis/data-medicaid/drug-utilization-records-list).\n- Capturing publication hashes and revision timestamps to ensure data provenance and reproducibility in audits.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-medicaid/drug-utilization-source-status\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"dataset\": \"sdud\", \"year\": 1991}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `as_of_date` | string | No | NADAC only: weekly as_of_date (YYYY-MM-DD, Wednesdays). Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `dataset` | string | Yes | sdud = State Drug Utilization Data (one dataset per year, 1991 onwards); nadac = NADAC (National Average Drug Acquisition Cost), one dataset per year, 2013 onwards. |\n| `quarter` | number | No | SDUD only: calendar quarter. |\n| `state` | string | No | SDUD only: two-letter state code as published (AK..WY, DC, PR, and XX for the national total). Pattern: ^[A-Z]{2}$. |\n| `year` | number | Yes | Calendar year of the dataset; resolved to its dataset id through the catalogue title. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"content_hash\": \"a92c0b443af4412426fdf2f3d6e83ec1\",\n  \"dataset\": \"sdud\",\n  \"dataset_id\": \"ae4d5347-5137-5f6c-b66c-3420fa0316d8\",\n  \"distribution_id\": \"13d1f0b9-d8c1-5a73-92f7-fd249d8e4b2b\",\n  \"download_url\": \"https://download.medicaid.gov/data/StateDrugUtilizationData-1991.csv\",\n  \"download_url_ref\": \"2d58b4d09d546a7e89e271223be3f29a__1775222626__source\",\n  \"etag\": \"a92c0b443af4412426fdf2f3d6e83ec1:1775147093.855316\",\n  \"hash_source\": \"download_host_etag_md5\",\n  \"import_version\": \"1775222626\",\n  \"last_modified\": \"2026-04-02T16:24:53Z\",\n  \"license\": {\n    \"attribution\": \"Source: Centers for Medicare & Medicaid Services (CMS), State Drug Utilization Data (SDUD), data.medicaid.gov. Use does not imply CMS endorsement.\",\n    \"name\": \"Public domain (U.S. Government work)\",\n    \"url\": \"https://www.usa.gov/publicdomain/label/1.0/\"\n  },\n  \"modified\": \"2026-04-03T13:53:37+00:00\",\n  \"observed_at_ms\": 1798476271531,\n  \"page_limit\": 8000,\n  \"publication_id\": \"ae4d5347-5137-5f6c-b66c-3420fa0316d8:1775222626\",\n  \"published_at\": \"2026-04-03T13:53:37+00:00\",\n  \"record_count\": 2476814,\n  \"retrieved_at\": \"2026-12-28T16:44:31Z\",\n  \"segment\": null,\n  \"segment_count\": null,\n  \"size_bytes\": 237940462,\n  \"source_url\": \"https://data.medicaid.gov/api/1/metastore/schemas/dataset/items/ae4d5347-5137-5f6c-b66c-3420fa0316d8?show-reference-ids\",\n  \"title\": \"State Drug Utilization Data 1991\",\n  \"year\": 1991\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `dataset` | The code of the queried dataset, such as 'sdud' or 'nadac'. |\n| `year` | The calendar year associated with the dataset. |\n| `dataset_id` | The unique UUID representing the dataset catalog item. |\n| `download_url` | The direct HTTPS URL to download the full CSV file for this dataset year. |\n| `etag` | The HTTP ETag header value reported by the download host for cache validation. |\n| `last_modified` | The ISO 8601 timestamp indicating when the remote bulk file was last modified. |\n| `record_count` | Total number of records contained in the full datastore for this dataset year. |\n| `size_bytes` | The total size of the bulk download file in bytes. |\n| `content_hash` | The MD5 digest or hash derived from the file headers to verify content integrity. |\n| `license.attribution` | The required legal attribution string for using and republishing CMS dataset contents. |\n\n## Notes\n\n- The `dataset` parameter must be 'sdud' (available from 1991 onward) or 'nadac' (available from 2013 onward).\n- Filtering by `state` (two-letter code) and `quarter` applies only to SDUD, while `as_of_date` (YYYY-MM-DD on Wednesdays) applies only to NADAC.\n- When `state`, `quarter`, or `as_of_date` segments are provided, the response populates `segment_count` instead of leaving it null.\n- To read the individual rows rather than the bulk status, use [data-medicaid/drug-utilization-records-list](/apis/data-medicaid/drug-utilization-records-list) or [data-medicaid/prices-search](/apis/data-medicaid/prices-search).\n- Data comes from Medicaid open data: SDUD and NADAC and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-medicaid/drug-utilization-source-status",
+  "created_at": "2026-12-28T14:27:18.047Z"
+}

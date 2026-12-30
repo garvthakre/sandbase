@@ -1,0 +1,55 @@
+{
+  "name": "amazon-es/review-summary",
+  "display_name": "Amazon Spain Review Summary",
+  "type": "api",
+  "vendor": "Amazon Spain",
+  "vendor_slug": "amazon-es",
+  "description": "Get the review summary the public Amazon.es product page shows: average rating, rating count, the 5-to-1 star histogram and the top reviews on the page (text, stars, date, verified buy).",
+  "tags": [
+    "api",
+    "amazon-es",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "amazon-es",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/amazon-es/review-summary"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "HTTPS amazon.es /dp/ASIN or /gp/product/ASIN URL. Supply this or asin. Pattern: ^https://(?:www\\.)?amazon\\.es/(?:[^?#]*/)?(?:dp|gp/product)/[A-Za-z0-9]{10}(?:[/?#]|$)."
+      },
+      "asin": {
+        "type": "string",
+        "example": "B0CFXQP9MP",
+        "description": "Amazon.es ASIN, or ISBN-10 for books. Pattern: ^[A-Za-z0-9]{10}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Amazon Spain Review Summary API\n\nThis API retrieves the public customer review summary from an Amazon Spain (amazon.es) product page using a 10-character ASIN or a product URL. It returns aggregated rating metrics, the 5-to-1 star percentage histogram, and the top featured reviews displayed on the main product listing. When Amazon serves a lightweight version of the product page, it populates the histogram from the rating popover while leaving the top reviews list empty.\n\n## Use cases\n\n- Track shifts in overall customer sentiment and star ratings for products on Amazon Spain.\n- Monitor verified buyer feedback and common complaints from top-ranked customer reviews.\n- Audit rating distribution histograms across product variations to evaluate customer satisfaction consistency.\n- Display current product star ratings and review counts inside external catalog software.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/amazon-es/review-summary\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"asin\": \"B0CFXQP9MP\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `asin` | string | No | Amazon.es ASIN, or ISBN-10 for books. Pattern: ^[A-Za-z0-9]{10}$. |\n| `url` | string | No | HTTPS amazon.es /dp/ASIN or /gp/product/ASIN URL. Supply this or asin. Pattern: ^https://(?:www\\.)?amazon\\.es/(?:[^?#]*/)?(?:dp/gp/product)/[A-Za-z0-9]{10}(?:[/?#]/$). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"asin\": \"B0CFXQP9MP\",\n  \"asin_redirected\": false,\n  \"count\": 8,\n  \"count_text\": \"(438)\",\n  \"country\": \"ES\",\n  \"coverage\": \"histogram_only\",\n  \"histogram\": [\n    {\n      \"percent\": 76,\n      \"stars\": 5\n    }\n  ],\n  \"observed_at_ms\": 1798477152970,\n  \"rating\": 4.4,\n  \"rating_count\": 438,\n  \"rating_text\": \"4,4 de 5 estrellas\",\n  \"requested_asin\": \"B0CFXQP9MP\",\n  \"title\": \"FOREO Bear 2 - Dispositivo facial avanzado de microcorriente para levantamiento y tonificación, herramienta antienvejecimiento, firme y contorneado, no invas...\",\n  \"top_reviews\": [\n    {\n      \"author\": \"Alejandro\",\n      \"country\": \"España\",\n      \"date\": \"2026-11-07\",\n      \"date_text\": \"Reseñado en España el 7 de noviembre de 2026\",\n      \"helpful_votes\": 2,\n      \"id\": \"R3FI89VESZT76B\",\n      \"rating\": 5,\n      \"text\": \"Llevo poquito tiempo usándolo pero puedo decir que creo que me enamora el foreo bear 2! Es cómodo, fácil de usar y se ven resultados.\",\n      \"title\": \"Maravilla de aparato\",\n      \"url\": \"https://www.amazon.es/gp/customer-reviews/R3FI89VESZT76B\",\n      \"variation\": [\n        \"Color: Plateado, Negro\"\n      ],\n      \"verified_purchase\": true\n    }\n  ],\n  \"url\": \"https://www.amazon.es/dp/B0CFXQP9MP\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `asin` | The resolved 10-character Amazon Standard Identification Number (ASIN) for the product. |\n| `rating` | The average customer rating score out of 5 stars as a decimal number. |\n| `rating_count` | The total number of customer ratings recorded for the product. |\n| `histogram[].stars` | The review star tier for the breakdown entry, from 1 to 5. |\n| `histogram[].percent` | The percentage share of total ratings represented by this star tier. |\n| `coverage` | The scope of extracted review data, such as indicating whether only histogram details were accessible. |\n| `top_reviews[].id` | The unique review identifier on Amazon, such as 'R3FI89VESZT76B'. |\n| `top_reviews[].date` | The publication date of the review formatted as YYYY-MM-DD. |\n| `top_reviews[].helpful_votes` | The number of users who marked the review as helpful. |\n| `top_reviews[].verified_purchase` | Boolean flag indicating if the review was posted by a verified purchaser. |\n\n## Notes\n\n- Requests accept either a 10-character 'asin' parameter or a direct Amazon.es product page 'url'.\n- Only featured reviews visible on the main product listing are returned; paginated review lists require authentication and are not extracted.\n- When Amazon serves a lightweight product page, 'top_reviews' will be an empty array and 'coverage' reflects histogram-only extraction.\n- To look up catalog details and buy box attributes alongside reviews, use the [amazon-es/product](/apis/amazon-es/product) API.\n- Data comes from Amazon Spain and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/amazon-es/review-summary",
+  "created_at": "2026-12-28T13:56:38.455Z"
+}

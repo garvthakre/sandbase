@@ -1,0 +1,114 @@
+{
+  "name": "realtor-ca/search-listings",
+  "display_name": "REALTOR.ca Search Listings",
+  "type": "api",
+  "vendor": "REALTOR.ca",
+  "vendor_slug": "realtor-ca",
+  "description": "Discovery of Canadian for-sale or rental listings by city, neighbourhood, map area or MLS number.",
+  "tags": [
+    "api",
+    "realtor-ca",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "realtor-ca",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/realtor-ca/search-listings"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based page. The source serves at most 50 pages and 600 records per query (`page * page_size` may not exceed 600)."
+      },
+      "sort": {
+        "type": "string",
+        "example": "newest",
+        "description": "Site sort codes 6-D, 6-A, 1-A, 1-D."
+      },
+      "bounds": {
+        "type": "object",
+        "description": "Map bounding box in WGS84 degrees (south, north, west, east)."
+      },
+      "geo_id": {
+        "type": "string",
+        "example": "g30_dpz89rm7",
+        "description": "A REALTOR.ca GeoId from resolve_location or an earlier search (e.g. `g30_dpz89rm7` for Toronto, ON). Pattern: ^g[0-9]{1,3}_[a-z0-9]{3,16}$."
+      },
+      "beds_min": {
+        "type": "number",
+        "example": 10,
+        "description": "Minimum bedrooms (BedRange `N-0`)."
+      },
+      "location": {
+        "type": "string",
+        "example": "City, PR",
+        "description": "Place name as typed on the site (`City, PR`, a neighbourhood, a region). Geocoded with the site's SubAreaSearch; the first match's GeoId is searched, or its map viewport when the site gives the place no GeoId. Exactly one of `location`, `geo_id`, `bounds` or `mls_number`."
+      },
+      "baths_min": {
+        "type": "number",
+        "example": 10,
+        "description": "Minimum bathrooms (BathRange `N-0`)."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 25,
+        "description": "Rows per page (RecordsPerPage)."
+      },
+      "price_max": {
+        "type": "number",
+        "example": 10,
+        "description": "Whole CAD; RentMax for `rent`, PriceMax otherwise."
+      },
+      "price_min": {
+        "type": "number",
+        "example": 10,
+        "description": "Whole CAD. For `rent` searches this is the monthly rent floor (RentMin), otherwise the asking price floor (PriceMin)."
+      },
+      "mls_number": {
+        "type": "string",
+        "description": "One MLS(R) number (`ReferenceNumber`), e.g. `C14136190`. Returns that listing's card when it is active. Pattern: ^[A-Za-z0-9]{3,20}$."
+      },
+      "transaction": {
+        "type": "string",
+        "example": "sale",
+        "description": "`sale` (TransactionTypeId 2) or `rent` (3, residential rentals and commercial leases). Sold listings are behind sign-in on the site and are not available."
+      },
+      "building_type": {
+        "type": "string",
+        "example": "house",
+        "description": "Site building type (BuildingTypeId). Residential searches only."
+      },
+      "property_type": {
+        "type": "string",
+        "example": "residential",
+        "description": "Site property type (PropertySearchTypeId). The first eight are the residential group (PropertyTypeGroupID 1), the rest the commercial group (2). Ignored for `mls_number` lookups."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# REALTOR.ca Search Listings API\n\nThis API retrieves active Canadian property listings for sale or rent from REALTOR.ca. Searches require exactly one geographic target—a location name, a REALTOR.ca GeoId, a bounding box, or an MLS number—alongside optional filters for price, building type, bedrooms, and bathrooms. Each response returns paginated summary listing cards containing pricing, address details, coordinates, agent information, and thumbnail photos.\n\n## Use cases\n\n- Discovering new residential or commercial real estate listings across a specific Canadian municipality or neighborhood.\n- Monitoring rental price trends and unit availability within a targeted map bounding box.\n- Retrieving the high-level summary card and listing status for a specific property via its MLS number.\n- Powering real estate search interfaces that require filtering by bedroom count, bathroom count, and property classification.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/realtor-ca/search-listings\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"geo_id\": \"g30_dpz89rm7\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `baths_min` | number | No | Minimum bathrooms (BathRange `N-0`). |\n| `beds_min` | number | No | Minimum bedrooms (BedRange `N-0`). |\n| `bounds` | object | No | Map bounding box in WGS84 degrees (south, north, west, east). |\n| `building_type` | string | No | Site building type (BuildingTypeId). Residential searches only. |\n| `geo_id` | string | No | A REALTOR.ca GeoId from resolve_location or an earlier search (e.g. `g30_dpz89rm7` for Toronto, ON). Pattern: ^g[0-9]{1,3}_[a-z0-9]{3,16}$. |\n| `location` | string | No | Place name as typed on the site (`City, PR`, a neighbourhood, a region). Geocoded with the site's SubAreaSearch; the first match's GeoId is searched, or its map viewport when the site gives the place no GeoId. Exactly one of `location`, `geo_id`, `bounds` or `mls_number`. |\n| `mls_number` | string | No | One MLS(R) number (`ReferenceNumber`), e.g. `C14136190`. Returns that listing's card when it is active. Pattern: ^[A-Za-z0-9]{3,20}$. |\n| `page` | number | No | 1-based page. The source serves at most 50 pages and 600 records per query (`page * page_size` may not exceed 600). |\n| `page_size` | number | No | Rows per page (RecordsPerPage). |\n| `price_max` | number | No | Whole CAD; RentMax for `rent`, PriceMax otherwise. |\n| `price_min` | number | No | Whole CAD. For `rent` searches this is the monthly rent floor (RentMin), otherwise the asking price floor (PriceMin). |\n| `property_type` | string | No | Site property type (PropertySearchTypeId). The first eight are the residential group (PropertyTypeGroupID 1), the rest the commercial group (2). Ignored for `mls_number` lookups. |\n| `sort` | string | No | Site sort codes 6-D, 6-A, 1-A, 1-D. |\n| `transaction` | string | No | `sale` (TransactionTypeId 2) or `rent` (3, residential rentals and commercial leases). Sold listings are behind sign-in on the site and are not available. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"bounds\": null,\n  \"count\": 25,\n  \"currency\": \"CAD\",\n  \"max_records\": 600,\n  \"mls_number\": null,\n  \"next_cursor\": \"2\",\n  \"observed_at_ms\": 1798442095739,\n  \"page\": 1,\n  \"page_size\": 25,\n  \"property_type\": \"residential\",\n  \"records\": [\n    {\n      \"address\": {\n        \"line1\": \"2615 - 19 WESTERN BATTERY ROAD\",\n        \"locality\": \"Toronto (Niagara), Ontario M6K3S4\",\n        \"postal_code\": \"M6K3S4\",\n        \"province\": \"Ontario\",\n        \"text\": \"2615 - 19 WESTERN BATTERY ROAD, Toronto (Niagara), Ontario M6K3S4\"\n      },\n      \"agent\": {\n        \"brokerage\": {\n          \"name\": \"CENTURY 21 MYPRO REALTY\",\n          \"organization_id\": \"286915\",\n          \"url\": \"https://www.realtor.ca/office/firm/286915/century-21-mypro-realty-3000-highway-7-e-201-markham-ontario-l3r6e1\"\n        },\n        \"individual_id\": \"2193868\",\n        \"name\": \"JEN TAI\",\n        \"position\": \"Salesperson\",\n        \"url\": \"https://www.realtor.ca/agent/2193868/jen-tai-3000-highway-7-e-201-markham-ontario-l3r6e1\"\n      },\n      \"amenities\": \"Security/Concierge, Exercise Centre, Visitor Parking, Storage - Locker\",\n      \"amenities_nearby\": \"Beach, Park, Public Transit, Schools\",\n      \"bathrooms\": \"2\",\n      \"bedrooms\": \"2 + 1\",\n      \"building_type\": \"Apartment\",\n      \"inserted_at\": \"2026-12-28T04:23:16Z\",\n      \"interior_size\": \"55.7414 m2\",\n      \"land_size\": null,\n      \"lat\": 43.6396291,\n      \"listing_id\": \"30613441\",\n      \"lng\": -79.4114633,\n      \"mls_number\": \"C14275142\",\n      \"ownership_type\": \"Condominium/Strata\",\n      \"parking_spaces\": \"1\",\n      \"parking_type\": \"Underground, Garage\",\n      \"photos\": [\n        \"https://cdn.realtor.ca/listings/TS639340105968400000/reb82/highres/2/c14275142_1.jpg\"\n      ],\n      \"price\": {\n        \"amount\": 675000,\n        \"currency\": \"CAD\",\n        \"period\": null,\n        \"text\": \"$675,000\"\n      },\n      \"property_type\": \"Single Family\",\n      \"public_remarks\": null,\n      \"status_id\": \"1\",\n      \"storeys\": null,\n      \"time_on_realtor\": \"2 hours ago\",\n      \"transaction\": \"sale\",\n      \"url\": \"https://www.realtor.ca/real-estate/30613441/2615-19-western-battery-road-toronto-niagara\"\n    }\n  ],\n  \"resolved_location\": {\n    \"geo_id\": \"g30_dpz89rm7\",\n    \"lat\": null,\n    \"lng\": null,\n    \"name\": \"g30_dpz89rm7\",\n    \"viewport\": null\n  },\n  \"sort\": \"newest\",\n  \"total_pages\": 24,\n  \"total_records\": 7509,\n  \"transaction\": \"sale\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `records[].listing_id` | Unique REALTOR.ca listing identifier string. |\n| `records[].mls_number` | Listing reference number assigned by the local real estate board. |\n| `records[].price.amount` | Total purchase price or rental rate expressed as an integer in the listing currency. |\n| `records[].interior_size` | Total interior floor area reported as a string, typically in square meters. |\n| `records[].lat` | Latitude of the property in decimal degrees (WGS84). |\n| `records[].lng` | Longitude of the property in decimal degrees (WGS84). |\n| `records[].inserted_at` | Timestamp indicating when the listing was first indexed, formatted as an ISO 8601 UTC date-time string. |\n| `records[].agent.brokerage.name` | Name of the brokerage representing the seller or landlord. |\n| `next_cursor` | Page indicator to pass back into the page parameter to retrieve the next set of results. |\n| `total_records` | Total number of listings matching the search criteria across all pages. |\n\n## Notes\n\n- Exactly one location query parameter must be provided: location, geo_id, bounds, or mls_number; use [realtor-ca/resolve-location](/apis/realtor-ca/resolve-location) to convert a place name into a GeoId or bounding box.\n- A single query is capped at 50 pages and 600 records total (page * page_size <= 600); narrow your geographic or price filters if a search exceeds these bounds.\n- For full property descriptions, comprehensive attribute tables, and high-resolution photo sets, pass the resulting identifier to [realtor-ca/get-listing](/apis/realtor-ca/get-listing).\n- Data comes from REALTOR.ca and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/realtor-ca/search-listings",
+  "created_at": "2026-12-28T05:28:30.458Z"
+}

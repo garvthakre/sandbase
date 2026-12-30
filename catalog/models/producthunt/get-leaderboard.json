@@ -1,0 +1,69 @@
+{
+  "name": "producthunt/get-leaderboard",
+  "display_name": "Product Hunt Get Leaderboard",
+  "type": "api",
+  "vendor": "Product Hunt",
+  "vendor_slug": "producthunt",
+  "description": "Pull ranked Product Hunt launches, upvote totals, comment counts, and maker profiles filtered by date, time period, and topic slug.",
+  "tags": [
+    "api",
+    "producthunt",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "producthunt",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/producthunt/get-leaderboard"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "date": {
+        "type": "string",
+        "description": "YYYY-MM-DD in Pacific time; defaults to today. Weekly uses the ISO week containing it, monthly its month. Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      },
+      "limit": {
+        "type": "number",
+        "example": 20,
+        "description": "Limit."
+      },
+      "topic": {
+        "type": "string",
+        "example": "artificial-intelligence",
+        "description": "Topic slug like `artificial-intelligence` or a https://www.producthunt.com/topics/... URL."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "`next_cursor` from an earlier page."
+      },
+      "period": {
+        "type": "string",
+        "example": "daily",
+        "description": "Period."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Product Hunt Get Leaderboard API\n\nThis API retrieves Product Hunt's ranked launch leaderboard for a specific day, week, or month in Pacific time. It accepts parameters such as target date, time period, topic slug, page size, and pagination cursor. The response provides an ordered list of featured launches including upvote totals, comment counts, rank positions, maker profiles, and linked product websites.\n\n## Use cases\n\n- Track daily top-ranking software products and their cumulative upvote counts.\n- Identify trending products within a specific category like artificial intelligence over a given week.\n- Archive historical monthly launch leaderboards for market and competitor research.\n- Extract product landing pages and maker profile URLs from recently featured launches.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/producthunt/get-leaderboard\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `cursor` | string | No | `next_cursor` from an earlier page. |\n| `date` | string | No | YYYY-MM-DD in Pacific time; defaults to today. Weekly uses the ISO week containing it, monthly its month. Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `limit` | number | No | Limit. |\n| `period` | string | No | Period. |\n| `topic` | string | No | Topic slug like `artificial-intelligence` or a https://www.producthunt.com/topics/... URL. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"date\": \"2026-12-28\",\n  \"launches\": [\n    {\n      \"comments\": 82,\n      \"created_at\": \"2026-12-28T00:01:00-08:00\",\n      \"daily_rank\": 1,\n      \"featured_at\": \"2026-12-28T00:01:00-08:00\",\n      \"id\": \"1259002\",\n      \"makers\": [\n        {\n          \"name\": \"Artem Korchunov\",\n          \"profile_url\": \"https://www.producthunt.com/@artemkorchunov\",\n          \"username\": \"artemkorchunov\"\n        }\n      ],\n      \"monthly_rank\": null,\n      \"name\": \"AIWriteBook\",\n      \"product\": {\n        \"name\": \"AIWriteBook\",\n        \"slug\": \"aiwritebook\",\n        \"url\": \"https://www.producthunt.com/products/aiwritebook\",\n        \"website_url\": \"https://aiwritebook.com\"\n      },\n      \"slug\": \"aiwritebook\",\n      \"tagline\": \"Write, edit, format and distribute books in your voice\",\n      \"thumbnail_url\": \"https://ph-files.imgix.net/launch-image-uploads/c963acc2-1f1a-43eb-b233-ea30dc1be676/da08bc9d5f13488442cc106dfdfe9005616e94d0fd875936f2a849fe8677f287.jpeg\",\n      \"topics\": [\n        {\n          \"name\": \"Writing\",\n          \"slug\": \"writing\"\n        }\n      ],\n      \"url\": \"https://www.producthunt.com/posts/aiwritebook\",\n      \"votes\": 152,\n      \"weekly_rank\": 1\n    }\n  ],\n  \"observed_at_ms\": 1798474170126,\n  \"period\": \"daily\",\n  \"topic\": null,\n  \"total\": 11\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `launches[].id` | The unique numeric identifier for the launch post as a string. |\n| `launches[].daily_rank` | The integer position of the launch on the daily leaderboard. |\n| `launches[].votes` | The total number of upvotes the launch post has accumulated. |\n| `launches[].comments` | The total count of comments posted on the launch. |\n| `launches[].featured_at` | The ISO 8601 timestamp with Pacific timezone offset indicating when the launch went live. |\n| `launches[].makers[].username` | The Product Hunt account username of an individual credited as a maker. |\n| `launches[].product.website_url` | The external website URL belonging to the featured product. |\n| `launches[].topics[].slug` | The URL-friendly slug of a category topic assigned to the launch. |\n| `total` | The total number of featured launches available on the leaderboard for the selected criteria. |\n\n## Notes\n\n- Dates must follow the YYYY-MM-DD format evaluated in Pacific time; weekly queries resolve to the containing ISO week, and monthly queries resolve to the entire calendar month.\n- Results default to 20 launches per page and use cursor-based pagination via the next_cursor token.\n- To discover tools by keyword rather than leaderboard rank, use the [producthunt/search-products](/apis/producthunt/search-products) endpoint.\n- Data comes from Product Hunt and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/producthunt/get-leaderboard",
+  "created_at": "2026-12-28T15:15:57.602Z"
+}

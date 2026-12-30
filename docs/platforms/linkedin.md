@@ -1,6 +1,6 @@
-# LinkedIn API: 39 endpoints with pricing and code examples
+# LinkedIn API: 40 endpoints with pricing and code examples
 
-Call 39 LinkedIn endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
+Call 40 LinkedIn endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
 
 [Search LinkedIn in the CLI catalog](https://sandbaseai.github.io/cli/catalog/#filters=q=platform%3A%22LinkedIn%22) · Add keywords or filter by type and price. No API key required.
 
@@ -14,6 +14,7 @@ Call 39 LinkedIn endpoints through SandBase with one API key: no separate accoun
 | [`linkedin/comment-replies`](../models/linkedin/comment-replies.md) | List up to the 10 newest replies to a comment on a LinkedIn post - reply text, replier name/URL/job title, timestamps, and likes. | variable (reference: $0.0026) |
 | [`linkedin/company`](../models/linkedin/company.md) | Fetch a full LinkedIn company page by URL: name, description, industry, employee count and range, follower count, founded year,… | variable (reference: $0.0011) |
 | [`linkedin/company-employees`](../models/linkedin/company-employees.md) | List the employees of a LinkedIn company by name or company URL, with optional job-title filtering. | variable (reference: $0.006) |
+| [`linkedin/company-jobs`](../models/linkedin/company-jobs.md) | Retrieve active job postings for specified LinkedIn companies using vanity names or numeric company IDs. Filter listings by keyword,… | $0.028571 per call |
 | [`linkedin/company-posts`](../models/linkedin/company-posts.md) | List a LinkedIn company page's recent posts by URL: full text, canonical link, publish date, author, engagement counts with a per-reaction… | variable (reference: $0.0029) |
 | [`linkedin/company-posts-thin`](../models/linkedin/company-posts-thin.md) | Post text and link only. No engagement counts, author details, media, or reaction breakdown - for those use linkedin.company_posts. | variable (reference: $0.0012) |
 | [`linkedin/company-thin`](../models/linkedin/company-thin.md) | Basic company: name, description, employee count, industry, logo, website, tagline. No follower count, founded year, office locations, or… | variable (reference: $0.001) |

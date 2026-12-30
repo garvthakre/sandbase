@@ -1,0 +1,63 @@
+{
+  "name": "dell/search-products",
+  "display_name": "Dell Search Products",
+  "type": "api",
+  "vendor": "Dell",
+  "vendor_slug": "dell",
+  "description": "Search Dell storefronts by keyword to retrieve product listings, offer IDs, stock availability, customer ratings, and hardware specifications.",
+  "tags": [
+    "api",
+    "dell",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "dell",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/dell/search-products"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "keyword"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based results page (12 cards per page)."
+      },
+      "locale": {
+        "type": "string",
+        "example": "en-us",
+        "description": "Storefront path segment, {language}-{country} as Dell writes it: en-us (verified), en-uk (verified). Offer ids and prices are storefront-specific. Pattern: ^[a-z]{2}-[a-z]{2}$."
+      },
+      "keyword": {
+        "type": "string",
+        "example": "pb16250",
+        "description": "Search keyword: a model number (PB16250), a product name (dell pro 16) or a category word."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Dell Search Products API\n\nThe Dell Search Products API queries Dell storefronts by keyword, model number, or category to retrieve matched product listings. Each response returns up to 12 product cards per page containing offer IDs, platform codes, pricing, stock availability, ratings, and baseline hardware specifications. The request requires a keyword string, with optional parameters for storefront locale and page number.\n\n## Use cases\n\n- Find an offer ID and platform code for a specific Dell model number to retrieve detailed technical specifications.\n- Track stock availability and active deal status across configurations for a given product line.\n- Monitor customer ratings and review volume across different Dell hardware models.\n- Power storefront search interfaces with product titles, preview images, and core specification bullets.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/dell/search-products\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"keyword\": \"pb16250\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `keyword` | string | Yes | Search keyword: a model number (PB16250), a product name (dell pro 16) or a category word. |\n| `locale` | string | No | Storefront path segment, {language}-{country} as Dell writes it: en-us (verified), en-uk (verified). Offer ids and prices are storefront-specific. Pattern: ^[a-z]{2}-[a-z]{2}$. |\n| `page` | number | No | 1-based results page (12 cards per page). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 12,\n  \"keyword\": \"pb16250\",\n  \"locale\": \"en-us\",\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798474361138,\n  \"page\": 1,\n  \"products\": [\n    {\n      \"currency\": \"USD\",\n      \"dell_price\": 3269,\n      \"dell_price_text\": \"$3,269.00\",\n      \"image_url\": \"https://i.dell.com/is/image/DellContent/content/dam/ss2/product-images/dell-client-products/notebooks/dell-pro-plus/pb16250/media-gallery/notebook-pb16250-nt...\",\n      \"is_deal\": false,\n      \"market_price\": null,\n      \"market_price_text\": null,\n      \"offer_id\": \"pb16250_so_5\",\n      \"platform_code\": \"DellProPlus16LaptopPB16250\",\n      \"rating\": 4.4,\n      \"rating_count\": 725,\n      \"savings_text\": null,\n      \"sold_out\": false,\n      \"specs\": [\n        {\n          \"label\": \"Processor\",\n          \"value\": \"Intel® Core™ Ultra 7 268V, 8 cores\"\n        }\n      ],\n      \"stock_status\": \"available\",\n      \"title\": \"Dell Pro 16 Plus Laptop\",\n      \"url\": \"https://www.dell.com/en-us/shop/laptop-computers/spd/dellproplus16laptoppb16250/pb16250_so_5\"\n    }\n  ],\n  \"result_count\": 16,\n  \"total_pages\": 2,\n  \"url\": \"https://www.dell.com/en-us/shop/search/pb16250?rt=true\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `result_count` | Total number of matching products found across all pages for the search query. |\n| `next_page` | The page number for the next set of search results, or null if on the last page. |\n| `products[].offer_id` | Storefront-specific identifier for the specific product configuration. |\n| `products[].platform_code` | Dell hardware platform identifier associated with the product model line. |\n| `products[].dell_price` | Current selling price as an integer or decimal in the storefront currency. |\n| `products[].stock_status` | Inventory status string indicating whether the item is available or out of stock. |\n| `products[].rating` | Average customer review score on a 5-star scale. |\n| `products[].rating_count` | Total count of submitted customer reviews for the product. |\n| `products[].specs[].value` | Hardware specification text, such as processor model, operating system, or installed RAM. |\n\n## Notes\n\n- Storefront locales are specified as two-letter language and country pairs (such as `en-us` or `en-uk`), which dictate the returned currency, inventory, and offer IDs.\n- Results return up to 12 items per request; use the 1-based `page` parameter to advance until `next_page` is null.\n- Pass the retrieved `offer_id` into [dell/tech-specs](/apis/dell/tech-specs) to access full component breakdowns and technical details.\n- Data comes from Dell and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/dell/search-products",
+  "created_at": "2026-12-28T14:29:23.079Z"
+}

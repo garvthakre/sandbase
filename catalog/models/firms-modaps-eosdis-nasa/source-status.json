@@ -1,0 +1,61 @@
+{
+  "name": "firms-modaps-eosdis-nasa/source-status",
+  "display_name": "NASA FIRMS active fire detections Source Status",
+  "type": "api",
+  "vendor": "NASA FIRMS active fire detections",
+  "vendor_slug": "firms-modaps-eosdis-nasa",
+  "description": "Before paging a file with records_list, or on a schedule, to see whether a file was republished (sha256 changed) without downloading it.",
+  "tags": [
+    "api",
+    "firms-modaps-eosdis-nasa",
+    "industry-data"
+  ],
+  "capabilities": [
+    "api",
+    "firms-modaps-eosdis-nasa",
+    "industry-data"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/firms-modaps-eosdis-nasa/source-status"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "region": {
+        "type": "string",
+        "example": "Global",
+        "description": "File region stem (from /api/coordinates/all). Default Global."
+      },
+      "sensor": {
+        "type": "string",
+        "example": "suomi-npp-viirs-c2",
+        "description": "File family (path segment under /data/active_fire/). Omitted: every sensor that posts the region (landsat only posts Canada and USA_contiguous_and_Hawaii)."
+      },
+      "window": {
+        "type": "string",
+        "example": "24h",
+        "description": "Rolling window of the file. Omitted: all three."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# NASA FIRMS active fire detections Source Status API\n\nThis API returns metadata and checksums for NASA FIRMS active-fire CSV files across specified regions, sensors, and time windows without downloading the files themselves. It provides file identifiers, URLs, byte sizes, publication timestamps, and SHA-256 hashes. Requests accept optional filter parameters for region, sensor family, and rolling time window.\n\n## Use cases\n\n- Poll for updates on a fixed schedule to detect when active fire data files have been republished.\n- Check SHA-256 checksums prior to querying [firms-modaps-eosdis-nasa/records-list](/apis/firms-modaps-eosdis-nasa/records-list) to avoid processing unchanged files.\n- Verify file sizes and URLs for automated downstream data ingestion pipelines.\n- Audit publication timestamps across multiple sensors to determine data freshness.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/firms-modaps-eosdis-nasa/source-status\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `region` | string | No | File region stem (from /api/coordinates/all). Default Global. |\n| `sensor` | string | No | File family (path segment under /data/active_fire/). Omitted: every sensor that posts the region (landsat only posts Canada and USA_contiguous_and_Hawaii). |\n| `window` | string | No | Rolling window of the file. Omitted: all three. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 12,\n  \"files\": [\n    {\n      \"etag\": \"\\\"cb29b22195c2bf4c59156adbc524a594\\\"\",\n      \"file_name\": \"SUOMI_VIIRS_C2_Global_24h.csv\",\n      \"file_url\": \"https://firms.modaps.eosdis.nasa.gov/data/active_fire/suomi-npp-viirs-c2/csv/SUOMI_VIIRS_C2_Global_24h.csv\",\n      \"md5\": \"cb29b22195c2bf4c59156adbc524a594\",\n      \"publication_id\": \"SUOMI_VIIRS_C2_Global_24h.csv@fe0401e40606fd90dd4cf24dff508a93539089a4aecf701e2a3c85851fe9bf40\",\n      \"published_at\": \"2026-11-12T15:49:29Z\",\n      \"region\": \"Global\",\n      \"sensor\": \"suomi-npp-viirs-c2\",\n      \"sha256\": \"fe0401e40606fd90dd4cf24dff508a93539089a4aecf701e2a3c85851fe9bf40\",\n      \"size_bytes\": 112,\n      \"window\": \"24h\"\n    }\n  ],\n  \"observed_at_ms\": 1798476184911,\n  \"region\": \"Global\",\n  \"retrieved_at\": \"2026-12-28T16:43:04Z\",\n  \"source\": \"NASA FIRMS\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Total number of CSV files matching the requested query filters. |\n| `files[].file_name` | The standard file name of the active-fire CSV. |\n| `files[].file_url` | The direct HTTPS download URL for the active-fire CSV file. |\n| `files[].publication_id` | Unique version identifier formed by combining the file name and its SHA-256 hash. |\n| `files[].published_at` | The Last-Modified timestamp of the file formatted as an ISO 8601 UTC string. |\n| `files[].sha256` | SHA-256 cryptographic hash of the file contents used for change detection. |\n| `files[].size_bytes` | File payload size measured in bytes. |\n| `files[].window` | Rolling time window represented by the file, such as 24h, 48h, or 7d. |\n| `retrieved_at` | ISO 8601 UTC timestamp recording when the status check was executed. |\n\n## Notes\n\n- Omitting the 'region' parameter defaults to 'Global', while omitting 'sensor' or 'window' returns all available matching combinations.\n- This endpoint performs a header check only and does not return row counts or individual fire detection records.\n- To read the records contained within a file once a hash changes, query [firms-modaps-eosdis-nasa/records-list](/apis/firms-modaps-eosdis-nasa/records-list).\n- Data comes from NASA FIRMS active fire detections and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/firms-modaps-eosdis-nasa/source-status",
+  "created_at": "2026-12-28T14:38:19.739Z"
+}

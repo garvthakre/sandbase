@@ -1,0 +1,81 @@
+{
+  "name": "lda/search-registrants",
+  "display_name": "Lobbying Disclosure Act filings Search Registrants",
+  "type": "api",
+  "vendor": "Lobbying Disclosure Act filings",
+  "vendor_slug": "lda",
+  "description": "Resolve a lobbying firm or in-house organization to its registrant_id before searching filings or contributions.",
+  "tags": [
+    "api",
+    "lda",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "lda",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/lda/search-registrants"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "name": {
+        "type": "string",
+        "example": "Akin Gump",
+        "description": "Registrant name, case-insensitive substring."
+      },
+      "sort": {
+        "type": "string",
+        "example": "name",
+        "description": "Sort."
+      },
+      "state": {
+        "type": "string",
+        "description": "Registrant state, two-letter USPS code. Pattern: ^[A-Z]{2}$."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page of the same search; keep every other input unchanged. Pattern: ^[0-9]{1,6}$."
+      },
+      "country": {
+        "type": "string",
+        "description": "Registrant country, ISO 3166 alpha-2 (US, CA, GB, ...). Pattern: ^[A-Z]{2}$."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 25,
+        "description": "Results per page (lda.gov caps pages at 25)."
+      },
+      "updated_after": {
+        "type": "string",
+        "description": "Registrant record updated on or after this date. Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      },
+      "updated_before": {
+        "type": "string",
+        "description": "Registrant record updated on or before this date. Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Lobbying Disclosure Act filings Search Registrants API\n\nThis API searches Lobbying Disclosure Act (LDA) registrants, including external lobbying firms and in-house lobbying organizations, returning their official identifiers, business descriptions, addresses, and contact points. Queries accept parameters such as substring name matches, two-letter state or country codes, and record update dates. It is typically used to locate an entity's unique registrant ID prior to searching associated filings or political contributions.\n\n## Use cases\n\n- Resolving an organization or firm name to its Senate registrant ID to filter filings in [lda/search-filings](/apis/lda/search-filings).\n- Finding all registered lobbying organizations operating out of a specific US state or country code.\n- Monitoring recently modified or newly filed registrant records within a given calendar range.\n- Extracting designated compliance contact names and phone numbers for specific lobbying firms.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/lda/search-registrants\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\": \"Akin Gump\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `country` | string | No | Registrant country, ISO 3166 alpha-2 (US, CA, GB, ...). Pattern: ^[A-Z]{2}$. |\n| `cursor` | string | No | next_cursor from the previous page of the same search; keep every other input unchanged. Pattern: ^[0-9]{1,6}$. |\n| `name` | string | No | Registrant name, case-insensitive substring. |\n| `page_size` | number | No | Results per page (lda.gov caps pages at 25). |\n| `sort` | string | No | Sort. |\n| `state` | string | No | Registrant state, two-letter USPS code. Pattern: ^[A-Z]{2}$. |\n| `updated_after` | string | No | Registrant record updated on or after this date. Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `updated_before` | string | No | Registrant record updated on or before this date. Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 1,\n  \"next_cursor\": null,\n  \"notice\": \"Source: U.S. Senate Office of Public Records, Lobbying Disclosure Act database (lda.gov), retrieved at observed_at_ms. Senate Office of Public Records cannot...\",\n  \"observed_at_ms\": 1798442558945,\n  \"page\": 1,\n  \"page_size\": 25,\n  \"results\": [\n    {\n      \"address_1\": \"2001 K St NW\",\n      \"address_2\": null,\n      \"address_3\": null,\n      \"address_4\": null,\n      \"city\": \"WASHINGTON\",\n      \"contact_name\": \"BRIAN POMPER\",\n      \"contact_telephone\": \"+1 202-887-4000\",\n      \"country\": \"US\",\n      \"country_display\": \"United States of America\",\n      \"description\": \"Law firm\",\n      \"dt_updated\": \"2026-07-30T23:00:42.376033-04:00\",\n      \"house_registrant_id\": 31784,\n      \"id\": 682,\n      \"name\": \"AKIN GUMP STRAUSS HAUER & FELD\",\n      \"ppb_country\": \"US\",\n      \"ppb_country_display\": \"United States of America\",\n      \"state\": \"DC\",\n      \"state_display\": \"District of Columbia\",\n      \"url\": \"https://lda.gov/api/v1/registrants/682/\",\n      \"zip\": \"20006\"\n    }\n  ],\n  \"source_url\": \"https://lda.gov/api/v1/registrants/?registrant_name=Akin+Gump&page_size=25\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Total number of registrant records matching the search query across all pages. |\n| `next_cursor` | Pagination cursor string to pass into the cursor parameter for the next page, or null if on the last page. |\n| `results[].id` | Unique numerical Senate registrant identifier. |\n| `results[].house_registrant_id` | Numerical registrant identifier assigned by the U.S. House of Representatives. |\n| `results[].name` | Full legal name of the lobbying firm or in-house organization. |\n| `results[].description` | General business categorization or description of the registrant, such as 'Law firm'. |\n| `results[].contact_name` | Name of the primary contact person on file for the registrant. |\n| `results[].dt_updated` | ISO 8601 formatted date and time with timezone offset indicating when the registrant record was last modified. |\n\n## Notes\n\n- Filter parameters state and country require two-letter codes (USPS state abbreviations like 'DC' and ISO 3166-1 alpha-2 country codes like 'US').\n- Date filters updated_after and updated_before must match the YYYY-MM-DD pattern.\n- The page_size parameter is capped at 25 results per page; paginate by passing the returned next_cursor value into subsequent requests.\n- Resolved registrant id values can be used to pull detailed organization records with [lda/get-registrant](/apis/lda/get-registrant) or to query disclosures via [lda/search-filings](/apis/lda/search-filings).\n- Data comes from Lobbying Disclosure Act filings and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/lda/search-registrants",
+  "created_at": "2026-12-28T05:20:51.071Z"
+}

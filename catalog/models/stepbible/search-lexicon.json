@@ -1,0 +1,63 @@
+{
+  "name": "stepbible/search-lexicon",
+  "display_name": "STEP Bible Search Lexicon",
+  "type": "api",
+  "vendor": "STEP Bible",
+  "vendor_slug": "stepbible",
+  "description": "Find the Strong's number of a Hebrew or Greek word, or which original words translate an English word, before lookup_lexicon or find_word_occurrences.",
+  "tags": [
+    "api",
+    "stepbible",
+    "search"
+  ],
+  "capabilities": [
+    "api",
+    "stepbible",
+    "search"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/stepbible/search-lexicon"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Entries to return; default 20."
+      },
+      "query": {
+        "type": "string",
+        "example": "shalom",
+        "description": "English word, transliteration or Hebrew/Greek word."
+      },
+      "language": {
+        "type": "string",
+        "example": "hebrew",
+        "description": "Which lexicon; default both."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# STEP Bible Search Lexicon API\n\nThis API searches the STEP Bible Hebrew (TBESH) and Greek (TBESG) lexicons by English gloss, transliteration, or original-language text. It requires a query string and supports optional filtering by language and result limit. Responses return matching lexicon entries with Strong's numbers, lemmas, transliterations, and definitions ordered by match quality.\n\n## Use cases\n\n- Find the Strong's number for a Hebrew or Greek word before retrieving detailed lexicon records.\n- Identify original-language terms that translate a specific English word.\n- Search for Biblical terms using transliterations without requiring original-language keyboards.\n- Query original-language lemmas without needing to provide vowel points or accent marks.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/stepbible/search-lexicon\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"shalom\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `language` | string | No | Which lexicon; default both. |\n| `limit` | number | No | Entries to return; default 20. |\n| `query` | string | Yes | English word, transliteration or Hebrew/Greek word. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"attribution\": \"STEP Bible (www.STEPBible.org): STEPBible-Data, based on work at Tyndale House Cambridge, CC BY 4.0\",\n  \"count\": 8,\n  \"datasets\": [\n    {\n      \"attribution\": \"STEP Bible (www.STEPBible.org): STEPBible-Data, based on work at Tyndale House Cambridge, CC BY 4.0\",\n      \"commercial_use_allowed\": true,\n      \"id\": \"TBESH\",\n      \"license\": \"CC BY 4.0\",\n      \"license_url\": \"https://creativecommons.org/licenses/by/4.0/\",\n      \"name\": \"Translators Brief lexicon of Extended Strongs for Hebrew\",\n      \"notes\": \"Abridged Brown-Driver-Briggs definitions linked to extended Strong's numbers (OpenScriptures), backwardly compatible with original Strong's.\",\n      \"publisher\": \"STEP Bible (STEPBible.org), based on work at Tyndale House Cambridge\",\n      \"repository_url\": \"https://github.com/STEPBible/STEPBible-Data\",\n      \"source_url\": \"https://raw.githubusercontent.com/STEPBible/STEPBible-Data/master/Lexicons/TBESH%20-%20Translators%20Brief%20lexicon%20of%20Extended%20Strongs%20for%20Hebrew...\"\n    }\n  ],\n  \"entries\": [\n    {\n      \"definition\": \": peace\\n1) completeness, soundness, welfare, peace\\n1a) completeness (in number)\\n1b) safety, soundness (in body)\\n1c) welfare, health, prosperity\\n1d) peace, qu...\",\n      \"definition_html\": \": peace<br>1) completeness, soundness, welfare, peace<br>1a) completeness (in number)<br>1b) safety, soundness (in body)<br>1c) welfare, health, prosperity<b...\",\n      \"dstrong\": \"H7965G\",\n      \"estrong\": \"H7965\",\n      \"gloss\": \"peace\",\n      \"language\": \"Hebrew\",\n      \"lemma\": \"שָׁלוֹם\",\n      \"match\": \"exact\",\n      \"part_of_speech\": \"H:N-M\",\n      \"relation\": null,\n      \"transliteration\": \"sha.lom\",\n      \"ustrong\": \"H7965G\"\n    }\n  ],\n  \"observed_at_ms\": 1798472942780,\n  \"query\": \"shalom\",\n  \"total\": 8\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `entries[].dstrong` | The disambiguated extended Strong's number assigned to this specific sense or entry. |\n| `entries[].estrong` | The base extended Strong's number associated with the lemma. |\n| `entries[].lemma` | The lemma in its original Hebrew or Greek script. |\n| `entries[].transliteration` | The Latin alphabet transliteration of the original-language lemma. |\n| `entries[].gloss` | The short English definition or translation keyword for the entry. |\n| `entries[].definition` | The full plain-text definition including numbered semantic senses. |\n| `entries[].match` | The relevance ranking category of the match, such as exact, whole-word, or partial. |\n| `entries[].part_of_speech` | The grammatical part-of-speech code for the entry. |\n| `total` | The total count of matching lexicon entries found for the search query. |\n\n## Notes\n\n- Searches ignore case, accents, and Hebrew vowel pointing in both transliterations and original-language text.\n- The `language` parameter accepts 'hebrew' or 'greek'; if omitted, the search runs across both lexicons.\n- Entries are sorted by match accuracy: exact matches first, followed by whole-word gloss matches, then partial matches.\n- Pass the returned `estrong` or `dstrong` values into [stepbible/lookup-lexicon](/apis/stepbible/lookup-lexicon) to load complete lexicon definitions.\n- Data comes from STEP Bible and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/stepbible/search-lexicon",
+  "created_at": "2026-12-28T15:29:36.996Z"
+}

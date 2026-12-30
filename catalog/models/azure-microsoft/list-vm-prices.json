@@ -1,0 +1,81 @@
+{
+  "name": "azure-microsoft/list-vm-prices",
+  "display_name": "Azure retail pricing List Vm Prices",
+  "type": "api",
+  "vendor": "Azure retail pricing",
+  "vendor_slug": "azure-microsoft",
+  "description": "Get Azure virtual machine retail list prices joined with core counts and RAM by region, operating system, compute series, and workload category.",
+  "tags": [
+    "api",
+    "azure-microsoft",
+    "gen-ai"
+  ],
+  "capabilities": [
+    "api",
+    "azure-microsoft",
+    "gen-ai"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/azure-microsoft/list-vm-prices"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "region"
+    ],
+    "properties": {
+      "os": {
+        "type": "string",
+        "example": "linux",
+        "description": "OS family of the price table (Linux = Ubuntu base image, Windows = Windows Server licence included)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 50,
+        "description": "Limit."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "`next_cursor` from the previous page. Pattern: ^[0-9]{1,6}$."
+      },
+      "region": {
+        "type": "string",
+        "example": "europe-west",
+        "description": "Region slug from list_regions, e.g. `europe-west`, `us-east`. Pattern: ^[a-z0-9]+(-[a-z0-9]+)*$."
+      },
+      "series": {
+        "type": "string",
+        "description": "Optional series filter (slug as returned in `series`, e.g. `dsv5`, `basv2`). Pattern: ^[a-z0-9-]+$."
+      },
+      "category": {
+        "type": "string",
+        "example": "generalpurpose",
+        "description": "Optional workload category filter."
+      },
+      "include_low_priority": {
+        "type": "boolean",
+        "example": false,
+        "description": "Also return legacy low-priority (Batch) offers."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Azure retail pricing List Vm Prices API\n\nReturns Azure virtual machine retail list prices joined with hardware specifications including core counts and RAM for a specified region and operating system. Requires a valid region slug, with optional parameters to filter by series, workload category, and operating system family.\n\n## Use cases\n\n- Comparing pay-as-you-go against 1-year and 3-year reserved instance rates for a target region.\n- Evaluating savings plan and spot pricing options during cloud infrastructure budgeting.\n- Filtering available VM instances by compute series and memory capacity to determine deployment costs.\n- Calculating reduced licensing costs for Windows workloads using Azure Hybrid Benefit rates.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/azure-microsoft/list-vm-prices\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"region\": \"europe-west\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `category` | string | No | Optional workload category filter. |\n| `cursor` | string | No | `next_cursor` from the previous page. Pattern: ^[0-9]{1,6}$. |\n| `include_low_priority` | boolean | No | Also return legacy low-priority (Batch) offers. |\n| `limit` | number | No | Limit. |\n| `os` | string | No | OS family of the price table (Linux = Ubuntu base image, Windows = Windows Server licence included). |\n| `region` | string | Yes | Region slug from list_regions, e.g. `europe-west`, `us-east`. Pattern: ^[a-z0-9]+(-[a-z0-9]+)*$. |\n| `series` | string | No | Optional series filter (slug as returned in `series`, e.g. `dsv5`, `basv2`). Pattern: ^[a-z0-9-]+$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"currency\": \"USD\",\n  \"next_cursor\": \"50\",\n  \"observed_at_ms\": 1798475706398,\n  \"offers\": [\n    {\n      \"category\": \"generalpurpose\",\n      \"cores\": 16,\n      \"has_spot\": true,\n      \"instance_name\": \"B16als v2\",\n      \"is_constrained_core\": false,\n      \"is_preview\": false,\n      \"offer_id\": \"linux-b16alsv2-standard\",\n      \"prices\": {\n        \"five_year_reserved\": null,\n        \"hybrid_benefit\": null,\n        \"one_year_reserved\": 0.3610730594,\n        \"one_year_savings_plan\": 0.46512,\n        \"pay_as_you_go\": 0.612,\n        \"spot\": 0.5508,\n        \"three_year_reserved\": 0.2325722983,\n        \"three_year_savings_plan\": 0.3366\n      },\n      \"ram_gb\": 32,\n      \"series\": \"basv2\",\n      \"size_slug\": \"b16alsv2\",\n      \"tier\": \"standard\"\n    }\n  ],\n  \"os\": \"linux\",\n  \"region\": \"europe-west\",\n  \"source_url\": \"https://azure.microsoft.com/en-us/pricing/details/virtual-machines/linux/\",\n  \"total\": 1497,\n  \"unit\": \"per hour\",\n  \"unpriced_count\": 25\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `offers[].instance_name` | The standard display name of the virtual machine size. |\n| `offers[].cores` | The number of vCPU cores allocated to the instance. |\n| `offers[].ram_gb` | The amount of memory allocated to the instance in gigabytes. |\n| `offers[].prices.pay_as_you_go` | Hourly rate in USD for on-demand usage without term commitments. |\n| `offers[].prices.spot` | Hourly rate in USD for Azure spot capacity, or null if spot is not supported. |\n| `offers[].prices.one_year_reserved` | Effective hourly rate in USD under a one-year reserved instance commitment. |\n| `offers[].prices.hybrid_benefit` | Hourly rate in USD with Azure Hybrid Benefit applied, primarily for Windows Server instances. |\n| `unpriced_count` | Total count of VM sizes in the catalog that are not available or priced in the queried region. |\n| `next_cursor` | Numeric offset token to supply in the cursor parameter for fetching the next page. |\n\n## Notes\n\n- Valid region identifiers can be retrieved using [azure-microsoft/list-regions](/apis/azure-microsoft/list-regions).\n- Results paginate using the limit parameter and the numeric string returned in next_cursor.\n- All prices represent hourly USD rates; VM sizes unavailable in the target region are excluded from offers and tallied in unpriced_count.\n- Data comes from Azure retail pricing and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/azure-microsoft/list-vm-prices",
+  "created_at": "2026-12-28T14:04:43.261Z"
+}

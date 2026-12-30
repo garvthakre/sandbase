@@ -1,0 +1,56 @@
+{
+  "name": "regulations/document",
+  "display_name": "Regulations.gov Document",
+  "type": "api",
+  "vendor": "Regulations.gov",
+  "vendor_slug": "regulations",
+  "description": "Read a rule, proposed rule or notice you found via `documents` or `federal_register_lookup`: its files, dates and how many comments it drew.",
+  "tags": [
+    "api",
+    "regulations",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "regulations",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/regulations/document"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "example": "document_id",
+        "description": "A pasted https://www.regulations.gov/document/{documentId} URL; alternative to `document_id`."
+      },
+      "document_id": {
+        "type": "string",
+        "example": "EPA-HQ-OAR-2024-0358-0001",
+        "description": "Regulations.gov document id, e.g. `EPA-HQ-OAR-2024-0358-0001`. Pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]{1,79}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# Regulations.gov Document API\n\nThis API retrieves metadata, publication details, and direct download links for a specific Regulations.gov document. It requires either a standard Regulations.gov document ID or a full document URL. The response includes Federal Register citation data, comment window dates, associated CFR parts, attachments, and document-level comment totals.\n\n## Use cases\n\n- Download official PDF or HTML files for a specific proposed rule or federal notice.\n- Check whether a regulatory document is currently open for public comment and verify submission deadlines.\n- Track public engagement on a document by comparing received versus posted comment counts.\n- Extract Federal Register citations and affected CFR parts for compliance tracking.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/regulations/document\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"document_id\": \"EPA-HQ-OAR-2024-0358-0001\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `document_id` | string | No | Regulations.gov document id, e.g. `EPA-HQ-OAR-2024-0358-0001`. Pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]{1,79}$. |\n| `url` | string | No | A pasted https://www.regulations.gov/document/{documentId} URL; alternative to `document_id`. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"abstract\": \"Federal Register for Wednesday, January 15, 2025 (90 FR 3734) (FRL-12031-01-OAR)\",\n  \"agency_id\": \"EPA\",\n  \"allow_late_comments\": false,\n  \"attachments\": [],\n  \"cfr_part\": \"40 CFR Part 60\",\n  \"comment_end_date\": \"2025-03-04T04:59:59Z\",\n  \"comment_start_date\": \"2025-01-15T05:00:00Z\",\n  \"docket_id\": \"EPA-HQ-OAR-2024-0358\",\n  \"document_comments_posted_count\": 21,\n  \"document_comments_received_count\": 26,\n  \"document_id\": \"EPA-HQ-OAR-2024-0358-0001\",\n  \"document_type\": \"Proposed Rule\",\n  \"effective_date\": null,\n  \"file_formats\": [\n    {\n      \"format\": \"pdf\",\n      \"size\": 446071,\n      \"url\": \"https://downloads.regulations.gov/EPA-HQ-OAR-2024-0358-0001/content.pdf\"\n    }\n  ],\n  \"fr_doc_num\": \"2024-31227\",\n  \"fr_vol_num\": \"90\",\n  \"modify_date\": \"2026-11-05T10:00:39Z\",\n  \"object_id\": \"09000064868c0258\",\n  \"observed_at_ms\": 1798476746950,\n  \"open_for_comment\": false,\n  \"original_document_id\": \"EPA_FRDOC_0001-31643\",\n  \"page_count\": 19,\n  \"posted_date\": \"2025-01-15T05:00:00Z\",\n  \"reason_withdrawn\": null,\n  \"receive_date\": \"2025-01-15T05:00:00Z\",\n  \"start_end_page\": \"3734 - 3752\",\n  \"subtype\": null,\n  \"title\": \"Standards of Performance for New, Reconstructed, and Modified Sources and Emissions Guidelines for Existing Sources: Oil and Natural Gas Sector Climate Review\",\n  \"url\": \"https://www.regulations.gov/document/EPA-HQ-OAR-2024-0358-0001\",\n  \"withdrawn\": false,\n  \"within_comment_period\": false\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `document_id` | The unique Regulations.gov identifier assigned to the document, such as EPA-HQ-OAR-2024-0358-0001. |\n| `docket_id` | The identifier of the parent docket that contains this document. |\n| `document_type` | The classification of the document, such as 'Proposed Rule', 'Rule', or 'Notice'. |\n| `cfr_part` | The Code of Federal Regulations title and part affected by this document. |\n| `comment_end_date` | The ISO 8601 timestamp marking the close of the public comment period, or null if not applicable. |\n| `open_for_comment` | A boolean indicating whether the document is currently accepting public comments. |\n| `document_comments_posted_count` | The number of public comments received on this specific document that have been reviewed and published. |\n| `document_comments_received_count` | The total number of public comments submitted against this document, including those pending review. |\n| `file_formats[].url` | The direct HTTPS download URL for the document content file on downloads.regulations.gov. |\n| `file_formats[].size` | The size of the document content file expressed in bytes. |\n\n## Notes\n\n- You must provide either `document_id` or a full document `url`; providing an unknown or invalid ID results in a `not_found` error.\n- Comment counts on this endpoint (`document_comments_posted_count` and `document_comments_received_count`) reflect only this specific document; use [regulations/docket](/apis/regulations/docket) to inspect total comments across the entire docket.\n- To find valid document IDs from search queries or Federal Register citations, use [regulations/documents](/apis/regulations/documents) or [regulations/federal-register-lookup](/apis/regulations/federal-register-lookup).\n- Data comes from Regulations.gov and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/regulations/document",
+  "created_at": "2026-12-28T15:20:30.179Z"
+}

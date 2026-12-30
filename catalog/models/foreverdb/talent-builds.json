@@ -1,0 +1,63 @@
+{
+  "name": "foreverdb/talent-builds",
+  "display_name": "ForeverDB Talent Builds",
+  "type": "api",
+  "vendor": "ForeverDB",
+  "vendor_slug": "foreverdb",
+  "description": "Answer what talents a WoW Forever character should take: pass class, and spec and level when known.",
+  "tags": [
+    "api",
+    "foreverdb",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "foreverdb",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/foreverdb/talent-builds"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "class"
+    ],
+    "properties": {
+      "spec": {
+        "type": "string",
+        "example": "balance",
+        "description": "Optional spec slug of that class; druid balance/feral/restoration, hunter beast-mastery/marksmanship/survival, mage arcane/fire/frost, paladin holy/protection/retribution, priest discipline/holy/shadow, rogue assassination/combat/subtlety, shaman elemental/enhancement/restoration, warlock affliction/demonology/destruction, warrior arms/fury/protection."
+      },
+      "class": {
+        "type": "string",
+        "example": "druid",
+        "description": "Class."
+      },
+      "level": {
+        "type": "number",
+        "example": 10,
+        "description": "Character level, 1-60: keeps the builds for the highest build level at or below it."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# ForeverDB Talent Builds API\n\nThe ForeverDB Talent Builds API returns recommended World of Warcraft: Forever talent configurations for a specified class, including gameplay guides, leveling milestones, and talent point allocations with rationales. Requests require a class name and accept optional filters for character level and specialization. Results include build summaries, rotation tips, and links to relevant spell definitions.\n\n## Use cases\n\n- Displaying recommended leveling talent paths and point distribution orders for a specific class and level bracket.\n- Fetching spec-specific dungeon or PvP talent builds along with tactical gameplay instructions.\n- Looking up individual talent selections and associated spell IDs for in-game addon tooltips.\n- Checking optimal skill trees prior to running simulation queries with [foreverdb/sim](/apis/foreverdb/sim).\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/foreverdb/talent-builds\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"class\": \"druid\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `class` | string | Yes | Class. |\n| `level` | number | No | Character level, 1-60: keeps the builds for the highest build level at or below it. |\n| `spec` | string | No | Optional spec slug of that class; druid balance/feral/restoration, hunter beast-mastery/marksmanship/survival, mage arcane/fire/frost, paladin holy/protection/retribution, priest discipline/holy/shadow, rogue assassination/combat/subtlety, shaman elemental/enhancement/restoration, warlock affliction/demonology/destruction, warrior arms/fury/protection. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"builds\": [\n    {\n      \"checked_against_build\": null,\n      \"how_to_play\": \"Take Improved Wrath at 10 to 14, Moonglow at 15 to 17, Nature's Majesty at 18 and 19 and Nature's Splendor at 20. Wrath is your main spell: from rank 3 at 14...\",\n      \"level\": 20,\n      \"name\": \"Fast Wrath caster\",\n      \"spec\": \"balance\",\n      \"spec_name\": \"Balance\",\n      \"summary\": \"A mana-light caster for questing up to 20. Improved Wrath makes Wrath fast and cheap, Moonglow trims the cost of every damage spell, and Nature's Majesty and...\",\n      \"talents\": [\n        {\n          \"max_points\": 5,\n          \"name\": \"Starlight Wrath\",\n          \"points\": 5,\n          \"reason\": \"At 5/5 Wrath casts 0.5 sec faster and costs 50% less Mana (0.1 sec and 10% per rank). Wrath is the spell you cast most, so take it first, from 10 to 14.\",\n          \"spell_id\": 16814,\n          \"url\": \"https://foreverdb.net/spell/16814\"\n        }\n      ]\n    }\n  ],\n  \"class\": \"druid\",\n  \"data_build\": \"1.60.1.71619\",\n  \"data_date\": \"2026-12-28\",\n  \"level\": null,\n  \"observed_at_ms\": 1798474214413,\n  \"spec\": null,\n  \"title\": \"Druid talent calculator and leveling order\",\n  \"url\": \"https://foreverdb.net/class/Druid/builds\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `builds[]` | List of recommended talent configurations matching the query filters. |\n| `builds[].name` | Descriptive title of the talent build indicating its playstyle or focus. |\n| `builds[].level` | Character level milestone required to allocate the specified talent build. |\n| `builds[].how_to_play` | Text guide explaining skill prioritization, leveling talent order, and spell usage. |\n| `builds[].summary` | Brief overview outlining the build's primary strengths and target content type. |\n| `builds[].talents[].name` | Name of the individual talent node in the class talent tree. |\n| `builds[].talents[].points` | Number of points allocated into this talent for the given build. |\n| `builds[].talents[].spell_id` | Numeric identifier corresponding to the spell or talent entry in the database. |\n| `builds[].talents[].reason` | Explanation of why the talent is selected and how it benefits the build. |\n| `data_build` | Game client version string representing the data patch. |\n\n## Notes\n\n- When filtering by `level`, the API returns builds for the highest available tier at or below that value; values under 20 return an empty `builds` array.\n- The `spec` parameter requires lowercase slug values specific to the requested class (such as `balance`, `feral`, or `restoration` for druids).\n- Combine recommended builds with gear lists from [foreverdb/bis](/apis/foreverdb/bis) to optimize character setups for end-game content.\n- Data comes from ForeverDB and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/foreverdb/talent-builds",
+  "created_at": "2026-12-28T14:40:34.673Z"
+}

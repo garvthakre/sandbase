@@ -1,0 +1,77 @@
+{
+  "name": "support-apple/search",
+  "display_name": "Apple Support Search",
+  "type": "api",
+  "vendor": "Apple Support",
+  "vendor_slug": "support-apple",
+  "description": "Start here to find an article_id (numeric docid) for `article` or `tech_specs`.",
+  "tags": [
+    "api",
+    "support-apple",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "support-apple",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/support-apple/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based result page; the site serves at most 5 pages of 15."
+      },
+      "query": {
+        "type": "string",
+        "example": "iphone fast charging",
+        "description": "Free-text search query."
+      },
+      "locale": {
+        "type": "string",
+        "example": "en-us",
+        "description": "Site locale in path form (en-us, en-gb, de-de). Converted to the search API's en_US form. Pattern: ^[a-z]{2,3}-[a-z]{2}$."
+      },
+      "doctype": {
+        "type": "string",
+        "example": "all",
+        "description": "Result type filter as the site names it: support-articles (knowledge base), DOCUMENTATIONS (user guides), DISCUSSIONS (community threads)."
+      },
+      "product": {
+        "type": "string",
+        "description": "Optional product family code from the site's filter panel, e.g. PF9 iPhone, PF22 iPad, PF28 Apple Watch, PF1 Mac desktops, PF2 Mac notebooks, PF10 Apple TV. Pattern: ^PF[0-9]{1,3}$."
+      },
+      "include_archived": {
+        "type": "boolean",
+        "example": false,
+        "description": "Include archived articles."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Apple Support Search API\n\nThis endpoint searches the Apple Support knowledge base across support articles, user guide documentation, and community discussion threads. It accepts a free-text search query along with optional filters for document type, product family, regional locale, and page number. Each response returns up to 15 matching items containing document titles, summaries, publication dates, and article identifiers.\n\n## Use cases\n\n- Looking up numeric article IDs required to fetch full content or technical specifications.\n- Finding troubleshooting articles isolated to a specific product family such as iPhone or Mac notebooks.\n- Locating localized Apple Support documentation and URLs across different regional site locales.\n- Filtering knowledge base queries to include or exclude community discussion threads and archived articles.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/support-apple/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"iphone fast charging\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `doctype` | string | No | Result type filter as the site names it: support-articles (knowledge base), DOCUMENTATIONS (user guides), DISCUSSIONS (community threads). |\n| `include_archived` | boolean | No | Include archived articles. |\n| `locale` | string | No | Site locale in path form (en-us, en-gb, de-de). Converted to the search API's en_US form. Pattern: ^[a-z]{2,3}-[a-z]{2}$. |\n| `page` | number | No | 1-based result page; the site serves at most 5 pages of 15. |\n| `product` | string | No | Optional product family code from the site's filter panel, e.g. PF9 iPhone, PF22 iPad, PF28 Apple Watch, PF1 Mac desktops, PF2 Mac notebooks, PF10 Apple TV. Pattern: ^PF[0-9]{1,3}$. |\n| `query` | string | Yes | Free-text search query. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"locale\": \"en_US\",\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798474318709,\n  \"page\": 1,\n  \"per_page\": 15,\n  \"query\": \"iphone fast charging\",\n  \"results\": [\n    {\n      \"article_id\": \"102574\",\n      \"categories\": [\n        \"productcategory/PF9/PL133/504266\"\n      ],\n      \"description\": \"Find out what you need to fast charge your iPhone.\",\n      \"docid\": \"102574\",\n      \"kind\": \"article\",\n      \"last_modified\": \"Oct 22, 2026\",\n      \"published_at\": \"2026-10-22T18:29:12.012Z\",\n      \"title\": \"Fast charge your iPhone\",\n      \"url\": \"https://support.apple.com/en-us/102574\"\n    }\n  ],\n  \"source_url\": \"https://support.apple.com/kb/index?page=ajax&locale=en_US&query=iphone+fast+charging&product=&doctype=&currentPage=1&includeArchived=false&requestid=\",\n  \"total_results\": 7483\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `results[].article_id` | The unique numeric identifier string for the document. |\n| `results[].title` | The title or headline of the support document. |\n| `results[].description` | A short summary or excerpt of the document's content. |\n| `results[].url` | The direct web URL to the document on the Apple Support site. |\n| `results[].published_at` | The publication date and time formatted as an ISO 8601 UTC string. |\n| `results[].last_modified` | The human-readable calendar date when the document was last updated. |\n| `results[].categories[]` | Internal taxonomy and product hierarchy tags associated with the document. |\n| `total_results` | The total count of matching documents found for the search query. |\n| `next_page` | The 1-based index of the following page of results, or null if no further pages are available. |\n\n## Notes\n\n- Results are paginated at 15 items per page and capped at a maximum of 5 pages (75 results total).\n- Product filters accept codes formatted as `PF` followed by numbers, such as `PF9` for iPhone, `PF22` for iPad, or `PF2` for Mac notebooks.\n- Results can be restricted using `doctype` to `support-articles` (knowledge base), `DOCUMENTATIONS` (user guides), or `DISCUSSIONS` (community threads).\n- Use the returned `article_id` to retrieve full document contents via [support-apple/article](/apis/support-apple/article) or hardware details via [support-apple/tech-specs](/apis/support-apple/tech-specs).\n- Data comes from Apple Support and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/support-apple/search",
+  "created_at": "2026-12-28T15:31:03.753Z"
+}

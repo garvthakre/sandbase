@@ -1,0 +1,81 @@
+{
+  "name": "gov-uk/list-product-safety-alerts",
+  "display_name": "GOV.UK List Product Safety Alerts",
+  "type": "api",
+  "vendor": "GOV.UK",
+  "vendor_slug": "gov-uk",
+  "description": "Find UK product safety alerts, reports, and recalls filtered by keyword, product category, risk level, alert type, and date range.",
+  "tags": [
+    "api",
+    "gov-uk",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "gov-uk",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/gov-uk/list-product-safety-alerts"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "q": {
+        "type": "string",
+        "description": "Words to match, e.g. a brand, product or hazard."
+      },
+      "to": {
+        "type": "string",
+        "description": "Latest alert date, YYYY-MM-DD (inclusive). Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      },
+      "from": {
+        "type": "string",
+        "description": "Earliest alert date, YYYY-MM-DD (inclusive). Pattern: ^\\d{4}-\\d{2}-\\d{2}$."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Results per page, 1 to 50 (default 10)."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from an earlier call (a result offset). Pattern: ^[0-9]+$."
+      },
+      "category": {
+        "type": "string",
+        "description": "Product category slug, e.g. toys, electrical-appliances-equipment, childcare-articles-childrens-equipment, cosmetics, lighting-products, machinery. Pattern: ^[a-z0-9-]+$."
+      },
+      "alert_type": {
+        "type": "string",
+        "example": "product-recall",
+        "description": "Notice type."
+      },
+      "risk_level": {
+        "type": "string",
+        "example": "serious",
+        "description": "Risk level the notice states."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# GOV.UK List Product Safety Alerts API\n\nReturns product safety alerts, reports, and recalls published by the UK Office for Product Safety and Standards, ordered newest first. It accepts optional filter parameters including search keywords, product category, alert type, risk level, and date ranges.\n\n## Use cases\n\n- Check if a specific brand or product model has an active safety alert or recall in the UK.\n- Monitor serious-risk safety reports for specific product categories like toys or electrical equipment.\n- Retrieve UK consumer recalls and corrective measures published within a specific date window.\n- Extract official Product Safety Database (PSD) reference numbers for regulatory compliance records.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/gov-uk/list-product-safety-alerts\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `alert_type` | string | No | Notice type. |\n| `category` | string | No | Product category slug, e.g. toys, electrical-appliances-equipment, childcare-articles-childrens-equipment, cosmetics, lighting-products, machinery. Pattern: ^[a-z0-9-]+$. |\n| `cursor` | string | No | next_cursor from an earlier call (a result offset). Pattern: ^[0-9]+$. |\n| `from` | string | No | Earliest alert date, YYYY-MM-DD (inclusive). Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n| `limit` | number | No | Results per page, 1 to 50 (default 10). |\n| `q` | string | No | Words to match, e.g. a brand, product or hazard. |\n| `risk_level` | string | No | Risk level the notice states. |\n| `to` | string | No | Latest alert date, YYYY-MM-DD (inclusive). Pattern: ^\\d{4}-\\d{2}-\\d{2}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"alerts\": [\n    {\n      \"alert_date\": \"2026-12-24\",\n      \"alert_type\": \"product-safety-report\",\n      \"category\": \"electrical-appliances-equipment\",\n      \"description\": \"Product Safety Report for JAMES In-Home Locators presenting a risk of fire.\",\n      \"measure_types\": [\n        \"warning-consumers-of-risks\"\n      ],\n      \"path\": \"/product-safety-alerts-reports-recalls/product-safety-report-james-in-home-locators-2612-0229\",\n      \"published_at\": \"2026-12-24T12:03:22Z\",\n      \"rank\": 1,\n      \"reference\": \"2612-0229\",\n      \"risk_level\": \"not-provided\",\n      \"title\": \"Product Safety Report: JAMES In-Home Locators (2612-0229)\",\n      \"url\": \"https://www.gov.uk/product-safety-alerts-reports-recalls/product-safety-report-james-in-home-locators-2612-0229\"\n    }\n  ],\n  \"count\": 10,\n  \"licence\": \"Open Government Licence v3.0 (most GOV.UK content; a page names any exception): https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/\",\n  \"next_cursor\": \"10\",\n  \"observed_at_ms\": 1798437484215,\n  \"query\": {\n    \"alert_type\": null,\n    \"category\": null,\n    \"from\": null,\n    \"limit\": 10,\n    \"offset\": 0,\n    \"q\": null,\n    \"risk_level\": null,\n    \"to\": null\n  },\n  \"source_url\": \"https://www.gov.uk/api/search.json\",\n  \"total\": 3929\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `alerts[].title` | The headline of the notice, usually containing the product name and reference number. |\n| `alerts[].reference` | The Product Safety Database (PSD) notification identifier, such as 2612-0229. |\n| `alerts[].alert_type` | The category of alert, such as product-recall, product-safety-report, or product-safety-alert. |\n| `alerts[].risk_level` | The assessed severity of the hazard, such as serious, high, medium, low, or not-provided. |\n| `alerts[].category` | The slug for the product category, such as electrical-appliances-equipment or machinery. |\n| `alerts[].measure_types[]` | Corrective actions enforced or taken, such as destruction-of-the-product or modification-programme. |\n| `alerts[].alert_date` | The date assigned to the alert in YYYY-MM-DD format. |\n| `alerts[].path` | The relative site path for the alert's full details page. |\n| `total` | Total number of safety notices matching the supplied query filters. |\n| `next_cursor` | Numeric offset string to pass as the cursor parameter to retrieve the next set of results. |\n\n## Notes\n\n- Date filters `from` and `to` require YYYY-MM-DD format.\n- Results paginate using the `cursor` parameter; provide the `next_cursor` value from the previous response alongside a `limit` between 1 and 50.\n- To retrieve comprehensive product data including barcodes, batch numbers, and image attachments, pass `alerts[].path` to [gov-uk/get-page](/apis/gov-uk/get-page).\n- Data comes from GOV.UK and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/gov-uk/list-product-safety-alerts",
+  "created_at": "2026-12-28T05:14:17.813Z"
+}

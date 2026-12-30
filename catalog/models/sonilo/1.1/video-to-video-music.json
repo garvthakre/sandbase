@@ -1,0 +1,179 @@
+{
+  "name": "sonilo/1.1/video-to-video-music",
+  "display_name": "Sonilo 1.1 Video to Video Music",
+  "type": "video",
+  "vendor": "Sonilo",
+  "vendor_slug": "sonilo",
+  "description": "Sonilo 1.1 Video to Video Music scores a video with a matching music track and returns the video with the new soundtrack, optionally keeping the original speech.",
+  "tags": [
+    "video-to-video",
+    "video-to-music"
+  ],
+  "capabilities": [
+    "video-to-video",
+    "video-to-music"
+  ],
+  "modes": [
+    "async"
+  ],
+  "default_mode": "async",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "get_run": "GET /v1/run/{id}"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "video"
+    ],
+    "properties": {
+      "video": {
+        "type": "string",
+        "title": "Video",
+        "description": "Source video file or URL to score."
+      },
+      "prompt": {
+        "type": "string",
+        "title": "Prompt",
+        "description": "Optional music style. If omitted, a prompt is generated from the video."
+      },
+      "duration": {
+        "type": "number",
+        "title": "Duration",
+        "maximum": 600,
+        "minimum": 1,
+        "description": "Optional length in seconds (1–600) of the segment to score, starting at start_offset. Defaults to the rest of the video."
+      },
+      "start_offset": {
+        "type": "number",
+        "title": "Start Offset",
+        "maximum": 600,
+        "minimum": 0,
+        "description": "Optional offset in seconds (0–600) to start scoring from. start_offset + duration must not exceed the video length."
+      },
+      "prompt_influence": {
+        "type": "number",
+        "title": "Prompt Influence",
+        "default": 0.5,
+        "maximum": 1,
+        "minimum": 0,
+        "description": "How closely the music follows the prompt (0–1)."
+      },
+      "keep_speech_vocal": {
+        "type": "boolean",
+        "title": "Keep Speech Vocal",
+        "default": false,
+        "description": "Keep the original speech and vocals, mixed over the new music with automatic ducking. When off, the original soundtrack is replaced."
+      }
+    }
+  },
+  "response_schema": {
+    "type": "object",
+    "title": "GenerationResponse",
+    "required": [
+      "id",
+      "status"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "Unique identifier for the generation task."
+      },
+      "error": {
+        "type": "string",
+        "description": "Error message if the task failed. Empty on success."
+      },
+      "model": {
+        "type": "string",
+        "description": "Model ID used for the prediction."
+      },
+      "status": {
+        "enum": [
+          "pending",
+          "running",
+          "completed",
+          "failed",
+          "timeout"
+        ],
+        "type": "string",
+        "description": "Status of the task: pending, running, completed, failed, or timeout."
+      },
+      "outputs": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "title": "OutputItem",
+          "required": [
+            "url"
+          ],
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "The URL where the generated content can be downloaded from."
+            },
+            "content_type": {
+              "type": "string",
+              "description": "The MIME type of the output file."
+            }
+          }
+        },
+        "description": "Array of generated content. Empty when status is not completed."
+      }
+    }
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "Math.ceil(usage.duration ?? params.duration ?? ((media_duration(params.video) ?? 600.0) - (params.start_offset ?? 0.0))) * 0.009",
+    "formula_variables": [
+      "params.duration",
+      "params.start_offset",
+      "params.video",
+      "usage.duration"
+    ],
+    "reference_price": 0.27
+  },
+  "examples": [
+    {
+      "input": {
+        "prompt": "Gentle morning folk with nylon-string guitar and a soft wooden flute",
+        "prompt_influence": 0.7,
+        "video": "https://static.sandbase.ai/examples/8db7f007-6d69-4f20-a280-9cdda4f54cd5/input/36fbf9c6-dbd0-43ac-924f-2fc92dee96fe.mp4"
+      },
+      "output": [
+        {
+          "url": "https://static.sandbase.ai/examples/8db7f007-6d69-4f20-a280-9cdda4f54cd5/output/471c5ee4-2ec8-4c36-ac08-ffc6af6af51a.mp4"
+        }
+      ],
+      "default": true
+    },
+    {
+      "input": {
+        "video": "https://static.sandbase.ai/examples/cb66eee9-67f5-420c-a350-6412484bb441/input/1bccf313-4c23-4dd7-bdf2-bd740e9603db.mp4"
+      },
+      "output": [
+        {
+          "url": "https://static.sandbase.ai/examples/cb66eee9-67f5-420c-a350-6412484bb441/output/70763650-e4fb-454a-b0e3-84dd3cc4e24d.mp4"
+        }
+      ]
+    },
+    {
+      "input": {
+        "duration": 10,
+        "keep_speech_vocal": true,
+        "prompt": "Warm, hopeful acoustic guitar",
+        "video": "https://static.sandbase.ai/examples/97e9412d-2837-4133-99b1-0fcdbf2128a9/input/4a7de42b-91b4-4f7f-b951-fcdbd5588b3e.mp4"
+      },
+      "output": [
+        {
+          "url": "https://static.sandbase.ai/examples/97e9412d-2837-4133-99b1-0fcdbf2128a9/output/a14c55b7-51ff-4cff-863a-9a6bdbc25836.mp4"
+        }
+      ]
+    }
+  ],
+  "readme": "# Sonilo 1.1 Video to Video Music\nSonilo 1.1 Video to Video Music writes a soundtrack that follows a video's pacing and scene changes and returns the video with the new music.\n## Fields\n| Field | Type | Default | Notes |\n|---|---|---|---|\n| `video` | video file or URL, required | — | Video to score. |\n| `prompt` | string | — | Optional style; generated from the video when empty. |\n| `duration` | number 1–600 | — | Length of the segment to score; defaults to the rest of the video. |\n| `start_offset` | number 0–600 | — | Where scoring starts, in seconds. |\n| `keep_speech_vocal` | boolean | false | Keep the original speech over the new music, with automatic ducking. Off replaces the original soundtrack. |\n| `prompt_influence` | number 0–1 | 0.5 | Higher follows the prompt more. |\n## Billing\n$0.009 per started second of output video. The quote uses `duration`, or the video length minus `start_offset`; the final charge uses the output length.\n| Video length | Price |\n|---|---|\n| 5 s | $0.045 |\n| 30 s | $0.27 |\n| 120 s | $1.08 |\nFailed runs are not charged.\n## Prompting\n- Name genre and mood; leave `prompt` empty to let Sonilo read the video.\n- Turn on `keep_speech_vocal` for talking-head or vlog footage.\n## Also on SandBase\nRelated: `sonilo/1.1/video-to-music` (music track only), `sonilo/1.1/text-to-music`, `sonilo/1.1/video-to-sound-effects`.",
+  "cover_url": "https://static.sandbase.ai/collections/2026/12/16430b96-9e1d-494d-957e-008e525414ac.jpg",
+  "page_url": "https://www.sandbase.ai/model/sonilo/1.1/video-to-video-music",
+  "published_at": "2026-07-21T09:44:44.451Z",
+  "created_at": "2026-08-17T09:11:19.645Z"
+}

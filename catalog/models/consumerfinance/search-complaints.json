@@ -1,0 +1,94 @@
+{
+  "name": "consumerfinance/search-complaints",
+  "display_name": "CFPB Consumer Complaints & Newsroom Search Complaints",
+  "type": "api",
+  "vendor": "CFPB Consumer Complaints & Newsroom",
+  "vendor_slug": "consumerfinance",
+  "description": "Searching US consumer financial complaints filed with the CFPB against banks, lenders, mortgage servicers, or credit bureaus.",
+  "tags": [
+    "api",
+    "consumerfinance",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "consumerfinance",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/consumerfinance/search-complaints"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "sort": {
+        "type": "string",
+        "example": "created_date_desc",
+        "description": "Sort order (defaults to created_date_desc)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Maximum complaints per page (default 20, max 100)."
+      },
+      "query": {
+        "type": "string",
+        "description": "Full-text search query (search_term)."
+      },
+      "state": {
+        "type": "string",
+        "description": "Two-letter US state code filter (e.g. CA, NY)."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Zero-based result offset (frm parameter)."
+      },
+      "company": {
+        "type": "string",
+        "description": "Exact company name filter."
+      },
+      "product": {
+        "type": "string",
+        "description": "Financial product category filter (e.g. Mortgage, Credit reporting)."
+      },
+      "continuation": {
+        "type": "string",
+        "description": "Opaque continuation cursor returned by the previous page."
+      },
+      "has_narrative": {
+        "type": "boolean",
+        "example": false,
+        "description": "When true, return only complaints with public consumer narratives."
+      },
+      "date_received_max": {
+        "type": "string",
+        "description": "Maximum date received in YYYY-MM-DD format."
+      },
+      "date_received_min": {
+        "type": "string",
+        "description": "Minimum date received in YYYY-MM-DD format."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# CFPB Consumer Complaints & Newsroom Search Complaints API\n\nThis API queries the CFPB Consumer Complaint Database and returns matching complaint records alongside match counts. It accepts optional filters including text queries, company names, product categories, two-letter state codes, date ranges, and a flag for public narratives.\n\n## Use cases\n\n- Track complaint volume and issue trends filed against a specific bank, lender, or credit bureau.\n- Analyze common consumer disputes within a product category like credit reporting or mortgages across different states.\n- Filter for complaints containing published consumer narratives to inspect firsthand accounts of financial servicing issues.\n- Monitor newly submitted complaints within a specific date window to detect emerging regulatory risks.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/consumerfinance/search-complaints\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `company` | string | No | Exact company name filter. |\n| `continuation` | string | No | Opaque continuation cursor returned by the previous page. |\n| `date_received_max` | string | No | Maximum date received in YYYY-MM-DD format. |\n| `date_received_min` | string | No | Minimum date received in YYYY-MM-DD format. |\n| `has_narrative` | boolean | No | When true, return only complaints with public consumer narratives. |\n| `limit` | number | No | Maximum complaints per page (default 20, max 100). |\n| `offset` | number | No | Zero-based result offset (frm parameter). |\n| `product` | string | No | Financial product category filter (e.g. Mortgage, Credit reporting). |\n| `query` | string | No | Full-text search query (search_term). |\n| `sort` | string | No | Sort order (defaults to created_date_desc). |\n| `state` | string | No | Two-letter US state code filter (e.g. CA, NY). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"items\": [\n    {\n      \"company\": \"TRANSUNION INTERMEDIATE HOLDINGS, INC.\",\n      \"company_public_response\": null,\n      \"company_response\": \"In progress\",\n      \"complaint_id\": \"36648962\",\n      \"date_received\": \"2026-12-28T04:59:12.000Z\",\n      \"date_sent_to_company\": \"2026-12-28T04:59:36.000Z\",\n      \"issue\": \"Incorrect information on your report\",\n      \"narrative\": null,\n      \"product\": \"Credit reporting or other personal consumer reports\",\n      \"state\": \"MS\",\n      \"sub_issue\": \"Information belongs to someone else\",\n      \"sub_product\": \"Credit reporting\",\n      \"submitted_via\": \"Web\",\n      \"tags\": null,\n      \"timely\": \"Yes\",\n      \"url\": \"https://www.consumerfinance.gov/data-research/consumer-complaints/search/detail/36648962\",\n      \"zip_code\": \"38834\"\n    }\n  ],\n  \"offset\": 0,\n  \"total\": 20100985\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `items[]` | List of complaint records matching the specified search criteria. |\n| `items[].complaint_id` | Unique numeric identifier assigned to the complaint by the CFPB, represented as a string. |\n| `items[].company` | Official name of the financial institution or company named in the complaint. |\n| `items[].date_received` | Timestamp indicating when the complaint was received by the CFPB, in ISO 8601 UTC format. |\n| `items[].product` | High-level financial product or service category involved in the complaint. |\n| `items[].issue` | Primary category describing the problem reported by the consumer. |\n| `items[].company_response` | Current status or resolution type provided by the company, such as 'In progress'. |\n| `items[].url` | Direct URL to the public complaint detail page on the CFPB website. |\n| `offset` | Zero-based index of the first record returned in the current page. |\n| `total` | Total number of complaints matching the query across the entire database. |\n\n## Notes\n\n- Dates passed to `date_received_min` and `date_received_max` must be in YYYY-MM-DD format.\n- Results can be paginated using `offset` and `limit` (default 20, maximum 100), or by supplying the `continuation` cursor from a previous response.\n- To view full details for an individual record using its complaint ID, use [consumerfinance/get-complaint](/apis/consumerfinance/get-complaint).\n- Data comes from CFPB Consumer Complaints & Newsroom and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/consumerfinance/search-complaints",
+  "created_at": "2026-12-28T14:22:30.956Z"
+}

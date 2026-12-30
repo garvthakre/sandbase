@@ -1,0 +1,125 @@
+{
+  "name": "data-boston/zoning-appeals-search-zoning-appeals",
+  "display_name": "Analyze Boston Zoning Appeals Search Zoning Appeals",
+  "type": "api",
+  "vendor": "Analyze Boston",
+  "vendor_slug": "data-boston",
+  "description": "Use for land-use decisions in Boston: upcoming hearings (hearing_since today, sort hearing_asc), decisions since a day (decided_since, sort decided_desc), new appeals (received_since), or the appeal behind a permit…",
+  "tags": [
+    "api",
+    "data-boston",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "data-boston",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/data-boston/zoning-appeals-search-zoning-appeals"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "zip": {
+        "type": "string",
+        "description": "5-digit ZIP code (02127). Pattern: ^[0-9]{5}$."
+      },
+      "sort": {
+        "type": "string",
+        "example": "received_desc",
+        "description": "received_desc: newest received first; hearing_desc or hearing_asc by hearing day; decided_desc: newest decision first. Rows without the sort day come last."
+      },
+      "limit": {
+        "type": "number",
+        "example": 25,
+        "description": "Rows per page."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "next_cursor from the previous page; repeat the same filters with it. Pattern: ^[0-9]+$."
+      },
+      "status": {
+        "type": "string",
+        "description": "Case-insensitive substring of the status: scheduled, concluded, finalized, closed, community process, submitted."
+      },
+      "contact": {
+        "type": "string",
+        "description": "Case-insensitive substring of the contact name (often the attorney or architect)."
+      },
+      "decision": {
+        "type": "string",
+        "description": "Case-insensitive substring of the decision code: approved, appprov, denied, deniedprej, withdraw. app matches both approvals and denied both denials."
+      },
+      "appeal_type": {
+        "type": "string",
+        "example": "zoning",
+        "description": "Zoning or building code appeal."
+      },
+      "neighborhood": {
+        "type": "string",
+        "description": "Case-insensitive substring of the neighborhood or mailing city (Dorchester, Jamaica Plain)."
+      },
+      "address_param": {
+        "type": "string",
+        "description": "Street line, case-insensitive substring (50 Cromwell Road, 840 Columbus Ave). Text after a comma is ignored; a trailing Street, Avenue, Road, Boulevard, Place and similar becomes ISD's abbreviation (ST, AV, RD, BL, PL). Ranges are written 140-148 Brookline AV, so a number inside a range does not match."
+      },
+      "appeal_number": {
+        "type": "string",
+        "description": "ZBA appeal number, exact (BOA1686634). Pattern: ^[A-Za-z0-9]+$."
+      },
+      "decided_since": {
+        "type": "string",
+        "description": "Only appeals with a final decision on or after this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "decided_until": {
+        "type": "string",
+        "description": "Only appeals with a final decision on or before this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "hearing_since": {
+        "type": "string",
+        "description": "Only appeals with a hearing on or after this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "hearing_until": {
+        "type": "string",
+        "description": "Only appeals with a hearing on or before this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "permit_number": {
+        "type": "string",
+        "description": "Parent permit application number, exact (ERT1651415). Pattern: ^[A-Za-z0-9]+$."
+      },
+      "received_since": {
+        "type": "string",
+        "description": "Only appeals received on or after this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "received_until": {
+        "type": "string",
+        "description": "Only appeals received on or before this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "zoning_district": {
+        "type": "string",
+        "description": "Case-insensitive substring of the BPDA zoning district (North End, Roxbury Neighborhood)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Analyze Boston Zoning Appeals Search Zoning Appeals API\n\nThis API searches Boston Zoning Board of Appeal (ZBA) cases filed when a permit application is refused under the building or zoning code. It returns appeal identifiers, linked permit application numbers, project descriptions, hearing dates, and final decisions. Queries can be filtered by address, location attributes, appeal status, decision codes, or relevant date ranges.\n\n## Use cases\n\n- Track upcoming ZBA public hearings by filtering with `hearing_since` and sorting by `hearing_asc`.\n- Monitor newly submitted zoning appeals using `received_since` to detect community development filings.\n- Inspect the zoning appeal history or decision status associated with a specific permit number.\n- Audit recent board decisions across a specific neighborhood using `decided_since` and `neighborhood`.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/data-boston/zoning-appeals-search-zoning-appeals\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `address_param` | string | No | Street line, case-insensitive substring (50 Cromwell Road, 840 Columbus Ave). Text after a comma is ignored; a trailing Street, Avenue, Road, Boulevard, Place and similar becomes ISD's abbreviation (ST, AV, RD, BL, PL). Ranges are written 140-148 Brookline AV, so a number inside a range does not match. |\n| `appeal_number` | string | No | ZBA appeal number, exact (BOA1686634). Pattern: ^[A-Za-z0-9]+$. |\n| `appeal_type` | string | No | Zoning or building code appeal. |\n| `contact` | string | No | Case-insensitive substring of the contact name (often the attorney or architect). |\n| `cursor` | string | No | next_cursor from the previous page; repeat the same filters with it. Pattern: ^[0-9]+$. |\n| `decided_since` | string | No | Only appeals with a final decision on or after this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `decided_until` | string | No | Only appeals with a final decision on or before this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `decision` | string | No | Case-insensitive substring of the decision code: approved, appprov, denied, deniedprej, withdraw. app matches both approvals and denied both denials. |\n| `hearing_since` | string | No | Only appeals with a hearing on or after this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `hearing_until` | string | No | Only appeals with a hearing on or before this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `limit` | number | No | Rows per page. |\n| `neighborhood` | string | No | Case-insensitive substring of the neighborhood or mailing city (Dorchester, Jamaica Plain). |\n| `permit_number` | string | No | Parent permit application number, exact (ERT1651415). Pattern: ^[A-Za-z0-9]+$. |\n| `received_since` | string | No | Only appeals received on or after this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `received_until` | string | No | Only appeals received on or before this day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `sort` | string | No | received_desc: newest received first; hearing_desc or hearing_asc by hearing day; decided_desc: newest decision first. Rows without the sort day come last. |\n| `status` | string | No | Case-insensitive substring of the status: scheduled, concluded, finalized, closed, community process, submitted. |\n| `zip` | string | No | 5-digit ZIP code (02127). Pattern: ^[0-9]{5}$. |\n| `zoning_district` | string | No | Case-insensitive substring of the BPDA zoning district (North End, Roxbury Neighborhood). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"appeals\": [\n    {\n      \"address\": \"342R Temple ST West Roxbury 02132\",\n      \"appeal_number\": \"BOA1930480\",\n      \"appeal_type\": \"Zoning\",\n      \"city\": \"West Roxbury\",\n      \"closed_date\": null,\n      \"contact\": \"John Barry\",\n      \"decision\": null,\n      \"deferrals\": null,\n      \"ever_deferred\": null,\n      \"final_decision_date\": null,\n      \"hearing_date\": null,\n      \"license\": {\n        \"attribution\": \"City of Boston Inspectional Services Department, via Analyze Boston (data.boston.gov)\",\n        \"name\": \"Open Data Commons Public Domain Dedication and License (PDDL)\",\n        \"url\": \"https://opendatacommons.org/licenses/pddl/1-0/\"\n      },\n      \"permit_number\": \"ERT1928031\",\n      \"project_description\": \"Erect pool house on lot with existing single family home.  Pool house to include full bath, wet bar, and loft above, as per plans.  Pool house to include 5 f...\",\n      \"received_date\": \"2026-12-24\",\n      \"source_url\": \"https://data.boston.gov/api/3/action/datastore_search?resource_id=0f0fa8c2-87ba-45d6-a876-0d177dd02512&filters=%7B%22boa_apno%22%3A%22BOA1930480%22%2C%22pare...\",\n      \"status\": \"Community Process\",\n      \"submitted_date\": \"2026-12-22\",\n      \"ward\": \"20\",\n      \"zip\": \"02132\",\n      \"zoning_district\": \"West Roxbury Neighborhood\"\n    }\n  ],\n  \"count\": 25,\n  \"dataset\": {\n    \"id\": \"0f0fa8c2-87ba-45d6-a876-0d177dd02512\",\n    \"name\": \"Zoning Board of Appeal Tracker\",\n    \"portal\": \"data.boston.gov\",\n    \"updated_at\": \"2026-12-28T15:00:03Z\",\n    \"url\": \"https://data.boston.gov/dataset/zoning-board-of-appeal-tracker\"\n  },\n  \"jurisdiction\": {\n    \"county\": \"Suffolk\",\n    \"name\": \"Boston\",\n    \"state\": \"MA\"\n  },\n  \"license\": {\n    \"attribution\": \"City of Boston Inspectional Services Department, via Analyze Boston (data.boston.gov)\",\n    \"name\": \"Open Data Commons Public Domain Dedication and License (PDDL)\",\n    \"url\": \"https://opendatacommons.org/licenses/pddl/1-0/\"\n  },\n  \"next_cursor\": \"25\",\n  \"observed_at_ms\": 1798473927745,\n  \"source_url\": \"https://data.boston.gov/api/3/action/datastore_search_sql?sql=SELECT+address%2C+status%2C+parent_apno%2C+boa_apno%2C+appeal_type%2C+contact%2C+submitted_date...\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `appeals[].appeal_number` | Unique ZBA appeal identifier, formatted as an alphanumeric string beginning with BOA. |\n| `appeals[].permit_number` | Identifier of the parent permit application refused by ISD. |\n| `appeals[].address` | Full street address for the parcel under appeal, including neighborhood and ZIP code. |\n| `appeals[].status` | Current processing stage of the appeal, such as Community Process, Scheduled, or Concluded. |\n| `appeals[].project_description` | Summary text of the proposed construction or land-use change triggering the appeal. |\n| `appeals[].received_date` | Date when the appeal was officially received by the department, formatted as YYYY-MM-DD. |\n| `appeals[].decision` | Final ruling issued by the board, such as approved, denied, or withdrawn. |\n| `appeals[].zoning_district` | Designated Boston Planning & Development Agency zoning district for the property. |\n| `next_cursor` | Opaque string token passed to the cursor parameter to fetch the next page of results. |\n\n## Notes\n\n- Results return one row per appeal and parent permit application; appeals associated with multiple applications will appear across multiple rows.\n- To paginate, pass the string value from `next_cursor` into the `cursor` query parameter along with the original request filters.\n- An empty `appeals` array is a valid response indicating no records matched the given criteria.\n- You can look up the underlying application details using the `permit_number` with [data-boston/building-permits-get-permit](/apis/data-boston/building-permits-get-permit).\n- Data comes from Analyze Boston and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/data-boston/zoning-appeals-search-zoning-appeals",
+  "created_at": "2026-12-28T14:25:03.23Z"
+}

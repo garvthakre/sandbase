@@ -1,0 +1,64 @@
+{
+  "name": "gob-mx/get-press-release",
+  "display_name": "gob.mx Get Press Release",
+  "type": "api",
+  "vendor": "gob.mx",
+  "vendor_slug": "gob-mx",
+  "description": "Pass the `agency` and `slug` of a card from list_archive with section prensa.",
+  "tags": [
+    "api",
+    "gob-mx",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "gob-mx",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/gob-mx/get-press-release"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "agency",
+      "slug"
+    ],
+    "properties": {
+      "slug": {
+        "type": "string",
+        "example": "atiende-sict-afectaciones-en-un-tramo-de-la-carretera-villahermosa-tuxtla-gutierrez",
+        "description": "Press release slug from the card URL (/<agency>/prensa/<slug>). Pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$."
+      },
+      "idiom": {
+        "type": "string",
+        "example": "es",
+        "description": "Language variant requested from the CMS; `es` is the only one the site posts for most agencies."
+      },
+      "agency": {
+        "type": "string",
+        "example": "sict",
+        "description": "Pattern: ^[a-z0-9][a-z0-9_-]*$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# gob.mx Get Press Release API\n\nThis API retrieves the full details of a single press release (comunicado) published by a Mexican government agency on gob.mx. It requires the agency identifier and the article slug, which can be found in press listings. The response includes the full text, summary, category, publishing date, main and embedded images, and outbound links.\n\n## Use cases\n\n- Monitor official government press releases for specific federal agencies.\n- Archive historical public statements and emergency announcements from Mexican ministries.\n- Extract media assets, captions, and body text for news aggregation and journalistic analysis.\n- Track policy changes and official communications by parsing plain-text press releases.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/gob-mx/get-press-release\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"agency\": \"sict\", \"slug\": \"atiende-sict-afectaciones-en-un-tramo-de-la-carretera-villahermosa-tuxtla-gutierrez\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `agency` | string | Yes | Pattern: ^[a-z0-9][a-z0-9_-]*$. |\n| `idiom` | string | No | Language variant requested from the CMS; `es` is the only one the site posts for most agencies. |\n| `slug` | string | Yes | Press release slug from the card URL (/<agency>/prensa/<slug>). Pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"agency\": \"sict\",\n  \"body_image_urls\": [\n    \"https://www.gob.mx/cms/uploads/image/file/1126426/FOTO_1..jpeg\"\n  ],\n  \"body_text\": \"La Secretaría de Infraestructura, Comunicaciones y Transportes (SICT) informa que participa en labores de apoyo a través del trabajo coordinado interinstituc...\",\n  \"category\": \"Comunicado\",\n  \"image_caption\": \"Personal del Centro SICT Chiapas trabaja arduamente con tres excavadoras, un cargador frontal, una retroexcavadora y camiones de volteo\",\n  \"image_url\": \"https://www.gob.mx/cms/uploads/press/main_image/326965/post_FOTO.jpeg\",\n  \"links\": [],\n  \"observed_at_ms\": 1798476732716,\n  \"published_date\": \"2026-12-27\",\n  \"publisher\": \"Secretaría de Infraestructura, Comunicaciones y Transportes\",\n  \"slug\": \"atiende-sict-afectaciones-en-un-tramo-de-la-carretera-villahermosa-tuxtla-gutierrez\",\n  \"summary\": \"• Debido a las lluvias asociadas al frente frío No. 14, se registró un deslizamiento de tierra en el tramo Pichucalco-Entronque Escopetazo que dejó incomunic...\",\n  \"title\": \"Atiende SICT afectaciones en un tramo de la carretera Villahermosa-Tuxtla Gutiérrez\",\n  \"url\": \"https://www.gob.mx/sict/prensa/atiende-sict-afectaciones-en-un-tramo-de-la-carretera-villahermosa-tuxtla-gutierrez?idiom=es\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `agency` | The unique identifier code of the government agency that posted the release. |\n| `title` | The headline of the press release as a string. |\n| `summary` | A brief overview or lead bullet points summarizing the press release. |\n| `published_date` | The publication date in YYYY-MM-DD format. |\n| `body_text` | The full article content formatted as plain text. |\n| `image_url` | URL to the main featured image of the press release. |\n| `image_caption` | Descriptive caption text for the main featured image. |\n| `body_image_urls[]` | Array of URLs for images embedded within the body of the article. |\n| `observed_at_ms` | Timestamp in Unix milliseconds indicating when the release data was recorded. |\n\n## Notes\n\n- You can retrieve valid `agency` and `slug` values using [gob-mx/list-archive](/apis/gob-mx/list-archive) filtered by the `prensa` section.\n- The optional `idiom` parameter defaults to `es`, which is the primary language used by most agency postings on gob.mx.\n- The `links` array will return empty if no outbound URLs are present in the press release content.\n- Data comes from gob.mx and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/gob-mx/get-press-release",
+  "created_at": "2026-12-28T14:44:08.054Z"
+}

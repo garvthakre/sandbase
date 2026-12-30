@@ -1,0 +1,84 @@
+{
+  "name": "osti/search-records",
+  "display_name": "OSTI.GOV Research Records API Search Records",
+  "type": "api",
+  "vendor": "OSTI.GOV Research Records API",
+  "vendor_slug": "osti",
+  "description": "Finding US Department of Energy scientific papers, technical reports, patents, datasets, or conference proceedings.",
+  "tags": [
+    "api",
+    "osti",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "osti",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/osti/search-records"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "One-based page number (default 1)."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Results per page (rows, default 20, max 100)."
+      },
+      "query": {
+        "type": "string",
+        "description": "Full-text search query (q parameter)."
+      },
+      "title": {
+        "type": "string",
+        "description": "Optional title filter."
+      },
+      "author": {
+        "type": "string",
+        "description": "Optional author name filter."
+      },
+      "continuation": {
+        "type": "string",
+        "description": "Opaque page cursor from a previous call."
+      },
+      "product_type": {
+        "type": "string",
+        "description": "Optional product type (e.g. Journal Article, Technical Report, Dataset, Conference)."
+      },
+      "publication_date_end": {
+        "type": "string",
+        "description": "Optional end publication date (MM/DD/YYYY or YYYY-MM-DD)."
+      },
+      "publication_date_start": {
+        "type": "string",
+        "description": "Optional start publication date (MM/DD/YYYY or YYYY-MM-DD)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# OSTI.GOV Research Records API Search Records API\n\nThis API searches the U.S. Department of Energy's OSTI.GOV scientific and technical research database and returns matching bibliographic records, descriptions, and download links. All query parameters are optional, allowing searches by keyword, title, author, product type, and publication date range.\n\n## Use cases\n\n- Locate peer-reviewed journal articles and technical reports funded by specific DOE program offices.\n- Retrieve datasets and full-text document URLs associated with a specific researcher's name.\n- Filter scientific publications produced across national laboratories within a defined date range.\n- Discover conference proceedings and technical reports on specialized energy topics using free-text queries.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/osti/search-records\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `author` | string | No | Optional author name filter. |\n| `continuation` | string | No | Opaque page cursor from a previous call. |\n| `limit` | number | No | Results per page (rows, default 20, max 100). |\n| `page` | number | No | One-based page number (default 1). |\n| `product_type` | string | No | Optional product type (e.g. Journal Article, Technical Report, Dataset, Conference). |\n| `publication_date_end` | string | No | Optional end publication date (MM/DD/YYYY or YYYY-MM-DD). |\n| `publication_date_start` | string | No | Optional start publication date (MM/DD/YYYY or YYYY-MM-DD). |\n| `query` | string | No | Full-text search query (q parameter). |\n| `title` | string | No | Optional title filter. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"continuation\": \"2\",\n  \"items\": [\n    {\n      \"authors\": [\n        \"Mann, Novia [Virginia Institute of Marine Science] (ORCID:0000000321081965)\"\n      ],\n      \"citation_url\": \"https://www.osti.gov/biblio/3030230\",\n      \"description\": \"Microorganisms within wetland ecosystems are essential to ecosystem function, driving carbon and nutrient cycling through a range of biogeochemical processes...\",\n      \"doi\": \"10.15485/3030230\",\n      \"entry_date\": \"2026-11-26T03:02:00Z\",\n      \"fulltext_url\": \"https://www.osti.gov/servlets/purl/3030230\",\n      \"journal_name\": null,\n      \"language\": \"English\",\n      \"osti_id\": \"3030230\",\n      \"product_type\": \"Dataset\",\n      \"publication_date\": \"2028-01-01T00:00:00Z\",\n      \"publisher\": null,\n      \"report_number\": null,\n      \"research_orgs\": [\n        \"COMPASS-FME\"\n      ],\n      \"sponsor_orgs\": [\n        \"ESS-DIVE\"\n      ],\n      \"subjects\": [\n        \"16S\"\n      ],\n      \"title\": \"EXCHANGE Campaign 2 - 16S (EC2-16S): Microbial Sequence Analysis Across the Terrestrial-Aquatic Continuum of Mid-Atlantic Coastal Ecosystems\"\n    }\n  ],\n  \"limit\": 20,\n  \"page\": 1,\n  \"source_url\": \"https://www.osti.gov/api/v1/records?rows=20&page=1\",\n  \"total_count\": 5180926\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total_count` | The total number of research records matching the search criteria. |\n| `continuation` | An opaque string cursor used to retrieve the next page of results. |\n| `items[].osti_id` | The unique numeric identifier assigned to the research record by OSTI. |\n| `items[].title` | The primary title of the research record or publication. |\n| `items[].authors[]` | Author name string, typically formatted with affiliation in brackets and an ORCID identifier if available. |\n| `items[].doi` | The Digital Object Identifier assigned to the output. |\n| `items[].product_type` | The category of the record, such as Dataset, Technical Report, or Journal Article. |\n| `items[].publication_date` | The publication date formatted as an ISO 8601 UTC timestamp. |\n| `items[].fulltext_url` | The direct URL to access or download the full text or source data file. |\n| `items[].sponsor_orgs[]` | The funding or sponsoring Department of Energy offices and organizations. |\n\n## Notes\n\n- Date filter parameters (`publication_date_start` and `publication_date_end`) accept strings formatted as either `MM/DD/YYYY` or `YYYY-MM-DD`.\n- Pagination can be controlled using `page` (1-based index) and `limit` (up to 100 records per page), or by passing the returned `continuation` token into subsequent calls.\n- To retrieve comprehensive metadata for an individual record returned in search results, use the `osti_id` with [osti/get-record](/apis/osti/get-record).\n- Data comes from OSTI.GOV Research Records API and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/osti/search-records",
+  "created_at": "2026-12-28T15:11:57.855Z"
+}

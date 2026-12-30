@@ -9,8 +9,8 @@ Call 8 UN Comtrade endpoints through SandBase with one API key: no separate acco
 | [`un-comtrade/mbs-series`](../models/un-comtrade/mbs-series.md) | Headline total imports/exports of a country over time (back to 1946) in one call, rather than summing commodity rows; or the exchange-rate… | variable (reference: $0.01) |
 | [`un-comtrade/recent-releases`](../models/un-comtrade/recent-releases.md) | What was published or revised in the last days, or whether a given country's new annual or monthly data has landed. | variable (reference: $0.01) |
 | [`un-comtrade/reference-codes`](../models/un-comtrade/reference-codes.md) | Resolve a country or product name to the numeric/HS code the other functions need (China -> 156, 'static converters' -> 850440), or list… | variable (reference: $0.01) |
-| [`un-comtrade/tariffline-data`](../models/un-comtrade/tariffline-data.md) | Which national tariff lines under an HS6 code a reporter traded with a partner in a period, with value, quantity and weight, e.g. | variable (reference: $0.01) |
-| [`un-comtrade/trade-data`](../models/un-comtrade/trade-data.md) | Annual or monthly import/export value, net weight and quantity of one HS/SITC/BEC/EBOPS code (or TOTAL, AG2/AG4/AG6 aggregates) for a… | variable (reference: $0.01) |
+| [`un-comtrade/tariffline-data`](../models/un-comtrade/tariffline-data.md) | Pull national tariff-line trade records and shipment volumes by reporting country code and period, with optional filters for commodity and… | variable (reference: $0.01) |
+| [`un-comtrade/trade-data`](../models/un-comtrade/trade-data.md) | Pull international trade values, net weights, and quantities by reporter country code and time period, with optional partner area and… | variable (reference: $0.01) |
 | [`un-comtrade/world-share`](../models/un-comtrade/world-share.md) | How large a reporter is in world goods or services trade in a year or month, and whether its figures for that period are published or… | variable (reference: $0.01) |
 
 ## Quick start

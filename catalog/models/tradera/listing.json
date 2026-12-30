@@ -1,0 +1,60 @@
+{
+  "name": "tradera/listing",
+  "display_name": "Tradera Listing",
+  "type": "api",
+  "vendor": "Tradera",
+  "vendor_slug": "tradera",
+  "description": "Checking one listing found with search or pasted as a tradera.com link: auction status, what it costs in total, and what shipping to one of the five countries costs.",
+  "tags": [
+    "api",
+    "tradera",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "tradera",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/tradera/listing"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A tradera.com listing link, e.g. https://www.tradera.com/item/302393/763928650/lenovo-thinkpad-t560. Give url or listing_id, not both."
+      },
+      "ship_to": {
+        "type": "string",
+        "example": "SE",
+        "description": "Country to price shipping and the buyer fee for: SE Sweden (default), NL Netherlands, DE Germany, DK Denmark, FR France. Tradera shows no prices for other countries, so they are refused. The language in url does not set it."
+      },
+      "listing_id": {
+        "type": "number",
+        "example": 406931570,
+        "description": "The long number in the listing link, e.g. 763928650."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.004)",
+    "formula_variables": [],
+    "reference_price": 0.004
+  },
+  "readme": "# Tradera Listing API\n\nThe Tradera Listing API retrieves detailed information for a single Tradera item using either its listing ID or listing URL. It returns listing status, bid and pricing data in SEK, item descriptions, seller details, buyer protection fees, and shipping options. Requests can specify a target delivery country among Sweden, the Netherlands, Germany, Denmark, or France to calculate exact shipping rates.\n\n## Use cases\n\n- Verify the current bid count, next minimum bid, and auction status of an active item.\n- Calculate the total purchase cost including shipping and buyer protection fees for a specific destination country.\n- Extract historical sale prices and closing dates for ended listings up to four months old.\n- Retrieve product descriptions, condition notes, and photo URLs for items discovered via [tradera/search](/apis/tradera/search).\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/tradera/listing\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"listing_id\": 406931570}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `listing_id` | number | No | The long number in the listing link, e.g. 763928650. |\n| `ship_to` | string | No | Country to price shipping and the buyer fee for: SE Sweden (default), NL Netherlands, DE Germany, DK Denmark, FR France. Tradera shows no prices for other countries, so they are refused. The language in url does not set it. |\n| `url` | string | No | A tradera.com listing link, e.g. https://www.tradera.com/item/302393/763928650/lenovo-thinkpad-t560. Give url or listing_id, not both. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"accepts_offers\": null,\n  \"active\": true,\n  \"attributes\": [],\n  \"bid_count\": 0,\n  \"buy_now_price_sek\": 35,\n  \"buyer_protection\": {\n    \"buy_now_fee_sek\": 4,\n    \"buy_now_total_sek\": 39,\n    \"current_bid_total_sek\": null,\n    \"required\": false\n  },\n  \"category\": \"Övriga datortillbehör\",\n  \"category_id\": 340849,\n  \"condition\": null,\n  \"currency\": \"SEK\",\n  \"description\": \"Passar till Lenovo ThinkPad.\\n1 påse med 1 st cap till din Lenovo ThinkPad.\\nPassar bland annat:Lenovo Thinkpad T460S\\nLenovo Thinkpad T460P\\nLenovo Thinkpad P50...\",\n  \"ends_at\": \"2044-12-27T04:09:00Z\",\n  \"listing_id\": 406931570,\n  \"listing_type\": \"shop_item\",\n  \"next_bid_sek\": null,\n  \"observed_at_ms\": 1798476485799,\n  \"opening_bid_sek\": null,\n  \"original_price_sek\": null,\n  \"photos\": [\n    \"https://img.tradera.net/images/952/359906952_b2eb3f8c-e186-4c83-ae0a-7305912dafb1.jpg\"\n  ],\n  \"price_sek\": 35,\n  \"quantity\": 39,\n  \"reserve_met\": null,\n  \"seller\": {\n    \"country\": \"SE\",\n    \"name\": \"DCS-Graphics\",\n    \"seller_id\": 4440734,\n    \"type\": \"company\"\n  },\n  \"seller_updates\": [],\n  \"shipping\": {\n    \"options\": [\n      {\n        \"carrier\": \"Posten\",\n        \"price_sek\": 0\n      }\n    ],\n    \"pickup_available\": false,\n    \"seller_sells_to\": \"international\",\n    \"status\": \"priced\",\n    \"to_country\": \"SE\"\n  },\n  \"sold_price_sek\": null,\n  \"starts_at\": \"2020-07-05T16:39:51Z\",\n  \"status\": \"active\",\n  \"title\": \"1 st Lenovo Thinkpad trackpoint tip / cap\",\n  \"url\": \"https://www.tradera.com/item/340849/406931570/1-st-lenovo-thinkpad-trackpoint-tip-cap\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `listing_id` | The unique numerical identifier for the Tradera listing. |\n| `status` | The current state of the listing, such as active, sold, or ended without a sale. |\n| `price_sek` | The current item price in Swedish Krona (SEK). |\n| `buyer_protection.buy_now_total_sek` | The total cost in SEK for an immediate purchase, including the item price and buyer protection fee. |\n| `bid_count` | The total number of bids placed on the listing. |\n| `ends_at` | The scheduled or actual end timestamp of the listing in ISO 8601 UTC format. |\n| `seller.seller_id` | The unique numerical ID of the Tradera user or company selling the item. |\n| `shipping.options[].carrier` | The name of the delivery carrier for a specified shipping option, such as Posten. |\n| `shipping.options[].price_sek` | The cost of the shipping method to the destination country in SEK. |\n| `photos[]` | An array of image URLs showing the listed item. |\n\n## Notes\n\n- Provide either `listing_id` or `url` in the request, but do not provide both.\n- The `ship_to` parameter only accepts two-letter country codes for Sweden (SE), the Netherlands (NL), Germany (DE), Denmark (DK), and France (FR); all other country codes will be rejected.\n- Historical listings remain accessible for retrieval for approximately four months after closing.\n- Item IDs can be collected in bulk using [tradera/search](/apis/tradera/search) before querying individual details.\n- Data comes from Tradera and is returned as the source publishes it.\n\n## Pricing\n\n$0.004 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/tradera/listing",
+  "created_at": "2026-12-28T15:34:29.954Z"
+}

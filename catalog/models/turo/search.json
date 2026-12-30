@@ -1,0 +1,97 @@
+{
+  "name": "turo/search",
+  "display_name": "Turo Search",
+  "type": "api",
+  "vendor": "Turo",
+  "vendor_slug": "turo",
+  "description": "Search US Turo rentals around coordinates with optional make, vehicle type and sort.",
+  "tags": [
+    "api",
+    "turo",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "turo",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/turo/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "latitude",
+      "longitude"
+    ],
+    "properties": {
+      "end": {
+        "type": "string",
+        "description": "Local wall-clock time at pickup; no UTC offset. Supply start and end together. Pattern: ^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$."
+      },
+      "sort": {
+        "type": "string",
+        "example": "RELEVANCE",
+        "description": "Sort."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Limit."
+      },
+      "makes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Makes."
+      },
+      "start": {
+        "type": "string",
+        "description": "Local wall-clock time at pickup; no UTC offset. Supply start and end together. Pattern: ^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$."
+      },
+      "latitude": {
+        "type": "number",
+        "example": 10,
+        "description": "Latitude."
+      },
+      "longitude": {
+        "type": "number",
+        "example": 10,
+        "description": "Longitude."
+      },
+      "driver_age": {
+        "type": "number",
+        "example": 30,
+        "description": "Age used for the anonymous estimate; default 30. Prices may depend on age."
+      },
+      "vehicle_type": {
+        "type": "string",
+        "example": "CAR",
+        "description": "Vehicle type."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Turo Search API\n\nThe Turo Search API retrieves available vehicle rentals in the United States around specific geographic coordinates, along with anonymous pricing estimates and trip details. It requires latitude and longitude coordinates, with optional filters for rental dates, vehicle makes, vehicle types, driver age, and sort order. If dates are omitted, the search defaults to a 3-day rental starting 21 days ahead at 10:00 local time.\n\n## Use cases\n\n- Find available peer-to-peer car rentals near specific GPS coordinates for specified travel dates.\n- Filter rental options by manufacturer and vehicle category, such as SUVs or cars.\n- Retrieve anonymous rental price estimates and fee breakdowns based on driver age.\n- Compare vehicle availability across different geographic regions and sort modes like relevance.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/turo/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"latitude\": 10, \"longitude\": 10}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `driver_age` | number | No | Age used for the anonymous estimate; default 30. Prices may depend on age. |\n| `end` | string | No | Local wall-clock time at pickup; no UTC offset. Supply start and end together. Pattern: ^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$. |\n| `latitude` | number | Yes | Latitude. |\n| `limit` | number | No | Limit. |\n| `longitude` | number | Yes | Longitude. |\n| `makes` | array<string> | No | Makes. |\n| `sort` | string | No | Sort. |\n| `start` | string | No | Local wall-clock time at pickup; no UTC offset. Supply start and end together. Pattern: ^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$. |\n| `vehicle_type` | string | No | Vehicle type. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 0,\n  \"location_permitted\": false,\n  \"observed_at_ms\": 1798441717687,\n  \"query\": {\n    \"driver_age\": 30,\n    \"end\": \"2027-01-21T10:00\",\n    \"latitude\": 10,\n    \"limit\": 10,\n    \"longitude\": 10,\n    \"makes\": [],\n    \"sort\": \"RELEVANCE\",\n    \"start\": \"2027-01-18T10:00\",\n    \"vehicle_type\": null\n  },\n  \"source_url\": \"https://turo.com/us/en/search\",\n  \"total_matches\": 0,\n  \"truncated\": false,\n  \"upstream_window_count\": 0,\n  \"vehicles\": []\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of vehicle records returned in the current response array. |\n| `location_permitted` | Boolean indicating whether Turo permits rental searches in the specified geographic location. |\n| `observed_at_ms` | Timestamp representing when the search was executed, expressed in milliseconds since Unix epoch. |\n| `query.start` | The trip start time formatted as YYYY-MM-DDTHH:MM in local wall-clock time at the pickup location. |\n| `query.end` | The trip end time formatted as YYYY-MM-DDTHH:MM in local wall-clock time at the pickup location. |\n| `source_url` | The direct public web URL corresponding to the search parameters. |\n| `total_matches` | Total count of vehicles matching the query across the available search window. |\n| `truncated` | Boolean flag indicating whether the search window capped the available vehicle results. |\n| `vehicles` | Array of vehicle rental objects matching the search coordinates and criteria. |\n\n## Notes\n\n- Rental start and end timestamps must be provided together without UTC offsets in the format YYYY-MM-DDTHH:MM.\n- The endpoint returns up to 50 vehicles per request up to an observed source window cap of 200, with no cursor-based pagination.\n- Vehicle price estimates are not final booking prices; indicative daily prices should not be multiplied into trip totals.\n- To retrieve full details for a specific vehicle found in the search results, use the [turo/vehicle](/apis/turo/vehicle) API.\n- Data comes from Turo and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/turo/search",
+  "created_at": "2026-12-28T05:27:54.761Z"
+}

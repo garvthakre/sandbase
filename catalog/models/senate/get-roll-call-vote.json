@@ -1,0 +1,74 @@
+{
+  "name": "senate/get-roll-call-vote",
+  "display_name": "US Senate Get Roll Call Vote",
+  "type": "api",
+  "vendor": "US Senate",
+  "vendor_slug": "senate",
+  "description": "Inspecting how individual US Senators voted on a specific roll-call vote, along with bill/document details and official vote tallies.",
+  "tags": [
+    "api",
+    "senate",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "senate",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/senate/get-roll-call-vote"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "congress",
+      "session_param",
+      "vote_number"
+    ],
+    "properties": {
+      "party": {
+        "type": "string",
+        "example": "D",
+        "description": "Optional party filter for the returned member vote positions."
+      },
+      "state": {
+        "type": "string",
+        "description": "Optional 2-letter state code filter for the returned member vote positions."
+      },
+      "congress": {
+        "type": "number",
+        "example": 119,
+        "description": "Congress number (e.g. 119)."
+      },
+      "vote_number": {
+        "type": "number",
+        "example": 1,
+        "description": "Roll-call vote number within the session (e.g. 1)."
+      },
+      "session_param": {
+        "type": "number",
+        "example": 1,
+        "description": "Session number (1 or 2)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.002)",
+    "formula_variables": [],
+    "reference_price": 0.002
+  },
+  "readme": "# US Senate Get Roll Call Vote API\n\nThis API returns the official results and member-by-member voting records for a specific US Senate roll-call vote. It requires the Congress number, session number, and vote number to identify the vote. Optional parameters allow filtering the returned list of senators by party affiliation and state.\n\n## Use cases\n\n- Auditing how individual senators or state delegations voted on a specific legislative measure.\n- Displaying official vote tallies and passage requirements on legislative tracking dashboards.\n- Analyzing party unity and cross-party voting patterns on cloture and procedural motions.\n- Verifying the official outcome and question text associated with a particular Senate vote number.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/senate/get-roll-call-vote\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"congress\": 119, \"session_param\": 1, \"vote_number\": 1}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `congress` | number | Yes | Congress number (e.g. 119). |\n| `party` | string | No | Optional party filter for the returned member vote positions. |\n| `session_param` | number | Yes | Session number (1 or 2). |\n| `state` | string | No | Optional 2-letter state code filter for the returned member vote positions. |\n| `vote_number` | number | Yes | Roll-call vote number within the session (e.g. 1). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"absent\": 6,\n  \"congress\": 119,\n  \"congress_year\": 2025,\n  \"document_name\": \"S. 5\",\n  \"document_title\": \"A bill to require the Secretary of Homeland Security to take into custody aliens who have been charged in the United States with theft, and for other purposes.\",\n  \"majority_requirement\": \"3/5\",\n  \"members\": [\n    {\n      \"first_name\": \"Angela\",\n      \"last_name\": \"Alsobrooks\",\n      \"lis_member_id\": \"S428\",\n      \"member_full\": \"Alsobrooks (D-MD)\",\n      \"party\": \"D\",\n      \"state\": \"MD\",\n      \"vote_cast\": \"Yea\"\n    }\n  ],\n  \"nays\": 9,\n  \"present\": null,\n  \"question\": \"On Cloture on the Motion to Proceed\",\n  \"session\": 1,\n  \"source_url\": \"https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00001.xml\",\n  \"vote_date\": \"January 9, 2025, 02:54 PM\",\n  \"vote_number\": 1,\n  \"vote_result\": \"Cloture on the Motion to Proceed Agreed to\",\n  \"vote_result_text\": \"Cloture on the Motion to Proceed Agreed to (84-9, 3/5 majority required)\",\n  \"vote_title\": \"Motion to Invoke Cloture: Motion to Proceed to S. 5\",\n  \"yeas\": 84\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `document_name` | Official identifier for the bill, nomination, or document tied to the vote, such as 'S. 5'. |\n| `majority_requirement` | Vote threshold required for passage or approval, such as '3/5'. |\n| `yeas` | Total count of affirmative votes cast. |\n| `nays` | Total count of negative votes cast. |\n| `absent` | Total number of senators who did not vote. |\n| `vote_result` | Final status of the vote, stating whether the measure or motion was agreed to or rejected. |\n| `vote_date` | Date and timestamp when the vote concluded, formatted as Month Day, Year, HH:MM AM/PM. |\n| `members[].lis_member_id` | Unique Legislative Information System identifier for the voting senator. |\n| `members[].vote_cast` | The specific vote cast by the senator, such as 'Yea' or 'Nay'. |\n\n## Notes\n\n- The `session_param` parameter must be set to `1` or `2` for the corresponding legislative session.\n- The `state` filter expects a standard two-letter postal abbreviation (e.g., 'MD' or 'IN').\n- To find valid vote numbers for a given Congress and session, refer to [senate/list-roll-call-votes](/apis/senate/list-roll-call-votes).\n- Data comes from US Senate and is returned as the source publishes it.\n\n## Pricing\n\n$0.002 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/senate/get-roll-call-vote",
+  "created_at": "2026-12-28T15:24:54.147Z"
+}

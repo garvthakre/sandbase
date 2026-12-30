@@ -1,0 +1,59 @@
+{
+  "name": "peerspot/compare",
+  "display_name": "PeerSpot Compare",
+  "type": "api",
+  "vendor": "PeerSpot",
+  "vendor_slug": "peerspot",
+  "description": "PeerSpot head-to-head comparison of two products: category ranking, average rating (out of 10), reviews sentiment and review count per product, category mindshare, and per-theme sentiment scores with editorial…",
+  "tags": [
+    "api",
+    "peerspot",
+    "places"
+  ],
+  "capabilities": [
+    "api",
+    "peerspot",
+    "places"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/peerspot/compare"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "product_a",
+      "product_b"
+    ],
+    "properties": {
+      "product_a": {
+        "type": "string",
+        "example": "microsoft-teams",
+        "description": "PeerSpot product slug, the part between /products/ and -reviews in the product URL, e.g. slack-business-enterprise. Obtain it from search. Pattern: ^[a-z0-9-]{1,200}$."
+      },
+      "product_b": {
+        "type": "string",
+        "example": "slack-business-enterprise",
+        "description": "PeerSpot product slug, the part between /products/ and -reviews in the product URL, e.g. slack-business-enterprise. Obtain it from search. Pattern: ^[a-z0-9-]{1,200}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# PeerSpot Compare API\n\nThe PeerSpot Compare API returns head-to-head evaluation data between two enterprise software products, including overall ratings, category mindshare, and category rankings. It also breaks down comparison themes such as ROI, customer service, and scalability with side-by-side sentiment scores, editorial summaries, and verified user quotes. The endpoint requires two product slugs, which can be supplied in any order.\n\n## Use cases\n\n- Building automated software evaluation matrices for enterprise procurement teams.\n- Tracking category mindshare shifts between two competing business applications.\n- Extracting side-by-side sentiment scores across specific dimensions like customer service and ROI.\n- Sourcing verified user quotes and summaries for competitive analysis reports.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/peerspot/compare\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"product_a\": \"microsoft-teams\", \"product_b\": \"slack-business-enterprise\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `product_a` | string | Yes | PeerSpot product slug, the part between /products/ and -reviews in the product URL, e.g. slack-business-enterprise. Obtain it from search. Pattern: ^[a-z0-9-]{1,200}$. |\n| `product_b` | string | Yes | PeerSpot product slug, the part between /products/ and -reviews in the product URL, e.g. slack-business-enterprise. Obtain it from search. Pattern: ^[a-z0-9-]{1,200}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"mindshare\": {\n    \"distribution\": [\n      {\n        \"label\": \"Slack Business - Enterprise\",\n        \"value\": 9.2\n      }\n    ],\n    \"summary\": \"As of December 2026, in the Enterprise Social Software category, the mindshare of Microsoft Teams is 6.6%, down from 10.1% compared to the previous year. The...\"\n  },\n  \"observed_at_ms\": 1798475858367,\n  \"product_a\": \"microsoft-teams\",\n  \"product_b\": \"slack-business-enterprise\",\n  \"products\": [\n    {\n      \"average_rating\": 4.2,\n      \"name\": \"Microsoft Teams\",\n      \"other_rankings\": [\n        \"Virtual Meetings (2nd)\"\n      ],\n      \"primary_ranking\": {\n        \"category\": \"Enterprise Social Software\",\n        \"position\": \"2nd\"\n      },\n      \"rating_scale\": 10,\n      \"review_count\": 181,\n      \"reviews_sentiment\": 6.6\n    }\n  ],\n  \"source\": \"peerspot.com\",\n  \"source_url\": \"https://www.peerspot.com/products/comparisons/microsoft-teams_vs_slack-business-enterprise\",\n  \"themes\": [\n    {\n      \"sides\": [\n        {\n          \"product\": \"Microsoft Teams\",\n          \"quotes\": [\n            {\n              \"author\": \"Amar-Kumar\",\n              \"author_info\": \"Technical Lead at a tech services company with 501-1,000 employees\",\n              \"quote\": \"I have seen a return on investment from using Microsoft Teams.\"\n            }\n          ],\n          \"sentiment_scale\": 10,\n          \"sentiment_score\": 6,\n          \"summary\": \"Microsoft Teams boosts communication and productivity with real-time collaboration and virtual meeting convenience, despite varying ROI experiences.\"\n        }\n      ],\n      \"theme\": \"ROI\"\n    }\n  ],\n  \"title\": \"Microsoft Teams vs Slack Business - Enterprise comparison\",\n  \"url\": \"https://www.peerspot.com/products/comparisons/microsoft-teams_vs_slack-business-enterprise\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `mindshare.distribution[]` | Market mindshare breakdown within the category, providing the entity name and numerical percentage value. |\n| `mindshare.summary` | Narrative summary of current mindshare metrics and historical year-over-year changes. |\n| `products[].average_rating` | The overall average user rating for the product, scaled according to rating_scale (out of 10). |\n| `products[].review_count` | Total count of reviews submitted for the product. |\n| `products[].primary_ranking.position` | Ordinal rank of the product within its primary software category (e.g., '1st' or '2nd'). |\n| `themes[].theme` | The specific evaluation topic being compared, such as 'ROI', 'Customer Service', or 'Scalability Issues'. |\n| `themes[].sides[].sentiment_score` | Calculated sentiment score for the product on the given theme, typically out of 10. |\n| `themes[].sides[].quotes[].quote` | Direct excerpt from a verified user review addressing the specific evaluation theme. |\n| `observed_at_ms` | Unix timestamp in milliseconds indicating when the comparison data was recorded. |\n\n## Notes\n\n- Product slugs must match the pattern ^[a-z0-9-]{1,200}$ and can be discovered using the [peerspot/search](/apis/peerspot/search) API.\n- The placement order of product_a and product_b does not impact the comparison results.\n- Individual quote lists under themes[].sides[].quotes may be empty if not enough theme-specific feedback has been collected.\n- Detailed single-product metadata and full user reviews can be queried via [peerspot/product](/apis/peerspot/product) and [peerspot/reviews](/apis/peerspot/reviews).\n- Data comes from PeerSpot and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/peerspot/compare",
+  "created_at": "2026-12-28T15:13:11.085Z"
+}

@@ -1,0 +1,73 @@
+{
+  "name": "bsd-sos-mo/search-entities",
+  "display_name": "Missouri Secretary of State Search Entities",
+  "type": "api",
+  "vendor": "Missouri Secretary of State",
+  "vendor_slug": "bsd-sos-mo",
+  "description": "You know (part of) a Missouri business name or a charter number (LC1041362, LP0013885, FL001415560, 00123456 ...) and need the entity's internal id, status, type or registered agent, or want to page through all matches.",
+  "tags": [
+    "api",
+    "bsd-sos-mo",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "bsd-sos-mo",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/bsd-sos-mo/search-entities"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "1-based results page (20 rows per page). Pages after the first are reached by replaying the search and paging the grid; each page costs its own requests."
+      },
+      "match": {
+        "type": "string",
+        "example": "starts_with",
+        "description": "Name search method (business_name only): Starting With (default), All Words, Any Word or Exact Match. The site advises including corporate designations (Inc., LLC) and punctuation only for exact matches."
+      },
+      "query": {
+        "type": "string",
+        "example": "LC1041362",
+        "description": "Business name text (search_type business_name) or a charter number (search_type charter_number)."
+      },
+      "active_only": {
+        "type": "boolean",
+        "example": false,
+        "description": "business_name only: tick the site's 'Only Active Corporations' box."
+      },
+      "search_type": {
+        "type": "string",
+        "example": "business_name",
+        "description": "Which registry search to run: the Business Name search (default) or the Charter No. search."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Missouri Secretary of State Search Entities API\n\nThis API searches the Missouri Secretary of State business registry by business name or charter number. It returns a paginated list of matching entity rows containing details such as charter numbers, entity types, statuses, creation dates, and registered agents. Queries require either a text string for name matching or a specific charter number.\n\n## Use cases\n\n- Look up an internal Missouri entity ID using an organization's business name.\n- Check the legal status and registered agent of a company by its Missouri charter number.\n- Find previous legal names associated with a registered Missouri business.\n- Filter and paginate through all active corporations matching a specific name prefix.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/bsd-sos-mo/search-entities\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"LC1041362\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `active_only` | boolean | No | business_name only: tick the site's 'Only Active Corporations' box. |\n| `match` | string | No | Name search method (business_name only): Starting With (default), All Words, Any Word or Exact Match. The site advises including corporate designations (Inc., LLC) and punctuation only for exact matches. |\n| `page` | number | No | 1-based results page (20 rows per page). Pages after the first are reached by replaying the search and paging the grid; each page costs its own requests. |\n| `query` | string | Yes | Business name text (search_type business_name) or a charter number (search_type charter_number). |\n| `search_type` | string | No | Which registry search to run: the Business Name search (default) or the Charter No. search. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 0,\n  \"items_from\": 0,\n  \"items_to\": 0,\n  \"observed_at_ms\": 1798473404139,\n  \"page\": 1,\n  \"page_count\": 1,\n  \"query\": {\n    \"active_only\": false,\n    \"match\": \"starts_with\",\n    \"query\": \"LC1041362\",\n    \"search_type\": \"business_name\"\n  },\n  \"results\": [],\n  \"source_url\": \"https://bsd.sos.mo.gov/BusinessEntity/BESearch.aspx\",\n  \"total\": 0\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | The number of entity records returned in the current page. |\n| `items_from` | The 1-based index of the first result item displayed on this page. |\n| `items_to` | The 1-based index of the last result item displayed on this page. |\n| `observed_at_ms` | The Unix timestamp in milliseconds when the search request was processed. |\n| `page` | The current 1-based page number of the result set. |\n| `page_count` | The total number of result pages available for the query. |\n| `query.search_type` | The search mode used for the lookup, such as 'business_name' or 'charter_number'. |\n| `results` | An array of entity search results matching the query criteria. |\n| `source_url` | The direct Missouri Secretary of State web URL where the search was executed. |\n| `total` | The total count of entity records matching the search query across all pages. |\n\n## Notes\n\n- Results return up to 20 rows per page; set `page` to access subsequent result sets.\n- When searching by charter number, set `search_type` to `charter_number` rather than the default `business_name`.\n- Searches that yield no matching entities return HTTP 200 with an empty `results` array and `total` set to 0.\n- To inspect full company filings and details after finding an entity's ID, query [bsd-sos-mo/get-entity](/apis/bsd-sos-mo/get-entity).\n- Data comes from Missouri Secretary of State and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/bsd-sos-mo/search-entities",
+  "created_at": "2026-12-28T14:14:01.864Z"
+}

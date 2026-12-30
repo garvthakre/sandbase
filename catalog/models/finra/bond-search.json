@@ -1,0 +1,63 @@
+{
+  "name": "finra/bond-search",
+  "display_name": "FINRA bond, equity short Bond Search",
+  "type": "api",
+  "vendor": "FINRA bond, equity short",
+  "vendor_slug": "finra",
+  "description": "Start here when you only have a ticker-like symbol prefix (AAPL) or a partial CUSIP; then call bond_detail with a returned cusip or symbol.",
+  "tags": [
+    "api",
+    "finra",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "finra",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/finra/bond-search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 20,
+        "description": "Results per page (1-100)."
+      },
+      "query": {
+        "type": "string",
+        "example": "AAPL",
+        "description": "Prefix of a TRACE symbol (AAPL) or CUSIP (037833). FINRA's BondSearch matches symbol and CUSIP prefixes only, not issuer names. Pattern: ^[A-Za-z0-9. ]+$."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Zero-based offset into the result list."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# FINRA bond, equity short Bond Search API\n\nThis API searches FINRA's TRACE database for corporate and agency bonds using a TRACE symbol prefix or partial CUSIP. It accepts an alphanumeric search query alongside pagination parameters and returns matching bond symbols, CUSIPs, and bond category codes. Use this endpoint to resolve an equity ticker or issuer prefix into specific bond identifiers before querying downstream instrument endpoints.\n\n## Use cases\n\n- Resolving a stock ticker prefix into a list of active corporate bond identifiers.\n- Looking up full nine-character CUSIPs from a six-character issuer prefix.\n- Collecting bond symbols to use as inputs for bond trade and price history queries.\n- Verifying TRACE bond types and web reference links for fixed income security masters.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/finra/bond-search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"AAPL\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Results per page (1-100). |\n| `offset` | number | No | Zero-based offset into the result list. |\n| `query` | string | Yes | Prefix of a TRACE symbol (AAPL) or CUSIP (037833). FINRA's BondSearch matches symbol and CUSIP prefixes only, not issuer names. Pattern: ^[A-Za-z0-9. ]+$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"limit\": 20,\n  \"next_offset\": 20,\n  \"observed_at_ms\": 1798474709964,\n  \"offset\": 0,\n  \"query\": \"AAPL\",\n  \"results\": [\n    {\n      \"bond_type\": \"CA\",\n      \"cusip\": \"037833AK6\",\n      \"symbol\": \"AAPL4001809\",\n      \"url\": \"https://www.finra.org/finra-data/fixed-income/bond?cusip=037833AK6&bondType=CA\"\n    }\n  ],\n  \"source\": \"FixedIncomeMarket/BondSearch\",\n  \"total\": 108\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `query` | The search prefix string matched against bond symbols and CUSIPs. |\n| `total` | The total count of bond records matching the search query. |\n| `limit` | The maximum number of bond records returned in the current response. |\n| `offset` | The zero-based index indicating the start of the current page of results. |\n| `next_offset` | The offset value to provide in the subsequent request to fetch the next page of results. |\n| `observed_at_ms` | Unix epoch timestamp in milliseconds recording when the search data was generated. |\n| `results[].cusip` | The standard nine-character CUSIP identifier for the bond. |\n| `results[].symbol` | The full TRACE market symbol assigned to the bond. |\n| `results[].bond_type` | The classification code of the security, such as CA for corporate and agency bonds. |\n| `results[].url` | Direct FINRA web page URL displaying details for the given CUSIP and bond type. |\n\n## Notes\n\n- The query parameter matches only prefixes of TRACE symbols or CUSIPs and does not search company or issuer names.\n- Pagination is controlled via offset and limit parameters, where limit accepts integers from 1 to 100.\n- Take the returned cusip or symbol values to look up instrument terms in [finra/bond-detail](/apis/finra/bond-detail) or historical trade prints in [finra/bond-trades](/apis/finra/bond-trades).\n- Data comes from FINRA bond, equity short and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/finra/bond-search",
+  "created_at": "2026-12-28T14:37:26.042Z"
+}

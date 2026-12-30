@@ -1,0 +1,92 @@
+{
+  "name": "basketball-fantasysports-yahoo/list-players",
+  "display_name": "Yahoo Fantasy Basketball List Players",
+  "type": "api",
+  "vendor": "Yahoo Fantasy Basketball",
+  "vendor_slug": "basketball-fantasysports-yahoo",
+  "description": "Browse or rank players by 9-category stats in a public league.",
+  "tags": [
+    "api",
+    "basketball-fantasysports-yahoo",
+    "sports"
+  ],
+  "capabilities": [
+    "api",
+    "basketball-fantasysports-yahoo",
+    "sports"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/basketball-fantasysports-yahoo/list-players"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "sdir": {
+        "type": "string",
+        "example": "1",
+        "description": "Sort direction as the site encodes it (sdir)."
+      },
+      "sort": {
+        "type": "string",
+        "example": "OR",
+        "description": "Sort column as the site encodes it: OR (pre-season rank), AR (current rank), R_PO (% rostered), MPG, NAME, 0 (games played) or a stat id (5 FG%, 8 FT%, 10 3PTM, 12 PTS, 15 REB, 16 AST, 17 ST, 18 BLK, 19 TO; 4/3 FGM/FGA, 7/6 FTM/FTA). Must be one of the page's column sort keys (see columns[].sort_key). Pattern: ^([A-Z][A-Z0-9_]{0,11}|[0-9]{1,7})$."
+      },
+      "offset": {
+        "type": "number",
+        "example": 0,
+        "description": "Row offset; the page serves 25 rows. Use next_offset from the previous page."
+      },
+      "status": {
+        "type": "string",
+        "example": "ALL",
+        "description": "Availability in this league: ALL, A (available), FA (free agents), W (waivers), T (taken), K (keepers), STATE_IL (available, IL eligible). Watch list (WL) needs a login and is not supported."
+      },
+      "nba_team": {
+        "type": "string",
+        "description": "NBA team filter code from the page's team dropdown (ET_2 = Boston, ET_13 = LA Lakers). Pattern: ^ET_[0-9]{1,2}$."
+      },
+      "position": {
+        "type": "string",
+        "example": "P",
+        "description": "Position filter: P (all players), PG, SG, G, SF, PF, F, C, Util."
+      },
+      "league_id": {
+        "type": "string",
+        "example": "10000",
+        "description": "Public league id, the number after /nba/ in a league URL (e.g. 10000). Pattern: ^[0-9]{1,9}$."
+      },
+      "league_url": {
+        "type": "string",
+        "description": "A league page URL; the league id is taken from its /nba/{league_id} segment. Alternative to league_id. Pattern: ^https?://(www\\.)?basketball\\.fantasysports\\.yahoo\\.com/nba/[0-9]{1,9}(/.*)?$."
+      },
+      "stat_period": {
+        "type": "string",
+        "description": "Stat window code from the page's dropdown. Projected: S_PS7, S_PS14, S_PSR (remaining games). Totals: S_L (today), S_L7, S_L14, S_L30, S_S_{season}. Averages: S_AL7, S_AL14, S_AL30, S_AS_{season}. Standard deviation: S_SDL7, S_SDL14, S_SDL30, S_SD_{season}. {season} is the starting year (2025 = 2025-26). Omitted: the page's default (reported in stat_period). Pattern: ^S_(PS7|PS14|PSR|L|L7|L14|L30|S_[0-9]{4}|AL7|AL14|AL30|AS_[0-9]{4}|SDL7|SDL14|SDL30|SD_[0-9]{4})$."
+      },
+      "fantasy_team_id": {
+        "type": "string",
+        "description": "Fantasy team id in this league (fteam filter). Pattern: ^[0-9]{1,3}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Yahoo Fantasy Basketball List Players API\n\nThis API returns a paginated list of 25 players from a public Yahoo Fantasy Basketball league along with their 9-category statistics, current fantasy ownership, and league ranks. It requires either a public league ID or league URL, and accepts optional filters for position, NBA team, fantasy team, availability status, stat time window, and sort order.\n\n## Use cases\n\n- Identify top-performing available free agents and waiver wire targets using recent 7-day or 14-day statistical averages.\n- Evaluate league-wide 9-category production across specific position designations such as point guards or centers.\n- Compare pre-season rankings against current league performance ranks to identify overperforming and underperforming players.\n- Inspect fantasy roster status, ownership percentages, and active injury designations across all players in a league.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/basketball-fantasysports-yahoo/list-players\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"league_id\": \"10000\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `fantasy_team_id` | string | No | Fantasy team id in this league (fteam filter). Pattern: ^[0-9]{1,3}$. |\n| `league_id` | string | No | Public league id, the number after /nba/ in a league URL (e.g. 10000). Pattern: ^[0-9]{1,9}$. |\n| `league_url` | string | No | A league page URL; the league id is taken from its /nba/{league_id} segment. Alternative to league_id. Pattern: ^https?://(www\\.)?basketball\\.fantasysports\\.yahoo\\.com/nba/[0-9]{1,9}(/.*)?$. |\n| `nba_team` | string | No | NBA team filter code from the page's team dropdown (ET_2 = Boston, ET_13 = LA Lakers). Pattern: ^ET_[0-9]{1,2}$. |\n| `offset` | number | No | Row offset; the page serves 25 rows. Use next_offset from the previous page. |\n| `position` | string | No | Position filter: P (all players), PG, SG, G, SF, PF, F, C, Util. |\n| `sdir` | string | No | Sort direction as the site encodes it (sdir). |\n| `sort` | string | No | Sort column as the site encodes it: OR (pre-season rank), AR (current rank), R_PO (% rostered), MPG, NAME, 0 (games played) or a stat id (5 FG%, 8 FT%, 10 3PTM, 12 PTS, 15 REB, 16 AST, 17 ST, 18 BLK, 19 TO; 4/3 FGM/FGA, 7/6 FTM/FTA). Must be one of the page's column sort keys (see columns[].sort_key). Pattern: ^([A-Z][A-Z0-9_]{0,11}/[0-9]{1,7})$. |\n| `stat_period` | string | No | Stat window code from the page's dropdown. Projected: S_PS7, S_PS14, S_PSR (remaining games). Totals: S_L (today), S_L7, S_L14, S_L30, S_S_{season}. Averages: S_AL7, S_AL14, S_AL30, S_AS_{season}. Standard deviation: S_SDL7, S_SDL14, S_SDL30, S_SD_{season}. {season} is the starting year (2025 = 2025-26). Omitted: the page's default (reported in stat_period). Pattern: ^S_(PS7/PS14/PSR/L/L7/L14/L30/S_[0-9]{4}/AL7/AL14/AL30/AS_[0-9]{4}/SDL7/SDL14/SDL30/SD_[0-9]{4})$. |\n| `status` | string | No | Availability in this league: ALL, A (available), FA (free agents), W (waivers), T (taken), K (keepers), STATE_IL (available, IL eligible). Watch list (WL) needs a login and is not supported. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"attribution\": \"Rotowire\",\n  \"columns\": [\n    {\n      \"group\": null,\n      \"index\": 0,\n      \"label\": \"GP\",\n      \"sort_key\": \"0\",\n      \"title\": \"Games Played\"\n    }\n  ],\n  \"count\": 25,\n  \"fantasy_team\": null,\n  \"league_id\": \"10000\",\n  \"league_type\": \"public\",\n  \"nba_team\": null,\n  \"next_offset\": 25,\n  \"observed_at_ms\": 1798478300059,\n  \"offset\": 0,\n  \"players\": [\n    {\n      \"categories\": {\n        \"assists\": 2.9,\n        \"blocks\": 3.6,\n        \"fg_pct\": 0.522,\n        \"fgm_fga\": \"11.4/21.8\",\n        \"ft_pct\": 0.799,\n        \"ftm_fta\": \"7.0/8.8\",\n        \"points\": 31.9,\n        \"rebounds\": 12.7,\n        \"steals\": 1.4,\n        \"threes_made\": 2.1,\n        \"turnovers\": 2.3\n      },\n      \"current_rank\": 1,\n      \"fantasy_points\": null,\n      \"game_status\": null,\n      \"games_played\": 30,\n      \"injury_status\": \"Q\",\n      \"injury_status_title\": \"Questionable\",\n      \"minutes\": \"31:52\",\n      \"name\": \"Victor Wembanyama\",\n      \"nba_team_abbr\": \"SAS\",\n      \"news_url\": \"https://sports.yahoo.com/nba/players/10094/news\",\n      \"opponent\": null,\n      \"owner_team_id\": \"4\",\n      \"percent_rostered\": 100,\n      \"player_id\": \"10094\",\n      \"positions\": \"C\",\n      \"preseason_rank\": 1,\n      \"profile_url\": \"https://sports.yahoo.com/nba/players/10094\",\n      \"roster_status\": \"--- Fuel ---\",\n      \"values\": [\n        \"30\"\n      ]\n    }\n  ],\n  \"position\": \"P\",\n  \"scoring_context\": \"Ranks, availability and ownership are specific to this league's scoring and roster settings; the league's own category or points rules are not part of this r...\",\n  \"scoring_type\": \"head\",\n  \"sdir\": \"1\",\n  \"sort\": \"OR\",\n  \"source_url\": \"https://basketball.fantasysports.yahoo.com/nba/10000/players?status=ALL&pos=P&eteam=ALL&fteam=NONE&cut_type=33&myteam=0&sort=OR&sdir=1&count=0\",\n  \"stat_categories\": [\n    {\n      \"abbr\": \"FGM/A\",\n      \"display_only\": true,\n      \"key\": \"fgm_fga\",\n      \"name\": \"Field Goals Made / Field Goals Attempted\",\n      \"stat_id\": \"9004003\"\n    }\n  ],\n  \"stat_period\": {\n    \"code\": \"S_AS_2026\",\n    \"group\": \"Average Stats\",\n    \"kind\": \"average\",\n    \"label\": \"Season (avg)\"\n  },\n  \"stat_periods\": [\n    {\n      \"code\": \"S_PS7\",\n      \"group\": \"Projected Stats\",\n      \"label\": \"Next 7 Days (proj)\"\n    }\n  ],\n  \"status\": {\n    \"code\": \"ALL\",\n    \"label\": \"All Players\"\n  }\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `players[].player_id` | Yahoo unique player identifier as a string. |\n| `players[].name` | Full name of the NBA player. |\n| `players[].positions` | Comma-separated list of eligible fantasy basketball positions for the player (e.g., 'PG,SG'). |\n| `players[].categories` | Object containing standard 9-category statistics for the selected time window, including counting stats, shooting percentages, and make/attempt ratios. |\n| `players[].minutes` | Playing time formatted as minutes and seconds ('MM:SS'). |\n| `players[].current_rank` | Integer rank of the player based on the league's scoring system for the selected stat period. |\n| `players[].percent_rostered` | Percentage of all Yahoo fantasy leagues where the player is currently rostered, from 0 to 100. |\n| `players[].owner_team_id` | Fantasy team ID of the roster owning the player in this league, or null if the player is unowned. |\n| `next_offset` | Offset index to pass into the next request to fetch the following page of 25 players. |\n\n## Notes\n\n- Results are returned in pages of 25 rows; use the value from next_offset as the offset parameter to page through the roster pool.\n- Requests must supply either league_id or league_url pointing to a public Yahoo Fantasy Basketball league.\n- Statistical categories in players[].categories update based on the stat_period code provided (such as S_AL14 for last 14 days average or S_PS7 for next 7 days projected).\n- To analyze player performance across custom historical rank windows rather than the live player list, use [basketball-fantasysports-yahoo/player-rankings](/apis/basketball-fantasysports-yahoo/player-rankings).\n- Data comes from Yahoo Fantasy Basketball and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/basketball-fantasysports-yahoo/list-players",
+  "created_at": "2026-12-28T14:08:04.532Z"
+}

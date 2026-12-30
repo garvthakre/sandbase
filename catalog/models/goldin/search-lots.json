@@ -1,0 +1,103 @@
+{
+  "name": "goldin/search-lots",
+  "display_name": "Goldin Search Lots",
+  "type": "api",
+  "vendor": "Goldin",
+  "vendor_slug": "goldin",
+  "description": "Start here to find lots and their identifiers (lot_id, meta_slug, auction_id).",
+  "tags": [
+    "api",
+    "goldin",
+    "ecommerce"
+  ],
+  "capabilities": [
+    "api",
+    "goldin",
+    "ecommerce"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/goldin/search-lots"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "A pasted goldin.co/buy URL; its search, page, sort, number_of_lots, show_only, Auctions and auction_type parameters are read. Cannot be combined with the other properties."
+      },
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "1-based page. Default 1."
+      },
+      "sort": {
+        "type": "string",
+        "example": "Featured",
+        "description": "Result order (the site's queryType; the labels on goldin.co/buy): Featured = Lowest Lot #, Highest_Bids = Highest Price, Lowest_Bids = Lowest Price, Most_Bids, Least_Bids, Most_Recent_Bids = Recent Bids, Ending_Soonest, Recently_Started = Newest Listed, Highest_Lot_Number, Most_Views. Default Featured."
+      },
+      "keyword": {
+        "type": "string",
+        "description": "Free-text query (Algolia). Omit to browse every lot in the selected scope."
+      },
+      "category": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Category facet values as the site spells them, e.g. [\"Sport\"]."
+      },
+      "page_size": {
+        "type": "number",
+        "example": 10,
+        "description": "Lots per page, 1-240 (the site offers 24, 48, 96, 240). Default 24."
+      },
+      "sold_only": {
+        "type": "boolean",
+        "example": false,
+        "description": "Only completed, sold lots (show_only=Sold); current_price is then the hammer price. Default false."
+      },
+      "auction_id": {
+        "type": "string",
+        "description": "Restrict to one auction (auction_id from list_auctions/get_auction, or fixed_price_marketplace). Pattern: ^[A-Za-z0-9_-]{1,80}$."
+      },
+      "sub_category": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Sub-category facet values, e.g. [\"Basketball\"]."
+      },
+      "marketplace_only": {
+        "type": "boolean",
+        "example": false,
+        "description": "Only fixed-price marketplace items (auctionType=Fixed_Price). Default false."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Goldin Search Lots API\n\nThis API queries Goldin auction lots, fixed-price marketplace listings, and past sales. It accepts optional filters such as keywords, auction IDs, categories, sort orders, and sale statuses, or a raw site URL. Responses contain a paginated list of lots with item identifiers, bidding metadata, and aggregated facet counts.\n\n## Use cases\n\n- Search for active and historical sports cards or memorabilia by keyword.\n- Retrieve all lot identifiers and details for a specific auction catalog using an auction ID.\n- Track realized hammer prices for completed sales by enabling the sold-only filter.\n- Browse fixed-price marketplace inventory sorted by price or date listed.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/goldin/search-lots\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `auction_id` | string | No | Restrict to one auction (auction_id from list_auctions/get_auction, or fixed_price_marketplace). Pattern: ^[A-Za-z0-9_-]{1,80}$. |\n| `category` | array<string> | No | Category facet values as the site spells them, e.g. [\"Sport\"]. |\n| `keyword` | string | No | Free-text query (Algolia). Omit to browse every lot in the selected scope. |\n| `marketplace_only` | boolean | No | Only fixed-price marketplace items (auctionType=Fixed_Price). Default false. |\n| `page` | number | No | 1-based page. Default 1. |\n| `page_size` | number | No | Lots per page, 1-240 (the site offers 24, 48, 96, 240). Default 24. |\n| `sold_only` | boolean | No | Only completed, sold lots (show_only=Sold); current_price is then the hammer price. Default false. |\n| `sort` | string | No | Result order (the site's queryType; the labels on goldin.co/buy): Featured = Lowest Lot #, Highest_Bids = Highest Price, Lowest_Bids = Lowest Price, Most_Bids, Least_Bids, Most_Recent_Bids = Recent Bids, Ending_Soonest, Recently_Started = Newest Listed, Highest_Lot_Number, Most_Views. Default Featured. |\n| `sub_category` | array<string> | No | Sub-category facet values, e.g. [\"Basketball\"]. |\n| `url` | string | No | A pasted goldin.co/buy URL; its search, page, sort, number_of_lots, show_only, Auctions and auction_type parameters are read. Cannot be combined with the other properties. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"auction_id\": null,\n  \"category\": [],\n  \"count\": 24,\n  \"currency\": \"USD\",\n  \"facets\": [\n    {\n      \"buckets\": [],\n      \"title\": \"Allow Offers\"\n    }\n  ],\n  \"index_name\": \"lots-prod-lot_number_asc\",\n  \"keyword\": null,\n  \"lots\": [\n    {\n      \"allow_offers\": null,\n      \"auction_id\": \"202603-0420-4318-1974c66e-efe2-4ff2-9c16-e0df44a37496\",\n      \"auction_type\": \"Weekly\",\n      \"buyer_premium_percent\": 22,\n      \"current_price\": 2260,\n      \"end_timestamp\": \"2026-12-29T03:00:00Z\",\n      \"final_price\": null,\n      \"image_url\": \"https://d2tt46f3mh26nl.cloudfront.net/public/Lots/202612-1501-5700-2c7d2bbf-f17e-4964-8a04-9ff93790a8ff/1f4b3f42-9655-4772-9a8e-4ae4fac1efc5@1x\",\n      \"lot_id\": \"202612-1501-5700-2c7d2bbf-f17e-4964-8a04-9ff93790a8ff\",\n      \"lot_number\": 1000,\n      \"meta_slug\": \"2022-skybox-marvel-masterpieces-battle-spectrum-red-gems-psa-graded-cor6jzo\",\n      \"min_bid_price\": 10,\n      \"number_of_bids\": 36,\n      \"reserve_amount\": 0,\n      \"sold_at\": null,\n      \"start_timestamp\": \"2026-12-15T22:00:00Z\",\n      \"status\": \"Live\",\n      \"title\": \"2022 SkyBox Marvel Masterpieces Battle Spectrum Red Gems (#/50) Sequentially PSA-Graded Complete Set (15) - Featuring Captain America vs Red Skull, Iron Man ...\",\n      \"url\": \"https://goldin.co/item/2022-skybox-marvel-masterpieces-battle-spectrum-red-gems-psa-graded-cor6jzo\"\n    }\n  ],\n  \"marketplace_only\": false,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798474393412,\n  \"page\": 1,\n  \"page_size\": 24,\n  \"sold_only\": false,\n  \"sort\": \"Featured\",\n  \"sub_category\": [],\n  \"total\": 6489\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `total` | The total number of lots matching the search criteria across all pages. |\n| `next_page` | The page number for the next page of results, or null if no further pages exist. |\n| `facets[].title` | The name of the filter facet, such as Category or Auctions. |\n| `facets[].buckets[].count` | The number of matching items available under the given facet key. |\n| `lots[].lot_id` | The unique string identifier for the individual lot. |\n| `lots[].auction_id` | The unique identifier of the auction hosting the lot. |\n| `lots[].current_price` | The active high bid or final hammer price as an integer in USD. |\n| `lots[].number_of_bids` | The total count of bids placed on the lot. |\n| `lots[].end_timestamp` | The scheduled closing time for the lot formatted as an ISO 8601 UTC timestamp. |\n| `lots[].status` | The current listing state, such as 'Live' for active auctions. |\n\n## Notes\n\n- Pagination is 1-based using `page` and `page_size`, where `page_size` accepts values between 1 and 240 (default is 24).\n- Passing a `url` parameter extracts query parameters from a goldin.co/buy URL and cannot be combined with other request parameters.\n- Use identifiers like `lot_id` or `meta_slug` with [goldin/get-lot](/apis/goldin/get-lot) to retrieve full lot details, or obtain auction IDs via [goldin/list-auctions](/apis/goldin/list-auctions).\n- Data comes from Goldin and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/goldin/search-lots",
+  "created_at": "2026-12-28T14:45:17.008Z"
+}

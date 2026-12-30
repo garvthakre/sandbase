@@ -1,0 +1,53 @@
+{
+  "name": "leginfo-legislature-ca/bill",
+  "display_name": "California Legislative Information Bill",
+  "type": "api",
+  "vendor": "California Legislative Information",
+  "vendor_slug": "leginfo-legislature-ca",
+  "description": "You have a bill_id (from bill_search or the site) and need what the bill says.",
+  "tags": [
+    "api",
+    "leginfo-legislature-ca",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "leginfo-legislature-ca",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/leginfo-legislature-ca/bill"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "bill_id"
+    ],
+    "properties": {
+      "bill_id": {
+        "type": "string",
+        "example": "202520260AB2793",
+        "description": "Site bill_id: 8-digit session year + '0' + measure type + number, e.g. 202520260AB2793 (AB 2793 of the 2025-2026 session), 202320240SB1. Returned by bill_search results. Pattern: ^[0-9]{8}0[A-Z]{2,4}[0-9]{1,5}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# California Legislative Information Bill API\n\nThis API retrieves the current text and legislative metadata for a specific California bill using its site bill identifier. It returns the Legislative Counsel's digest, plain-text enacting language, procedural digest keys, chapter information, version milestones, and links to official documents. To query the endpoint, supply a formatted `bill_id` representing the legislative session and measure.\n\n## Use cases\n\n- Extract the active statutory text and Legislative Counsel's summary for an enacted or pending California bill.\n- Check key procedural requirements including vote thresholds, fiscal committee triggers, and appropriation flags.\n- Retrieve the designated chapter number and publication timestamp for chaptered legislation.\n- Obtain direct URLs to official bill PDFs and related legislative status or analysis tabs.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/leginfo-legislature-ca/bill\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"bill_id\": \"202520260AB2793\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `bill_id` | string | Yes | Site bill_id: 8-digit session year + '0' + measure type + number, e.g. 202520260AB2793 (AB 2793 of the 2025-2026 session), 202320240SB1. Returned by bill_search results. Pattern: ^[0-9]{8}0[A-Z]{2,4}[0-9]{1,5}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"bill_id\": \"202520260AB2793\",\n  \"chapter\": \"CHAPTER 409\",\n  \"current_version_id\": \"20250AB279397CHP\",\n  \"date_published\": \"09/21/2026 09:00 PM\",\n  \"digest\": \"Existing law, the Gambling Control Act, provides for the licensure and regulation of various legalized gambling activities and establishments by the Californ...\",\n  \"digest_keys\": {\n    \"appropriation\": \"NO\",\n    \"fiscal_committee\": \"NO\",\n    \"local_program\": \"NO\",\n    \"vote\": \"MAJORITY\"\n  },\n  \"measure\": \"AB-2793\",\n  \"observed_at_ms\": 1798437097015,\n  \"pdf_url\": \"https://leginfo.legislature.ca.gov/faces/billPdf.xhtml?bill_id=202520260AB2793&version=20250AB279397CHP\",\n  \"session\": \"2025-2026\",\n  \"source_url\": \"https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202520260AB2793\",\n  \"tabs\": {\n    \"analysis\": \"https://leginfo.legislature.ca.gov/faces/billAnalysisClient.xhtml?bill_id=202520260AB2793\",\n    \"history\": \"https://leginfo.legislature.ca.gov/faces/billHistoryClient.xhtml?bill_id=202520260AB2793\",\n    \"status\": \"https://leginfo.legislature.ca.gov/faces/billStatusClient.xhtml?bill_id=202520260AB2793\",\n    \"votes\": \"https://leginfo.legislature.ca.gov/faces/billVotesClient.xhtml?bill_id=202520260AB2793\"\n  },\n  \"text\": \"The people of the State of California do enact as follows:\\nSECTION 1. Section 19800 of the Business and Professions Code is amended to read:\\n19800. This chap...\",\n  \"title\": \"An act to amend Sections 19800 and 19812 of the Business and Professions Code, relating to gambling.\",\n  \"topic\": \"California Gambling Control Commission.\",\n  \"versions\": [\n    {\n      \"date\": \"2026-09-20\",\n      \"stage\": \"Chaptered\",\n      \"version_id\": \"20250AB279397CHP\"\n    }\n  ]\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `bill_id` | The unique site bill identifier combining the session years, measure type, and measure number. |\n| `chapter` | The assigned statutory chapter designation if the bill has been enacted, or null if unchaptered. |\n| `digest` | The plain-text summary of existing law and proposed statutory revisions written by the Legislative Counsel. |\n| `digest_keys.vote` | The legislative vote threshold required to pass the bill, such as 'MAJORITY'. |\n| `digest_keys.fiscal_committee` | A string flag indicating whether the bill must be referred to a fiscal committee ('YES' or 'NO'). |\n| `text` | The complete plain-text enacting language and amended code sections for the current version of the bill. |\n| `pdf_url` | The direct URL to the official PDF publication for the current version of the bill. |\n| `versions[].stage` | The legislative stage reached by a specific version, such as 'Introduced', 'Enrolled', or 'Chaptered'. |\n| `versions[].date` | The publication date of the specific bill version, formatted as YYYY-MM-DD. |\n\n## Notes\n\n- The required `bill_id` parameter follows the format of an eight-digit session year range, followed by '0', a measure code, and measure number (for example, `202520260AB2793`), which can be obtained via [leginfo-legislature-ca/bill-search](/apis/leginfo-legislature-ca/bill-search).\n- Only the current version's text is returned in the response; historical versions are listed in `versions[]` by ID, stage, and date, but their full text is not addressable by this endpoint.\n- To track legislative progress and roll call results for the same bill, use [leginfo-legislature-ca/bill-history](/apis/leginfo-legislature-ca/bill-history) and [leginfo-legislature-ca/bill-votes](/apis/leginfo-legislature-ca/bill-votes).\n- Data comes from California Legislative Information and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/leginfo-legislature-ca/bill",
+  "created_at": "2026-12-28T05:17:05.962Z"
+}

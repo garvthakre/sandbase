@@ -1,0 +1,67 @@
+{
+  "name": "ecfr/structure",
+  "display_name": "eCFR (Code of Federal Regulations) Structure",
+  "type": "api",
+  "vendor": "eCFR (Code of Federal Regulations)",
+  "vendor_slug": "ecfr",
+  "description": "To enumerate the sections of a part or the parts of a title before calling section or versions.",
+  "tags": [
+    "api",
+    "ecfr",
+    "public-records"
+  ],
+  "capabilities": [
+    "api",
+    "ecfr",
+    "public-records"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/ecfr/structure"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "title"
+    ],
+    "properties": {
+      "date": {
+        "type": "string",
+        "example": "current",
+        "description": "'current' or YYYY-MM-DD (point in time, not after the title's latest_issue_date from titles). Pattern: ^(current|[0-9]{4}-[0-9]{2}-[0-9]{2})$."
+      },
+      "part": {
+        "type": "string",
+        "description": "Return only this part's subtree (the part node becomes the root, depth 0). Pattern: ^[0-9A-Za-z][0-9A-Za-z._\\-]*$."
+      },
+      "title": {
+        "type": "string",
+        "example": "2",
+        "description": "CFR title number, 1-50, as a string ('14'). Pattern: ^[1-9][0-9]?$."
+      },
+      "max_depth": {
+        "type": "number",
+        "example": 10,
+        "description": "Deepest level to return relative to the root (0 = root only, 1 = root and its direct children)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# eCFR (Code of Federal Regulations) Structure API\n\nThe eCFR Structure API returns the hierarchical table of contents for a specified Code of Federal Regulations title on a given date, flattened in document order. It provides node-level metadata including labels, hierarchy paths, content sizes, and structural depths. The endpoint requires a title number and accepts optional filters for point-in-time dates, specific parts, and maximum depth.\n\n## Use cases\n\n- Enumerate all sections within a specific CFR part before requesting their full content.\n- Build navigation trees or tables of contents for a federal regulation title.\n- Inspect the structure of a regulatory title at a specific historical point in time.\n- Discover the child parts or chapters within a title using depth-limited pruning.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/ecfr/structure\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"title\": \"2\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `date` | string | No | 'current' or YYYY-MM-DD (point in time, not after the title's latest_issue_date from titles). Pattern: ^(current/[0-9]{4}-[0-9]{2}-[0-9]{2})$. |\n| `max_depth` | number | No | Deepest level to return relative to the root (0 = root only, 1 = root and its direct children). |\n| `part` | string | No | Return only this part's subtree (the part node becomes the root, depth 0). Pattern: ^[0-9A-Za-z][0-9A-Za-z._\\-]*$. |\n| `title` | string | Yes | CFR title number, 1-50, as a string ('14'). Pattern: ^[1-9][0-9]?$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 2320,\n  \"date\": \"current\",\n  \"max_depth\": null,\n  \"nodes\": [\n    {\n      \"child_count\": 2,\n      \"depth\": 0,\n      \"descendant_range\": null,\n      \"generated_identifier\": false,\n      \"hierarchy\": {\n        \"appendix\": null,\n        \"chapter\": null,\n        \"part\": null,\n        \"section\": null,\n        \"subchapter\": null,\n        \"subject_group\": null,\n        \"subpart\": null,\n        \"subtitle\": null,\n        \"title\": \"2\"\n      },\n      \"identifier\": \"2\",\n      \"label\": \"Title 2—Federal Financial Assistance\",\n      \"label_description\": \"Federal Financial Assistance\",\n      \"label_level\": \"Title 2\",\n      \"received_on\": null,\n      \"reserved\": false,\n      \"size\": 3015331,\n      \"type\": \"title\",\n      \"url\": \"https://www.ecfr.gov/current/title-2\",\n      \"volumes\": null\n    }\n  ],\n  \"observed_at_ms\": 1798436880914,\n  \"part\": null,\n  \"source_url\": \"https://www.ecfr.gov/api/versioner/v1/structure/current/title-2.json\",\n  \"title\": 2,\n  \"truncated\": false\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `count` | Total number of structural nodes returned in the response array. |\n| `nodes[].depth` | Zero-based depth level of the node relative to the root of the returned tree. |\n| `nodes[].type` | Structural node type, such as 'title', 'subtitle', 'chapter', or 'part'. |\n| `nodes[].identifier` | The alphanumeric identifier assigned to this structural level, such as the title number or part number. |\n| `nodes[].label` | Full display label combining the node level designation and descriptive name. |\n| `nodes[].size` | Byte size of the XML content associated with this node and its descendants. |\n| `nodes[].hierarchy` | Object mapping parent structural levels, such as title, chapter, or part, to their respective identifiers. |\n| `nodes[].reserved` | Boolean flag indicating whether the regulatory node is reserved for future use. |\n| `truncated` | Boolean flag indicating whether the returned node tree was truncated. |\n\n## Notes\n\n- Requesting a full title without pruning via 'part' or 'max_depth' can return thousands of nodes and responses spanning multiple megabytes.\n- The 'date' parameter accepts 'current' or a YYYY-MM-DD date string that cannot exceed the latest issue date obtained from [ecfr/titles](/apis/ecfr/titles).\n- Once specific section identifiers are found, retrieve section text using [ecfr/section](/apis/ecfr/section) or inspect revision history with [ecfr/versions](/apis/ecfr/versions).\n- Data comes from eCFR (Code of Federal Regulations) and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/ecfr/structure",
+  "created_at": "2026-12-28T05:07:03.181Z"
+}

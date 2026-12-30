@@ -1,0 +1,96 @@
+{
+  "name": "tradera/search",
+  "display_name": "Tradera Search",
+  "type": "api",
+  "vendor": "Tradera",
+  "vendor_slug": "tradera",
+  "description": "Finding items on Tradera, or comparing what similar items sold for: set status to sold, which reaches back about four months.",
+  "tags": [
+    "api",
+    "tradera",
+    "listings"
+  ],
+  "capabilities": [
+    "api",
+    "tradera",
+    "listings"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/tradera/search"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 10,
+        "description": "Default 1."
+      },
+      "sort": {
+        "type": "string",
+        "example": "relevance",
+        "description": "Leave out for Tradera's own order: relevance, or newest in some categories. Price orders use price_sek."
+      },
+      "query": {
+        "type": "string",
+        "example": "thinkpad",
+        "description": "Words that must all match, best in Swedish, e.g. ratt logitech. Give query, category_id or both."
+      },
+      "status": {
+        "type": "string",
+        "example": "active",
+        "description": "Default active. unsold is closed without a sale."
+      },
+      "max_price": {
+        "type": "number",
+        "example": 10,
+        "description": "SEK, inclusive. Compared with price_sek, as min_price."
+      },
+      "min_price": {
+        "type": "number",
+        "example": 10,
+        "description": "SEK, inclusive. Compared with price_sek, also for sold listings, so sold_price_sek can fall outside."
+      },
+      "category_id": {
+        "type": "number",
+        "example": 10,
+        "description": "A Tradera category number, e.g. 302393 for laptops, from categories."
+      },
+      "seller_type": {
+        "type": "string",
+        "example": "private",
+        "description": "Leave out for both."
+      },
+      "buyer_region": {
+        "type": "string",
+        "example": "sweden",
+        "description": "Where the buyer is. eu keeps sellers who sell to the EU or everywhere, international those who sell everywhere. Default sweden keeps all."
+      },
+      "listing_type": {
+        "type": "string",
+        "example": "auction",
+        "description": "auction and fixed_price both include auctions with a buy-now price. contact_only is adverts, mostly vehicles. Leave out for all."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.004)",
+    "formula_variables": [],
+    "reference_price": 0.004
+  },
+  "readme": "# Tradera Search API\n\nThe Tradera Search API returns listings from Tradera matching text queries, categories, or both. Results include active, sold, or unsold items with current pricing, bid counts, seller details, item attributes, and domestic shipping options. Requests require either a text query or a numeric category ID.\n\n## Use cases\n\n- Search for currently active auctions and fixed-price listings for specific electronics or collectibles.\n- Retrieve historical sales data up to four months back to evaluate market prices for used items.\n- Monitor specific categories for newly listed items filtered by maximum price and seller location.\n- Screen for private sellers offering local pickup or specific domestic shipping carriers.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/tradera/search\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"query\": \"thinkpad\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `buyer_region` | string | No | Where the buyer is. eu keeps sellers who sell to the EU or everywhere, international those who sell everywhere. Default sweden keeps all. |\n| `category_id` | number | No | A Tradera category number, e.g. 302393 for laptops, from categories. |\n| `listing_type` | string | No | auction and fixed_price both include auctions with a buy-now price. contact_only is adverts, mostly vehicles. Leave out for all. |\n| `max_price` | number | No | SEK, inclusive. Compared with price_sek, as min_price. |\n| `min_price` | number | No | SEK, inclusive. Compared with price_sek, also for sold listings, so sold_price_sek can fall outside. |\n| `page` | number | No | Default 1. |\n| `query` | string | No | Words that must all match, best in Swedish, e.g. ratt logitech. Give query, category_id or both. |\n| `seller_type` | string | No | Leave out for both. |\n| `sort` | string | No | Leave out for Tradera's own order: relevance, or newest in some categories. Price orders use price_sek. |\n| `status` | string | No | Default active. unsold is closed without a sale. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 80,\n  \"currency\": \"SEK\",\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798476489070,\n  \"page\": 1,\n  \"page_count\": 13,\n  \"results\": [\n    {\n      \"accepts_offers\": true,\n      \"active\": true,\n      \"attributes\": [\n        {\n          \"name\": \"computer_brand\",\n          \"values\": [\n            \"Lenovo\"\n          ]\n        }\n      ],\n      \"bid_count\": 0,\n      \"buy_now_price_sek\": 1802,\n      \"category_id\": 302393,\n      \"condition\": \"Mycket gott skick\",\n      \"domestic_shipping\": {\n        \"options\": [\n          {\n            \"carrier\": \"BringDenmark\",\n            \"price_sek\": 100\n          }\n        ],\n        \"pickup_available\": false,\n        \"pickup_only\": false\n      },\n      \"ends_at\": \"2027-01-24T23:18:00Z\",\n      \"listing_id\": 763348490,\n      \"listing_type\": \"fixed_price\",\n      \"original_price_sek\": null,\n      \"photo\": \"https://img.tradera.net/images/406/670080406_2871a45c-dfd2-4fc6-8856-cf55760b6460.jpg\",\n      \"price_sek\": 1802,\n      \"seller\": {\n        \"country\": \"DK\",\n        \"name\": \"Tryghed\",\n        \"seller_id\": 6099240,\n        \"type\": \"private\"\n      },\n      \"sold_price_sek\": null,\n      \"starts_at\": \"2026-11-25T23:18:00Z\",\n      \"title\": \"Lenovo ThinkPad T460\",\n      \"url\": \"https://www.tradera.com/item/302393/763348490/lenovo-thinkpad-t460\"\n    }\n  ],\n  \"sort\": \"relevance\",\n  \"total_count\": 997\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `results[].listing_id` | The unique numeric identifier for the Tradera listing. |\n| `results[].listing_type` | The listing format, such as auction, fixed_price, or contact_only. |\n| `results[].price_sek` | The current bid or fixed purchase price in Swedish Krona (SEK). |\n| `results[].sold_price_sek` | The final realized sale price in SEK, or null if the item is still active or closed without a sale. |\n| `results[].ends_at` | The ISO 8601 UTC timestamp indicating when the listing closes. |\n| `results[].seller.country` | Two-letter ISO country code representing where the seller is located. |\n| `results[].domestic_shipping.options[].price_sek` | Shipping cost in SEK for delivery within the seller's country by the specified carrier. |\n| `results[].attributes[].values` | An array of structured specification values defined for the listing's category, such as brand or RAM size. |\n| `page_count` | Total number of result pages available for the given search criteria, up to a maximum of 125. |\n\n## Notes\n\n- Requests must include at least `query`, `category_id`, or both; valid category IDs can be looked up via [tradera/categories](/apis/tradera/categories).\n- Pagination returns up to 80 items per page and caps at page 125.\n- Set `status` to `sold` to retrieve historical completed listings, which reach back approximately four months.\n- Full item descriptions, international shipping costs, and buyer protection fees are available via [tradera/listing](/apis/tradera/listing).\n- Data comes from Tradera and is returned as the source publishes it.\n\n## Pricing\n\n$0.004 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/tradera/search",
+  "created_at": "2026-12-28T15:34:33.157Z"
+}

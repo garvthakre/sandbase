@@ -6,7 +6,7 @@
 
 **Price:** $0.01 per call · **Modes:** async
 
-Retrieve the current '10 Best Lease Deals Around $200' editorial list from Kelley Blue Book in one round trip. Each deal carries the vehicle name as one string (e.g.
+Get Kelley Blue Book's current list of best lease deals near your ZIP code, with vehicle, monthly payment, down payment, term and expiry.
 
 ## Pricing
 

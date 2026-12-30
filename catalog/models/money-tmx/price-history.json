@@ -1,0 +1,67 @@
+{
+  "name": "money-tmx/price-history",
+  "display_name": "TMX Money Price History",
+  "type": "api",
+  "vendor": "TMX Money",
+  "vendor_slug": "money-tmx",
+  "description": "You need historical daily prices for a TSX/TSXV symbol.",
+  "tags": [
+    "api",
+    "money-tmx",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "money-tmx",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/money-tmx/price-history"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "start",
+      "symbol"
+    ],
+    "properties": {
+      "end": {
+        "type": "string",
+        "description": "Last day, YYYY-MM-DD; defaults to today. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "limit": {
+        "type": "number",
+        "example": 30,
+        "description": "Maximum number of bars returned by the site (newest first)."
+      },
+      "start": {
+        "type": "string",
+        "description": "First day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$."
+      },
+      "symbol": {
+        "type": "string",
+        "example": "SHOP",
+        "description": "Symbol as shown on money.tmx.com: TSX/TSXV ticker (SHOP, RY, BAM.A), `:US` for a US listing (SHOP:US), `^` for an index (^TSX), `$` for FX ($CADUSD). Pattern: ^[A-Za-z0-9.^$/:-]{1,24}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# TMX Money Price History API\n\nThis API returns historical daily price bars, including open, high, low, close, volume, and VWAP, for a given instrument over a specified date range. It requires a symbol parameter and accepts optional start and end dates as well as a bar limit. Prices are adjusted and returned in reverse chronological order.\n\n## Use cases\n\n- Plotting historical candlestick and volume charts for TSX- and TSXV-listed equities.\n- Backtesting trading models against daily open, high, low, and close data.\n- Calculating historical volatility and volume-weighted average prices for risk evaluation.\n- Tracking historical performance for Canadian market indices and currency pairs.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/money-tmx/price-history\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"end\": \"2026-09-05\", \"start\": \"2026-09-01\", \"symbol\": \"SHOP\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `end` | string | No | Last day, YYYY-MM-DD; defaults to today. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `limit` | number | No | Maximum number of bars returned by the site (newest first). |\n| `start` | string | Yes | First day, YYYY-MM-DD. Pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$. |\n| `symbol` | string | Yes | Symbol as shown on money.tmx.com: TSX/TSXV ticker (SHOP, RY, BAM.A), `:US` for a US listing (SHOP:US), `^` for an index (^TSX), `$` for FX ($CADUSD). Pattern: ^[A-Za-z0-9.^$/:-]{1,24}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"adjusted\": true,\n  \"bars\": [\n    {\n      \"change\": -0.2,\n      \"change_percent\": -0.1,\n      \"close\": 200.76,\n      \"date\": \"2026-09-04\",\n      \"high\": 206.91,\n      \"low\": 200.4,\n      \"open\": 200.4,\n      \"trade_value\": 225527926.01,\n      \"trades\": 7056,\n      \"volume\": 1112041,\n      \"vwap\": 202.8126\n    }\n  ],\n  \"count\": 4,\n  \"end\": \"2026-09-05\",\n  \"observed_at_ms\": 1798477683785,\n  \"source_url\": \"https://money.tmx.com/en/quote/SHOP\",\n  \"start\": \"2026-09-01\",\n  \"symbol\": \"SHOP\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `adjusted` | Indicates whether the returned historical prices are adjusted for corporate actions such as stock splits. |\n| `bars[].date` | Trading session date in YYYY-MM-DD format. |\n| `bars[].close` | Final traded price at the end of the session. |\n| `bars[].volume` | Total number of shares or units traded during the session. |\n| `bars[].trade_value` | Total monetary value of trades executed during the session. |\n| `bars[].trades` | Total count of completed transactions during the session. |\n| `bars[].vwap` | Volume-weighted average price for the day. |\n| `bars[].change_percent` | Percentage change in the closing price relative to the previous trading day. |\n| `count` | Total number of daily price bars included in the response. |\n\n## Notes\n\n- Date parameters `start` and `end` require the `YYYY-MM-DD` format; `end` defaults to today if omitted.\n- Symbols accept standard TSX/TSXV tickers (e.g., `SHOP`), US tickers with `:US`, indices prefixed with `^` (e.g., `^TSX`), and FX pairs prefixed with `$` (e.g., `$CADUSD`).\n- Queries for valid symbols with no trading data in the specified range return an empty `bars` list, whereas unrecognized symbols return a `not_found` error.\n- Use [money-tmx/search-symbols](/apis/money-tmx/search-symbols) to find ticker identifiers and [money-tmx/quotes](/apis/money-tmx/quotes) for current real-time quotes.\n- Data comes from TMX Money and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/money-tmx/price-history",
+  "created_at": "2026-12-28T15:03:06.279Z"
+}

@@ -1,0 +1,63 @@
+{
+  "name": "money-tmx/dividends",
+  "display_name": "TMX Money Dividends",
+  "type": "api",
+  "vendor": "TMX Money",
+  "vendor_slug": "money-tmx",
+  "description": "You need the dividend record of a TSX/TSXV stock or ETF.",
+  "tags": [
+    "api",
+    "money-tmx",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "money-tmx",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/money-tmx/dividends"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "symbol"
+    ],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 1,
+        "description": "Page."
+      },
+      "batch": {
+        "type": "number",
+        "example": 10,
+        "description": "Items per page."
+      },
+      "symbol": {
+        "type": "string",
+        "example": "RY",
+        "description": "Symbol as shown on money.tmx.com: TSX/TSXV ticker (SHOP, RY, BAM.A), `:US` for a US listing (SHOP:US), `^` for an index (^TSX), `$` for FX ($CADUSD). Pattern: ^[A-Za-z0-9.^$/:-]{1,24}$."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# TMX Money Dividends API\n\nThe TMX Money Dividends API returns paginated historical dividend payment records for a given stock or ETF listed on the TSX or TSXV, ordered newest first. It requires a security symbol and accepts optional pagination parameters to control page index and batch size.\n\n## Use cases\n\n- Tracking historical distribution amounts and payment schedules for TSX and TSXV dividend payers.\n- Auditing upcoming ex-dividend, record, and payable dates for portfolio cash-flow planning.\n- Verifying currency and distribution changes over time for Canadian equity holdings.\n- Determining if a specific security pays distributions or maintains a zero-dividend policy.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/money-tmx/dividends\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"symbol\": \"RY\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `batch` | number | No | Items per page. |\n| `page` | number | No | Page. |\n| `symbol` | string | Yes | Symbol as shown on money.tmx.com: TSX/TSXV ticker (SHOP, RY, BAM.A), `:US` for a US listing (SHOP:US), `^` for an index (^TSX), `$` for FX ($CADUSD). Pattern: ^[A-Za-z0-9.^$/:-]{1,24}$. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"batch\": 10,\n  \"count\": 10,\n  \"dividends\": [\n    {\n      \"amount\": 1.89,\n      \"currency\": \"CAD\",\n      \"declaration_date\": \"2026-12-03\",\n      \"ex_date\": \"2027-01-26\",\n      \"payable_date\": \"2027-02-24\",\n      \"record_date\": \"2027-01-26\"\n    }\n  ],\n  \"has_next_page\": true,\n  \"next_page\": 2,\n  \"observed_at_ms\": 1798477673345,\n  \"page\": 1,\n  \"source_url\": \"https://money.tmx.com/en/quote/RY\",\n  \"symbol\": \"RY\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `symbol` | The queried security ticker symbol as formatted on TMX Money. |\n| `dividends[].amount` | Cash distribution amount paid per share. |\n| `dividends[].currency` | Three-letter ISO currency code of the distribution payment, such as CAD. |\n| `dividends[].declaration_date` | Date the dividend was declared by the company board, formatted as YYYY-MM-DD. |\n| `dividends[].ex_date` | First date the stock trades without the upcoming dividend payment, in YYYY-MM-DD format. |\n| `dividends[].record_date` | Cutoff date by which shareholders must be officially registered to receive the payout, in YYYY-MM-DD format. |\n| `dividends[].payable_date` | Date the dividend distribution is paid out to eligible shareholders, formatted as YYYY-MM-DD. |\n| `has_next_page` | Boolean indicator showing if additional historical dividend records remain available. |\n| `next_page` | Page number to query for the next batch of dividend results. |\n| `observed_at_ms` | Unix timestamp in milliseconds when the dividend data was retrieved. |\n\n## Notes\n\n- Symbols follow TMX formatting such as standard TSX/TSXV tickers (RY, SHOP), share classes with dots (BAM.A), and US listings appended with :US.\n- Pagination is handled via the `batch` and `page` request parameters, with `has_next_page` and `next_page` signaling further records.\n- Querying a recognized security with no dividend payment history returns an empty `dividends` array, whereas invalid symbols return a not found response.\n- Combine dividend history with price trends and corporate overviews using [money-tmx/price-history](/apis/money-tmx/price-history) and [money-tmx/company-profile](/apis/money-tmx/company-profile).\n- Data comes from TMX Money and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/money-tmx/dividends",
+  "created_at": "2026-12-28T15:02:45.538Z"
+}

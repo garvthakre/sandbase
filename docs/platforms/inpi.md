@@ -10,7 +10,7 @@ Call 7 INPI endpoints through SandBase with one API key: no separate account, on
 | [`inpi/get-trademarks`](../models/inpi/get-trademarks.md) | After search_trademarks, or when the office code + application number is known. | variable (reference: $0.01) |
 | [`inpi/search-designs`](../models/inpi/search-designs.md) | Find designs by product name or applicant; chain `items[].id` into get_design. | variable (reference: $0.01) |
 | [`inpi/search-patents`](../models/inpi/search-patents.md) | Find patents by keyword, applicant or inventor; chain `items[].id` into get_patent. | variable (reference: $0.01) |
-| [`inpi/search-trademarks`](../models/inpi/search-trademarks.md) | Find trademarks by name, owner or Nice class, e.g. | variable (reference: $0.01) |
+| [`inpi/search-trademarks`](../models/inpi/search-trademarks.md) | Search French, EU, and WIPO trademarks by mark name or keyword with filters for Nice classes, offices, and statuses to retrieve matching… | variable (reference: $0.01) |
 
 ## Quick start
 

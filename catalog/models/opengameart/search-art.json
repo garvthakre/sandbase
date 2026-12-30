@@ -1,0 +1,108 @@
+{
+  "name": "opengameart/search-art",
+  "display_name": "OpenGameArt.org Search Art",
+  "type": "api",
+  "vendor": "OpenGameArt.org",
+  "vendor_slug": "opengameart",
+  "description": "Start here to discover assets.",
+  "tags": [
+    "api",
+    "opengameart",
+    "gen-ai"
+  ],
+  "capabilities": [
+    "api",
+    "opengameart",
+    "gen-ai"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/opengameart/search-art"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "page": {
+        "type": "number",
+        "example": 0,
+        "description": "0-based page index; use next_page from the previous call."
+      },
+      "sort": {
+        "type": "string",
+        "example": "relevance",
+        "description": "Sort."
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[]"
+        ],
+        "description": "Exact tag names (see suggest_tags), combined with tags_op."
+      },
+      "query": {
+        "type": "string",
+        "description": "Free-text keywords matched against the site's search index (title, description, tags)."
+      },
+      "title": {
+        "type": "string",
+        "description": "Substring the asset title must contain."
+      },
+      "author": {
+        "type": "string",
+        "description": "Author username exactly as in /users/{username}."
+      },
+      "tags_op": {
+        "type": "string",
+        "example": "or",
+        "description": "How the tags combine: any of them, all of them, or none of them."
+      },
+      "licenses": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"cc0\"]"
+        ],
+        "description": "Any of the selected licenses must apply to the asset."
+      },
+      "per_page": {
+        "type": "number",
+        "example": 24,
+        "description": "Page size; only these values are accepted by the site."
+      },
+      "art_types": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "example": [
+          "[\"2d\"]"
+        ],
+        "description": "Art types."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# OpenGameArt.org Search Art API\n\nSearches game assets on OpenGameArt.org using free-text queries, exact tags, art categories, licenses, and author filters. Returns a paginated list of asset previews containing titles, slugs, thumbnails, and destination URLs alongside total result counts. All parameters are optional, allowing broad catalog browsing or targeted discovery.\n\n## Use cases\n\n- Search for 2D sprite sheets released under the CC0 license.\n- Find music and sound effects created by a specific author username.\n- Look up game assets matching exact tags suggested via the tag discovery endpoint.\n- Discover newly uploaded or popular 3D models sorted by relevance or favorites.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/opengameart/search-art\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `art_types` | array<string> | No | Art types. |\n| `author` | string | No | Author username exactly as in /users/{username}. |\n| `licenses` | array<string> | No | Any of the selected licenses must apply to the asset. |\n| `page` | number | No | 0-based page index; use next_page from the previous call. |\n| `per_page` | number | No | Page size; only these values are accepted by the site. |\n| `query` | string | No | Free-text keywords matched against the site's search index (title, description, tags). |\n| `sort` | string | No | Sort. |\n| `tags` | array<string> | No | Exact tag names (see suggest_tags), combined with tags_op. |\n| `tags_op` | string | No | How the tags combine: any of them, all of them, or none of them. |\n| `title` | string | No | Substring the asset title must contain. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"items\": [\n    {\n      \"slug\": \"trevor-martial-artist\",\n      \"thumbnail_url\": \"https://opengameart.org/sites/default/files/styles/thumbnail/public/trev-bb_0.png.preview.jpg\",\n      \"title\": \"Trevor - Martial Artist\",\n      \"url\": \"https://opengameart.org/content/trevor-martial-artist\"\n    }\n  ],\n  \"next_page\": 1,\n  \"observed_at_ms\": 1798475620652,\n  \"page\": 0,\n  \"per_page\": 24,\n  \"source_url\": \"https://opengameart.org/art-search-advanced?keys=&title=&field_art_tags_tid_op=or&field_art_tags_tid=&name=&sort_by=score&sort_order=DESC&items_per_page=24\",\n  \"total\": 36383\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `items` | List of asset preview objects matching the search criteria. |\n| `items[].title` | The public display title of the asset. |\n| `items[].slug` | URL-safe identifier for the asset, used to retrieve full details via the get-art API. |\n| `items[].thumbnail_url` | Direct HTTPS link to the preview image for the asset. |\n| `items[].url` | Canonical web page URL for the asset on OpenGameArt.org. |\n| `page` | Zero-based index of the current page. |\n| `next_page` | Zero-based index to supply in the next request to fetch the subsequent page. |\n| `per_page` | Number of asset results requested per page. |\n| `total` | Total count of assets matching the query across all pages. |\n| `observed_at_ms` | Timestamp of the search execution in Unix milliseconds. |\n\n## Notes\n\n- Pagination is zero-based; pass the value returned in `next_page` to the `page` parameter of the next request.\n- Tag names must be exact strings; use [suggest-tags](/apis/opengameart/suggest-tags) to look up valid values before searching with `tags` and `tags_op`.\n- To retrieve complete file downloads, licensing details, and descriptions, pass `items[].slug` to [get-art](/apis/opengameart/get-art).\n- Data comes from OpenGameArt.org and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/opengameart/search-art",
+  "created_at": "2026-12-28T15:11:08.867Z"
+}

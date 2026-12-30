@@ -1,0 +1,65 @@
+{
+  "name": "patchstack/advisory",
+  "display_name": "Patchstack WordPress vulnerability database Advisory",
+  "type": "api",
+  "vendor": "Patchstack WordPress vulnerability database",
+  "vendor_slug": "patchstack",
+  "description": "You have a Patchstack advisory URL or slug and need its full details.",
+  "tags": [
+    "api",
+    "patchstack",
+    "developer"
+  ],
+  "capabilities": [
+    "api",
+    "patchstack",
+    "developer"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/patchstack/advisory"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Pasted patchstack.com database URL. An advisory page (/database/wordpress/plugin/<slug>/vulnerability/<advisory>); a product page answers invalid_input pointing to product_vulnerabilities."
+      },
+      "kind": {
+        "type": "string",
+        "example": "plugin",
+        "description": "plugin (default), theme, or core for WordPress itself."
+      },
+      "product_slug": {
+        "type": "string",
+        "example": "wp-automatic",
+        "description": "Lowercase slug as on WordPress.org, e.g. contact-form-7, elementor, astra."
+      },
+      "advisory_slug": {
+        "type": "string",
+        "example": "wordpress-automatic-plugin-3-92-0-unauthenticated-arbitrary-sql-execution-vulnerability",
+        "description": "advisory_slug from search, latest, product or CVE results."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Patchstack WordPress vulnerability database Advisory API\n\nThis API retrieves full vulnerability advisory details from the Patchstack database for WordPress core, plugins, and themes. It requires either a direct Patchstack advisory URL or a combination of a product slug and advisory slug. Returned data includes CVE identifiers, CVSS metrics, affected versions, fix versions, exploitation status, and required privileges.\n\n## Use cases\n\n- Look up specific vulnerability details using slugs obtained from [patchstack/search-advisories](/apis/patchstack/search-advisories).\n- Check whether an identified WordPress plugin vulnerability is actively exploited in the wild.\n- Determine the minimum version required to patch a known security issue in a WordPress component.\n- Parse full advisory metrics and CVSS vectors directly from a pasted Patchstack web URL.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/patchstack/advisory\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"advisory_slug\": \"wordpress-automatic-plugin-3-92-0-unauthenticated-arbitrary-sql-execution-vulnerability\", \"product_slug\": \"wp-automatic\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `advisory_slug` | string | No | advisory_slug from search, latest, product or CVE results. |\n| `kind` | string | No | plugin (default), theme, or core for WordPress itself. |\n| `product_slug` | string | No | Lowercase slug as on WordPress.org, e.g. contact-form-7, elementor, astra. |\n| `url` | string | No | Pasted patchstack.com database URL. An advisory page (/database/wordpress/plugin/<slug>/vulnerability/<advisory>); a product page answers invalid_input pointing to product_vulnerabilities. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"advisory_slug\": \"wordpress-automatic-plugin-3-92-0-unauthenticated-arbitrary-sql-execution-vulnerability\",\n  \"affected_versions\": \"<= 3.92.0\",\n  \"credit\": {\n    \"name\": \"Rafie Muhammad (Patchstack)\",\n    \"url\": \"https://patchstack.com/\"\n  },\n  \"cve_id\": \"CVE-2024-27956\",\n  \"cve_ids\": [\n    \"CVE-2024-27956\"\n  ],\n  \"cvss_score\": 9.9,\n  \"cvss_vector\": \"CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:L/I:H/A:L\",\n  \"description\": \"Unauthenticated Arbitrary SQL Execution vulnerability discovered by Rafie Muhammad (Patchstack) in WordPress Plugin Automatic (versions <= 3.92.0)\",\n  \"disclosed_at\": \"2024-03-13T16:38:13Z\",\n  \"fixed_in\": \"3.92.1\",\n  \"ghsa_id\": null,\n  \"is_exploited\": true,\n  \"observed_at_ms\": 1798477927503,\n  \"owasp\": \"A3: Injection\",\n  \"patch_priority\": 3,\n  \"patchstack_id\": \"aeab56860169\",\n  \"patchstack_sourced\": true,\n  \"product\": {\n    \"has_vdp\": false,\n    \"kind\": \"plugin\",\n    \"name\": \"Automatic\",\n    \"product_url\": null,\n    \"slug\": \"wp-automatic\",\n    \"vendor\": null\n  },\n  \"published_at\": \"2024-03-13T16:38:44Z\",\n  \"references\": [],\n  \"reported_at\": \"2024-02-25T12:25:38Z\",\n  \"required_privilege\": \"Unauthenticated\",\n  \"severity\": \"critical\",\n  \"title\": \"WordPress Automatic plugin <= 3.92.0 - Unauthenticated Arbitrary SQL Execution vulnerability\",\n  \"url\": \"https://patchstack.com/database/wordpress/plugin/wp-automatic/vulnerability/wordpress-automatic-plugin-3-92-0-unauthenticated-arbitrary-sql-execution-vulnera...\",\n  \"virtual_patch\": true,\n  \"vulnerability_type\": \"SQL Injection\"\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `advisory_slug` | The unique URL-safe identifier for the specific vulnerability advisory. |\n| `affected_versions` | String indicating the range of component releases impacted by this vulnerability, such as '<= 3.92.0'. |\n| `fixed_in` | The version string of the release that resolves the vulnerability, or null if unpatched. |\n| `cve_id` | The primary Common Vulnerabilities and Exposures identifier assigned to the issue, formatted as 'CVE-YYYY-NNNNN'. |\n| `cvss_score` | The CVSS vulnerability severity score on a scale from 0.0 to 10.0. |\n| `cvss_vector` | The complete CVSS v3.1 vector string specifying attack metrics and impacts. |\n| `is_exploited` | Boolean flag indicating whether active exploitation in the wild has been observed. |\n| `required_privilege` | The minimum user authorization level needed to execute the vulnerability, such as 'Unauthenticated'. |\n| `virtual_patch` | Boolean flag showing whether a virtual patch rule is available for the vulnerability. |\n| `product.slug` | The lowercase WordPress.org slug representing the plugin, theme, or core asset. |\n\n## Notes\n\n- You can identify the advisory by providing either the 'url' parameter or both 'product_slug' and 'advisory_slug'.\n- Passing a Patchstack product index URL instead of an advisory page URL returns an 'invalid_input' error pointing to [patchstack/product-vulnerabilities](/apis/patchstack/product-vulnerabilities).\n- The 'kind' parameter defaults to 'plugin' if not specified, with valid options being 'plugin', 'theme', or 'core'.\n- Data comes from Patchstack WordPress vulnerability database and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/patchstack/advisory",
+  "created_at": "2026-12-28T15:12:51.273Z"
+}

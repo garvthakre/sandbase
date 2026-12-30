@@ -6,7 +6,7 @@
 
 **Price:** $0.01 per call · **Modes:** async
 
-Get a comprehensive company profile including overview, employee reviews, ratings by category, salary data by role, interview information, and FAQ. The company slug is from the Indeed URL path (e.g.
+Get an Indeed company profile: overview, employee reviews, ratings by category, salaries by role and interview insights, for employer research.
 
 ## Pricing
 

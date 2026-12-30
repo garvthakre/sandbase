@@ -1,0 +1,63 @@
+{
+  "name": "startwho/ros-projections",
+  "display_name": "StartWho NFL fantasy projections Ros Projections",
+  "type": "api",
+  "vendor": "StartWho NFL fantasy projections",
+  "vendor_slug": "startwho",
+  "description": "In-season rankings for trades and waivers.",
+  "tags": [
+    "api",
+    "startwho",
+    "sports"
+  ],
+  "capabilities": [
+    "api",
+    "startwho",
+    "sports"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/startwho/ros-projections"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "position"
+    ],
+    "properties": {
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Return only the first N players. Omit for the whole list."
+      },
+      "scoring": {
+        "type": "string",
+        "example": "PPR",
+        "description": "Scoring format: standard, half-point PPR or full PPR. Default PPR."
+      },
+      "position": {
+        "type": "string",
+        "example": "QB",
+        "description": "Position. FLX is RB/WR/TE, ALL is every position."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# StartWho NFL fantasy projections Ros Projections API\n\nThe StartWho NFL fantasy projections Ros Projections API returns rest-of-season fantasy projections, statistical lines, and rankings for active offensive NFL players (QB, RB, WR, and TE). It accepts parameters to set the scoring format, filter by specific position groupings, and limit the number of returned players. Data includes projected points for the remaining games, per-game averages, current week estimates, and specific statistical prop breakdowns.\n\n## Use cases\n\n- Evaluate player values and future expected output when proposing or accepting fantasy football trades.\n- Prioritize weekly waiver wire pickups by comparing projected rest-of-season points and value over replacement (VOR).\n- Identify buy-low or sell-high targets by comparing past production to future projected per-game rates.\n- Track individual statistical prop lines like projected passing yards and touchdowns for sports betting research.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/startwho/ros-projections\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"limit\": 10, \"position\": \"QB\", \"scoring\": \"PPR\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `limit` | number | No | Return only the first N players. Omit for the whole list. |\n| `position` | string | Yes | Position. FLX is RB/WR/TE, ALL is every position. |\n| `scoring` | string | No | Scoring format: standard, half-point PPR or full PPR. Default PPR. |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 10,\n  \"last_updated_at\": \"2026-12-28T17:05:15.473Z\",\n  \"observed_at_ms\": 1798478273659,\n  \"players\": [\n    {\n      \"games_played\": 14,\n      \"games_remaining\": 3,\n      \"name\": \"Jared Goff\",\n      \"player_id\": \"Jared Goff\",\n      \"points_per_game\": 17.7,\n      \"position\": \"QB\",\n      \"position_rank\": 1,\n      \"projected_points\": 53,\n      \"props\": [\n        {\n          \"line\": 787.6,\n          \"projected_points\": 31.4,\n          \"prop_type\": \"passing_yds\",\n          \"season_line\": 4058.7,\n          \"source\": \"vegas\",\n          \"to_date\": 3740\n        }\n      ],\n      \"rank\": 6,\n      \"season_projected_points\": 273.2,\n      \"sources\": [\n        \"FanDuel\"\n      ],\n      \"team\": \"Detroit Lions\",\n      \"vegas_percent\": 89,\n      \"vor\": 19.5,\n      \"week_projected_points\": 18.1\n    }\n  ],\n  \"position\": \"QB\",\n  \"scoring\": \"PPR\",\n  \"season\": 2026,\n  \"source_url\": \"https://startwho.com/api/projections/rest-of-season?format=PPR&position=QB\",\n  \"total_count\": 33\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `players[].name` | The full name of the NFL player. |\n| `players[].position_rank` | The rest-of-season positional ranking of the player based on projected points. |\n| `players[].projected_points` | The total projected fantasy points expected across the player's remaining games. |\n| `players[].games_remaining` | The number of regular-season games left for the player's team. |\n| `players[].vor` | Value Over Replacement, measuring the player's projected point margin over a baseline replacement player. |\n| `players[].week_projected_points` | The projected fantasy points for the player for the immediate upcoming matchup week. |\n| `players[].props[].prop_type` | The statistical metric projected, such as 'passing_yds', 'passing_tds', or 'rushing_tds'. |\n| `players[].props[].line` | The projected statistical total remaining for that specific metric over the rest of the season. |\n| `players[].props[].to_date` | The cumulative statistical total already recorded by the player in the current season for that metric. |\n| `total_count` | The total number of available players matching the query criteria regardless of the applied limit. |\n\n## Notes\n\n- Position filters support individual positions (QB, RB, WR, TE), 'FLX' for offensive skill positions, or 'ALL' for every covered position.\n- Supported scoring formats are standard, half-point PPR, and full PPR ('PPR').\n- To analyze single-week matchups instead of full rest-of-season forecasts, pair this endpoint with [startwho/projections](/apis/startwho/projections) or inspect historical performance via [startwho/weekly-results](/apis/startwho/weekly-results).\n- Data comes from StartWho NFL fantasy projections and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/startwho/ros-projections",
+  "created_at": "2026-12-28T15:29:05.563Z"
+}

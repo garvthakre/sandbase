@@ -1,0 +1,80 @@
+{
+  "name": "hkexnews-hk/list-ipo-applications",
+  "display_name": "HKEXnews List Ipo Applications",
+  "type": "api",
+  "vendor": "HKEXnews",
+  "vendor_slug": "hkexnews-hk",
+  "description": "Who has applied to list on HKEX, and where their application proof or PHIP documents are.",
+  "tags": [
+    "api",
+    "hkexnews-hk",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "hkexnews-hk",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/hkexnews-hk/list-ipo-applications"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "year": {
+        "type": "number",
+        "example": 2013,
+        "description": "Calendar year for status=year (the site posts 2013 onwards)."
+      },
+      "board": {
+        "type": "string",
+        "example": "sehk",
+        "description": "sehk (Main Board, default) or gem."
+      },
+      "limit": {
+        "type": "number",
+        "example": 10,
+        "description": "Applicants per call; default 25."
+      },
+      "query": {
+        "type": "string",
+        "description": "Case-insensitive substring the applicant name must contain."
+      },
+      "offset": {
+        "type": "number",
+        "example": 10,
+        "description": "Skip this many matching applicants; default 0."
+      },
+      "status": {
+        "type": "string",
+        "example": "active_ap",
+        "description": "Feed: active_ap (default; active application proofs), active_phip, inactive, listed, returned, or year (needs `year`)."
+      },
+      "language": {
+        "type": "string",
+        "example": "en",
+        "description": "en (default) or zh (Traditional Chinese)."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# HKEXnews List Ipo Applications API\n\nThis API lists new listing and initial public offering (IPO) applications published on HKEXnews for either the Main Board or GEM. It provides applicant identities, initial filing dates, warning statement links, and URLs for application proofs, PHIPs, and OC announcements. Queries can be filtered by board, status category, calendar year, or applicant name with pagination support.\n\n## Use cases\n\n- Monitor newly submitted IPO application proofs and regulatory warning statements on the HKEX Main Board.\n- Retrieve post hearing information packs (PHIP) and related announcement PDFs for active listing candidates.\n- Track historical IPO application outcomes by filtering for listed, inactive, or returned submissions.\n- Audit annual HKEX listing application volumes by querying historical status feeds by calendar year.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/hkexnews-hk/list-ipo-applications\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `board` | string | No | sehk (Main Board, default) or gem. |\n| `language` | string | No | en (default) or zh (Traditional Chinese). |\n| `limit` | number | No | Applicants per call; default 25. |\n| `offset` | number | No | Skip this many matching applicants; default 0. |\n| `query` | string | No | Case-insensitive substring the applicant name must contain. |\n| `status` | string | No | Feed: active_ap (default; active application proofs), active_phip, inactive, listed, returned, or year (needs `year`). |\n| `year` | number | No | Calendar year for status=year (the site posts 2013 onwards). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"applicants\": [\n    {\n      \"applicant_id\": 107796,\n      \"documents\": [\n        {\n          \"date\": \"2025-10-17\",\n          \"kind\": null,\n          \"label\": \"OC Announcement - Appointment\",\n          \"secondary_label\": null,\n          \"secondary_url\": null,\n          \"url\": \"https://www1.hkexnews.hk/app/sehk/2025/107796/documents/sehk25101701883.pdf\"\n        }\n      ],\n      \"has_phip\": false,\n      \"name\": \"SIMCo Infrastructure Private Credit OFC\",\n      \"phip_documents\": [],\n      \"posting_date\": \"Oct 17, 2025\",\n      \"status_code\": \"A\",\n      \"submitted_on\": \"2025-10-17\",\n      \"warning_statement_url\": \"https://www1.hkexnews.hk/app/sehk/2025/107796/documents/warn25101701815.pdf\"\n    }\n  ],\n  \"board\": \"sehk\",\n  \"count\": 25,\n  \"generated_at_ms\": 1798473610001,\n  \"language\": \"en\",\n  \"next_offset\": 25,\n  \"observed_at_ms\": 1798474726471,\n  \"offset\": 0,\n  \"query\": null,\n  \"source_url\": \"https://www1.hkexnews.hk/ncms/json/eds/appactive_app_sehk_e.json\",\n  \"status\": \"active_ap\",\n  \"total\": 295,\n  \"updated_on\": \"2026-12-24\",\n  \"year\": null\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `applicants[].applicant_id` | The unique numerical identifier assigned to the applicant on HKEXnews. |\n| `applicants[].name` | The legal name of the entity applying for listing. |\n| `applicants[].submitted_on` | The date when the initial listing application was submitted, formatted as YYYY-MM-DD. |\n| `applicants[].status_code` | The internal single-letter status code representing the state of the application, such as 'A'. |\n| `applicants[].warning_statement_url` | The direct URL to the PDF version of the applicant's official warning statement. |\n| `applicants[].documents[].url` | The direct URL to the filing document PDF, such as an application proof or OC appointment announcement. |\n| `applicants[].documents[].kind` | The category of the document, such as 'Application Proof (1st submission)', or null for general announcements. |\n| `applicants[].has_phip` | A boolean indicating whether a Post Hearing Information Pack (PHIP) has been published for this applicant. |\n| `next_offset` | The offset integer to pass in the next request to retrieve the subsequent page of applicants. |\n| `total` | The total number of applicants matching the selected board, status, and query filters. |\n\n## Notes\n\n- Pagination is controlled using the `limit` (default 25) and `offset` (default 0) parameters, with `next_offset` provided in the response when additional records exist.\n- When setting `status` to `year`, the `year` parameter is required and accepts calendar years from 2013 onward.\n- To inspect or download specific filing PDFs retrieved in document URLs, use [hkexnews-hk/get-document](/apis/hkexnews-hk/get-document).\n- Data comes from HKEXnews and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/hkexnews-hk/list-ipo-applications",
+  "created_at": "2026-12-28T14:48:11.167Z"
+}

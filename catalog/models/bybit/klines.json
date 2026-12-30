@@ -1,0 +1,73 @@
+{
+  "name": "bybit/klines",
+  "display_name": "Bybit Klines",
+  "type": "api",
+  "vendor": "Bybit",
+  "vendor_slug": "bybit",
+  "description": "Price history for a derivatives symbol.",
+  "tags": [
+    "api",
+    "bybit",
+    "finance"
+  ],
+  "capabilities": [
+    "api",
+    "bybit",
+    "finance"
+  ],
+  "modes": [
+    "sync"
+  ],
+  "default_mode": "sync",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "passthrough": "POST /v1/api/bybit/klines"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "symbol"
+    ],
+    "properties": {
+      "to": {
+        "type": "number",
+        "example": 10,
+        "description": "Window end, unix seconds (default: now)."
+      },
+      "from": {
+        "type": "number",
+        "example": 10,
+        "description": "Window start, unix seconds (default: 200 bars before `to`)."
+      },
+      "kind": {
+        "type": "string",
+        "example": "market",
+        "description": "Kind."
+      },
+      "symbol": {
+        "type": "string",
+        "example": "SOXLUSDT",
+        "description": "Bybit derivatives symbol name as the site states it, e.g. KORUUSDT, SOXLUSDT, BTCUSDT (USDT perpetual), BTCPERP (USDC perpetual), BTCUSD (inverse). Pattern: ^[A-Z0-9]{2,30}$."
+      },
+      "resolution": {
+        "type": "string",
+        "example": "60",
+        "description": "Bar size in minutes, or D/W/M."
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": true
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "output.data?.alexandria != nil ? 0.0 : (0.01)",
+    "formula_variables": [],
+    "reference_price": 0.01
+  },
+  "readme": "# Bybit Klines API\n\nThis API returns historical candlestick (OHLCV) data for a single Bybit derivatives contract. It requires a contract symbol and can return traded market candles, mark prices, or index prices at a specified resolution over a unix timestamp range. By default, it returns the last 200 bars ending at the current time.\n\n## Use cases\n\n- Backtesting algorithmic trading strategies against historical derivatives price action.\n- Displaying interactive charting candles with volume and turnover for perpetual contracts.\n- Comparing traded market close prices against mark or index price series to track basis spreads.\n- Calculating historical volatility and technical indicators on custom timeframe resolutions.\n\n## Request\n\n```bash\ncurl -X POST \"https://api.sandbase.ai/v1/api/bybit/klines\" \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"symbol\": \"SOXLUSDT\"}'\n```\n\nThe result is returned in `outputs[0].data`.\n\n## Parameters\n\n| Name | Type | Required | Description |\n|---|---|---|---|\n| `from` | number | No | Window start, unix seconds (default: 200 bars before `to`). |\n| `kind` | string | No | Kind. |\n| `resolution` | string | No | Bar size in minutes, or D/W/M. |\n| `symbol` | string | Yes | Bybit derivatives symbol name as the site states it, e.g. KORUUSDT, SOXLUSDT, BTCUSDT (USDT perpetual), BTCPERP (USDC perpetual), BTCUSD (inverse). Pattern: ^[A-Z0-9]{2,30}$. |\n| `to` | number | No | Window end, unix seconds (default: now). |\n\n## Example response\n\nReal response for the request above, trimmed: lists keep their first item and long strings are cut.\n\n```json\n{\n  \"count\": 200,\n  \"from\": 1797754645,\n  \"kind\": \"market\",\n  \"klines\": [\n    {\n      \"close\": \"43.88\",\n      \"high\": \"44.36\",\n      \"low\": \"43.8\",\n      \"open\": \"44.31\",\n      \"time_ms\": 1797757200000,\n      \"turnover\": \"4817725.2155\",\n      \"volume\": \"109335.3\"\n    }\n  ],\n  \"observed_at_ms\": 1798474645727,\n  \"resolution\": \"60\",\n  \"source_url\": \"https://www.bybit.com/x-api/contract/v5/public/instrument/kline/market?contract_type=2&symbol=SOXLUSDT&resolution=60&from=1797754645&to=1798474645&_sp_catego...\",\n  \"symbol\": \"SOXLUSDT\",\n  \"time_now_ms\": 1798474645592,\n  \"to\": 1798474645\n}\n```\n\n## Response fields\n\n| Field | Meaning |\n|---|---|\n| `symbol` | The derivatives contract identifier queried, matching the requested symbol. |\n| `kind` | The price series type returned, such as market, mark, or index. |\n| `resolution` | The candlestick interval resolution, specified in minutes (e.g. '60') or time periods like D, W, or M. |\n| `count` | The total number of candlestick bars returned in the response array. |\n| `klines[].time_ms` | The opening timestamp of the candlestick bar, represented in Unix milliseconds. |\n| `klines[].open` | The opening price of the bar as a decimal string. |\n| `klines[].high` | The highest price reached during the bar as a decimal string. |\n| `klines[].low` | The lowest price reached during the bar as a decimal string. |\n| `klines[].close` | The closing price of the bar as a decimal string. |\n| `klines[].volume` | The total base asset volume traded during the bar period as a decimal string. |\n\n## Notes\n\n- The time window inputs `from` and `to` are defined in Unix seconds; if omitted, `to` defaults to the current time and `from` defaults to 200 bars prior.\n- An invalid or unknown symbol returns a not_found error, while a valid symbol with no trading activity in the given window returns an empty list for `klines`.\n- Valid contract symbols can be discovered using the [bybit/derivatives-symbols](/apis/bybit/derivatives-symbols) API, or use [bybit/spot-klines](/apis/bybit/spot-klines) for non-derivative spot markets.\n- Data comes from Bybit and is returned as the source publishes it.\n\n## Pricing\n\n$0.01 per successful call. Failed calls are not charged.\n",
+  "page_url": "https://www.sandbase.ai/model/bybit/klines",
+  "created_at": "2026-12-28T14:14:34.836Z"
+}

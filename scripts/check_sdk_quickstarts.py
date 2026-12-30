@@ -52,7 +52,7 @@ def check_installation():
         section = readme.split("## Check your installation", 1)[1]
         command = section.split("```bash\n", 1)[1].split("\n```", 1)[0]
         expected = "github.com/sandbaseai/sandbase/sdk/go" if sdk == "go" else "SandBase"
-        output = subprocess.check_output(shlex.split(command), cwd=SDK / sdk, env=env, text=True, timeout=30)
+        output = subprocess.check_output(shlex.split(command), cwd=SDK / sdk, env=env, text=True, encoding="utf-8", timeout=30)
         assert output.strip() == expected, output
         print(sdk, "installation OK")
 
@@ -64,13 +64,13 @@ def check_catalog_examples(server, work, env):
         def snippet(lang):
             return text.split(f"```{lang}\n", 1)[1].split("\n```", 1)[0]
 
-        (work / "example.go").write_text(snippet("go"))
-        (work / "example.mjs").write_text(snippet("js"))
+        (work / "example.go").write_text(snippet("go"), encoding="utf-8")
+        (work / "example.mjs").write_text(snippet("js"), encoding="utf-8")
         subprocess.run(["go", "build", "-o", str(work / "example"), str(work / "example.go")],
                        cwd=SDK / "go", env=env, check=True)
         for command in ([sys.executable, "-c", snippet("python")], ["node", "example.mjs"], ["./example"]):
             server.requests = []
-            result = subprocess.run(command, cwd=work, env=env, text=True, capture_output=True,
+            result = subprocess.run(command, cwd=work, env=env, text=True, encoding="utf-8", capture_output=True,
                                     check=True, timeout=15)
             if model == "exa/search":
                 # Compare all SDKs with the request shown in the same page's curl example.
@@ -93,8 +93,8 @@ def check_catalog_examples(server, work, env):
 def check():
     with tempfile.TemporaryDirectory() as directory, ThreadingHTTPServer(("127.0.0.1", 0), Models) as server:
         work = Path(directory)
-        (work / "main.go").write_text(example("go", "go"))
-        (work / "check.mjs").write_text(example("typescript", "js"))
+        (work / "main.go").write_text(example("go", "go"), encoding="utf-8")
+        (work / "check.mjs").write_text(example("typescript", "js"), encoding="utf-8")
         (work / "dist").symlink_to(SDK / "typescript/dist", target_is_directory=True)
         env = dict(os.environ, SANDBASE_API_KEY=KEY, PYTHONPATH=str(SDK / "python"),
                    SANDBASE_BASE_URL=f"http://127.0.0.1:{server.server_port}", NO_PROXY="127.0.0.1",
@@ -108,7 +108,7 @@ def check():
                 server.requests = []
                 for key in ("", "Bearer " + KEY):
                     result = subprocess.run(command, cwd=work, env=dict(env, SANDBASE_API_KEY=key),
-                                            text=True, capture_output=True, timeout=15)
+                                            text=True, encoding="utf-8", capture_output=True, timeout=15)
                     output = result.stdout + result.stderr
                     assert result.returncode and not server.requests and KEY not in output, command[0]
                     assert "https://sandbaseai.github.io/cli/api-key/#format" in output, command[0]
@@ -117,7 +117,7 @@ def check():
                 for status in (200, 401):
                     server.status = status
                     server.requests = []
-                    result = subprocess.run(command, cwd=work, env=env, text=True, capture_output=True, timeout=15)
+                    result = subprocess.run(command, cwd=work, env=env, text=True, encoding="utf-8", capture_output=True, timeout=15)
                     assert server.requests == [("GET", "/v1/models", "Bearer " + KEY)], command[0]
                     output = result.stdout + result.stderr
                     assert KEY not in output and "fixture-private-detail" not in output

@@ -30,7 +30,7 @@ MUTED = (178, 172, 204)
 
 
 def load_brand(svg_path: Path):
-    s = svg_path.read_text()
+    s = svg_path.read_text(encoding="utf-8")
     fonts = {w: base64.b64decode(b) for w, b in re.findall(
         r"font-weight:\s*(\d+);\s*src:\s*url\(data:font/ttf;base64,([A-Za-z0-9+/=]+)\)", s)}
     art = Image.open(io.BytesIO(base64.b64decode(
@@ -99,7 +99,7 @@ def main():
     ap.add_argument("--out", type=Path, default=ROOT / ".github" / "social-preview.png")
     a = ap.parse_args()
     fonts, art, mark = load_brand(a.banner)
-    index = json.loads((ROOT / "catalog" / "index.json").read_text())
+    index = json.loads((ROOT / "catalog" / "index.json").read_text(encoding="utf-8"))
     platforms = len({m["vendor"] for m in index["models"] if m["type"] == "api"})
     font = lambda size, weight="400": ImageFont.truetype(io.BytesIO(fonts[weight]), size * SS)
 

@@ -30,7 +30,7 @@ from urllib.parse import quote, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / ".cache" / "raw"
-CONFIG = json.loads((ROOT / "config" / "publish.json").read_text())
+CONFIG = json.loads((ROOT / "config" / "publish.json").read_text(encoding="utf-8"))
 BASE_URL = "https://api.sandbase.ai"
 PAGE_URL = "https://www.sandbase.ai/model/{name}"
 MEDIA_TYPES = {"image", "video", "audio"}
@@ -74,7 +74,7 @@ def load_markers() -> list[str]:
     if raw:
         return json.loads(raw)
     if os.path.exists(path):
-        return json.loads(Path(path).read_text())
+        return json.loads(Path(path).read_text(encoding="utf-8"))
     return []
 
 
@@ -247,7 +247,7 @@ def eval_prices(jobs: list[dict]) -> dict[str, list]:
         return {}
     proc = subprocess.run(
         ["node", str(ROOT / "scripts" / "eval_prices.mjs")],
-        input=json.dumps(jobs), capture_output=True, text=True, check=True,
+        input=json.dumps(jobs), capture_output=True, text=True, encoding="utf-8", check=True,
     )
     return {r["name"]: r["results"] for r in json.loads(proc.stdout)}
 
@@ -1134,12 +1134,12 @@ def write_platform_pages(records: dict[str, dict], generated_at: str) -> int:
                       "Get a key at [sandbase.ai](https://www.sandbase.ai/console). Back to [all platforms](README.md).", ""]
         else:
             lines += ["", "Back to [all platforms](README.md).", ""]
-        (base / f"{stems[vendor]}.md").write_text("\n".join(lines))
+        (base / f"{stems[vendor]}.md").write_text("\n".join(lines), encoding="utf-8")
         count = f"[Search {len(recs)}]({search})" if searchable else str(len(recs))
         if eligible:
             count += f" · [{eligible} quota-eligible](../browse/free-quota.md#quota-{stems[vendor]})"
         index.append(f"| [{md_escape(vendor)}]({stems[vendor]}.md) | {count} | {', '.join(types)} |")
-    (base / "README.md").write_text("\n".join(index) + "\n")
+    (base / "README.md").write_text("\n".join(index) + "\n", encoding="utf-8")
     return len(groups)
 
 
@@ -1573,14 +1573,14 @@ def update_readme_counts(index: dict):
         path = ROOT / fname
         if not path.exists():
             continue
-        body = path.read_text()
+        body = path.read_text(encoding="utf-8")
         for key, val in inline.items():
             body, hits = re.subn(rf"<!-- n:{key} -->.*?<!-- /n:{key} -->", lambda _, k=key, v=val: f"<!-- n:{k} -->{v}<!-- /n:{k} -->", body)
             if not hits:
                 print(f"warning: {fname} has no <!-- n:{key} --> marker (keep each marker pair on one line)", file=sys.stderr)
         body = re.sub(rf"<!-- counts:{tag} -->.*?<!-- /counts:{tag} -->", lambda _: f"<!-- counts:{tag} -->{text}<!-- /counts:{tag} -->", body, flags=re.S)
         body = re.sub(rf"<!-- inside:{tag} -->.*?<!-- /inside:{tag} -->", lambda _: f"<!-- inside:{tag} -->\n{table}\n<!-- /inside:{tag} -->", body, flags=re.S)
-        path.write_text(body)
+        path.write_text(body, encoding="utf-8")
 
 
 LLM_FILTERS = (
@@ -1885,7 +1885,7 @@ def write_text_prices(records, generated_at):
             models[name] = {"tiers": tiers, "context": row.get("context_length"),
                             "doc": f"docs/models/{model_file_stem(name)}.md"}
     data = {"generated_at": generated_at, "models": models}
-    (OUT / "catalog/text-prices.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n")
+    (OUT / "catalog/text-prices.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return models.keys()
 
 
@@ -1894,7 +1894,7 @@ def write_free_index(index: dict) -> None:
     rows = [row for row in index["models"] if row["name"].endswith(":free")]
     data = {"catalog_version": index["catalog_version"], "generated_at": index["generated_at"],
             "scope": "free", "count": len(rows), "models": rows}
-    (OUT / "catalog" / "free.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n")
+    (OUT / "catalog" / "free.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
 def write_llms_txt(index: dict) -> None:
@@ -1949,7 +1949,7 @@ def write_llms_txt(index: dict) -> None:
         "- [SandBase CLI / MCP for coding agents](https://github.com/sandbaseai/cli)",
         "- [Documentation](https://www.sandbase.ai/docs/)",
     ]
-    (OUT / "llms.txt").write_text("\n".join(lines) + "\n")
+    (OUT / "llms.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 
@@ -1966,7 +1966,7 @@ def write_exports(records: dict[str, dict], generated_at: str) -> None:
 
     # CSV: one row per capability
     import csv
-    with (out / "pricing.csv").open("w", newline="") as fh:
+    with (out / "pricing.csv").open("w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["name", "type", "vendor", "pricing_model", "usd_per_call", "usd_per_1m_input_tokens",
                     "usd_per_1m_output_tokens", "usd_from", "usd_to", "free_daily_quota", "modes", "endpoint"])
@@ -1981,7 +1981,7 @@ def write_exports(records: dict[str, dict], generated_at: str) -> None:
     # OpenAI /v1/models list
     (out / "openai-models.json").write_text(json.dumps({"object": "list", "data": [
         {"id": n, "object": "model", "created": 0, "owned_by": r.get("vendor_slug") or "sandbase"}
-        for n, r in sorted(records.items()) if r["type"] == "llm"]}, indent=1) + "\n")
+        for n, r in sorted(records.items()) if r["type"] == "llm"]}, indent=1) + "\n", encoding="utf-8")
 
     # OpenRouter-style model list (used by many chat clients and routers)
     def per_token(v):
@@ -1991,7 +1991,7 @@ def write_exports(records: dict[str, dict], generated_at: str) -> None:
         "context_length": r.get("context_length"),
         "pricing": {"prompt": per_token(r["pricing"]["per_million_tokens"].get("input")),
                     "completion": per_token(r["pricing"]["per_million_tokens"].get("output")), "request": "0", "image": "0"},
-    } for n, r in token_models.items() if r["type"] == "llm"]}, indent=1) + "\n")
+    } for n, r in token_models.items() if r["type"] == "llm"]}, indent=1) + "\n", encoding="utf-8")
 
     # LiteLLM: custom pricing map and a proxy config
     litellm_prices = {}
@@ -2009,8 +2009,8 @@ def write_exports(records: dict[str, dict], generated_at: str) -> None:
                    "      api_base: https://api.sandbase.ai/v1", "      api_key: os.environ/SANDBASE_API_KEY",
                    "    model_info:", f"      input_cost_per_token: {entry['input_cost_per_token']:.12g}",
                    f"      output_cost_per_token: {entry['output_cost_per_token']:.12g}"]
-    (out / "litellm" / "model_prices.json").write_text(json.dumps(litellm_prices, indent=1) + "\n")
-    (out / "litellm" / "config.yaml").write_text("\n".join(config) + "\n")
+    (out / "litellm" / "model_prices.json").write_text(json.dumps(litellm_prices, indent=1) + "\n", encoding="utf-8")
+    (out / "litellm" / "config.yaml").write_text("\n".join(config) + "\n", encoding="utf-8")
 
     # new-api / one-api ratio settings. Ratio 1 = $0.002 per 1K tokens = $2 per 1M tokens.
     model_ratio, completion_ratio, cache_ratio = {}, {}, {}
@@ -2024,8 +2024,8 @@ def write_exports(records: dict[str, dict], generated_at: str) -> None:
             cache_ratio[n] = t["cache_read_multiplier"]
     for fname, data in (("model_ratio.json", model_ratio), ("completion_ratio.json", completion_ratio),
                         ("cache_ratio.json", cache_ratio)):
-        (out / "new-api" / fname).write_text(json.dumps(data, indent=1, sort_keys=True) + "\n")
-    (out / "new-api" / "models.txt").write_text(",".join(n for n, r in token_models.items() if r["type"] == "llm") + "\n")
+        (out / "new-api" / fname).write_text(json.dumps(data, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    (out / "new-api" / "models.txt").write_text(",".join(n for n, r in token_models.items() if r["type"] == "llm") + "\n", encoding="utf-8")
     (out / "README.md").write_text(f"""# Exports
 
 Generated from the catalog on {generated_at}. Do not edit by hand.
@@ -2039,7 +2039,7 @@ Generated from the catalog on {generated_at}. Do not edit by hand.
 | `new-api/*` | new-api / one-api channel model list and ratio settings |
 
 See [docs/guides/relay-platforms.md](../docs/guides/relay-platforms.md) for setup steps.
-""")
+""", encoding="utf-8")
 
 
 # --------------------------------------------------------------------------- agents / skills / sandbox
@@ -2056,7 +2056,7 @@ def keep_previous_platform(reason: str) -> dict:
             (OUT / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, OUT / rel)
     prev = ROOT / "catalog" / "index.json"
-    counts = (json.loads(prev.read_text()).get("platform") or {}) if prev.exists() else {}
+    counts = (json.loads(prev.read_text(encoding="utf-8")).get("platform") or {}) if prev.exists() else {}
     return {k: v for k, v in counts.items() if k != "files"}
 
 
@@ -2065,12 +2065,12 @@ def build_platform(generated_at: str) -> dict:
     path = RAW / "platform.json"
     if not path.exists():
         return keep_previous_platform("no fresh platform data (skill catalog fetch failed, see platform_warnings)")
-    raw = json.loads(path.read_text())
+    raw = json.loads(path.read_text(encoding="utf-8"))
     previous_templates = None
     if "sandbox_templates" not in raw:
         # templates need SANDBASE_API_KEY; reuse the published list so Skills can still refresh
         try:
-            previous_templates = json.loads((ROOT / "catalog" / "sandbox.json").read_text())["public_templates"]
+            previous_templates = json.loads((ROOT / "catalog" / "sandbox.json").read_text(encoding="utf-8"))["public_templates"]
             if not isinstance(previous_templates, list):
                 raise TypeError("public_templates is not a list")
         except (OSError, ValueError, KeyError, TypeError) as exc:
@@ -2093,13 +2093,13 @@ def build_platform(generated_at: str) -> dict:
     if leaky or MARKERS.search(json.dumps(platform["sandbox"], ensure_ascii=False)):
         # never name the marker: Actions logs of a public repository are public
         return keep_previous_platform(f"platform data has review flags (skills: {', '.join(leaky) or '-'})")
-    (OUT / "catalog" / "skills.json").write_text(json.dumps(platform["skills"], ensure_ascii=False, indent=2) + "\n")
-    (OUT / "catalog" / "sandbox.json").write_text(json.dumps(platform["sandbox"], ensure_ascii=False, indent=2) + "\n")
+    (OUT / "catalog" / "skills.json").write_text(json.dumps(platform["skills"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (OUT / "catalog" / "sandbox.json").write_text(json.dumps(platform["sandbox"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     lines = ["# Skills", "", f"{len(skills)} public Skills · generated {generated_at}. Attach them to an Agent with "
              "`skills: [{\"skill_id\": \"skl_…\"}]`.", "", "| Skill | Description |", "|---|---|"]
     lines += [f"| **{md_escape(s['name'])}**<br>`{s['id']}` | {md_escape(short(s['description'] or '', 200))} |" for s in platform["skills"]]
-    (OUT / "docs" / "SKILLS.md").write_text("\n".join(lines) + "\n")
+    (OUT / "docs" / "SKILLS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return {"skills": len(skills), "sandbox_templates": len(templates)}
 
 
@@ -2113,8 +2113,8 @@ def main() -> int:
         print("strict: no upstream marker list (set SANDBASE_UPSTREAM_MARKERS or SANDBASE_UPSTREAM_MARKERS_FILE)", file=sys.stderr)
         return 2
 
-    meta = json.loads((RAW / "meta.json").read_text())
-    listing = json.loads((RAW / "list.json").read_text())
+    meta = json.loads((RAW / "meta.json").read_text(encoding="utf-8"))
+    listing = json.loads((RAW / "list.json").read_text(encoding="utf-8"))
     exclude = set(CONFIG["exclude_models"])
     review = {"flags": {}, "dropped_outputs": 0, "excluded": sorted(exclude)}
 
@@ -2122,7 +2122,7 @@ def main() -> int:
     for item in listing:
         if item["name"] in exclude or not item.get("enabled", True):
             continue
-        raw = json.loads((RAW / "models" / f"{item['id']}.json").read_text())
+        raw = json.loads((RAW / "models" / f"{item['id']}.json").read_text(encoding="utf-8"))
         if raw["name"] in exclude or not raw.get("enabled", True):
             continue
         rec = build_record(raw, review)
@@ -2140,7 +2140,7 @@ def main() -> int:
     if args.strict:
         for name in sorted(blocking):
             prev = ROOT / catalog_record_path(name)
-            old = json.loads(prev.read_text()) if prev.exists() else None
+            old = json.loads(prev.read_text(encoding="utf-8")) if prev.exists() else None
             previous = json.dumps(old, ensure_ascii=False)
             if old and not MARKERS.search(previous) and not CREDENTIAL_PATTERN.search(previous):
                 records[name] = old
@@ -2159,14 +2159,14 @@ def main() -> int:
         stem = model_paths[name]
         path = OUT / "catalog" / "models" / f"{stem}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(rec, ensure_ascii=False, indent=2) + "\n")
+        path.write_text(json.dumps(rec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         doc = OUT / "docs" / "models" / f"{stem}.md"
         doc.parent.mkdir(parents=True, exist_ok=True)
         depth = name.count("/")
         # render_md writes repo-root links as ../../<path>; rebase them for the page's depth
         platform = platforms[rec.get("vendor") or "Other"]
         markdown = render_md(rec, platform).replace("](../../", "](" + "../" * (depth + 2))
-        doc.write_text(localize_catalog_links(markdown, name, model_paths))
+        doc.write_text(localize_catalog_links(markdown, name, model_paths), encoding="utf-8")
 
     index = {
         "catalog_version": CATALOG_VERSION,
@@ -2190,7 +2190,7 @@ def main() -> int:
     platform_counts = build_platform(generated_at)
     if platform_counts:
         index["platform"] = {**platform_counts, "files": ["catalog/skills.json", "catalog/sandbox.json"]}
-    (OUT / "catalog" / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=1) + "\n")
+    (OUT / "catalog" / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     write_free_index(index)
     priced_models = write_text_prices(records, generated_at)
 
@@ -2199,7 +2199,7 @@ def main() -> int:
     write_exports(records, generated_at)
     oa = build_openapi(records, generated_at)
     (OUT / "openapi").mkdir(exist_ok=True)
-    (OUT / "openapi" / "sandbase.openapi.json").write_text(json.dumps(oa, ensure_ascii=False) + "\n")
+    (OUT / "openapi" / "sandbase.openapi.json").write_text(json.dumps(oa, ensure_ascii=False) + "\n", encoding="utf-8")
 
     # internal review report
     rv = ["# Publishing review (internal, not published)", "", f"Generated {generated_at}. Records: {len(records)}.",
@@ -2213,7 +2213,7 @@ def main() -> int:
         rv += [f"## {g} ({len(items)})", ""]
         rv += [f"- `{n}`: {f}" for n, f in items[:200]]
         rv.append("")
-    (ROOT / ".cache" / "review.md").write_text("\n".join(rv))
+    (ROOT / ".cache" / "review.md").write_text("\n".join(rv), encoding="utf-8")
 
     update_readme_counts(index)
     write_llms_txt(index)
@@ -2226,7 +2226,7 @@ def main() -> int:
     if blocking and not args.strict:
         print("not --strict: flagged records were written as-is; do not publish this build", file=sys.stderr)
     # names only: the flag text itself (which marker matched) stays in .cache/review.md
-    (ROOT / ".cache" / "quarantine.json").write_text(json.dumps(quarantined, indent=1) + "\n")
+    (ROOT / ".cache" / "quarantine.json").write_text(json.dumps(quarantined, indent=1) + "\n", encoding="utf-8")
     for name, what in quarantined.items():
         print(f"quarantined: {name} ({what})")
     publish_outputs()

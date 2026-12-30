@@ -40,7 +40,7 @@ _lock = threading.Lock()
 # --------------------------------------------------------------------------- inputs
 
 def load_records(types: list[str] | None, names: list[str] | None) -> list[dict]:
-    recs = [json.loads(p.read_text()) for p in (ROOT / "catalog" / "models").glob("**/*.json")]
+    recs = [json.loads(p.read_text(encoding="utf-8")) for p in (ROOT / "catalog" / "models").glob("**/*.json")]
     if types:
         recs = [r for r in recs if r["type"] in types]
     if names:
@@ -232,14 +232,14 @@ def call_one(sb: SandBase, rec: dict) -> dict:
 
 def save(res: dict) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    with _lock, RESULTS.open("a") as fh:
+    with _lock, RESULTS.open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(res, ensure_ascii=False) + "\n")
 
 
 def latest_results() -> dict[str, dict]:
     out: dict[str, dict] = {}
     if RESULTS.exists():
-        for line in RESULTS.read_text().splitlines():
+        for line in RESULTS.read_text(encoding="utf-8").splitlines():
             r = json.loads(line)
             out[r["name"]] = r
     return out
@@ -267,7 +267,7 @@ def platform_checks(sb: SandBase) -> list[dict]:
     except ImportError:
         results.append({"name": "sandbox", "type": "platform", "ok": False, "category": "skipped", "error": "pip install e2b"})
         Sandbox = None
-    templates = json.loads((ROOT / "catalog" / "sandbox.json").read_text())["public_templates"]
+    templates = json.loads((ROOT / "catalog" / "sandbox.json").read_text(encoding="utf-8"))["public_templates"]
     for tpl in templates if Sandbox else []:
         def sandbox_check(tid=tpl["id"]):
             sbx = Sandbox.create(tid, timeout=120)
@@ -330,7 +330,7 @@ def report() -> str:
         lines += ["", f"## {cat} ({len(items)})", ""]
         lines += [f"- `{r['name']}` ({r['type']}): {(r.get('error') or '')[:220]}" for r in sorted(items, key=lambda r: r["name"])]
     text = "\n".join(lines) + "\n"
-    (OUT / "report.md").write_text(text)
+    (OUT / "report.md").write_text(text, encoding="utf-8")
     return text
 
 

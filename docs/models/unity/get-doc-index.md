@@ -1,8 +1,8 @@
-# Unity Engine Docs, Releases & Packages Get Doc Index API: pricing, parameters and code examples
+# Unity Get Doc Index API: pricing, parameters and code examples
 
-`unity/get-doc-index` · data API · Unity Engine Docs, Releases & Packages · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`unity/get-doc-index` · data API · Unity · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/unity-engine-docs-releases-packages.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=unity%2Fget-doc-index#inspect)
+[Platform directory](../../../docs/platforms/unity.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=unity%2Fget-doc-index#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

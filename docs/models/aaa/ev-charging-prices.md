@@ -1,4 +1,4 @@
-# AAA Ev Charging Prices API: pricing, parameters and code examples
+# AAA EV Charging Prices API: pricing, parameters and code examples
 
 `aaa/ev-charging-prices` · data API · AAA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

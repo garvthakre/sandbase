@@ -1,8 +1,8 @@
-# gov.kr benefit catalogue and Benefit Search API: pricing, parameters and code examples
+# Gov.kr Benefit Search API: pricing, parameters and code examples
 
-`gov-kr/benefit-search` · data API · gov.kr benefit catalogue and · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`gov-kr/benefit-search` · data API · Gov.kr · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/gov-kr-benefit-catalogue-and.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=gov-kr%2Fbenefit-search#inspect)
+[Platform directory](../../../docs/platforms/gov-kr.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=gov-kr%2Fbenefit-search#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

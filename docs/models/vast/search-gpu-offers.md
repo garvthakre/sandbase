@@ -1,4 +1,4 @@
-# Vast.ai Search Gpu Offers API: pricing, parameters and code examples
+# Vast.ai Search GPU Offers API: pricing, parameters and code examples
 
 `vast/search-gpu-offers` · data API · Vast.ai · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

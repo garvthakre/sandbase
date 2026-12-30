@@ -1,8 +1,8 @@
-# IBGE service data API Malha API: pricing, parameters and code examples
+# IBGE Malha API: pricing, parameters and code examples
 
-`servicodados-ibge-gov-br/malha` · data API · IBGE service data API · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`servicodados-ibge-gov-br/malha` · data API · IBGE · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/ibge-service-data-api.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=servicodados-ibge-gov-br%2Fmalha#inspect)
+[Platform directory](../../../docs/platforms/ibge.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=servicodados-ibge-gov-br%2Fmalha#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

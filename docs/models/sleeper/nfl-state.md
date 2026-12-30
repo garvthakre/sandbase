@@ -1,4 +1,4 @@
-# Sleeper Nfl State API: pricing, parameters and code examples
+# Sleeper NFL State API: pricing, parameters and code examples
 
 `sleeper/nfl-state` · data API · Sleeper · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

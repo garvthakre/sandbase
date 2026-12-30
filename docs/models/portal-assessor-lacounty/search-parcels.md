@@ -1,8 +1,8 @@
-# Los Angeles County Assessor Portal Search Parcels API: pricing, parameters and code examples
+# Los Angeles County Assessor Search Parcels API: pricing, parameters and code examples
 
-`portal-assessor-lacounty/search-parcels` · data API · Los Angeles County Assessor Portal · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`portal-assessor-lacounty/search-parcels` · data API · Los Angeles County Assessor · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/los-angeles-county-assessor-portal.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=portal-assessor-lacounty%2Fsearch-parcels#inspect)
+[Platform directory](../../../docs/platforms/los-angeles-county-assessor.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=portal-assessor-lacounty%2Fsearch-parcels#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

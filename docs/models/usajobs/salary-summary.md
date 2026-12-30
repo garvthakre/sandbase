@@ -1,8 +1,8 @@
-# USAJOBS federal job announcements Salary Summary API: pricing, parameters and code examples
+# USAJOBS Salary Summary API: pricing, parameters and code examples
 
-`usajobs/salary-summary` · data API · USAJOBS federal job announcements · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`usajobs/salary-summary` · data API · USAJOBS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/usajobs-federal-job-announcements.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=usajobs%2Fsalary-summary#inspect)
+[Platform directory](../../../docs/platforms/usajobs.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=usajobs%2Fsalary-summary#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

@@ -1,8 +1,8 @@
-# fueleconomy.gov vehicle fuel economy Search API: pricing, parameters and code examples
+# FuelEconomy.gov Search API: pricing, parameters and code examples
 
-`fueleconomy/search` · data API · fueleconomy.gov vehicle fuel economy · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`fueleconomy/search` · data API · FuelEconomy.gov · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/fueleconomy-gov-vehicle-fuel-economy.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=fueleconomy%2Fsearch#inspect)
+[Platform directory](../../../docs/platforms/fueleconomy-gov.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=fueleconomy%2Fsearch#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

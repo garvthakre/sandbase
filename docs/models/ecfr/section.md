@@ -1,8 +1,8 @@
-# eCFR (Code of Federal Regulations) Section API: pricing, parameters and code examples
+# eCFR Section API: pricing, parameters and code examples
 
-`ecfr/section` · data API · eCFR (Code of Federal Regulations) · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`ecfr/section` · data API · eCFR · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/ecfr-code-of-federal-regulations.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=ecfr%2Fsection#inspect)
+[Platform directory](../../../docs/platforms/ecfr.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=ecfr%2Fsection#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

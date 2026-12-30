@@ -1,8 +1,8 @@
-# German insolvency notices Get Case Notices API: pricing, parameters and code examples
+# Insolvenzbekanntmachungen Get Case Notices API: pricing, parameters and code examples
 
-`neu-insolvenzbekanntmachungen-de/get-case-notices` · data API · German insolvency notices · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`neu-insolvenzbekanntmachungen-de/get-case-notices` · data API · Insolvenzbekanntmachungen · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/german-insolvency-notices.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=neu-insolvenzbekanntmachungen-de%2Fget-case-notices#inspect)
+[Platform directory](../../../docs/platforms/insolvenzbekanntmachungen.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=neu-insolvenzbekanntmachungen-de%2Fget-case-notices#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

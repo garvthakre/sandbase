@@ -1,8 +1,8 @@
-# WordPress.org Plugin & Theme Registry Get Plugin API: pricing, parameters and code examples
+# WordPress.org Get Plugin API: pricing, parameters and code examples
 
-`wordpress/get-plugin` · data API · WordPress.org Plugin & Theme Registry · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`wordpress/get-plugin` · data API · WordPress.org · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/wordpress-org-plugin-theme-registry.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=wordpress%2Fget-plugin#inspect)
+[Platform directory](../../../docs/platforms/wordpress-org.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=wordpress%2Fget-plugin#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

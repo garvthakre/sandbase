@@ -1,8 +1,8 @@
-# Federal Court of Appeal Decisions Get Decision API: pricing, parameters and code examples
+# Federal Court of Appeal Get Decision API: pricing, parameters and code examples
 
-`decisions-fca-caf-gc-ca/get-decision` · data API · Federal Court of Appeal Decisions · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`decisions-fca-caf-gc-ca/get-decision` · data API · Federal Court of Appeal · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/federal-court-of-appeal-decisions.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=decisions-fca-caf-gc-ca%2Fget-decision#inspect)
+[Platform directory](../../../docs/platforms/federal-court-of-appeal.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=decisions-fca-caf-gc-ca%2Fget-decision#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

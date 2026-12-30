@@ -1,8 +1,8 @@
-# Utah business registry List Lookup Values API: pricing, parameters and code examples
+# Utah Business Registration List Lookup Values API: pricing, parameters and code examples
 
-`businessregistration-utah/list-lookup-values` · data API · Utah business registry · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`businessregistration-utah/list-lookup-values` · data API · Utah Business Registration · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/utah-business-registry.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=businessregistration-utah%2Flist-lookup-values#inspect)
+[Platform directory](../../../docs/platforms/utah-business-registration.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=businessregistration-utah%2Flist-lookup-values#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

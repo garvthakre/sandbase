@@ -1,8 +1,8 @@
-# Unity Engine Docs, Releases & Packages List Doc Products API: pricing, parameters and code examples
+# Unity List Doc Products API: pricing, parameters and code examples
 
-`unity/list-doc-products` · data API · Unity Engine Docs, Releases & Packages · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`unity/list-doc-products` · data API · Unity · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/unity-engine-docs-releases-packages.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=unity%2Flist-doc-products#inspect)
+[Platform directory](../../../docs/platforms/unity.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=unity%2Flist-doc-products#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

@@ -1,4 +1,4 @@
-# OpenCVE Search Cves API: pricing, parameters and code examples
+# OpenCVE Search CVEs API: pricing, parameters and code examples
 
 `opencve/search-cves` · data API · OpenCVE · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Cito Ufc Bout Stats API: pricing, parameters and code examples
+# Cito UFC Bout Stats API: pricing, parameters and code examples
 
 `cito/ufc-bout-stats` · data API · Cito · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

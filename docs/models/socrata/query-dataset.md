@@ -1,8 +1,8 @@
-# Socrata open-data portals Query Dataset API: pricing, parameters and code examples
+# Socrata Query Dataset API: pricing, parameters and code examples
 
-`socrata/query-dataset` · data API · Socrata open-data portals · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`socrata/query-dataset` · data API · Socrata · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/socrata-open-data-portals.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=socrata%2Fquery-dataset#inspect)
+[Platform directory](../../../docs/platforms/socrata.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=socrata%2Fquery-dataset#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

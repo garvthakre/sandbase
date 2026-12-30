@@ -1,8 +1,8 @@
-# Remotive remote jobs Categories API: pricing, parameters and code examples
+# Remotive Categories API: pricing, parameters and code examples
 
-`remotive/categories` · data API · Remotive remote jobs · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`remotive/categories` · data API · Remotive · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/remotive-remote-jobs.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=remotive%2Fcategories#inspect)
+[Platform directory](../../../docs/platforms/remotive.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=remotive%2Fcategories#inspect)
 
 **Price:** variable (reference: $0.001) · **Modes:** sync
 

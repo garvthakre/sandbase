@@ -1,8 +1,8 @@
-# Notion Docs, Help Center, Api Changelog API: pricing, parameters and code examples
+# Notion API Changelog API: pricing, parameters and code examples
 
-`notion/api-changelog` · data API · Notion Docs, Help Center, · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`notion/api-changelog` · data API · Notion · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/notion-docs-help-center.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=notion%2Fapi-changelog#inspect)
+[Platform directory](../../../docs/platforms/notion.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=notion%2Fapi-changelog#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

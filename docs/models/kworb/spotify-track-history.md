@@ -1,8 +1,8 @@
-# Kworb music charts Spotify Track History API: pricing, parameters and code examples
+# Kworb Spotify Track History API: pricing, parameters and code examples
 
-`kworb/spotify-track-history` · data API · Kworb music charts · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`kworb/spotify-track-history` · data API · Kworb · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/kworb-music-charts.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=kworb%2Fspotify-track-history#inspect)
+[Platform directory](../../../docs/platforms/kworb.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=kworb%2Fspotify-track-history#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

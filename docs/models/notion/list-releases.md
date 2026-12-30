@@ -1,8 +1,8 @@
-# Notion Docs, Help Center, List Releases API: pricing, parameters and code examples
+# Notion List Releases API: pricing, parameters and code examples
 
-`notion/list-releases` · data API · Notion Docs, Help Center, · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`notion/list-releases` · data API · Notion · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/notion-docs-help-center.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=notion%2Flist-releases#inspect)
+[Platform directory](../../../docs/platforms/notion.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=notion%2Flist-releases#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

@@ -1,8 +1,8 @@
-# TED (Tenders Electronic Daily) Search Notices API: pricing, parameters and code examples
+# TED Search Notices API: pricing, parameters and code examples
 
-`ted-europa-eu/search-notices` · data API · TED (Tenders Electronic Daily) · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`ted-europa-eu/search-notices` · data API · TED · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/ted-tenders-electronic-daily.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=ted-europa-eu%2Fsearch-notices#inspect)
+[Platform directory](../../../docs/platforms/ted.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=ted-europa-eu%2Fsearch-notices#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

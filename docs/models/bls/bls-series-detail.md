@@ -1,8 +1,8 @@
-# BLS labor statistics Bls Series Detail API: pricing, parameters and code examples
+# BLS Series Detail API: pricing, parameters and code examples
 
-`bls/bls-series-detail` · data API · BLS labor statistics · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`bls/bls-series-detail` · data API · BLS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/bls-labor-statistics.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=bls%2Fbls-series-detail#inspect)
+[Platform directory](../../../docs/platforms/bls.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=bls%2Fbls-series-detail#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

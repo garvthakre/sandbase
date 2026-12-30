@@ -1,8 +1,8 @@
-# Google Cloud SKU list prices Sku Group API: pricing, parameters and code examples
+# Google Cloud SKU Group API: pricing, parameters and code examples
 
-`cloudbilling-googleapis/sku-group` · data API · Google Cloud SKU list prices · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`cloudbilling-googleapis/sku-group` · data API · Google Cloud · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/google-cloud-sku-list-prices.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=cloudbilling-googleapis%2Fsku-group#inspect)
+[Platform directory](../../../docs/platforms/google-cloud.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=cloudbilling-googleapis%2Fsku-group#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

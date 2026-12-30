@@ -1,8 +1,8 @@
-# FMCSA SAFER and SMS carrier registry Get Sms Safety Records API: pricing, parameters and code examples
+# FMCSA SAFER Get Sms Safety Records API: pricing, parameters and code examples
 
-`safer-fmcsa-dot/get-sms-safety-records` · data API · FMCSA SAFER and SMS carrier registry · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`safer-fmcsa-dot/get-sms-safety-records` · data API · FMCSA SAFER · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/fmcsa-safer-and-sms-carrier-registry.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=safer-fmcsa-dot%2Fget-sms-safety-records#inspect)
+[Platform directory](../../../docs/platforms/fmcsa-safer.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=safer-fmcsa-dot%2Fget-sms-safety-records#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

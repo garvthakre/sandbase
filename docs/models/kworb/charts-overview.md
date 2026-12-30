@@ -1,8 +1,8 @@
-# Kworb music charts Overview API: pricing, parameters and code examples
+# Kworb Overview API: pricing, parameters and code examples
 
-`kworb/charts-overview` · data API · Kworb music charts · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`kworb/charts-overview` · data API · Kworb · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/kworb-music-charts.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=kworb%2Fcharts-overview#inspect)
+[Platform directory](../../../docs/platforms/kworb.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=kworb%2Fcharts-overview#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

@@ -1,8 +1,8 @@
-# Federal Court of Canada Decisions Search Decisions API: pricing, parameters and code examples
+# Federal Court of Canada Search Decisions API: pricing, parameters and code examples
 
-`decisions-fct-cf-gc-ca/search-decisions` · data API · Federal Court of Canada Decisions · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`decisions-fct-cf-gc-ca/search-decisions` · data API · Federal Court of Canada · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/federal-court-of-canada-decisions.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=decisions-fct-cf-gc-ca%2Fsearch-decisions#inspect)
+[Platform directory](../../../docs/platforms/federal-court-of-canada.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=decisions-fct-cf-gc-ca%2Fsearch-decisions#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

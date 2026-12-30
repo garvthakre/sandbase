@@ -1,8 +1,8 @@
-# Vietnam Government Portal (Chinhphu.vn) Get Legal Document API: pricing, parameters and code examples
+# Chinhphu.vn Get Legal Document API: pricing, parameters and code examples
 
-`chinhphu-vn/get-legal-document` · data API · Vietnam Government Portal (Chinhphu.vn) · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`chinhphu-vn/get-legal-document` · data API · Chinhphu.vn · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/vietnam-government-portal-chinhphu-vn.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=chinhphu-vn%2Fget-legal-document#inspect)
+[Platform directory](../../../docs/platforms/chinhphu-vn.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=chinhphu-vn%2Fget-legal-document#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

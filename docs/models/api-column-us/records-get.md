@@ -1,8 +1,8 @@
-# Column public notices Records Get API: pricing, parameters and code examples
+# Column Records Get API: pricing, parameters and code examples
 
-`api-column-us/records-get` · data API · Column public notices · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`api-column-us/records-get` · data API · Column · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/column-public-notices.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=api-column-us%2Frecords-get#inspect)
+[Platform directory](../../../docs/platforms/column.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=api-column-us%2Frecords-get#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

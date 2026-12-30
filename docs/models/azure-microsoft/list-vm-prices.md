@@ -1,8 +1,8 @@
-# Azure retail pricing List Vm Prices API: pricing, parameters and code examples
+# Microsoft Azure List Vm Prices API: pricing, parameters and code examples
 
-`azure-microsoft/list-vm-prices` · data API · Azure retail pricing · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`azure-microsoft/list-vm-prices` · data API · Microsoft Azure · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/azure-retail-pricing.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=azure-microsoft%2Flist-vm-prices#inspect)
+[Platform directory](../../../docs/platforms/microsoft-azure.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=azure-microsoft%2Flist-vm-prices#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

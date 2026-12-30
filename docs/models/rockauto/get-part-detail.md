@@ -1,8 +1,8 @@
-# RockAuto parts catalog Get Part Detail API: pricing, parameters and code examples
+# RockAuto Get Part Detail API: pricing, parameters and code examples
 
-`rockauto/get-part-detail` · data API · RockAuto parts catalog · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`rockauto/get-part-detail` · data API · RockAuto · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/rockauto-parts-catalog.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=rockauto%2Fget-part-detail#inspect)
+[Platform directory](../../../docs/platforms/rockauto.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=rockauto%2Fget-part-detail#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

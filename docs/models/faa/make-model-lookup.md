@@ -1,8 +1,8 @@
-# FAA public records Make Model Lookup API: pricing, parameters and code examples
+# FAA Make Model Lookup API: pricing, parameters and code examples
 
-`faa/make-model-lookup` · data API · FAA public records · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`faa/make-model-lookup` · data API · FAA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/faa-public-records.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=faa%2Fmake-model-lookup#inspect)
+[Platform directory](../../../docs/platforms/faa.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=faa%2Fmake-model-lookup#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

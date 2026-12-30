@@ -1,8 +1,8 @@
-# California Legislative Information Code Article API: pricing, parameters and code examples
+# California LegInfo Code Article API: pricing, parameters and code examples
 
-`leginfo-legislature-ca/code-article` · data API · California Legislative Information · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`leginfo-legislature-ca/code-article` · data API · California LegInfo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/california-legislative-information.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=leginfo-legislature-ca%2Fcode-article#inspect)
+[Platform directory](../../../docs/platforms/california-leginfo.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=leginfo-legislature-ca%2Fcode-article#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

@@ -1,8 +1,8 @@
-# East Baton Rouge Parish open data Building Permits Get Permit API: pricing, parameters and code examples
+# Open Data BR Building Permits Get Permit API: pricing, parameters and code examples
 
-`data-brla/building-permits-get-permit` · data API · East Baton Rouge Parish open data · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`data-brla/building-permits-get-permit` · data API · Open Data BR · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/east-baton-rouge-parish-open-data.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=data-brla%2Fbuilding-permits-get-permit#inspect)
+[Platform directory](../../../docs/platforms/open-data-br.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=data-brla%2Fbuilding-permits-get-permit#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

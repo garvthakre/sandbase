@@ -1,8 +1,8 @@
-# Ollama model library Model Tags API: pricing, parameters and code examples
+# Ollama Model Tags API: pricing, parameters and code examples
 
-`ollama/model-tags` · data API · Ollama model library · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`ollama/model-tags` · data API · Ollama · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/ollama-model-library.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=ollama%2Fmodel-tags#inspect)
+[Platform directory](../../../docs/platforms/ollama.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=ollama%2Fmodel-tags#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

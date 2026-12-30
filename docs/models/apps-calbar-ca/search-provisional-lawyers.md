@@ -1,8 +1,8 @@
-# State Bar of California Attorney Search Provisional Lawyers API: pricing, parameters and code examples
+# State Bar of California Provisional Lawyers API: pricing, parameters and code examples
 
-`apps-calbar-ca/search-provisional-lawyers` · data API · State Bar of California Attorney Search · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`apps-calbar-ca/search-provisional-lawyers` · data API · State Bar of California · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/state-bar-of-california-attorney-search.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=apps-calbar-ca%2Fsearch-provisional-lawyers#inspect)
+[Platform directory](../../../docs/platforms/state-bar-of-california.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=apps-calbar-ca%2Fsearch-provisional-lawyers#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

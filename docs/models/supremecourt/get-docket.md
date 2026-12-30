@@ -1,8 +1,8 @@
-# Supreme Court of the United States Get Docket API: pricing, parameters and code examples
+# U.S. Supreme Court Get Docket API: pricing, parameters and code examples
 
-`supremecourt/get-docket` · data API · Supreme Court of the United States · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`supremecourt/get-docket` · data API · U.S. Supreme Court · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/supreme-court-of-the-united-states.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=supremecourt%2Fget-docket#inspect)
+[Platform directory](../../../docs/platforms/u-s-supreme-court.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=supremecourt%2Fget-docket#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

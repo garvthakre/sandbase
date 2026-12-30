@@ -1,8 +1,8 @@
-# Azure retail pricing Get Avd Pricing API: pricing, parameters and code examples
+# Microsoft Azure Get Avd Pricing API: pricing, parameters and code examples
 
-`azure-microsoft/get-avd-pricing` · data API · Azure retail pricing · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`azure-microsoft/get-avd-pricing` · data API · Microsoft Azure · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/azure-retail-pricing.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=azure-microsoft%2Fget-avd-pricing#inspect)
+[Platform directory](../../../docs/platforms/microsoft-azure.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=azure-microsoft%2Fget-avd-pricing#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

@@ -1,8 +1,8 @@
-# Australian Food Composition Database List Nutrients API: pricing, parameters and code examples
+# Australian Food Database List Nutrients API: pricing, parameters and code examples
 
-`afcd-foodstandards-gov-au/list-nutrients` · data API · Australian Food Composition Database · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`afcd-foodstandards-gov-au/list-nutrients` · data API · Australian Food Database · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/australian-food-composition-database.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=afcd-foodstandards-gov-au%2Flist-nutrients#inspect)
+[Platform directory](../../../docs/platforms/australian-food-database.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=afcd-foodstandards-gov-au%2Flist-nutrients#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

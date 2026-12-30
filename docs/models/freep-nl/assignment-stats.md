@@ -1,8 +1,8 @@
-# Freep interim assignments Assignment Stats API: pricing, parameters and code examples
+# Freep Assignment Stats API: pricing, parameters and code examples
 
-`freep-nl/assignment-stats` · data API · Freep interim assignments · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`freep-nl/assignment-stats` · data API · Freep · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/freep-interim-assignments.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=freep-nl%2Fassignment-stats#inspect)
+[Platform directory](../../../docs/platforms/freep.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=freep-nl%2Fassignment-stats#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

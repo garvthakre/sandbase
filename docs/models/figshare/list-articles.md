@@ -1,8 +1,8 @@
-# Figshare (figshare.com) List Articles API: pricing, parameters and code examples
+# Figshare List Articles API: pricing, parameters and code examples
 
-`figshare/list-articles` · data API · Figshare (figshare.com) · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`figshare/list-articles` · data API · Figshare · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/figshare-figshare-com.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=figshare%2Flist-articles#inspect)
+[Platform directory](../../../docs/platforms/figshare.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=figshare%2Flist-articles#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

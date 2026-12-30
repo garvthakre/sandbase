@@ -1,8 +1,8 @@
-# Framer Marketplace Templates & Plugins List Templates API: pricing, parameters and code examples
+# Framer Marketplace List Templates API: pricing, parameters and code examples
 
-`framer/list-templates` · data API · Framer Marketplace Templates & Plugins · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`framer/list-templates` · data API · Framer Marketplace · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/framer-marketplace-templates-plugins.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=framer%2Flist-templates#inspect)
+[Platform directory](../../../docs/platforms/framer-marketplace.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=framer%2Flist-templates#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

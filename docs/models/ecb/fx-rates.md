@@ -1,4 +1,4 @@
-# ECB Fx Rates API: pricing, parameters and code examples
+# ECB FX Rates API: pricing, parameters and code examples
 
 `ecb/fx-rates` · data API · European Central Bank · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

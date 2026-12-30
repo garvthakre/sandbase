@@ -1,4 +1,4 @@
-# RIPE NCC / RIPEstat Lookup Ip API: pricing, parameters and code examples
+# RIPE NCC / RIPEstat Lookup IP API: pricing, parameters and code examples
 
 `ripe/lookup-ip` · data API · RIPE NCC / RIPEstat · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

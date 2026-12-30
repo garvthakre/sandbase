@@ -1,8 +1,8 @@
-# FINRA bond, equity short Bond Price History API: pricing, parameters and code examples
+# FINRA Bond Price History API: pricing, parameters and code examples
 
-`finra/bond-price-history` · data API · FINRA bond, equity short · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`finra/bond-price-history` · data API · FINRA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/finra-bond-equity-short.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=finra%2Fbond-price-history#inspect)
+[Platform directory](../../../docs/platforms/finra.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=finra%2Fbond-price-history#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

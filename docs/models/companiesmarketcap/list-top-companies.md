@@ -1,8 +1,8 @@
-# CompaniesMarketCap Global Directory List Top Companies API: pricing, parameters and code examples
+# CompaniesMarketCap List Top Companies API: pricing, parameters and code examples
 
-`companiesmarketcap/list-top-companies` · data API · CompaniesMarketCap Global Directory · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`companiesmarketcap/list-top-companies` · data API · CompaniesMarketCap · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/companiesmarketcap-global-directory.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=companiesmarketcap%2Flist-top-companies#inspect)
+[Platform directory](../../../docs/platforms/companiesmarketcap.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=companiesmarketcap%2Flist-top-companies#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

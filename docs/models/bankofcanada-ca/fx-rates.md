@@ -1,4 +1,4 @@
-# Bank of Canada Fx Rates API: pricing, parameters and code examples
+# Bank of Canada FX Rates API: pricing, parameters and code examples
 
 `bankofcanada-ca/fx-rates` · data API · Bank of Canada · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,8 +1,8 @@
-# Paycom career pages Search API: pricing, parameters and code examples
+# Paycom Search API: pricing, parameters and code examples
 
-`paycomonline/search` · data API · Paycom career pages · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`paycomonline/search` · data API · Paycom · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/paycom-career-pages.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=paycomonline%2Fsearch#inspect)
+[Platform directory](../../../docs/platforms/paycom.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=paycomonline%2Fsearch#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

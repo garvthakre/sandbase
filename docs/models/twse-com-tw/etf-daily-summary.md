@@ -1,4 +1,4 @@
-# Taiwan Stock Exchange Etf Daily Summary API: pricing, parameters and code examples
+# Taiwan Stock Exchange ETF Daily Summary API: pricing, parameters and code examples
 
 `twse-com-tw/etf-daily-summary` · data API · Taiwan Stock Exchange · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

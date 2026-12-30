@@ -1,8 +1,8 @@
-# Pinpoint careers sites Postings API: pricing, parameters and code examples
+# Pinpoint Postings API: pricing, parameters and code examples
 
-`pinpointhq/postings` · data API · Pinpoint careers sites · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`pinpointhq/postings` · data API · Pinpoint · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/pinpoint-careers-sites.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=pinpointhq%2Fpostings#inspect)
+[Platform directory](../../../docs/platforms/pinpoint.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=pinpointhq%2Fpostings#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

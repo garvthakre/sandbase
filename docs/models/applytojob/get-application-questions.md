@@ -1,8 +1,8 @@
-# JazzHR job boards (applytojob.com) Get Application Questions API: pricing, parameters and code examples
+# JazzHR Get Application Questions API: pricing, parameters and code examples
 
-`applytojob/get-application-questions` · data API · JazzHR job boards (applytojob.com) · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`applytojob/get-application-questions` · data API · JazzHR · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/jazzhr-job-boards-applytojob-com.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=applytojob%2Fget-application-questions#inspect)
+[Platform directory](../../../docs/platforms/jazzhr.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=applytojob%2Fget-application-questions#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

@@ -1,8 +1,8 @@
-# Office of the US Trade Representative Get Document API: pricing, parameters and code examples
+# USTR Get Document API: pricing, parameters and code examples
 
-`ustr/get-document` · data API · Office of the US Trade Representative · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`ustr/get-document` · data API · USTR · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/office-of-the-us-trade-representative.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=ustr%2Fget-document#inspect)
+[Platform directory](../../../docs/platforms/ustr.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=ustr%2Fget-document#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

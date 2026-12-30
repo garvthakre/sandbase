@@ -1,8 +1,8 @@
-# IP Australia trade mark search Trademarks API: pricing, parameters and code examples
+# IP Australia Trademarks API: pricing, parameters and code examples
 
-`search-ipaustralia-gov-au/search-trademarks` · data API · IP Australia trade mark search · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`search-ipaustralia-gov-au/search-trademarks` · data API · IP Australia · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/ip-australia-trade-mark-search.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=search-ipaustralia-gov-au%2Fsearch-trademarks#inspect)
+[Platform directory](../../../docs/platforms/ip-australia.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=search-ipaustralia-gov-au%2Fsearch-trademarks#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

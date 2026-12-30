@@ -1,4 +1,4 @@
-# Hunter Discover Ai API: pricing, parameters and code examples
+# Hunter Discover AI API: pricing, parameters and code examples
 
 `hunter/discover-ai` · data API · Hunter · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

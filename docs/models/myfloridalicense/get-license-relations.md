@@ -1,8 +1,8 @@
-# Florida DBPR licensing registry Get License Relations API: pricing, parameters and code examples
+# MyFloridaLicense Get License Relations API: pricing, parameters and code examples
 
-`myfloridalicense/get-license-relations` · data API · Florida DBPR licensing registry · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`myfloridalicense/get-license-relations` · data API · MyFloridaLicense · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/florida-dbpr-licensing-registry.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=myfloridalicense%2Fget-license-relations#inspect)
+[Platform directory](../../../docs/platforms/myfloridalicense.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=myfloridalicense%2Fget-license-relations#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

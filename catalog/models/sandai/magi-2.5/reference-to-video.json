@@ -1,0 +1,223 @@
+{
+  "name": "sandai/magi-2.5/reference-to-video",
+  "display_name": "MAGI-2.5 Reference to Video",
+  "type": "video",
+  "vendor": "Sand AI",
+  "vendor_slug": "sandai",
+  "description": "MAGI-2.5 by Sand AI creates a 1080p video of 4 to 30 seconds with native audio, guided by up to 10 reference images, 5 video clips and 5 audio clips.",
+  "tags": [
+    "reference-to-video"
+  ],
+  "capabilities": [
+    "reference-to-video"
+  ],
+  "modes": [
+    "async"
+  ],
+  "default_mode": "async",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "get_run": "GET /v1/run/{id}"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "prompt"
+    ],
+    "properties": {
+      "seed": {
+        "type": "integer",
+        "title": "Seed",
+        "maximum": 4294967295,
+        "minimum": 0,
+        "description": "Random seed for reproducibility (0-4294967295). Omit for a random seed."
+      },
+      "audios": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "title": "Reference Audio",
+        "maxItems": 10,
+        "description": "Up to 10 WAV/MP3 files or URLs, 2-30 s each and 30 s in total, up to 15 MB each."
+      },
+      "images": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "title": "Reference Images",
+        "examples": [
+          [
+            "https://static.sandbase.ai/examples/94ba4c38-bc28-44a1-bbd9-5db094b2f2ba/input/7776cdf0-68b2-462e-83f6-6310d30cfc91.png"
+          ]
+        ],
+        "maxItems": 50,
+        "description": "Up to 50 images (upload or public HTTPS URL), each under 30 MB."
+      },
+      "prompt": {
+        "type": "string",
+        "title": "Prompt",
+        "examples": [
+          "A hand reaches in and lifts the lemonade bottle from @Image1, ice clinking. Sound: glass clink and fizz."
+        ],
+        "maxLength": 20000,
+        "description": "Describe how to use the references, the scene, motion and sound."
+      },
+      "videos": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "title": "Reference Videos",
+        "maxItems": 10,
+        "description": "Up to 10 MP4/MOV files or URLs, 2-30 s each and 30 s in total, up to 200 MB each. Input video is billed at $0.048 per second."
+      },
+      "duration": {
+        "type": "integer",
+        "title": "Duration",
+        "default": 5,
+        "maximum": 30,
+        "minimum": 4,
+        "examples": [
+          4
+        ],
+        "description": "Output video duration in seconds (4-30). Billed per second."
+      },
+      "resolution": {
+        "enum": [
+          "1080p"
+        ],
+        "type": "string",
+        "title": "Resolution",
+        "default": "1080p",
+        "description": "Output resolution. MAGI-2.5 renders 1080p only."
+      },
+      "aspect_ratio": {
+        "enum": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "type": "string",
+        "title": "Aspect Ratio",
+        "default": "16:9",
+        "description": "Output aspect ratio."
+      },
+      "generate_audio": {
+        "type": "boolean",
+        "title": "Generate Audio",
+        "default": true,
+        "description": "Generate a native audio track with the video. Included in the price."
+      }
+    }
+  },
+  "response_schema": {
+    "type": "object",
+    "title": "GenerationResponse",
+    "required": [
+      "id",
+      "status"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "Unique identifier for the generation task."
+      },
+      "error": {
+        "type": "string",
+        "description": "Error message if the task failed. Empty on success."
+      },
+      "model": {
+        "type": "string",
+        "description": "Model ID used for the prediction."
+      },
+      "status": {
+        "enum": [
+          "pending",
+          "running",
+          "completed",
+          "failed",
+          "timeout"
+        ],
+        "type": "string",
+        "description": "Status of the task: pending, running, completed, failed, or timeout."
+      },
+      "outputs": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "title": "OutputItem",
+          "required": [
+            "url"
+          ],
+          "properties": {
+            "url": {
+              "type": "string",
+              "examples": [
+                "https://static.sandbase.ai/examples/94ba4c38-bc28-44a1-bbd9-5db094b2f2ba/output/fbdb48f4-55bd-4442-befa-5060f22bed83.mp4"
+              ],
+              "description": "The URL where the generated content can be downloaded from."
+            },
+            "content_type": {
+              "type": "string",
+              "description": "The MIME type of the output file."
+            }
+          }
+        },
+        "description": "Array of generated content. Empty when status is not completed."
+      }
+    }
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "(params.duration ?? 5) * 0.08 + (len(params.videos ?? []) > 0 ? (media_duration(params.videos) ?? 30.0) : 0.0) * 0.048",
+    "formula_variables": [
+      "params.duration",
+      "params.videos"
+    ],
+    "reference_price": 0.4
+  },
+  "examples": [
+    {
+      "input": {
+        "duration": 4,
+        "images": [
+          "https://static.sandbase.ai/examples/94ba4c38-bc28-44a1-bbd9-5db094b2f2ba/input/7776cdf0-68b2-462e-83f6-6310d30cfc91.png"
+        ],
+        "prompt": "A hand reaches in and lifts the lemonade bottle from @Image1, ice clinking. Sound: glass clink and fizz."
+      },
+      "output": [
+        {
+          "poster": "https://static.sandbase.ai/examples/94ba4c38-bc28-44a1-bbd9-5db094b2f2ba/output/d346d510-2154-4bc7-831f-ca9cbb0e752e.jpg",
+          "url": "https://static.sandbase.ai/examples/94ba4c38-bc28-44a1-bbd9-5db094b2f2ba/output/fbdb48f4-55bd-4442-befa-5060f22bed83.mp4"
+        }
+      ],
+      "default": true
+    },
+    {
+      "input": {
+        "duration": 4,
+        "prompt": "Keep the coastline and camera move of @Video1, but at sunset with golden light. Sound: surf and distant gulls.",
+        "videos": [
+          "https://static.sandbase.ai/examples/f1b829af-1b5b-463c-b912-646118e17a85/input/395ff3d5-de77-46a0-8cfd-be85675c67ec.mp4"
+        ]
+      },
+      "output": [
+        {
+          "poster": "https://static.sandbase.ai/examples/f1b829af-1b5b-463c-b912-646118e17a85/output/c230a190-96cb-47e6-ad5b-8fc03348d4dc.jpg",
+          "url": "https://static.sandbase.ai/examples/f1b829af-1b5b-463c-b912-646118e17a85/output/8b622f13-012c-4e0c-b0f1-3aa07c1ab0e8.mp4"
+        }
+      ]
+    }
+  ],
+  "readme": "# MAGI-2.5 Reference to Video\nMAGI-2.5 reference-to-video API by Sand AI: guide a 1080p video of 4 to 30 seconds with up to 50 reference images, 10 videos and 10 audio clips, to keep a character, a location, a camera move or a voice consistent. Sound is generated with the picture. Use it through SandBase with one API key and pay per second of output.\n## Quickstart\n```bash\ncurl https://api.sandbase.ai/v1/run \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"model\": \"sandai/magi-2.5/reference-to-video\",\n    \"prompt\": \"Use the woman in image 1 as the lead and keep her face, hair and outfit the same. She walks into a sunlit flower market, picks up white tulips, turns to the camera and says: \\\"These are for you.\\\" Slow tracking shot. Sound: soft market chatter and her voice from audio 1.\",\n    \"images\": [\n      \"https://example.com/character.jpg\"\n    ],\n    \"audios\": [\n      \"https://example.com/voice.wav\"\n    ],\n    \"duration\": 5,\n    \"aspect_ratio\": \"16:9\"\n  }'\n```\nThe response contains an `id`. Poll the run every 10 seconds until `status` is `completed`, then download `outputs[0].url`:\n```bash\ncurl https://api.sandbase.ai/v1/run/$RUN_ID \\\n  -H \"Authorization: Bearer $SANDBASE_API_KEY\"\n```\nStop polling when `status` is `failed` and read the error message. You can also run the same request in the Playground on this page without writing code.\n## Fields\n| Field | Type | Default | Notes |\n|---|---|---|---|\n| `prompt` | string, required | — | Describe how to use the references, the scene, motion and sound. |\n| `images` | string[] (≤50) | — | Up to 50 images (upload or public HTTPS URL), each under 30 MB. |\n| `videos` | string[] (≤10) | — | Up to 10 MP4/MOV files or URLs, 2-30 s each and 30 s in total, up to 200 MB each. |\n| `audios` | string[] (≤10) | — | Up to 10 WAV/MP3 files or URLs, 2-30 s each and 30 s in total, up to 15 MB each. |\n| `duration` | integer 4–30 | 5 | Output video duration in seconds (4-30). Billed per second. |\n| `aspect_ratio` | `16:9` / `9:16` / `1:1` / `4:3` / `3:4` / `21:9` | 16:9 | Output aspect ratio. |\n| `resolution` | `1080p` | 1080p | Output resolution. MAGI-2.5 renders 1080p only. |\n| `generate_audio` | boolean | true | Generate a native audio track with the video. Included in the price. |\n| `seed` | integer 0–4294967295 | random | Random seed for reproducibility (0-4294967295). Omit for a random seed. |\n## Prompt tips\n- Refer to each reference by type and order: image 1, image 2, video 1, audio 1.\n- Say what each reference controls, for example `keep the face and outfit from image 1`, `use the location in image 2`, `follow the camera move in video 1` or `use the voice in audio 1`.\n- Use clear, well-lit reference images of the character and the location, and describe them in the prompt as well.\n- Keep one or two actions and one camera move per clip, and put spoken lines in quotes.\n- References cannot be combined with a first or last frame. To start from a specific image, use [MAGI-2.5 Image to Video](/models/sandai/magi-2.5/image-to-video).\n## Billing\n$0.08 per second of output video, with native audio included in the price, plus $0.048 per second of reference video you send in `videos`. Reference images and audio are free (images for a limited time). Resolution is fixed at 1080p. Failed runs are not billed.\n| Output length | Price |\n|---|---|\n| 4s | $0.32 |\n| 5s (default) | $0.40 |\n| 10s | $0.80 |\n| 30s | $2.40 |\n| 5s output + 10s of reference video | $0.88 |\n## FAQ\n### How many reference files can I use?\nUp to 50 images, 10 videos and 10 audio clips in one request. Each video or audio clip must be 2 to 30 seconds long, and all clips of one type together at most 30 seconds. Reference videos are billed at $0.048 per second of their total length; reference images and audio are free.\n### Which file formats are supported?\nImages: JPEG, PNG, WebP and other common formats under 30 MB. Videos: MP4 or MOV up to 200 MB. Audio: WAV or MP3 up to 15 MB. Upload them in the Playground or pass public HTTPS URLs.\n### How long can a MAGI-2.5 video be?\nAny whole number of seconds from 4 to 30, set with `duration`. The video is rendered at 1080p and 25 fps in one of six aspect ratios: 16:9, 9:16, 1:1, 4:3, 3:4 or 21:9.\n### Does MAGI-2.5 generate sound?\nYes. Dialogue, sound effects, ambience and music are generated together with the picture. Set `generate_audio` to `false` for a silent video; the price is the same.\n### How is MAGI-2.5 billed?\n$0.08 per second of output video, from your SandBase balance. A 5-second clip costs $0.40 and a 30-second clip $2.40, plus $0.048 per second of reference video. Failed runs, including ones rejected by content moderation, are not billed.\n## Other MAGI-2.5 modes\n- [MAGI-2.5 Text to Video](/models/sandai/magi-2.5/text-to-video)\n- [MAGI-2.5 Image to Video](/models/sandai/magi-2.5/image-to-video)\n- [MAGI-2.5, all inputs](/models/sandai/magi-2.5)\n- [MAGI-2](/models/sandai/magi-2): the previous generation, also on the Ark compatible and Sand AI native APIs.\n",
+  "cover_url": "https://static.sandbase.ai/collections/2026/12/9b569dac-cdfb-4649-94a2-0947cf110650.jpg",
+  "page_url": "https://www.sandbase.ai/model/sandai/magi-2.5/reference-to-video",
+  "published_at": "2026-12-28T00:00:00Z",
+  "created_at": "2026-12-30T03:28:43.462Z"
+}

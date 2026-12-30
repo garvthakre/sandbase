@@ -1,8 +1,8 @@
-# Washington L&I contractor registrations Get License API: pricing, parameters and code examples
+# Washington L&I Get License API: pricing, parameters and code examples
 
-`data-wa/get-license` · data API · Washington L&I contractor registrations · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`data-wa/get-license` · data API · Washington L&I · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/washington-l-i-contractor-registrations.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=data-wa%2Fget-license#inspect)
+[Platform directory](../../../docs/platforms/washington-l-i.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=data-wa%2Fget-license#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

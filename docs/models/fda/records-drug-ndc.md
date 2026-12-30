@@ -1,4 +1,4 @@
-# FDA Records Drug Ndc API: pricing, parameters and code examples
+# FDA Records Drug NDC API: pricing, parameters and code examples
 
 `fda/records-drug-ndc` · data API · FDA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

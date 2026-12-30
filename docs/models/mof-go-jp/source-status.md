@@ -1,8 +1,8 @@
-# Japan MOF sanctions list and JGB yields Source Status API: pricing, parameters and code examples
+# Ministry of Finance Japan Source Status API: pricing, parameters and code examples
 
-`mof-go-jp/source-status` · data API · Japan MOF sanctions list and JGB yields · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`mof-go-jp/source-status` · data API · Ministry of Finance Japan · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/japan-mof-sanctions-list-and-jgb-yields.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=mof-go-jp%2Fsource-status#inspect)
+[Platform directory](../../../docs/platforms/ministry-of-finance-japan.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=mof-go-jp%2Fsource-status#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

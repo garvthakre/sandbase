@@ -1,8 +1,8 @@
-# DataSF open data portal Building Permits Contractor Activity API: pricing, parameters and code examples
+# DataSF Building Permits Contractor Activity API: pricing, parameters and code examples
 
-`data-sf/building-permits-contractor-activity` · data API · DataSF open data portal · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`data-sf/building-permits-contractor-activity` · data API · DataSF · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/datasf-open-data-portal.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=data-sf%2Fbuilding-permits-contractor-activity#inspect)
+[Platform directory](../../../docs/platforms/datasf.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=data-sf%2Fbuilding-permits-contractor-activity#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

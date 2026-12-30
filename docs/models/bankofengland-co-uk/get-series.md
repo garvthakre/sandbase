@@ -1,8 +1,8 @@
-# Bank of England Statistical Database API Get Series API: pricing, parameters and code examples
+# Bank of England Get Series API: pricing, parameters and code examples
 
-`bankofengland-co-uk/get-series` · data API · Bank of England Statistical Database API · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`bankofengland-co-uk/get-series` · data API · Bank of England · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/bank-of-england-statistical-database-api.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=bankofengland-co-uk%2Fget-series#inspect)
+[Platform directory](../../../docs/platforms/bank-of-england.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=bankofengland-co-uk%2Fget-series#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

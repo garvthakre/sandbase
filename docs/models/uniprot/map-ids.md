@@ -1,4 +1,4 @@
-# UniProt Map Ids API: pricing, parameters and code examples
+# UniProt Map IDs API: pricing, parameters and code examples
 
 `uniprot/map-ids` · data API · UniProt · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

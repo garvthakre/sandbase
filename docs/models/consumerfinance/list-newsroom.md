@@ -1,8 +1,8 @@
-# CFPB Consumer Complaints & Newsroom List Newsroom API: pricing, parameters and code examples
+# CFPB List Newsroom API: pricing, parameters and code examples
 
-`consumerfinance/list-newsroom` · data API · CFPB Consumer Complaints & Newsroom · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`consumerfinance/list-newsroom` · data API · CFPB · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/cfpb-consumer-complaints-newsroom.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=consumerfinance%2Flist-newsroom#inspect)
+[Platform directory](../../../docs/platforms/cfpb.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=consumerfinance%2Flist-newsroom#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

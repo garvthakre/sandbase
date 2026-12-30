@@ -1,8 +1,8 @@
-# Priority Pass lounge directory, Get Airport Guide API: pricing, parameters and code examples
+# Priority Pass Get Airport Guide API: pricing, parameters and code examples
 
-`prioritypass/get-airport-guide` · data API · Priority Pass lounge directory, · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`prioritypass/get-airport-guide` · data API · Priority Pass · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/priority-pass-lounge-directory.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=prioritypass%2Fget-airport-guide#inspect)
+[Platform directory](../../../docs/platforms/priority-pass.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=prioritypass%2Fget-airport-guide#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

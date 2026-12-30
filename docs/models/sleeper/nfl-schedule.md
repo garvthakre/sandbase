@@ -1,4 +1,4 @@
-# Sleeper Nfl Schedule API: pricing, parameters and code examples
+# Sleeper NFL Schedule API: pricing, parameters and code examples
 
 `sleeper/nfl-schedule` · data API · Sleeper · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

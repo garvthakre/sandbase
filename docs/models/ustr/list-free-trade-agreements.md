@@ -1,8 +1,8 @@
-# Office of the US Trade Representative List Free Trade Agreements API: pricing, parameters and code examples
+# USTR List Free Trade Agreements API: pricing, parameters and code examples
 
-`ustr/list-free-trade-agreements` · data API · Office of the US Trade Representative · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`ustr/list-free-trade-agreements` · data API · USTR · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/office-of-the-us-trade-representative.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=ustr%2Flist-free-trade-agreements#inspect)
+[Platform directory](../../../docs/platforms/ustr.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=ustr%2Flist-free-trade-agreements#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

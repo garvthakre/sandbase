@@ -1,8 +1,8 @@
-# PriceCharting Collectibles & Games Get Product API: pricing, parameters and code examples
+# PriceCharting Get Product API: pricing, parameters and code examples
 
-`pricecharting/get-product` · data API · PriceCharting Collectibles & Games · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`pricecharting/get-product` · data API · PriceCharting · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/pricecharting-collectibles-games.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=pricecharting%2Fget-product#inspect)
+[Platform directory](../../../docs/platforms/pricecharting.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=pricecharting%2Fget-product#inspect)
 
 **Price:** variable (reference: $0.001) · **Modes:** sync
 

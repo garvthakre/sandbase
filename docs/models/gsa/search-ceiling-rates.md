@@ -1,8 +1,8 @@
-# US GSA CALC+ Labor Ceiling Rates API Search Ceiling Rates API: pricing, parameters and code examples
+# GSA CALC+ Search Ceiling Rates API: pricing, parameters and code examples
 
-`gsa/search-ceiling-rates` · data API · US GSA CALC+ Labor Ceiling Rates API · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`gsa/search-ceiling-rates` · data API · GSA CALC+ · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/us-gsa-calc-labor-ceiling-rates-api.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=gsa%2Fsearch-ceiling-rates#inspect)
+[Platform directory](../../../docs/platforms/gsa-calc.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=gsa%2Fsearch-ceiling-rates#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

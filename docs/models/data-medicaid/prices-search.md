@@ -1,8 +1,8 @@
-# Medicaid open data: SDUD and NADAC Prices Search API: pricing, parameters and code examples
+# Medicaid Prices Search API: pricing, parameters and code examples
 
-`data-medicaid/prices-search` · data API · Medicaid open data: SDUD and NADAC · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`data-medicaid/prices-search` · data API · Medicaid · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/medicaid-open-data-sdud-and-nadac.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=data-medicaid%2Fprices-search#inspect)
+[Platform directory](../../../docs/platforms/medicaid.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=data-medicaid%2Fprices-search#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

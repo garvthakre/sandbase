@@ -1,4 +1,4 @@
-# RunPod List Cpu Flavors API: pricing, parameters and code examples
+# RunPod List CPU Flavors API: pricing, parameters and code examples
 
 `runpod/list-cpu-flavors` · data API · RunPod · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

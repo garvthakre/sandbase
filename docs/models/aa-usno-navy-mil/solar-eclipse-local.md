@@ -1,8 +1,8 @@
-# USNO astronomical data Solar Eclipse Local API: pricing, parameters and code examples
+# USNO Solar Eclipse Local API: pricing, parameters and code examples
 
-`aa-usno-navy-mil/solar-eclipse-local` · data API · USNO astronomical data · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`aa-usno-navy-mil/solar-eclipse-local` · data API · USNO · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/usno-astronomical-data.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=aa-usno-navy-mil%2Fsolar-eclipse-local#inspect)
+[Platform directory](../../../docs/platforms/usno.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=aa-usno-navy-mil%2Fsolar-eclipse-local#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

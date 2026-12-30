@@ -1,8 +1,8 @@
-# Eastmoney data center Leaderboard Stock Rankings API: pricing, parameters and code examples
+# Eastmoney Leaderboard Stock Rankings API: pricing, parameters and code examples
 
-`data-eastmoney/leaderboard-stock-rankings` · data API · Eastmoney data center · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`data-eastmoney/leaderboard-stock-rankings` · data API · Eastmoney · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/eastmoney-data-center.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=data-eastmoney%2Fleaderboard-stock-rankings#inspect)
+[Platform directory](../../../docs/platforms/eastmoney.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=data-eastmoney%2Fleaderboard-stock-rankings#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

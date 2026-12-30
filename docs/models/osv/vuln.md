@@ -1,8 +1,8 @@
-# OSV.dev open source vulnerabilities Vuln API: pricing, parameters and code examples
+# OSV.dev Vuln API: pricing, parameters and code examples
 
-`osv/vuln` · data API · OSV.dev open source vulnerabilities · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`osv/vuln` · data API · OSV.dev · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/osv-dev-open-source-vulnerabilities.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=osv%2Fvuln#inspect)
+[Platform directory](../../../docs/platforms/osv-dev.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=osv%2Fvuln#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

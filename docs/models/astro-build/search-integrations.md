@@ -1,8 +1,8 @@
-# Astro Web Framework Directory & Blog Search Integrations API: pricing, parameters and code examples
+# Astro Search Integrations API: pricing, parameters and code examples
 
-`astro-build/search-integrations` · data API · Astro Web Framework Directory & Blog · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`astro-build/search-integrations` · data API · Astro · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/astro-web-framework-directory-blog.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=astro-build%2Fsearch-integrations#inspect)
+[Platform directory](../../../docs/platforms/astro.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=astro-build%2Fsearch-integrations#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

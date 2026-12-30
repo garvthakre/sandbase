@@ -1,8 +1,8 @@
-# ERIC (US Department of Education) Get Record API: pricing, parameters and code examples
+# ERIC Get Record API: pricing, parameters and code examples
 
-`ed-gov/get-record` · data API · ERIC (US Department of Education) · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`ed-gov/get-record` · data API · ERIC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/eric-us-department-of-education.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=ed-gov%2Fget-record#inspect)
+[Platform directory](../../../docs/platforms/eric.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=ed-gov%2Fget-record#inspect)
 
 **Price:** variable (reference: $0.001) · **Modes:** sync
 

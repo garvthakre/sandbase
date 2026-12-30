@@ -1,8 +1,8 @@
-# ADREC Abu Dhabi real estate market data Price Index API: pricing, parameters and code examples
+# ADREC Price Index API: pricing, parameters and code examples
 
-`adrec-gov-ae/price-index` · data API · ADREC Abu Dhabi real estate market data · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`adrec-gov-ae/price-index` · data API · ADREC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/adrec-abu-dhabi-real-estate-market-data.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=adrec-gov-ae%2Fprice-index#inspect)
+[Platform directory](../../../docs/platforms/adrec.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=adrec-gov-ae%2Fprice-index#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

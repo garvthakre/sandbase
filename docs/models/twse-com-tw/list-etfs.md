@@ -1,4 +1,4 @@
-# Taiwan Stock Exchange List Etfs API: pricing, parameters and code examples
+# Taiwan Stock Exchange List ETFs API: pricing, parameters and code examples
 
 `twse-com-tw/list-etfs` · data API · Taiwan Stock Exchange · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

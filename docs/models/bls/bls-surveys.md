@@ -1,8 +1,8 @@
-# BLS labor statistics Bls Surveys API: pricing, parameters and code examples
+# BLS Surveys API: pricing, parameters and code examples
 
-`bls/bls-surveys` · data API · BLS labor statistics · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`bls/bls-surveys` · data API · BLS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/bls-labor-statistics.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=bls%2Fbls-surveys#inspect)
+[Platform directory](../../../docs/platforms/bls.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=bls%2Fbls-surveys#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

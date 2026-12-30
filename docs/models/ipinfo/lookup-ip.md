@@ -1,4 +1,4 @@
-# IPinfo Lookup Ip API: pricing, parameters and code examples
+# IPinfo Lookup IP API: pricing, parameters and code examples
 
 `ipinfo/lookup-ip` · data API · IPinfo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,8 +1,8 @@
-# SandBase image models · `midjourney/midjourney-v8.1/edit` to `z-image/turbo`
+# SandBase image models · `midjourney/midjourney-v7/variation` to `z-image/turbo`
 
 Page 2 of 2 · [All image ranges](../INDEX.md#image) · [Previous page](image-1.md)
 
-[Search all image models](https://sandbaseai.github.io/cli/catalog/#filters=type=image) · [Compare USD per call (71 of 251)](https://sandbaseai.github.io/cli/catalog/#filters=type=image&sort=call)
+[Search all image models](https://sandbaseai.github.io/cli/catalog/#filters=type=image) · [Compare USD per call (71 of 253)](https://sandbaseai.github.io/cli/catalog/#filters=type=image&sort=call)
 
 [Choose an image or video model](../guides/media-selection.md) · [选择图片或视频模型](../guides/media-selection.zh-CN.md)
 
@@ -12,6 +12,8 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
+| [`midjourney/midjourney-v7/variation`](../models/midjourney/midjourney-v7/variation.md) | example: 0.133 | async | Midjourney V7 Variation creates subtle or strong variations of one image from an earlier Midjourney V7 prediction. |
+| [`midjourney/midjourney-v8.1`](../models/midjourney/midjourney-v8.1.md) | examples: 0.089–0.133 | async | Midjourney V8.1 text-to-image generation. |
 | [`midjourney/midjourney-v8.1/edit`](../models/midjourney/midjourney-v8.1/edit.md) | example: 0.133 | async | Midjourney V8.1 Canvas Edit places an earlier Midjourney V8.1 image on a canvas and repaints masked or empty areas… |
 | [`midjourney/midjourney-v8.1/remix`](../models/midjourney/midjourney-v8.1/remix.md) | example: 0.133 | async | Midjourney V8.1 Remix reinterprets one image from an earlier Midjourney V8.1 prediction with a new prompt. |
 | [`midjourney/midjourney-v8.1/remove-bg`](../models/midjourney/midjourney-v8.1/remove-bg.md) | example: 0.089 | async | Midjourney V8.1 Remove Background cuts out the subject of an image and returns a transparent PNG. |

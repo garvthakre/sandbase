@@ -1,4 +1,4 @@
-# Agenzia delle Entrate List Normativa Rss API: pricing, parameters and code examples
+# Agenzia delle Entrate List Normativa RSS API: pricing, parameters and code examples
 
 `agenziaentrate-gov-it/list-normativa-rss` · data API · Agenzia delle Entrate · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

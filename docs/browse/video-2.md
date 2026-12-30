@@ -1,8 +1,8 @@
-# SandBase video models · `kwaivgi/kling-video/o3/standard/reference-to-video` to `vidu/q2/image-to-video/turbo`
+# SandBase video models · `kwaivgi/kling-video/o3/standard/reference-to-video` to `vidu/q1/reference-to-video`
 
 Page 2 of 3 · [All video ranges](../INDEX.md#video) · [Previous page](video-1.md) · [Next page](video-3.md)
 
-[Search all video models](https://sandbaseai.github.io/cli/catalog/#filters=type=video) · [Compare USD per call (3 of 323)](https://sandbaseai.github.io/cli/catalog/#filters=type=video&sort=call)
+[Search all video models](https://sandbaseai.github.io/cli/catalog/#filters=type=video) · [Compare USD per call (3 of 327)](https://sandbaseai.github.io/cli/catalog/#filters=type=video&sort=call)
 
 [Choose an image or video model](../guides/media-selection.md) · [选择图片或视频模型](../guides/media-selection.zh-CN.md)
 
@@ -131,6 +131,10 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`pixverse/v7/reference-to-video`](../models/pixverse/v7/reference-to-video.md) | ~0.3552 | async | PixVerse V7 reference-to-video generates a 3 to 60 second clip guided by reference images, videos and audio named in… |
 | [`pixverse/v7/text-to-video`](../models/pixverse/v7/text-to-video.md) | examples: 0.10656–15.984 | async | PixVerse V7 text-to-video generates a 3 to 60 second clip from a text prompt at 480p, 720p, 1080p, or 2K, with 8… |
 | [`sandai/magi-2`](../models/sandai/magi-2.md) | examples: 0.32–2.4 | async | MAGI-2 by Sand AI turns text, a first and last frame, or reference images, videos and audio into a 1080p video of 4 to… |
+| [`sandai/magi-2.5`](../models/sandai/magi-2.5.md) | ~0.4 | async | MAGI-2.5 by Sand AI turns text, a first and last frame, or reference images, videos and audio into a 1080p video of 4… |
+| [`sandai/magi-2.5/image-to-video`](../models/sandai/magi-2.5/image-to-video.md) | examples: 0.32–2.4 | async | MAGI-2.5 by Sand AI animates a first frame, or a first and last frame, into a 1080p video of 4 to 30 seconds with… |
+| [`sandai/magi-2.5/reference-to-video`](../models/sandai/magi-2.5/reference-to-video.md) | ~0.4 | async | MAGI-2.5 by Sand AI creates a 1080p video of 4 to 30 seconds with native audio, guided by up to 10 reference images, 5… |
+| [`sandai/magi-2.5/text-to-video`](../models/sandai/magi-2.5/text-to-video.md) | examples: 0.32–2.4 | async | MAGI-2.5 by Sand AI turns a text prompt into a 1080p video of 4 to 30 seconds with native audio, with strong… |
 | [`sandai/magi-2/image-to-video`](../models/sandai/magi-2/image-to-video.md) | examples: 0.32–2.4 | async | MAGI-2 by Sand AI animates a first frame, or a first and last frame, into a 1080p video of 4 to 30 seconds with native… |
 | [`sandai/magi-2/reference-to-video`](../models/sandai/magi-2/reference-to-video.md) | examples: 0.32–2.4 | async | MAGI-2 by Sand AI creates a 1080p video of 4 to 30 seconds with native audio, guided by up to 10 reference images, 5… |
 | [`sandai/magi-2/text-to-video`](../models/sandai/magi-2/text-to-video.md) | examples: 0.32–2.4 | async | MAGI-2 by Sand AI turns a text prompt into a 1080p video of 4 to 30 seconds with native audio, with strong instruction… |
@@ -158,9 +162,5 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`vidu/2.0/template-to-video`](../models/vidu/2.0/template-to-video.md) | example: 0.3 | async | Vidu 2.0 template-to-video turns one or more photos into a short clip using one of 181 effect templates such as hug,… |
 | [`vidu/q1/image-to-video`](../models/vidu/q1/image-to-video.md) | example: 0.4 | async | Vidu Q1 image-to-video animates a first-frame image into a 5 second 1080p clip from a text prompt, with adjustable… |
 | [`vidu/q1/reference-to-video`](../models/vidu/q1/reference-to-video.md) | example: 0.4 | async | Vidu Q1 reference-to-video generates a 5 second clip that keeps the subjects of up to 7 reference images, with… |
-| [`vidu/q1/start-end-to-video`](../models/vidu/q1/start-end-to-video.md) | example: 0.4 | async | Vidu Q1 start-end-to-video generates a clip that moves from a start frame to an end frame, guided by a text prompt. |
-| [`vidu/q1/text-to-video`](../models/vidu/q1/text-to-video.md) | example: 0.4 | async | Vidu Q1 text-to-video generates a 5 second 1080p clip from a text prompt, in general or anime style. |
-| [`vidu/q2/image-to-video/pro`](../models/vidu/q2/image-to-video/pro.md) | examples: 0.2–1 | async | Vidu Q2 Pro image-to-video animates a first-frame image, optionally toward an end frame, into a 2 to 8 second clip at… |
-| [`vidu/q2/image-to-video/turbo`](../models/vidu/q2/image-to-video/turbo.md) | examples: 0.1–0.55 | async | Vidu Q2 Turbo image-to-video is the faster, lower-cost Q2 tier: animate a first-frame image, optionally toward an end… |
 
 Page 2 of 3 · [All video ranges](../INDEX.md#video) · [Previous page](video-1.md) · [Next page](video-3.md)

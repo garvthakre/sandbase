@@ -1,8 +1,8 @@
-# Japan MOF sanctions list and JGB yields Jgb Yields API: pricing, parameters and code examples
+# Ministry of Finance Japan Jgb Yields API: pricing, parameters and code examples
 
-`mof-go-jp/jgb-yields` · data API · Japan MOF sanctions list and JGB yields · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`mof-go-jp/jgb-yields` · data API · Ministry of Finance Japan · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/japan-mof-sanctions-list-and-jgb-yields.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=mof-go-jp%2Fjgb-yields#inspect)
+[Platform directory](../../../docs/platforms/ministry-of-finance-japan.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=mof-go-jp%2Fjgb-yields#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

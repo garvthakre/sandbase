@@ -1,8 +1,8 @@
-# UK IPO trade mark register Get Trade Mark API: pricing, parameters and code examples
+# UK IPO Get Trade Mark API: pricing, parameters and code examples
 
-`trademarks-ipo-gov-uk/get-trade-mark` · data API · UK IPO trade mark register · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`trademarks-ipo-gov-uk/get-trade-mark` · data API · UK IPO · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/uk-ipo-trade-mark-register.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=trademarks-ipo-gov-uk%2Fget-trade-mark#inspect)
+[Platform directory](../../../docs/platforms/uk-ipo.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=trademarks-ipo-gov-uk%2Fget-trade-mark#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

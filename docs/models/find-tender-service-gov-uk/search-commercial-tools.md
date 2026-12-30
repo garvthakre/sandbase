@@ -1,6 +1,6 @@
-# Find a Tender (UK) Search Commercial Tools API: pricing, parameters and code examples
+# Find a Tender UK Search Commercial Tools API: pricing, parameters and code examples
 
-`find-tender-service-gov-uk/search-commercial-tools` · data API · Find a Tender (UK) · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`find-tender-service-gov-uk/search-commercial-tools` · data API · Find a Tender UK · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
 [Platform directory](../../../docs/platforms/find-a-tender-uk.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=find-tender-service-gov-uk%2Fsearch-commercial-tools#inspect)
 

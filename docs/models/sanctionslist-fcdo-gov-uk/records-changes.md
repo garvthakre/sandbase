@@ -1,8 +1,8 @@
-# UK Sanctions List full list file Records Changes API: pricing, parameters and code examples
+# UK Sanctions List Records Changes API: pricing, parameters and code examples
 
-`sanctionslist-fcdo-gov-uk/records-changes` · data API · UK Sanctions List full list file · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`sanctionslist-fcdo-gov-uk/records-changes` · data API · UK Sanctions List · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/uk-sanctions-list-full-list-file.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=sanctionslist-fcdo-gov-uk%2Frecords-changes#inspect)
+[Platform directory](../../../docs/platforms/uk-sanctions-list.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=sanctionslist-fcdo-gov-uk%2Frecords-changes#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

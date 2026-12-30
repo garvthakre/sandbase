@@ -1,8 +1,8 @@
-# Los Angeles Certificates of Occupancy Get Certificate API: pricing, parameters and code examples
+# Los Angeles Open Data Get Certificate API: pricing, parameters and code examples
 
-`data-lacity/get-certificate` · data API · Los Angeles Certificates of Occupancy · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`data-lacity/get-certificate` · data API · Los Angeles Open Data · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/los-angeles-certificates-of-occupancy.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=data-lacity%2Fget-certificate#inspect)
+[Platform directory](../../../docs/platforms/los-angeles-open-data.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=data-lacity%2Fget-certificate#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

@@ -1,8 +1,8 @@
-# Promocodes.com coupons and promo codes Search Stores API: pricing, parameters and code examples
+# Promocodes.com Search Stores API: pricing, parameters and code examples
 
-`promocodes/search-stores` · data API · Promocodes.com coupons and promo codes · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`promocodes/search-stores` · data API · Promocodes.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/promocodes-com-coupons-and-promo-codes.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=promocodes%2Fsearch-stores#inspect)
+[Platform directory](../../../docs/platforms/promocodes-com.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=promocodes%2Fsearch-stores#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

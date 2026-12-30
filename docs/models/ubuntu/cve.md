@@ -1,8 +1,8 @@
-# Ubuntu Security Notices and CVE Tracker Cve API: pricing, parameters and code examples
+# Ubuntu CVE API: pricing, parameters and code examples
 
-`ubuntu/cve` · data API · Ubuntu Security Notices and CVE Tracker · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`ubuntu/cve` · data API · Ubuntu · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/ubuntu-security-notices-and-cve-tracker.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=ubuntu%2Fcve#inspect)
+[Platform directory](../../../docs/platforms/ubuntu.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=ubuntu%2Fcve#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

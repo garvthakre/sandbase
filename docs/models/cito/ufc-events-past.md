@@ -1,4 +1,4 @@
-# Cito Ufc Events Past API: pricing, parameters and code examples
+# Cito UFC Events Past API: pricing, parameters and code examples
 
 `cito/ufc-events-past` · data API · Cito · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

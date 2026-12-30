@@ -1,8 +1,8 @@
-# OSHA enforcement data Accidents API: pricing, parameters and code examples
+# OSHA Accidents API: pricing, parameters and code examples
 
-`osha/accidents` · data API · OSHA enforcement data · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`osha/accidents` · data API · OSHA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/osha-enforcement-data.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=osha%2Faccidents#inspect)
+[Platform directory](../../../docs/platforms/osha.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=osha%2Faccidents#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

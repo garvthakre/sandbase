@@ -1,8 +1,8 @@
-# Florida DBPR licensing registry Search Licenses API: pricing, parameters and code examples
+# MyFloridaLicense Search Licenses API: pricing, parameters and code examples
 
-`myfloridalicense/search-licenses` · data API · Florida DBPR licensing registry · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`myfloridalicense/search-licenses` · data API · MyFloridaLicense · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/florida-dbpr-licensing-registry.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=myfloridalicense%2Fsearch-licenses#inspect)
+[Platform directory](../../../docs/platforms/myfloridalicense.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=myfloridalicense%2Fsearch-licenses#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

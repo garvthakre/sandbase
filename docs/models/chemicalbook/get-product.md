@@ -1,8 +1,8 @@
-# ChemicalBook Chemical & CAS Database Get Product API: pricing, parameters and code examples
+# ChemicalBook Get Product API: pricing, parameters and code examples
 
-`chemicalbook/get-product` · data API · ChemicalBook Chemical & CAS Database · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`chemicalbook/get-product` · data API · ChemicalBook · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/chemicalbook-chemical-cas-database.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=chemicalbook%2Fget-product#inspect)
+[Platform directory](../../../docs/platforms/chemicalbook.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=chemicalbook%2Fget-product#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

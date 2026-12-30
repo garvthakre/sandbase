@@ -1,8 +1,8 @@
-# Oracle Cloud Infrastructure price list Records Get API: pricing, parameters and code examples
+# Oracle Cloud Infrastructure Records Get API: pricing, parameters and code examples
 
-`apexapps-oracle/records-get` · data API · Oracle Cloud Infrastructure price list · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`apexapps-oracle/records-get` · data API · Oracle Cloud Infrastructure · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/oracle-cloud-infrastructure-price-list.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=apexapps-oracle%2Frecords-get#inspect)
+[Platform directory](../../../docs/platforms/oracle-cloud-infrastructure.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=apexapps-oracle%2Frecords-get#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

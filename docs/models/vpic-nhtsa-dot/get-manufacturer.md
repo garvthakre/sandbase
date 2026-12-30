@@ -1,8 +1,8 @@
-# NHTSA vPIC vehicle decoder Get Manufacturer API: pricing, parameters and code examples
+# NHTSA vPIC Get Manufacturer API: pricing, parameters and code examples
 
-`vpic-nhtsa-dot/get-manufacturer` · data API · NHTSA vPIC vehicle decoder · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`vpic-nhtsa-dot/get-manufacturer` · data API · NHTSA vPIC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/nhtsa-vpic-vehicle-decoder.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=vpic-nhtsa-dot%2Fget-manufacturer#inspect)
+[Platform directory](../../../docs/platforms/nhtsa-vpic.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=vpic-nhtsa-dot%2Fget-manufacturer#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

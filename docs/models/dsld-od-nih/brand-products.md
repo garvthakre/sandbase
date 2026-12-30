@@ -1,8 +1,8 @@
-# NIH Dietary Supplement Label Database Brand Products API: pricing, parameters and code examples
+# NIH DSLD Brand Products API: pricing, parameters and code examples
 
-`dsld-od-nih/brand-products` · data API · NIH Dietary Supplement Label Database · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`dsld-od-nih/brand-products` · data API · NIH DSLD · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/nih-dietary-supplement-label-database.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=dsld-od-nih%2Fbrand-products#inspect)
+[Platform directory](../../../docs/platforms/nih-dsld.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=dsld-od-nih%2Fbrand-products#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

@@ -1,4 +1,4 @@
-# Kraken Get Ohlc API: pricing, parameters and code examples
+# Kraken Get OHLC API: pricing, parameters and code examples
 
 `kraken/get-ohlc` · data API · Kraken · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

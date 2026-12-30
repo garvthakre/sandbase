@@ -1,8 +1,8 @@
-# Freelancer.com open projects Search Projects API: pricing, parameters and code examples
+# Freelancer Search Projects API: pricing, parameters and code examples
 
-`freelancer/search-projects` · data API · Freelancer.com open projects · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`freelancer/search-projects` · data API · Freelancer · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/freelancer-com-open-projects.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=freelancer%2Fsearch-projects#inspect)
+[Platform directory](../../../docs/platforms/freelancer.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=freelancer%2Fsearch-projects#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

@@ -1,8 +1,8 @@
-# BLS labor statistics Bls Unemployment Rate API: pricing, parameters and code examples
+# BLS Unemployment Rate API: pricing, parameters and code examples
 
-`bls/bls-unemployment-rate` · data API · BLS labor statistics · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`bls/bls-unemployment-rate` · data API · BLS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/bls-labor-statistics.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=bls%2Fbls-unemployment-rate#inspect)
+[Platform directory](../../../docs/platforms/bls.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=bls%2Fbls-unemployment-rate#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

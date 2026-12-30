@@ -1,4 +1,4 @@
-# Nasdaq Etf Quote API: pricing, parameters and code examples
+# Nasdaq ETF Quote API: pricing, parameters and code examples
 
 `nasdaq/etf-quote` · data API · Nasdaq · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

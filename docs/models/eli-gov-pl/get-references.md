@@ -1,8 +1,8 @@
-# Poland European Legislation Identifier Get References API: pricing, parameters and code examples
+# ELI Poland Get References API: pricing, parameters and code examples
 
-`eli-gov-pl/get-references` · data API · Poland European Legislation Identifier · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`eli-gov-pl/get-references` · data API · ELI Poland · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/poland-european-legislation-identifier.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=eli-gov-pl%2Fget-references#inspect)
+[Platform directory](../../../docs/platforms/eli-poland.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=eli-gov-pl%2Fget-references#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

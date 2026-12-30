@@ -1,8 +1,8 @@
-# Sofitel Hotels & Resorts (Accor) Hotel Restaurant API: pricing, parameters and code examples
+# Sofitel Hotel Restaurant API: pricing, parameters and code examples
 
-`sofitel-accor/hotel-restaurant` · data API · Sofitel Hotels & Resorts (Accor) · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`sofitel-accor/hotel-restaurant` · data API · Sofitel · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/sofitel-hotels-resorts-accor.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=sofitel-accor%2Fhotel-restaurant#inspect)
+[Platform directory](../../../docs/platforms/sofitel.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=sofitel-accor%2Fhotel-restaurant#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

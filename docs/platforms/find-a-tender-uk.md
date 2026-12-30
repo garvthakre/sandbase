@@ -1,6 +1,6 @@
-# Find a Tender (UK) API: 7 endpoints with pricing and code examples
+# Find a Tender UK API: 7 endpoints with pricing and code examples
 
-Call 7 Find a Tender (UK) endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
+Call 7 Find a Tender UK endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
 
 | Endpoint | What it does | Price |
 |---|---|---|

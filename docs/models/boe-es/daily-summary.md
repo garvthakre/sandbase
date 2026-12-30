@@ -1,8 +1,8 @@
-# BOE (Boletín Oficial del Estado) Daily Summary API: pricing, parameters and code examples
+# BOE Daily Summary API: pricing, parameters and code examples
 
-`boe-es/daily-summary` · data API · BOE (Boletín Oficial del Estado) · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`boe-es/daily-summary` · data API · BOE · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/boe-bolet-n-oficial-del-estado.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=boe-es%2Fdaily-summary#inspect)
+[Platform directory](../../../docs/platforms/boe.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=boe-es%2Fdaily-summary#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

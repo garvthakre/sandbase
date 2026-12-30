@@ -1,25 +1,25 @@
 # SandBase model and API catalog
 
-8557 capabilities · generated 2026-12-30T03:28:59Z
+8567 capabilities · generated 2026-12-30T12:32:20Z
 
 Search by task or browse a range of IDs for parameters, prices and code examples.
 
 [Search models and APIs](https://sandbaseai.github.io/cli/catalog/) · [Data APIs with a shared allowance](browse/free-quota.md) · [Browse by platform](platforms/README.md) · [Search offline](guides/offline-catalog.md) · [Check live pricing with the CLI](https://sandbaseai.github.io/cli/#inspect)
 
-[Compare text costs](https://sandbaseai.github.io/cli/text-cost/?input=1000&output=200#compare&catalog=2026-12-30T03%3A28%3A59Z) · [比较文本费用](https://sandbaseai.github.io/cli/zh/text-cost/?input=1000&output=200#compare&catalog=2026-12-30T03%3A28%3A59Z) · 1,000 input + 200 output tokens per request. Edit both counts in the calculator.
+[Compare text costs](https://sandbaseai.github.io/cli/text-cost/?input=1000&output=200#compare&catalog=2026-12-30T12%3A32%3A20Z) · [比较文本费用](https://sandbaseai.github.io/cli/zh/text-cost/?input=1000&output=200#compare&catalog=2026-12-30T12%3A32%3A20Z) · 1,000 input + 200 output tokens per request. Edit both counts in the calculator.
 
 Filter language models by capability. Counts exclude upcoming listings.
 
-[Reasoning (113)](https://sandbaseai.github.io/cli/catalog/#filters=q=reasoning%20models) · [Vision (106)](https://sandbaseai.github.io/cli/catalog/#filters=q=vision%20models) · [Tool calling (117)](https://sandbaseai.github.io/cli/catalog/#filters=q=tool%20calling) · [Structured output (116)](https://sandbaseai.github.io/cli/catalog/#filters=q=structured%20output) · [Audio input (19)](https://sandbaseai.github.io/cli/catalog/#filters=q=audio%20input%20models)
+[Reasoning (117)](https://sandbaseai.github.io/cli/catalog/#filters=q=reasoning%20models) · [Vision (110)](https://sandbaseai.github.io/cli/catalog/#filters=q=vision%20models) · [Tool calling (117)](https://sandbaseai.github.io/cli/catalog/#filters=q=tool%20calling) · [Structured output (116)](https://sandbaseai.github.io/cli/catalog/#filters=q=structured%20output) · [Audio input (19)](https://sandbaseai.github.io/cli/catalog/#filters=q=audio%20input%20models)
 
-[推理 (113)](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=%E6%8E%A8%E7%90%86) · [视觉 (106)](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=%E8%A7%86%E8%A7%89) · [函数调用 (117)](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=%E5%87%BD%E6%95%B0%E8%B0%83%E7%94%A8) · [结构化输出 (116)](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=%E7%BB%93%E6%9E%84%E5%8C%96%E8%BE%93%E5%87%BA) · [音频输入 (19)](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=%E9%9F%B3%E9%A2%91%E8%BE%93%E5%85%A5)
+[推理 (117)](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=%E6%8E%A8%E7%90%86) · [视觉 (110)](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=%E8%A7%86%E8%A7%89) · [函数调用 (117)](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=%E5%87%BD%E6%95%B0%E8%B0%83%E7%94%A8) · [结构化输出 (116)](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=%E7%BB%93%E6%9E%84%E5%8C%96%E8%BE%93%E5%87%BA) · [音频输入 (19)](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=%E9%9F%B3%E9%A2%91%E8%BE%93%E5%85%A5)
 
 - [api](#api) (7680)
 - [audio](#audio) (171)
 - [embedding](#embedding) (2)
-- [image](#image) (251)
-- [llm](#llm) (130)
-- [video](#video) (323)
+- [image](#image) (253)
+- [llm](#llm) (134)
+- [video](#video) (327)
 
 ## api
 
@@ -97,27 +97,27 @@ Filter language models by capability. Counts exclude upcoming listings.
 
 ## image
 
-[Search all image models](https://sandbaseai.github.io/cli/catalog/#filters=type=image) · [Compare USD per call (71 of 251)](https://sandbaseai.github.io/cli/catalog/#filters=type=image&sort=call)
+[Search all image models](https://sandbaseai.github.io/cli/catalog/#filters=type=image) · [Compare USD per call (71 of 253)](https://sandbaseai.github.io/cli/catalog/#filters=type=image&sort=call)
 
 [Choose an image or video model](guides/media-selection.md) · [选择图片或视频模型](guides/media-selection.zh-CN.md)
 
-- [`alibaba/qwen-image-2` to `midjourney/midjourney-v8.1`](browse/image-1.md) (150)
-- [`midjourney/midjourney-v8.1/edit` to `z-image/turbo`](browse/image-2.md) (101)
+- [`alibaba/qwen-image-2` to `midjourney/midjourney-v7/upscale`](browse/image-1.md) (150)
+- [`midjourney/midjourney-v7/variation` to `z-image/turbo`](browse/image-2.md) (103)
 
 ## llm
 
-[Search all language models](https://sandbaseai.github.io/cli/catalog/#filters=type=llm) · [Only IDs ending in `:free`](https://sandbaseai.github.io/cli/catalog/#filters=type=llm&free=1) · [Compare USD per 1M input tokens (128 of 130)](https://sandbaseai.github.io/cli/catalog/#filters=type=llm&sort=input) · [Compare USD per 1M output tokens (128 of 130)](https://sandbaseai.github.io/cli/catalog/#filters=type=llm&sort=output)
+[Search all language models](https://sandbaseai.github.io/cli/catalog/#filters=type=llm) · [Only IDs ending in `:free`](https://sandbaseai.github.io/cli/catalog/#filters=type=llm&free=1) · [Compare USD per 1M input tokens (132 of 134)](https://sandbaseai.github.io/cli/catalog/#filters=type=llm&sort=input) · [Compare USD per 1M output tokens (132 of 134)](https://sandbaseai.github.io/cli/catalog/#filters=type=llm&sort=output)
 
 [Test a free DeepSeek chat request](guides/free-chat.md) · [测试 DeepSeek 免费聊天请求](guides/free-chat.zh-CN.md)
 
-- [`alibaba/qwen3-32b` to `z-ai/glm-5.5`](browse/llm-1.md) (130)
+- [`alibaba/qwen3-32b` to `z-ai/glm-5.5`](browse/llm-1.md) (134)
 
 ## video
 
-[Search all video models](https://sandbaseai.github.io/cli/catalog/#filters=type=video) · [Compare USD per call (3 of 323)](https://sandbaseai.github.io/cli/catalog/#filters=type=video&sort=call)
+[Search all video models](https://sandbaseai.github.io/cli/catalog/#filters=type=video) · [Compare USD per call (3 of 327)](https://sandbaseai.github.io/cli/catalog/#filters=type=video&sort=call)
 
 [Choose an image or video model](guides/media-selection.md) · [选择图片或视频模型](guides/media-selection.zh-CN.md)
 
 - [`alibaba/flashvsr` to `kwaivgi/kling-video/o3/standard/image-to-video`](browse/video-1.md) (150)
-- [`kwaivgi/kling-video/o3/standard/reference-to-video` to `vidu/q2/image-to-video/turbo`](browse/video-2.md) (150)
-- [`vidu/q2/reference-to-video/pro` to `x-ai/grok-imagine-video/video-extend`](browse/video-3.md) (23)
+- [`kwaivgi/kling-video/o3/standard/reference-to-video` to `vidu/q1/reference-to-video`](browse/video-2.md) (150)
+- [`vidu/q1/start-end-to-video` to `x-ai/grok-imagine-video/video-extend`](browse/video-3.md) (27)

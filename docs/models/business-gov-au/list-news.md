@@ -1,8 +1,8 @@
-# Australian Government Business Portal List News API: pricing, parameters and code examples
+# business.gov.au List News API: pricing, parameters and code examples
 
-`business-gov-au/list-news` · data API · Australian Government Business Portal · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`business-gov-au/list-news` · data API · business.gov.au · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/australian-government-business-portal.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=business-gov-au%2Flist-news#inspect)
+[Platform directory](../../../docs/platforms/business-gov-au.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=business-gov-au%2Flist-news#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

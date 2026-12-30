@@ -1,8 +1,8 @@
-# OECD data and publications List Codes API: pricing, parameters and code examples
+# OECD List Codes API: pricing, parameters and code examples
 
-`oecd/list-codes` · data API · OECD data and publications · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`oecd/list-codes` · data API · OECD · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/oecd-data-and-publications.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=oecd%2Flist-codes#inspect)
+[Platform directory](../../../docs/platforms/oecd.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=oecd%2Flist-codes#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

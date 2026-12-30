@@ -1,8 +1,8 @@
-# Banco Central do Brasil open data Credit Rates Daily API: pricing, parameters and code examples
+# Banco Central do Brasil Credit Rates Daily API: pricing, parameters and code examples
 
-`bcb-gov-br/credit-rates-daily` · data API · Banco Central do Brasil open data · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`bcb-gov-br/credit-rates-daily` · data API · Banco Central do Brasil · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/banco-central-do-brasil-open-data.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=bcb-gov-br%2Fcredit-rates-daily#inspect)
+[Platform directory](../../../docs/platforms/banco-central-do-brasil.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=bcb-gov-br%2Fcredit-rates-daily#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

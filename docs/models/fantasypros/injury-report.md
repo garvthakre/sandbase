@@ -1,8 +1,8 @@
-# FantasyPros NFL rankings and projections Injury Report API: pricing, parameters and code examples
+# FantasyPros Injury Report API: pricing, parameters and code examples
 
-`fantasypros/injury-report` · data API · FantasyPros NFL rankings and projections · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`fantasypros/injury-report` · data API · FantasyPros · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/fantasypros-nfl-rankings-and-projections.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=fantasypros%2Finjury-report#inspect)
+[Platform directory](../../../docs/platforms/fantasypros.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=fantasypros%2Finjury-report#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

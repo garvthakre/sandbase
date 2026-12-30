@@ -1,8 +1,8 @@
-# Virginia SCC Clerk's Information System Search Entities API: pricing, parameters and code examples
+# Virginia SCC Search Entities API: pricing, parameters and code examples
 
-`cis-scc-virginia/search-entities` · data API · Virginia SCC Clerk's Information System · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`cis-scc-virginia/search-entities` · data API · Virginia SCC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/virginia-scc-clerk-s-information-system.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=cis-scc-virginia%2Fsearch-entities#inspect)
+[Platform directory](../../../docs/platforms/virginia-scc.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=cis-scc-virginia%2Fsearch-entities#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

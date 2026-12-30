@@ -1,8 +1,8 @@
-# USNO astronomical data Sun Moon Day API: pricing, parameters and code examples
+# USNO Sun Moon Day API: pricing, parameters and code examples
 
-`aa-usno-navy-mil/sun-moon-day` · data API · USNO astronomical data · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`aa-usno-navy-mil/sun-moon-day` · data API · USNO · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/usno-astronomical-data.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=aa-usno-navy-mil%2Fsun-moon-day#inspect)
+[Platform directory](../../../docs/platforms/usno.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=aa-usno-navy-mil%2Fsun-moon-day#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

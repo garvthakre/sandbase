@@ -1,4 +1,4 @@
-# OVHcloud List Api Endpoints API: pricing, parameters and code examples
+# OVHcloud List API Endpoints API: pricing, parameters and code examples
 
 `ovhcloud/list-api-endpoints` · data API · OVHcloud · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

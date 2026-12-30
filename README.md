@@ -305,7 +305,7 @@ Open [`examples/http/sandbase.http`](examples/http/sandbase.http) and click *Sen
 | Social & content | 1,600+ | Douyin, TikTok, Instagram, Bilibili, Weibo, Xiaohongshu, YouTube, Pinterest, Zhihu, Kuaishou, … |
 | Search, SEO & web data | 400+ | DataForSEO, Google, Ahrefs, Naver, Firecrawl, Semrush, Baidu, Brave, Wikipedia, Artificial Analysis, … |
 | E-commerce, apps & reviews | 400+ | 1688, Amazon, Channel3, Alibaba.com, Google Play, JD.com, Best Buy, eBay, Epic Games Store, Etsy, … |
-| Finance, crypto & markets | 250+ | Polymarket, FRED, Kalshi, Financial Datasets, CoinGecko, Nasdaq, MarketBeat, XE, Yahoo Finance, Eastmoney, … |
+| Finance, crypto & markets | 250+ | Polymarket, FRED, Kalshi, Financial Datasets, Eastmoney, CoinGecko, Nasdaq, MarketBeat, XE, Yahoo Finance, … |
 | Companies, people & jobs | 100+ | SEC EDGAR, Tendata, Glassdoor, Web3.career, Akta, Apollo, Levels.fyi, Y Combinator, Wellfound, Crunchbase, … |
 | Travel, local & weather | 100+ | Eventbrite, Google Maps, AAA, Open-Meteo, Yellow Pages, Airbnb, Google Hotels, Google Flights, IQAir, AccuWeather, … |
 | More | 4,600+ | Particle, Cito, Crypto Market, Influencers.club, ScrapeCreators, NetEase Cloud Music, Fiscal.ai, FDA, Hongguo Short Drama, ESPN, … |

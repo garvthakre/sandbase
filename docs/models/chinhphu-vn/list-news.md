@@ -1,8 +1,8 @@
-# Vietnam Government Portal (Chinhphu.vn) List News API: pricing, parameters and code examples
+# Chinhphu.vn List News API: pricing, parameters and code examples
 
-`chinhphu-vn/list-news` · data API · Vietnam Government Portal (Chinhphu.vn) · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`chinhphu-vn/list-news` · data API · Chinhphu.vn · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/vietnam-government-portal-chinhphu-vn.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=chinhphu-vn%2Flist-news#inspect)
+[Platform directory](../../../docs/platforms/chinhphu-vn.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=chinhphu-vn%2Flist-news#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

@@ -1,8 +1,8 @@
-# BLS labor statistics Qcew Get API: pricing, parameters and code examples
+# BLS Qcew Get API: pricing, parameters and code examples
 
-`bls/qcew-get` · data API · BLS labor statistics · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`bls/qcew-get` · data API · BLS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/bls-labor-statistics.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=bls%2Fqcew-get#inspect)
+[Platform directory](../../../docs/platforms/bls.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=bls%2Fqcew-get#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

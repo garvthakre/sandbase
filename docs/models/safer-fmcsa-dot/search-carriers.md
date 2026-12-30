@@ -1,8 +1,8 @@
-# FMCSA SAFER and SMS carrier registry Search Carriers API: pricing, parameters and code examples
+# FMCSA SAFER Search Carriers API: pricing, parameters and code examples
 
-`safer-fmcsa-dot/search-carriers` · data API · FMCSA SAFER and SMS carrier registry · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`safer-fmcsa-dot/search-carriers` · data API · FMCSA SAFER · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/fmcsa-safer-and-sms-carrier-registry.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=safer-fmcsa-dot%2Fsearch-carriers#inspect)
+[Platform directory](../../../docs/platforms/fmcsa-safer.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=safer-fmcsa-dot%2Fsearch-carriers#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

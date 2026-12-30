@@ -1,8 +1,8 @@
-# Column public notices Facets API: pricing, parameters and code examples
+# Column Facets API: pricing, parameters and code examples
 
-`api-column-us/facets` · data API · Column public notices · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`api-column-us/facets` · data API · Column · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/column-public-notices.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=api-column-us%2Ffacets#inspect)
+[Platform directory](../../../docs/platforms/column.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=api-column-us%2Ffacets#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

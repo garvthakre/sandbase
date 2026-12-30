@@ -1,8 +1,8 @@
-# data.gov.au open data catalogue Get Dataset API: pricing, parameters and code examples
+# data.gov.au Get Dataset API: pricing, parameters and code examples
 
-`data-gov-au/get-dataset` · data API · data.gov.au open data catalogue · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`data-gov-au/get-dataset` · data API · data.gov.au · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/data-gov-au-open-data-catalogue.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=data-gov-au%2Fget-dataset#inspect)
+[Platform directory](../../../docs/platforms/data-gov-au.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=data-gov-au%2Fget-dataset#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

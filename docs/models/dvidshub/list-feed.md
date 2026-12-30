@@ -1,8 +1,8 @@
-# DVIDS US Defense Public Media Archive List Feed API: pricing, parameters and code examples
+# DVIDS List Feed API: pricing, parameters and code examples
 
-`dvidshub/list-feed` · data API · DVIDS US Defense Public Media Archive · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`dvidshub/list-feed` · data API · DVIDS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/dvids-us-defense-public-media-archive.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=dvidshub%2Flist-feed#inspect)
+[Platform directory](../../../docs/platforms/dvids.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=dvidshub%2Flist-feed#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

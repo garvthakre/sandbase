@@ -1,8 +1,8 @@
-# Bank of England Statistical Database API Get Bank Rate API: pricing, parameters and code examples
+# Bank of England Get Bank Rate API: pricing, parameters and code examples
 
-`bankofengland-co-uk/get-bank-rate` · data API · Bank of England Statistical Database API · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`bankofengland-co-uk/get-bank-rate` · data API · Bank of England · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/bank-of-england-statistical-database-api.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=bankofengland-co-uk%2Fget-bank-rate#inspect)
+[Platform directory](../../../docs/platforms/bank-of-england.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=bankofengland-co-uk%2Fget-bank-rate#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

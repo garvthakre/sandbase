@@ -1,8 +1,8 @@
-# JOIN job ads Company API: pricing, parameters and code examples
+# JOIN Company API: pricing, parameters and code examples
 
-`join/company` · data API · JOIN job ads · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`join/company` · data API · JOIN · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/join-job-ads.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=join%2Fcompany#inspect)
+[Platform directory](../../../docs/platforms/join.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=join%2Fcompany#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

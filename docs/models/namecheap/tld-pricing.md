@@ -1,4 +1,4 @@
-# Namecheap Tld Pricing API: pricing, parameters and code examples
+# Namecheap TLD Pricing API: pricing, parameters and code examples
 
 `namecheap/tld-pricing` · data API · Namecheap · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

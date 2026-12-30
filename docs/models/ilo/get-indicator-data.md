@@ -1,8 +1,8 @@
-# International Labour Organization Get Indicator Data API: pricing, parameters and code examples
+# ILO Get Indicator Data API: pricing, parameters and code examples
 
-`ilo/get-indicator-data` · data API · International Labour Organization · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`ilo/get-indicator-data` · data API · ILO · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/international-labour-organization.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=ilo%2Fget-indicator-data#inspect)
+[Platform directory](../../../docs/platforms/ilo.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=ilo%2Fget-indicator-data#inspect)
 
 **Price:** variable (reference: $0.001) · **Modes:** sync
 

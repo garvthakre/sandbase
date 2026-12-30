@@ -1,8 +1,8 @@
-# Canadian Nutrient File, Health Canada Search Foods by Nutrient API: pricing, parameters and code examples
+# Canadian Nutrient File Search Foods by Nutrient API: pricing, parameters and code examples
 
-`food-nutrition-canada-ca/search-foods-by-nutrient` · data API · Canadian Nutrient File, Health Canada · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`food-nutrition-canada-ca/search-foods-by-nutrient` · data API · Canadian Nutrient File · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/canadian-nutrient-file-health-canada.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=food-nutrition-canada-ca%2Fsearch-foods-by-nutrient#inspect)
+[Platform directory](../../../docs/platforms/canadian-nutrient-file.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=food-nutrition-canada-ca%2Fsearch-foods-by-nutrient#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

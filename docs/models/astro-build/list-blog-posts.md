@@ -1,8 +1,8 @@
-# Astro Web Framework Directory & Blog List Blog Posts API: pricing, parameters and code examples
+# Astro List Blog Posts API: pricing, parameters and code examples
 
-`astro-build/list-blog-posts` · data API · Astro Web Framework Directory & Blog · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`astro-build/list-blog-posts` · data API · Astro · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/astro-web-framework-directory-blog.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=astro-build%2Flist-blog-posts#inspect)
+[Platform directory](../../../docs/platforms/astro.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=astro-build%2Flist-blog-posts#inspect)
 
 **Price:** variable (reference: $0.001) · **Modes:** sync
 

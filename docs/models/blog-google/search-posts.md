@@ -1,8 +1,8 @@
-# News from Google (blog.google) Search Posts API: pricing, parameters and code examples
+# Google Blog Search Posts API: pricing, parameters and code examples
 
-`blog-google/search-posts` · data API · News from Google (blog.google) · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`blog-google/search-posts` · data API · Google Blog · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/news-from-google-blog-google.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=blog-google%2Fsearch-posts#inspect)
+[Platform directory](../../../docs/platforms/google-blog.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=blog-google%2Fsearch-posts#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

@@ -1,8 +1,8 @@
-# FAA public records Tfr List API: pricing, parameters and code examples
+# FAA Tfr List API: pricing, parameters and code examples
 
-`faa/tfr-list` · data API · FAA public records · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`faa/tfr-list` · data API · FAA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/faa-public-records.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=faa%2Ftfr-list#inspect)
+[Platform directory](../../../docs/platforms/faa.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=faa%2Ftfr-list#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

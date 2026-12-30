@@ -1,8 +1,8 @@
-# ArcGIS public GIS layers Describe Layer API: pricing, parameters and code examples
+# ArcGIS Describe Layer API: pricing, parameters and code examples
 
-`arcgis/describe-layer` · data API · ArcGIS public GIS layers · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`arcgis/describe-layer` · data API · ArcGIS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/arcgis-public-gis-layers.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=arcgis%2Fdescribe-layer#inspect)
+[Platform directory](../../../docs/platforms/arcgis.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=arcgis%2Fdescribe-layer#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

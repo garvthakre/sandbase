@@ -1,8 +1,8 @@
-# BIS Data Portal bulk statistics Records Get API: pricing, parameters and code examples
+# BIS Records Get API: pricing, parameters and code examples
 
-`data-bis/records-get` · data API · BIS Data Portal bulk statistics · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`data-bis/records-get` · data API · BIS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/bis-data-portal-bulk-statistics.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=data-bis%2Frecords-get#inspect)
+[Platform directory](../../../docs/platforms/bis.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=data-bis%2Frecords-get#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

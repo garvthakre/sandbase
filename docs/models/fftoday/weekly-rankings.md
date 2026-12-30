@@ -1,8 +1,8 @@
-# FFToday NFL projections and rankings Weekly Rankings API: pricing, parameters and code examples
+# FFToday Weekly Rankings API: pricing, parameters and code examples
 
-`fftoday/weekly-rankings` · data API · FFToday NFL projections and rankings · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`fftoday/weekly-rankings` · data API · FFToday · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/fftoday-nfl-projections-and-rankings.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=fftoday%2Fweekly-rankings#inspect)
+[Platform directory](../../../docs/platforms/fftoday.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=fftoday%2Fweekly-rankings#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

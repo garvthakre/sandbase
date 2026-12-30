@@ -1,8 +1,8 @@
-# OSHA enforcement data Establishment Search API: pricing, parameters and code examples
+# OSHA Establishment Search API: pricing, parameters and code examples
 
-`osha/establishment-search` · data API · OSHA enforcement data · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`osha/establishment-search` · data API · OSHA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/osha-enforcement-data.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=osha%2Festablishment-search#inspect)
+[Platform directory](../../../docs/platforms/osha.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=osha%2Festablishment-search#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

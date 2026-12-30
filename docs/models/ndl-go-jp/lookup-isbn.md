@@ -1,4 +1,4 @@
-# National Diet Library of Japan Lookup Isbn API: pricing, parameters and code examples
+# National Diet Library of Japan Lookup ISBN API: pricing, parameters and code examples
 
 `ndl-go-jp/lookup-isbn` · data API · National Diet Library of Japan · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

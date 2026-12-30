@@ -1,8 +1,8 @@
-# OpenAI developer docs Get Page API: pricing, parameters and code examples
+# OpenAI Get Page API: pricing, parameters and code examples
 
-`developers-openai/get-page` · data API · OpenAI developer docs · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`developers-openai/get-page` · data API · OpenAI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/openai-developer-docs.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=developers-openai%2Fget-page#inspect)
+[Platform directory](../../../docs/platforms/openai.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=developers-openai%2Fget-page#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

@@ -1,8 +1,8 @@
-# Contracts Finder (UK) Search Notices API: pricing, parameters and code examples
+# Contracts Finder Search Notices API: pricing, parameters and code examples
 
-`contractsfinder-service-gov-uk/search-notices` · data API · Contracts Finder (UK) · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`contractsfinder-service-gov-uk/search-notices` · data API · Contracts Finder · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/contracts-finder-uk.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=contractsfinder-service-gov-uk%2Fsearch-notices#inspect)
+[Platform directory](../../../docs/platforms/contracts-finder.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=contractsfinder-service-gov-uk%2Fsearch-notices#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

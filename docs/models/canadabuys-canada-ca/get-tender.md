@@ -1,8 +1,8 @@
-# CanadaBuys open data Get Tender API: pricing, parameters and code examples
+# CanadaBuys Get Tender API: pricing, parameters and code examples
 
-`canadabuys-canada-ca/get-tender` · data API · CanadaBuys open data · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`canadabuys-canada-ca/get-tender` · data API · CanadaBuys · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/canadabuys-open-data.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=canadabuys-canada-ca%2Fget-tender#inspect)
+[Platform directory](../../../docs/platforms/canadabuys.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=canadabuys-canada-ca%2Fget-tender#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

@@ -1,8 +1,8 @@
-# DataSF open data portal Open Data Rows API: pricing, parameters and code examples
+# DataSF Open Data Rows API: pricing, parameters and code examples
 
-`data-sf/open-data-rows` · data API · DataSF open data portal · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`data-sf/open-data-rows` · data API · DataSF · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/datasf-open-data-portal.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=data-sf%2Fopen-data-rows#inspect)
+[Platform directory](../../../docs/platforms/datasf.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=data-sf%2Fopen-data-rows#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

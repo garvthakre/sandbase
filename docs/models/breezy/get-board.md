@@ -1,8 +1,8 @@
-# Breezy HR career portals Get Board API: pricing, parameters and code examples
+# Breezy HR Get Board API: pricing, parameters and code examples
 
-`breezy/get-board` · data API · Breezy HR career portals · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`breezy/get-board` · data API · Breezy HR · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/breezy-hr-career-portals.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=breezy%2Fget-board#inspect)
+[Platform directory](../../../docs/platforms/breezy-hr.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=breezy%2Fget-board#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

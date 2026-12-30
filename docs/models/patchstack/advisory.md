@@ -1,8 +1,8 @@
-# Patchstack WordPress vulnerability database Advisory API: pricing, parameters and code examples
+# Patchstack Advisory API: pricing, parameters and code examples
 
-`patchstack/advisory` · data API · Patchstack WordPress vulnerability database · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`patchstack/advisory` · data API · Patchstack · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/patchstack-wordpress-vulnerability-database.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=patchstack%2Fadvisory#inspect)
+[Platform directory](../../../docs/platforms/patchstack.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=patchstack%2Fadvisory#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

@@ -1,8 +1,8 @@
-# CNIL France Data Protection Authority List Sanctions API: pricing, parameters and code examples
+# CNIL List Sanctions API: pricing, parameters and code examples
 
-`cnil-fr/list-sanctions` · data API · CNIL France Data Protection Authority · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`cnil-fr/list-sanctions` · data API · CNIL · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/cnil-france-data-protection-authority.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=cnil-fr%2Flist-sanctions#inspect)
+[Platform directory](../../../docs/platforms/cnil.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=cnil-fr%2Flist-sanctions#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

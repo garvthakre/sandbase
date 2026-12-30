@@ -1,8 +1,8 @@
-# USAJOBS federal job announcements Lookup Occupational Series API: pricing, parameters and code examples
+# USAJOBS Lookup Occupational Series API: pricing, parameters and code examples
 
-`usajobs/lookup-occupational-series` · data API · USAJOBS federal job announcements · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`usajobs/lookup-occupational-series` · data API · USAJOBS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/usajobs-federal-job-announcements.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=usajobs%2Flookup-occupational-series#inspect)
+[Platform directory](../../../docs/platforms/usajobs.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=usajobs%2Flookup-occupational-series#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

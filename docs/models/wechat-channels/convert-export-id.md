@@ -1,4 +1,4 @@
-# WeChat Channels Export Id Conversion API: pricing, parameters and code examples
+# WeChat Channels Export ID Conversion API: pricing, parameters and code examples
 
 `wechat-channels/convert-export-id` · data API · WeChat Channels · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

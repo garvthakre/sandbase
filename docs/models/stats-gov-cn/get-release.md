@@ -1,8 +1,8 @@
-# National Bureau of Statistics of China Get Release API: pricing, parameters and code examples
+# NBS China Get Release API: pricing, parameters and code examples
 
-`stats-gov-cn/get-release` · data API · National Bureau of Statistics of China · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`stats-gov-cn/get-release` · data API · NBS China · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/national-bureau-of-statistics-of-china.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=stats-gov-cn%2Fget-release#inspect)
+[Platform directory](../../../docs/platforms/nbs-china.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=stats-gov-cn%2Fget-release#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

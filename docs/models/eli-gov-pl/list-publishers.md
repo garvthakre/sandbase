@@ -1,8 +1,8 @@
-# Poland European Legislation Identifier List Publishers API: pricing, parameters and code examples
+# ELI Poland List Publishers API: pricing, parameters and code examples
 
-`eli-gov-pl/list-publishers` · data API · Poland European Legislation Identifier · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`eli-gov-pl/list-publishers` · data API · ELI Poland · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/poland-european-legislation-identifier.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=eli-gov-pl%2Flist-publishers#inspect)
+[Platform directory](../../../docs/platforms/eli-poland.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=eli-gov-pl%2Flist-publishers#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

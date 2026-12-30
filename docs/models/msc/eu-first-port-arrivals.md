@@ -1,8 +1,8 @@
-# MSC shipment tracking and schedules Eu First Port Arrivals API: pricing, parameters and code examples
+# MSC EU First Port Arrivals API: pricing, parameters and code examples
 
-`msc/eu-first-port-arrivals` · data API · MSC shipment tracking and schedules · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`msc/eu-first-port-arrivals` · data API · MSC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/msc-shipment-tracking-and-schedules.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=msc%2Feu-first-port-arrivals#inspect)
+[Platform directory](../../../docs/platforms/msc.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=msc%2Feu-first-port-arrivals#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

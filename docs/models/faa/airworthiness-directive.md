@@ -1,8 +1,8 @@
-# FAA public records Airworthiness Directive API: pricing, parameters and code examples
+# FAA Airworthiness Directive API: pricing, parameters and code examples
 
-`faa/airworthiness-directive` · data API · FAA public records · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`faa/airworthiness-directive` · data API · FAA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/faa-public-records.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=faa%2Fairworthiness-directive#inspect)
+[Platform directory](../../../docs/platforms/faa.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=faa%2Fairworthiness-directive#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

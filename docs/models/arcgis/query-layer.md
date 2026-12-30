@@ -1,8 +1,8 @@
-# ArcGIS public GIS layers Query Layer API: pricing, parameters and code examples
+# ArcGIS Query Layer API: pricing, parameters and code examples
 
-`arcgis/query-layer` · data API · ArcGIS public GIS layers · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`arcgis/query-layer` · data API · ArcGIS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/arcgis-public-gis-layers.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=arcgis%2Fquery-layer#inspect)
+[Platform directory](../../../docs/platforms/arcgis.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=arcgis%2Fquery-layer#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

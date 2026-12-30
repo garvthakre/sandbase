@@ -1,8 +1,8 @@
-# California Legislative Information Bill Search API: pricing, parameters and code examples
+# California LegInfo Bill Search API: pricing, parameters and code examples
 
-`leginfo-legislature-ca/bill-search` · data API · California Legislative Information · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`leginfo-legislature-ca/bill-search` · data API · California LegInfo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/california-legislative-information.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=leginfo-legislature-ca%2Fbill-search#inspect)
+[Platform directory](../../../docs/platforms/california-leginfo.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=leginfo-legislature-ca%2Fbill-search#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

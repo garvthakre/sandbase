@@ -1,4 +1,4 @@
-# Affiliate.com Identifiers Barcode to Asin API: pricing, parameters and code examples
+# Affiliate.com Identifiers Barcode to ASIN API: pricing, parameters and code examples
 
 `affiliate/identifiers-barcode-to-asin` · data API · Affiliate.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

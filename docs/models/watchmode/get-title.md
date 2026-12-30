@@ -1,8 +1,8 @@
-# Watchmode streaming availability Get Title API: pricing, parameters and code examples
+# Watchmode Get Title API: pricing, parameters and code examples
 
-`watchmode/get-title` · data API · Watchmode streaming availability · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`watchmode/get-title` · data API · Watchmode · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/watchmode-streaming-availability.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=watchmode%2Fget-title#inspect)
+[Platform directory](../../../docs/platforms/watchmode.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=watchmode%2Fget-title#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

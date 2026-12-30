@@ -1,8 +1,8 @@
-# KVK (Netherlands Business Register) Get Company API: pricing, parameters and code examples
+# KVK Get Company API: pricing, parameters and code examples
 
-`kvk-nl/get-company` · data API · KVK (Netherlands Business Register) · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`kvk-nl/get-company` · data API · KVK · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/kvk-netherlands-business-register.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=kvk-nl%2Fget-company#inspect)
+[Platform directory](../../../docs/platforms/kvk.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=kvk-nl%2Fget-company#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

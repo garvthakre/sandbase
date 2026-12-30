@@ -1,8 +1,8 @@
-# n8n community forum List Tags API: pricing, parameters and code examples
+# n8n List Tags API: pricing, parameters and code examples
 
-`community-n8n/list-tags` · data API · n8n community forum · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`community-n8n/list-tags` · data API · n8n · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/n8n-community-forum.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=community-n8n%2Flist-tags#inspect)
+[Platform directory](../../../docs/platforms/n8n.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=community-n8n%2Flist-tags#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

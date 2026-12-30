@@ -1,8 +1,8 @@
-# Lever job boards Postings API: pricing, parameters and code examples
+# Lever Postings API: pricing, parameters and code examples
 
-`lever/postings` · data API · Lever job boards · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`lever/postings` · data API · Lever · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/lever-job-boards.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=lever%2Fpostings#inspect)
+[Platform directory](../../../docs/platforms/lever.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=lever%2Fpostings#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

@@ -1,8 +1,8 @@
-# Promocodes.com coupons and promo codes List Top Coupons API: pricing, parameters and code examples
+# Promocodes.com List Top Coupons API: pricing, parameters and code examples
 
-`promocodes/list-top-coupons` · data API · Promocodes.com coupons and promo codes · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`promocodes/list-top-coupons` · data API · Promocodes.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/promocodes-com-coupons-and-promo-codes.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=promocodes%2Flist-top-coupons#inspect)
+[Platform directory](../../../docs/platforms/promocodes-com.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=promocodes%2Flist-top-coupons#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

@@ -1,8 +1,8 @@
-# Home Assistant Integrations Registry Search Integrations API: pricing, parameters and code examples
+# Home Assistant Search Integrations API: pricing, parameters and code examples
 
-`home-assistant/search-integrations` · data API · Home Assistant Integrations Registry · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`home-assistant/search-integrations` · data API · Home Assistant · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/home-assistant-integrations-registry.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=home-assistant%2Fsearch-integrations#inspect)
+[Platform directory](../../../docs/platforms/home-assistant.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=home-assistant%2Fsearch-integrations#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

@@ -1,8 +1,8 @@
-# Indonesia Financial Services Authority List Publications API: pricing, parameters and code examples
+# OJK List Publications API: pricing, parameters and code examples
 
-`ojk-go-id/list-publications` · data API · Indonesia Financial Services Authority · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`ojk-go-id/list-publications` · data API · OJK · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/indonesia-financial-services-authority.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=ojk-go-id%2Flist-publications#inspect)
+[Platform directory](../../../docs/platforms/ojk.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=ojk-go-id%2Flist-publications#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

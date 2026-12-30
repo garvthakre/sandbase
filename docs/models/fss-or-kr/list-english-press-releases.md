@@ -1,8 +1,8 @@
-# Financial Supervisory Service of Korea List English Press Releases API: pricing, parameters and code examples
+# FSS Korea List English Press Releases API: pricing, parameters and code examples
 
-`fss-or-kr/list-english-press-releases` · data API · Financial Supervisory Service of Korea · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`fss-or-kr/list-english-press-releases` · data API · FSS Korea · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/financial-supervisory-service-of-korea.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=fss-or-kr%2Flist-english-press-releases#inspect)
+[Platform directory](../../../docs/platforms/fss-korea.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=fss-or-kr%2Flist-english-press-releases#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

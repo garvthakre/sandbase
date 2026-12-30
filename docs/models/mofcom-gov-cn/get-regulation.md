@@ -1,8 +1,8 @@
-# MOFCOM laws and regulations Get Regulation API: pricing, parameters and code examples
+# MOFCOM Get Regulation API: pricing, parameters and code examples
 
-`mofcom-gov-cn/get-regulation` · data API · MOFCOM laws and regulations · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`mofcom-gov-cn/get-regulation` · data API · MOFCOM · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/mofcom-laws-and-regulations.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=mofcom-gov-cn%2Fget-regulation#inspect)
+[Platform directory](../../../docs/platforms/mofcom.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=mofcom-gov-cn%2Fget-regulation#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

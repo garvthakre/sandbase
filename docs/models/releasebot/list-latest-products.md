@@ -1,8 +1,8 @@
-# Releasebot Software Release Notes List Latest Products API: pricing, parameters and code examples
+# Releasebot List Latest Products API: pricing, parameters and code examples
 
-`releasebot/list-latest-products` · data API · Releasebot Software Release Notes · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`releasebot/list-latest-products` · data API · Releasebot · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/releasebot-software-release-notes.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=releasebot%2Flist-latest-products#inspect)
+[Platform directory](../../../docs/platforms/releasebot.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=releasebot%2Flist-latest-products#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

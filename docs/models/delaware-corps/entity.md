@@ -1,8 +1,8 @@
 # Delaware Corporations Entity API: pricing, parameters and code examples
 
-`delaware-corps/entity` · data API · Delaware Division of Corporations · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`delaware-corps/entity` · data API · Delaware Corporations · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/delaware-division-of-corporations.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=delaware-corps%2Fentity#inspect)
+[Platform directory](../../../docs/platforms/delaware-corporations.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=delaware-corps%2Fentity#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

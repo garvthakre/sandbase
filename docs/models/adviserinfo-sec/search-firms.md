@@ -1,8 +1,8 @@
-# SEC Investment Adviser Public Disclosure Search Firms API: pricing, parameters and code examples
+# SEC IAPD Search Firms API: pricing, parameters and code examples
 
-`adviserinfo-sec/search-firms` · data API · SEC Investment Adviser Public Disclosure · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`adviserinfo-sec/search-firms` · data API · SEC IAPD · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/sec-investment-adviser-public-disclosure.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=adviserinfo-sec%2Fsearch-firms#inspect)
+[Platform directory](../../../docs/platforms/sec-iapd.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=adviserinfo-sec%2Fsearch-firms#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

@@ -1,8 +1,8 @@
-# OECD data and publications Get Dataset API: pricing, parameters and code examples
+# OECD Get Dataset API: pricing, parameters and code examples
 
-`oecd/get-dataset` · data API · OECD data and publications · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`oecd/get-dataset` · data API · OECD · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/oecd-data-and-publications.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=oecd%2Fget-dataset#inspect)
+[Platform directory](../../../docs/platforms/oecd.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=oecd%2Fget-dataset#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

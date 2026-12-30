@@ -1,8 +1,8 @@
-# Telecom Regulatory Authority of India List Consultations API: pricing, parameters and code examples
+# TRAI List Consultations API: pricing, parameters and code examples
 
-`trai-gov-in/list-consultations` · data API · Telecom Regulatory Authority of India · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`trai-gov-in/list-consultations` · data API · TRAI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/telecom-regulatory-authority-of-india.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=trai-gov-in%2Flist-consultations#inspect)
+[Platform directory](../../../docs/platforms/trai.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=trai-gov-in%2Flist-consultations#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

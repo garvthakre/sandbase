@@ -1,8 +1,8 @@
-# Charity Commission for England and Wales Search Charities API: pricing, parameters and code examples
+# Charity Commission Search Charities API: pricing, parameters and code examples
 
-`charitycommission-gov-uk/search-charities` · data API · Charity Commission for England and Wales · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`charitycommission-gov-uk/search-charities` · data API · Charity Commission · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/charity-commission-for-england-and-wales.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=charitycommission-gov-uk%2Fsearch-charities#inspect)
+[Platform directory](../../../docs/platforms/charity-commission.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=charitycommission-gov-uk%2Fsearch-charities#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

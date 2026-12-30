@@ -1,8 +1,8 @@
-# East Baton Rouge Parish open data Code Enforcement Search Code Cases API: pricing, parameters and code examples
+# Open Data BR Code Enforcement Search Code Cases API: pricing, parameters and code examples
 
-`data-brla/code-enforcement-search-code-cases` · data API · East Baton Rouge Parish open data · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`data-brla/code-enforcement-search-code-cases` · data API · Open Data BR · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/east-baton-rouge-parish-open-data.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=data-brla%2Fcode-enforcement-search-code-cases#inspect)
+[Platform directory](../../../docs/platforms/open-data-br.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=data-brla%2Fcode-enforcement-search-code-cases#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

@@ -1,8 +1,8 @@
-# OpenRent UK Rental Property Listings Get Featured Listings API: pricing, parameters and code examples
+# OpenRent Get Featured Listings API: pricing, parameters and code examples
 
-`openrent-co-uk/get-featured-listings` · data API · OpenRent UK Rental Property Listings · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`openrent-co-uk/get-featured-listings` · data API · OpenRent · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/openrent-uk-rental-property-listings.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=openrent-co-uk%2Fget-featured-listings#inspect)
+[Platform directory](../../../docs/platforms/openrent.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=openrent-co-uk%2Fget-featured-listings#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

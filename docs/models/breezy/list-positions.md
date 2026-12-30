@@ -1,8 +1,8 @@
-# Breezy HR career portals List Positions API: pricing, parameters and code examples
+# Breezy HR List Positions API: pricing, parameters and code examples
 
-`breezy/list-positions` · data API · Breezy HR career portals · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`breezy/list-positions` · data API · Breezy HR · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/breezy-hr-career-portals.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=breezy%2Flist-positions#inspect)
+[Platform directory](../../../docs/platforms/breezy-hr.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=breezy%2Flist-positions#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

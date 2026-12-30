@@ -1,8 +1,8 @@
-# Gupy Brazil job boards Job API: pricing, parameters and code examples
+# Gupy Job API: pricing, parameters and code examples
 
-`gupy/job` · data API · Gupy Brazil job boards · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`gupy/job` · data API · Gupy · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/gupy-brazil-job-boards.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=gupy%2Fjob#inspect)
+[Platform directory](../../../docs/platforms/gupy.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=gupy%2Fjob#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

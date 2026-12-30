@@ -1,4 +1,4 @@
-# Agoda Property Faq API: pricing, parameters and code examples
+# Agoda Property FAQ API: pricing, parameters and code examples
 
 `agoda/property-faq` · data API · Agoda · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

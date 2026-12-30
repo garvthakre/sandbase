@@ -1,4 +1,4 @@
-# Poland Tax Portal Verify Vat Bank Account API: pricing, parameters and code examples
+# Poland Tax Portal Verify VAT Bank Account API: pricing, parameters and code examples
 
 `podatki-gov-pl/verify-vat-bank-account` · data API · Poland Tax Portal · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

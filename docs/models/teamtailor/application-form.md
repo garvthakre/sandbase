@@ -1,8 +1,8 @@
-# Teamtailor career sites Application Form API: pricing, parameters and code examples
+# Teamtailor Application Form API: pricing, parameters and code examples
 
-`teamtailor/application-form` · data API · Teamtailor career sites · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`teamtailor/application-form` · data API · Teamtailor · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/teamtailor-career-sites.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=teamtailor%2Fapplication-form#inspect)
+[Platform directory](../../../docs/platforms/teamtailor.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=teamtailor%2Fapplication-form#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

@@ -1,8 +1,8 @@
-# Cleveland Museum of Art Open Access Search Artworks API: pricing, parameters and code examples
+# Cleveland Museum of Art Search Artworks API: pricing, parameters and code examples
 
-`clevelandart/search-artworks` · data API · Cleveland Museum of Art Open Access · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`clevelandart/search-artworks` · data API · Cleveland Museum of Art · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/cleveland-museum-of-art-open-access.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=clevelandart%2Fsearch-artworks#inspect)
+[Platform directory](../../../docs/platforms/cleveland-museum-of-art.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=clevelandart%2Fsearch-artworks#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

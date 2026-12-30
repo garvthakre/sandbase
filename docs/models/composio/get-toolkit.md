@@ -1,8 +1,8 @@
-# Composio Tool & Integration Directory Get Toolkit API: pricing, parameters and code examples
+# Composio Get Toolkit API: pricing, parameters and code examples
 
-`composio/get-toolkit` · data API · Composio Tool & Integration Directory · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`composio/get-toolkit` · data API · Composio · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/composio-tool-integration-directory.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=composio%2Fget-toolkit#inspect)
+[Platform directory](../../../docs/platforms/composio.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=composio%2Fget-toolkit#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

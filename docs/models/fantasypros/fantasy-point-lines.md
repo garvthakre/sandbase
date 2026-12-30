@@ -1,8 +1,8 @@
-# FantasyPros NFL rankings and projections Fantasy Point Lines API: pricing, parameters and code examples
+# FantasyPros Fantasy Point Lines API: pricing, parameters and code examples
 
-`fantasypros/fantasy-point-lines` · data API · FantasyPros NFL rankings and projections · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`fantasypros/fantasy-point-lines` · data API · FantasyPros · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/fantasypros-nfl-rankings-and-projections.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=fantasypros%2Ffantasy-point-lines#inspect)
+[Platform directory](../../../docs/platforms/fantasypros.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=fantasypros%2Ffantasy-point-lines#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

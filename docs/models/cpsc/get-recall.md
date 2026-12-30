@@ -1,8 +1,8 @@
-# U.S. CPSC (cpsc.gov) Get Recall API: pricing, parameters and code examples
+# CPSC Get Recall API: pricing, parameters and code examples
 
-`cpsc/get-recall` · data API · U.S. CPSC (cpsc.gov) · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`cpsc/get-recall` · data API · CPSC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/u-s-cpsc-cpsc-gov.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=cpsc%2Fget-recall#inspect)
+[Platform directory](../../../docs/platforms/cpsc.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=cpsc%2Fget-recall#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

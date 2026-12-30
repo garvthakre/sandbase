@@ -1,8 +1,8 @@
-# International Finance Corporation Disclosures Search Disclosures API: pricing, parameters and code examples
+# IFC Search Disclosures API: pricing, parameters and code examples
 
-`ifc/search-disclosures` · data API · International Finance Corporation Disclosures · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`ifc/search-disclosures` · data API · IFC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/international-finance-corporation-disclosures.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=ifc%2Fsearch-disclosures#inspect)
+[Platform directory](../../../docs/platforms/ifc.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=ifc%2Fsearch-disclosures#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

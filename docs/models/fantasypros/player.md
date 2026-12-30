@@ -1,8 +1,8 @@
-# FantasyPros NFL rankings and projections Player API: pricing, parameters and code examples
+# FantasyPros Player API: pricing, parameters and code examples
 
-`fantasypros/player` · data API · FantasyPros NFL rankings and projections · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`fantasypros/player` · data API · FantasyPros · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/fantasypros-nfl-rankings-and-projections.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=fantasypros%2Fplayer#inspect)
+[Platform directory](../../../docs/platforms/fantasypros.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=fantasypros%2Fplayer#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

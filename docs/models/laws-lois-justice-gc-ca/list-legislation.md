@@ -1,8 +1,8 @@
-# Justice Laws Website (Canada) List Legislation API: pricing, parameters and code examples
+# Justice Laws Website List Legislation API: pricing, parameters and code examples
 
-`laws-lois-justice-gc-ca/list-legislation` · data API · Justice Laws Website (Canada) · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`laws-lois-justice-gc-ca/list-legislation` · data API · Justice Laws Website · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/justice-laws-website-canada.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=laws-lois-justice-gc-ca%2Flist-legislation#inspect)
+[Platform directory](../../../docs/platforms/justice-laws-website.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=laws-lois-justice-gc-ca%2Flist-legislation#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

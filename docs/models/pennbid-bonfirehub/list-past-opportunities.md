@@ -1,8 +1,8 @@
-# PennBid public procurement portal List Past Opportunities API: pricing, parameters and code examples
+# PennBid List Past Opportunities API: pricing, parameters and code examples
 
-`pennbid-bonfirehub/list-past-opportunities` · data API · PennBid public procurement portal · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`pennbid-bonfirehub/list-past-opportunities` · data API · PennBid · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/pennbid-public-procurement-portal.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=pennbid-bonfirehub%2Flist-past-opportunities#inspect)
+[Platform directory](../../../docs/platforms/pennbid.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=pennbid-bonfirehub%2Flist-past-opportunities#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

@@ -1,8 +1,8 @@
-# Financial Supervisory Service of Korea Get Post API: pricing, parameters and code examples
+# FSS Korea Get Post API: pricing, parameters and code examples
 
-`fss-or-kr/get-post` · data API · Financial Supervisory Service of Korea · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`fss-or-kr/get-post` · data API · FSS Korea · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/financial-supervisory-service-of-korea.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=fss-or-kr%2Fget-post#inspect)
+[Platform directory](../../../docs/platforms/fss-korea.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=fss-or-kr%2Fget-post#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

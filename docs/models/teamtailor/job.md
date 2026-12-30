@@ -1,8 +1,8 @@
-# Teamtailor career sites Job API: pricing, parameters and code examples
+# Teamtailor Job API: pricing, parameters and code examples
 
-`teamtailor/job` · data API · Teamtailor career sites · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`teamtailor/job` · data API · Teamtailor · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/teamtailor-career-sites.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=teamtailor%2Fjob#inspect)
+[Platform directory](../../../docs/platforms/teamtailor.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=teamtailor%2Fjob#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

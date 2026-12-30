@@ -1,8 +1,8 @@
-# SandBase video models · `vidu/q2/reference-to-video/pro` to `x-ai/grok-imagine-video/video-extend`
+# SandBase video models · `vidu/q1/start-end-to-video` to `x-ai/grok-imagine-video/video-extend`
 
 Page 3 of 3 · [All video ranges](../INDEX.md#video) · [Previous page](video-2.md)
 
-[Search all video models](https://sandbaseai.github.io/cli/catalog/#filters=type=video) · [Compare USD per call (3 of 323)](https://sandbaseai.github.io/cli/catalog/#filters=type=video&sort=call)
+[Search all video models](https://sandbaseai.github.io/cli/catalog/#filters=type=video) · [Compare USD per call (3 of 327)](https://sandbaseai.github.io/cli/catalog/#filters=type=video&sort=call)
 
 [Choose an image or video model](../guides/media-selection.md) · [选择图片或视频模型](../guides/media-selection.zh-CN.md)
 
@@ -12,6 +12,10 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
+| [`vidu/q1/start-end-to-video`](../models/vidu/q1/start-end-to-video.md) | example: 0.4 | async | Vidu Q1 start-end-to-video generates a clip that moves from a start frame to an end frame, guided by a text prompt. |
+| [`vidu/q1/text-to-video`](../models/vidu/q1/text-to-video.md) | example: 0.4 | async | Vidu Q1 text-to-video generates a 5 second 1080p clip from a text prompt, in general or anime style. |
+| [`vidu/q2/image-to-video/pro`](../models/vidu/q2/image-to-video/pro.md) | examples: 0.2–1 | async | Vidu Q2 Pro image-to-video animates a first-frame image, optionally toward an end frame, into a 2 to 8 second clip at… |
+| [`vidu/q2/image-to-video/turbo`](../models/vidu/q2/image-to-video/turbo.md) | examples: 0.1–0.55 | async | Vidu Q2 Turbo image-to-video is the faster, lower-cost Q2 tier: animate a first-frame image, optionally toward an end… |
 | [`vidu/q2/reference-to-video/pro`](../models/vidu/q2/reference-to-video/pro.md) | examples: 0.2–1 | async | Vidu Q2 Pro reference-to-video generates a 1 to 8 second clip from reference images and reference videos at 540p to… |
 | [`vidu/q2/text-to-video`](../models/vidu/q2/text-to-video.md) | examples: 0.1–0.9 | async | Vidu Q2 text-to-video generates a 2 to 8 second clip from a text prompt at 360p to 1080p, with optional background… |
 | [`vidu/q2/video-extension/pro`](../models/vidu/q2/video-extension/pro.md) | examples: 0.15–0.805 | async | Vidu Q2 Pro video extension continues an existing video for 2 to 7 seconds at 720p or 1080p, optionally guided by a… |

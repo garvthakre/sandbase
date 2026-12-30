@@ -1,8 +1,8 @@
-# Harris County Clerk records search Get Real Property Record API: pricing, parameters and code examples
+# Harris County Clerk Get Real Property Record API: pricing, parameters and code examples
 
-`cclerk-hctx/get-real-property-record` · data API · Harris County Clerk records search · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`cclerk-hctx/get-real-property-record` · data API · Harris County Clerk · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/harris-county-clerk-records-search.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=cclerk-hctx%2Fget-real-property-record#inspect)
+[Platform directory](../../../docs/platforms/harris-county-clerk.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=cclerk-hctx%2Fget-real-property-record#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

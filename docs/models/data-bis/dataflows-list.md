@@ -1,8 +1,8 @@
-# BIS Data Portal bulk statistics Dataflows List API: pricing, parameters and code examples
+# BIS Dataflows List API: pricing, parameters and code examples
 
-`data-bis/dataflows-list` · data API · BIS Data Portal bulk statistics · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`data-bis/dataflows-list` · data API · BIS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/bis-data-portal-bulk-statistics.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=data-bis%2Fdataflows-list#inspect)
+[Platform directory](../../../docs/platforms/bis.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=data-bis%2Fdataflows-list#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

@@ -1,4 +1,4 @@
-# Vast.ai Gpu Pricing Summary API: pricing, parameters and code examples
+# Vast.ai GPU Pricing Summary API: pricing, parameters and code examples
 
 `vast/gpu-pricing-summary` · data API · Vast.ai · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

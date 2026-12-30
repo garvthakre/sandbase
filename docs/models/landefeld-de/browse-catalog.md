@@ -1,8 +1,8 @@
-# Landefeld industrial parts catalogue Browse Catalog API: pricing, parameters and code examples
+# Landefeld Browse Catalog API: pricing, parameters and code examples
 
-`landefeld-de/browse-catalog` · data API · Landefeld industrial parts catalogue · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`landefeld-de/browse-catalog` · data API · Landefeld · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/landefeld-industrial-parts-catalogue.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=landefeld-de%2Fbrowse-catalog#inspect)
+[Platform directory](../../../docs/platforms/landefeld.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=landefeld-de%2Fbrowse-catalog#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

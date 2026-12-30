@@ -1,8 +1,8 @@
-# USNO astronomical data Moon Phases API: pricing, parameters and code examples
+# USNO Moon Phases API: pricing, parameters and code examples
 
-`aa-usno-navy-mil/moon-phases` · data API · USNO astronomical data · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`aa-usno-navy-mil/moon-phases` · data API · USNO · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/usno-astronomical-data.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=aa-usno-navy-mil%2Fmoon-phases#inspect)
+[Platform directory](../../../docs/platforms/usno.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=aa-usno-navy-mil%2Fmoon-phases#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

@@ -1,8 +1,8 @@
-# India eCourts district court services List Court Complexes API: pricing, parameters and code examples
+# eCourts List Court Complexes API: pricing, parameters and code examples
 
-`services-ecourts-gov-in/list-court-complexes` · data API · India eCourts district court services · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`services-ecourts-gov-in/list-court-complexes` · data API · eCourts · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/india-ecourts-district-court-services.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=services-ecourts-gov-in%2Flist-court-complexes#inspect)
+[Platform directory](../../../docs/platforms/ecourts.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=services-ecourts-gov-in%2Flist-court-complexes#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

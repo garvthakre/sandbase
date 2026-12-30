@@ -1,4 +1,4 @@
-# Artificial Analysis Llm Providers Leaderboard API: pricing, parameters and code examples
+# Artificial Analysis LLM Providers Leaderboard API: pricing, parameters and code examples
 
 `artificial-analysis/llm-providers-leaderboard` · data API · Artificial Analysis · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

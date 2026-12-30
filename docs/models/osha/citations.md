@@ -1,8 +1,8 @@
-# OSHA enforcement data Citations API: pricing, parameters and code examples
+# OSHA Citations API: pricing, parameters and code examples
 
-`osha/citations` · data API · OSHA enforcement data · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`osha/citations` · data API · OSHA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/osha-enforcement-data.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=osha%2Fcitations#inspect)
+[Platform directory](../../../docs/platforms/osha.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=osha%2Fcitations#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

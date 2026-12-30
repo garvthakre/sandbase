@@ -1,8 +1,8 @@
-# Azure retail pricing Search Retail Prices API: pricing, parameters and code examples
+# Microsoft Azure Search Retail Prices API: pricing, parameters and code examples
 
-`azure-microsoft/search-retail-prices` · data API · Azure retail pricing · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`azure-microsoft/search-retail-prices` · data API · Microsoft Azure · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/azure-retail-pricing.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=azure-microsoft%2Fsearch-retail-prices#inspect)
+[Platform directory](../../../docs/platforms/microsoft-azure.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=azure-microsoft%2Fsearch-retail-prices#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

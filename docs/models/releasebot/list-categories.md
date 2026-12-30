@@ -1,8 +1,8 @@
-# Releasebot Software Release Notes List Categories API: pricing, parameters and code examples
+# Releasebot List Categories API: pricing, parameters and code examples
 
-`releasebot/list-categories` · data API · Releasebot Software Release Notes · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`releasebot/list-categories` · data API · Releasebot · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/releasebot-software-release-notes.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=releasebot%2Flist-categories#inspect)
+[Platform directory](../../../docs/platforms/releasebot.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=releasebot%2Flist-categories#inspect)
 
 **Price:** variable (reference: $0.001) · **Modes:** sync
 

@@ -1,8 +1,8 @@
-# StartWho NFL fantasy projections Season Projections API: pricing, parameters and code examples
+# StartWho Season Projections API: pricing, parameters and code examples
 
-`startwho/season-projections` · data API · StartWho NFL fantasy projections · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`startwho/season-projections` · data API · StartWho · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/startwho-nfl-fantasy-projections.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=startwho%2Fseason-projections#inspect)
+[Platform directory](../../../docs/platforms/startwho.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=startwho%2Fseason-projections#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

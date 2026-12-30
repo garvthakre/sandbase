@@ -1,8 +1,8 @@
-# France public medicines database Assessments API: pricing, parameters and code examples
+# French Medicines Database Assessments API: pricing, parameters and code examples
 
-`base-donnees-publique-medicaments-gouv-fr/assessments` · data API · France public medicines database · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`base-donnees-publique-medicaments-gouv-fr/assessments` · data API · French Medicines Database · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/france-public-medicines-database.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=base-donnees-publique-medicaments-gouv-fr%2Fassessments#inspect)
+[Platform directory](../../../docs/platforms/french-medicines-database.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=base-donnees-publique-medicaments-gouv-fr%2Fassessments#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

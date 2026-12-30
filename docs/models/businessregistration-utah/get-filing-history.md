@@ -1,8 +1,8 @@
-# Utah business registry Get Filing History API: pricing, parameters and code examples
+# Utah Business Registration Get Filing History API: pricing, parameters and code examples
 
-`businessregistration-utah/get-filing-history` · data API · Utah business registry · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`businessregistration-utah/get-filing-history` · data API · Utah Business Registration · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/utah-business-registry.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=businessregistration-utah%2Fget-filing-history#inspect)
+[Platform directory](../../../docs/platforms/utah-business-registration.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=businessregistration-utah%2Fget-filing-history#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

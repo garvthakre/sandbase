@@ -1,4 +1,4 @@
-# ForeverDB Bis API: pricing, parameters and code examples
+# ForeverDB BIS API: pricing, parameters and code examples
 
 `foreverdb/bis` · data API · ForeverDB · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

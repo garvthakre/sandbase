@@ -1,4 +1,4 @@
-# Cito Ufc Fighter API: pricing, parameters and code examples
+# Cito UFC Fighter API: pricing, parameters and code examples
 
 `cito/ufc-fighter` · data API · Cito · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,8 +1,8 @@
-# WordPress.org Plugin & Theme Registry Get Core Releases API: pricing, parameters and code examples
+# WordPress.org Get Core Releases API: pricing, parameters and code examples
 
-`wordpress/get-core-releases` · data API · WordPress.org Plugin & Theme Registry · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`wordpress/get-core-releases` · data API · WordPress.org · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/wordpress-org-plugin-theme-registry.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=wordpress%2Fget-core-releases#inspect)
+[Platform directory](../../../docs/platforms/wordpress-org.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=wordpress%2Fget-core-releases#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

@@ -1,8 +1,8 @@
-# GlobeNewswire latest press releases Release API: pricing, parameters and code examples
+# GlobeNewswire Release API: pricing, parameters and code examples
 
-`globenewswire/release` · data API · GlobeNewswire latest press releases · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`globenewswire/release` · data API · GlobeNewswire · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/globenewswire-latest-press-releases.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=globenewswire%2Frelease#inspect)
+[Platform directory](../../../docs/platforms/globenewswire.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=globenewswire%2Frelease#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

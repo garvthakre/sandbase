@@ -1,8 +1,8 @@
-# T.C. Resmî Gazete (resmigazete.gov.tr) Get Document API: pricing, parameters and code examples
+# Resmî Gazete Get Document API: pricing, parameters and code examples
 
-`resmigazete-gov-tr/get-document` · data API · T.C. Resmî Gazete (resmigazete.gov.tr) · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`resmigazete-gov-tr/get-document` · data API · Resmî Gazete · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/t-c-resm-gazete-resmigazete-gov-tr.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=resmigazete-gov-tr%2Fget-document#inspect)
+[Platform directory](../../../docs/platforms/resm-gazete.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=resmigazete-gov-tr%2Fget-document#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

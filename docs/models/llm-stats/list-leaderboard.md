@@ -1,8 +1,8 @@
-# LLM Stats AI Model Leaderboard & Pricing List Leaderboard API: pricing, parameters and code examples
+# LLM Stats List Leaderboard API: pricing, parameters and code examples
 
-`llm-stats/list-leaderboard` · data API · LLM Stats AI Model Leaderboard & Pricing · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`llm-stats/list-leaderboard` · data API · LLM Stats · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/llm-stats-ai-model-leaderboard-pricing.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=llm-stats%2Flist-leaderboard#inspect)
+[Platform directory](../../../docs/platforms/llm-stats.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=llm-stats%2Flist-leaderboard#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

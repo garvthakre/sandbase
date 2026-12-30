@@ -1,8 +1,8 @@
-# OECD data and publications Get Observations API: pricing, parameters and code examples
+# OECD Get Observations API: pricing, parameters and code examples
 
-`oecd/get-observations` · data API · OECD data and publications · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`oecd/get-observations` · data API · OECD · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/oecd-data-and-publications.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=oecd%2Fget-observations#inspect)
+[Platform directory](../../../docs/platforms/oecd.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=oecd%2Fget-observations#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

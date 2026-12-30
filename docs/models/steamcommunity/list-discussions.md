@@ -1,8 +1,8 @@
-# Steam Community Workshop and discussions List Discussions API: pricing, parameters and code examples
+# Steam Community List Discussions API: pricing, parameters and code examples
 
-`steamcommunity/list-discussions` · data API · Steam Community Workshop and discussions · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`steamcommunity/list-discussions` · data API · Steam Community · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/steam-community-workshop-and-discussions.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=steamcommunity%2Flist-discussions#inspect)
+[Platform directory](../../../docs/platforms/steam-community.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=steamcommunity%2Flist-discussions#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

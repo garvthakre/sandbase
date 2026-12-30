@@ -1,4 +1,4 @@
-# Epoch AI Search Gpu Clusters API: pricing, parameters and code examples
+# Epoch AI Search GPU Clusters API: pricing, parameters and code examples
 
 `epoch/search-gpu-clusters` · data API · Epoch AI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

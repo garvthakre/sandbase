@@ -1,8 +1,8 @@
-# fueleconomy.gov vehicle fuel economy Source Status API: pricing, parameters and code examples
+# FuelEconomy.gov Source Status API: pricing, parameters and code examples
 
-`fueleconomy/source-status` · data API · fueleconomy.gov vehicle fuel economy · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`fueleconomy/source-status` · data API · FuelEconomy.gov · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/fueleconomy-gov-vehicle-fuel-economy.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=fueleconomy%2Fsource-status#inspect)
+[Platform directory](../../../docs/platforms/fueleconomy-gov.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=fueleconomy%2Fsource-status#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

@@ -1,4 +1,4 @@
-# Claude Developer Platform docs Get Api Endpoint API: pricing, parameters and code examples
+# Claude Developer Platform docs Get API Endpoint API: pricing, parameters and code examples
 
 `platform-claude/get-api-endpoint` · data API · Claude Developer Platform docs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

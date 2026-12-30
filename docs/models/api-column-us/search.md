@@ -1,8 +1,8 @@
-# Column public notices Search API: pricing, parameters and code examples
+# Column Search API: pricing, parameters and code examples
 
-`api-column-us/search` · data API · Column public notices · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`api-column-us/search` · data API · Column · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/column-public-notices.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=api-column-us%2Fsearch#inspect)
+[Platform directory](../../../docs/platforms/column.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=api-column-us%2Fsearch#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

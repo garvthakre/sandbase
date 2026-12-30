@@ -1,8 +1,8 @@
-# Tenders WA (tenders.wa.gov.au) Get Tender API: pricing, parameters and code examples
+# Tenders WA Get Tender API: pricing, parameters and code examples
 
-`tenders-wa-gov-au/get-tender` · data API · Tenders WA (tenders.wa.gov.au) · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`tenders-wa-gov-au/get-tender` · data API · Tenders WA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/tenders-wa-tenders-wa-gov-au.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=tenders-wa-gov-au%2Fget-tender#inspect)
+[Platform directory](../../../docs/platforms/tenders-wa.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=tenders-wa-gov-au%2Fget-tender#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

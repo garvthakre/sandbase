@@ -1,8 +1,8 @@
-# Framer Marketplace Templates & Plugins Get Marketplace Item API: pricing, parameters and code examples
+# Framer Marketplace Get Marketplace Item API: pricing, parameters and code examples
 
-`framer/get-marketplace-item` · data API · Framer Marketplace Templates & Plugins · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`framer/get-marketplace-item` · data API · Framer Marketplace · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/framer-marketplace-templates-plugins.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=framer%2Fget-marketplace-item#inspect)
+[Platform directory](../../../docs/platforms/framer-marketplace.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=framer%2Fget-marketplace-item#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

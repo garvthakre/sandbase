@@ -1,4 +1,4 @@
-# Cito Ufc Rankings API: pricing, parameters and code examples
+# Cito UFC Rankings API: pricing, parameters and code examples
 
 `cito/ufc-rankings` · data API · Cito · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

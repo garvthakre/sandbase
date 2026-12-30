@@ -1,8 +1,8 @@
-# Rippling ATS job boards List Jobs API: pricing, parameters and code examples
+# Rippling List Jobs API: pricing, parameters and code examples
 
-`ats-rippling/list-jobs` · data API · Rippling ATS job boards · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`ats-rippling/list-jobs` · data API · Rippling · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/rippling-ats-job-boards.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=ats-rippling%2Flist-jobs#inspect)
+[Platform directory](../../../docs/platforms/rippling.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=ats-rippling%2Flist-jobs#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

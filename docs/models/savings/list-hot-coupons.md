@@ -1,8 +1,8 @@
-# Savings.com coupons and promo codes List Hot Coupons API: pricing, parameters and code examples
+# Savings.com List Hot Coupons API: pricing, parameters and code examples
 
-`savings/list-hot-coupons` · data API · Savings.com coupons and promo codes · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`savings/list-hot-coupons` · data API · Savings.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/savings-com-coupons-and-promo-codes.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=savings%2Flist-hot-coupons#inspect)
+[Platform directory](../../../docs/platforms/savings-com.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=savings%2Flist-hot-coupons#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

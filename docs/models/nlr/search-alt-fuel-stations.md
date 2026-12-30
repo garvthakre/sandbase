@@ -1,8 +1,8 @@
-# National Laboratory of the Rockies Search Alt Fuel Stations API: pricing, parameters and code examples
+# National Lab of the Rockies Search Alt Fuel Stations API: pricing, parameters and code examples
 
-`nlr/search-alt-fuel-stations` · data API · National Laboratory of the Rockies · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`nlr/search-alt-fuel-stations` · data API · National Lab of the Rockies · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/national-laboratory-of-the-rockies.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=nlr%2Fsearch-alt-fuel-stations#inspect)
+[Platform directory](../../../docs/platforms/national-lab-of-the-rockies.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=nlr%2Fsearch-alt-fuel-stations#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

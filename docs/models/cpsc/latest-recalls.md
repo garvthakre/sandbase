@@ -1,8 +1,8 @@
-# U.S. CPSC (cpsc.gov) Latest Recalls API: pricing, parameters and code examples
+# CPSC Latest Recalls API: pricing, parameters and code examples
 
-`cpsc/latest-recalls` · data API · U.S. CPSC (cpsc.gov) · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`cpsc/latest-recalls` · data API · CPSC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/u-s-cpsc-cpsc-gov.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=cpsc%2Flatest-recalls#inspect)
+[Platform directory](../../../docs/platforms/cpsc.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=cpsc%2Flatest-recalls#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

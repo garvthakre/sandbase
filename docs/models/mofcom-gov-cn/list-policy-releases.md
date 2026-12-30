@@ -1,8 +1,8 @@
-# MOFCOM laws and regulations List Policy Releases API: pricing, parameters and code examples
+# MOFCOM List Policy Releases API: pricing, parameters and code examples
 
-`mofcom-gov-cn/list-policy-releases` · data API · MOFCOM laws and regulations · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`mofcom-gov-cn/list-policy-releases` · data API · MOFCOM · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/mofcom-laws-and-regulations.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=mofcom-gov-cn%2Flist-policy-releases#inspect)
+[Platform directory](../../../docs/platforms/mofcom.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=mofcom-gov-cn%2Flist-policy-releases#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

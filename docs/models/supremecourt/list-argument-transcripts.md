@@ -1,8 +1,8 @@
-# Supreme Court of the United States List Argument Transcripts API: pricing, parameters and code examples
+# U.S. Supreme Court List Argument Transcripts API: pricing, parameters and code examples
 
-`supremecourt/list-argument-transcripts` · data API · Supreme Court of the United States · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`supremecourt/list-argument-transcripts` · data API · U.S. Supreme Court · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/supreme-court-of-the-united-states.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=supremecourt%2Flist-argument-transcripts#inspect)
+[Platform directory](../../../docs/platforms/u-s-supreme-court.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=supremecourt%2Flist-argument-transcripts#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

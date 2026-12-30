@@ -189,7 +189,7 @@ TypeScript 和 Go 的用法一样，见 [`sdk/typescript`](sdk/typescript) 和 [
 | 社媒与内容 | 1,600+ | Douyin, TikTok, Instagram, Bilibili, Weibo, Xiaohongshu, YouTube, Pinterest, Zhihu, Kuaishou 等 |
 | 搜索、SEO 与网页数据 | 400+ | DataForSEO, Google, Ahrefs, Naver, Firecrawl, Semrush, Baidu, Brave, Wikipedia, Artificial Analysis 等 |
 | 电商、应用与点评 | 400+ | 1688, Amazon, Channel3, Alibaba.com, Google Play, JD.com, Best Buy, eBay, Epic Games Store, Etsy 等 |
-| 金融、加密与市场 | 250+ | Polymarket, FRED, Kalshi, Financial Datasets, CoinGecko, Nasdaq, MarketBeat, XE, Yahoo Finance, Eastmoney 等 |
+| 金融、加密与市场 | 250+ | Polymarket, FRED, Kalshi, Financial Datasets, Eastmoney, CoinGecko, Nasdaq, MarketBeat, XE, Yahoo Finance 等 |
 | 公司、人物与招聘 | 100+ | SEC EDGAR, Tendata, Glassdoor, Web3.career, Akta, Apollo, Levels.fyi, Y Combinator, Wellfound, Crunchbase 等 |
 | 出行、本地生活与天气 | 100+ | Eventbrite, Google Maps, AAA, Open-Meteo, Yellow Pages, Airbnb, Google Hotels, Google Flights, IQAir, AccuWeather 等 |
 | 更多 | 4,600+ | Particle, Cito, Crypto Market, Influencers.club, ScrapeCreators, NetEase Cloud Music, Fiscal.ai, FDA, Hongguo Short Drama, ESPN 等 |

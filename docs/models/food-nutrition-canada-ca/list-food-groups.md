@@ -1,8 +1,8 @@
-# Canadian Nutrient File, Health Canada List Food Groups API: pricing, parameters and code examples
+# Canadian Nutrient File List Food Groups API: pricing, parameters and code examples
 
-`food-nutrition-canada-ca/list-food-groups` · data API · Canadian Nutrient File, Health Canada · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`food-nutrition-canada-ca/list-food-groups` · data API · Canadian Nutrient File · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/canadian-nutrient-file-health-canada.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=food-nutrition-canada-ca%2Flist-food-groups#inspect)
+[Platform directory](../../../docs/platforms/canadian-nutrient-file.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=food-nutrition-canada-ca%2Flist-food-groups#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

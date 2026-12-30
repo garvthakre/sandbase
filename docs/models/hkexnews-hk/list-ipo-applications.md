@@ -1,4 +1,4 @@
-# HKEXnews List Ipo Applications API: pricing, parameters and code examples
+# HKEXnews List IPO Applications API: pricing, parameters and code examples
 
 `hkexnews-hk/list-ipo-applications` · data API · HKEXnews · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

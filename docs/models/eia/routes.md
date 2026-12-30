@@ -1,8 +1,8 @@
-# US Energy Information Administration Routes API: pricing, parameters and code examples
+# EIA Routes API: pricing, parameters and code examples
 
-`eia/routes` · data API · US Energy Information Administration · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`eia/routes` · data API · EIA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/us-energy-information-administration.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=eia%2Froutes#inspect)
+[Platform directory](../../../docs/platforms/eia.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=eia%2Froutes#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

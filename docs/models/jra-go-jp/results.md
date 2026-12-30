@@ -1,8 +1,8 @@
-# JRA horse racing Results API: pricing, parameters and code examples
+# JRA Results API: pricing, parameters and code examples
 
-`jra-go-jp/results` · data API · JRA horse racing · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`jra-go-jp/results` · data API · JRA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/jra-horse-racing.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=jra-go-jp%2Fresults#inspect)
+[Platform directory](../../../docs/platforms/jra.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=jra-go-jp%2Fresults#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

@@ -1,8 +1,8 @@
-# International Labour Organization List Areas API: pricing, parameters and code examples
+# ILO List Areas API: pricing, parameters and code examples
 
-`ilo/list-areas` · data API · International Labour Organization · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`ilo/list-areas` · data API · ILO · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/international-labour-organization.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=ilo%2Flist-areas#inspect)
+[Platform directory](../../../docs/platforms/ilo.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=ilo%2Flist-areas#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

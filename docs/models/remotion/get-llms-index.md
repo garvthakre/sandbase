@@ -1,4 +1,4 @@
-# Remotion Developer Docs Get Llms Index API: pricing, parameters and code examples
+# Remotion Developer Docs Get LLMs Index API: pricing, parameters and code examples
 
 `remotion/get-llms-index` · data API · Remotion Developer Docs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

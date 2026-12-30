@@ -1,8 +1,8 @@
-# SEC Investment Adviser Public Disclosure Search Individuals API: pricing, parameters and code examples
+# SEC IAPD Search Individuals API: pricing, parameters and code examples
 
-`adviserinfo-sec/search-individuals` · data API · SEC Investment Adviser Public Disclosure · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`adviserinfo-sec/search-individuals` · data API · SEC IAPD · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/sec-investment-adviser-public-disclosure.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=adviserinfo-sec%2Fsearch-individuals#inspect)
+[Platform directory](../../../docs/platforms/sec-iapd.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=adviserinfo-sec%2Fsearch-individuals#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

@@ -1,8 +1,8 @@
-# U.S. State Department Travel Advisories Advisory API: pricing, parameters and code examples
+# Travel.State.Gov Advisory API: pricing, parameters and code examples
 
-`travel-state/advisory` · data API · U.S. State Department Travel Advisories · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`travel-state/advisory` · data API · Travel.State.Gov · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/u-s-state-department-travel-advisories.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=travel-state%2Fadvisory#inspect)
+[Platform directory](../../../docs/platforms/travel-state-gov.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=travel-state%2Fadvisory#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

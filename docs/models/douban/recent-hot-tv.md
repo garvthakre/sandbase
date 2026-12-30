@@ -1,4 +1,4 @@
-# Douban Recent Hot Tv API: pricing, parameters and code examples
+# Douban Recent Hot TV API: pricing, parameters and code examples
 
 `douban/recent-hot-tv` · data API · Douban · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

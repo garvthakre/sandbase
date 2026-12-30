@@ -1,8 +1,8 @@
-# Kworb music charts Service Country Chart API: pricing, parameters and code examples
+# Kworb Service Country Chart API: pricing, parameters and code examples
 
-`kworb/service-country-chart` · data API · Kworb music charts · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`kworb/service-country-chart` · data API · Kworb · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/kworb-music-charts.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=kworb%2Fservice-country-chart#inspect)
+[Platform directory](../../../docs/platforms/kworb.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=kworb%2Fservice-country-chart#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

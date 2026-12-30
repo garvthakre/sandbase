@@ -1,8 +1,8 @@
-# Releasebot Software Release Notes Get Vendor Releases API: pricing, parameters and code examples
+# Releasebot Get Vendor Releases API: pricing, parameters and code examples
 
-`releasebot/get-vendor-releases` · data API · Releasebot Software Release Notes · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`releasebot/get-vendor-releases` · data API · Releasebot · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/releasebot-software-release-notes.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=releasebot%2Fget-vendor-releases#inspect)
+[Platform directory](../../../docs/platforms/releasebot.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=releasebot%2Fget-vendor-releases#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

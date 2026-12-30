@@ -1,17 +1,31 @@
 # OpenAI models and data APIs on SandBase · Pricing and examples
 
-36 models · 1 data API
+36 models · 9 data APIs
 
 Choose a category, then open an ID for pricing, inputs and code examples.
 
+- [Data APIs (9)](#data-apis)
 - [Language models (24)](#language-models)
 - [Image models (10)](#image-models)
-- [Data APIs (1)](#data-apis)
 - [Embedding models (1)](#embedding-models)
 - [Audio models (1)](#audio-models)
 - [Quick start](#quick-start)
 
 [Search OpenAI in the CLI catalog](https://sandbaseai.github.io/cli/catalog/#filters=q=platform%3A%22OpenAI%22) · Add keywords or filter by type and price. No API key required.
+
+## Data APIs
+
+| Endpoint | What it does | Price |
+|---|---|---|
+| [`developers-openai/changelog`](../models/developers-openai/changelog.md) | To see what changed in the OpenAI API recently, or when a model or feature was released. | variable (reference: $0.01) |
+| [`developers-openai/get-api-endpoint`](../models/developers-openai/get-api-endpoint.md) | To look up the parameters and response schema of an OpenAI API endpoint. | variable (reference: $0.01) |
+| [`developers-openai/get-model`](../models/developers-openai/get-model.md) | To check a model's context window, price, cutoff, endpoints or rate limits from OpenAI's own docs. | variable (reference: $0.01) |
+| [`developers-openai/get-page`](../models/developers-openai/get-page.md) | To read or quote an official OpenAI guide, reference or cookbook page, or just one section of it. | variable (reference: $0.01) |
+| [`developers-openai/list-models`](../models/developers-openai/list-models.md) | To see which OpenAI models exist, find a model ID, or pick a recommended model before calling get_model. | variable (reference: $0.01) |
+| [`developers-openai/model-deprecations`](../models/developers-openai/model-deprecations.md) | To check whether an OpenAI model or endpoint is deprecated, when it shuts down and what replaces it. | variable (reference: $0.01) |
+| [`developers-openai/model-pricing`](../models/developers-openai/model-pricing.md) | To compare OpenAI model prices or get the official per-token price of a model in a given processing tier. | variable (reference: $0.01) |
+| [`developers-openai/search-docs`](../models/developers-openai/search-docs.md) | To find which OpenAI docs page or section answers a question before reading it with get_page. | variable (reference: $0.01) |
+| [`openai/moderations`](../models/openai/moderations.md) | Classifies text and images for potentially harmful content with OpenAI's omni-moderation model. Returns a flag, per-category results and… | free |
 
 ## Language models
 
@@ -57,12 +71,6 @@ Choose a category, then open an ID for pricing, inputs and code examples.
 | [`openai/gpt-image-2.6-sunburst/edit`](../models/openai/gpt-image-2.6-sunburst/edit.md) | GPT Image 2.6 Sunburst Edit prioritizes precision and consistency across successive edits for complex image editing workflows. | $0.025–$0.285 per run in these examples (actual price may fall outside this range) |
 | [`openai/gpt-image-2/edit`](../models/openai/gpt-image-2/edit.md) | GPT Image 2 Editing supports image editing and multi-image synthesis with high-quality results. | $0.02–$0.73 per run in these examples (actual price may fall outside this range) |
 
-## Data APIs
-
-| Endpoint | What it does | Price |
-|---|---|---|
-| [`openai/moderations`](../models/openai/moderations.md) | Classifies text and images for potentially harmful content with OpenAI's omni-moderation model. Returns a flag, per-category results and… | free |
-
 ## Embedding models
 
 | Endpoint | What it does | Price |
@@ -77,14 +85,14 @@ Choose a category, then open an ID for pricing, inputs and code examples.
 
 ## Quick start
 
-[Preview `openai/gpt-4.1` and its catalog price](https://sandbaseai.github.io/cli/catalog/#filters=q=openai%2Fgpt-4.1) without an API key or a model call.
+[Preview `developers-openai/changelog` and its catalog price](https://sandbaseai.github.io/cli/catalog/#filters=q=developers-openai%2Fchangelog) without an API key or a model call.
 
 The curl command below sends a live request and may incur charges.
 
 ```bash
-curl https://api.sandbase.ai/v1/chat/completions \
+curl https://api.sandbase.ai/v1/run \
   -H "Authorization: Bearer $SANDBASE_API_KEY" -H 'Content-Type: application/json' \
-  -d '{"model": "openai/gpt-4.1", "messages": [{"role": "user", "content": "Hello"}]}'
+  -d '{"model": "developers-openai/changelog"}'
 ```
 
 Get a key at [sandbase.ai](https://www.sandbase.ai/console). Back to [all platforms](README.md).

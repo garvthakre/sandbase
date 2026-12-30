@@ -1,8 +1,8 @@
-# Kenney game assets Search Assets API: pricing, parameters and code examples
+# Kenney Search Assets API: pricing, parameters and code examples
 
-`kenney-nl/search-assets` · data API · Kenney game assets · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`kenney-nl/search-assets` · data API · Kenney · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/kenney-game-assets.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=kenney-nl%2Fsearch-assets#inspect)
+[Platform directory](../../../docs/platforms/kenney.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=kenney-nl%2Fsearch-assets#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

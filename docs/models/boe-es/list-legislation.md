@@ -1,8 +1,8 @@
-# BOE (Boletín Oficial del Estado) List Legislation API: pricing, parameters and code examples
+# BOE List Legislation API: pricing, parameters and code examples
 
-`boe-es/list-legislation` · data API · BOE (Boletín Oficial del Estado) · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`boe-es/list-legislation` · data API · BOE · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/boe-bolet-n-oficial-del-estado.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=boe-es%2Flist-legislation#inspect)
+[Platform directory](../../../docs/platforms/boe.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=boe-es%2Flist-legislation#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

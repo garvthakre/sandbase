@@ -1,8 +1,8 @@
-# SandBase image models · `alibaba/qwen-image-2` to `midjourney/midjourney-v8.1`
+# SandBase image models · `alibaba/qwen-image-2` to `midjourney/midjourney-v7/upscale`
 
 Page 1 of 2 · [All image ranges](../INDEX.md#image) · [Next page](image-2.md)
 
-[Search all image models](https://sandbaseai.github.io/cli/catalog/#filters=type=image) · [Compare USD per call (71 of 251)](https://sandbaseai.github.io/cli/catalog/#filters=type=image&sort=call)
+[Search all image models](https://sandbaseai.github.io/cli/catalog/#filters=type=image) · [Compare USD per call (71 of 253)](https://sandbaseai.github.io/cli/catalog/#filters=type=image&sort=call)
 
 [Choose an image or video model](../guides/media-selection.md) · [选择图片或视频模型](../guides/media-selection.zh-CN.md)
 
@@ -13,6 +13,8 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | name | price (USD) | modes | description |
 |---|---|---|---|
 | [`alibaba/qwen-image-2`](../models/alibaba/qwen-image-2.md) | example: 0.035 | async | Alibaba Qwen Image 2 text-to-image model with high-quality generation and configurable output format. |
+| [`alibaba/qwen-image-3.5/edit`](../models/alibaba/qwen-image-3.5/edit.md) | examples: 0.018374–0.074909 | async | Qwen Image 3.5 by Alibaba edits images from a text instruction, using one to ten reference images. |
+| [`alibaba/qwen-image-3.5/text-to-image`](../models/alibaba/qwen-image-3.5/text-to-image.md) | examples: 0.011307–0.067842 | async | Qwen Image 3.5 by Alibaba generates images from Chinese or English text prompts, with preset aspect ratios and up to… |
 | [`alibaba/qwen-image-3/edit`](../models/alibaba/qwen-image-3/edit.md) | example: 0.033 | async | Alibaba Qwen Image 3 image editing model with support for up to three reference images. |
 | [`alibaba/qwen-image-3/pro/edit`](../models/alibaba/qwen-image-3/pro/edit.md) | example: 0.043 | async | Alibaba Qwen Image 3 Pro image editing model with support for up to three reference images. |
 | [`alibaba/qwen-image-3/pro/text-to-image`](../models/alibaba/qwen-image-3/pro/text-to-image.md) | examples: 0.04–0.45 | async | Qwen Image 3 Pro by Alibaba - the highest-fidelity Qwen Image 3 tier for photorealistic images and dense, text-heavy… |
@@ -160,7 +162,5 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`midjourney/midjourney-v7/retexture`](../models/midjourney/midjourney-v7/retexture.md) | example: 0.133 | async | Midjourney V7 Retexture changes the materials, lighting and style of any image while keeping its structure. |
 | [`midjourney/midjourney-v7/upload-paint`](../models/midjourney/midjourney-v7/upload-paint.md) | example: 0.133 | async | Midjourney V7 Upload Paint repaints a masked region of an uploaded image from a prompt, and can extend it on a larger… |
 | [`midjourney/midjourney-v7/upscale`](../models/midjourney/midjourney-v7/upscale.md) | example: 0.133 | async | Midjourney V7 Upscale renders one image from an earlier Midjourney V7 prediction at higher resolution. |
-| [`midjourney/midjourney-v7/variation`](../models/midjourney/midjourney-v7/variation.md) | example: 0.133 | async | Midjourney V7 Variation creates subtle or strong variations of one image from an earlier Midjourney V7 prediction. |
-| [`midjourney/midjourney-v8.1`](../models/midjourney/midjourney-v8.1.md) | examples: 0.089–0.133 | async | Midjourney V8.1 text-to-image generation. |
 
 Page 1 of 2 · [All image ranges](../INDEX.md#image) · [Next page](image-2.md)

@@ -1,8 +1,8 @@
-# B3 listed companies and indices Cash Dividends API: pricing, parameters and code examples
+# B3 Cash Dividends API: pricing, parameters and code examples
 
-`b3-com-br/cash-dividends` · data API · B3 listed companies and indices · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`b3-com-br/cash-dividends` · data API · B3 · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/b3-listed-companies-and-indices.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=b3-com-br%2Fcash-dividends#inspect)
+[Platform directory](../../../docs/platforms/b3.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=b3-com-br%2Fcash-dividends#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

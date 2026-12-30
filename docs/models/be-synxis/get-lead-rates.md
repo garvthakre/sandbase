@@ -1,8 +1,8 @@
-# SynXis booking engine (be.synxis.com) Get Lead Rates API: pricing, parameters and code examples
+# SynXis Get Lead Rates API: pricing, parameters and code examples
 
-`be-synxis/get-lead-rates` · data API · SynXis booking engine (be.synxis.com) · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`be-synxis/get-lead-rates` · data API · SynXis · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/synxis-booking-engine-be-synxis-com.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=be-synxis%2Fget-lead-rates#inspect)
+[Platform directory](../../../docs/platforms/synxis.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=be-synxis%2Fget-lead-rates#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

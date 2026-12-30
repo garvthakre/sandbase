@@ -1,8 +1,8 @@
-# Composio Tool & Integration Directory Search Docs API: pricing, parameters and code examples
+# Composio Search Docs API: pricing, parameters and code examples
 
-`composio/search-docs` · data API · Composio Tool & Integration Directory · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`composio/search-docs` · data API · Composio · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/composio-tool-integration-directory.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=composio%2Fsearch-docs#inspect)
+[Platform directory](../../../docs/platforms/composio.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=composio%2Fsearch-docs#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

@@ -1,4 +1,4 @@
-# Poland Tax Portal Lookup Vat Taxpayer API: pricing, parameters and code examples
+# Poland Tax Portal Lookup VAT Taxpayer API: pricing, parameters and code examples
 
 `podatki-gov-pl/lookup-vat-taxpayer` · data API · Poland Tax Portal · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

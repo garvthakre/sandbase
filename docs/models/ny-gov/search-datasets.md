@@ -1,8 +1,8 @@
-# New York State Open Data (data.ny.gov) Search Datasets API: pricing, parameters and code examples
+# New York State Open Data Search Datasets API: pricing, parameters and code examples
 
-`ny-gov/search-datasets` · data API · New York State Open Data (data.ny.gov) · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`ny-gov/search-datasets` · data API · New York State Open Data · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/new-york-state-open-data-data-ny-gov.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=ny-gov%2Fsearch-datasets#inspect)
+[Platform directory](../../../docs/platforms/new-york-state-open-data.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=ny-gov%2Fsearch-datasets#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

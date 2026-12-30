@@ -1,4 +1,4 @@
-# GeckoTerminal Pool Ohlcv API: pricing, parameters and code examples
+# GeckoTerminal Pool OHLCV API: pricing, parameters and code examples
 
 `geckoterminal/pool-ohlcv` · data API · GeckoTerminal · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,8 +1,8 @@
-# Avature career portals Jobs API: pricing, parameters and code examples
+# Avature Jobs API: pricing, parameters and code examples
 
-`avature/jobs` · data API · Avature career portals · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`avature/jobs` · data API · Avature · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/avature-career-portals.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=avature%2Fjobs#inspect)
+[Platform directory](../../../docs/platforms/avature.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=avature%2Fjobs#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

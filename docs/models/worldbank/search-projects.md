@@ -1,8 +1,8 @@
-# World Bank Projects, Documents & News Search Projects API: pricing, parameters and code examples
+# World Bank Search Projects API: pricing, parameters and code examples
 
-`worldbank/search-projects` · data API · World Bank Projects, Documents & News · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`worldbank/search-projects` · data API · World Bank · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/world-bank-projects-documents-news.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=worldbank%2Fsearch-projects#inspect)
+[Platform directory](../../../docs/platforms/world-bank.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=worldbank%2Fsearch-projects#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

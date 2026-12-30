@@ -1,8 +1,8 @@
-# TJSP e-SAJ case records Get Case Movements API: pricing, parameters and code examples
+# TJSP e-SAJ Get Case Movements API: pricing, parameters and code examples
 
-`esaj-tjsp-jus-br/get-case-movements` · data API · TJSP e-SAJ case records · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`esaj-tjsp-jus-br/get-case-movements` · data API · TJSP e-SAJ · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/tjsp-e-saj-case-records.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=esaj-tjsp-jus-br%2Fget-case-movements#inspect)
+[Platform directory](../../../docs/platforms/tjsp-e-saj.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=esaj-tjsp-jus-br%2Fget-case-movements#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

@@ -1,8 +1,8 @@
-# Auto-Data.net Automotive Specifications Search Cars API: pricing, parameters and code examples
+# Auto-Data.net Search Cars API: pricing, parameters and code examples
 
-`auto-data/search-cars` · data API · Auto-Data.net Automotive Specifications · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`auto-data/search-cars` · data API · Auto-Data.net · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/auto-data-net-automotive-specifications.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=auto-data%2Fsearch-cars#inspect)
+[Platform directory](../../../docs/platforms/auto-data-net.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=auto-data%2Fsearch-cars#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

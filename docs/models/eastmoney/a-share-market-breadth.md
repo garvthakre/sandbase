@@ -1,8 +1,8 @@
-# Eastmoney A-share market data A Share Market Breadth API: pricing, parameters and code examples
+# Eastmoney A Share Market Breadth API: pricing, parameters and code examples
 
-`eastmoney/a-share-market-breadth` · data API · Eastmoney A-share market data · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`eastmoney/a-share-market-breadth` · data API · Eastmoney · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/eastmoney-a-share-market-data.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=eastmoney%2Fa-share-market-breadth#inspect)
+[Platform directory](../../../docs/platforms/eastmoney.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=eastmoney%2Fa-share-market-breadth#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

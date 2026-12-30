@@ -1,11 +1,11 @@
 # Google models and data APIs on SandBase · Pricing and examples
 
-70 models · 46 data APIs
+74 models · 46 data APIs
 
 Choose a category, then open an ID for pricing, inputs and code examples.
 
 - [Data APIs (46)](#data-apis)
-- [Language models (24)](#language-models)
+- [Language models (28)](#language-models)
 - [Audio models (9)](#audio-models)
 - [Video models (26)](#video-models)
 - [Image models (11)](#image-models)
@@ -71,7 +71,9 @@ Choose a category, then open an ID for pricing, inputs and code examples.
 | [`google/gemini-2.5-flash-lite`](../models/google/gemini-2.5-flash-lite.md) | Gemini 2.5 Flash-Lite is the lightweight tier of Google's Gemini 2.5 family, released in July 2025 and described by Google as the fastest… | $0.1 input / $0.4 output per 1M tokens |
 | [`google/gemini-3-flash-preview`](../models/google/gemini-3-flash-preview.md) | Gemini 3 Flash Preview is the preview release of the Flash tier in Google's Gemini 3 series, released in December 2025. Google described… | $0.5 input / $3 output per 1M tokens |
 | [`google/gemini-3-pro-image`](../models/google/gemini-3-pro-image.md) | Nano Banana Pro (Gemini 3 Pro Image) is the Pro-tier image generation and editing model of Google's Gemini 3 line, using a reasoning core… | $2 input / $12 output per 1M tokens |
+| [`google/gemini-3-pro-image-p`](../models/google/gemini-3-pro-image-p.md) | Nano Banana Pro Plus supports image generation and editing with the Gemini generateContent API. | $2 input / $12 output per 1M tokens |
 | [`google/gemini-3.1-flash-image`](../models/google/gemini-3.1-flash-image.md) | Nano Banana 2 (Gemini 3.1 Flash Image) is Google's image generation and conversational image editing model in the Gemini 3 series,… | $0.5 input / $3 output per 1M tokens |
+| [`google/gemini-3.1-flash-image-p`](../models/google/gemini-3.1-flash-image-p.md) | Nano Banana 2 Plus supports image generation and editing with the Gemini generateContent API. | $0.5 input / $3 output per 1M tokens |
 | [`google/gemini-3.1-flash-lite`](../models/google/gemini-3.1-flash-lite.md) | Gemini 3.1 Flash-Lite is the generally available, low-latency Flash-Lite tier of Google's Gemini 3 series, released in May 2026 as the… | $0.25 input / $1.5 output per 1M tokens |
 | [`google/gemini-3.1-flash-lite-preview`](../models/google/gemini-3.1-flash-lite-preview.md) | Gemini 3.1 Flash Lite Preview is Google's high-efficiency model optimized for high-volume use cases. It outperforms Gemini 2.5 Flash Lite… | $0.25 input / $1.5 output per 1M tokens |
 | [`google/gemini-3.1-pro-preview`](../models/google/gemini-3.1-pro-preview.md) | Gemini 3.1 Pro Preview is the Pro-tier reasoning model of Google's Gemini 3 series, released in February 2026 to refine Gemini 3 Pro with… | $2 input / $12 output per 1M tokens |
@@ -89,7 +91,9 @@ Choose a category, then open an ID for pricing, inputs and code examples.
 | [`google/gemini-decision-2`](../models/google/gemini-decision-2.md) | Gemini Decision 2 is Google's latest decision model for the Gemini Decisions API, with higher accuracy and lower latency than Gemini… | $0.1 input / $0 output per 1M tokens |
 | [`google/gemini-helium`](../models/google/gemini-helium.md) | Gemini Helium is Google's high-efficiency Gemini model and the successor to Gemini 4 Hydrogen, released on December 18, 2026. It accepts… | $1.5 input / $7.5 output per 1M tokens |
 | [`google/gemini-nano-banana-2.1`](../models/google/gemini-nano-banana-2.1.md) | Nano Banana 2.1 (Gemini Nano Banana 2.1) is Google's Flash-tier image generation and editing model, succeeding Nano Banana 2 and producing… | $1.5 input / $7.5 output per 1M tokens |
+| [`google/gemini-nano-banana-2.1-p`](../models/google/gemini-nano-banana-2.1-p.md) | Nano Banana 2.1 Plus supports image generation and editing with the Gemini generateContent API. | $1.5 input / $7.5 output per 1M tokens |
 | [`google/gemini-nano-banana-3`](../models/google/gemini-nano-banana-3.md) | Nano Banana 3 (Gemini Nano Banana 3) is Google's most precise image generation and editing model, producing images alongside text through… | $1.5 input / $7.5 output per 1M tokens |
+| [`google/gemini-nano-banana-3-p`](../models/google/gemini-nano-banana-3-p.md) | Nano Banana 3 Plus supports image generation and editing with the Gemini generateContent API. | $1.5 input / $7.5 output per 1M tokens |
 | [`google/gemini-omni-1.2-flash`](../models/google/gemini-omni-1.2-flash.md) | Gemini Omni 1.2 Flash is Google's natively multimodal Omni model, served through the Gemini Interactions API (/v1beta/interactions). It… | $1.5 input / $9 output per 1M tokens |
 | [`google/gemma-4-26b-a4b-it`](../models/google/gemma-4-26b-a4b-it.md) | Gemma 4 26B A4B IT is an instruction-tuned Mixture-of-Experts (MoE) model from Google DeepMind. Despite 25.2B total parameters, only 3.8B… | $0.15 input / $0.6 output per 1M tokens |
 

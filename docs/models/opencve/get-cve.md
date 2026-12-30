@@ -1,4 +1,4 @@
-# OpenCVE Get Cve API: pricing, parameters and code examples
+# OpenCVE Get CVE API: pricing, parameters and code examples
 
 `opencve/get-cve` · data API · OpenCVE · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

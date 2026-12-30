@@ -1,8 +1,8 @@
-# India eCourts district court services Get Case by Cnr API: pricing, parameters and code examples
+# eCourts Get Case by Cnr API: pricing, parameters and code examples
 
-`services-ecourts-gov-in/get-case-by-cnr` · data API · India eCourts district court services · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`services-ecourts-gov-in/get-case-by-cnr` · data API · eCourts · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/india-ecourts-district-court-services.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=services-ecourts-gov-in%2Fget-case-by-cnr#inspect)
+[Platform directory](../../../docs/platforms/ecourts.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=services-ecourts-gov-in%2Fget-case-by-cnr#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

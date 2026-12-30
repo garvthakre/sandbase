@@ -1,13 +1,13 @@
 # Alibaba models and data APIs on SandBase · Pricing and examples
 
-103 models · 5 data APIs
+105 models · 5 data APIs
 
 Choose a category, then open an ID for pricing, inputs and code examples.
 
 - [Data APIs (5)](#data-apis)
 - [Video models (59)](#video-models)
 - [Audio models (8)](#audio-models)
-- [Image models (18)](#image-models)
+- [Image models (20)](#image-models)
 - [Language models (17)](#language-models)
 - [Embedding models (1)](#embedding-models)
 - [Quick start](#quick-start)
@@ -106,6 +106,8 @@ Choose a category, then open an ID for pricing, inputs and code examples.
 | Endpoint | What it does | Price |
 |---|---|---|
 | [`alibaba/qwen-image-2`](../models/alibaba/qwen-image-2.md) | Alibaba Qwen Image 2 text-to-image model with high-quality generation and configurable output format. | $0.035 per run |
+| [`alibaba/qwen-image-3.5/edit`](../models/alibaba/qwen-image-3.5/edit.md) | Qwen Image 3.5 by Alibaba edits images from a text instruction, using one to ten reference images. | $0.018374–$0.074909 per run in these examples (actual price may fall outside this range) |
+| [`alibaba/qwen-image-3.5/text-to-image`](../models/alibaba/qwen-image-3.5/text-to-image.md) | Qwen Image 3.5 by Alibaba generates images from Chinese or English text prompts, with preset aspect ratios and up to six images per request. | $0.011307–$0.067842 per run in these examples (actual price may fall outside this range) |
 | [`alibaba/qwen-image-3/edit`](../models/alibaba/qwen-image-3/edit.md) | Alibaba Qwen Image 3 image editing model with support for up to three reference images. | $0.033 per run in this example (actual price may vary) |
 | [`alibaba/qwen-image-3/pro/edit`](../models/alibaba/qwen-image-3/pro/edit.md) | Alibaba Qwen Image 3 Pro image editing model with support for up to three reference images. | $0.043 per run in this example (actual price may vary) |
 | [`alibaba/qwen-image-3/pro/text-to-image`](../models/alibaba/qwen-image-3/pro/text-to-image.md) | Qwen Image 3 Pro by Alibaba - the highest-fidelity Qwen Image 3 tier for photorealistic images and dense, text-heavy layouts, with 1K and… | $0.04–$0.45 per run in these examples (actual price may fall outside this range) |

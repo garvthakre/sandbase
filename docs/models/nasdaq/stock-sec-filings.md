@@ -1,4 +1,4 @@
-# Nasdaq Stock Sec Filings API: pricing, parameters and code examples
+# Nasdaq Stock SEC Filings API: pricing, parameters and code examples
 
 `nasdaq/stock-sec-filings` · data API · Nasdaq · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

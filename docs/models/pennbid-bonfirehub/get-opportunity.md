@@ -1,8 +1,8 @@
-# PennBid public procurement portal Get Opportunity API: pricing, parameters and code examples
+# PennBid Get Opportunity API: pricing, parameters and code examples
 
-`pennbid-bonfirehub/get-opportunity` · data API · PennBid public procurement portal · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`pennbid-bonfirehub/get-opportunity` · data API · PennBid · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/pennbid-public-procurement-portal.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=pennbid-bonfirehub%2Fget-opportunity#inspect)
+[Platform directory](../../../docs/platforms/pennbid.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=pennbid-bonfirehub%2Fget-opportunity#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

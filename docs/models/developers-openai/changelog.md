@@ -1,8 +1,8 @@
-# OpenAI developer docs Changelog API: pricing, parameters and code examples
+# OpenAI Changelog API: pricing, parameters and code examples
 
-`developers-openai/changelog` · data API · OpenAI developer docs · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`developers-openai/changelog` · data API · OpenAI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/openai-developer-docs.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=developers-openai%2Fchangelog#inspect)
+[Platform directory](../../../docs/platforms/openai.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=developers-openai%2Fchangelog#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

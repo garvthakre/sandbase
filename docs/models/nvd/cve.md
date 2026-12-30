@@ -1,4 +1,4 @@
-# NVD Cve API: pricing, parameters and code examples
+# NVD CVE API: pricing, parameters and code examples
 
 `nvd/cve` · data API · NIST NVD · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

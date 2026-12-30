@@ -1,8 +1,8 @@
-# CompaniesMarketCap Global Directory List Categories API: pricing, parameters and code examples
+# CompaniesMarketCap List Categories API: pricing, parameters and code examples
 
-`companiesmarketcap/list-categories` · data API · CompaniesMarketCap Global Directory · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`companiesmarketcap/list-categories` · data API · CompaniesMarketCap · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/companiesmarketcap-global-directory.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=companiesmarketcap%2Flist-categories#inspect)
+[Platform directory](../../../docs/platforms/companiesmarketcap.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=companiesmarketcap%2Flist-categories#inspect)
 
 **Price:** variable (reference: $0.002) · **Modes:** sync
 

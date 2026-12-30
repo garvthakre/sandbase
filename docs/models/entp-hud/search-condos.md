@@ -1,8 +1,8 @@
-# HUD FHA Approved Condominiums search Condos API: pricing, parameters and code examples
+# FHA Approved Condominiums Condos API: pricing, parameters and code examples
 
-`entp-hud/search-condos` · data API · HUD FHA Approved Condominiums search · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`entp-hud/search-condos` · data API · FHA Approved Condominiums · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/hud-fha-approved-condominiums-search.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=entp-hud%2Fsearch-condos#inspect)
+[Platform directory](../../../docs/platforms/fha-approved-condominiums.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=entp-hud%2Fsearch-condos#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

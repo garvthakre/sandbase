@@ -1,6 +1,6 @@
-# World Bank API: 11 endpoints with pricing and code examples
+# World Bank API: 15 endpoints with pricing and code examples
 
-Call 11 World Bank endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
+Call 15 World Bank endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
 
 | Endpoint | What it does | Price |
 |---|---|---|
@@ -15,6 +15,10 @@ Call 11 World Bank endpoints through SandBase with one API key: no separate acco
 | [`world-bank/source-concepts`](../models/world-bank/source-concepts.md) | Before `concept_values` or `source_data` on an unfamiliar source. | variable (reference: $0.01) |
 | [`world-bank/source-data`](../models/world-bank/source-data.md) | Use for IDS (source 6) series, or when you want the dimension-keyed form of a series from any source. | variable (reference: $0.01) |
 | [`world-bank/sources`](../models/world-bank/sources.md) | Start here to find the source id of a database (2 WDI, 6 IDS, 15 GEM) or to read its vintage. | variable (reference: $0.01) |
+| [`worldbank/get-project`](../models/worldbank/get-project.md) | Looking up full commitment, borrower, implementing agency, approval date, and status for a known World Bank project ID. | variable (reference: $0.002) |
+| [`worldbank/search-documents`](../models/worldbank/search-documents.md) | Finding World Bank economic research, policy reports, country diagnostics, and downloadable PDF documents. | variable (reference: $0.002) |
+| [`worldbank/search-news`](../models/worldbank/search-news.md) | Monitoring World Bank announcements, funding press releases, and policy news. | variable (reference: $0.002) |
+| [`worldbank/search-projects`](../models/worldbank/search-projects.md) | Finding World Bank loans, grants, and infrastructure/energy/climate projects by topic, country, or status. | variable (reference: $0.002) |
 
 ## Quick start
 

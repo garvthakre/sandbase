@@ -1,8 +1,8 @@
-# BLS labor statistics Bls Cpi API: pricing, parameters and code examples
+# BLS CPI API: pricing, parameters and code examples
 
-`bls/bls-cpi` · data API · BLS labor statistics · callable with one SandBase API key from curl, Python, TypeScript and Go.
+`bls/bls-cpi` · data API · BLS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
-[Platform directory](../../../docs/platforms/bls-labor-statistics.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=bls%2Fbls-cpi#inspect)
+[Platform directory](../../../docs/platforms/bls.md) · [Browse by type](../../../docs/INDEX.md#api) · [Check current pricing with the CLI](https://sandbaseai.github.io/cli/?model=bls%2Fbls-cpi#inspect)
 
 **Price:** variable (reference: $0.01) · **Modes:** sync
 

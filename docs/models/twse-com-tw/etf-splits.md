@@ -1,4 +1,4 @@
-# Taiwan Stock Exchange Etf Splits API: pricing, parameters and code examples
+# Taiwan Stock Exchange ETF Splits API: pricing, parameters and code examples
 
 `twse-com-tw/etf-splits` · data API · Taiwan Stock Exchange · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

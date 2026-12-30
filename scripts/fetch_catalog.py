@@ -89,7 +89,7 @@ def fetch_platform(warnings: list[str]) -> None:
             warnings.append(f"sandbox templates: {exc}")
     else:
         print("SANDBASE_API_KEY not set: keeping the previous sandbox template snapshot")
-    path.write_text(json.dumps(out, ensure_ascii=False))
+    path.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
     print(f"platform: {len(out['skills'])} skills, "
           + (f"{len(out['sandbox_templates'])} templates" if "sandbox_templates" in out else "templates skipped"))
 
@@ -110,14 +110,14 @@ def main() -> int:
         return 1
     if args.limit:
         listing = listing[: args.limit]
-    (RAW / "list.json").write_text(json.dumps(listing, ensure_ascii=False))
+    (RAW / "list.json").write_text(json.dumps(listing, ensure_ascii=False), encoding="utf-8")
     print(f"list: {len(listing)} models")
 
     failures: list[str] = []
 
     def fetch(item: dict) -> str:
         detail = unwrap(get_json(f"{args.base}/api/models/{item['id']}"))
-        (RAW / "models" / f"{item['id']}.json").write_text(json.dumps(detail, ensure_ascii=False))
+        (RAW / "models" / f"{item['id']}.json").write_text(json.dumps(detail, ensure_ascii=False), encoding="utf-8")
         return item["name"]
 
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
@@ -138,7 +138,7 @@ def main() -> int:
     meta = {"fetched_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "base": args.base,
             "count": len(listing), "failures": failures,
             "platform_warnings": platform_warnings}
-    (RAW / "meta.json").write_text(json.dumps(meta, indent=2))
+    (RAW / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     print(f"details done, failures: {len(failures)}")
     for f in failures[:20]:
         print("  FAIL", f)

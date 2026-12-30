@@ -19,7 +19,7 @@ import yaml
 from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parent.parent
-SCHEMA = json.loads((ROOT / "integrations" / "schema" / "integration.schema.json").read_text())
+SCHEMA = json.loads((ROOT / "integrations" / "schema" / "integration.schema.json").read_text(encoding="utf-8"))
 SECRET_PATTERNS = [
     re.compile(r"\b(sk|pk|rk)[-_][A-Za-z0-9]{16,}"),
     re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
@@ -34,7 +34,7 @@ def existing_names() -> set[str]:
     index = ROOT / "catalog" / "index.json"
     if not index.exists():
         return set()
-    return {m["name"] for m in json.loads(index.read_text())["models"]}
+    return {m["name"] for m in json.loads(index.read_text(encoding="utf-8"))["models"]}
 
 
 # unit_field counts the declared billing unit. Only flag explicit time

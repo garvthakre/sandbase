@@ -1,4 +1,4 @@
-# TikTok Search Keyword Suggestions API: pricing, parameters and code examples
+# TikTok Keyword Search Suggestions API: pricing, parameters and code examples
 
 `tiktok/web/search-keyword-suggest` · data API · TikTok · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

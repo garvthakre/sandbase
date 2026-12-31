@@ -1,4 +1,4 @@
-# GeckoTerminal List Pools API: pricing, parameters and code examples
+# GeckoTerminal Top and Trending Pools API: pricing, parameters and code examples
 
 `geckoterminal/list-pools` · data API · GeckoTerminal · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Cartesia Get Pricing API: pricing, parameters and code examples
+# Cartesia Usage Pricing API: pricing, parameters and code examples
 
 `cartesia/get-pricing` · data API · Cartesia · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# CompaniesMarketCap List Top Companies API: pricing, parameters and code examples
+# CompaniesMarketCap Top Company Rankings API: pricing, parameters and code examples
 
 `companiesmarketcap/list-top-companies` · data API · CompaniesMarketCap · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

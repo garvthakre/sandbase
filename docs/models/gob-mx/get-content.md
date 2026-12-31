@@ -1,4 +1,4 @@
-# gob.mx Get Content API: pricing, parameters and code examples
+# gob.mx Content Details API: pricing, parameters and code examples
 
 `gob-mx/get-content` · data API · gob.mx · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

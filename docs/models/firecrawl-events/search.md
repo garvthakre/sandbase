@@ -1,4 +1,4 @@
-# Events Search API: pricing, parameters and code examples
+# Events Location Search API: pricing, parameters and code examples
 
 `firecrawl-events/search` · data API · Events · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

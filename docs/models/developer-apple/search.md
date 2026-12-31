@@ -1,4 +1,4 @@
-# Apple Developer Documentation Search API: pricing, parameters and code examples
+# Apple Developer Documentation Topic Search API: pricing, parameters and code examples
 
 `developer-apple/search` · data API · Apple Developer Documentation · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

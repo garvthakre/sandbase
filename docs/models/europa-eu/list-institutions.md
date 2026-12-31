@@ -1,4 +1,4 @@
-# European Union Official Portal List Institutions API: pricing, parameters and code examples
+# European Union Official Portal Institutions Directory API: pricing, parameters and code examples
 
 `europa-eu/list-institutions` · data API · European Union Official Portal · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Iconify Search Icons API: pricing, parameters and code examples
+# Iconify Icon Search API: pricing, parameters and code examples
 
 `iconify-design/search-icons` · data API · Iconify · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

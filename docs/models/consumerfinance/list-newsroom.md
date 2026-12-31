@@ -1,4 +1,4 @@
-# CFPB List Newsroom API: pricing, parameters and code examples
+# CFPB Newsroom Updates API: pricing, parameters and code examples
 
 `consumerfinance/list-newsroom` · data API · CFPB · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

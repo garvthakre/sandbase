@@ -1,4 +1,4 @@
-# OVHcloud List Cloud Catalog API: pricing, parameters and code examples
+# OVHcloud Public Cloud Catalog API: pricing, parameters and code examples
 
 `ovhcloud/list-cloud-catalog` · data API · OVHcloud · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

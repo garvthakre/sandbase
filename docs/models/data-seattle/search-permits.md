@@ -1,4 +1,4 @@
-# City of Seattle Open Data Search Permits API: pricing, parameters and code examples
+# City of Seattle Open Data Permit Search API: pricing, parameters and code examples
 
 `data-seattle/search-permits` · data API · City of Seattle Open Data · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

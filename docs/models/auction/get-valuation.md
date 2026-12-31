@@ -1,4 +1,4 @@
-# Auction.com Get Valuation API: pricing, parameters and code examples
+# Auction.com Property Valuation API: pricing, parameters and code examples
 
 `auction/get-valuation` · data API · Auction.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

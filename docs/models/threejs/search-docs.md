@@ -1,4 +1,4 @@
-# Three.js Docs & Examples Search Docs API: pricing, parameters and code examples
+# Three.js Docs & Examples Reference Search API: pricing, parameters and code examples
 
 `threejs/search-docs` · data API · Three.js Docs & Examples · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

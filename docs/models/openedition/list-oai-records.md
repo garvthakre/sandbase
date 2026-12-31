@@ -1,4 +1,4 @@
-# OpenEdition List Oai Records API: pricing, parameters and code examples
+# OpenEdition OAI Records API: pricing, parameters and code examples
 
 `openedition/list-oai-records` · data API · OpenEdition · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

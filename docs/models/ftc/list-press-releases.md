@@ -1,4 +1,4 @@
-# Federal Trade Commission List Press Releases API: pricing, parameters and code examples
+# Federal Trade Commission Press Releases API: pricing, parameters and code examples
 
 `ftc/list-press-releases` · data API · Federal Trade Commission · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

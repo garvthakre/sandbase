@@ -1,4 +1,4 @@
-# BSE India List Indices API: pricing, parameters and code examples
+# BSE India Market Indices API: pricing, parameters and code examples
 
 `bseindia/list-indices` · data API · BSE India · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

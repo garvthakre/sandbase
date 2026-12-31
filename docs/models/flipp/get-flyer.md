@@ -1,4 +1,4 @@
-# Flipp Get Flyer API: pricing, parameters and code examples
+# Flipp Flyer Details API: pricing, parameters and code examples
 
 `flipp/get-flyer` · data API · Flipp · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

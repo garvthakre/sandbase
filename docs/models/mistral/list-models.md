@@ -1,4 +1,4 @@
-# Mistral AI List Models API: pricing, parameters and code examples
+# Mistral AI Model Catalog API: pricing, parameters and code examples
 
 `mistral/list-models` · data API · Mistral AI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Hemköp List Store Offers API: pricing, parameters and code examples
+# Hemköp Store Offers API: pricing, parameters and code examples
 
 `hemkop-se/list-store-offers` · data API · Hemköp · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

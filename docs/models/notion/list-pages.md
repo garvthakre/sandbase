@@ -1,4 +1,4 @@
-# Notion List Pages API: pricing, parameters and code examples
+# Notion Documentation Pages API: pricing, parameters and code examples
 
 `notion/list-pages` · data API · Notion · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# App Store App Keyword Rankings API: pricing, parameters and code examples
+# App Store Keyword Rankings API: pricing, parameters and code examples
 
 `app-store/keywords-for-app` · data API · App Store · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

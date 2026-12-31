@@ -1,4 +1,4 @@
-# TikTok Search API: pricing, parameters and code examples
+# TikTok General Search API: pricing, parameters and code examples
 
 `tiktok/app-v3/general-search-result` · data API · TikTok · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Gutendex Get Book API: pricing, parameters and code examples
+# Gutendex Book Details API: pricing, parameters and code examples
 
 `gutenberg-gutendex/get-book` · data API · Gutendex · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

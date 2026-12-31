@@ -1,4 +1,4 @@
-# SpotHero parking Search Monthly Parking API: pricing, parameters and code examples
+# SpotHero parking Monthly Rates API: pricing, parameters and code examples
 
 `spothero/search-monthly-parking` · data API · SpotHero parking · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

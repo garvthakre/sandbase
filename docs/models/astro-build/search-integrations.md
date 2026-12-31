@@ -1,4 +1,4 @@
-# Astro Search Integrations API: pricing, parameters and code examples
+# Astro Integration Search API: pricing, parameters and code examples
 
 `astro-build/search-integrations` · data API · Astro · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

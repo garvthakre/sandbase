@@ -1,4 +1,4 @@
-# Prisjakt Sweden Get Product API: pricing, parameters and code examples
+# Prisjakt Sweden Product Details API: pricing, parameters and code examples
 
 `prisjakt-nu/get-product` · data API · Prisjakt Sweden · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

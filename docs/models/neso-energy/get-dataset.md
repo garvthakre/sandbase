@@ -1,4 +1,4 @@
-# National Energy System Operator Get Dataset API: pricing, parameters and code examples
+# National Energy System Operator Dataset Metadata API: pricing, parameters and code examples
 
 `neso-energy/get-dataset` · data API · National Energy System Operator · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

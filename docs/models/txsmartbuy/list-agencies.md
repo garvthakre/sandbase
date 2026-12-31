@@ -1,4 +1,4 @@
-# Texas SmartBuy ESBD List Agencies API: pricing, parameters and code examples
+# Texas SmartBuy ESBD Agency Directory API: pricing, parameters and code examples
 
 `txsmartbuy/list-agencies` · data API · Texas SmartBuy ESBD · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Mercado Libre Argentina Get Locations API: pricing, parameters and code examples
+# Mercado Libre Argentina Location IDs API: pricing, parameters and code examples
 
 `mercadolibre-com-ar/get-locations` · data API · Mercado Libre Argentina · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

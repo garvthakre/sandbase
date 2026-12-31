@@ -1,4 +1,4 @@
-# FDA Adverse Events Device Events API: pricing, parameters and code examples
+# FDA Device Adverse Events API: pricing, parameters and code examples
 
 `fda/adverse-events-device-events` · data API · FDA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

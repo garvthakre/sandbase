@@ -1,4 +1,4 @@
-# Amazon Italy Search API: pricing, parameters and code examples
+# Amazon Italy Product Search API: pricing, parameters and code examples
 
 `amazon-it/search` · data API · Amazon Italy · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

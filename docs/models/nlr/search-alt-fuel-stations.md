@@ -1,4 +1,4 @@
-# National Lab of the Rockies Search Alt Fuel Stations API: pricing, parameters and code examples
+# National Lab of the Rockies Alternative Fuel Stations API: pricing, parameters and code examples
 
 `nlr/search-alt-fuel-stations` · data API · National Lab of the Rockies · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

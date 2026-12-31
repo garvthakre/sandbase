@@ -1,4 +1,4 @@
-# AccuWeather List Cities API: pricing, parameters and code examples
+# AccuWeather Administrative Areas API: pricing, parameters and code examples
 
 `accuweather/list-cities` · data API · AccuWeather · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

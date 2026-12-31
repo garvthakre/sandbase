@@ -1,4 +1,4 @@
-# Polymarket Get multiple markets with rewards API: pricing, parameters and code examples
+# Polymarket Multi-Market Rewards API: pricing, parameters and code examples
 
 `polymarket/rewards-markets-multi` · data API · Polymarket · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

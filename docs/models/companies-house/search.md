@@ -1,4 +1,4 @@
-# Companies House Search API: pricing, parameters and code examples
+# Companies House General Search API: pricing, parameters and code examples
 
 `companies-house/search` · data API · Companies House · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

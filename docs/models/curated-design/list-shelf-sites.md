@@ -1,4 +1,4 @@
-# Curated List Shelf Sites API: pricing, parameters and code examples
+# Curated Shelf Sites API: pricing, parameters and code examples
 
 `curated-design/list-shelf-sites` · data API · Curated · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

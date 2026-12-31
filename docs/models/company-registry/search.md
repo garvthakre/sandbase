@@ -1,4 +1,4 @@
-# Company Registry Company Search API: pricing, parameters and code examples
+# Company Registry Global Entity Search API: pricing, parameters and code examples
 
 `company-registry/search` · data API · Company Registry · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,8 +1,8 @@
-# SandBase data APIs · `youtube/comment-replies` to `zhuanzhuan/seller-items`
+# SandBase data APIs · `youtube/followers` to `zillow/agent-profile`
 
 Page 51 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-50.md) · [Next page](api-52.md)
 
-[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1882 of 7680)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
+[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1881 of 7678)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
 
 Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https://sandbaseai.github.io/cli/#inspect) before running a request.
 
@@ -10,8 +10,6 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
-| [`youtube/comment-replies`](../models/youtube/comment-replies.md) | ~0.0012 | sync | List replies to a YouTube comment using a continuation token with cursor pagination (text, author, likes, publish time). |
-| [`youtube/community-post`](../models/youtube/community-post.md) | ~0.0012 | sync | Fetch a single YouTube community post by URL (text, images, channel, publish time). |
 | [`youtube/followers`](../models/youtube/followers.md) | example: 0.001 | sync | Look up aggregate subscriber numbers and profile identifiers for a YouTube channel by handle, channel ID, or channel… |
 | [`youtube/game-lives`](../models/youtube/game-lives.md) | example: 0.045 | sync | List active live broadcasts for a specific video game on YouTube using its channel identifier. Filter streams by… |
 | [`youtube/music-charts`](../models/youtube/music-charts.md) | example: 0.045 | sync | List official YouTube Music chart playlists by country code. Retrieve curated playlists for top tracks, music videos,… |
@@ -160,5 +158,7 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`zhuanzhuan/search`](../models/zhuanzhuan/search.md) | example: 0.045 | sync | Search Zhuanzhuan's officially inspected listings by keyword, category, price range, and item condition. |
 | [`zhuanzhuan/seller-info`](../models/zhuanzhuan/seller-info.md) | example: 0.009 | sync | Look up public profile metrics and account metadata for a Zhuanzhuan seller using a numeric seller ID or profile URL.… |
 | [`zhuanzhuan/seller-items`](../models/zhuanzhuan/seller-items.md) | example: 0.045 | sync | List inspected items currently listed for sale by a specific Zhuanzhuan seller. Accepts a seller ID or profile URL… |
+| [`zhuanzhuan/trending-searches`](../models/zhuanzhuan/trending-searches.md) | example: 0.0045 | sync | List ranked search box keywords and suggested terms for a specific Zhuanzhuan category. |
+| [`zillow/agent-profile`](../models/zillow/agent-profile.md) | 0.0008 / call (free quota) | sync | Fetch one Zillow real estate agent's profile by URL: name, phone, email, brokerage, rating, review count, sales, and… |
 
 Page 51 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-50.md) · [Next page](api-52.md)

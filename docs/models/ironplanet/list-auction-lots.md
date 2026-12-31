@@ -1,4 +1,4 @@
-# IronPlanet List Auction Lots API: pricing, parameters and code examples
+# IronPlanet Auction Lots API: pricing, parameters and code examples
 
 `ironplanet/list-auction-lots` · data API · IronPlanet · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

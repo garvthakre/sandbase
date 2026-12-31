@@ -1,4 +1,4 @@
-# Coinbase Exchange Get Order Book API: pricing, parameters and code examples
+# Coinbase Exchange Order Book API: pricing, parameters and code examples
 
 `coinbase-exchange/get-order-book` · data API · Coinbase Exchange · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

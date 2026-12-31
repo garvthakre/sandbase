@@ -1,4 +1,4 @@
-# US OMB OIRA Regulatory Review List Agency Summary API: pricing, parameters and code examples
+# US OMB OIRA Regulatory Review Agency Summary API: pricing, parameters and code examples
 
 `reginfo/list-agency-summary` · data API · US OMB OIRA Regulatory Review · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

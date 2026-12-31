@@ -1,4 +1,4 @@
-# Microsoft Azure Get Avd Pricing API: pricing, parameters and code examples
+# Microsoft Azure AVD Pricing API: pricing, parameters and code examples
 
 `azure-microsoft/get-avd-pricing` · data API · Microsoft Azure · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

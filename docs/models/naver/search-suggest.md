@@ -1,4 +1,4 @@
-# Naver Search Suggestions API: pricing, parameters and code examples
+# Naver Autocomplete Suggestions API: pricing, parameters and code examples
 
 `naver/search-suggest` · data API · Naver · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

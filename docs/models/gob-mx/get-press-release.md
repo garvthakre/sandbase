@@ -1,4 +1,4 @@
-# gob.mx Get Press Release API: pricing, parameters and code examples
+# gob.mx Press Release Details API: pricing, parameters and code examples
 
 `gob-mx/get-press-release` · data API · gob.mx · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

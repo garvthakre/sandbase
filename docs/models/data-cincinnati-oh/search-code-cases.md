@@ -1,4 +1,4 @@
-# City of Cincinnati Open Data Search Code Cases API: pricing, parameters and code examples
+# City of Cincinnati Open Data Code Enforcement Cases API: pricing, parameters and code examples
 
 `data-cincinnati-oh/search-code-cases` · data API · City of Cincinnati Open Data · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

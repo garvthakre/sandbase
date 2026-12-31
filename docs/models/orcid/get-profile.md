@@ -1,4 +1,4 @@
-# ORCID Get Profile API: pricing, parameters and code examples
+# ORCID Researcher Profile API: pricing, parameters and code examples
 
 `orcid/get-profile` · data API · ORCID · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

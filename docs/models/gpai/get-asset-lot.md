@@ -1,4 +1,4 @@
-# 公拍网 auctions Get Asset Lot API: pricing, parameters and code examples
+# 公拍网 auctions Asset Lot Details API: pricing, parameters and code examples
 
 `gpai/get-asset-lot` · data API · 公拍网 auctions · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

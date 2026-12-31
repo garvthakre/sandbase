@@ -1,10 +1,9 @@
-# Printables API: 8 endpoints with pricing and code examples
+# Printables API: 7 endpoints with pricing and code examples
 
-Call 8 Printables endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
+Call 7 Printables endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
 
 | Endpoint | What it does | Price |
 |---|---|---|
-| [`printables/get-download-link`](../models/printables/get-download-link.md) | Only when a caller needs the actual file URL for a specific file listed by get_model (file_type + id). | variable (reference: $0.01) |
 | [`printables/get-maker`](../models/printables/get-maker.md) | When a model card or detail gives a maker id and you need the maker's identity or reach. | variable (reference: $0.01) |
 | [`printables/get-model`](../models/printables/get-model.md) | When you have a model id or a printables.com/model/... | variable (reference: $0.01) |
 | [`printables/get-model-comments`](../models/printables/get-model-comments.md) | For user feedback and print experiences on a model you already identified. | variable (reference: $0.01) |
@@ -15,14 +14,14 @@ Call 8 Printables endpoints through SandBase with one API key: no separate accou
 
 ## Quick start
 
-[Preview `printables/get-download-link` and its catalog price](https://sandbaseai.github.io/cli/catalog/#filters=q=printables%2Fget-download-link) without an API key or a model call.
+[Preview `printables/get-maker` and its catalog price](https://sandbaseai.github.io/cli/catalog/#filters=q=printables%2Fget-maker) without an API key or a model call.
 
 The curl command below sends a live request and may incur charges.
 
 ```bash
 curl https://api.sandbase.ai/v1/run \
   -H "Authorization: Bearer $SANDBASE_API_KEY" -H 'Content-Type: application/json' \
-  -d '{"model": "printables/get-download-link", "file_id": "257945", "file_type": "stl", "model_id": "60046"}'
+  -d '{"model": "printables/get-maker", "user_id": "62112"}'
 ```
 
 Get a key at [sandbase.ai](https://www.sandbase.ai/console). Back to [all platforms](README.md).

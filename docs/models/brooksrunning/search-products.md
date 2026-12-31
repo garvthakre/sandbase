@@ -1,4 +1,4 @@
-# Brooks Running Search Products API: pricing, parameters and code examples
+# Brooks Running Product Search API: pricing, parameters and code examples
 
 `brooksrunning/search-products` · data API · Brooks Running · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

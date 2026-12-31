@@ -1,4 +1,4 @@
-# Cornell LII Get Cfr Section API: pricing, parameters and code examples
+# Cornell LII CFR Section API: pricing, parameters and code examples
 
 `law-cornell-edu/get-cfr-section` · data API · Cornell LII · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

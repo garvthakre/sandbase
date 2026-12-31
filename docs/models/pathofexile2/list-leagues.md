@@ -1,4 +1,4 @@
-# Path of Exile 2 List Leagues API: pricing, parameters and code examples
+# Path of Exile 2 Leagues API: pricing, parameters and code examples
 
 `pathofexile2/list-leagues` · data API · Path of Exile 2 · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

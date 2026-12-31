@@ -1,4 +1,4 @@
-# Claude Developer Platform docs Get Page API: pricing, parameters and code examples
+# Claude Developer Platform Docs Guide Content API: pricing, parameters and code examples
 
 `platform-claude/get-page` · data API · Claude Developer Platform docs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

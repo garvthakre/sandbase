@@ -1,4 +1,4 @@
-# Virlo List Viral Hooks API: pricing, parameters and code examples
+# Virlo Viral Hooks API: pricing, parameters and code examples
 
 `virlo/list-viral-hooks` · data API · Virlo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

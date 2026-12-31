@@ -1,4 +1,4 @@
-# Polymarket Get event by slug API: pricing, parameters and code examples
+# Polymarket Event by Slug API: pricing, parameters and code examples
 
 `polymarket/events-slug` · data API · Polymarket · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

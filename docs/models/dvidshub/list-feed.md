@@ -1,4 +1,4 @@
-# DVIDS List Feed API: pricing, parameters and code examples
+# DVIDS Media Feed API: pricing, parameters and code examples
 
 `dvidshub/list-feed` · data API · DVIDS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# NIH 3D Search API: pricing, parameters and code examples
+# NIH 3D Model Search API: pricing, parameters and code examples
 
 `threed-nih/search` · data API · NIH 3D · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# NASA Technical Reports Server Get Report Text API: pricing, parameters and code examples
+# NASA Technical Reports Server Full Text API: pricing, parameters and code examples
 
 `ntrs-nasa/get-report-text` · data API · NASA Technical Reports Server · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

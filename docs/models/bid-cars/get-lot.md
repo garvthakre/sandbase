@@ -1,4 +1,4 @@
-# bid.cars Get Lot API: pricing, parameters and code examples
+# bid.cars Lot Details API: pricing, parameters and code examples
 
 `bid-cars/get-lot` · data API · bid.cars · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

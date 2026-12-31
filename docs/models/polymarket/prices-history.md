@@ -1,4 +1,4 @@
-# Polymarket Get prices history API: pricing, parameters and code examples
+# Polymarket Price History API: pricing, parameters and code examples
 
 `polymarket/prices-history` · data API · Polymarket · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

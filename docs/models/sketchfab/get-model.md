@@ -1,4 +1,4 @@
-# Sketchfab Get Model API: pricing, parameters and code examples
+# Sketchfab Model Details API: pricing, parameters and code examples
 
 `sketchfab/get-model` · data API · Sketchfab · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# JobMedley Japan Get Job API: pricing, parameters and code examples
+# JobMedley Japan Job Details API: pricing, parameters and code examples
 
 `job-medley/get-job` · data API · JobMedley Japan · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

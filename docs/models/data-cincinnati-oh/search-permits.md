@@ -1,4 +1,4 @@
-# City of Cincinnati Open Data Search Permits API: pricing, parameters and code examples
+# City of Cincinnati Open Data Permit History API: pricing, parameters and code examples
 
 `data-cincinnati-oh/search-permits` · data API · City of Cincinnati Open Data · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

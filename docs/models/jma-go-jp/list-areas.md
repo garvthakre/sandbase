@@ -1,4 +1,4 @@
-# Japan Meteorological Agency List Areas API: pricing, parameters and code examples
+# Japan Meteorological Agency Area Codes API: pricing, parameters and code examples
 
 `jma-go-jp/list-areas` · data API · Japan Meteorological Agency · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

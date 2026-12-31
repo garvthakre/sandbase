@@ -1,4 +1,4 @@
-# Coinbase Exchange List Products API: pricing, parameters and code examples
+# Coinbase Exchange Trading Pairs API: pricing, parameters and code examples
 
 `coinbase-exchange/list-products` · data API · Coinbase Exchange · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# RIPE NCC / RIPEstat Get Asn Overview API: pricing, parameters and code examples
+# RIPE NCC / RIPEstat ASN Overview API: pricing, parameters and code examples
 
 `ripe/get-asn-overview` · data API · RIPE NCC / RIPEstat · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Model Context Protocol Docs Get Doc API: pricing, parameters and code examples
+# Model Context Protocol Docs Page Content API: pricing, parameters and code examples
 
 `modelcontextprotocol/get-doc` · data API · Model Context Protocol Docs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

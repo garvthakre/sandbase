@@ -1,4 +1,4 @@
-# Polymarket Get comments by user address API: pricing, parameters and code examples
+# Polymarket Comments by User Address API: pricing, parameters and code examples
 
 `polymarket/comments-user-address` · data API · Polymarket · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# SoundBible Get Sound API: pricing, parameters and code examples
+# SoundBible Audio Clip Details API: pricing, parameters and code examples
 
 `soundbible/get-sound` · data API · SoundBible · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

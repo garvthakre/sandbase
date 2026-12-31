@@ -1,4 +1,4 @@
-# Texas Comptroller Get Franchise Account API: pricing, parameters and code examples
+# Texas Comptroller Franchise Account Details API: pricing, parameters and code examples
 
 `comptroller-texas/get-franchise-account` · data API · Texas Comptroller · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

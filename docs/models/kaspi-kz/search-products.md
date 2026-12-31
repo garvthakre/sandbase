@@ -1,4 +1,4 @@
-# Kaspi.kz marketplace Search Products API: pricing, parameters and code examples
+# Kaspi.kz marketplace Product Search API: pricing, parameters and code examples
 
 `kaspi-kz/search-products` · data API · Kaspi.kz marketplace · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

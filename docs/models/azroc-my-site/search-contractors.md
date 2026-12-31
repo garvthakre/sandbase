@@ -1,4 +1,4 @@
-# Arizona Registrar of Contractors Search Contractors API: pricing, parameters and code examples
+# Arizona Registrar of Contractors Licensee Search API: pricing, parameters and code examples
 
 `azroc-my-site/search-contractors` · data API · Arizona Registrar of Contractors · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

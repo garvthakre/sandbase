@@ -1,4 +1,4 @@
-# California CSLB Find Contractors by Location API: pricing, parameters and code examples
+# California CSLB Contractors by Location API: pricing, parameters and code examples
 
 `cslb-ca/find-contractors-by-location` · data API · California CSLB · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

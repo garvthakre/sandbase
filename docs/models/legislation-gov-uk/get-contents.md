@@ -1,4 +1,4 @@
-# legislation.gov.uk Get Contents API: pricing, parameters and code examples
+# legislation.gov.uk Table of Contents API: pricing, parameters and code examples
 
 `legislation-gov-uk/get-contents` · data API · legislation.gov.uk · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

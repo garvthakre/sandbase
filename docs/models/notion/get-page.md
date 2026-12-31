@@ -1,4 +1,4 @@
-# Notion Get Page API: pricing, parameters and code examples
+# Notion Documentation Page API: pricing, parameters and code examples
 
 `notion/get-page` · data API · Notion · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

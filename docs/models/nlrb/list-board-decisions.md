@@ -1,4 +1,4 @@
-# National Labor Relations Board List Board Decisions API: pricing, parameters and code examples
+# National Labor Relations Board Decisions API: pricing, parameters and code examples
 
 `nlrb/list-board-decisions` · data API · National Labor Relations Board · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

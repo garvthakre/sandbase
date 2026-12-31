@@ -1,4 +1,4 @@
-# Path of Exile 2 Get Patch Notes API: pricing, parameters and code examples
+# Path of Exile 2 Patch Notes Details API: pricing, parameters and code examples
 
 `pathofexile2/get-patch-notes` · data API · Path of Exile 2 · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

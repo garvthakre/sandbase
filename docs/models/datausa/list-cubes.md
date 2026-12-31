@@ -1,4 +1,4 @@
-# Data USA List Cubes API: pricing, parameters and code examples
+# Data USA Cube Metadata API: pricing, parameters and code examples
 
 `datausa/list-cubes` · data API · Data USA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

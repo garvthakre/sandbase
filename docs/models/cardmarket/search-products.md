@@ -1,4 +1,4 @@
-# Cardmarket Trading Card Prices Search Products API: pricing, parameters and code examples
+# Cardmarket Trading Card Prices Product Search API: pricing, parameters and code examples
 
 `cardmarket/search-products` · data API · Cardmarket Trading Card Prices · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

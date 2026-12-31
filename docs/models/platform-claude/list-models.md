@@ -1,4 +1,4 @@
-# Claude Developer Platform docs List Models API: pricing, parameters and code examples
+# Claude Developer Platform Docs Model Catalog API: pricing, parameters and code examples
 
 `platform-claude/list-models` · data API · Claude Developer Platform docs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# legislation.gov.uk Search Legislation API: pricing, parameters and code examples
+# legislation.gov.uk Statute Search API: pricing, parameters and code examples
 
 `legislation-gov-uk/search-legislation` · data API · legislation.gov.uk · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

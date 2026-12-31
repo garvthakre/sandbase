@@ -1,4 +1,4 @@
-# GOV.UK List Organisations API: pricing, parameters and code examples
+# GOV.UK Organisation Directory API: pricing, parameters and code examples
 
 `gov-uk/list-organisations` · data API · GOV.UK · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

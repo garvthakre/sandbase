@@ -1,4 +1,4 @@
-# UK Health and Safety Executive Get Press Release API: pricing, parameters and code examples
+# UK Health and Safety Executive Press Release Details API: pricing, parameters and code examples
 
 `hse-gov-uk/get-press-release` · data API · UK Health and Safety Executive · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

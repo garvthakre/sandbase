@@ -1,4 +1,4 @@
-# Home Assistant Get Registry Summary API: pricing, parameters and code examples
+# Home Assistant Registry Summary API: pricing, parameters and code examples
 
 `home-assistant/get-registry-summary` · data API · Home Assistant · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

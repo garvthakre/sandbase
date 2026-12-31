@@ -1,4 +1,4 @@
-# TED Search Notices API: pricing, parameters and code examples
+# TED Notice Search API: pricing, parameters and code examples
 
 `ted-europa-eu/search-notices` · data API · TED · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

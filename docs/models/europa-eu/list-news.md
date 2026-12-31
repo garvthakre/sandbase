@@ -1,4 +1,4 @@
-# European Union Official Portal List News API: pricing, parameters and code examples
+# European Union Official Portal News and Announcements API: pricing, parameters and code examples
 
 `europa-eu/list-news` · data API · European Union Official Portal · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

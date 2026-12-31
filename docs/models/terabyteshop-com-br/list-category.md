@@ -1,4 +1,4 @@
-# Terabyteshop List Category API: pricing, parameters and code examples
+# Terabyteshop Category Listings API: pricing, parameters and code examples
 
 `terabyteshop-com-br/list-category` · data API · Terabyteshop · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

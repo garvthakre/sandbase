@@ -1,4 +1,4 @@
-# MSC List Advisories API: pricing, parameters and code examples
+# MSC Advisories API: pricing, parameters and code examples
 
 `msc/list-advisories` · data API · MSC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

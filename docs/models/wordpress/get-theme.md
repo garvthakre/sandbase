@@ -1,4 +1,4 @@
-# WordPress.org Get Theme API: pricing, parameters and code examples
+# WordPress.org Theme Details API: pricing, parameters and code examples
 
 `wordpress/get-theme` · data API · WordPress.org · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

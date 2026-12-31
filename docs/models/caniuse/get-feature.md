@@ -1,4 +1,4 @@
-# Can I use Get Feature API: pricing, parameters and code examples
+# Can I use Feature Compatibility API: pricing, parameters and code examples
 
 `caniuse/get-feature` · data API · Can I use · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

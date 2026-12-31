@@ -1,4 +1,4 @@
-# RFC Editor Get Subseries API: pricing, parameters and code examples
+# RFC Editor Subseries Resolution API: pricing, parameters and code examples
 
 `rfc-editor/get-subseries` · data API · RFC Editor · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

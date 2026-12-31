@@ -1,4 +1,4 @@
-# UNGM Search Unspsc API: pricing, parameters and code examples
+# UNGM Search UNSPSC API: pricing, parameters and code examples
 
 `ungm/search-unspsc` · data API · UN Global Marketplace · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

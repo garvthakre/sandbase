@@ -1,4 +1,4 @@
-# NHTSA vPIC List Variables API: pricing, parameters and code examples
+# NHTSA vPIC Variable Definitions API: pricing, parameters and code examples
 
 `vpic-nhtsa-dot/list-variables` · data API · NHTSA vPIC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

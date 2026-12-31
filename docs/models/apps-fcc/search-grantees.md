@@ -1,4 +1,4 @@
-# FCC Equipment Authorization Search Grantees API: pricing, parameters and code examples
+# FCC Equipment Authorization Grantee Search API: pricing, parameters and code examples
 
 `apps-fcc/search-grantees` · data API · FCC Equipment Authorization · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

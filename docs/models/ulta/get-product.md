@@ -1,4 +1,4 @@
-# Ulta Beauty Get Product API: pricing, parameters and code examples
+# Ulta Beauty Product Details API: pricing, parameters and code examples
 
 `ulta/get-product` · data API · Ulta Beauty · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

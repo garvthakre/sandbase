@@ -1,4 +1,4 @@
-# Harris County Clerk Get Foreclosure Notice API: pricing, parameters and code examples
+# Harris County Clerk Foreclosure Notice Details API: pricing, parameters and code examples
 
 `cclerk-hctx/get-foreclosure-notice` · data API · Harris County Clerk · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

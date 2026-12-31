@@ -1,4 +1,4 @@
-# NHTSA vPIC List Wmis API: pricing, parameters and code examples
+# NHTSA vPIC WMI Directory API: pricing, parameters and code examples
 
 `vpic-nhtsa-dot/list-wmis` · data API · NHTSA vPIC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,8 +1,8 @@
-# SandBase data APIs · `sat-gob-mx/tax-calendar` to `senate/list-roll-call-votes`
+# SandBase data APIs · `savings/list-category-coupons` to `sephora/category-products`
 
 Page 39 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-38.md) · [Next page](api-40.md)
 
-[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1882 of 7680)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
+[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1881 of 7678)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
 
 Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https://sandbaseai.github.io/cli/#inspect) before running a request.
 
@@ -10,8 +10,6 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
-| [`sat-gob-mx/tax-calendar`](../models/sat-gob-mx/tax-calendar.md) | ~0.01 | sync | Find filing deadlines (declaracion anual, pagos provisionales, DIOT, informativas) with their legal basis and… |
-| [`sat-gob-mx/tramite`](../models/sat-gob-mx/tramite.md) | ~0.01 | sync | Read the official requirements and legal basis for a procedure such as factura electronica, complemento de recepcion… |
 | [`savings/list-category-coupons`](../models/savings/list-category-coupons.md) | ~0.01 | sync | When the user asks for coupons in a product category rather than a store. |
 | [`savings/list-hot-coupons`](../models/savings/list-hot-coupons.md) | ~0.01 | sync | For trending or today's best coupon codes without a specific store. |
 | [`scholar/search-mixed`](../models/scholar/search-mixed.md) | 0.0036 / call | sync | Returns scholarly and academic search results matching a query. Supports filtering by publication year range and… |
@@ -160,5 +158,7 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`semrush/url-organic-keywords`](../models/semrush/url-organic-keywords.md) | ~0.02 | sync | Keywords a single URL ranks for in Google organic search, with position, search volume and CPC. |
 | [`senate/get-roll-call-vote`](../models/senate/get-roll-call-vote.md) | ~0.002 | sync | Inspecting how individual US Senators voted on a specific roll-call vote, along with bill/document details and… |
 | [`senate/list-roll-call-votes`](../models/senate/list-roll-call-votes.md) | ~0.002 | sync | Browsing or searching Senate roll-call votes (bills, nominations, cloture motions) for a specific Congress and session. |
+| [`senate/list-senators`](../models/senate/list-senators.md) | ~0.002 | sync | Looking up current US Senators, their party, state, Senate class, bioguide ID, office address, phone, contact form,… |
+| [`sephora/category-products`](../models/sephora/category-products.md) | ~0.01 | sync | Browse a Sephora category by id from `search_products` categories or a previous listing. |
 
 Page 39 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-38.md) · [Next page](api-40.md)

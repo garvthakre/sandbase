@@ -1,4 +1,4 @@
-# npm Get Download Range API: pricing, parameters and code examples
+# npm Download Time Series API: pricing, parameters and code examples
 
 `npm/get-download-range` · data API · npm · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

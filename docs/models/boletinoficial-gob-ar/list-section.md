@@ -1,4 +1,4 @@
-# Boletín Oficial de la List Section API: pricing, parameters and code examples
+# Boletín Oficial de la Section Publications API: pricing, parameters and code examples
 
 `boletinoficial-gob-ar/list-section` · data API · Boletín Oficial de la · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

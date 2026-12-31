@@ -1,4 +1,4 @@
-# BFI Collections Search Lookup Terms API: pricing, parameters and code examples
+# BFI Collections Search Authority Terms API: pricing, parameters and code examples
 
 `collections-search-bfi-org-uk/lookup-terms` · data API · BFI Collections Search · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

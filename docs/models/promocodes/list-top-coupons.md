@@ -1,4 +1,4 @@
-# Promocodes.com List Top Coupons API: pricing, parameters and code examples
+# Promocodes.com Top Coupons API: pricing, parameters and code examples
 
 `promocodes/list-top-coupons` · data API · Promocodes.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

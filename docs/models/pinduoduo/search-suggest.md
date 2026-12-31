@@ -1,4 +1,4 @@
-# Pinduoduo Search Suggestions API: pricing, parameters and code examples
+# Pinduoduo Autocomplete Suggestions API: pricing, parameters and code examples
 
 `pinduoduo/search-suggest` · data API · Pinduoduo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

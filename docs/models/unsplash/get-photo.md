@@ -1,4 +1,4 @@
-# Unsplash Get Photo API: pricing, parameters and code examples
+# Unsplash Photo Details API: pricing, parameters and code examples
 
 `unsplash/get-photo` · data API · Unsplash · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# DataCite Search Dois API: pricing, parameters and code examples
+# DataCite DOI Search API: pricing, parameters and code examples
 
 `datacite/search-dois` · data API · DataCite · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

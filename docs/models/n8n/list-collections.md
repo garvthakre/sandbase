@@ -1,4 +1,4 @@
-# n8n Workflow Templates List Collections API: pricing, parameters and code examples
+# n8n Workflow Templates Collections API: pricing, parameters and code examples
 
 `n8n/list-collections` · data API · n8n Workflow Templates · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# 1688 Search Suggestions API: pricing, parameters and code examples
+# 1688 Autocomplete Suggestions API: pricing, parameters and code examples
 
 `1688/search-suggest` · data API · 1688 · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

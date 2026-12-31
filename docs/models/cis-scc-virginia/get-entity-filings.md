@@ -1,4 +1,4 @@
-# Virginia SCC Get Entity Filings API: pricing, parameters and code examples
+# Virginia SCC Entity Filings API: pricing, parameters and code examples
 
 `cis-scc-virginia/get-entity-filings` · data API · Virginia SCC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

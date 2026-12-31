@@ -1,4 +1,4 @@
-# Aistockmap Get Company Topic Summary API: pricing, parameters and code examples
+# Aistockmap Company Topic Summary API: pricing, parameters and code examples
 
 `aistockmap/get-company-topic-summary` · data API · Aistockmap · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

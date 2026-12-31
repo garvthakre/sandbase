@@ -1,4 +1,4 @@
-# NPI Registry Search API: pricing, parameters and code examples
+# NPI Registry Provider Search API: pricing, parameters and code examples
 
 `npiregistry-cms-hhs/search` · data API · NPI Registry · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

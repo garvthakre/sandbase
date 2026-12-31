@@ -1,4 +1,4 @@
-# Banca d'Italia List News API: pricing, parameters and code examples
+# Banca d'Italia News & Publications API: pricing, parameters and code examples
 
 `bancaditalia-it/list-news` · data API · Banca d'Italia · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

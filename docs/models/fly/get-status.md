@@ -1,4 +1,4 @@
-# Fly.io Get Status API: pricing, parameters and code examples
+# Fly.io System Status API: pricing, parameters and code examples
 
 `fly/get-status` · data API · Fly.io · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

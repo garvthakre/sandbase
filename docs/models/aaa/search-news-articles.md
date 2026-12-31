@@ -1,4 +1,4 @@
-# AAA Search News Articles API: pricing, parameters and code examples
+# AAA News Article Search API: pricing, parameters and code examples
 
 `aaa/search-news-articles` · data API · AAA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

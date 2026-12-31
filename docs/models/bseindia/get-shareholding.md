@@ -1,4 +1,4 @@
-# BSE India Get Shareholding API: pricing, parameters and code examples
+# BSE India Shareholding Pattern API: pricing, parameters and code examples
 
 `bseindia/get-shareholding` · data API · BSE India · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

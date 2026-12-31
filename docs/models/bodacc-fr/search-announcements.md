@@ -1,4 +1,4 @@
-# BODACC Search Announcements API: pricing, parameters and code examples
+# BODACC Announcement Search API: pricing, parameters and code examples
 
 `bodacc-fr/search-announcements` · data API · BODACC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

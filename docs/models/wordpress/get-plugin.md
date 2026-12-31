@@ -1,4 +1,4 @@
-# WordPress.org Get Plugin API: pricing, parameters and code examples
+# WordPress.org Plugin Details API: pricing, parameters and code examples
 
 `wordpress/get-plugin` · data API · WordPress.org · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

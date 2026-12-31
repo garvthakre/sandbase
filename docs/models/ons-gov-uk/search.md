@@ -1,4 +1,4 @@
-# ONS Search API: pricing, parameters and code examples
+# ONS Content Search API: pricing, parameters and code examples
 
 `ons-gov-uk/search` · data API · ONS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

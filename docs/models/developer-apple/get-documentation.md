@@ -1,4 +1,4 @@
-# Apple Developer Documentation Get Documentation API: pricing, parameters and code examples
+# Apple Developer Documentation Reference Content API: pricing, parameters and code examples
 
 `developer-apple/get-documentation` · data API · Apple Developer Documentation · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

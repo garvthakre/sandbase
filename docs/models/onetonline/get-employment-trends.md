@@ -1,4 +1,4 @@
-# O*NET OnLine Get Employment Trends API: pricing, parameters and code examples
+# O*NET OnLine Employment Trends API: pricing, parameters and code examples
 
 `onetonline/get-employment-trends` · data API · O*NET OnLine · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

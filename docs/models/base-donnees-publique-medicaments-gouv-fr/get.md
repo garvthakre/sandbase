@@ -1,4 +1,4 @@
-# French Medicines Database Get API: pricing, parameters and code examples
+# French Medicines Database Product Details API: pricing, parameters and code examples
 
 `base-donnees-publique-medicaments-gouv-fr/get` · data API · French Medicines Database · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

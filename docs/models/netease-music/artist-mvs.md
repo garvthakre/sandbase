@@ -1,4 +1,4 @@
-# NetEase Cloud Music Artist Music Videos API: pricing, parameters and code examples
+# NetEase Cloud Music Artist Videos API: pricing, parameters and code examples
 
 `netease-music/artist-mvs` · data API · NetEase Cloud Music · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

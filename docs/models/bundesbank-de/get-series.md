@@ -1,4 +1,4 @@
-# Deutsche Bundesbank Statistics & Get Series API: pricing, parameters and code examples
+# Deutsche Bundesbank Statistics & Time Series API: pricing, parameters and code examples
 
 `bundesbank-de/get-series` · data API · Deutsche Bundesbank Statistics & · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

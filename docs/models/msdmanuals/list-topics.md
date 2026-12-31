@@ -1,4 +1,4 @@
-# MSD Manuals List Topics API: pricing, parameters and code examples
+# MSD Manuals Topics API: pricing, parameters and code examples
 
 `msdmanuals/list-topics` · data API · MSD Manuals · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

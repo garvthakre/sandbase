@@ -1,4 +1,4 @@
-# Ravenol Shop List Category API: pricing, parameters and code examples
+# Ravenol Shop Category Products API: pricing, parameters and code examples
 
 `ravenol-shop-de/list-category` · data API · Ravenol Shop · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

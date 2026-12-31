@@ -1,4 +1,4 @@
-# NASA POWER List Parameters API: pricing, parameters and code examples
+# NASA POWER Parameter Codes API: pricing, parameters and code examples
 
 `power-larc-nasa/list-parameters` · data API · NASA POWER · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

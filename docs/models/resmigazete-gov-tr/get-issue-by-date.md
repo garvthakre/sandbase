@@ -1,4 +1,4 @@
-# Resmî Gazete Get Issue by Date API: pricing, parameters and code examples
+# Resmî Gazete Issue by Date API: pricing, parameters and code examples
 
 `resmigazete-gov-tr/get-issue-by-date` · data API · Resmî Gazete · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

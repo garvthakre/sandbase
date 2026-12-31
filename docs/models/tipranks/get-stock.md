@@ -1,4 +1,4 @@
-# TipRanks Get Stock API: pricing, parameters and code examples
+# TipRanks Stock Analyst Ratings API: pricing, parameters and code examples
 
 `tipranks/get-stock` · data API · TipRanks · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

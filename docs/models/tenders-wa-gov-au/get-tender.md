@@ -1,4 +1,4 @@
-# Tenders WA Get Tender API: pricing, parameters and code examples
+# Tenders WA Tender Details API: pricing, parameters and code examples
 
 `tenders-wa-gov-au/get-tender` · data API · Tenders WA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

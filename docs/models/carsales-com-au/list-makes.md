@@ -1,4 +1,4 @@
-# carsales.com.au List Makes API: pricing, parameters and code examples
+# carsales.com.au Vehicle Makes API: pricing, parameters and code examples
 
 `carsales-com-au/list-makes` · data API · carsales.com.au · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

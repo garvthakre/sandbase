@@ -1,4 +1,4 @@
-# Pracuj.pl Search Offers API: pricing, parameters and code examples
+# Pracuj.pl Offer Search API: pricing, parameters and code examples
 
 `pracuj-pl/search-offers` · data API · Pracuj.pl · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# DataForSEO Backlinks Bulk New and Lost Referring Domains API: pricing, parameters and code examples
+# DataForSEO Bulk New and Lost Referring Domains API: pricing, parameters and code examples
 
 `dataforseo/v3/backlinks/bulk_new_lost_referring_domains/live` · data API · DataForSEO · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

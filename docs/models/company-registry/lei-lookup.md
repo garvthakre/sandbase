@@ -1,4 +1,4 @@
-# Company Registry LEI by Company Number API: pricing, parameters and code examples
+# Company Registry LEI by Registration Number API: pricing, parameters and code examples
 
 `company-registry/lei-lookup` · data API · Company Registry · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

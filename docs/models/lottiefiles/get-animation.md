@@ -1,4 +1,4 @@
-# LottieFiles Get Animation API: pricing, parameters and code examples
+# LottieFiles Animation Details API: pricing, parameters and code examples
 
 `lottiefiles/get-animation` · data API · LottieFiles · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

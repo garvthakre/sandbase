@@ -1,4 +1,4 @@
-# Megekko Search API: pricing, parameters and code examples
+# Megekko Product Search API: pricing, parameters and code examples
 
 `megekko-nl/search` · data API · Megekko · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

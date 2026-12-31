@@ -1,4 +1,4 @@
-# FRED Get Sources API: pricing, parameters and code examples
+# FRED Sources API: pricing, parameters and code examples
 
 `fred/sources` · data API · FRED · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

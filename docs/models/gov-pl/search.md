@@ -1,4 +1,4 @@
-# Gov.pl Search API: pricing, parameters and code examples
+# Gov.pl Portal Search API: pricing, parameters and code examples
 
 `gov-pl/search` · data API · Gov.pl · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

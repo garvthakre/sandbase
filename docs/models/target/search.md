@@ -1,4 +1,4 @@
-# Target Search API: pricing, parameters and code examples
+# Target Product Search API: pricing, parameters and code examples
 
 `target/search` · data API · Target · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# IMSLP Petrucci Music Library List Recent Changes API: pricing, parameters and code examples
+# IMSLP Petrucci Music Library Recent Changes API: pricing, parameters and code examples
 
 `imslp/list-recent-changes` · data API · IMSLP Petrucci Music Library · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

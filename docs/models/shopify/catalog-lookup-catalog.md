@@ -1,4 +1,4 @@
-# Shopify Catalog Lookup Catalog API: pricing, parameters and code examples
+# Shopify Catalog Lookup API: pricing, parameters and code examples
 
 `shopify/catalog-lookup-catalog` · data API · Shopify · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

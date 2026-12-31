@@ -1,4 +1,4 @@
-# NOAA Aviation Weather Center Get Station API: pricing, parameters and code examples
+# NOAA Aviation Weather Center Station Details API: pricing, parameters and code examples
 
 `aviationweather/get-station` · data API · NOAA Aviation Weather Center · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

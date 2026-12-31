@@ -1,4 +1,4 @@
-# LEGO.com List Category API: pricing, parameters and code examples
+# LEGO.com Category Products API: pricing, parameters and code examples
 
 `lego/list-category` · data API · LEGO.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# UK Health and Safety Executive Get Safety Bulletin API: pricing, parameters and code examples
+# UK Health and Safety Executive Bulletin Details API: pricing, parameters and code examples
 
 `hse-gov-uk/get-safety-bulletin` · data API · UK Health and Safety Executive · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

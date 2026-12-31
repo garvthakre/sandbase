@@ -1,4 +1,4 @@
-# Microsoft Azure List Regions API: pricing, parameters and code examples
+# Microsoft Azure Regions API: pricing, parameters and code examples
 
 `azure-microsoft/list-regions` · data API · Microsoft Azure · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

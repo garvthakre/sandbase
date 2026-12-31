@@ -1,4 +1,4 @@
-# Poland Tax Portal List News API: pricing, parameters and code examples
+# Poland Tax Portal News Announcements API: pricing, parameters and code examples
 
 `podatki-gov-pl/list-news` · data API · Poland Tax Portal · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

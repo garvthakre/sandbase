@@ -1,4 +1,4 @@
-# Coinbase Exchange Get Currency API: pricing, parameters and code examples
+# Coinbase Exchange Currency Details API: pricing, parameters and code examples
 
 `coinbase-exchange/get-currency` · data API · Coinbase Exchange · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

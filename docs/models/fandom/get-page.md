@@ -1,4 +1,4 @@
-# Fandom Wikis Get Page API: pricing, parameters and code examples
+# Fandom Wikis Page Content API: pricing, parameters and code examples
 
 `fandom/get-page` · data API · Fandom Wikis · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

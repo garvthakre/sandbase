@@ -1,4 +1,4 @@
-# npm Get Package API: pricing, parameters and code examples
+# npm Package Metadata API: pricing, parameters and code examples
 
 `npm/get-package` · data API · npm · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

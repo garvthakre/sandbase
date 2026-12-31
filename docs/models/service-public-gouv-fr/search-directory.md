@@ -1,4 +1,4 @@
-# Service-Public.fr Search Directory API: pricing, parameters and code examples
+# Service-Public.fr Public Office Directory API: pricing, parameters and code examples
 
 `service-public-gouv-fr/search-directory` · data API · Service-Public.fr · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

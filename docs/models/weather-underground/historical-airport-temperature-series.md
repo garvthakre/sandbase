@@ -1,4 +1,4 @@
-# Weather Underground Historical Airport Temperature Series API: pricing, parameters and code examples
+# Weather Underground Airport Temperature Series API: pricing, parameters and code examples
 
 `weather-underground/historical-airport-temperature-series` · data API · Weather Underground · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

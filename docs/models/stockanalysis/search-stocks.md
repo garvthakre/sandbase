@@ -1,4 +1,4 @@
-# StockAnalysis Search Stocks API: pricing, parameters and code examples
+# StockAnalysis Stock Search API: pricing, parameters and code examples
 
 `stockanalysis/search-stocks` · data API · StockAnalysis · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

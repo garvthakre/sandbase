@@ -1,4 +1,4 @@
-# ElevenLabs Get Page API: pricing, parameters and code examples
+# ElevenLabs Documentation Page Content API: pricing, parameters and code examples
 
 `elevenlabs/get-page` · data API · ElevenLabs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

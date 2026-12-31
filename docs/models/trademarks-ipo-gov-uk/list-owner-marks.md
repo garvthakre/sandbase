@@ -1,4 +1,4 @@
-# UK IPO List Owner Marks API: pricing, parameters and code examples
+# UK IPO Owner Marks API: pricing, parameters and code examples
 
 `trademarks-ipo-gov-uk/list-owner-marks` · data API · UK IPO · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

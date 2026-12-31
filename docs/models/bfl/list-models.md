@@ -1,4 +1,4 @@
-# Black Forest Labs List Models API: pricing, parameters and code examples
+# Black Forest Labs Model Catalog API: pricing, parameters and code examples
 
 `bfl/list-models` · data API · Black Forest Labs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

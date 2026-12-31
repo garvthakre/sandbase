@@ -1,4 +1,4 @@
-# Apple Maps Search Suggestions API: pricing, parameters and code examples
+# Apple Maps Autocomplete Suggestions API: pricing, parameters and code examples
 
 `apple-maps/search-suggest` · data API · Apple Maps · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

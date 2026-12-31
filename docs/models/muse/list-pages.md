@@ -1,4 +1,4 @@
-# Muse List Pages API: pricing, parameters and code examples
+# Muse Page Directory API: pricing, parameters and code examples
 
 `muse/list-pages` · data API · Muse · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

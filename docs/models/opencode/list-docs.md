@@ -1,4 +1,4 @@
-# OpenCode Docs & Config Schema List Docs API: pricing, parameters and code examples
+# OpenCode Docs & Config Schema Guide Index API: pricing, parameters and code examples
 
 `opencode/list-docs` · data API · OpenCode Docs & Config Schema · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

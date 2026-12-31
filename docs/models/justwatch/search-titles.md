@@ -1,4 +1,4 @@
-# JustWatch Search Titles API: pricing, parameters and code examples
+# JustWatch Title Search API: pricing, parameters and code examples
 
 `justwatch/search-titles` · data API · JustWatch · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

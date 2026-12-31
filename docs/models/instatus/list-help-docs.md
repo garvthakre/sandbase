@@ -1,4 +1,4 @@
-# Instatus List Help Docs API: pricing, parameters and code examples
+# Instatus Documentation Articles API: pricing, parameters and code examples
 
 `instatus/list-help-docs` · data API · Instatus · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

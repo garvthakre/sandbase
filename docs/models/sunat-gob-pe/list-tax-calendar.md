@@ -1,4 +1,4 @@
-# SUNAT Peru Tax & Customs List Tax Calendar API: pricing, parameters and code examples
+# SUNAT Peru Tax & Customs Filing Calendar API: pricing, parameters and code examples
 
 `sunat-gob-pe/list-tax-calendar` · data API · SUNAT Peru Tax & Customs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

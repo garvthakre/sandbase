@@ -1,4 +1,4 @@
-# Capitol Trades Get Issuer API: pricing, parameters and code examples
+# Capitol Trades Issuer Details API: pricing, parameters and code examples
 
 `capitoltrades/get-issuer` · data API · Capitol Trades · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

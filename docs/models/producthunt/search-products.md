@@ -1,4 +1,4 @@
-# Product Hunt Search Products API: pricing, parameters and code examples
+# Product Hunt Launch Search API: pricing, parameters and code examples
 
 `producthunt/search-products` · data API · Product Hunt · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

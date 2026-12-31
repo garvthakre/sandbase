@@ -1,4 +1,4 @@
-# AEMPS Get Medicine API: pricing, parameters and code examples
+# AEMPS Medicine Details API: pricing, parameters and code examples
 
 `aemps-es/get-medicine` · data API · AEMPS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

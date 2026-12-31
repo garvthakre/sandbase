@@ -1,4 +1,4 @@
-# Financial Datasets Get SEC Filing Items API: pricing, parameters and code examples
+# Financial Datasets SEC Filing Items API: pricing, parameters and code examples
 
 `financial-datasets/filings-items` · data API · Financial Datasets · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# OpenAI Get API Endpoint API: pricing, parameters and code examples
+# OpenAI Endpoint Reference API: pricing, parameters and code examples
 
 `developers-openai/get-api-endpoint` · data API · OpenAI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

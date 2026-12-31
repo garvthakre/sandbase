@@ -1,4 +1,4 @@
-# HKEXnews List Latest API: pricing, parameters and code examples
+# HKEXnews Latest Filings API: pricing, parameters and code examples
 
 `hkexnews-hk/list-latest` · data API · HKEXnews · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

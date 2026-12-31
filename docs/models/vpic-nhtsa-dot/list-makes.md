@@ -1,4 +1,4 @@
-# NHTSA vPIC List Makes API: pricing, parameters and code examples
+# NHTSA vPIC Vehicle Makes API: pricing, parameters and code examples
 
 `vpic-nhtsa-dot/list-makes` · data API · NHTSA vPIC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

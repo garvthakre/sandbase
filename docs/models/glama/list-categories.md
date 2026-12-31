@@ -1,4 +1,4 @@
-# Glama MCP Server Registry List Categories API: pricing, parameters and code examples
+# Glama MCP Server Registry Categories API: pricing, parameters and code examples
 
 `glama/list-categories` · data API · Glama MCP Server Registry · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

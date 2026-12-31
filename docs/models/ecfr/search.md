@@ -1,4 +1,4 @@
-# eCFR Search API: pricing, parameters and code examples
+# eCFR Section Search API: pricing, parameters and code examples
 
 `ecfr/search` · data API · eCFR · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

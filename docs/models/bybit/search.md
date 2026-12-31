@@ -1,4 +1,4 @@
-# Bybit Search API: pricing, parameters and code examples
+# Bybit Symbol Search API: pricing, parameters and code examples
 
 `bybit/search` · data API · Bybit · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# LIFULL HOME'S Search Buildings API: pricing, parameters and code examples
+# LIFULL HOME'S Building Search API: pricing, parameters and code examples
 
 `homes-co-jp/search-buildings` · data API · LIFULL HOME'S · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

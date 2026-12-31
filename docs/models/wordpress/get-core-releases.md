@@ -1,4 +1,4 @@
-# WordPress.org Get Core Releases API: pricing, parameters and code examples
+# WordPress.org Core Releases API: pricing, parameters and code examples
 
 `wordpress/get-core-releases` · data API · WordPress.org · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

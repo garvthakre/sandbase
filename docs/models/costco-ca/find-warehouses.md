@@ -1,4 +1,4 @@
-# Costco Canada Find Warehouses API: pricing, parameters and code examples
+# Costco Canada Warehouse Locations API: pricing, parameters and code examples
 
 `costco-ca/find-warehouses` · data API · Costco Canada · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

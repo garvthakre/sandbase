@@ -1,4 +1,4 @@
-# TJBA List Filters API: pricing, parameters and code examples
+# TJBA Jurisprudence Filters API: pricing, parameters and code examples
 
 `tjba-jus-br/list-filters` · data API · TJBA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

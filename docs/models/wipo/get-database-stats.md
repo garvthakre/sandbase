@@ -1,4 +1,4 @@
-# WIPO Brand Database Get Database Stats API: pricing, parameters and code examples
+# WIPO Brand Database Statistics API: pricing, parameters and code examples
 
 `wipo/get-database-stats` · data API · WIPO · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

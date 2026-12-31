@@ -1,4 +1,4 @@
-# NBER Working Papers Get Paper API: pricing, parameters and code examples
+# NBER Working Papers Bibliographic Metadata API: pricing, parameters and code examples
 
 `nber/get-paper` · data API · NBER Working Papers · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

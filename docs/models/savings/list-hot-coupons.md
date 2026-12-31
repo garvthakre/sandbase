@@ -1,4 +1,4 @@
-# Savings.com List Hot Coupons API: pricing, parameters and code examples
+# Savings.com Hot Coupons API: pricing, parameters and code examples
 
 `savings/list-hot-coupons` · data API · Savings.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

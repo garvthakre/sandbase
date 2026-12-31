@@ -1,4 +1,4 @@
-# Agoda Search API: pricing, parameters and code examples
+# Agoda Property Listings API: pricing, parameters and code examples
 
 `agoda/search` · data API · Agoda · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

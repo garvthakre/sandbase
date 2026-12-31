@@ -1,4 +1,4 @@
-# SmartRecruiters List Company Jobs API: pricing, parameters and code examples
+# SmartRecruiters Company Job Postings API: pricing, parameters and code examples
 
 `smartrecruiters/list-company-jobs` · data API · SmartRecruiters · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

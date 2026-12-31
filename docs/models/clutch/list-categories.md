@@ -1,4 +1,4 @@
-# Clutch List Categories API: pricing, parameters and code examples
+# Clutch Service Categories API: pricing, parameters and code examples
 
 `clutch/list-categories` · data API · Clutch · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

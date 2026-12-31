@@ -1,4 +1,4 @@
-# Best Buy Canada Find Stores API: pricing, parameters and code examples
+# Best Buy Canada Store Locations API: pricing, parameters and code examples
 
 `bestbuy-ca/find-stores` · data API · Best Buy Canada · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

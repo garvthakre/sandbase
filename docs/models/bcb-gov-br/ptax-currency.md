@@ -1,4 +1,4 @@
-# Banco Central do Brasil Ptax Currency API: pricing, parameters and code examples
+# Banco Central do Brasil PTAX Currency API: pricing, parameters and code examples
 
 `bcb-gov-br/ptax-currency` · data API · Banco Central do Brasil · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

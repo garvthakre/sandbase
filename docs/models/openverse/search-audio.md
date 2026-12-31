@@ -1,4 +1,4 @@
-# Openverse Search Audio API: pricing, parameters and code examples
+# Openverse Audio Search API: pricing, parameters and code examples
 
 `openverse/search-audio` · data API · Openverse · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

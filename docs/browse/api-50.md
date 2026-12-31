@@ -1,8 +1,8 @@
-# SandBase data APIs · `xiaohongshu/app-v2/product-review-overview` to `youtube/channel-videos`
+# SandBase data APIs · `xiaohongshu/app-v2/search-groups` to `youtube/community-post`
 
 Page 50 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-49.md) · [Next page](api-51.md)
 
-[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1882 of 7680)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
+[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1881 of 7678)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
 
 Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https://sandbaseai.github.io/cli/#inspect) before running a request.
 
@@ -10,8 +10,6 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
-| [`xiaohongshu/app-v2/product-review-overview`](../models/xiaohongshu/app-v2/product-review-overview.md) | 0.01 / call | sync | Returns product review statistics and feedback details for a specific item on Xiaohongshu (RED), filtered by SKU… |
-| [`xiaohongshu/app-v2/product-reviews`](../models/xiaohongshu/app-v2/product-reviews.md) | 0.01 / call | sync | Returns customer reviews for a specified Xiaohongshu e-commerce SKU. Supports pagination, sorting strategy selection,… |
 | [`xiaohongshu/app-v2/search-groups`](../models/xiaohongshu/app-v2/search-groups.md) | 0.01 / call | sync | Searches Xiaohongshu community groups by keyword with support for pagination, recommendation flags, and search filters. |
 | [`xiaohongshu/app-v2/search-images`](../models/xiaohongshu/app-v2/search-images.md) | 0.01 / call | sync | Returns image notes and matching post metadata for a specified search keyword. Results include image URLs, engagement… |
 | [`xiaohongshu/app-v2/search-notes`](../models/xiaohongshu/app-v2/search-notes.md) | 0.01 / call | sync | Search Xiaohongshu (RED / Little Red Book) notes by keyword and get titles, authors, cover images and like, collect,… |
@@ -160,5 +158,7 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`youtube/channel-playlists`](../models/youtube/channel-playlists.md) | ~0.0012 | sync | List a YouTube channel's playlists by handle or channel ID with cursor pagination (title, video count, thumbnail). |
 | [`youtube/channel-shorts`](../models/youtube/channel-shorts.md) | 0.014286 / call | sync | Get public Shorts from a YouTube channel ID with optional continuation-token pagination. Use it to browse a channel's… |
 | [`youtube/channel-videos`](../models/youtube/channel-videos.md) | 0.014286 / call | sync | Get public videos from a YouTube channel, with optional cursor-based pagination. Use it to browse a channel's uploads… |
+| [`youtube/comment-replies`](../models/youtube/comment-replies.md) | ~0.0012 | sync | List replies to a YouTube comment using a continuation token with cursor pagination (text, author, likes, publish time). |
+| [`youtube/community-post`](../models/youtube/community-post.md) | ~0.0012 | sync | Fetch a single YouTube community post by URL (text, images, channel, publish time). |
 
 Page 50 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-49.md) · [Next page](api-51.md)

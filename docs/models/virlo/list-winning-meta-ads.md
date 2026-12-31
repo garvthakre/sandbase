@@ -1,4 +1,4 @@
-# Virlo List Winning Meta Ads API: pricing, parameters and code examples
+# Virlo Winning Meta Ads API: pricing, parameters and code examples
 
 `virlo/list-winning-meta-ads` · data API · Virlo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

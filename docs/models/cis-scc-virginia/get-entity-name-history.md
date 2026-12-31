@@ -1,4 +1,4 @@
-# Virginia SCC Get Entity Name History API: pricing, parameters and code examples
+# Virginia SCC Entity Name History API: pricing, parameters and code examples
 
 `cis-scc-virginia/get-entity-name-history` · data API · Virginia SCC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

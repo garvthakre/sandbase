@@ -1,4 +1,4 @@
-# Nebraska Legislature Get Bill API: pricing, parameters and code examples
+# Nebraska Legislature Bill Details API: pricing, parameters and code examples
 
 `nebraskalegislature/get-bill` · data API · Nebraska Legislature · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

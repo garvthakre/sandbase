@@ -1,4 +1,4 @@
-# OpenEdition Search Publications API: pricing, parameters and code examples
+# OpenEdition Publication Search API: pricing, parameters and code examples
 
 `openedition/search-publications` · data API · OpenEdition · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

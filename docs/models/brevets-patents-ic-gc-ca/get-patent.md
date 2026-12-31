@@ -1,4 +1,4 @@
-# Canadian Patents Database Get Patent API: pricing, parameters and code examples
+# Canadian Patents Database Record Details API: pricing, parameters and code examples
 
 `brevets-patents-ic-gc-ca/get-patent` · data API · Canadian Patents Database · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Géoportail de l'Urbanisme Search Documents API: pricing, parameters and code examples
+# Géoportail de l'Urbanisme Document Search API: pricing, parameters and code examples
 
 `geoportail-urbanisme-gouv-fr/search-documents` · data API · Géoportail de l'Urbanisme · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

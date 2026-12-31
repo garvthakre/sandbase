@@ -1,4 +1,4 @@
-# Bambu Lab Search Wiki API: pricing, parameters and code examples
+# Bambu Lab Wiki Search API: pricing, parameters and code examples
 
 `bambulab/search-wiki` · data API · Bambu Lab · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

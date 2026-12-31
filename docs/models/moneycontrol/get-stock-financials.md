@@ -1,4 +1,4 @@
-# Moneycontrol Get Stock Financials API: pricing, parameters and code examples
+# Moneycontrol Stock Financials API: pricing, parameters and code examples
 
 `moneycontrol/get-stock-financials` · data API · Moneycontrol · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

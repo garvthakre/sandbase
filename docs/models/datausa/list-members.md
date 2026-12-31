@@ -1,4 +1,4 @@
-# Data USA List Members API: pricing, parameters and code examples
+# Data USA Dimension Members API: pricing, parameters and code examples
 
 `datausa/list-members` · data API · Data USA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

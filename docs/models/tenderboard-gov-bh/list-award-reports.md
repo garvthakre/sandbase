@@ -1,4 +1,4 @@
-# Bahrain Tender Board List Award Reports API: pricing, parameters and code examples
+# Bahrain Tender Board Award Reports API: pricing, parameters and code examples
 
 `tenderboard-gov-bh/list-award-reports` · data API · Bahrain Tender Board · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

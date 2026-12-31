@@ -1,4 +1,4 @@
-# Crunchbase Search Investors API: pricing, parameters and code examples
+# Crunchbase Investor Search API: pricing, parameters and code examples
 
 `crunchbase/search-investors` · data API · Crunchbase · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

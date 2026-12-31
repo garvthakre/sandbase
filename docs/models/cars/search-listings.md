@@ -1,4 +1,4 @@
-# Cars.com Search Listings API: pricing, parameters and code examples
+# Cars.com Vehicle Search API: pricing, parameters and code examples
 
 `cars/search-listings` · data API · Cars.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

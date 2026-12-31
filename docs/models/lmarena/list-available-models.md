@@ -1,4 +1,4 @@
-# LMArena List Available Models API: pricing, parameters and code examples
+# LMArena Available Models API: pricing, parameters and code examples
 
 `lmarena/list-available-models` · data API · LMArena · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

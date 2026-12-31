@@ -1,4 +1,4 @@
-# Printful Print-on-Demand Catalog List Countries API: pricing, parameters and code examples
+# Printful Print-on-Demand Catalog Shipping Countries API: pricing, parameters and code examples
 
 `printful/list-countries` · data API · Printful Print-on-Demand Catalog · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

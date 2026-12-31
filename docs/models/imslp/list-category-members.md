@@ -1,4 +1,4 @@
-# IMSLP Petrucci Music Library List Category Members API: pricing, parameters and code examples
+# IMSLP Petrucci Music Library Category Members API: pricing, parameters and code examples
 
 `imslp/list-category-members` · data API · IMSLP Petrucci Music Library · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# National Lab of the Rockies List Publications API: pricing, parameters and code examples
+# National Lab of the Rockies Technical Reports API: pricing, parameters and code examples
 
 `nlr/list-publications` · data API · National Lab of the Rockies · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

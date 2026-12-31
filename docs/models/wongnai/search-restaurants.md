@@ -1,4 +1,4 @@
-# Wongnai Search Restaurants API: pricing, parameters and code examples
+# Wongnai Restaurant Search API: pricing, parameters and code examples
 
 `wongnai/search-restaurants` · data API · Wongnai · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

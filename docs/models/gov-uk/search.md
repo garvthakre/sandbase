@@ -1,4 +1,4 @@
-# GOV.UK Search API: pricing, parameters and code examples
+# GOV.UK Document Search API: pricing, parameters and code examples
 
 `gov-uk/search` · data API · GOV.UK · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

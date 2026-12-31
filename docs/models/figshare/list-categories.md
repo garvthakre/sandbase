@@ -1,4 +1,4 @@
-# Figshare List Categories API: pricing, parameters and code examples
+# Figshare Subject Categories API: pricing, parameters and code examples
 
 `figshare/list-categories` · data API · Figshare · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# DOI Resolve API: pricing, parameters and code examples
+# DOI Resolution Details API: pricing, parameters and code examples
 
 `doi/resolve` · data API · DOI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

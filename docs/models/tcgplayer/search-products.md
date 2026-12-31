@@ -1,4 +1,4 @@
-# TCGplayer US Search Products API: pricing, parameters and code examples
+# TCGplayer US Product Search API: pricing, parameters and code examples
 
 `tcgplayer/search-products` · data API · TCGplayer US · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Higgsfield Get Blog Post API: pricing, parameters and code examples
+# Higgsfield Blog Post Content API: pricing, parameters and code examples
 
 `higgsfield/get-blog-post` · data API · Higgsfield · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# GolfNow US Search Courses API: pricing, parameters and code examples
+# GolfNow US Course Search API: pricing, parameters and code examples
 
 `golfnow/search-courses` · data API · GolfNow US · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

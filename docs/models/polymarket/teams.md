@@ -1,4 +1,4 @@
-# Polymarket List teams API: pricing, parameters and code examples
+# Polymarket Teams API: pricing, parameters and code examples
 
 `polymarket/teams` · data API · Polymarket · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

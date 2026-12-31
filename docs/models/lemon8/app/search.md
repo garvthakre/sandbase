@@ -1,4 +1,4 @@
-# Lemon8 Search API: pricing, parameters and code examples
+# Lemon8 Keyword Search Results API: pricing, parameters and code examples
 
 `lemon8/app/search` · data API · Lemon8 · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

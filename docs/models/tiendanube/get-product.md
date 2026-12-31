@@ -1,4 +1,4 @@
-# Tiendanube / Nuvemshop stores Get Product API: pricing, parameters and code examples
+# Tiendanube / Nuvemshop stores Product Details API: pricing, parameters and code examples
 
 `tiendanube/get-product` · data API · Tiendanube / Nuvemshop stores · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

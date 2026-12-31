@@ -1,4 +1,4 @@
-# gob.mx Get Tramite API: pricing, parameters and code examples
+# gob.mx Tramite Details API: pricing, parameters and code examples
 
 `gob-mx/get-tramite` · data API · gob.mx · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

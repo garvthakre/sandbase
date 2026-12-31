@@ -1,4 +1,4 @@
-# EPA Envirofacts Toxic Releases Search Tri Facilities API: pricing, parameters and code examples
+# EPA Envirofacts Toxic Releases Search TRI Facilities API: pricing, parameters and code examples
 
 `data-epa/toxic-releases-search-tri-facilities` · data API · EPA Envirofacts · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

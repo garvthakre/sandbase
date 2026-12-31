@@ -1,4 +1,4 @@
-# Slack Developer Documentation List Blog Posts API: pricing, parameters and code examples
+# Slack Developer Documentation Blog Posts API: pricing, parameters and code examples
 
 `slack/list-blog-posts` · data API · Slack Developer Documentation · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

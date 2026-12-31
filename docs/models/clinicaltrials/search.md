@@ -1,4 +1,4 @@
-# ClinicalTrials.gov Search API: pricing, parameters and code examples
+# ClinicalTrials.gov Study Search API: pricing, parameters and code examples
 
 `clinicaltrials/search` · data API · ClinicalTrials.gov · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

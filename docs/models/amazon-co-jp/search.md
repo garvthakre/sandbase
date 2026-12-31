@@ -1,4 +1,4 @@
-# Amazon Japan Search API: pricing, parameters and code examples
+# Amazon Japan Product Search API: pricing, parameters and code examples
 
 `amazon-co-jp/search` · data API · Amazon Japan · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

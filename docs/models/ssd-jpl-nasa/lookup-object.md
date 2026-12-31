@@ -1,4 +1,4 @@
-# JPL Horizons ephemerides Lookup Object API: pricing, parameters and code examples
+# JPL Horizons ephemerides Object Lookup API: pricing, parameters and code examples
 
 `ssd-jpl-nasa/lookup-object` · data API · JPL Horizons ephemerides · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

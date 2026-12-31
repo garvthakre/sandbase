@@ -1,4 +1,4 @@
-# GetYourGuide Search API: pricing, parameters and code examples
+# GetYourGuide Activity Search API: pricing, parameters and code examples
 
 `getyourguide/search` · data API · GetYourGuide · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Printful Print-on-Demand Catalog Search Products API: pricing, parameters and code examples
+# Printful Print-on-Demand Catalog Product Search API: pricing, parameters and code examples
 
 `printful/search-products` · data API · Printful Print-on-Demand Catalog · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

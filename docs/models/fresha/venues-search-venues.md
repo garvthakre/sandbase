@@ -1,4 +1,4 @@
-# Fresha Venues Search Venues API: pricing, parameters and code examples
+# Fresha Venue Search API: pricing, parameters and code examples
 
 `fresha/venues-search-venues` · data API · Fresha · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

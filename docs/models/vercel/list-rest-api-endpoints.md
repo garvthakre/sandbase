@@ -1,4 +1,4 @@
-# Vercel List REST API Endpoints API: pricing, parameters and code examples
+# Vercel REST Endpoints API: pricing, parameters and code examples
 
 `vercel/list-rest-api-endpoints` · data API · Vercel · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

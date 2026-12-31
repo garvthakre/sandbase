@@ -1,4 +1,4 @@
-# Diario Oficial de la Federacion Get Notice API: pricing, parameters and code examples
+# Diario Oficial de la Federacion Notice Text API: pricing, parameters and code examples
 
 `dof-gob-mx/get-notice` · data API · Diario Oficial de la Federacion · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

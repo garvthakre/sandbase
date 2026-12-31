@@ -1,4 +1,4 @@
-# City of New Orleans Code Enforcement Search Code Cases API: pricing, parameters and code examples
+# City of New Orleans Code Enforcement Case Search API: pricing, parameters and code examples
 
 `data-nola/code-enforcement-search-code-cases` · data API · City of New Orleans · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

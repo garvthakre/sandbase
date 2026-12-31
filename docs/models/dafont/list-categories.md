@@ -1,4 +1,4 @@
-# DaFont List Categories API: pricing, parameters and code examples
+# DaFont Categories API: pricing, parameters and code examples
 
 `dafont/list-categories` · data API · DaFont · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

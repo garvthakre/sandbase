@@ -1,4 +1,4 @@
-# 10jqka China Stock Fundamentals Get Daily Kline API: pricing, parameters and code examples
+# 10jqka China Stock Fundamentals Daily K-Line Bars API: pricing, parameters and code examples
 
 `www-10jqka-com-cn/get-daily-kline` · data API · 10jqka China Stock Fundamentals · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

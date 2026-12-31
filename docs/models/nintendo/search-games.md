@@ -1,4 +1,4 @@
-# Nintendo Search Games API: pricing, parameters and code examples
+# Nintendo eShop Catalog API: pricing, parameters and code examples
 
 `nintendo/search-games` · data API · Nintendo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

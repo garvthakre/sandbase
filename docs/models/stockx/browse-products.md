@@ -1,4 +1,4 @@
-# StockX Browse Products API: pricing, parameters and code examples
+# StockX Product Catalog API: pricing, parameters and code examples
 
 `stockx/browse-products` · data API · StockX · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

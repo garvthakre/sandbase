@@ -1,4 +1,4 @@
-# Tokopedia Search Suggestions API: pricing, parameters and code examples
+# Tokopedia Autocomplete Suggestions API: pricing, parameters and code examples
 
 `tokopedia/search-suggestions` · data API · Tokopedia · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

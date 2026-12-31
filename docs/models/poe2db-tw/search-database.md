@@ -1,4 +1,4 @@
-# PoE2DB Search Database API: pricing, parameters and code examples
+# PoE2DB Database Search API: pricing, parameters and code examples
 
 `poe2db-tw/search-database` · data API · PoE2DB · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

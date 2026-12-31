@@ -1,4 +1,4 @@
-# DIAN Colombia List Normativa API: pricing, parameters and code examples
+# DIAN Colombia Tax Regulations and Decrees API: pricing, parameters and code examples
 
 `dian-gov/list-normativa` · data API · DIAN Colombia · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

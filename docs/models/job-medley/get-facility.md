@@ -1,4 +1,4 @@
-# JobMedley Japan Get Facility API: pricing, parameters and code examples
+# JobMedley Japan Facility Profile API: pricing, parameters and code examples
 
 `job-medley/get-facility` · data API · JobMedley Japan · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

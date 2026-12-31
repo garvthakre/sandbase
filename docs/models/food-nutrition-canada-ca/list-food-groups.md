@@ -1,4 +1,4 @@
-# Canadian Nutrient File List Food Groups API: pricing, parameters and code examples
+# Canadian Nutrient File Food Groups API: pricing, parameters and code examples
 
 `food-nutrition-canada-ca/list-food-groups` · data API · Canadian Nutrient File · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

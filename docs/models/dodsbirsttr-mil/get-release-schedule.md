@@ -1,4 +1,4 @@
-# DoD SBIR/STTR topics Get Release Schedule API: pricing, parameters and code examples
+# DoD SBIR/STTR topics Release Schedule API: pricing, parameters and code examples
 
 `dodsbirsttr-mil/get-release-schedule` · data API · DoD SBIR/STTR topics · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

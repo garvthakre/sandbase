@@ -1,4 +1,4 @@
-# GOV.UK Get Manual API: pricing, parameters and code examples
+# GOV.UK Manual Contents API: pricing, parameters and code examples
 
 `gov-uk/get-manual` · data API · GOV.UK · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

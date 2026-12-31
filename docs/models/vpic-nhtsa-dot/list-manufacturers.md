@@ -1,4 +1,4 @@
-# NHTSA vPIC List Manufacturers API: pricing, parameters and code examples
+# NHTSA vPIC Manufacturer Directory API: pricing, parameters and code examples
 
 `vpic-nhtsa-dot/list-manufacturers` · data API · NHTSA vPIC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

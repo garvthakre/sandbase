@@ -1,4 +1,4 @@
-# DVIDS List Feature Releases API: pricing, parameters and code examples
+# DVIDS Feature Releases API: pricing, parameters and code examples
 
 `dvidshub/list-feature-releases` · data API · DVIDS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Tencent Huxuan Video Account Video Metrics API: pricing, parameters and code examples
+# Tencent Huxuan Video Performance Metrics API: pricing, parameters and code examples
 
 `tencent-huxuan/finder-video-detail` · data API · Tencent Huxuan · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

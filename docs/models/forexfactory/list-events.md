@@ -1,4 +1,4 @@
-# Forex Factory List Events API: pricing, parameters and code examples
+# Forex Factory Calendar Events API: pricing, parameters and code examples
 
 `forexfactory/list-events` · data API · Forex Factory · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

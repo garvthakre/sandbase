@@ -1,4 +1,4 @@
-# DEV Community List Articles API: pricing, parameters and code examples
+# DEV Community Articles API: pricing, parameters and code examples
 
 `dev-to/list-articles` · data API · DEV Community · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

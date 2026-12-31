@@ -1,4 +1,4 @@
-# Environment and Climate Change Climate Monthly API: pricing, parameters and code examples
+# Environment and Climate Change Monthly Weather History API: pricing, parameters and code examples
 
 `api-weather-gc-ca/climate-monthly` · data API · Environment and Climate Change · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

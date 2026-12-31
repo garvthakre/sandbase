@@ -1,4 +1,4 @@
-# Seeed Studio IoT & List Categories API: pricing, parameters and code examples
+# Seeed Studio IoT & Category Directory API: pricing, parameters and code examples
 
 `seeedstudio/list-categories` · data API · Seeed Studio IoT & · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Bible Hub Get Strongs Entry API: pricing, parameters and code examples
+# Bible Hub Strong's Entry API: pricing, parameters and code examples
 
 `biblehub/get-strongs-entry` · data API · Bible Hub · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Yahoo Finance Search Tickers API: pricing, parameters and code examples
+# Yahoo Finance Ticker Search API: pricing, parameters and code examples
 
 `yahoo-finance/search-tickers` · data API · Yahoo Finance · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

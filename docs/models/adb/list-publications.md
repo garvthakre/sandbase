@@ -1,4 +1,4 @@
-# Asian Development Bank List Publications API: pricing, parameters and code examples
+# Asian Development Bank Publications API: pricing, parameters and code examples
 
 `adb/list-publications` · data API · Asian Development Bank · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

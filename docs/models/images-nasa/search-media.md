@@ -1,4 +1,4 @@
-# NASA Image and Video Library Search Media API: pricing, parameters and code examples
+# NASA Image and Video Library Media Search API: pricing, parameters and code examples
 
 `images-nasa/search-media` · data API · NASA Image and Video Library · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

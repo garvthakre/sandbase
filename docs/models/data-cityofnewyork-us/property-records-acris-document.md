@@ -1,4 +1,4 @@
-# NYC Open Data Property Records Acris Document API: pricing, parameters and code examples
+# NYC Open Data Property Records ACRIS Document API: pricing, parameters and code examples
 
 `data-cityofnewyork-us/property-records-acris-document` · data API · NYC Open Data · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

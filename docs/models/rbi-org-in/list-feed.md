@@ -1,4 +1,4 @@
-# Reserve Bank of India List Feed API: pricing, parameters and code examples
+# Reserve Bank of India Publications Feed API: pricing, parameters and code examples
 
 `rbi-org-in/list-feed` · data API · Reserve Bank of India · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

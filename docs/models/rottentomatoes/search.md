@@ -1,4 +1,4 @@
-# Rotten Tomatoes Search API: pricing, parameters and code examples
+# Rotten Tomatoes Title Search API: pricing, parameters and code examples
 
 `rottentomatoes/search` · data API · Rotten Tomatoes · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

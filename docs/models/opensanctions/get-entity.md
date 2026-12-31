@@ -1,4 +1,4 @@
-# OpenSanctions Get Entity API: pricing, parameters and code examples
+# OpenSanctions Entity Details API: pricing, parameters and code examples
 
 `opensanctions/get-entity` · data API · OpenSanctions · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

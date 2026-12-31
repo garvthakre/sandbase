@@ -1,8 +1,8 @@
-# SandBase data APIs · `poe2db-tw/list-patch-notes` to `psauction-se/suggest`
+# SandBase data APIs · `poe2db-tw/search-database` to `ptt/board-posts`
 
 Page 36 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-35.md) · [Next page](api-37.md)
 
-[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1882 of 7680)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
+[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1881 of 7678)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
 
 Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https://sandbaseai.github.io/cli/#inspect) before running a request.
 
@@ -10,7 +10,6 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
-| [`poe2db-tw/list-patch-notes`](../models/poe2db-tw/list-patch-notes.md) | ~0.001 | sync | Use to discover PoE2DB patch note version pages and obtain their slugs for get_entity. |
 | [`poe2db-tw/search-database`](../models/poe2db-tw/search-database.md) | ~0.002 | sync | Start here to find a Path of Exile 2 gem, unique item, passive, or wiki page slug for get_entity. |
 | [`polyhaven/get-asset`](../models/polyhaven/get-asset.md) | ~0.01 | sync | Get metadata, licensing terms, and direct download URLs for a 3D asset, texture, or HDRI using an asset ID or URL,… |
 | [`polyhaven/list-categories`](../models/polyhaven/list-categories.md) | ~0.01 | sync | Pick a valid category for search_assets, or see how the library is organised. |
@@ -96,7 +95,6 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`prices-azure/get-meter`](../models/prices-azure/get-meter.md) | ~0.01 | sync | When you have a `meter_id` (from search_prices, get_sku_prices, an Azure invoice or a cost export) and want its list… |
 | [`prices-azure/get-sku-prices`](../models/prices-azure/get-sku-prices.md) | ~0.01 | sync | When you know the ARM SKU (`Standard_D2s_v3`, `Premium_SSD_Managed_Disks_P30`) and the region; take `arm_sku_name`… |
 | [`prices-azure/search-prices`](../models/prices-azure/search-prices.md) | ~0.01 | sync | Start here for any 'what does X cost on Azure in region Y' question: Synapse dedicated SQL pool DWUs, virtual machine… |
-| [`printables/get-download-link`](../models/printables/get-download-link.md) | ~0.01 | sync | Only when a caller needs the actual file URL for a specific file listed by get_model (file_type + id). |
 | [`printables/get-maker`](../models/printables/get-maker.md) | ~0.01 | sync | When a model card or detail gives a maker id and you need the maker's identity or reach. |
 | [`printables/get-model`](../models/printables/get-model.md) | ~0.01 | sync | When you have a model id or a printables.com/model/... |
 | [`printables/get-model-comments`](../models/printables/get-model-comments.md) | ~0.01 | sync | For user feedback and print experiences on a model you already identified. |
@@ -160,5 +158,7 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`psauction-se/list-auctions`](../models/psauction-se/list-auctions.md) | ~0.01 | sync | Discovering which auctions (bankruptcy estates, divestments, surplus sales) are open or recently closed on… |
 | [`psauction-se/search-items`](../models/psauction-se/search-items.md) | ~0.01 | sync | Search auction lots and metadata from PS Auction using text queries, category IDs, location slugs, reserve status, and… |
 | [`psauction-se/suggest`](../models/psauction-se/suggest.md) | ~0.01 | sync | Turning a vague or misspelled product word into better search_items queries and categories, or a quick 'what is on… |
+| [`ptt/board-categories`](../models/ptt/board-categories.md) | example: 0.0045 | sync | List one level of PTT's board directory hierarchy, starting at the root level or inside a specified folder. Input an… |
+| [`ptt/board-posts`](../models/ptt/board-posts.md) | example: 0.019188 | sync | List posts from a specified PTT board in reverse chronological order. It takes a board name or link and returns post… |
 
 Page 36 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-35.md) · [Next page](api-37.md)

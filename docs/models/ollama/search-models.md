@@ -1,4 +1,4 @@
-# Ollama Search Models API: pricing, parameters and code examples
+# Ollama Model Search API: pricing, parameters and code examples
 
 `ollama/search-models` · data API · Ollama · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

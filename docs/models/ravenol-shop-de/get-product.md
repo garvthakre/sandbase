@@ -1,4 +1,4 @@
-# Ravenol Shop Get Product API: pricing, parameters and code examples
+# Ravenol Shop Product Details API: pricing, parameters and code examples
 
 `ravenol-shop-de/get-product` · data API · Ravenol Shop · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

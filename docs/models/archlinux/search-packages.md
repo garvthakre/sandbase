@@ -1,4 +1,4 @@
-# Arch Linux Search Packages API: pricing, parameters and code examples
+# Arch Linux Package Search API: pricing, parameters and code examples
 
 `archlinux/search-packages` · data API · Arch Linux · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

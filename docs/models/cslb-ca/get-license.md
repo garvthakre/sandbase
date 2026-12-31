@@ -1,4 +1,4 @@
-# California CSLB Get License API: pricing, parameters and code examples
+# California CSLB License Details API: pricing, parameters and code examples
 
 `cslb-ca/get-license` · data API · California CSLB · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

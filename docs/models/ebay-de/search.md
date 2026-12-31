@@ -1,4 +1,4 @@
-# eBay Germany listings Search API: pricing, parameters and code examples
+# eBay Germany listings Item Search API: pricing, parameters and code examples
 
 `ebay-de/search` · data API · eBay Germany listings · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

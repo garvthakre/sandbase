@@ -1,4 +1,4 @@
-# Natural Hazards Aviation Weather Hazards API: pricing, parameters and code examples
+# Natural Hazards Aviation Weather Advisories API: pricing, parameters and code examples
 
 `natural-hazards/aviation-hazards` · data API · Natural Hazards · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

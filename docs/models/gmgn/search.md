@@ -1,4 +1,4 @@
-# GMGN Search API: pricing, parameters and code examples
+# GMGN Token and Wallet Search API: pricing, parameters and code examples
 
 `gmgn/search` · data API · GMGN · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

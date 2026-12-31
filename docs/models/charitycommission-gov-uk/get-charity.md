@@ -1,4 +1,4 @@
-# Charity Commission Get Charity API: pricing, parameters and code examples
+# Charity Commission Organization Profile API: pricing, parameters and code examples
 
 `charitycommission-gov-uk/get-charity` · data API · Charity Commission · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

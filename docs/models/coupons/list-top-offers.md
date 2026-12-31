@@ -1,4 +1,4 @@
-# Coupons.com List Top Offers API: pricing, parameters and code examples
+# Coupons.com Top Offers API: pricing, parameters and code examples
 
 `coupons/list-top-offers` · data API · Coupons.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

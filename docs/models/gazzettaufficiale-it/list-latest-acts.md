@@ -1,4 +1,4 @@
-# Italian Official Gazette List Latest Acts API: pricing, parameters and code examples
+# Italian Official Gazette Latest Acts API: pricing, parameters and code examples
 
 `gazzettaufficiale-it/list-latest-acts` · data API · Italian Official Gazette · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

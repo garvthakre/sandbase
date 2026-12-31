@@ -1,4 +1,4 @@
-# DVIDS List by Tag API: pricing, parameters and code examples
+# DVIDS Tagged Media API: pricing, parameters and code examples
 
 `dvidshub/list-by-tag` · data API · DVIDS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

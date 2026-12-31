@@ -1,4 +1,4 @@
-# Auto-Data.net Get Brand Models API: pricing, parameters and code examples
+# Auto-Data.net Brand Models API: pricing, parameters and code examples
 
 `auto-data/get-brand-models` · data API · Auto-Data.net · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

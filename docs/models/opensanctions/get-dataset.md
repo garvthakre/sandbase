@@ -1,4 +1,4 @@
-# OpenSanctions Get Dataset API: pricing, parameters and code examples
+# OpenSanctions Dataset Details API: pricing, parameters and code examples
 
 `opensanctions/get-dataset` · data API · OpenSanctions · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

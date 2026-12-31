@@ -1,4 +1,4 @@
-# Socrata Query Dataset API: pricing, parameters and code examples
+# Socrata Dataset Records API: pricing, parameters and code examples
 
 `socrata/query-dataset` · data API · Socrata · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

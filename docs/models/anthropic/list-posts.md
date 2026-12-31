@@ -1,4 +1,4 @@
-# Anthropic List Posts API: pricing, parameters and code examples
+# Anthropic Engineering Posts API: pricing, parameters and code examples
 
 `anthropic/list-posts` · data API · Anthropic · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

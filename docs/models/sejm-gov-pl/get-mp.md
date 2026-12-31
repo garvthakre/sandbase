@@ -1,4 +1,4 @@
-# Sejm RP & ELI Open Data API Get Mp API: pricing, parameters and code examples
+# Sejm RP & ELI Open Data API Get MP API: pricing, parameters and code examples
 
 `sejm-gov-pl/get-mp` · data API · Sejm RP & ELI Open Data API · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

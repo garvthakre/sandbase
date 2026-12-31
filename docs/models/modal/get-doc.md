@@ -1,4 +1,4 @@
-# Modal Get Doc API: pricing, parameters and code examples
+# Modal Documentation Page API: pricing, parameters and code examples
 
 `modal/get-doc` · data API · Modal · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

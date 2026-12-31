@@ -1,4 +1,4 @@
-# RunPod Search Docs API: pricing, parameters and code examples
+# RunPod Documentation Search API: pricing, parameters and code examples
 
 `runpod/search-docs` · data API · RunPod · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

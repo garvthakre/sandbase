@@ -1,4 +1,4 @@
-# ClinVar Get API: pricing, parameters and code examples
+# ClinVar Variant Details API: pricing, parameters and code examples
 
 `clinvar-ncbi-nlm-nih/get` · data API · ClinVar · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

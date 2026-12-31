@@ -1,4 +1,4 @@
-# Insolvenzbekanntmachungen Search Notices API: pricing, parameters and code examples
+# Insolvenzbekanntmachungen Notices API: pricing, parameters and code examples
 
 `neu-insolvenzbekanntmachungen-de/search-notices` · data API · Insolvenzbekanntmachungen · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# FDA Approvals Novel Drug Approvals API: pricing, parameters and code examples
+# FDA Novel Drug Approvals API: pricing, parameters and code examples
 
 `fda/approvals-novel-drug-approvals` · data API · FDA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Amazon Netherlands Search API: pricing, parameters and code examples
+# Amazon Netherlands Product Search API: pricing, parameters and code examples
 
 `amazon-nl/search` · data API · Amazon Netherlands · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

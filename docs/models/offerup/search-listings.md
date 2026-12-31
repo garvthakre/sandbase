@@ -1,4 +1,4 @@
-# OfferUp Search Listings API: pricing, parameters and code examples
+# OfferUp Listing Search API: pricing, parameters and code examples
 
 `offerup/search-listings` · data API · OfferUp · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

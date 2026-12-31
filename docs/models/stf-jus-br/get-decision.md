@@ -1,4 +1,4 @@
-# Brazil Supreme Federal Court Get Decision API: pricing, parameters and code examples
+# Brazil Supreme Federal Court Decision Details API: pricing, parameters and code examples
 
 `stf-jus-br/get-decision` · data API · Brazil Supreme Federal Court · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

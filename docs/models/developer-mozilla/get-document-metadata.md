@@ -1,4 +1,4 @@
-# MDN Web Docs Get Document Metadata API: pricing, parameters and code examples
+# MDN Web Docs Document Metadata API: pricing, parameters and code examples
 
 `developer-mozilla/get-document-metadata` · data API · MDN Web Docs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

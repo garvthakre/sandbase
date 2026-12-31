@@ -1,4 +1,4 @@
-# Weibo User following API: pricing, parameters and code examples
+# Weibo User Followed Accounts API: pricing, parameters and code examples
 
 `weibo/app/user-following` · data API · Weibo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

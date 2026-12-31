@@ -1,4 +1,4 @@
-# US OMB OIRA Regulatory Review Get Review by Rin API: pricing, parameters and code examples
+# US OMB OIRA Regulatory Review RIN Records API: pricing, parameters and code examples
 
 `reginfo/get-review-by-rin` · data API · US OMB OIRA Regulatory Review · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

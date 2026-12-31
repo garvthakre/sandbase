@@ -1,4 +1,4 @@
-# Polymarket Get tag by slug API: pricing, parameters and code examples
+# Polymarket Tag by Slug API: pricing, parameters and code examples
 
 `polymarket/tags-slug` · data API · Polymarket · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

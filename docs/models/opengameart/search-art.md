@@ -1,4 +1,4 @@
-# OpenGameArt.org Search Art API: pricing, parameters and code examples
+# OpenGameArt.org Asset Search API: pricing, parameters and code examples
 
 `opengameart/search-art` · data API · OpenGameArt.org · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

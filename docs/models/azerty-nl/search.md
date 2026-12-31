@@ -1,4 +1,4 @@
-# Azerty.nl storefront Search API: pricing, parameters and code examples
+# Azerty.nl storefront Product Search API: pricing, parameters and code examples
 
 `azerty-nl/search` · data API · Azerty.nl storefront · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Web Reader Batch Web Page Content API: pricing, parameters and code examples
+# Web Reader Batch URL Markdown API: pricing, parameters and code examples
 
 `web-reader/read-urls` · data API · Web Reader · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

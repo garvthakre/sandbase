@@ -1,4 +1,4 @@
-# Web3.career Search Jobs API: pricing, parameters and code examples
+# Web3.career Job Search API: pricing, parameters and code examples
 
 `web3-career/search-jobs` · data API · Web3.career · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

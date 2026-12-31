@@ -1,4 +1,4 @@
-# Watchmode Get Episodes API: pricing, parameters and code examples
+# Watchmode Series Episodes API: pricing, parameters and code examples
 
 `watchmode/get-episodes` · data API · Watchmode · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

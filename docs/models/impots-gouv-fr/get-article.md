@@ -1,4 +1,4 @@
-# impots.gouv.fr Get Article API: pricing, parameters and code examples
+# impots.gouv.fr Article Details API: pricing, parameters and code examples
 
 `impots-gouv-fr/get-article` · data API · impots.gouv.fr · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Glassnode List Outages API: pricing, parameters and code examples
+# Glassnode Outages and Caveats API: pricing, parameters and code examples
 
 `glassnode/list-outages` · data API · Glassnode · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

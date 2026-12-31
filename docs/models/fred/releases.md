@@ -1,4 +1,4 @@
-# FRED Get Releases API: pricing, parameters and code examples
+# FRED Releases API: pricing, parameters and code examples
 
 `fred/releases` · data API · FRED · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

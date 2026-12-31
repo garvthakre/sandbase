@@ -1,4 +1,4 @@
-# ATS Job Boards Remote Job Listings API: pricing, parameters and code examples
+# ATS Job Boards Remote and Hybrid Openings API: pricing, parameters and code examples
 
 `ats-jobs/remote-jobs` · data API · ATS Job Boards · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

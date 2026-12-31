@@ -1,4 +1,4 @@
-# MakerWorld Search Models API: pricing, parameters and code examples
+# MakerWorld Model Search API: pricing, parameters and code examples
 
 `makerworld/search-models` · data API · MakerWorld · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

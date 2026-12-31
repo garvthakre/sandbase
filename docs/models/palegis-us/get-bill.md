@@ -1,4 +1,4 @@
-# Pennsylvania General Assembly Get Bill API: pricing, parameters and code examples
+# Pennsylvania General Assembly Bill Details API: pricing, parameters and code examples
 
 `palegis-us/get-bill` · data API · Pennsylvania General Assembly · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

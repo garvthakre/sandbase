@@ -1,4 +1,4 @@
-# data.gov.au Search Datasets API: pricing, parameters and code examples
+# data.gov.au Dataset Search API: pricing, parameters and code examples
 
 `data-gov-au/search-datasets` · data API · data.gov.au · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

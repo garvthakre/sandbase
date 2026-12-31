@@ -1,4 +1,4 @@
-# Rippling List Jobs API: pricing, parameters and code examples
+# Rippling Job Postings API: pricing, parameters and code examples
 
 `ats-rippling/list-jobs` · data API · Rippling · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

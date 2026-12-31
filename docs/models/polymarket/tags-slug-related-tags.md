@@ -1,4 +1,4 @@
-# Polymarket Get related tags (relationships) by tag slug API: pricing, parameters and code examples
+# Polymarket Tag Relationships by Slug API: pricing, parameters and code examples
 
 `polymarket/tags-slug-related-tags` · data API · Polymarket · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

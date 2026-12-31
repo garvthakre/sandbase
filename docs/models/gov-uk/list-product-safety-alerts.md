@@ -1,4 +1,4 @@
-# GOV.UK List Product Safety Alerts API: pricing, parameters and code examples
+# GOV.UK Product Safety Alerts API: pricing, parameters and code examples
 
 `gov-uk/list-product-safety-alerts` · data API · GOV.UK · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

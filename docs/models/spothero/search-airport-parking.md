@@ -1,4 +1,4 @@
-# SpotHero parking Search Airport Parking API: pricing, parameters and code examples
+# SpotHero parking Airport Rates API: pricing, parameters and code examples
 
 `spothero/search-airport-parking` · data API · SpotHero parking · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

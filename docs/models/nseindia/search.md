@@ -1,4 +1,4 @@
-# NSE India Search API: pricing, parameters and code examples
+# NSE India Symbol Search API: pricing, parameters and code examples
 
 `nseindia/search` · data API · NSE India · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

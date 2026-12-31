@@ -1,4 +1,4 @@
-# LM Studio Get Doc API: pricing, parameters and code examples
+# LM Studio Documentation Content API: pricing, parameters and code examples
 
 `lmstudio/get-doc` · data API · LM Studio · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

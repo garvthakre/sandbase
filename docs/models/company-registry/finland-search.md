@@ -1,4 +1,4 @@
-# Company Registry Finnish Company Search API: pricing, parameters and code examples
+# Company Registry Finnish Business Search API: pricing, parameters and code examples
 
 `company-registry/finland-search` · data API · Company Registry · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

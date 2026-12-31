@@ -1,4 +1,4 @@
-# Vast.ai Get Doc API: pricing, parameters and code examples
+# Vast.ai Documentation Page API: pricing, parameters and code examples
 
 `vast/get-doc` · data API · Vast.ai · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

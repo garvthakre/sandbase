@@ -1,4 +1,4 @@
-# note.com List Creator Notes API: pricing, parameters and code examples
+# note.com Creator Articles API: pricing, parameters and code examples
 
 `note/list-creator-notes` · data API · note.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

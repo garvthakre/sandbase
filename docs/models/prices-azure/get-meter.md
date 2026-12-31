@@ -1,4 +1,4 @@
-# Azure Retail Prices Get Meter API: pricing, parameters and code examples
+# Azure Retail Prices Meter Details API: pricing, parameters and code examples
 
 `prices-azure/get-meter` · data API · Azure Retail Prices · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Christie's Get Auction API: pricing, parameters and code examples
+# Christie's Auction Details API: pricing, parameters and code examples
 
 `christies/get-auction` · data API · Christie's · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

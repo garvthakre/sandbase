@@ -1,4 +1,4 @@
-# itch.io List Creator Projects API: pricing, parameters and code examples
+# itch.io Creator Projects API: pricing, parameters and code examples
 
 `itch/list-creator-projects` · data API · itch.io · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

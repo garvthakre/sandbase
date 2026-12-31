@@ -1,4 +1,4 @@
-# Service-Public.fr List News API: pricing, parameters and code examples
+# Service-Public.fr Administrative News API: pricing, parameters and code examples
 
 `service-public-gouv-fr/list-news` · data API · Service-Public.fr · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

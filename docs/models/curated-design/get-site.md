@@ -1,4 +1,4 @@
-# Curated Get Site API: pricing, parameters and code examples
+# Curated Site Details API: pricing, parameters and code examples
 
 `curated-design/get-site` · data API · Curated · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

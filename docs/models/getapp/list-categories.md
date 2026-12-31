@@ -1,4 +1,4 @@
-# GetApp List Categories API: pricing, parameters and code examples
+# GetApp Software Categories API: pricing, parameters and code examples
 
 `getapp/list-categories` · data API · GetApp · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

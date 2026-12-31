@@ -1,4 +1,4 @@
-# DataForSEO Bing Keywords for Keywords API: pricing, parameters and code examples
+# DataForSEO Bing Keyword Suggestions API: pricing, parameters and code examples
 
 `dataforseo/v3/keywords_data/bing/keywords_for_keywords/live` · data API · DataForSEO · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

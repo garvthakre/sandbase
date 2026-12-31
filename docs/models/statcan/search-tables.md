@@ -1,4 +1,4 @@
-# Statistics Canada Search Tables API: pricing, parameters and code examples
+# Statistics Canada Table Search API: pricing, parameters and code examples
 
 `statcan/search-tables` · data API · Statistics Canada · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

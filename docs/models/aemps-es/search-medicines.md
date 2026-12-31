@@ -1,4 +1,4 @@
-# AEMPS Search Medicines API: pricing, parameters and code examples
+# AEMPS Medicine Search API: pricing, parameters and code examples
 
 `aemps-es/search-medicines` · data API · AEMPS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Hongguo Short Drama Search API: pricing, parameters and code examples
+# Hongguo Short Drama Series Search API: pricing, parameters and code examples
 
 `hongguo/search` · data API · Hongguo Short Drama · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

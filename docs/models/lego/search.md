@@ -1,4 +1,4 @@
-# LEGO.com Search API: pricing, parameters and code examples
+# LEGO.com Catalog Search API: pricing, parameters and code examples
 
 `lego/search` · data API · LEGO.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

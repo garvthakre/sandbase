@@ -1,4 +1,4 @@
-# eCourts List Establishments API: pricing, parameters and code examples
+# eCourts Establishments API: pricing, parameters and code examples
 
 `services-ecourts-gov-in/list-establishments` · data API · eCourts · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

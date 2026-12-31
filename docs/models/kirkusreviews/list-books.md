@@ -1,4 +1,4 @@
-# Kirkus Reviews List Books API: pricing, parameters and code examples
+# Kirkus Reviews Book Catalog API: pricing, parameters and code examples
 
 `kirkusreviews/list-books` · data API · Kirkus Reviews · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

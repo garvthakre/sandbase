@@ -1,4 +1,4 @@
-# Vimeo List Video Text Tracks API: pricing, parameters and code examples
+# Vimeo Video Text Tracks API: pricing, parameters and code examples
 
 `vimeo/list-video-text-tracks` · data API · Vimeo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# SparkFun Electronics Catalog & Search Categories API: pricing, parameters and code examples
+# SparkFun Electronics Catalog & Category Search API: pricing, parameters and code examples
 
 `sparkfun/search-categories` · data API · SparkFun Electronics Catalog & · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

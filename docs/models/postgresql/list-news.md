@@ -1,4 +1,4 @@
-# PostgreSQL List News API: pricing, parameters and code examples
+# PostgreSQL Community News API: pricing, parameters and code examples
 
 `postgresql/list-news` · data API · PostgreSQL · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

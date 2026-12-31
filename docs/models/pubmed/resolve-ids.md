@@ -1,4 +1,4 @@
-# PubMed Resolve IDs API: pricing, parameters and code examples
+# PubMed ID Resolution API: pricing, parameters and code examples
 
 `pubmed/resolve-ids` · data API · PubMed · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

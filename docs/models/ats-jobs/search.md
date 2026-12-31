@@ -1,4 +1,4 @@
-# ATS Job Boards Multi-Company Job Search API: pricing, parameters and code examples
+# ATS Job Boards Multi-Company Search API: pricing, parameters and code examples
 
 `ats-jobs/search` · data API · ATS Job Boards · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

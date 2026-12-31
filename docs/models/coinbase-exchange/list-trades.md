@@ -1,4 +1,4 @@
-# Coinbase Exchange List Trades API: pricing, parameters and code examples
+# Coinbase Exchange Trade History API: pricing, parameters and code examples
 
 `coinbase-exchange/list-trades` · data API · Coinbase Exchange · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

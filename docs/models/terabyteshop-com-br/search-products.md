@@ -1,4 +1,4 @@
-# Terabyteshop Search Products API: pricing, parameters and code examples
+# Terabyteshop Product Search API: pricing, parameters and code examples
 
 `terabyteshop-com-br/search-products` · data API · Terabyteshop · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

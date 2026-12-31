@@ -1,4 +1,4 @@
-# Polymarket Get fee rate by path parameter API: pricing, parameters and code examples
+# Polymarket Fee Rate by Token ID API: pricing, parameters and code examples
 
 `polymarket/fee-rate-by-token-id` · data API · Polymarket · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

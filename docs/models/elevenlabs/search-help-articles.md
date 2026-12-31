@@ -1,4 +1,4 @@
-# ElevenLabs Search Help Articles API: pricing, parameters and code examples
+# ElevenLabs Help Center Search API: pricing, parameters and code examples
 
 `elevenlabs/search-help-articles` · data API · ElevenLabs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

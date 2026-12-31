@@ -1,4 +1,4 @@
-# DIAN Colombia List Indicators API: pricing, parameters and code examples
+# DIAN Colombia Tax and Economic Indicators API: pricing, parameters and code examples
 
 `dian-gov/list-indicators` · data API · DIAN Colombia · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

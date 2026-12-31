@@ -1,8 +1,8 @@
-# SandBase data APIs · `wechat-channels/convert-export-id` to `whole-foods/search`
+# SandBase data APIs · `wechat-channels/search-video` to `wikidata/find-by-external-id`
 
 Page 48 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-47.md) · [Next page](api-49.md)
 
-[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1882 of 7680)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
+[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1881 of 7678)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
 
 Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https://sandbaseai.github.io/cli/#inspect) before running a request.
 
@@ -10,8 +10,6 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
-| [`wechat-channels/convert-export-id`](../models/wechat-channels/convert-export-id.md) | 0.021429 / call | sync | Convert an encrypted WeChat Channels export ID from search results into a usable video object identity. Use it to… |
-| [`wechat-channels/search-account`](../models/wechat-channels/search-account.md) | 0.071429 / call | sync | Looks up a specific WeChat Channels account identity by keyword. Use it to resolve a creator name or account term to… |
 | [`wechat-channels/search-video`](../models/wechat-channels/search-video.md) | 0.114286 / call | sync | Search WeChat Channels videos by keyword with publish-time, sort, page, offset, and continuation-state controls. Use… |
 | [`wechat-channels/v2/channel-id-to-username`](../models/wechat-channels/v2/channel-id-to-username.md) | 0.01 / call | sync | Convert a public WeChat Channels Channel ID (sph… short ID) into the finder username (v2_…@finder) required by the… |
 | [`wechat-channels/v2/channel-info`](../models/wechat-channels/v2/channel-info.md) | 0.01 / call | sync | Get the public "More info" panel of a WeChat Channels account: Channel ID, IP and profile location, and verification… |
@@ -160,5 +158,7 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`who-int/indicators`](../models/who-int/indicators.md) | ~0.01 | sync | Search the GHO indicator catalogue by words in the indicator name or code (case-insensitive substring; empty query… |
 | [`whole-foods/product`](../models/whole-foods/product.md) | 0.00015 / call | async | Get a Whole Foods Market product by URL with name, brand, price, size, ingredients, nutrition and dietary labels. |
 | [`whole-foods/search`](../models/whole-foods/search.md) | 0.00015 / call | async | Search Whole Foods Market grocery products by keyword with name, brand, price, size and product URL, optionally for a… |
+| [`wikidata/entity-summary`](../models/wikidata/entity-summary.md) | ~0.01 | sync | Score how established a set of entities is (how many statements, identifiers, Wikipedia sitelinks, how often the item… |
+| [`wikidata/find-by-external-id`](../models/wikidata/find-by-external-id.md) | ~0.01 | sync | Resolve a record from another catalog to its Wikidata item (`imdb` + `tt0111161` -> Q172241, `viaf` + `113230702` ->… |
 
 Page 48 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-47.md) · [Next page](api-49.md)

@@ -1,4 +1,4 @@
-# ACL Anthology Get Paper API: pricing, parameters and code examples
+# ACL Anthology Paper Details API: pricing, parameters and code examples
 
 `aclanthology/get-paper` · data API · ACL Anthology · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# PostgreSQL Get Doc Page API: pricing, parameters and code examples
+# PostgreSQL Documentation Page API: pricing, parameters and code examples
 
 `postgresql/get-doc-page` · data API · PostgreSQL · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

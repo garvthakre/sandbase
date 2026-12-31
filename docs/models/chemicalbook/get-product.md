@@ -1,4 +1,4 @@
-# ChemicalBook Get Product API: pricing, parameters and code examples
+# ChemicalBook Product Properties API: pricing, parameters and code examples
 
 `chemicalbook/get-product` · data API · ChemicalBook · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

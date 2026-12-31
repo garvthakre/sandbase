@@ -1,4 +1,4 @@
-# Home Assistant Search Integrations API: pricing, parameters and code examples
+# Home Assistant Integration Search API: pricing, parameters and code examples
 
 `home-assistant/search-integrations` · data API · Home Assistant · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

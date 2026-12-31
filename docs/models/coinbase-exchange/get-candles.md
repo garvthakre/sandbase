@@ -1,4 +1,4 @@
-# Coinbase Exchange Get Candles API: pricing, parameters and code examples
+# Coinbase Exchange Product Candles API: pricing, parameters and code examples
 
 `coinbase-exchange/get-candles` · data API · Coinbase Exchange · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

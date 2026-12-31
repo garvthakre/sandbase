@@ -1,4 +1,4 @@
-# Analyze Boston Zoning Appeals Search Zoning Appeals API: pricing, parameters and code examples
+# Analyze Boston Zoning Appeals API: pricing, parameters and code examples
 
 `data-boston/zoning-appeals-search-zoning-appeals` · data API · Analyze Boston · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

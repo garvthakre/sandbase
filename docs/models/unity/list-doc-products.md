@@ -1,4 +1,4 @@
-# Unity List Doc Products API: pricing, parameters and code examples
+# Unity Documentation Products API: pricing, parameters and code examples
 
 `unity/list-doc-products` · data API · Unity · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

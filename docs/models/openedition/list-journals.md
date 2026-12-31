@@ -1,4 +1,4 @@
-# OpenEdition List Journals API: pricing, parameters and code examples
+# OpenEdition Journal Directory API: pricing, parameters and code examples
 
 `openedition/list-journals` · data API · OpenEdition · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

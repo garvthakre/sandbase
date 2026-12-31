@@ -1,4 +1,4 @@
-# Sefaria Get Links API: pricing, parameters and code examples
+# Sefaria Cross References API: pricing, parameters and code examples
 
 `sefaria/get-links` · data API · Sefaria · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Hacker News Search API: pricing, parameters and code examples
+# Hacker News Story Search API: pricing, parameters and code examples
 
 `hacker-news/search` · data API · Hacker News · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

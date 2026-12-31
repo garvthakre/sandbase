@@ -1,4 +1,4 @@
-# Auto-Data.net Search Cars API: pricing, parameters and code examples
+# Auto-Data.net Vehicle Search API: pricing, parameters and code examples
 
 `auto-data/search-cars` · data API · Auto-Data.net · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

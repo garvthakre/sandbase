@@ -1,4 +1,4 @@
-# Polymarket Get valid sports market types API: pricing, parameters and code examples
+# Polymarket Sports Market Types API: pricing, parameters and code examples
 
 `polymarket/sports-market-types` · data API · Polymarket · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

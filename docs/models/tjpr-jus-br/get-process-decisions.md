@@ -1,4 +1,4 @@
-# TJPR Get Process Decisions API: pricing, parameters and code examples
+# TJPR Case Decisions API: pricing, parameters and code examples
 
 `tjpr-jus-br/get-process-decisions` · data API · TJPR · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

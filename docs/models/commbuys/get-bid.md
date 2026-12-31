@@ -1,4 +1,4 @@
-# COMMBUYS Get Bid API: pricing, parameters and code examples
+# COMMBUYS Bid Details API: pricing, parameters and code examples
 
 `commbuys/get-bid` · data API · COMMBUYS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# itch.io Browse Projects API: pricing, parameters and code examples
+# itch.io Project Catalog API: pricing, parameters and code examples
 
 `itch/browse-projects` · data API · itch.io · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

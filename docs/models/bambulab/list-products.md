@@ -1,4 +1,4 @@
-# Bambu Lab List Products API: pricing, parameters and code examples
+# Bambu Lab Product Catalog API: pricing, parameters and code examples
 
 `bambulab/list-products` · data API · Bambu Lab · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

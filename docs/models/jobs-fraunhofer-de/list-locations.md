@@ -1,4 +1,4 @@
-# Fraunhofer jobs List Locations API: pricing, parameters and code examples
+# Fraunhofer jobs Hiring Locations API: pricing, parameters and code examples
 
 `jobs-fraunhofer-de/list-locations` · data API · Fraunhofer jobs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

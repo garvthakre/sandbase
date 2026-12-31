@@ -1,4 +1,4 @@
-# Australian Food Database List Nutrients API: pricing, parameters and code examples
+# Australian Food Database Nutrient Directory API: pricing, parameters and code examples
 
 `afcd-foodstandards-gov-au/list-nutrients` · data API · Australian Food Database · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

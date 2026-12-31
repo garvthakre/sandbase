@@ -1,4 +1,4 @@
-# The Numbers Get Franchise API: pricing, parameters and code examples
+# The Numbers Franchise Comparison API: pricing, parameters and code examples
 
 `the-numbers/get-franchise` · data API · The Numbers · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

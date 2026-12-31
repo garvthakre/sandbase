@@ -1,4 +1,4 @@
-# Floor & Decor Search Products API: pricing, parameters and code examples
+# Floor & Decor Product Search API: pricing, parameters and code examples
 
 `flooranddecor/search-products` · data API · Floor & Decor · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

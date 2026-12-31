@@ -1,4 +1,4 @@
-# Steel City Collectibles List Group Breaks API: pricing, parameters and code examples
+# Steel City Collectibles Group Breaks API: pricing, parameters and code examples
 
 `steelcitycollectibles/list-group-breaks` · data API · Steel City Collectibles · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

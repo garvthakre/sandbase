@@ -1,4 +1,4 @@
-# n8n Get Topic API: pricing, parameters and code examples
+# n8n Topic Details API: pricing, parameters and code examples
 
 `community-n8n/get-topic` · data API · n8n · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

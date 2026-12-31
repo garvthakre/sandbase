@@ -1,4 +1,4 @@
-# skills.sh List Leaderboard API: pricing, parameters and code examples
+# skills.sh Leaderboard API: pricing, parameters and code examples
 
 `skills-sh/list-leaderboard` · data API · skills.sh · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

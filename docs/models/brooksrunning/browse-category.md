@@ -1,4 +1,4 @@
-# Brooks Running Browse Category API: pricing, parameters and code examples
+# Brooks Running Category Products API: pricing, parameters and code examples
 
 `brooksrunning/browse-category` · data API · Brooks Running · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

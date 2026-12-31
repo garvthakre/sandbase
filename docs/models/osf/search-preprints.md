@@ -1,4 +1,4 @@
-# Open Science Framework Search Preprints API: pricing, parameters and code examples
+# Open Science Framework Preprint Search API: pricing, parameters and code examples
 
 `osf/search-preprints` · data API · Open Science Framework · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

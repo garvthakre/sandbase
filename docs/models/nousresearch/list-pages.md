@@ -1,4 +1,4 @@
-# Hermes Agent Docs List Pages API: pricing, parameters and code examples
+# Hermes Agent Docs Page Index API: pricing, parameters and code examples
 
 `nousresearch/list-pages` · data API · Hermes Agent Docs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

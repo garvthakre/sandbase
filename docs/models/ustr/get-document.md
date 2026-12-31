@@ -1,4 +1,4 @@
-# USTR Get Document API: pricing, parameters and code examples
+# USTR Document Content API: pricing, parameters and code examples
 
 `ustr/get-document` · data API · USTR · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

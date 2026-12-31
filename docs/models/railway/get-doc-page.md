@@ -1,4 +1,4 @@
-# Railway Get Doc Page API: pricing, parameters and code examples
+# Railway Documentation Page API: pricing, parameters and code examples
 
 `railway/get-doc-page` · data API · Railway · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

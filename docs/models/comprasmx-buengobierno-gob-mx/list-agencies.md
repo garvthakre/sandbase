@@ -1,4 +1,4 @@
-# ComprasMX List Agencies API: pricing, parameters and code examples
+# ComprasMX Procurement Agencies API: pricing, parameters and code examples
 
 `comprasmx-buengobierno-gob-mx/list-agencies` · data API · ComprasMX · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

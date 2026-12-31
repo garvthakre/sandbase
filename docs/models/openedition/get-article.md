@@ -1,4 +1,4 @@
-# OpenEdition Get Article API: pricing, parameters and code examples
+# OpenEdition Article Content API: pricing, parameters and code examples
 
 `openedition/get-article` · data API · OpenEdition · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

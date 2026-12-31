@@ -1,4 +1,4 @@
-# Logitech Hardware Catalog Search Catalog API: pricing, parameters and code examples
+# Logitech Hardware Catalog Product Search API: pricing, parameters and code examples
 
 `logitech/search-catalog` · data API · Logitech Hardware Catalog · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

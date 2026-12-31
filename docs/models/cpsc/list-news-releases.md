@@ -1,4 +1,4 @@
-# CPSC List News Releases API: pricing, parameters and code examples
+# CPSC News Releases API: pricing, parameters and code examples
 
 `cpsc/list-news-releases` · data API · CPSC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

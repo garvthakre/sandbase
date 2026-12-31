@@ -1,4 +1,4 @@
-# The Numbers Search Movies API: pricing, parameters and code examples
+# The Numbers Movie Search API: pricing, parameters and code examples
 
 `the-numbers/search-movies` · data API · The Numbers · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

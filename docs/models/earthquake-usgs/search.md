@@ -1,4 +1,4 @@
-# USGS Earthquake Catalog Search API: pricing, parameters and code examples
+# USGS Earthquake Catalog Event Search API: pricing, parameters and code examples
 
 `earthquake-usgs/search` · data API · USGS Earthquake Catalog · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

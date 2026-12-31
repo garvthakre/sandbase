@@ -1,4 +1,4 @@
-# Namecheap Search Auctions API: pricing, parameters and code examples
+# Namecheap Auction Search API: pricing, parameters and code examples
 
 `namecheap/search-auctions` · data API · Namecheap · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

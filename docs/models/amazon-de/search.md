@@ -1,4 +1,4 @@
-# Amazon Germany Search API: pricing, parameters and code examples
+# Amazon Germany Keyword Search API: pricing, parameters and code examples
 
 `amazon-de/search` · data API · Amazon Germany · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

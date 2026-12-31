@@ -1,4 +1,4 @@
-# WeChat MP Search Suggestions API: pricing, parameters and code examples
+# WeChat MP Keyword Suggestions API: pricing, parameters and code examples
 
 `wechat-mp/search-suggestions` · data API · WeChat MP · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

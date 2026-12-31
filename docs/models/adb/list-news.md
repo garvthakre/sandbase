@@ -1,4 +1,4 @@
-# Asian Development Bank List News API: pricing, parameters and code examples
+# Asian Development Bank News API: pricing, parameters and code examples
 
 `adb/list-news` · data API · Asian Development Bank · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

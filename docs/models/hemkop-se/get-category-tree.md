@@ -1,4 +1,4 @@
-# Hemköp Get Category Tree API: pricing, parameters and code examples
+# Hemköp Category Tree API: pricing, parameters and code examples
 
 `hemkop-se/get-category-tree` · data API · Hemköp · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

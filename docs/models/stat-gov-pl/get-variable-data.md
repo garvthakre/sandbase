@@ -1,4 +1,4 @@
-# Statistics Poland Get Variable Data API: pricing, parameters and code examples
+# Statistics Poland Variable Data API: pricing, parameters and code examples
 
 `stat-gov-pl/get-variable-data` · data API · Statistics Poland · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

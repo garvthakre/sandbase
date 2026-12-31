@@ -1,4 +1,4 @@
-# MOFCOM Search Regulations API: pricing, parameters and code examples
+# MOFCOM Regulation Search API: pricing, parameters and code examples
 
 `mofcom-gov-cn/search-regulations` · data API · MOFCOM · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

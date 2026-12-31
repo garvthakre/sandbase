@@ -1,4 +1,4 @@
-# Delaware Corporations Search API: pricing, parameters and code examples
+# Delaware Corporations Registration Search API: pricing, parameters and code examples
 
 `delaware-corps/search` · data API · Delaware Corporations · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

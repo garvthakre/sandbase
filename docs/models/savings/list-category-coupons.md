@@ -1,4 +1,4 @@
-# Savings.com List Category Coupons API: pricing, parameters and code examples
+# Savings.com Category Coupons API: pricing, parameters and code examples
 
 `savings/list-category-coupons` · data API · Savings.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

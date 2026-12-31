@@ -1,4 +1,4 @@
-# Europe PMC Search API: pricing, parameters and code examples
+# Europe PMC Literature Search API: pricing, parameters and code examples
 
 `europepmc/search` · data API · Europe PMC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

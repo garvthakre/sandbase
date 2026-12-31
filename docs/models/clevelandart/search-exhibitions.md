@@ -1,4 +1,4 @@
-# Cleveland Museum of Art Search Exhibitions API: pricing, parameters and code examples
+# Cleveland Museum of Art Exhibition Search API: pricing, parameters and code examples
 
 `clevelandart/search-exhibitions` · data API · Cleveland Museum of Art · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

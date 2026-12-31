@@ -1,4 +1,4 @@
-# Krea AI Video & Image Studio List Models API: pricing, parameters and code examples
+# Krea AI Video & Image Studio Model Catalog API: pricing, parameters and code examples
 
 `krea/list-models` · data API · Krea AI Video & Image Studio · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Office of the Comptroller Search Enforcement Actions API: pricing, parameters and code examples
+# Office of the Comptroller Enforcement Actions API: pricing, parameters and code examples
 
 `occ/search-enforcement-actions` · data API · Office of the Comptroller · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

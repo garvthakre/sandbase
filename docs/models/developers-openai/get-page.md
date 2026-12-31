@@ -1,4 +1,4 @@
-# OpenAI Get Page API: pricing, parameters and code examples
+# OpenAI Documentation Page API: pricing, parameters and code examples
 
 `developers-openai/get-page` · data API · OpenAI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

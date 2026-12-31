@@ -1,4 +1,4 @@
-# Coolblue Netherlands Search API: pricing, parameters and code examples
+# Coolblue Netherlands Product Search API: pricing, parameters and code examples
 
 `coolblue-nl/search` · data API · Coolblue Netherlands · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

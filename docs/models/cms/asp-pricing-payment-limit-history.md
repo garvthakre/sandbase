@@ -1,4 +1,4 @@
-# CMS Medicare Drug Prices Asp Pricing Payment Limit History API: pricing, parameters and code examples
+# CMS Medicare Drug Prices ASP Payment Limit History API: pricing, parameters and code examples
 
 `cms/asp-pricing-payment-limit-history` · data API · CMS Medicare Drug Prices · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

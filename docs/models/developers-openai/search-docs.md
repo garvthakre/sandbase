@@ -1,4 +1,4 @@
-# OpenAI Search Docs API: pricing, parameters and code examples
+# OpenAI Documentation Search API: pricing, parameters and code examples
 
 `developers-openai/search-docs` · data API · OpenAI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

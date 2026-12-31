@@ -1,4 +1,4 @@
-# ELI Poland Get References API: pricing, parameters and code examples
+# ELI Poland Act References API: pricing, parameters and code examples
 
 `eli-gov-pl/get-references` · data API · ELI Poland · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

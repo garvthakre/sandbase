@@ -1,4 +1,4 @@
-# Auto-Data.net Get Car Specs API: pricing, parameters and code examples
+# Auto-Data.net Car Specifications API: pricing, parameters and code examples
 
 `auto-data/get-car-specs` · data API · Auto-Data.net · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

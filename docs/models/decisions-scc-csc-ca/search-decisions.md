@@ -1,4 +1,4 @@
-# Supreme Court of Canada Search Decisions API: pricing, parameters and code examples
+# Supreme Court of Canada Case Search API: pricing, parameters and code examples
 
 `decisions-scc-csc-ca/search-decisions` · data API · Supreme Court of Canada · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

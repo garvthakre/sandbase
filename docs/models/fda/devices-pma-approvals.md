@@ -1,4 +1,4 @@
-# FDA Devices Pma Approvals API: pricing, parameters and code examples
+# FDA Devices PMA Approvals API: pricing, parameters and code examples
 
 `fda/devices-pma-approvals` · data API · FDA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

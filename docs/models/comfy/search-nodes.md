@@ -1,4 +1,4 @@
-# ComfyUI Registry & Documentation Search Nodes API: pricing, parameters and code examples
+# ComfyUI Registry & Documentation Node Search API: pricing, parameters and code examples
 
 `comfy/search-nodes` · data API · ComfyUI Registry & Documentation · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

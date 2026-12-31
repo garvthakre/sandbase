@@ -1,4 +1,4 @@
-# FDA Devices Device Udi API: pricing, parameters and code examples
+# FDA Devices Device UDI API: pricing, parameters and code examples
 
 `fda/devices-device-udi` · data API · FDA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

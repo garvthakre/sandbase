@@ -1,4 +1,4 @@
-# Costco Canada Check Stock API: pricing, parameters and code examples
+# Costco Canada Item Availability API: pricing, parameters and code examples
 
 `costco-ca/check-stock` · data API · Costco Canada · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

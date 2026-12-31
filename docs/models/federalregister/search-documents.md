@@ -1,4 +1,4 @@
-# Federal Register Search Documents API: pricing, parameters and code examples
+# Federal Register Document Search API: pricing, parameters and code examples
 
 `federalregister/search-documents` · data API · Federal Register · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Alberta Purchasing Connection List Organizations API: pricing, parameters and code examples
+# Alberta Purchasing Connection Organizations API: pricing, parameters and code examples
 
 `purchasing-alberta-ca/list-organizations` · data API · Alberta Purchasing Connection · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

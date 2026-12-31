@@ -1,4 +1,4 @@
-# Twitch List Channel Clips API: pricing, parameters and code examples
+# Twitch Channel Clips API: pricing, parameters and code examples
 
 `twitch/list-channel-clips` · data API · Twitch · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Homebrew Get Formula API: pricing, parameters and code examples
+# Homebrew Formula Details API: pricing, parameters and code examples
 
 `brew-sh/get-formula` · data API · Homebrew · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Fedlex Search Legislation API: pricing, parameters and code examples
+# Fedlex Legislation Search API: pricing, parameters and code examples
 
 `admin-ch/search-legislation` · data API · Fedlex · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

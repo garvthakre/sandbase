@@ -1,4 +1,4 @@
-# FCC Equipment Authorization Lookup Fcc ID API: pricing, parameters and code examples
+# FCC Equipment Authorization Filings by ID API: pricing, parameters and code examples
 
 `apps-fcc/lookup-fcc-id` · data API · FCC Equipment Authorization · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

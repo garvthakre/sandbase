@@ -1,4 +1,4 @@
-# crates.io Get Version API: pricing, parameters and code examples
+# crates.io Version Details API: pricing, parameters and code examples
 
 `crates/get-version` · data API · crates.io · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Reclame Aqui Search Complaints API: pricing, parameters and code examples
+# Reclame Aqui Complaint Search API: pricing, parameters and code examples
 
 `reclame-aqui/search-complaints` · data API · Reclame Aqui · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

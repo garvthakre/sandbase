@@ -1,4 +1,4 @@
-# Office of the Comptroller List News API: pricing, parameters and code examples
+# Office of the Comptroller News Releases API: pricing, parameters and code examples
 
 `occ/list-news` · data API · Office of the Comptroller · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Hermes Agent Docs Search Docs API: pricing, parameters and code examples
+# Hermes Agent Docs Topic Search API: pricing, parameters and code examples
 
 `nousresearch/search-docs` · data API · Hermes Agent Docs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

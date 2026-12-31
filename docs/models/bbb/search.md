@@ -1,4 +1,4 @@
-# BBB Search API: pricing, parameters and code examples
+# BBB Business Search API: pricing, parameters and code examples
 
 `bbb/search` · data API · BBB · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

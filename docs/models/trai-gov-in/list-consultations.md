@@ -1,4 +1,4 @@
-# TRAI List Consultations API: pricing, parameters and code examples
+# TRAI Consultations API: pricing, parameters and code examples
 
 `trai-gov-in/list-consultations` · data API · TRAI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

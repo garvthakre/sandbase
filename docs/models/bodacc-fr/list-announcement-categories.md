@@ -1,4 +1,4 @@
-# BODACC List Announcement Categories API: pricing, parameters and code examples
+# BODACC Announcement Categories API: pricing, parameters and code examples
 
 `bodacc-fr/list-announcement-categories` · data API · BODACC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

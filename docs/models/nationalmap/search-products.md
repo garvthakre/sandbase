@@ -1,4 +1,4 @@
-# USGS National Map Search Products API: pricing, parameters and code examples
+# USGS National Map Downloadable Products API: pricing, parameters and code examples
 
 `nationalmap/search-products` · data API · USGS National Map · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

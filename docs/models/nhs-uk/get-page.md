@@ -1,4 +1,4 @@
-# NHS Get Page API: pricing, parameters and code examples
+# NHS Clinical Guidance Content API: pricing, parameters and code examples
 
 `nhs-uk/get-page` · data API · NHS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

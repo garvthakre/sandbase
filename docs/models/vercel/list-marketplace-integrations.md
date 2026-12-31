@@ -1,4 +1,4 @@
-# Vercel List Marketplace Integrations API: pricing, parameters and code examples
+# Vercel Marketplace Integrations API: pricing, parameters and code examples
 
 `vercel/list-marketplace-integrations` · data API · Vercel · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

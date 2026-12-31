@@ -1,4 +1,4 @@
-# Chinhphu.vn Get Legal Document API: pricing, parameters and code examples
+# Chinhphu.vn Legal Document Details API: pricing, parameters and code examples
 
 `chinhphu-vn/get-legal-document` · data API · Chinhphu.vn · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

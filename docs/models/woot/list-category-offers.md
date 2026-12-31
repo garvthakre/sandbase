@@ -1,4 +1,4 @@
-# Woot List Category Offers API: pricing, parameters and code examples
+# Woot Category Offers API: pricing, parameters and code examples
 
 `woot/list-category-offers` · data API · Woot · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

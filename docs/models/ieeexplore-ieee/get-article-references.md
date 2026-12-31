@@ -1,4 +1,4 @@
-# IEEE Xplore Get Article References API: pricing, parameters and code examples
+# IEEE Xplore Article References API: pricing, parameters and code examples
 
 `ieeexplore-ieee/get-article-references` · data API · IEEE Xplore · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

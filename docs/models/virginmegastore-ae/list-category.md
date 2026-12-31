@@ -1,4 +1,4 @@
-# Virgin Megastore UAE List Category API: pricing, parameters and code examples
+# Virgin Megastore UAE Category Products API: pricing, parameters and code examples
 
 `virginmegastore-ae/list-category` · data API · Virgin Megastore UAE · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

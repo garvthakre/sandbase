@@ -1,4 +1,4 @@
-# Coinglass Search Coins API: pricing, parameters and code examples
+# Coinglass Coin Search API: pricing, parameters and code examples
 
 `coinglass/search-coins` · data API · Coinglass · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

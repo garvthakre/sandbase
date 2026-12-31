@@ -1,8 +1,8 @@
-# SandBase data APIs · `reddit/app/user-profile` to `sat-gob-mx/search`
+# SandBase data APIs · `reddit/comment` to `sat-gob-mx/tramite`
 
 Page 38 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-37.md) · [Next page](api-39.md)
 
-[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1882 of 7680)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
+[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1881 of 7678)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
 
 Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https://sandbaseai.github.io/cli/#inspect) before running a request.
 
@@ -10,8 +10,6 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
-| [`reddit/app/user-profile`](../models/reddit/app/user-profile.md) | 0.001 / call | sync | Returns detailed profile information for a specified Reddit app user by username. Supports an optional flag to clean… |
-| [`reddit/app/user-trophies`](../models/reddit/app/user-trophies.md) | 0.001 / call | sync | Returns a list of public trophies and achievements for a specified Reddit account. Users can supply a username and… |
 | [`reddit/comment`](../models/reddit/comment.md) | ~0.00282 | sync | Get detailed data for a specific Reddit comment using its permalink URL. Returns comment text, author username, score,… |
 | [`reddit/painpoint`](../models/reddit/painpoint.md) | examples: 0.108–0.324 | sync | Get pain point keywords, sentiment counts, and source discussions for any topic or product keyword on Reddit. |
 | [`reddit/post`](../models/reddit/post.md) | ~0.0005 | sync | Fetch a single Reddit post by URL, including its full body text, score, comment count, upvote ratio, and subreddit, as… |
@@ -160,5 +158,7 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`sat-gob-mx/offices`](../models/sat-gob-mx/offices.md) | ~0.01 | sync | Look up SAT service office addresses, coordinates, and facility details across Mexico. Filter directory results by… |
 | [`sat-gob-mx/regimen`](../models/sat-gob-mx/regimen.md) | ~0.01 | sync | Read the official obligations and requirements for a regime such as RESICO, actividades empresariales y profesionales… |
 | [`sat-gob-mx/search`](../models/sat-gob-mx/search.md) | ~0.01 | sync | Start here when you have a topic (IVA, CFDI, pagos, retenciones, RFC, fronteriza) and need the slug or entity of the… |
+| [`sat-gob-mx/tax-calendar`](../models/sat-gob-mx/tax-calendar.md) | ~0.01 | sync | Find filing deadlines (declaracion anual, pagos provisionales, DIOT, informativas) with their legal basis and… |
+| [`sat-gob-mx/tramite`](../models/sat-gob-mx/tramite.md) | ~0.01 | sync | Read the official requirements and legal basis for a procedure such as factura electronica, complemento de recepcion… |
 
 Page 38 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-37.md) · [Next page](api-39.md)

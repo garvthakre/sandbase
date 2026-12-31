@@ -1,4 +1,4 @@
-# Package Registry Package Details API: pricing, parameters and code examples
+# Package Registry Software Details API: pricing, parameters and code examples
 
 `package-registry/package-detail` · data API · Package Registry · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

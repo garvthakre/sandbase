@@ -1,4 +1,4 @@
-# SAT Mexico List Regimenes API: pricing, parameters and code examples
+# SAT Mexico Regimen Catalog API: pricing, parameters and code examples
 
 `sat-gob-mx/list-regimenes` · data API · SAT Mexico · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

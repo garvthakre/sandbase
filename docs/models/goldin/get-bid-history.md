@@ -1,4 +1,4 @@
-# Goldin Get Bid History API: pricing, parameters and code examples
+# Goldin Bid History API: pricing, parameters and code examples
 
 `goldin/get-bid-history` · data API · Goldin · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

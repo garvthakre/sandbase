@@ -1,4 +1,4 @@
-# Sotheby's Search API: pricing, parameters and code examples
+# Sotheby's Catalog Search API: pricing, parameters and code examples
 
 `sothebys/search` · data API · Sotheby's · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

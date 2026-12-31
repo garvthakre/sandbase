@@ -1,4 +1,4 @@
-# Adafruit Open Hardware Catalog Get Product API: pricing, parameters and code examples
+# Adafruit Open Hardware Catalog Product Details API: pricing, parameters and code examples
 
 `adafruit/get-product` · data API · Adafruit Open Hardware Catalog · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

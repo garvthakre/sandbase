@@ -1,4 +1,4 @@
-# Artificial Analysis Search Models API: pricing, parameters and code examples
+# Artificial Analysis Model Directory API: pricing, parameters and code examples
 
 `artificialanalysis/search-models` · data API · Artificial Analysis · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

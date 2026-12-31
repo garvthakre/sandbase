@@ -1,4 +1,4 @@
-# SEC EDGAR Search API: pricing, parameters and code examples
+# SEC EDGAR Deal Terms API: pricing, parameters and code examples
 
 `sec-edgar/search` · data API · SEC EDGAR · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

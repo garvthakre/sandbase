@@ -1,4 +1,4 @@
-# FSS Korea List English Press Releases API: pricing, parameters and code examples
+# FSS Korea English Press Releases API: pricing, parameters and code examples
 
 `fss-or-kr/list-english-press-releases` · data API · FSS Korea · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

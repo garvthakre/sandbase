@@ -1,4 +1,4 @@
-# gob.mx List Agencies API: pricing, parameters and code examples
+# gob.mx Agency Directory API: pricing, parameters and code examples
 
 `gob-mx/list-agencies` · data API · gob.mx · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

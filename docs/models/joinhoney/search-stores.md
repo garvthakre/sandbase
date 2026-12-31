@@ -1,4 +1,4 @@
-# Honey coupons Search Stores API: pricing, parameters and code examples
+# Honey coupons Store Search API: pricing, parameters and code examples
 
 `joinhoney/search-stores` · data API · Honey coupons · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

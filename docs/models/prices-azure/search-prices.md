@@ -1,4 +1,4 @@
-# Azure Retail Prices Search Prices API: pricing, parameters and code examples
+# Azure Retail Prices Rate Catalog API: pricing, parameters and code examples
 
 `prices-azure/search-prices` · data API · Azure Retail Prices · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

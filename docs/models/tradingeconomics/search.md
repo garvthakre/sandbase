@@ -1,4 +1,4 @@
-# Trading Economics Search API: pricing, parameters and code examples
+# Trading Economics Symbol Search API: pricing, parameters and code examples
 
 `tradingeconomics/search` · data API · Trading Economics · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

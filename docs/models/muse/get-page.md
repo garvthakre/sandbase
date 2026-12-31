@@ -1,4 +1,4 @@
-# Muse Get Page API: pricing, parameters and code examples
+# Muse Page Content API: pricing, parameters and code examples
 
 `muse/get-page` · data API · Muse · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

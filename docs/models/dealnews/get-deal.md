@@ -1,4 +1,4 @@
-# DealNews Get Deal API: pricing, parameters and code examples
+# DealNews Deal Details API: pricing, parameters and code examples
 
 `dealnews/get-deal` · data API · DealNews · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

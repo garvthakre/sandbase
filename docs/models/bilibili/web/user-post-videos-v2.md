@@ -1,4 +1,4 @@
-# Bilibili User homepage video data V2 API: pricing, parameters and code examples
+# Bilibili User Post Videos (V2) API: pricing, parameters and code examples
 
 `bilibili/web/user-post-videos-v2` · data API · Bilibili · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

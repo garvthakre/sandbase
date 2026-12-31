@@ -1,4 +1,4 @@
-# Homebrew Get Cask API: pricing, parameters and code examples
+# Homebrew Cask Details API: pricing, parameters and code examples
 
 `brew-sh/get-cask` · data API · Homebrew · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

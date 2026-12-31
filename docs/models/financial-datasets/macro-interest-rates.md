@@ -1,4 +1,4 @@
-# Financial Datasets Get Historical Interest Rates API: pricing, parameters and code examples
+# Financial Datasets Historical Interest Rates API: pricing, parameters and code examples
 
 `financial-datasets/macro-interest-rates` · data API · Financial Datasets · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

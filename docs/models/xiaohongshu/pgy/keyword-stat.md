@@ -1,4 +1,4 @@
-# Xiaohongshu PGY keyword overview API: pricing, parameters and code examples
+# Xiaohongshu PGY Keyword Overview API: pricing, parameters and code examples
 
 `xiaohongshu/pgy/keyword-stat` · data API · Xiaohongshu · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

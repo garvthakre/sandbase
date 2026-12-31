@@ -1,4 +1,4 @@
-# MOFCOM List Rules API: pricing, parameters and code examples
+# MOFCOM Departmental Rules API: pricing, parameters and code examples
 
 `mofcom-gov-cn/list-rules` · data API · MOFCOM · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# eCourts List Court Complexes API: pricing, parameters and code examples
+# eCourts Court Complexes API: pricing, parameters and code examples
 
 `services-ecourts-gov-in/list-court-complexes` · data API · eCourts · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

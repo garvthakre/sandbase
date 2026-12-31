@@ -1,4 +1,4 @@
-# Polymarket Get server time API: pricing, parameters and code examples
+# Polymarket Server Time API: pricing, parameters and code examples
 
 `polymarket/time` · data API · Polymarket · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

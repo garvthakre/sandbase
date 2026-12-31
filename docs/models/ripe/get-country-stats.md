@@ -1,4 +1,4 @@
-# RIPE NCC / RIPEstat Get Country Stats API: pricing, parameters and code examples
+# RIPE NCC / RIPEstat Country Stats API: pricing, parameters and code examples
 
 `ripe/get-country-stats` · data API · RIPE NCC / RIPEstat · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Auction.com Get Auction Status API: pricing, parameters and code examples
+# Auction.com Bid Status API: pricing, parameters and code examples
 
 `auction/get-auction-status` · data API · Auction.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

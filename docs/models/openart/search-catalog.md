@@ -1,4 +1,4 @@
-# OpenArt AI Art & Prompt Catalog Search Catalog API: pricing, parameters and code examples
+# OpenArt AI Art & Prompt Catalog Content Search API: pricing, parameters and code examples
 
 `openart/search-catalog` · data API · OpenArt AI Art & Prompt Catalog · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

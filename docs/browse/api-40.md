@@ -1,8 +1,8 @@
-# SandBase data APIs · `senate/list-senators` to `soundcloud/search`
+# SandBase data APIs · `sephora/get-product` to `soundcloud/search-playlists`
 
 Page 40 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-39.md) · [Next page](api-41.md)
 
-[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1882 of 7680)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
+[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1881 of 7678)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
 
 Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https://sandbaseai.github.io/cli/#inspect) before running a request.
 
@@ -10,8 +10,6 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
-| [`senate/list-senators`](../models/senate/list-senators.md) | ~0.002 | sync | Looking up current US Senators, their party, state, Senate class, bioguide ID, office address, phone, contact form,… |
-| [`sephora/category-products`](../models/sephora/category-products.md) | ~0.01 | sync | Browse a Sephora category by id from `search_products` categories or a previous listing. |
 | [`sephora/get-product`](../models/sephora/get-product.md) | ~0.01 | sync | Price, variants, stock and rating summary for one Sephora product (`P…` id or a sephora.com/product/ URL). |
 | [`sephora/search-products`](../models/sephora/search-products.md) | ~0.01 | sync | Find Sephora products for a keyword, brand or product type; take `product_id` to `get_product` for variants and stock. |
 | [`serpstat/backlinks-summary`](../models/serpstat/backlinks-summary.md) | ~0.04 | sync | Summarise a domain's backlink profile: Serpstat domain rank, referring domains, IPs and subnets, backlinks by type,… |
@@ -160,5 +158,7 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`soundcloud/related-tracks`](../models/soundcloud/related-tracks.md) | example: 0.00575 | sync | List recommended and related tracks for a given SoundCloud track ID. Returns track metadata, artist details, and… |
 | [`soundcloud/reposters`](../models/soundcloud/reposters.md) | example: 0.00575 | sync | List SoundCloud profiles that reposted a specific track, ordered from most recent to oldest. Requires a numeric track… |
 | [`soundcloud/search`](../models/soundcloud/search.md) | examples: 0.002084–0.01042 | sync | Search tracks on SoundCloud by keyword to retrieve audio metadata, engagement metrics, and artist information. |
+| [`soundcloud/search-albums`](../models/soundcloud/search-albums.md) | example: 0.00575 | sync | Search for SoundCloud albums matching a specified keyword query. Returns album metadata, track totals, artist details,… |
+| [`soundcloud/search-playlists`](../models/soundcloud/search-playlists.md) | examples: 0.002084–0.006252 | sync | Search playlists and audio sets on SoundCloud using keyword queries. Returns playlist metadata including track counts,… |
 
 Page 40 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-39.md) · [Next page](api-41.md)

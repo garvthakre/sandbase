@@ -1,4 +1,4 @@
-# OECD List Codes API: pricing, parameters and code examples
+# OECD Dimension Codes API: pricing, parameters and code examples
 
 `oecd/list-codes` · data API · OECD · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

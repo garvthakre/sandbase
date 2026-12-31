@@ -1,4 +1,4 @@
-# SynXis Get Availability API: pricing, parameters and code examples
+# SynXis Room Availability API: pricing, parameters and code examples
 
 `be-synxis/get-availability` · data API · SynXis · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

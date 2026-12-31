@@ -1,4 +1,4 @@
-# NIH 3D Get Entry API: pricing, parameters and code examples
+# NIH 3D Entry Details API: pricing, parameters and code examples
 
 `threed-nih/get-entry` · data API · NIH 3D · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

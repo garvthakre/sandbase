@@ -1,4 +1,4 @@
-# Apollo Get Complete Organization Info API: pricing, parameters and code examples
+# Apollo Organization Record API: pricing, parameters and code examples
 
 `apollo/company-record` · data API · Apollo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

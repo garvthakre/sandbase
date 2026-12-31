@@ -1,4 +1,4 @@
-# ChatGPT and Codex docs List Changelog API: pricing, parameters and code examples
+# ChatGPT and Codex Docs Changelog API: pricing, parameters and code examples
 
 `learn-chatgpt/list-changelog` · data API · ChatGPT and Codex docs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

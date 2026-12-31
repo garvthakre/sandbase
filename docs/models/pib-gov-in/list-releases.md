@@ -1,4 +1,4 @@
-# Press Information Bureau India List Releases API: pricing, parameters and code examples
+# Press Information Bureau India Releases API: pricing, parameters and code examples
 
 `pib-gov-in/list-releases` · data API · Press Information Bureau India · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

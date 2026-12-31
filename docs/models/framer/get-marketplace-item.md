@@ -1,4 +1,4 @@
-# Framer Marketplace Get Marketplace Item API: pricing, parameters and code examples
+# Framer Marketplace Item Details API: pricing, parameters and code examples
 
 `framer/get-marketplace-item` · data API · Framer Marketplace · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

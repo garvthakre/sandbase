@@ -1,8 +1,8 @@
-# SandBase data APIs · `wikidata/entity-summary` to `xiaohongshu/app-v2/product-recommendations`
+# SandBase data APIs · `wikidata/fulltext-search` to `xiaohongshu/app-v2/product-reviews`
 
 Page 49 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-48.md) · [Next page](api-50.md)
 
-[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1882 of 7680)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
+[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1881 of 7678)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
 
 Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https://sandbaseai.github.io/cli/#inspect) before running a request.
 
@@ -10,8 +10,6 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
-| [`wikidata/entity-summary`](../models/wikidata/entity-summary.md) | ~0.01 | sync | Score how established a set of entities is (how many statements, identifiers, Wikipedia sitelinks, how often the item… |
-| [`wikidata/find-by-external-id`](../models/wikidata/find-by-external-id.md) | ~0.01 | sync | Resolve a record from another catalog to its Wikidata item (`imdb` + `tt0111161` -> Q172241, `viaf` + `113230702` ->… |
 | [`wikidata/fulltext-search`](../models/wikidata/fulltext-search.md) | ~0.01 | sync | Search Wikidata items using text keywords and statement operators. Get matching entity lists with text snippets, page… |
 | [`wikidata/get-claims`](../models/wikidata/get-claims.md) | ~0.01 | sync | Read a statement group in detail after `get_entity` or `search_entities`: headquarters (P159), founders (P112),… |
 | [`wikidata/get-entity`](../models/wikidata/get-entity.md) | ~0.01 | sync | Entity facts for a company or brand: the Wikidata item, official website, identifiers (LEI, CIK, X/LinkedIn/Facebook… |
@@ -160,5 +158,7 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`xiaohongshu/app-v2/note-comments`](../models/xiaohongshu/app-v2/note-comments.md) | 0.01 / call | sync | Get the comments on a Xiaohongshu note: comment text, time, likes, reply counts and location, with sorting and cursor… |
 | [`xiaohongshu/app-v2/product-detail`](../models/xiaohongshu/app-v2/product-detail.md) | 0.01 / call | sync | Returns detailed product information for a specified SKU on Xiaohongshu (RED). Supply a product SKU identifier along… |
 | [`xiaohongshu/app-v2/product-recommendations`](../models/xiaohongshu/app-v2/product-recommendations.md) | 0.01 / call | sync | Returns a list of recommended products based on a specified product SKU ID. Supports region-based filtering and cursor… |
+| [`xiaohongshu/app-v2/product-review-overview`](../models/xiaohongshu/app-v2/product-review-overview.md) | 0.01 / call | sync | Returns product review statistics and feedback details for a specific item on Xiaohongshu (RED), filtered by SKU… |
+| [`xiaohongshu/app-v2/product-reviews`](../models/xiaohongshu/app-v2/product-reviews.md) | 0.01 / call | sync | Returns customer reviews for a specified Xiaohongshu e-commerce SKU. Supports pagination, sorting strategy selection,… |
 
 Page 49 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-48.md) · [Next page](api-50.md)

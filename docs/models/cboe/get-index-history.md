@@ -1,4 +1,4 @@
-# Cboe Get Index History API: pricing, parameters and code examples
+# Cboe Index History API: pricing, parameters and code examples
 
 `cboe/get-index-history` · data API · Cboe · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

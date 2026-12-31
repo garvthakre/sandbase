@@ -1,4 +1,4 @@
-# USAJOBS Lookup Occupational Series API: pricing, parameters and code examples
+# USAJOBS Occupational Series API: pricing, parameters and code examples
 
 `usajobs/lookup-occupational-series` · data API · USAJOBS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Box Office Mojo Search API: pricing, parameters and code examples
+# Box Office Mojo Film Search API: pricing, parameters and code examples
 
 `boxofficemojo/search` · data API · Box Office Mojo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# City of Miami Open Data Search Permits API: pricing, parameters and code examples
+# City of Miami Open Data Permit Search API: pricing, parameters and code examples
 
 `datahub-miamigis-opendata-arcgis/search-permits` · data API · City of Miami Open Data · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

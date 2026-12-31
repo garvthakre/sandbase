@@ -1,4 +1,4 @@
-# NCBI GEO Search API: pricing, parameters and code examples
+# NCBI GEO Accession Search API: pricing, parameters and code examples
 
 `geo-ncbi-nlm-nih/search` · data API · NCBI GEO · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Nager.Date Public Holidays Public Holidays API: pricing, parameters and code examples
+# Nager.Date Public Holidays Annual Calendar API: pricing, parameters and code examples
 
 `nager-at/public-holidays` · data API · Nager.Date Public Holidays · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

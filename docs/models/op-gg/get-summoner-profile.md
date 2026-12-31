@@ -1,4 +1,4 @@
-# OP.GG Get Summoner Profile API: pricing, parameters and code examples
+# OP.GG Summoner Profile API: pricing, parameters and code examples
 
 `op-gg/get-summoner-profile` · data API · OP.GG · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# TenderNed List Nuts Codes API: pricing, parameters and code examples
+# TenderNed NUTS Codes API: pricing, parameters and code examples
 
 `tenderned-nl/list-nuts-codes` · data API · TenderNed · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

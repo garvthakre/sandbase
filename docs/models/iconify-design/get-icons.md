@@ -1,4 +1,4 @@
-# Iconify Get Icons API: pricing, parameters and code examples
+# Iconify Icon SVG Data API: pricing, parameters and code examples
 
 `iconify-design/get-icons` · data API · Iconify · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

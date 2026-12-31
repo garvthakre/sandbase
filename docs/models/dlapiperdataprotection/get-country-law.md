@@ -1,4 +1,4 @@
-# DLA Piper Data Protection Get Country Law API: pricing, parameters and code examples
+# DLA Piper Data Protection Country Laws API: pricing, parameters and code examples
 
 `dlapiperdataprotection/get-country-law` · data API · DLA Piper Data Protection · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

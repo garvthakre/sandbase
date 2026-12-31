@@ -1,4 +1,4 @@
-# Floor & Decor Find Stores API: pricing, parameters and code examples
+# Floor & Decor Store Locator API: pricing, parameters and code examples
 
 `flooranddecor/find-stores` · data API · Floor & Decor · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

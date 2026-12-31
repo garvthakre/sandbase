@@ -1,4 +1,4 @@
-# NHTSA vPIC Get Manufacturer API: pricing, parameters and code examples
+# NHTSA vPIC Manufacturer Details API: pricing, parameters and code examples
 
 `vpic-nhtsa-dot/get-manufacturer` · data API · NHTSA vPIC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

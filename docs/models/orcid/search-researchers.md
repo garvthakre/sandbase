@@ -1,4 +1,4 @@
-# ORCID Search Researchers API: pricing, parameters and code examples
+# ORCID Researcher Search API: pricing, parameters and code examples
 
 `orcid/search-researchers` · data API · ORCID · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

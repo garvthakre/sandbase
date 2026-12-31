@@ -1,4 +1,4 @@
-# Releasebot Get Vendor Releases API: pricing, parameters and code examples
+# Releasebot Vendor Releases API: pricing, parameters and code examples
 
 `releasebot/get-vendor-releases` · data API · Releasebot · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

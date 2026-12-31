@@ -1,4 +1,4 @@
-# willhaben Search Vehicles API: pricing, parameters and code examples
+# willhaben Vehicle Search API: pricing, parameters and code examples
 
 `willhaben-at/search-vehicles` · data API · willhaben · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

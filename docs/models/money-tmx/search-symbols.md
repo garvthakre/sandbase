@@ -1,4 +1,4 @@
-# TMX Money Search Symbols API: pricing, parameters and code examples
+# TMX Money Symbol Search API: pricing, parameters and code examples
 
 `money-tmx/search-symbols` · data API · TMX Money · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

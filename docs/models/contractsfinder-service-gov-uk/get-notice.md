@@ -1,4 +1,4 @@
-# Contracts Finder Get Notice API: pricing, parameters and code examples
+# Contracts Finder Notice Details API: pricing, parameters and code examples
 
 `contractsfinder-service-gov-uk/get-notice` · data API · Contracts Finder · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# NHS Search Sitemap API: pricing, parameters and code examples
+# NHS Sitemap Search API: pricing, parameters and code examples
 
 `nhs-uk/search-sitemap` · data API · NHS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

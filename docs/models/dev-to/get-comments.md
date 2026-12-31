@@ -1,4 +1,4 @@
-# DEV Community Get Comments API: pricing, parameters and code examples
+# DEV Community Article Comments API: pricing, parameters and code examples
 
 `dev-to/get-comments` · data API · DEV Community · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Publicpurchase.com List Regions API: pricing, parameters and code examples
+# Publicpurchase.com Region Codes API: pricing, parameters and code examples
 
 `publicpurchase/list-regions` · data API · Publicpurchase.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

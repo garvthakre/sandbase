@@ -1,4 +1,4 @@
-# GitHub Status Get Summary API: pricing, parameters and code examples
+# GitHub Status Summary API: pricing, parameters and code examples
 
 `githubstatus/get-summary` · data API · GitHub Status · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

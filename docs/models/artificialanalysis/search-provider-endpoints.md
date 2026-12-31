@@ -1,4 +1,4 @@
-# Artificial Analysis Search Provider Endpoints API: pricing, parameters and code examples
+# Artificial Analysis Provider Endpoints API: pricing, parameters and code examples
 
 `artificialanalysis/search-provider-endpoints` · data API · Artificial Analysis · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# PeerSpot Search API: pricing, parameters and code examples
+# PeerSpot Product Search API: pricing, parameters and code examples
 
 `peerspot/search` · data API · PeerSpot · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

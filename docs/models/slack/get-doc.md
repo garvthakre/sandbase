@@ -1,4 +1,4 @@
-# Slack Developer Documentation Get Doc API: pricing, parameters and code examples
+# Slack Developer Documentation Markdown Content API: pricing, parameters and code examples
 
 `slack/get-doc` · data API · Slack Developer Documentation · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

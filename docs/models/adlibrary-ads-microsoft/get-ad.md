@@ -1,4 +1,4 @@
-# Microsoft Ad Library Get Ad API: pricing, parameters and code examples
+# Microsoft Ad Library Advertisement Details API: pricing, parameters and code examples
 
 `adlibrary-ads-microsoft/get-ad` · data API · Microsoft Ad Library · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

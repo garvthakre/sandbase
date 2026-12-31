@@ -1,4 +1,4 @@
-# Iconify List Collections API: pricing, parameters and code examples
+# Iconify Collections Directory API: pricing, parameters and code examples
 
 `iconify-design/list-collections` · data API · Iconify · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

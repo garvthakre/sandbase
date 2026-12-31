@@ -1,4 +1,4 @@
-# Shorts search (raw data, recommend V2) API: pricing, parameters and code examples
+# YouTube Native Shorts Search API: pricing, parameters and code examples
 
 `youtube/web-v2/shorts-search` · data API · YouTube · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

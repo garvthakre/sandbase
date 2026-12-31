@@ -1,4 +1,4 @@
-# Los Angeles County Assessor Get Parcel API: pricing, parameters and code examples
+# Los Angeles County Assessor Parcel Details API: pricing, parameters and code examples
 
 `portal-assessor-lacounty/get-parcel` · data API · Los Angeles County Assessor · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

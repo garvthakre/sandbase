@@ -1,4 +1,4 @@
-# Coinglass Get Exchange API: pricing, parameters and code examples
+# Coinglass Exchange Details API: pricing, parameters and code examples
 
 `coinglass/get-exchange` · data API · Coinglass · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

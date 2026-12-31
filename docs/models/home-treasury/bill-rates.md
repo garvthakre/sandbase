@@ -1,4 +1,4 @@
-# US Treasury Daily Interest Rates Bill Rates API: pricing, parameters and code examples
+# US Treasury Daily Interest Rates Bill Yields API: pricing, parameters and code examples
 
 `home-treasury/bill-rates` · data API · US Treasury Daily Interest Rates · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

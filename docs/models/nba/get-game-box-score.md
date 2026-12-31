@@ -1,4 +1,4 @@
-# NBA.com Get Game Box Score API: pricing, parameters and code examples
+# NBA.com Game Box Score API: pricing, parameters and code examples
 
 `nba/get-game-box-score` · data API · NBA.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

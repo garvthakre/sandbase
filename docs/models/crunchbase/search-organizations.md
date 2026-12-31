@@ -1,4 +1,4 @@
-# Crunchbase Search Organizations API: pricing, parameters and code examples
+# Crunchbase Organization Search API: pricing, parameters and code examples
 
 `crunchbase/search-organizations` · data API · Crunchbase · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

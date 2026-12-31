@@ -1,4 +1,4 @@
-# CNBC Search News API: pricing, parameters and code examples
+# CNBC News Search API: pricing, parameters and code examples
 
 `cnbc/search-news` · data API · CNBC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

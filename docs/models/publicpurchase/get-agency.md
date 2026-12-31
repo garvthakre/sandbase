@@ -1,4 +1,4 @@
-# Publicpurchase.com Get Agency API: pricing, parameters and code examples
+# Publicpurchase.com Agency Details API: pricing, parameters and code examples
 
 `publicpurchase/get-agency` · data API · Publicpurchase.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Boletín Oficial de la Get Notice API: pricing, parameters and code examples
+# Boletín Oficial de la Notice Details API: pricing, parameters and code examples
 
 `boletinoficial-gob-ar/get-notice` · data API · Boletín Oficial de la · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

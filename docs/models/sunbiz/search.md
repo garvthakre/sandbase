@@ -1,4 +1,4 @@
-# Florida Sunbiz Search API: pricing, parameters and code examples
+# Florida Sunbiz Entity Search API: pricing, parameters and code examples
 
 `sunbiz/search` · data API · Florida Sunbiz · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

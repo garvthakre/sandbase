@@ -1,4 +1,4 @@
-# ELI Poland Search Acts API: pricing, parameters and code examples
+# ELI Poland Act Search API: pricing, parameters and code examples
 
 `eli-gov-pl/search-acts` · data API · ELI Poland · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

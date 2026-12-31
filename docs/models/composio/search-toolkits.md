@@ -1,4 +1,4 @@
-# Composio Search Toolkits API: pricing, parameters and code examples
+# Composio Toolkit Search API: pricing, parameters and code examples
 
 `composio/search-toolkits` · data API · Composio · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

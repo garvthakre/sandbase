@@ -1,4 +1,4 @@
-# Docker Hub Search Images API: pricing, parameters and code examples
+# Docker Hub Image Search API: pricing, parameters and code examples
 
 `hub-docker/search-images` · data API · Docker Hub · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

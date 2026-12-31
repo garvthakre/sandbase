@@ -1,4 +1,4 @@
-# Product Hunt Product Details API: pricing, parameters and code examples
+# Product Hunt Profile Details API: pricing, parameters and code examples
 
 `product-hunt/profile` · data API · Product Hunt · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

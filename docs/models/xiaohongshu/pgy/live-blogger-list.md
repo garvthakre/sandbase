@@ -1,4 +1,4 @@
-# Xiaohongshu PGY live blogger square API: pricing, parameters and code examples
+# Xiaohongshu PGY Live Blogger Square API: pricing, parameters and code examples
 
 `xiaohongshu/pgy/live-blogger-list` · data API · Xiaohongshu · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# ELI Poland List Publishers API: pricing, parameters and code examples
+# ELI Poland Publisher Directory API: pricing, parameters and code examples
 
 `eli-gov-pl/list-publishers` · data API · ELI Poland · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

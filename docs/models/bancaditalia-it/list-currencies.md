@@ -1,4 +1,4 @@
-# Banca d'Italia List Currencies API: pricing, parameters and code examples
+# Banca d'Italia Supported Currencies API: pricing, parameters and code examples
 
 `bancaditalia-it/list-currencies` · data API · Banca d'Italia · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

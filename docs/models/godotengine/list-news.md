@@ -1,4 +1,4 @@
-# Godot Engine List News API: pricing, parameters and code examples
+# Godot Engine News API: pricing, parameters and code examples
 
 `godotengine/list-news` · data API · Godot Engine · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

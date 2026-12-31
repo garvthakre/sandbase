@@ -1,4 +1,4 @@
-# TMDB Get Release Dates API: pricing, parameters and code examples
+# TMDB Release Dates and Ratings API: pricing, parameters and code examples
 
 `tmdb/get-release-dates` · data API · TMDB · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

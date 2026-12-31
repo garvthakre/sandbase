@@ -1,4 +1,4 @@
-# OpenGameArt.org List Collections API: pricing, parameters and code examples
+# OpenGameArt.org Collections API: pricing, parameters and code examples
 
 `opengameart/list-collections` · data API · OpenGameArt.org · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

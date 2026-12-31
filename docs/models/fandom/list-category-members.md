@@ -1,4 +1,4 @@
-# Fandom Wikis List Category Members API: pricing, parameters and code examples
+# Fandom Wikis Category Members API: pricing, parameters and code examples
 
 `fandom/list-category-members` · data API · Fandom Wikis · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

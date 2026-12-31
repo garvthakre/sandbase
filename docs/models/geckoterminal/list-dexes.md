@@ -1,4 +1,4 @@
-# GeckoTerminal List Dexes API: pricing, parameters and code examples
+# GeckoTerminal Supported DEXes API: pricing, parameters and code examples
 
 `geckoterminal/list-dexes` · data API · GeckoTerminal · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

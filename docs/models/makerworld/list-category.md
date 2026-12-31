@@ -1,4 +1,4 @@
-# MakerWorld List Category API: pricing, parameters and code examples
+# MakerWorld Category Directory API: pricing, parameters and code examples
 
 `makerworld/list-category` · data API · MakerWorld · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

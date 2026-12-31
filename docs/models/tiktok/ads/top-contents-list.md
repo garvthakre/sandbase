@@ -1,4 +1,4 @@
-# TikTok Top contents list API: pricing, parameters and code examples
+# TikTok Top Content List API: pricing, parameters and code examples
 
 `tiktok/ads/top-contents-list` · data API · TikTok · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

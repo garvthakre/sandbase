@@ -1,4 +1,4 @@
-# Frankfurter ECB Exchange Rates Latest Rates API: pricing, parameters and code examples
+# Frankfurter ECB Exchange Rates Latest Quotes API: pricing, parameters and code examples
 
 `frankfurter/latest-rates` · data API · Frankfurter ECB Exchange Rates · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

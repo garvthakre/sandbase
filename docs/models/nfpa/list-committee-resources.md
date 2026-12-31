@@ -1,4 +1,4 @@
-# NFPA List Committee Resources API: pricing, parameters and code examples
+# NFPA Committee Resources API: pricing, parameters and code examples
 
 `nfpa/list-committee-resources` · data API · NFPA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

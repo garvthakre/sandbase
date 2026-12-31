@@ -1,4 +1,4 @@
-# JazzHR Get Job API: pricing, parameters and code examples
+# JazzHR Job Details API: pricing, parameters and code examples
 
 `applytojob/get-job` · data API · JazzHR · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

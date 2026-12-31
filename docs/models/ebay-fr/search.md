@@ -1,4 +1,4 @@
-# eBay France listings Search API: pricing, parameters and code examples
+# eBay France listings Keyword Search API: pricing, parameters and code examples
 
 `ebay-fr/search` · data API · eBay France listings · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# US Senate List Roll Call Votes API: pricing, parameters and code examples
+# US Senate Roll Call Votes API: pricing, parameters and code examples
 
 `senate/list-roll-call-votes` · data API · US Senate · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

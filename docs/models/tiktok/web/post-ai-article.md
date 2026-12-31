@@ -1,4 +1,4 @@
-# TikTok AI-generated article of a single video API: pricing, parameters and code examples
+# TikTok Video AI Article API: pricing, parameters and code examples
 
 `tiktok/web/post-ai-article` · data API · TikTok · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Funda Get Listing API: pricing, parameters and code examples
+# Funda Property Details API: pricing, parameters and code examples
 
 `funda-nl/get-listing` · data API · Funda · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# NHTSA vPIC Decode VIN Batch API: pricing, parameters and code examples
+# NHTSA vPIC Batch VIN Decoder API: pricing, parameters and code examples
 
 `vpic-nhtsa-dot/decode-vin-batch` · data API · NHTSA vPIC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

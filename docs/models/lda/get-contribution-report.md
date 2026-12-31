@@ -1,4 +1,4 @@
-# Lobbying Disclosure Act filings Get Contribution Report API: pricing, parameters and code examples
+# Lobbying Disclosure Act filings Contribution Report API: pricing, parameters and code examples
 
 `lda/get-contribution-report` · data API · Lobbying Disclosure Act filings · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

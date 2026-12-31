@@ -1,4 +1,4 @@
-# Notion Get Blog Post API: pricing, parameters and code examples
+# Notion Blog Post API: pricing, parameters and code examples
 
 `notion/get-blog-post` · data API · Notion · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

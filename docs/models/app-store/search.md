@@ -1,4 +1,4 @@
-# App Store Search API: pricing, parameters and code examples
+# App Store Catalog Search API: pricing, parameters and code examples
 
 `app-store/search` · data API · App Store · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

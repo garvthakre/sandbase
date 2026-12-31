@@ -1,4 +1,4 @@
-# Florida Senate Get Statute API: pricing, parameters and code examples
+# Florida Senate Statute Details API: pricing, parameters and code examples
 
 `flsenate/get-statute` · data API · Florida Senate · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

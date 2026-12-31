@@ -1,4 +1,4 @@
-# Auction.com Get Listing API: pricing, parameters and code examples
+# Auction.com Listing Details API: pricing, parameters and code examples
 
 `auction/get-listing` · data API · Auction.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

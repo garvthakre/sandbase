@@ -1,4 +1,4 @@
-# Vinted listings Search API: pricing, parameters and code examples
+# Vinted listings Marketplace Search API: pricing, parameters and code examples
 
 `vinted/search` · data API · Vinted listings · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

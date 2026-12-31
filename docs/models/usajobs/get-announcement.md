@@ -1,4 +1,4 @@
-# USAJOBS Get Announcement API: pricing, parameters and code examples
+# USAJOBS Announcement Details API: pricing, parameters and code examples
 
 `usajobs/get-announcement` · data API · USAJOBS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

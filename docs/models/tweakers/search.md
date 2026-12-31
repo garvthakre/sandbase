@@ -1,4 +1,4 @@
-# Tweakers Pricewatch Search API: pricing, parameters and code examples
+# Tweakers Pricewatch Product Search API: pricing, parameters and code examples
 
 `tweakers/search` · data API · Tweakers Pricewatch · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

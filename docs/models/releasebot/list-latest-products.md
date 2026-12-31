@@ -1,4 +1,4 @@
-# Releasebot List Latest Products API: pricing, parameters and code examples
+# Releasebot Latest Products API: pricing, parameters and code examples
 
 `releasebot/list-latest-products` · data API · Releasebot · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

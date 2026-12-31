@@ -1,4 +1,4 @@
-# Capitol Trades Get Politician API: pricing, parameters and code examples
+# Capitol Trades Politician Profile API: pricing, parameters and code examples
 
 `capitoltrades/get-politician` · data API · Capitol Trades · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Banque de France Get Series API: pricing, parameters and code examples
+# Banque de France Series Observations API: pricing, parameters and code examples
 
 `banque-france-fr/get-series` · data API · Banque de France · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Printables Search Models API: pricing, parameters and code examples
+# Printables Model Search API: pricing, parameters and code examples
 
 `printables/search-models` · data API · Printables · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
@@ -195,7 +195,7 @@ Real response for the request above, trimmed: lists keep their first item and lo
 
 - The query parameter must contain at least one non-whitespace character.
 - Pagination is controlled using limit (maximum 50) and offset; pass next_offset from the response into offset for subsequent pages.
-- Use the returned models[].id with [printables/get-model](get-model.md) or [printables/get-download-link](get-download-link.md) to access complete model details and file assets.
+- Use the returned models[].id with [printables/get-model](get-model.md) or printables/get-download-link to access complete model details and file assets.
 - Data comes from Printables and is returned as the source publishes it.
 
 ### Pricing

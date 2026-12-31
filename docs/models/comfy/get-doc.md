@@ -1,4 +1,4 @@
-# ComfyUI Registry & Documentation Get Doc API: pricing, parameters and code examples
+# ComfyUI Registry & Documentation Guides & Tutorials API: pricing, parameters and code examples
 
 `comfy/get-doc` · data API · ComfyUI Registry & Documentation · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

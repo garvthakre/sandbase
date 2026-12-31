@@ -1,4 +1,4 @@
-# Xiaohongshu PGY blogger filter options API: pricing, parameters and code examples
+# Xiaohongshu PGY Blogger Filter Options API: pricing, parameters and code examples
 
 `xiaohongshu/pgy/blogger-filter-options` · data API · Xiaohongshu · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

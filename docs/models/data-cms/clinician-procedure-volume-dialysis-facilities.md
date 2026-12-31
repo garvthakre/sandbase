@@ -1,4 +1,4 @@
-# CMS data.cms.gov Clinician Procedure Volume Dialysis Facilities API: pricing, parameters and code examples
+# CMS data.cms.gov Dialysis Facilities API: pricing, parameters and code examples
 
 `data-cms/clinician-procedure-volume-dialysis-facilities` · data API · CMS data.cms.gov · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

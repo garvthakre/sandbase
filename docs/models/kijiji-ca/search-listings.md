@@ -1,4 +1,4 @@
-# Kijiji Canada Search Listings API: pricing, parameters and code examples
+# Kijiji Canada Listing Search API: pricing, parameters and code examples
 
 `kijiji-ca/search-listings` · data API · Kijiji Canada · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

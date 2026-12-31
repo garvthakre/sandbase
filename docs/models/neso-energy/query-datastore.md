@@ -1,4 +1,4 @@
-# National Energy System Operator Query Datastore API: pricing, parameters and code examples
+# National Energy System Operator Datastore Records API: pricing, parameters and code examples
 
 `neso-energy/query-datastore` · data API · National Energy System Operator · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

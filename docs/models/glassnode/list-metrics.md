@@ -1,4 +1,4 @@
-# Glassnode List Metrics API: pricing, parameters and code examples
+# Glassnode Metric Catalog API: pricing, parameters and code examples
 
 `glassnode/list-metrics` · data API · Glassnode · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

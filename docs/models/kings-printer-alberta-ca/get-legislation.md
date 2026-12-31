@@ -1,4 +1,4 @@
-# Alberta King's Printer Get Legislation API: pricing, parameters and code examples
+# Alberta King's Printer Legislation Details API: pricing, parameters and code examples
 
 `kings-printer-alberta-ca/get-legislation` · data API · Alberta King's Printer · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

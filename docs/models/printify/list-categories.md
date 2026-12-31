@@ -1,4 +1,4 @@
-# Printify POD Product & List Categories API: pricing, parameters and code examples
+# Printify POD Product & Catalog Categories API: pricing, parameters and code examples
 
 `printify/list-categories` · data API · Printify POD Product & · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

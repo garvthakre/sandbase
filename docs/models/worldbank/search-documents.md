@@ -1,4 +1,4 @@
-# World Bank Search Documents API: pricing, parameters and code examples
+# World Bank Document Search API: pricing, parameters and code examples
 
 `worldbank/search-documents` · data API · World Bank · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

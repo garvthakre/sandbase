@@ -1,4 +1,4 @@
-# SpotHero parking Search Events API: pricing, parameters and code examples
+# SpotHero parking Event Search API: pricing, parameters and code examples
 
 `spothero/search-events` · data API · SpotHero parking · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Texas SmartBuy ESBD Search Solicitations API: pricing, parameters and code examples
+# Texas SmartBuy ESBD Solicitation Search API: pricing, parameters and code examples
 
 `txsmartbuy/search-solicitations` · data API · Texas SmartBuy ESBD · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

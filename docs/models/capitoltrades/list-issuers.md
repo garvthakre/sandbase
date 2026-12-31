@@ -1,4 +1,4 @@
-# Capitol Trades List Issuers API: pricing, parameters and code examples
+# Capitol Trades Issuer Directory API: pricing, parameters and code examples
 
 `capitoltrades/list-issuers` · data API · Capitol Trades · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

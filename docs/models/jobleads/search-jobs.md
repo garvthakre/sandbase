@@ -1,4 +1,4 @@
-# JobLeads Search Jobs API: pricing, parameters and code examples
+# JobLeads Job Search API: pricing, parameters and code examples
 
 `jobleads/search-jobs` · data API · JobLeads · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

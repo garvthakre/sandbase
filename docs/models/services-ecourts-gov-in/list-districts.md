@@ -1,4 +1,4 @@
-# eCourts List Districts API: pricing, parameters and code examples
+# eCourts Districts API: pricing, parameters and code examples
 
 `services-ecourts-gov-in/list-districts` · data API · eCourts · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

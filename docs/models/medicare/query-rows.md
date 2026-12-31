@@ -1,4 +1,4 @@
-# CMS Medicare Provider Data Query Rows API: pricing, parameters and code examples
+# CMS Medicare Provider Data Dataset Records API: pricing, parameters and code examples
 
 `medicare/query-rows` · data API · CMS Medicare Provider Data · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

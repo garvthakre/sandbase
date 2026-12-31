@@ -1,4 +1,4 @@
-# Docker Hub Get Namespace API: pricing, parameters and code examples
+# Docker Hub Namespace Profile API: pricing, parameters and code examples
 
 `hub-docker/get-namespace` · data API · Docker Hub · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

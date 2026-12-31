@@ -1,4 +1,4 @@
-# NJ Construction Permit Data Get Permit API: pricing, parameters and code examples
+# NJ Construction Permit Data Record Details API: pricing, parameters and code examples
 
 `data-nj/get-permit` · data API · NJ Construction Permit Data · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

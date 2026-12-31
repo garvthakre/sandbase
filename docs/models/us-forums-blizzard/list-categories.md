@@ -1,4 +1,4 @@
-# Blizzard US Forums List Categories API: pricing, parameters and code examples
+# Blizzard US Forums Category Directory API: pricing, parameters and code examples
 
 `us-forums-blizzard/list-categories` · data API · Blizzard US Forums · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Banque de France Get Publication API: pricing, parameters and code examples
+# Banque de France Publication Details API: pricing, parameters and code examples
 
 `banque-france-fr/get-publication` · data API · Banque de France · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

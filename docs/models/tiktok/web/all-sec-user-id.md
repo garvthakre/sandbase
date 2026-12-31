@@ -1,4 +1,4 @@
-# TikTok User Sec User ID Extractor API: pricing, parameters and code examples
+# TikTok Batch Profile SEC User IDs API: pricing, parameters and code examples
 
 `tiktok/web/all-sec-user-id` · data API · TikTok · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

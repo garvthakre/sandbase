@@ -1,4 +1,4 @@
-# Bible Hub Get Parallel Verse API: pricing, parameters and code examples
+# Bible Hub Parallel Verses API: pricing, parameters and code examples
 
 `biblehub/get-parallel-verse` · data API · Bible Hub · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

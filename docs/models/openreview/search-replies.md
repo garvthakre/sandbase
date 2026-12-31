@@ -1,4 +1,4 @@
-# OpenReview Search Replies API: pricing, parameters and code examples
+# OpenReview Review And Discussion Search API: pricing, parameters and code examples
 
 `openreview/search-replies` · data API · OpenReview · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

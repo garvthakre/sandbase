@@ -1,4 +1,4 @@
-# FRED Search Series Related Tags API: pricing, parameters and code examples
+# FRED Series Search Related Tags API: pricing, parameters and code examples
 
 `fred/series-search-related-tags` · data API · FRED · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

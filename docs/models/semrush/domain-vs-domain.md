@@ -1,4 +1,4 @@
-# Semrush Domain vs Domain API: pricing, parameters and code examples
+# Semrush Domain Keyword Gap API: pricing, parameters and code examples
 
 `semrush/domain-vs-domain` · data API · Semrush · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

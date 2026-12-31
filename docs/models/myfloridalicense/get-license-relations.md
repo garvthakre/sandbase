@@ -1,4 +1,4 @@
-# MyFloridaLicense Get License Relations API: pricing, parameters and code examples
+# MyFloridaLicense License Relations API: pricing, parameters and code examples
 
 `myfloridalicense/get-license-relations` · data API · MyFloridaLicense · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

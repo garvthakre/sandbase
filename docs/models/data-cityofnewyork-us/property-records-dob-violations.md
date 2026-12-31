@@ -1,4 +1,4 @@
-# NYC Open Data Property Records Dob Violations API: pricing, parameters and code examples
+# NYC Open Data Property Records DOB Violations API: pricing, parameters and code examples
 
 `data-cityofnewyork-us/property-records-dob-violations` · data API · NYC Open Data · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

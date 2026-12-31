@@ -1,4 +1,4 @@
-# CNIL List News API: pricing, parameters and code examples
+# CNIL News and Announcements API: pricing, parameters and code examples
 
 `cnil-fr/list-news` · data API · CNIL · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

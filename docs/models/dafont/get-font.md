@@ -1,4 +1,4 @@
-# DaFont Get Font API: pricing, parameters and code examples
+# DaFont Font Details API: pricing, parameters and code examples
 
 `dafont/get-font` · data API · DaFont · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

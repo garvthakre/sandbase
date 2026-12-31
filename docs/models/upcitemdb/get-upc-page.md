@@ -1,4 +1,4 @@
-# UPCitemdb Get UPC Page API: pricing, parameters and code examples
+# UPCitemdb Product Page Data API: pricing, parameters and code examples
 
 `upcitemdb/get-upc-page` · data API · UPCitemdb · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

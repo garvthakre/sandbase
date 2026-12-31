@@ -1,4 +1,4 @@
-# TipRanks Search Stocks API: pricing, parameters and code examples
+# TipRanks Ticker Symbol Search API: pricing, parameters and code examples
 
 `tipranks/search-stocks` · data API · TipRanks · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

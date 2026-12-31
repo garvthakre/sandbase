@@ -1,4 +1,4 @@
-# Ravenol Shop Find Vehicle Types API: pricing, parameters and code examples
+# Ravenol Shop Vehicle Type Search API: pricing, parameters and code examples
 
 `ravenol-shop-de/find-vehicle-types` · data API · Ravenol Shop · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

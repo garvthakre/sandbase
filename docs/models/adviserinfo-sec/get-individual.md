@@ -1,4 +1,4 @@
-# SEC IAPD Get Individual API: pricing, parameters and code examples
+# SEC IAPD Individual Details API: pricing, parameters and code examples
 
 `adviserinfo-sec/get-individual` · data API · SEC IAPD · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

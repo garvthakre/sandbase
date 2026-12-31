@@ -1,4 +1,4 @@
-# PubChem Get API: pricing, parameters and code examples
+# PubChem Compound Properties API: pricing, parameters and code examples
 
 `pubchem-ncbi-nlm-nih/get` · data API · PubChem · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

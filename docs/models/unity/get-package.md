@@ -1,4 +1,4 @@
-# Unity Get Package API: pricing, parameters and code examples
+# Unity UPM Package Details API: pricing, parameters and code examples
 
 `unity/get-package` · data API · Unity · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

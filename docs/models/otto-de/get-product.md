@@ -1,4 +1,4 @@
-# OTTO Get Product API: pricing, parameters and code examples
+# OTTO Product Details API: pricing, parameters and code examples
 
 `otto-de/get-product` · data API · OTTO · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

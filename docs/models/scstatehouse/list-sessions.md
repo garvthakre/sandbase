@@ -1,4 +1,4 @@
-# South Carolina General Assembly List Sessions API: pricing, parameters and code examples
+# South Carolina General Assembly Sessions API: pricing, parameters and code examples
 
 `scstatehouse/list-sessions` · data API · South Carolina General Assembly · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

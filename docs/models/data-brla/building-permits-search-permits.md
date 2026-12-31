@@ -1,4 +1,4 @@
-# Open Data BR Building Permits Search Permits API: pricing, parameters and code examples
+# Open Data BR Building Permits Search API: pricing, parameters and code examples
 
 `data-brla/building-permits-search-permits` · data API · Open Data BR · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

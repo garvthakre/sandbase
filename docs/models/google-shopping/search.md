@@ -1,4 +1,4 @@
-# Google Shopping Search API: pricing, parameters and code examples
+# Google Shopping Product Search API: pricing, parameters and code examples
 
 `google-shopping/search` · data API · Google Shopping · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

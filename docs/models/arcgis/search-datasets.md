@@ -1,4 +1,4 @@
-# ArcGIS Search Datasets API: pricing, parameters and code examples
+# ArcGIS Dataset Search API: pricing, parameters and code examples
 
 `arcgis/search-datasets` · data API · ArcGIS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

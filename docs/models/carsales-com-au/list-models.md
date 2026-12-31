@@ -1,4 +1,4 @@
-# carsales.com.au List Models API: pricing, parameters and code examples
+# carsales.com.au Vehicle Models API: pricing, parameters and code examples
 
 `carsales-com-au/list-models` · data API · carsales.com.au · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# AlternativeTo Get Alternatives API: pricing, parameters and code examples
+# AlternativeTo Product Alternatives API: pricing, parameters and code examples
 
 `alternativeto/get-alternatives` · data API · AlternativeTo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

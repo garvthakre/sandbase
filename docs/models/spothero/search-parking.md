@@ -1,4 +1,4 @@
-# SpotHero parking Search Parking API: pricing, parameters and code examples
+# SpotHero parking Location Rates API: pricing, parameters and code examples
 
 `spothero/search-parking` · data API · SpotHero parking · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

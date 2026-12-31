@@ -1,4 +1,4 @@
-# ChatGPT and Codex docs List Pages API: pricing, parameters and code examples
+# ChatGPT and Codex Docs Page Directory API: pricing, parameters and code examples
 
 `learn-chatgpt/list-pages` · data API · ChatGPT and Codex docs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

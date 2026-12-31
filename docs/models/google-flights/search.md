@@ -1,4 +1,4 @@
-# Google Flights Search API: pricing, parameters and code examples
+# Google Flights Itineraries API: pricing, parameters and code examples
 
 `google-flights/search` · data API · Google Flights · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

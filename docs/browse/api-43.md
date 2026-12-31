@@ -1,8 +1,8 @@
-# SandBase data APIs · `the-numbers/top-movies` to `tiktok/creator/showcase-product-list`
+# SandBase data APIs · `thomasnet/search` to `tiktok/creator/video-associated-product-list`
 
 Page 43 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-42.md) · [Next page](api-44.md)
 
-[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1882 of 7680)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
+[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1881 of 7678)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
 
 Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https://sandbaseai.github.io/cli/#inspect) before running a request.
 
@@ -10,8 +10,6 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
-| [`the-numbers/top-movies`](../models/the-numbers/top-movies.md) | ~0.01 | sync | Highest-grossing movies of all time or of a year. |
-| [`thomasnet/company`](../models/thomasnet/company.md) | examples: 0.002084–0.04168 | sync | Search for industrial suppliers and manufacturers by company name on Thomasnet. Returns supplier profiles containing… |
 | [`thomasnet/search`](../models/thomasnet/search.md) | examples: 0.002084–0.02084 | sync | Search North American industrial manufacturers, distributors, and service providers by keyword. Filter company… |
 | [`thorlabs/categories`](../models/thorlabs/categories.md) | ~0.01 | sync | Start here to discover the catalogue structure; feed child slugs of kind 'category' back into categories and slugs of… |
 | [`thorlabs/family`](../models/thorlabs/family.md) | ~0.01 | sync | After categories returns a child of kind 'family', or for any pasted thorlabs.com family page URL such as… |
@@ -160,5 +158,7 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`tiktok/creator/product-analytics-list`](../models/tiktok/creator/product-analytics-list.md) | 0.001 / call | sync | Returns products promoted by a TikTok Shop creator along with sales analytics for a designated date range. Results can… |
 | [`tiktok/creator/product-related-videos`](../models/tiktok/creator/product-related-videos.md) | 0.001 / call | sync | Returns videos linked to a specified product alongside interaction metrics like counts for likes, comments, and… |
 | [`tiktok/creator/showcase-product-list`](../models/tiktok/creator/showcase-product-list.md) | 0.001 / call | sync | Returns the list of products displayed in a TikTok Shop creator showcase. Supports pagination controls via offset and… |
+| [`tiktok/creator/video-analytics-summary`](../models/tiktok/creator/video-analytics-summary.md) | 0.001 / call | sync | Returns a video performance overview for a TikTok Shop creator account over a time range. Provides metrics including… |
+| [`tiktok/creator/video-associated-product-list`](../models/tiktok/creator/video-associated-product-list.md) | 0.001 / call | sync | Returns products tied to specified TikTok Shop videos along with promotional performance metrics. Filter results by… |
 
 Page 43 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-42.md) · [Next page](api-44.md)

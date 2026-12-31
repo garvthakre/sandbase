@@ -1,4 +1,4 @@
-# Google Blog Search Posts API: pricing, parameters and code examples
+# Google Blog Post Search API: pricing, parameters and code examples
 
 `blog-google/search-posts` · data API · Google Blog · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

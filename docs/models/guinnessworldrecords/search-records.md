@@ -1,4 +1,4 @@
-# Guinness World Records Search Records API: pricing, parameters and code examples
+# Guinness World Records Entry Search API: pricing, parameters and code examples
 
 `guinnessworldrecords/search-records` · data API · Guinness World Records · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# NAEP Questions Tool Get Item API: pricing, parameters and code examples
+# NAEP Questions Tool Item Details API: pricing, parameters and code examples
 
 `nationsreportcard/get-item` · data API · NAEP Questions Tool · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

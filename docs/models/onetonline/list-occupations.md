@@ -1,4 +1,4 @@
-# O*NET OnLine List Occupations API: pricing, parameters and code examples
+# O*NET OnLine Occupation Directory API: pricing, parameters and code examples
 
 `onetonline/list-occupations` · data API · O*NET OnLine · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

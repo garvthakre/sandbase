@@ -1,4 +1,4 @@
-# UK Sanctions List Search List Filters API: pricing, parameters and code examples
+# UK Sanctions List Search Filter Options API: pricing, parameters and code examples
 
 `search-uk-sanctions-list-service-gov-uk/list-filters` · data API · UK Sanctions List Search · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

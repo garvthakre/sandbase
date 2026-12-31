@@ -1,4 +1,4 @@
-# New York State Open Data Get Dataset API: pricing, parameters and code examples
+# New York State Open Data Dataset Metadata API: pricing, parameters and code examples
 
 `ny-gov/get-dataset` · data API · New York State Open Data · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

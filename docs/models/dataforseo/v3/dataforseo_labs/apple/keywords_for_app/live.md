@@ -1,4 +1,4 @@
-# DataForSEO App Store Keywords for App API: pricing, parameters and code examples
+# DataForSEO Apple Keywords for App API: pricing, parameters and code examples
 
 `dataforseo/v3/dataforseo_labs/apple/keywords_for_app/live` · data API · DataForSEO · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

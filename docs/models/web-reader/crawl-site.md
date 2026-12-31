@@ -1,4 +1,4 @@
-# Web Reader Site Pages as Markdown API: pricing, parameters and code examples
+# Web Reader Site Crawl Markdown API: pricing, parameters and code examples
 
 `web-reader/crawl-site` · data API · Web Reader · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

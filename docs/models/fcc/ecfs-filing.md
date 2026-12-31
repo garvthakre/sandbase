@@ -1,4 +1,4 @@
-# FCC Ecfs Filing API: pricing, parameters and code examples
+# FCC ECFS Filing API: pricing, parameters and code examples
 
 `fcc/ecfs-filing` · data API · FCC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

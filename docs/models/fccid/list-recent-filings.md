@@ -1,4 +1,4 @@
-# FCCID.io RF Hardware Registry List Recent Filings API: pricing, parameters and code examples
+# FCCID.io RF Hardware Registry Recent Filings API: pricing, parameters and code examples
 
 `fccid/list-recent-filings` · data API · FCCID.io RF Hardware Registry · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

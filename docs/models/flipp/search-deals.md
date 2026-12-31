@@ -1,4 +1,4 @@
-# Flipp Search Deals API: pricing, parameters and code examples
+# Flipp Item Deals API: pricing, parameters and code examples
 
 `flipp/search-deals` · data API · Flipp · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

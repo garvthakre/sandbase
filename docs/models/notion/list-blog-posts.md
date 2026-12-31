@@ -1,4 +1,4 @@
-# Notion List Blog Posts API: pricing, parameters and code examples
+# Notion Blog Posts API: pricing, parameters and code examples
 
 `notion/list-blog-posts` · data API · Notion · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

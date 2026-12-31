@@ -1,4 +1,4 @@
-# Football-Data.co.uk Football Matches Get Matches API: pricing, parameters and code examples
+# Football-Data.co.uk Main League Matches API: pricing, parameters and code examples
 
 `football-data-co-uk/football-matches-get-matches` · data API · Football-Data.co.uk · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

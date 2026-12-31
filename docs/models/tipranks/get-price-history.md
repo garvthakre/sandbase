@@ -1,4 +1,4 @@
-# TipRanks Get Price History API: pricing, parameters and code examples
+# TipRanks Stock Price History API: pricing, parameters and code examples
 
 `tipranks/get-price-history` · data API · TipRanks · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

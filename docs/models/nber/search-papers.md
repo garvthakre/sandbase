@@ -1,4 +1,4 @@
-# NBER Working Papers Search Papers API: pricing, parameters and code examples
+# NBER Working Papers Topic Search API: pricing, parameters and code examples
 
 `nber/search-papers` · data API · NBER Working Papers · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Deutsche Bundesbank Statistics & Get Exchange Rates API: pricing, parameters and code examples
+# Deutsche Bundesbank Statistics & Exchange Rates API: pricing, parameters and code examples
 
 `bundesbank-de/get-exchange-rates` · data API · Deutsche Bundesbank Statistics & · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

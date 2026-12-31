@@ -1,4 +1,4 @@
-# Black Forest Labs Get Pricing API: pricing, parameters and code examples
+# Black Forest Labs Model Pricing API: pricing, parameters and code examples
 
 `bfl/get-pricing` · data API · Black Forest Labs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

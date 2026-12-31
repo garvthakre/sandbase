@@ -1,4 +1,4 @@
-# Vercel Get Pricing API: pricing, parameters and code examples
+# Vercel Plan Pricing API: pricing, parameters and code examples
 
 `vercel/get-pricing` · data API · Vercel · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

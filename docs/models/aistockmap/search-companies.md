@@ -1,4 +1,4 @@
-# Aistockmap Search Companies API: pricing, parameters and code examples
+# Aistockmap Company Search API: pricing, parameters and code examples
 
 `aistockmap/search-companies` · data API · Aistockmap · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

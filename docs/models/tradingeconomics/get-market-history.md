@@ -1,4 +1,4 @@
-# Trading Economics Get Market History API: pricing, parameters and code examples
+# Trading Economics Market History API: pricing, parameters and code examples
 
 `tradingeconomics/get-market-history` · data API · Trading Economics · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

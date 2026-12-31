@@ -1,4 +1,4 @@
-# Three.js Docs & Examples List Manual API: pricing, parameters and code examples
+# Three.js Docs & Examples Manual Guides API: pricing, parameters and code examples
 
 `threejs/list-manual` · data API · Three.js Docs & Examples · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

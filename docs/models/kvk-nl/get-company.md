@@ -1,4 +1,4 @@
-# KVK Get Company API: pricing, parameters and code examples
+# KVK Company Details API: pricing, parameters and code examples
 
 `kvk-nl/get-company` · data API · KVK · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

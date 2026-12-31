@@ -1,4 +1,4 @@
-# ComfyUI Registry & Documentation Get Node API: pricing, parameters and code examples
+# ComfyUI Registry & Documentation Node Pack Details API: pricing, parameters and code examples
 
 `comfy/get-node` · data API · ComfyUI Registry & Documentation · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# TMDB Get Season API: pricing, parameters and code examples
+# TMDB Season Episodes and Air Dates API: pricing, parameters and code examples
 
 `tmdb/get-season` · data API · TMDB · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

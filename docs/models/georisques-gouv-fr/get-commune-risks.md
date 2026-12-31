@@ -1,4 +1,4 @@
-# Géorisques Get Commune Risks API: pricing, parameters and code examples
+# Géorisques Commune Risk Profiles API: pricing, parameters and code examples
 
 `georisques-gouv-fr/get-commune-risks` · data API · Géorisques · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

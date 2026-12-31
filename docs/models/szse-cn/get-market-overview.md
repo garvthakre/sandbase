@@ -1,4 +1,4 @@
-# Shenzhen Stock Exchange Get Market Overview API: pricing, parameters and code examples
+# Shenzhen Stock Exchange Market Overview API: pricing, parameters and code examples
 
 `szse-cn/get-market-overview` · data API · Shenzhen Stock Exchange · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

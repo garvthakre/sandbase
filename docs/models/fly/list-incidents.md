@@ -1,4 +1,4 @@
-# Fly.io List Incidents API: pricing, parameters and code examples
+# Fly.io Incidents API: pricing, parameters and code examples
 
 `fly/list-incidents` · data API · Fly.io · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

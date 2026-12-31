@@ -1,4 +1,4 @@
-# pub.dev Get Package Versions API: pricing, parameters and code examples
+# pub.dev Package Versions API: pricing, parameters and code examples
 
 `pub/get-package-versions` · data API · pub.dev · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

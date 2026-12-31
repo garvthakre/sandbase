@@ -1,4 +1,4 @@
-# Freelancer Get Project API: pricing, parameters and code examples
+# Freelancer Project Details API: pricing, parameters and code examples
 
 `freelancer/get-project` · data API · Freelancer · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

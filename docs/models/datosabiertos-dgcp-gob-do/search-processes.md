@@ -1,4 +1,4 @@
-# Dominican Republic DGCP Search Processes API: pricing, parameters and code examples
+# Dominican Republic DGCP Public Tenders API: pricing, parameters and code examples
 
 `datosabiertos-dgcp-gob-do/search-processes` · data API · Dominican Republic DGCP · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

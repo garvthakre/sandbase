@@ -1,4 +1,4 @@
-# Federal Court of Appeal Search Decisions API: pricing, parameters and code examples
+# Federal Court of Appeal Decision Search API: pricing, parameters and code examples
 
 `decisions-fca-caf-gc-ca/search-decisions` · data API · Federal Court of Appeal · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Kirkus Reviews Get Review API: pricing, parameters and code examples
+# Kirkus Reviews Book Review Details API: pricing, parameters and code examples
 
 `kirkusreviews/get-review` · data API · Kirkus Reviews · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

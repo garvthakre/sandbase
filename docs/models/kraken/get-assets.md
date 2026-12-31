@@ -1,4 +1,4 @@
-# Kraken Get Assets API: pricing, parameters and code examples
+# Kraken Asset Details API: pricing, parameters and code examples
 
 `kraken/get-assets` · data API · Kraken · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Glassnode Get Asset API: pricing, parameters and code examples
+# Glassnode Asset Coverage API: pricing, parameters and code examples
 
 `glassnode/get-asset` · data API · Glassnode · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

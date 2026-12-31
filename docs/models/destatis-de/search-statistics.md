@@ -1,4 +1,4 @@
-# Destatis GENESIS-Online Search Statistics API: pricing, parameters and code examples
+# Destatis GENESIS-Online Statistics Search API: pricing, parameters and code examples
 
 `destatis-de/search-statistics` · data API · Destatis GENESIS-Online · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Shenzhen Stock Exchange Search Announcements API: pricing, parameters and code examples
+# Shenzhen Stock Exchange Corporate Announcements API: pricing, parameters and code examples
 
 `szse-cn/search-announcements` · data API · Shenzhen Stock Exchange · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

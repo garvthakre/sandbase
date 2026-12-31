@@ -1,4 +1,4 @@
-# METR Get Article API: pricing, parameters and code examples
+# METR Article Content API: pricing, parameters and code examples
 
 `metr/get-article` · data API · METR · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

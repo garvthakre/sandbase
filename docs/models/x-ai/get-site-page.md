@@ -1,4 +1,4 @@
-# xAI Get Site Page API: pricing, parameters and code examples
+# xAI Website Page Content API: pricing, parameters and code examples
 
 `x-ai/get-site-page` · data API · xAI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

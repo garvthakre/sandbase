@@ -1,4 +1,4 @@
-# gov.br Read Page API: pricing, parameters and code examples
+# gov.br Page Content API: pricing, parameters and code examples
 
 `gov-br/read-page` · data API · gov.br · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

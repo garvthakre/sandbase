@@ -1,4 +1,4 @@
-# n8n List Tags API: pricing, parameters and code examples
+# n8n Forum Tags API: pricing, parameters and code examples
 
 `community-n8n/list-tags` · data API · n8n · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

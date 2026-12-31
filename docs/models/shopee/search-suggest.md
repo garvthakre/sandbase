@@ -1,4 +1,4 @@
-# Shopee Search Suggestions API: pricing, parameters and code examples
+# Shopee Autocomplete Suggestions API: pricing, parameters and code examples
 
 `shopee/search-suggest` · data API · Shopee · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

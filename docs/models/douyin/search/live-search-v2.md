@@ -1,4 +1,4 @@
-# Douyin Live search V2 API: pricing, parameters and code examples
+# Douyin Live Stream Search V2 API: pricing, parameters and code examples
 
 `douyin/search/live-search-v2` · data API · Douyin · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Platforma Zakupowa List Organizations API: pricing, parameters and code examples
+# Platforma Zakupowa Organization Directory API: pricing, parameters and code examples
 
 `platformazakupowa-pl/list-organizations` · data API · Platforma Zakupowa · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

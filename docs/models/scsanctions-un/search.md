@@ -1,4 +1,4 @@
-# UN Security Council Consolidated Search API: pricing, parameters and code examples
+# UN Security Council Consolidated Name Screening API: pricing, parameters and code examples
 
 `scsanctions-un/search` · data API · UN Security Council Consolidated · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

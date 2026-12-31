@@ -1,4 +1,4 @@
-# Spreaker List User Episodes API: pricing, parameters and code examples
+# Spreaker User Episodes API: pricing, parameters and code examples
 
 `spreaker/list-user-episodes` · data API · Spreaker · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

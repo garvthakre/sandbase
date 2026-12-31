@@ -1,4 +1,4 @@
-# itch.io Get Project API: pricing, parameters and code examples
+# itch.io Project Details API: pricing, parameters and code examples
 
 `itch/get-project` · data API · itch.io · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

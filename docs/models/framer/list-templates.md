@@ -1,4 +1,4 @@
-# Framer Marketplace List Templates API: pricing, parameters and code examples
+# Framer Marketplace Templates API: pricing, parameters and code examples
 
 `framer/list-templates` · data API · Framer Marketplace · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

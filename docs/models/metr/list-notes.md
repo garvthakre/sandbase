@@ -1,4 +1,4 @@
-# METR List Notes API: pricing, parameters and code examples
+# METR Technical Notes API: pricing, parameters and code examples
 
 `metr/list-notes` · data API · METR · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

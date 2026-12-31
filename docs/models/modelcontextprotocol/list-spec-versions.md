@@ -1,4 +1,4 @@
-# Model Context Protocol Docs List Spec Versions API: pricing, parameters and code examples
+# Model Context Protocol Docs Specification Versions API: pricing, parameters and code examples
 
 `modelcontextprotocol/list-spec-versions` · data API · Model Context Protocol Docs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

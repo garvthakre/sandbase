@@ -1,4 +1,4 @@
-# RIVM NEVO-online List Food Groups API: pricing, parameters and code examples
+# RIVM NEVO-online Food Groups API: pricing, parameters and code examples
 
 `nevo-online-rivm-nl/list-food-groups` · data API · RIVM NEVO-online · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

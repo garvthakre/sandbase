@@ -1,4 +1,4 @@
-# Football-Data.co.uk Football Fixtures Get Fixtures API: pricing, parameters and code examples
+# Football-Data.co.uk Upcoming Fixtures API: pricing, parameters and code examples
 
 `football-data-co-uk/football-fixtures-get-fixtures` · data API · Football-Data.co.uk · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

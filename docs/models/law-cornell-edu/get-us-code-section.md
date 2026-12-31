@@ -1,4 +1,4 @@
-# Cornell LII Get US Code Section API: pricing, parameters and code examples
+# Cornell LII US Code Section API: pricing, parameters and code examples
 
 `law-cornell-edu/get-us-code-section` · data API · Cornell LII · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

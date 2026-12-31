@@ -1,4 +1,4 @@
-# Federal Court of Appeal Resolve Citation API: pricing, parameters and code examples
+# Federal Court of Appeal Citation Resolution API: pricing, parameters and code examples
 
 `decisions-fca-caf-gc-ca/resolve-citation` · data API · Federal Court of Appeal · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

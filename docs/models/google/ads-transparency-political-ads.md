@@ -1,4 +1,4 @@
-# Google Ads Transparency Election Ads API: pricing, parameters and code examples
+# Google Ads Transparency Political Creatives API: pricing, parameters and code examples
 
 `google/ads-transparency-political-ads` · data API · Google · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

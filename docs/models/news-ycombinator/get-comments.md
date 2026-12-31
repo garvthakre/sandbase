@@ -1,4 +1,4 @@
-# Hacker News Get Comments API: pricing, parameters and code examples
+# Hacker News Discussion Comments API: pricing, parameters and code examples
 
 `news-ycombinator/get-comments` · data API · Hacker News · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

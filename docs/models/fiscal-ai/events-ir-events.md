@@ -1,4 +1,4 @@
-# Fiscal.ai Events Ir Events API: pricing, parameters and code examples
+# Fiscal.ai IR Events API: pricing, parameters and code examples
 
 `fiscal-ai/events-ir-events` · data API · Fiscal.ai · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

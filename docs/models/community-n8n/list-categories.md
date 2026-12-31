@@ -1,4 +1,4 @@
-# n8n List Categories API: pricing, parameters and code examples
+# n8n Forum Categories API: pricing, parameters and code examples
 
 `community-n8n/list-categories` · data API · n8n · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Modal Get Pricing API: pricing, parameters and code examples
+# Modal GPU Compute Pricing API: pricing, parameters and code examples
 
 `modal/get-pricing` · data API · Modal · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

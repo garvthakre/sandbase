@@ -1,4 +1,4 @@
-# Polymarket Search markets, events, and profiles API: pricing, parameters and code examples
+# Polymarket Public Search API: pricing, parameters and code examples
 
 `polymarket/public-search` · data API · Polymarket · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

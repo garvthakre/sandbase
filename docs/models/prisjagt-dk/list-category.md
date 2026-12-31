@@ -1,4 +1,4 @@
-# Prisjagt Denmark List Category API: pricing, parameters and code examples
+# Prisjagt Denmark Category Products API: pricing, parameters and code examples
 
 `prisjagt-dk/list-category` · data API · Prisjagt Denmark · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

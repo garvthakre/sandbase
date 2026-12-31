@@ -1,4 +1,4 @@
-# CMS Medicare Provider Data Search Datasets API: pricing, parameters and code examples
+# CMS Medicare Provider Data Dataset Catalog API: pricing, parameters and code examples
 
 `medicare/search-datasets` · data API · CMS Medicare Provider Data · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

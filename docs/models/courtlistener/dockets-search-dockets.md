@@ -1,4 +1,4 @@
-# CourtListener Dockets Search Dockets API: pricing, parameters and code examples
+# CourtListener Docket Search API: pricing, parameters and code examples
 
 `courtlistener/dockets-search-dockets` · data API · CourtListener · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# NOAA Aviation Weather Center Get Taf API: pricing, parameters and code examples
+# NOAA Aviation Weather Center TAF Forecasts API: pricing, parameters and code examples
 
 `aviationweather/get-taf` · data API · NOAA Aviation Weather Center · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

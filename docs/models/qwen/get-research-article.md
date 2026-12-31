@@ -1,4 +1,4 @@
-# Qwen AI Models & Research Get Research Article API: pricing, parameters and code examples
+# Qwen AI Models & Research Article Details API: pricing, parameters and code examples
 
 `qwen/get-research-article` · data API · Qwen AI Models & Research · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

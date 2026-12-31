@@ -1,4 +1,4 @@
-# METR List Evaluations API: pricing, parameters and code examples
+# METR Evaluation Reports API: pricing, parameters and code examples
 
 `metr/list-evaluations` · data API · METR · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

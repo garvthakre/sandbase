@@ -1,4 +1,4 @@
-# Tripadvisor Search API: pricing, parameters and code examples
+# Tripadvisor Location Search API: pricing, parameters and code examples
 
 `tripadvisor/search` · data API · Tripadvisor · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

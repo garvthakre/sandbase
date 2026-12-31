@@ -1,4 +1,4 @@
-# Releasebot Get Category API: pricing, parameters and code examples
+# Releasebot Category Details API: pricing, parameters and code examples
 
 `releasebot/get-category` · data API · Releasebot · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

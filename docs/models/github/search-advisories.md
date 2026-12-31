@@ -1,4 +1,4 @@
-# GitHub Search Advisories API: pricing, parameters and code examples
+# GitHub Advisory Search API: pricing, parameters and code examples
 
 `github/search-advisories` · data API · GitHub · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

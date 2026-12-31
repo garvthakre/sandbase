@@ -1,4 +1,4 @@
-# Vehicle Data Vehicle Dimensions API: pricing, parameters and code examples
+# Vehicle Data Dimensions API: pricing, parameters and code examples
 
 `vehicle-data/dimensions` · data API · Vehicle Data · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

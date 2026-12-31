@@ -1,4 +1,4 @@
-# IETF Datatracker Get Document API: pricing, parameters and code examples
+# IETF Datatracker Document Details API: pricing, parameters and code examples
 
 `ietf/get-document` · data API · IETF Datatracker · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

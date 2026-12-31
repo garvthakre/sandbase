@@ -1,4 +1,4 @@
-# Virlo List Top Videos API: pricing, parameters and code examples
+# Virlo Top Videos API: pricing, parameters and code examples
 
 `virlo/list-top-videos` · data API · Virlo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

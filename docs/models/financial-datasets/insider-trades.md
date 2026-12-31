@@ -1,4 +1,4 @@
-# Financial Datasets Get Insider Trades API: pricing, parameters and code examples
+# Financial Datasets Insider Trades API: pricing, parameters and code examples
 
 `financial-datasets/insider-trades` · data API · Financial Datasets · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

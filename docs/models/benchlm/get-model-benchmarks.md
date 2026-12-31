@@ -1,4 +1,4 @@
-# BenchLM Get Model Benchmarks API: pricing, parameters and code examples
+# BenchLM Model Benchmarks API: pricing, parameters and code examples
 
 `benchlm/get-model-benchmarks` · data API · BenchLM · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

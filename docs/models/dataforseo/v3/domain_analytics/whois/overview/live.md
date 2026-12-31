@@ -1,4 +1,4 @@
-# DataForSEO Whois Overview with Site Metrics API: pricing, parameters and code examples
+# DataForSEO WHOIS Overview with Site Metrics API: pricing, parameters and code examples
 
 `dataforseo/v3/domain_analytics/whois/overview/live` · data API · DataForSEO · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

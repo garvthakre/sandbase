@@ -1,4 +1,4 @@
-# OzBargain List Deals API: pricing, parameters and code examples
+# OzBargain Deal Listings API: pricing, parameters and code examples
 
 `ozbargain-com-au/list-deals` · data API · OzBargain · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

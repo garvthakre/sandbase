@@ -1,4 +1,4 @@
-# RS Components products Get Product API: pricing, parameters and code examples
+# RS Components products Item Details API: pricing, parameters and code examples
 
 `rs-online/get-product` · data API · RS Components products · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

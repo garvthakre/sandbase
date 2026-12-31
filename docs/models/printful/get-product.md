@@ -1,4 +1,4 @@
-# Printful Print-on-Demand Catalog Get Product API: pricing, parameters and code examples
+# Printful Print-on-Demand Catalog Product Details API: pricing, parameters and code examples
 
 `printful/get-product` · data API · Printful Print-on-Demand Catalog · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

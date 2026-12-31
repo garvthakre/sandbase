@@ -1,4 +1,4 @@
-# Deutsche Bundesbank Statistics & List Publications API: pricing, parameters and code examples
+# Deutsche Bundesbank Statistics & Publications API: pricing, parameters and code examples
 
 `bundesbank-de/list-publications` · data API · Deutsche Bundesbank Statistics & · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

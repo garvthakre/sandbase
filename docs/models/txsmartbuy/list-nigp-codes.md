@@ -1,4 +1,4 @@
-# Texas SmartBuy ESBD List Nigp Codes API: pricing, parameters and code examples
+# Texas SmartBuy ESBD NIGP Codes API: pricing, parameters and code examples
 
 `txsmartbuy/list-nigp-codes` · data API · Texas SmartBuy ESBD · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

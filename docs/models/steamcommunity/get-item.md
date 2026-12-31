@@ -1,4 +1,4 @@
-# Steam Community Get Item API: pricing, parameters and code examples
+# Steam Community Workshop Item Details API: pricing, parameters and code examples
 
 `steamcommunity/get-item` · data API · Steam Community · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

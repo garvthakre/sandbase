@@ -1,4 +1,4 @@
-# PS Auction Get Filters API: pricing, parameters and code examples
+# PS Auction Filter Options API: pricing, parameters and code examples
 
 `psauction-se/get-filters` · data API · PS Auction · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

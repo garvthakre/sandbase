@@ -1,4 +1,4 @@
-# Amazon Spain Search API: pricing, parameters and code examples
+# Amazon Spain Keyword Search API: pricing, parameters and code examples
 
 `amazon-es/search` · data API · Amazon Spain · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

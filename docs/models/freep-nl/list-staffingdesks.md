@@ -1,4 +1,4 @@
-# Freep List Staffingdesks API: pricing, parameters and code examples
+# Freep Staffing Desks API: pricing, parameters and code examples
 
 `freep-nl/list-staffingdesks` · data API · Freep · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

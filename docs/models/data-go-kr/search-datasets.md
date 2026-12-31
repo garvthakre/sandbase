@@ -1,4 +1,4 @@
-# Korean National Open Data Portal Search Datasets API: pricing, parameters and code examples
+# Korean National Open Data Portal Dataset Search API: pricing, parameters and code examples
 
 `data-go-kr/search-datasets` · data API · Korean National Open Data Portal · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

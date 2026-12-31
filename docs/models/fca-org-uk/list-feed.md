@@ -1,4 +1,4 @@
-# UK Financial Conduct Authority List Feed API: pricing, parameters and code examples
+# UK Financial Conduct Authority Publications Feed API: pricing, parameters and code examples
 
 `fca-org-uk/list-feed` · data API · UK Financial Conduct Authority · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

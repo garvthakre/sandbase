@@ -1,4 +1,4 @@
-# IP Australia Get Trademark API: pricing, parameters and code examples
+# IP Australia Trademark Details API: pricing, parameters and code examples
 
 `search-ipaustralia-gov-au/get-trademark` · data API · IP Australia · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

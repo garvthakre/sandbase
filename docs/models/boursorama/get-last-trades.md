@@ -1,4 +1,4 @@
-# Boursorama Get Last Trades API: pricing, parameters and code examples
+# Boursorama Recent Trades API: pricing, parameters and code examples
 
 `boursorama/get-last-trades` · data API · Boursorama · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

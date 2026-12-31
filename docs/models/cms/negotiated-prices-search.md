@@ -1,4 +1,4 @@
-# CMS Medicare Drug Prices Negotiated Prices Search API: pricing, parameters and code examples
+# CMS Medicare Drug Prices Negotiated Rates Search API: pricing, parameters and code examples
 
 `cms/negotiated-prices-search` · data API · CMS Medicare Drug Prices · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

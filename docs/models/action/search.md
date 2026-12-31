@@ -1,4 +1,4 @@
-# Action Search API: pricing, parameters and code examples
+# Action Product Search API: pricing, parameters and code examples
 
 `action/search` · data API · Action · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

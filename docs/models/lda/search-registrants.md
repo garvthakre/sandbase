@@ -1,4 +1,4 @@
-# Lobbying Disclosure Act filings Search Registrants API: pricing, parameters and code examples
+# Lobbying Disclosure Act filings Registrant Search API: pricing, parameters and code examples
 
 `lda/search-registrants` · data API · Lobbying Disclosure Act filings · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Discount Tire Search API: pricing, parameters and code examples
+# Discount Tire Product Search API: pricing, parameters and code examples
 
 `discounttire/search` · data API · Discount Tire · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

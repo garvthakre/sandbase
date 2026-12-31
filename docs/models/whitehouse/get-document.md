@@ -1,4 +1,4 @@
-# The White House Presidential Get Document API: pricing, parameters and code examples
+# The White House Presidential Document Text API: pricing, parameters and code examples
 
 `whitehouse/get-document` · data API · The White House Presidential · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

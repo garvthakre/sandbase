@@ -1,4 +1,4 @@
-# Bible Hub Get Verse Commentaries API: pricing, parameters and code examples
+# Bible Hub Verse Commentaries API: pricing, parameters and code examples
 
 `biblehub/get-verse-commentaries` · data API · Bible Hub · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

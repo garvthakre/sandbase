@@ -1,4 +1,4 @@
-# ATS Job Boards Job Posting Details API: pricing, parameters and code examples
+# ATS Job Boards Posting Details API: pricing, parameters and code examples
 
 `ats-jobs/job-detail` · data API · ATS Job Boards · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

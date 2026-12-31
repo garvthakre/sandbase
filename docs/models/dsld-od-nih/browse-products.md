@@ -1,4 +1,4 @@
-# NIH DSLD Browse Products API: pricing, parameters and code examples
+# NIH DSLD Product Directory API: pricing, parameters and code examples
 
 `dsld-od-nih/browse-products` · data API · NIH DSLD · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

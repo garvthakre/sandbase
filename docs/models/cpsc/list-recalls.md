@@ -1,4 +1,4 @@
-# CPSC List Recalls API: pricing, parameters and code examples
+# CPSC Recall Listings API: pricing, parameters and code examples
 
 `cpsc/list-recalls` · data API · CPSC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# iQIYI Search Suggestions API: pricing, parameters and code examples
+# iQIYI Autocomplete Suggestions API: pricing, parameters and code examples
 
 `iqiyi/search-suggest` · data API · iQIYI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

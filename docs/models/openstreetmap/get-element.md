@@ -1,4 +1,4 @@
-# OpenStreetMap Get Element API: pricing, parameters and code examples
+# OpenStreetMap Element Details API: pricing, parameters and code examples
 
 `openstreetmap/get-element` · data API · OpenStreetMap · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

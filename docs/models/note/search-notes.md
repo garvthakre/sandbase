@@ -1,4 +1,4 @@
-# note.com Search Notes API: pricing, parameters and code examples
+# note.com Article Search API: pricing, parameters and code examples
 
 `note/search-notes` · data API · note.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

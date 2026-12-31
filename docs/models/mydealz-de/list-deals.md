@@ -1,4 +1,4 @@
-# mydealz List Deals API: pricing, parameters and code examples
+# mydealz Current Deals API: pricing, parameters and code examples
 
 `mydealz-de/list-deals` · data API · mydealz · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

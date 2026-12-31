@@ -1,4 +1,4 @@
-# Poly Haven List Categories API: pricing, parameters and code examples
+# Poly Haven Asset Categories API: pricing, parameters and code examples
 
 `polyhaven/list-categories` · data API · Poly Haven · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

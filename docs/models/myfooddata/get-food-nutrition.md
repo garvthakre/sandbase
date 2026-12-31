@@ -1,4 +1,4 @@
-# MyFoodData Get Food Nutrition API: pricing, parameters and code examples
+# MyFoodData Nutrition Profile API: pricing, parameters and code examples
 
 `myfooddata/get-food-nutrition` · data API · MyFoodData · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

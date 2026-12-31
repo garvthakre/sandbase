@@ -1,4 +1,4 @@
-# BFI Collections Search Get Record API: pricing, parameters and code examples
+# BFI Collections Search Record Details API: pricing, parameters and code examples
 
 `collections-search-bfi-org-uk/get-record` · data API · BFI Collections Search · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

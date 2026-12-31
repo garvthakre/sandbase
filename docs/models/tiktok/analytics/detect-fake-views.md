@@ -1,4 +1,4 @@
-# Detect fake views in video API: pricing, parameters and code examples
+# TikTok Video Fake View Detection API: pricing, parameters and code examples
 
 `tiktok/analytics/detect-fake-views` · data API · TikTok · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# RockAuto Get Part Detail API: pricing, parameters and code examples
+# RockAuto Part Details API: pricing, parameters and code examples
 
 `rockauto/get-part-detail` · data API · RockAuto · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

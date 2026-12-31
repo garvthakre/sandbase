@@ -1,4 +1,4 @@
-# StubHub Search API: pricing, parameters and code examples
+# StubHub Event Search API: pricing, parameters and code examples
 
 `stubhub/search` · data API · StubHub · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

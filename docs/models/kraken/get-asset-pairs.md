@@ -1,4 +1,4 @@
-# Kraken Get Asset Pairs API: pricing, parameters and code examples
+# Kraken Tradable Asset Pairs API: pricing, parameters and code examples
 
 `kraken/get-asset-pairs` · data API · Kraken · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

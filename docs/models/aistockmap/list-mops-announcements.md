@@ -1,4 +1,4 @@
-# Aistockmap List Mops Announcements API: pricing, parameters and code examples
+# Aistockmap MOPS Announcements API: pricing, parameters and code examples
 
 `aistockmap/list-mops-announcements` · data API · Aistockmap · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

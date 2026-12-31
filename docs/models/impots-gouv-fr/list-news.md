@@ -1,4 +1,4 @@
-# impots.gouv.fr List News API: pricing, parameters and code examples
+# impots.gouv.fr News and Announcements API: pricing, parameters and code examples
 
 `impots-gouv-fr/list-news` · data API · impots.gouv.fr · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

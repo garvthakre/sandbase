@@ -1,4 +1,4 @@
-# Priority Pass List Country Airports API: pricing, parameters and code examples
+# Priority Pass Country Airports API: pricing, parameters and code examples
 
 `prioritypass/list-country-airports` · data API · Priority Pass · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

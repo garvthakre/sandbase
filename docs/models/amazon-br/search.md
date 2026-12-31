@@ -1,4 +1,4 @@
-# Amazon Brazil Search API: pricing, parameters and code examples
+# Amazon Brazil Product Search API: pricing, parameters and code examples
 
 `amazon-br/search` · data API · Amazon Brazil · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Trendyol Search Filters API: pricing, parameters and code examples
+# Trendyol Product Search Filters API: pricing, parameters and code examples
 
 `trendyol/search-facets` · data API · Trendyol · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

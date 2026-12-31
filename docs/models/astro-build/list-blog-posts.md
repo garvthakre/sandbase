@@ -1,4 +1,4 @@
-# Astro List Blog Posts API: pricing, parameters and code examples
+# Astro Blog Posts API: pricing, parameters and code examples
 
 `astro-build/list-blog-posts` · data API · Astro · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

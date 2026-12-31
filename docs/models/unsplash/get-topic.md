@@ -1,4 +1,4 @@
-# Unsplash Get Topic API: pricing, parameters and code examples
+# Unsplash Topic Details API: pricing, parameters and code examples
 
 `unsplash/get-topic` · data API · Unsplash · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

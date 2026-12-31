@@ -1,4 +1,4 @@
-# Asian Development Bank List Procurement Notices API: pricing, parameters and code examples
+# Asian Development Bank Procurement Notices API: pricing, parameters and code examples
 
 `adb/list-procurement-notices` · data API · Asian Development Bank · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

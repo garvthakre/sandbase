@@ -1,4 +1,4 @@
-# Blocket Search Cars API: pricing, parameters and code examples
+# Blocket Car Search API: pricing, parameters and code examples
 
 `blocket-se/search-cars` · data API · Blocket · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

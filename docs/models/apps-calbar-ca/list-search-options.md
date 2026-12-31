@@ -1,4 +1,4 @@
-# State Bar of California List Search Options API: pricing, parameters and code examples
+# State Bar of California Attorney Search Options API: pricing, parameters and code examples
 
 `apps-calbar-ca/list-search-options` · data API · State Bar of California · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

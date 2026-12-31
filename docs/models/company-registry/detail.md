@@ -1,4 +1,4 @@
-# Company Registry Company Record API: pricing, parameters and code examples
+# Company Registry Entity Profile by ID API: pricing, parameters and code examples
 
 `company-registry/detail` · data API · Company Registry · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

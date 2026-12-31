@@ -1,4 +1,4 @@
-# PriceCharting Get Product API: pricing, parameters and code examples
+# PriceCharting Product Details API: pricing, parameters and code examples
 
 `pricecharting/get-product` · data API · PriceCharting · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

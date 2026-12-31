@@ -1,4 +1,4 @@
-# GitHub Search Users API: pricing, parameters and code examples
+# GitHub User Search API: pricing, parameters and code examples
 
 `github/search-users` · data API · GitHub · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

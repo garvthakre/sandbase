@@ -1,4 +1,4 @@
-# Recreation.gov Search API: pricing, parameters and code examples
+# Recreation.gov Facility Search API: pricing, parameters and code examples
 
 `recreation/search` · data API · Recreation.gov · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Brazil Federal Legislation Get Constitution API: pricing, parameters and code examples
+# Brazil Federal Legislation Constitution Text API: pricing, parameters and code examples
 
 `planalto-gov-br/get-constitution` · data API · Brazil Federal Legislation · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

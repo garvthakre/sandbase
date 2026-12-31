@@ -1,6 +1,6 @@
 # SandBase model and API catalog
 
-8567 capabilities · generated 2026-12-30T12:32:20Z
+8567 capabilities · generated 2026-12-31T00:43:26Z
 
 Search by task or browse a range of IDs for parameters, prices and code examples.
 
@@ -10,7 +10,7 @@ Search by task or browse a range of IDs for parameters, prices and code examples
 
 [Browse by platform](platforms/README.md) · [Search offline](guides/offline-catalog.md) · [Data APIs with a shared allowance](browse/free-quota.md)
 
-[Compare text costs](https://sandbaseai.github.io/cli/text-cost/?input=1000&output=200#compare&catalog=2026-12-30T12%3A32%3A20Z) · [比较文本费用](https://sandbaseai.github.io/cli/zh/text-cost/?input=1000&output=200#compare&catalog=2026-12-30T12%3A32%3A20Z) · 1,000 input + 200 output tokens per request. Edit both counts in the calculator.
+[Compare text costs](https://sandbaseai.github.io/cli/text-cost/?input=1000&output=200#compare&catalog=2026-12-31T00%3A43%3A26Z) · [比较文本费用](https://sandbaseai.github.io/cli/zh/text-cost/?input=1000&output=200#compare&catalog=2026-12-31T00%3A43%3A26Z) · 1,000 input + 200 output tokens per request. Edit both counts in the calculator.
 
 Filter language models by capability. Counts exclude upcoming listings.
 
@@ -18,16 +18,16 @@ Filter language models by capability. Counts exclude upcoming listings.
 
 [推理 (117)](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=%E6%8E%A8%E7%90%86) · [视觉 (110)](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=%E8%A7%86%E8%A7%89) · [函数调用 (117)](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=%E5%87%BD%E6%95%B0%E8%B0%83%E7%94%A8) · [结构化输出 (116)](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=%E7%BB%93%E6%9E%84%E5%8C%96%E8%BE%93%E5%87%BA) · [音频输入 (19)](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=%E9%9F%B3%E9%A2%91%E8%BE%93%E5%85%A5)
 
-- [api](#api) (7680)
+- [api](#api) (7678)
 - [audio](#audio) (171)
 - [embedding](#embedding) (2)
-- [image](#image) (253)
+- [image](#image) (255)
 - [llm](#llm) (134)
 - [video](#video) (327)
 
 ## api
 
-[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1882 of 7680)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
+[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1881 of 7678)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
 
 - [`1688/category/info` to `ahrefs/keywords-explorer-search-suggestions`](browse/api-1.md) (150)
 - [`ahrefs/keywords-explorer-volume-by-country` to `amazon-com-mx/product`](browse/api-2.md) (150)
@@ -63,24 +63,24 @@ Filter language models by capability. Counts exclude upcoming listings.
 - [`nfl/schedule` to `oecd/suggest`](browse/api-32.md) (150)
 - [`ofac/entity` to `osf/search-nodes`](browse/api-33.md) (150)
 - [`osf/search-preprints` to `patchstack/latest-advisories`](browse/api-34.md) (150)
-- [`patchstack/product-vulnerabilities` to `poe2db-tw/get-entity`](browse/api-35.md) (150)
-- [`poe2db-tw/list-patch-notes` to `psauction-se/suggest`](browse/api-36.md) (150)
-- [`ptt/board-categories` to `reddit/app/user-posts`](browse/api-37.md) (150)
-- [`reddit/app/user-profile` to `sat-gob-mx/search`](browse/api-38.md) (150)
-- [`sat-gob-mx/tax-calendar` to `senate/list-roll-call-votes`](browse/api-39.md) (150)
-- [`senate/list-senators` to `soundcloud/search`](browse/api-40.md) (150)
-- [`soundcloud/search-albums` to `substack/search`](browse/api-41.md) (150)
-- [`successfactors/get-job` to `the-numbers/search-movies`](browse/api-42.md) (150)
-- [`the-numbers/top-movies` to `tiktok/creator/showcase-product-list`](browse/api-43.md) (150)
-- [`tiktok/creator/video-analytics-summary` to `trademarks-ipo-gov-uk/search-owners`](browse/api-44.md) (150)
-- [`trader-joes/product` to `twitter/web/user-followings`](browse/api-45.md) (150)
-- [`twitter/web/user-live-status` to `vast/get-doc`](browse/api-46.md) (150)
-- [`vast/gpu-pricing-summary` to `wechat-channels/bound-channel`](browse/api-47.md) (150)
-- [`wechat-channels/convert-export-id` to `whole-foods/search`](browse/api-48.md) (150)
-- [`wikidata/entity-summary` to `xiaohongshu/app-v2/product-recommendations`](browse/api-49.md) (150)
-- [`xiaohongshu/app-v2/product-review-overview` to `youtube/channel-videos`](browse/api-50.md) (150)
-- [`youtube/comment-replies` to `zhuanzhuan/seller-items`](browse/api-51.md) (150)
-- [`zhuanzhuan/trending-searches` to `zumper/trend`](browse/api-52.md) (30)
+- [`patchstack/product-vulnerabilities` to `poe2db-tw/list-patch-notes`](browse/api-35.md) (150)
+- [`poe2db-tw/search-database` to `ptt/board-posts`](browse/api-36.md) (150)
+- [`ptt/comments` to `reddit/app/user-trophies`](browse/api-37.md) (150)
+- [`reddit/comment` to `sat-gob-mx/tramite`](browse/api-38.md) (150)
+- [`savings/list-category-coupons` to `sephora/category-products`](browse/api-39.md) (150)
+- [`sephora/get-product` to `soundcloud/search-playlists`](browse/api-40.md) (150)
+- [`soundcloud/search-users` to `successfactors/search-jobs`](browse/api-41.md) (150)
+- [`sunat-gob-pe/get-daily-exchange-rate` to `thomasnet/company`](browse/api-42.md) (150)
+- [`thomasnet/search` to `tiktok/creator/video-associated-product-list`](browse/api-43.md) (150)
+- [`tiktok/creator/video-audience-stats` to `trader-joes/search`](browse/api-44.md) (150)
+- [`tradera/categories` to `twitter/web/user-media`](browse/api-45.md) (150)
+- [`twitter/web/user-post-tweet` to `vast/search-docs`](browse/api-46.md) (150)
+- [`vast/search-gpu-offers` to `wechat-channels/search-account`](browse/api-47.md) (150)
+- [`wechat-channels/search-video` to `wikidata/find-by-external-id`](browse/api-48.md) (150)
+- [`wikidata/fulltext-search` to `xiaohongshu/app-v2/product-reviews`](browse/api-49.md) (150)
+- [`xiaohongshu/app-v2/search-groups` to `youtube/community-post`](browse/api-50.md) (150)
+- [`youtube/followers` to `zillow/agent-profile`](browse/api-51.md) (150)
+- [`zillow/agents` to `zumper/trend`](browse/api-52.md) (28)
 
 ## audio
 
@@ -101,12 +101,12 @@ Filter language models by capability. Counts exclude upcoming listings.
 
 ## image
 
-[Search all image models](https://sandbaseai.github.io/cli/catalog/#filters=type=image) · [Compare USD per call (71 of 253)](https://sandbaseai.github.io/cli/catalog/#filters=type=image&sort=call)
+[Search all image models](https://sandbaseai.github.io/cli/catalog/#filters=type=image) · [Compare USD per call (71 of 255)](https://sandbaseai.github.io/cli/catalog/#filters=type=image&sort=call)
 
 [Choose an image or video model](guides/media-selection.md) · [选择图片或视频模型](guides/media-selection.zh-CN.md)
 
 - [`alibaba/qwen-image-2` to `midjourney/midjourney-v7/upscale`](browse/image-1.md) (150)
-- [`midjourney/midjourney-v7/variation` to `z-image/turbo`](browse/image-2.md) (103)
+- [`midjourney/midjourney-v7/variation` to `z-image/turbo`](browse/image-2.md) (105)
 
 ## llm
 

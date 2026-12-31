@@ -1,4 +1,4 @@
-# Advance Auto Parts Search API: pricing, parameters and code examples
+# Advance Auto Parts Catalog Search API: pricing, parameters and code examples
 
 `advance-auto-parts/search` · data API · Advance Auto Parts · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

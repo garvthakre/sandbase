@@ -1,4 +1,4 @@
-# BenchLM Search Models API: pricing, parameters and code examples
+# BenchLM Model Search API: pricing, parameters and code examples
 
 `benchlm/search-models` · data API · BenchLM · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

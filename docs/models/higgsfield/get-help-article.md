@@ -1,4 +1,4 @@
-# Higgsfield Get Help Article API: pricing, parameters and code examples
+# Higgsfield Help Article API: pricing, parameters and code examples
 
 `higgsfield/get-help-article` · data API · Higgsfield · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

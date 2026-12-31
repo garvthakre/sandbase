@@ -1,4 +1,4 @@
-# DaFont Browse Fonts API: pricing, parameters and code examples
+# DaFont Font Catalog API: pricing, parameters and code examples
 
 `dafont/browse-fonts` · data API · DaFont · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

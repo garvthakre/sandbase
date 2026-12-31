@@ -1,4 +1,4 @@
-# OECD Get Dataset API: pricing, parameters and code examples
+# OECD Dataset Structure API: pricing, parameters and code examples
 
 `oecd/get-dataset` · data API · OECD · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

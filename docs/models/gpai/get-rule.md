@@ -1,4 +1,4 @@
-# 公拍网 auctions Get Rule API: pricing, parameters and code examples
+# 公拍网 auctions Rule Details API: pricing, parameters and code examples
 
 `gpai/get-rule` · data API · 公拍网 auctions · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

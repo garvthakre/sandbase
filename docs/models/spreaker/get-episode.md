@@ -1,4 +1,4 @@
-# Spreaker Get Episode API: pricing, parameters and code examples
+# Spreaker Episode Details API: pricing, parameters and code examples
 
 `spreaker/get-episode` · data API · Spreaker · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

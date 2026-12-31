@@ -1,4 +1,4 @@
-# EU Clinical Trials Search API: pricing, parameters and code examples
+# EU Clinical Trials Study Search API: pricing, parameters and code examples
 
 `euclinicaltrials-eu/search` · data API · EU Clinical Trials · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# DIAN Colombia List Draft Regulations API: pricing, parameters and code examples
+# DIAN Colombia Draft Regulations API: pricing, parameters and code examples
 
 `dian-gov/list-draft-regulations` · data API · DIAN Colombia · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

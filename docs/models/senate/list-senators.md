@@ -1,4 +1,4 @@
-# US Senate List Senators API: pricing, parameters and code examples
+# US Senate Current Senators API: pricing, parameters and code examples
 
 `senate/list-senators` · data API · US Senate · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

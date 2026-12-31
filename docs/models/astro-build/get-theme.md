@@ -1,4 +1,4 @@
-# Astro Get Theme API: pricing, parameters and code examples
+# Astro Theme Details API: pricing, parameters and code examples
 
 `astro-build/get-theme` · data API · Astro · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

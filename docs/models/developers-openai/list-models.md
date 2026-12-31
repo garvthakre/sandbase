@@ -1,4 +1,4 @@
-# OpenAI List Models API: pricing, parameters and code examples
+# OpenAI Model Catalog API: pricing, parameters and code examples
 
 `developers-openai/list-models` · data API · OpenAI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

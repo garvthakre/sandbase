@@ -1,4 +1,4 @@
-# Environment and Climate Change Climate Normals API: pricing, parameters and code examples
+# Environment and Climate Change Weather Normals API: pricing, parameters and code examples
 
 `api-weather-gc-ca/climate-normals` · data API · Environment and Climate Change · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

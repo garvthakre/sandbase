@@ -1,4 +1,4 @@
-# Comite Gestor do IBS List News API: pricing, parameters and code examples
+# Comite Gestor do IBS News and Updates API: pricing, parameters and code examples
 
 `cgibs-gov-br/list-news` · data API · Comite Gestor do IBS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

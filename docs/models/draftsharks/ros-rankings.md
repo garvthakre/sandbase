@@ -1,4 +1,4 @@
-# Draft Sharks NFL rankings Ros Rankings API: pricing, parameters and code examples
+# Draft Sharks NFL rankings Rest-of-Season Values API: pricing, parameters and code examples
 
 `draftsharks/ros-rankings` · data API · Draft Sharks NFL rankings · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

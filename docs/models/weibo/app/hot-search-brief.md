@@ -1,4 +1,4 @@
-# Weibo Hot search brief API: pricing, parameters and code examples
+# Weibo Hot Search Brief API: pricing, parameters and code examples
 
 `weibo/app/hot-search-brief` · data API · Weibo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# ArcGIS Query Layer API: pricing, parameters and code examples
+# ArcGIS Layer Features API: pricing, parameters and code examples
 
 `arcgis/query-layer` · data API · ArcGIS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

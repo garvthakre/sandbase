@@ -1,4 +1,4 @@
-# Product Hunt Get Leaderboard API: pricing, parameters and code examples
+# Product Hunt Leaderboard API: pricing, parameters and code examples
 
 `producthunt/get-leaderboard` · data API · Product Hunt · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

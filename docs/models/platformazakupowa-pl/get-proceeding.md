@@ -1,4 +1,4 @@
-# Platforma Zakupowa Get Proceeding API: pricing, parameters and code examples
+# Platforma Zakupowa Proceeding Details API: pricing, parameters and code examples
 
 `platformazakupowa-pl/get-proceeding` · data API · Platforma Zakupowa · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

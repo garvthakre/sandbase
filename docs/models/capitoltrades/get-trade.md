@@ -1,4 +1,4 @@
-# Capitol Trades Get Trade API: pricing, parameters and code examples
+# Capitol Trades Trade Details API: pricing, parameters and code examples
 
 `capitoltrades/get-trade` · data API · Capitol Trades · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Dell Search Products API: pricing, parameters and code examples
+# Dell Product Search API: pricing, parameters and code examples
 
 `dell/search-products` · data API · Dell · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

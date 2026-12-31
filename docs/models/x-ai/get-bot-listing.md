@@ -1,4 +1,4 @@
-# xAI Get Bot Listing API: pricing, parameters and code examples
+# xAI Marketplace Bot Details API: pricing, parameters and code examples
 
 `x-ai/get-bot-listing` · data API · xAI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

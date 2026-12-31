@@ -1,4 +1,4 @@
-# FINN.no Search Cars API: pricing, parameters and code examples
+# FINN.no Car Search API: pricing, parameters and code examples
 
 `finn-no/search-cars` · data API · FINN.no · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

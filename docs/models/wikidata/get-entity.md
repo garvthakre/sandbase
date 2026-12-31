@@ -1,4 +1,4 @@
-# Wikidata Get Entity API: pricing, parameters and code examples
+# Wikidata Entity Details API: pricing, parameters and code examples
 
 `wikidata/get-entity` · data API · Wikidata · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Yr Search Locations API: pricing, parameters and code examples
+# Yr Location Search API: pricing, parameters and code examples
 
 `yr-no/search-locations` · data API · Yr · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

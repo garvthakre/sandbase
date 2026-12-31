@@ -1,4 +1,4 @@
-# ElevenLabs List Models API: pricing, parameters and code examples
+# ElevenLabs Model Catalog API: pricing, parameters and code examples
 
 `elevenlabs/list-models` · data API · ElevenLabs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

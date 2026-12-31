@@ -1,4 +1,4 @@
-# Steel City Collectibles List Category API: pricing, parameters and code examples
+# Steel City Collectibles Category Listings API: pricing, parameters and code examples
 
 `steelcitycollectibles/list-category` · data API · Steel City Collectibles · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

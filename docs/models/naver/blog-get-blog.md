@@ -1,4 +1,4 @@
-# Naver Blog Get Blog API: pricing, parameters and code examples
+# Naver Blog Details API: pricing, parameters and code examples
 
 `naver/blog-get-blog` · data API · Naver · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

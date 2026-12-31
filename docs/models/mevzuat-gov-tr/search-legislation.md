@@ -1,4 +1,4 @@
-# Mevzuat Turkey Search Legislation API: pricing, parameters and code examples
+# Mevzuat Turkey Legislation Search API: pricing, parameters and code examples
 
 `mevzuat-gov-tr/search-legislation` · data API · Mevzuat Turkey · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

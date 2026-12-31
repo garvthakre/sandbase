@@ -1,4 +1,4 @@
-# RunPod Get Doc API: pricing, parameters and code examples
+# RunPod Document Content API: pricing, parameters and code examples
 
 `runpod/get-doc` · data API · RunPod · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

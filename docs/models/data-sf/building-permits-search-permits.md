@@ -1,4 +1,4 @@
-# DataSF Building Permits Search Permits API: pricing, parameters and code examples
+# DataSF Building Permit Search API: pricing, parameters and code examples
 
 `data-sf/building-permits-search-permits` · data API · DataSF · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

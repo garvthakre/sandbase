@@ -1,4 +1,4 @@
-# Vercel Get AI Gateway Model API: pricing, parameters and code examples
+# Vercel AI Gateway Model Details API: pricing, parameters and code examples
 
 `vercel/get-ai-gateway-model` · data API · Vercel · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

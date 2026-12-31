@@ -1,4 +1,4 @@
-# Framer Marketplace List Plugins API: pricing, parameters and code examples
+# Framer Marketplace Plugins API: pricing, parameters and code examples
 
 `framer/list-plugins` · data API · Framer Marketplace · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

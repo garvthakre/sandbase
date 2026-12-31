@@ -1,4 +1,4 @@
-# data.gov.au List Organizations API: pricing, parameters and code examples
+# data.gov.au Organization Directory API: pricing, parameters and code examples
 
 `data-gov-au/list-organizations` · data API · data.gov.au · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# CBC News Search Articles API: pricing, parameters and code examples
+# CBC News Article Search API: pricing, parameters and code examples
 
 `cbc-ca/search-articles` · data API · CBC News · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

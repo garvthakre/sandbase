@@ -1,4 +1,4 @@
-# Polymarket List tags API: pricing, parameters and code examples
+# Polymarket Tags API: pricing, parameters and code examples
 
 `polymarket/tags` · data API · Polymarket · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

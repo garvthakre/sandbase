@@ -1,4 +1,4 @@
-# Trustpilot Search Companies API: pricing, parameters and code examples
+# Trustpilot Company Search API: pricing, parameters and code examples
 
 `trustpilot/search-companies` · data API · Trustpilot · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

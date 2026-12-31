@@ -1,4 +1,4 @@
-# OP.GG List Summoner Matches API: pricing, parameters and code examples
+# OP.GG Summoner Matches API: pricing, parameters and code examples
 
 `op-gg/list-summoner-matches` · data API · OP.GG · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

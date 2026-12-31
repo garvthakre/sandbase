@@ -1,4 +1,4 @@
-# Harris County Clerk List Instrument Types API: pricing, parameters and code examples
+# Harris County Clerk Instrument Type Codes API: pricing, parameters and code examples
 
 `cclerk-hctx/list-instrument-types` · data API · Harris County Clerk · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Godot Engine List Releases API: pricing, parameters and code examples
+# Godot Engine Releases API: pricing, parameters and code examples
 
 `godotengine/list-releases` · data API · Godot Engine · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

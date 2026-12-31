@@ -1,4 +1,4 @@
-# Colorado Secretary of State Search API: pricing, parameters and code examples
+# Colorado Secretary of State Entity Search API: pricing, parameters and code examples
 
 `sos-state-co-us/search` · data API · Colorado Secretary of State · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

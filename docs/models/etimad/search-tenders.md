@@ -1,4 +1,4 @@
-# Etimad Tenders Search Tenders API: pricing, parameters and code examples
+# Etimad Tender Search API: pricing, parameters and code examples
 
 `etimad/search-tenders` · data API · Etimad · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

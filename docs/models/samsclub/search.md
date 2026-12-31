@@ -1,4 +1,4 @@
-# Sam's Club Search API: pricing, parameters and code examples
+# Sam's Club Product Search API: pricing, parameters and code examples
 
 `samsclub/search` · data API · Sam's Club · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

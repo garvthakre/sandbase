@@ -1,4 +1,4 @@
-# Joongna Search API: pricing, parameters and code examples
+# Joongna Used Goods Search API: pricing, parameters and code examples
 
 `web-joongna/search` · data API · Joongna · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

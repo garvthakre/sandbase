@@ -1,4 +1,4 @@
-# Kirkus Reviews Get Author API: pricing, parameters and code examples
+# Kirkus Reviews Author Bibliography API: pricing, parameters and code examples
 
 `kirkusreviews/get-author` · data API · Kirkus Reviews · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

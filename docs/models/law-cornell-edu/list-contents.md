@@ -1,4 +1,4 @@
-# Cornell LII List Contents API: pricing, parameters and code examples
+# Cornell LII Code Table of Contents API: pricing, parameters and code examples
 
 `law-cornell-edu/list-contents` · data API · Cornell LII · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

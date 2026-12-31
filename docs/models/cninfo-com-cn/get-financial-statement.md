@@ -1,4 +1,4 @@
-# Cninfo Get Financial Statement API: pricing, parameters and code examples
+# Cninfo Financial Statements API: pricing, parameters and code examples
 
 `cninfo-com-cn/get-financial-statement` · data API · Cninfo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

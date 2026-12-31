@@ -1,4 +1,4 @@
-# European Union Official Portal Search Datasets API: pricing, parameters and code examples
+# European Union Official Portal Dataset Search API: pricing, parameters and code examples
 
 `europa-eu/search-datasets` · data API · European Union Official Portal · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

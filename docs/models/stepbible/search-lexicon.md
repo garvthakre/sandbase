@@ -1,4 +1,4 @@
-# STEP Bible Search Lexicon API: pricing, parameters and code examples
+# STEP Bible Lexicon Search API: pricing, parameters and code examples
 
 `stepbible/search-lexicon` · data API · STEP Bible · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

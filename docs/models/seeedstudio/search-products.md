@@ -1,4 +1,4 @@
-# Seeed Studio IoT & Search Products API: pricing, parameters and code examples
+# Seeed Studio IoT & Product Search API: pricing, parameters and code examples
 
 `seeedstudio/search-products` · data API · Seeed Studio IoT & · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

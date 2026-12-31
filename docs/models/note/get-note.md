@@ -1,4 +1,4 @@
-# note.com Get Note API: pricing, parameters and code examples
+# note.com Article Details API: pricing, parameters and code examples
 
 `note/get-note` · data API · note.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

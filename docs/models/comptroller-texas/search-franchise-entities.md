@@ -1,4 +1,4 @@
-# Texas Comptroller Search Franchise Entities API: pricing, parameters and code examples
+# Texas Comptroller Franchise Entity Search API: pricing, parameters and code examples
 
 `comptroller-texas/search-franchise-entities` · data API · Texas Comptroller · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

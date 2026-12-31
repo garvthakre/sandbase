@@ -1,4 +1,4 @@
-# SUNAT Peru Tax & Customs List Monthly Exchange Rates API: pricing, parameters and code examples
+# SUNAT Peru Tax & Customs Monthly Exchange Rates API: pricing, parameters and code examples
 
 `sunat-gob-pe/list-monthly-exchange-rates` · data API · SUNAT Peru Tax & Customs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

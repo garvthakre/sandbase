@@ -1,4 +1,4 @@
-# Micro Center US List Stores API: pricing, parameters and code examples
+# Micro Center US Store Locations API: pricing, parameters and code examples
 
 `microcenter/list-stores` · data API · Micro Center US · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# NASA 3D Resources Get Model API: pricing, parameters and code examples
+# NASA 3D Resources Model Details API: pricing, parameters and code examples
 
 `science-nasa/get-model` · data API · NASA 3D Resources · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

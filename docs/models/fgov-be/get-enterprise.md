@@ -1,4 +1,4 @@
-# Belgium Federal Government Get Enterprise API: pricing, parameters and code examples
+# Belgium Federal Government Enterprise Details API: pricing, parameters and code examples
 
 `fgov-be/get-enterprise` · data API · Belgium Federal Government · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

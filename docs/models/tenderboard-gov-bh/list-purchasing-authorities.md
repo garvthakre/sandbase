@@ -1,4 +1,4 @@
-# Bahrain Tender Board List Purchasing Authorities API: pricing, parameters and code examples
+# Bahrain Tender Board Purchasing Authorities API: pricing, parameters and code examples
 
 `tenderboard-gov-bh/list-purchasing-authorities` · data API · Bahrain Tender Board · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Mistral AI Search Docs API: pricing, parameters and code examples
+# Mistral AI Documentation Search API: pricing, parameters and code examples
 
 `mistral/search-docs` · data API · Mistral AI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

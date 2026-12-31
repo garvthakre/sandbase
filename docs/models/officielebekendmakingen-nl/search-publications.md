@@ -1,4 +1,4 @@
-# Dutch Official Gazette Search Publications API: pricing, parameters and code examples
+# Dutch Official Gazette Publication Search API: pricing, parameters and code examples
 
 `officielebekendmakingen-nl/search-publications` · data API · Dutch Official Gazette · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Los Angeles Open Data Get Certificate API: pricing, parameters and code examples
+# Los Angeles Open Data Certificate Details API: pricing, parameters and code examples
 
 `data-lacity/get-certificate` · data API · Los Angeles Open Data · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

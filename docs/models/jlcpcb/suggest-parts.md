@@ -1,4 +1,4 @@
-# JLCPCB Parts Suggest Parts API: pricing, parameters and code examples
+# JLCPCB Part Suggestions API: pricing, parameters and code examples
 
 `jlcpcb/suggest-parts` · data API · JLCPCB · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

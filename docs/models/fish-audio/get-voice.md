@@ -1,4 +1,4 @@
-# Fish Audio Get Voice API: pricing, parameters and code examples
+# Fish Audio Voice Details API: pricing, parameters and code examples
 
 `fish-audio/get-voice` · data API · Fish Audio · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

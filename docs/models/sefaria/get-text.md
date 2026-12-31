@@ -1,4 +1,4 @@
-# Sefaria Get Text API: pricing, parameters and code examples
+# Sefaria Source Text API: pricing, parameters and code examples
 
 `sefaria/get-text` · data API · Sefaria · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# 21st.dev UI Component Registry Get Component API: pricing, parameters and code examples
+# 21st.dev UI Component Registry Metadata API: pricing, parameters and code examples
 
 `www-21st/get-component` · data API · 21st.dev UI Component Registry · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

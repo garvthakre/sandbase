@@ -1,4 +1,4 @@
-# Kickstarter Search Locations API: pricing, parameters and code examples
+# Kickstarter Location Search API: pricing, parameters and code examples
 
 `kickstarter/search-locations` · data API · Kickstarter · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

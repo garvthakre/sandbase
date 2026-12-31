@@ -1,4 +1,4 @@
-# PostgreSQL List Versions API: pricing, parameters and code examples
+# PostgreSQL Release Versions API: pricing, parameters and code examples
 
 `postgresql/list-versions` · data API · PostgreSQL · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

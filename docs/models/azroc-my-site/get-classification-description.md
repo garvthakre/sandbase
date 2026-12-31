@@ -1,4 +1,4 @@
-# Arizona Registrar of Contractors Get Classification Description API: pricing, parameters and code examples
+# Arizona Registrar of Contractors Classification Scope API: pricing, parameters and code examples
 
 `azroc-my-site/get-classification-description` · data API · Arizona Registrar of Contractors · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# MDN Web Docs List Blog Posts API: pricing, parameters and code examples
+# MDN Web Docs Blog Posts API: pricing, parameters and code examples
 
 `developer-mozilla/list-blog-posts` · data API · MDN Web Docs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

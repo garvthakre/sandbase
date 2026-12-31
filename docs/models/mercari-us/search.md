@@ -1,4 +1,4 @@
-# Mercari US listings Search API: pricing, parameters and code examples
+# Mercari US listings Product Search API: pricing, parameters and code examples
 
 `mercari-us/search` · data API · Mercari US listings · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# DIAN Colombia List Press Releases API: pricing, parameters and code examples
+# DIAN Colombia Press Releases API: pricing, parameters and code examples
 
 `dian-gov/list-press-releases` · data API · DIAN Colombia · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Amazon Turkey Search API: pricing, parameters and code examples
+# Amazon Turkey Product Search API: pricing, parameters and code examples
 
 `amazon-com-tr/search` · data API · Amazon Turkey · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

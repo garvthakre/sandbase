@@ -1,4 +1,4 @@
-# Ministry of Food and Drug Safety List Board API: pricing, parameters and code examples
+# Ministry of Food and Drug Safety Board Notices API: pricing, parameters and code examples
 
 `mfds-go-kr/list-board` · data API · Ministry of Food and Drug Safety · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

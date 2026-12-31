@@ -191,7 +191,7 @@ Real response for the request above, trimmed: lists keep their first item and lo
 
 - The `model_id` parameter must be a numeric string matching the pattern `^[0-9]{1,12}$`.
 - Use the `limit` parameter to set the maximum number of related models returned in the `models` array.
-- To inspect full details or download files for any returned recommendation, pass its ID to [printables/get-model](get-model.md) or [printables/get-download-link](get-download-link.md).
+- To inspect full details or download files for any returned recommendation, pass its ID to [printables/get-model](get-model.md) or printables/get-download-link.
 - Data comes from Printables and is returned as the source publishes it.
 
 ### Pricing

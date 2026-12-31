@@ -1,4 +1,4 @@
-# LIFULL HOME'S Get Unit API: pricing, parameters and code examples
+# LIFULL HOME'S Unit Details API: pricing, parameters and code examples
 
 `homes-co-jp/get-unit` · data API · LIFULL HOME'S · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

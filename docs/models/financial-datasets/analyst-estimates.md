@@ -1,4 +1,4 @@
-# Financial Datasets Get Analyst Estimates API: pricing, parameters and code examples
+# Financial Datasets Analyst Estimates API: pricing, parameters and code examples
 
 `financial-datasets/analyst-estimates` · data API · Financial Datasets · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

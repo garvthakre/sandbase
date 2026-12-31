@@ -1,4 +1,4 @@
-# business.gov.au List Grants API: pricing, parameters and code examples
+# business.gov.au Grants and Funding API: pricing, parameters and code examples
 
 `business-gov-au/list-grants` · data API · business.gov.au · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

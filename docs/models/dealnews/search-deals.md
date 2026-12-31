@@ -1,4 +1,4 @@
-# DealNews Search Deals API: pricing, parameters and code examples
+# DealNews Deal Search API: pricing, parameters and code examples
 
 `dealnews/search-deals` · data API · DealNews · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

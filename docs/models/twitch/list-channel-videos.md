@@ -1,4 +1,4 @@
-# Twitch List Channel Videos API: pricing, parameters and code examples
+# Twitch Channel Videos API: pricing, parameters and code examples
 
 `twitch/list-channel-videos` · data API · Twitch · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

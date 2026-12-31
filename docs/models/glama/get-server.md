@@ -1,4 +1,4 @@
-# Glama MCP Server Registry Get Server API: pricing, parameters and code examples
+# Glama MCP Server Registry Metadata API: pricing, parameters and code examples
 
 `glama/get-server` · data API · Glama MCP Server Registry · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

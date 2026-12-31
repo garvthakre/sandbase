@@ -1,4 +1,4 @@
-# NuGet List Package Versions API: pricing, parameters and code examples
+# NuGet Package Versions API: pricing, parameters and code examples
 
 `nuget/list-package-versions` · data API · NuGet · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

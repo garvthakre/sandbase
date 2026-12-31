@@ -1,4 +1,4 @@
-# Can I use Get Feature Resources API: pricing, parameters and code examples
+# Can I use Feature Resources API: pricing, parameters and code examples
 
 `caniuse/get-feature-resources` · data API · Can I use · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

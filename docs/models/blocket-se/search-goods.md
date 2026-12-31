@@ -1,4 +1,4 @@
-# Blocket Search Goods API: pricing, parameters and code examples
+# Blocket Goods Search API: pricing, parameters and code examples
 
 `blocket-se/search-goods` · data API · Blocket · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

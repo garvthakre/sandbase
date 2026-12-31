@@ -1,4 +1,4 @@
-# NFPA Get Standard API: pricing, parameters and code examples
+# NFPA Standard Details API: pricing, parameters and code examples
 
 `nfpa/get-standard` · data API · NFPA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

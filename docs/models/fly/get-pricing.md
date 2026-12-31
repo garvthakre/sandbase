@@ -1,4 +1,4 @@
-# Fly.io Get Pricing API: pricing, parameters and code examples
+# Fly.io Resource Pricing API: pricing, parameters and code examples
 
 `fly/get-pricing` · data API · Fly.io · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

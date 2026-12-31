@@ -1,4 +1,4 @@
-# noon Search Products API: pricing, parameters and code examples
+# noon Product Search API: pricing, parameters and code examples
 
 `noon/search-products` · data API · noon · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

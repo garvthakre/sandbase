@@ -1,4 +1,4 @@
-# Central Bank of Argentina Get Exchange Rates API: pricing, parameters and code examples
+# Central Bank of Argentina Exchange Rates API: pricing, parameters and code examples
 
 `bcra-gob-ar/get-exchange-rates` · data API · Central Bank of Argentina · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

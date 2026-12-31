@@ -1,4 +1,4 @@
-# JazzHR Get Application Questions API: pricing, parameters and code examples
+# JazzHR Application Questions API: pricing, parameters and code examples
 
 `applytojob/get-application-questions` · data API · JazzHR · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Data USA Search Profiles API: pricing, parameters and code examples
+# Data USA Entity Profiles API: pricing, parameters and code examples
 
 `datausa/search-profiles` · data API · Data USA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

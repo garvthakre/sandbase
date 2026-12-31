@@ -1,4 +1,4 @@
-# AllEvents Global City Events Get Event API: pricing, parameters and code examples
+# AllEvents Global City Events Venue & Ticket Details API: pricing, parameters and code examples
 
 `allevents-in/get-event` · data API · AllEvents Global City Events · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Higgsfield Get Pricing API: pricing, parameters and code examples
+# Higgsfield Pricing and Plans API: pricing, parameters and code examples
 
 `higgsfield/get-pricing` · data API · Higgsfield · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

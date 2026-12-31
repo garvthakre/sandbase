@@ -1,4 +1,4 @@
-# CanadaBuys Search Awards API: pricing, parameters and code examples
+# CanadaBuys Contract Awards API: pricing, parameters and code examples
 
 `canadabuys-canada-ca/search-awards` · data API · CanadaBuys · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

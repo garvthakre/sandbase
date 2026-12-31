@@ -1,4 +1,4 @@
-# Sofitel List Hotels API: pricing, parameters and code examples
+# Sofitel Hotel Directory API: pricing, parameters and code examples
 
 `sofitel-accor/list-hotels` · data API · Sofitel · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

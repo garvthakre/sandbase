@@ -1,4 +1,4 @@
-# Missouri Secretary of State Get Registered Agent API: pricing, parameters and code examples
+# Missouri Secretary of State Registered Agent Details API: pricing, parameters and code examples
 
 `bsd-sos-mo/get-registered-agent` · data API · Missouri Secretary of State · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

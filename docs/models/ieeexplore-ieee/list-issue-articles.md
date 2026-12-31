@@ -1,4 +1,4 @@
-# IEEE Xplore List Issue Articles API: pricing, parameters and code examples
+# IEEE Xplore Issue Articles API: pricing, parameters and code examples
 
 `ieeexplore-ieee/list-issue-articles` · data API · IEEE Xplore · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

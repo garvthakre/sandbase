@@ -1,4 +1,4 @@
-# Clarity Elections List Elections API: pricing, parameters and code examples
+# Clarity Elections Event Directory API: pricing, parameters and code examples
 
 `clarity-elections/list-elections` · data API · Clarity Elections · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

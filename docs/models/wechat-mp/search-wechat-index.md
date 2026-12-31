@@ -1,4 +1,4 @@
-# WeChat MP WeChat Index Search API: pricing, parameters and code examples
+# WeChat MP Index Search API: pricing, parameters and code examples
 
 `wechat-mp/search-wechat-index` · data API · WeChat MP · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

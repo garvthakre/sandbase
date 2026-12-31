@@ -1,4 +1,4 @@
-# U-Haul Search Truck Rates API: pricing, parameters and code examples
+# U-Haul Truck Rates API: pricing, parameters and code examples
 
 `uhaul/search-truck-rates` · data API · U-Haul · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

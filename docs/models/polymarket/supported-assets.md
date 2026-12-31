@@ -1,4 +1,4 @@
-# Polymarket Get supported assets API: pricing, parameters and code examples
+# Polymarket Supported Assets API: pricing, parameters and code examples
 
 `polymarket/supported-assets` · data API · Polymarket · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

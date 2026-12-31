@@ -1,4 +1,4 @@
-# CVE Program CVE Services Cna Lookup API: pricing, parameters and code examples
+# CVE Program CVE Services CNA Directory API: pricing, parameters and code examples
 
 `cve/cna-lookup` · data API · CVE Program CVE Services · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

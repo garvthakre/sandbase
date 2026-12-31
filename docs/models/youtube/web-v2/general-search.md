@@ -1,4 +1,4 @@
-# General search (raw data, recommend V2) API: pricing, parameters and code examples
+# YouTube Comprehensive Search API: pricing, parameters and code examples
 
 `youtube/web-v2/general-search` · data API · YouTube · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

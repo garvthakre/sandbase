@@ -1,4 +1,4 @@
-# Goodreads Search Books API: pricing, parameters and code examples
+# Goodreads Book Search API: pricing, parameters and code examples
 
 `goodreads/search-books` · data API · Goodreads · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

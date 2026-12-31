@@ -1,4 +1,4 @@
-# METR List Feed API: pricing, parameters and code examples
+# METR Research Updates API: pricing, parameters and code examples
 
 `metr/list-feed` · data API · METR · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

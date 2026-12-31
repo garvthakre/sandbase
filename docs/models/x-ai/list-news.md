@@ -1,4 +1,4 @@
-# xAI List News API: pricing, parameters and code examples
+# xAI News Announcements API: pricing, parameters and code examples
 
 `x-ai/list-news` · data API · xAI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

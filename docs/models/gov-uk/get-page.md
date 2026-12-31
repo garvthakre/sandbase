@@ -1,4 +1,4 @@
-# GOV.UK Get Page API: pricing, parameters and code examples
+# GOV.UK Page Content API: pricing, parameters and code examples
 
 `gov-uk/get-page` · data API · GOV.UK · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

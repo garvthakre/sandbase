@@ -1,4 +1,4 @@
-# IETF Datatracker Search Groups API: pricing, parameters and code examples
+# IETF Datatracker Working Group Search API: pricing, parameters and code examples
 
 `ietf/search-groups` · data API · IETF Datatracker · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

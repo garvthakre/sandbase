@@ -1,4 +1,4 @@
-# Patchstack Search Advisories API: pricing, parameters and code examples
+# Patchstack Advisory Search API: pricing, parameters and code examples
 
 `patchstack/search-advisories` · data API · Patchstack · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

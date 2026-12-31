@@ -1,4 +1,4 @@
-# Hemköp Get Product API: pricing, parameters and code examples
+# Hemköp Product Details API: pricing, parameters and code examples
 
 `hemkop-se/get-product` · data API · Hemköp · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

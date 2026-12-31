@@ -1,4 +1,4 @@
-# Yahoo! Auctions Japan Search Listings API: pricing, parameters and code examples
+# Yahoo! Auctions Japan Active Listings API: pricing, parameters and code examples
 
 `yahoo-auctions-jp/search-listings` · data API · Yahoo! Auctions Japan · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

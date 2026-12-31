@@ -1,8 +1,8 @@
-# SandBase data APIs · `ptt/board-categories` to `reddit/app/user-posts`
+# SandBase data APIs · `ptt/comments` to `reddit/app/user-trophies`
 
 Page 37 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-36.md) · [Next page](api-38.md)
 
-[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1882 of 7680)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
+[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1881 of 7678)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
 
 Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https://sandbaseai.github.io/cli/#inspect) before running a request.
 
@@ -10,8 +10,6 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
-| [`ptt/board-categories`](../models/ptt/board-categories.md) | example: 0.0045 | sync | List one level of PTT's board directory hierarchy, starting at the root level or inside a specified folder. Input an… |
-| [`ptt/board-posts`](../models/ptt/board-posts.md) | example: 0.019188 | sync | List posts from a specified PTT board in reverse chronological order. It takes a board name or link and returns post… |
 | [`ptt/comments`](../models/ptt/comments.md) | example: 0.001 | sync | List comments on a specific PTT post in floor order. Filter entries by sentiment category or specific author username. |
 | [`ptt/hot-boards`](../models/ptt/hot-boards.md) | example: 0.0045 | sync | List PTT boards with the highest current user activity, sorted by active online count. Filter results by category or… |
 | [`ptt/post-detail`](../models/ptt/post-detail.md) | example: 0.001 | sync | Get the full text, interaction scores, and complete comment thread for a specific PTT post using its URL. |
@@ -160,5 +158,7 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`reddit/app/user-active-subreddits`](../models/reddit/app/user-active-subreddits.md) | 0.001 / call | sync | Returns a list of Reddit communities where a specified user participates most actively. Supports optional response… |
 | [`reddit/app/user-comments`](../models/reddit/app/user-comments.md) | 0.001 / call | sync | Returns a list of comments submitted by a specified Reddit user. Supports multiple sorting options, customizable page… |
 | [`reddit/app/user-posts`](../models/reddit/app/user-posts.md) | 0.001 / call | sync | Returns a list of posts submitted by a specified Reddit user. Results can be sorted by new, top, hot, or controversial… |
+| [`reddit/app/user-profile`](../models/reddit/app/user-profile.md) | 0.001 / call | sync | Returns detailed profile information for a specified Reddit app user by username. Supports an optional flag to clean… |
+| [`reddit/app/user-trophies`](../models/reddit/app/user-trophies.md) | 0.001 / call | sync | Returns a list of public trophies and achievements for a specified Reddit account. Users can supply a username and… |
 
 Page 37 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-36.md) · [Next page](api-38.md)

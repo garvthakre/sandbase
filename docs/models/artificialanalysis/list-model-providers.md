@@ -1,4 +1,4 @@
-# Artificial Analysis List Model Providers API: pricing, parameters and code examples
+# Artificial Analysis Model Providers API: pricing, parameters and code examples
 
 `artificialanalysis/list-model-providers` · data API · Artificial Analysis · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

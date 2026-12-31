@@ -1,4 +1,4 @@
-# TikTok Creators card API: pricing, parameters and code examples
+# TikTok Creator Card API: pricing, parameters and code examples
 
 `tiktok/ads/creators-card` · data API · TikTok · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

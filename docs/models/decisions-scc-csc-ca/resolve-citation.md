@@ -1,4 +1,4 @@
-# Supreme Court of Canada Resolve Citation API: pricing, parameters and code examples
+# Supreme Court of Canada Citation Resolution API: pricing, parameters and code examples
 
 `decisions-scc-csc-ca/resolve-citation` · data API · Supreme Court of Canada · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

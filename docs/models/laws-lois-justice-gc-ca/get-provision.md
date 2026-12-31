@@ -1,4 +1,4 @@
-# Justice Laws Website Get Provision API: pricing, parameters and code examples
+# Justice Laws Website Provision Text API: pricing, parameters and code examples
 
 `laws-lois-justice-gc-ca/get-provision` · data API · Justice Laws Website · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

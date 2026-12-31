@@ -1,4 +1,4 @@
-# Florida Senate List Senators API: pricing, parameters and code examples
+# Florida Senate Senators API: pricing, parameters and code examples
 
 `flsenate/list-senators` · data API · Florida Senate · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

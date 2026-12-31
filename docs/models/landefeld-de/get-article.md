@@ -1,4 +1,4 @@
-# Landefeld Get Article API: pricing, parameters and code examples
+# Landefeld Article Details API: pricing, parameters and code examples
 
 `landefeld-de/get-article` · data API · Landefeld · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

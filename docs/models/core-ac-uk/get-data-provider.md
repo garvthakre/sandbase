@@ -1,4 +1,4 @@
-# CORE Open Access Research Get Data Provider API: pricing, parameters and code examples
+# CORE Open Access Research Data Provider Details API: pricing, parameters and code examples
 
 `core-ac-uk/get-data-provider` · data API · CORE Open Access Research · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

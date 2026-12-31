@@ -1,4 +1,4 @@
-# Kalshi Get Kalshi Markets API: pricing, parameters and code examples
+# Kalshi Markets API: pricing, parameters and code examples
 
 `kalshi/markets` · data API · Kalshi · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

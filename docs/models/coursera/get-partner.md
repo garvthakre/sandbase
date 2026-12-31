@@ -1,4 +1,4 @@
-# Coursera Get Partner API: pricing, parameters and code examples
+# Coursera Partner Details API: pricing, parameters and code examples
 
 `coursera/get-partner` · data API · Coursera · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Xiaohongshu PGY note featured comments API: pricing, parameters and code examples
+# Xiaohongshu PGY Note Featured Comments API: pricing, parameters and code examples
 
 `xiaohongshu/pgy/note-comments` · data API · Xiaohongshu · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

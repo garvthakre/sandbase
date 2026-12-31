@@ -1,4 +1,4 @@
-# FRED Get Category Related Tags API: pricing, parameters and code examples
+# FRED Category Related Tags API: pricing, parameters and code examples
 
 `fred/category-related-tags` · data API · FRED · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

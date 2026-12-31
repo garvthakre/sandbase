@@ -1,4 +1,4 @@
-# FDA Patent Challenges Paragraph Iv Certifications API: pricing, parameters and code examples
+# FDA Patent Challenges Paragraph IV Certifications API: pricing, parameters and code examples
 
 `fda/patent-challenges-paragraph-iv-certifications` · data API · FDA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

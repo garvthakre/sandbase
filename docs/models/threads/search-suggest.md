@@ -1,4 +1,4 @@
-# Threads Search Suggestions API: pricing, parameters and code examples
+# Threads Autocomplete Suggestions API: pricing, parameters and code examples
 
 `threads/search-suggest` · data API · Threads · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

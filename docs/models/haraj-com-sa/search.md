@@ -1,4 +1,4 @@
-# Haraj Search API: pricing, parameters and code examples
+# Haraj Ad Search API: pricing, parameters and code examples
 
 `haraj-com-sa/search` · data API · Haraj · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

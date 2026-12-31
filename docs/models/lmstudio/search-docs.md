@@ -1,4 +1,4 @@
-# LM Studio Search Docs API: pricing, parameters and code examples
+# LM Studio Documentation Search API: pricing, parameters and code examples
 
 `lmstudio/search-docs` · data API · LM Studio · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# BSE India Search Securities API: pricing, parameters and code examples
+# BSE India Security Directory API: pricing, parameters and code examples
 
 `bseindia/search-securities` · data API · BSE India · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# FMCSA SAFER Get Sms Overview API: pricing, parameters and code examples
+# FMCSA SAFER SMS Safety Overview API: pricing, parameters and code examples
 
 `safer-fmcsa-dot/get-sms-overview` · data API · FMCSA SAFER · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

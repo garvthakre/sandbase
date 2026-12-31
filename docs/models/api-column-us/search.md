@@ -1,4 +1,4 @@
-# Column Search API: pricing, parameters and code examples
+# Column Public Notice Search API: pricing, parameters and code examples
 
 `api-column-us/search` · data API · Column · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

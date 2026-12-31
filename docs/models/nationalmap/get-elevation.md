@@ -1,4 +1,4 @@
-# USGS National Map Get Elevation API: pricing, parameters and code examples
+# USGS National Map Point Elevation API: pricing, parameters and code examples
 
 `nationalmap/get-elevation` · data API · USGS National Map · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

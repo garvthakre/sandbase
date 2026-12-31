@@ -1,4 +1,4 @@
-# Goldin Search Lots API: pricing, parameters and code examples
+# Goldin Lot Search API: pricing, parameters and code examples
 
 `goldin/search-lots` · data API · Goldin · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

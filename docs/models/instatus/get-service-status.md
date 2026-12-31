@@ -1,4 +1,4 @@
-# Instatus Get Service Status API: pricing, parameters and code examples
+# Instatus Service Status API: pricing, parameters and code examples
 
 `instatus/get-service-status` · data API · Instatus · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

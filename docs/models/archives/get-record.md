@@ -1,4 +1,4 @@
-# National Archives (NARA) Catalog Get Record API: pricing, parameters and code examples
+# National Archives (NARA) Catalog Record Details API: pricing, parameters and code examples
 
 `archives/get-record` · data API · National Archives (NARA) Catalog · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

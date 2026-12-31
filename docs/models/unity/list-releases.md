@@ -1,4 +1,4 @@
-# Unity List Releases API: pricing, parameters and code examples
+# Unity Editor Releases API: pricing, parameters and code examples
 
 `unity/list-releases` · data API · Unity · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

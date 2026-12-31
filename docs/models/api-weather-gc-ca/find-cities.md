@@ -1,4 +1,4 @@
-# Environment and Climate Change Find Cities API: pricing, parameters and code examples
+# Environment and Climate Change Forecast Locations API: pricing, parameters and code examples
 
 `api-weather-gc-ca/find-cities` · data API · Environment and Climate Change · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

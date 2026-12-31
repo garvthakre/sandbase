@@ -1,4 +1,4 @@
-# OECD Search Publications API: pricing, parameters and code examples
+# OECD Publication Search API: pricing, parameters and code examples
 
 `oecd/search-publications` · data API · OECD · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

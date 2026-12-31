@@ -1,4 +1,4 @@
-# ONS Search Releases API: pricing, parameters and code examples
+# ONS Release Search API: pricing, parameters and code examples
 
 `ons-gov-uk/search-releases` · data API · ONS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# BFI Collections Search List Search Fields API: pricing, parameters and code examples
+# BFI Collections Search Database Fields API: pricing, parameters and code examples
 
 `collections-search-bfi-org-uk/list-search-fields` · data API · BFI Collections Search · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

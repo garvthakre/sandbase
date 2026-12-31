@@ -1,4 +1,4 @@
-# ambientCG CC0 materials, HDRIs Get Asset API: pricing, parameters and code examples
+# ambientCG CC0 materials, HDRIs Asset Details API: pricing, parameters and code examples
 
 `ambientcg/get-asset` · data API · ambientCG CC0 materials, HDRIs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

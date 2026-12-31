@@ -1,4 +1,4 @@
-# Kickstarter Get Project Stats API: pricing, parameters and code examples
+# Kickstarter Project Stats API: pricing, parameters and code examples
 
 `kickstarter/get-project-stats` · data API · Kickstarter · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

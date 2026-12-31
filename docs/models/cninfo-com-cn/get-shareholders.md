@@ -1,4 +1,4 @@
-# Cninfo Get Shareholders API: pricing, parameters and code examples
+# Cninfo Shareholders API: pricing, parameters and code examples
 
 `cninfo-com-cn/get-shareholders` · data API · Cninfo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

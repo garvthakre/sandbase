@@ -1,4 +1,4 @@
-# China Social Media Search API: pricing, parameters and code examples
+# China Social Media Post Search API: pricing, parameters and code examples
 
 `cn-social/search` · data API · China Social Media · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

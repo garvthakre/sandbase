@@ -1,4 +1,4 @@
-# SAM.gov Search API: pricing, parameters and code examples
+# SAM.gov Contract Opportunities Search API: pricing, parameters and code examples
 
 `sam-gov/search` · data API · SAM.gov · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

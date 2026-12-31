@@ -1,4 +1,4 @@
-# iNaturalist Search Observations API: pricing, parameters and code examples
+# iNaturalist Observation Search API: pricing, parameters and code examples
 
 `inaturalist/search-observations` · data API · iNaturalist · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

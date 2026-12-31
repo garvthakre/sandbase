@@ -1,4 +1,4 @@
-# DLA Piper Data Protection List Countries API: pricing, parameters and code examples
+# DLA Piper Data Protection Country Directory API: pricing, parameters and code examples
 
 `dlapiperdataprotection/list-countries` · data API · DLA Piper Data Protection · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

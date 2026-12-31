@@ -1,4 +1,4 @@
-# Xiaohongshu PGY related keywords API: pricing, parameters and code examples
+# Xiaohongshu PGY Related Keywords API: pricing, parameters and code examples
 
 `xiaohongshu/pgy/keyword-related` · data API · Xiaohongshu · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

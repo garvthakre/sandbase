@@ -1,4 +1,4 @@
-# Chinhphu.vn List News API: pricing, parameters and code examples
+# Chinhphu.vn News Articles API: pricing, parameters and code examples
 
 `chinhphu-vn/list-news` · data API · Chinhphu.vn · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

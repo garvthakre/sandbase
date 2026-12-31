@@ -1,4 +1,4 @@
-# Ministry of Food and Drug Safety Get Post API: pricing, parameters and code examples
+# Ministry of Food and Drug Safety Post Details API: pricing, parameters and code examples
 
 `mfds-go-kr/get-post` · data API · Ministry of Food and Drug Safety · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

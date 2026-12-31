@@ -1,4 +1,4 @@
-# GitHub Status List Components API: pricing, parameters and code examples
+# GitHub Status Components API: pricing, parameters and code examples
 
 `githubstatus/list-components` · data API · GitHub Status · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

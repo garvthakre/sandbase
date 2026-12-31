@@ -1,4 +1,4 @@
-# CMS data.cms.gov Clinician Procedure Volume Home Health Agency API: pricing, parameters and code examples
+# CMS data.cms.gov Home Health Agency API: pricing, parameters and code examples
 
 `data-cms/clinician-procedure-volume-home-health-agency` · data API · CMS data.cms.gov · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

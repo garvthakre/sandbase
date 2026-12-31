@@ -1,4 +1,4 @@
-# Alberta King's Printer Get Gazette Issue API: pricing, parameters and code examples
+# Alberta King's Printer Gazette Issue Details API: pricing, parameters and code examples
 
 `kings-printer-alberta-ca/get-gazette-issue` · data API · Alberta King's Printer · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

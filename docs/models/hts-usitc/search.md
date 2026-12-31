@@ -1,4 +1,4 @@
-# USITC Harmonized Tariff Schedule Search API: pricing, parameters and code examples
+# USITC Harmonized Tariff Schedule Keyword Search API: pricing, parameters and code examples
 
 `hts-usitc/search` · data API · USITC Harmonized Tariff Schedule · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

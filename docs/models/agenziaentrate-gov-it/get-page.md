@@ -1,4 +1,4 @@
-# Agenzia delle Entrate Get Page API: pricing, parameters and code examples
+# Agenzia delle Entrate Portal Page Content API: pricing, parameters and code examples
 
 `agenziaentrate-gov-it/get-page` · data API · Agenzia delle Entrate · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

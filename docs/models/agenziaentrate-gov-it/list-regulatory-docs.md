@@ -1,4 +1,4 @@
-# Agenzia delle Entrate List Regulatory Docs API: pricing, parameters and code examples
+# Agenzia delle Entrate Regulatory Documents API: pricing, parameters and code examples
 
 `agenziaentrate-gov-it/list-regulatory-docs` · data API · Agenzia delle Entrate · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

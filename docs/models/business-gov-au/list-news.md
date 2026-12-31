@@ -1,4 +1,4 @@
-# business.gov.au List News API: pricing, parameters and code examples
+# business.gov.au News and Updates API: pricing, parameters and code examples
 
 `business-gov-au/list-news` · data API · business.gov.au · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

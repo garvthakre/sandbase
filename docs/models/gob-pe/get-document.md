@@ -1,4 +1,4 @@
-# Gob.pe Get Document API: pricing, parameters and code examples
+# Gob.pe Document Details API: pricing, parameters and code examples
 
 `gob-pe/get-document` · data API · Gob.pe · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

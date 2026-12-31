@@ -1,4 +1,4 @@
-# Mercado Libre Argentina Search Domains API: pricing, parameters and code examples
+# Mercado Libre Argentina Domain Mapping API: pricing, parameters and code examples
 
 `mercadolibre-com-ar/search-domains` · data API · Mercado Libre Argentina · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Florida Senate List Committees API: pricing, parameters and code examples
+# Florida Senate Committees API: pricing, parameters and code examples
 
 `flsenate/list-committees` · data API · Florida Senate · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

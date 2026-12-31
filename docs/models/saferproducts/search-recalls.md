@@ -1,4 +1,4 @@
-# SaferProducts.gov Search Recalls API: pricing, parameters and code examples
+# SaferProducts.gov Recall Search API: pricing, parameters and code examples
 
 `saferproducts/search-recalls` · data API · SaferProducts.gov · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

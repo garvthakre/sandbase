@@ -1,4 +1,4 @@
-# Cninfo Search Securities API: pricing, parameters and code examples
+# Cninfo Securities Search API: pricing, parameters and code examples
 
 `cninfo-com-cn/search-securities` · data API · Cninfo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

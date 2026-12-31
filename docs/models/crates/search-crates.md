@@ -1,4 +1,4 @@
-# crates.io Search Crates API: pricing, parameters and code examples
+# crates.io Crate Search API: pricing, parameters and code examples
 
 `crates/search-crates` · data API · crates.io · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

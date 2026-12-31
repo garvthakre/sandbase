@@ -1,4 +1,4 @@
-# Watchmode List Titles API: pricing, parameters and code examples
+# Watchmode Streaming Catalog API: pricing, parameters and code examples
 
 `watchmode/list-titles` · data API · Watchmode · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

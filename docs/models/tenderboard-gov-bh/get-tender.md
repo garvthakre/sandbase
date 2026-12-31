@@ -1,4 +1,4 @@
-# Bahrain Tender Board Get Tender API: pricing, parameters and code examples
+# Bahrain Tender Board Tender Details API: pricing, parameters and code examples
 
 `tenderboard-gov-bh/get-tender` · data API · Bahrain Tender Board · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

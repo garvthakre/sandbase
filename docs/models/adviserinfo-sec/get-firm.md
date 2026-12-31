@@ -1,4 +1,4 @@
-# SEC IAPD Get Firm API: pricing, parameters and code examples
+# SEC IAPD Firm Details API: pricing, parameters and code examples
 
 `adviserinfo-sec/get-firm` · data API · SEC IAPD · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

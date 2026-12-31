@@ -1,4 +1,4 @@
-# Federal Trade Commission List Early Termination Notices API: pricing, parameters and code examples
+# Federal Trade Commission Early Termination Notices API: pricing, parameters and code examples
 
 `ftc/list-early-termination-notices` · data API · Federal Trade Commission · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

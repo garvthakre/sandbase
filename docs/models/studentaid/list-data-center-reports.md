@@ -1,4 +1,4 @@
-# Federal Student Aid List Data Center Reports API: pricing, parameters and code examples
+# Federal Student Aid Data Center Reports API: pricing, parameters and code examples
 
 `studentaid/list-data-center-reports` · data API · Federal Student Aid · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

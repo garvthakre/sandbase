@@ -1,4 +1,4 @@
-# LLM Stats List Leaderboard API: pricing, parameters and code examples
+# LLM Stats Leaderboard API: pricing, parameters and code examples
 
 `llm-stats/list-leaderboard` · data API · LLM Stats · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

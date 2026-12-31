@@ -1,4 +1,4 @@
-# LibriVox audiobooks Get Audiobook API: pricing, parameters and code examples
+# LibriVox audiobooks Project Details API: pricing, parameters and code examples
 
 `librivox/get-audiobook` · data API · LibriVox audiobooks · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

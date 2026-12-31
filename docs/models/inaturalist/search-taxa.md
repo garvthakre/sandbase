@@ -1,4 +1,4 @@
-# iNaturalist Search Taxa API: pricing, parameters and code examples
+# iNaturalist Taxa Search API: pricing, parameters and code examples
 
 `inaturalist/search-taxa` · data API · iNaturalist · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

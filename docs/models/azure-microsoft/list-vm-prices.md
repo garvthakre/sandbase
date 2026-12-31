@@ -1,4 +1,4 @@
-# Microsoft Azure List Vm Prices API: pricing, parameters and code examples
+# Microsoft Azure VM Prices API: pricing, parameters and code examples
 
 `azure-microsoft/list-vm-prices` · data API · Microsoft Azure · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

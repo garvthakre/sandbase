@@ -1,4 +1,4 @@
-# Brazil Supreme Federal Court Search Jurisprudence API: pricing, parameters and code examples
+# Brazil Supreme Federal Court Jurisprudence Search API: pricing, parameters and code examples
 
 `stf-jus-br/search-jurisprudence` · data API · Brazil Supreme Federal Court · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

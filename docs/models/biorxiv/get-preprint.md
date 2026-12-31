@@ -1,4 +1,4 @@
-# bioRxiv & medRxiv Get Preprint API: pricing, parameters and code examples
+# bioRxiv & medRxiv Preprint Metadata API: pricing, parameters and code examples
 
 `biorxiv/get-preprint` · data API · bioRxiv & medRxiv · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# MSC List Ports API: pricing, parameters and code examples
+# MSC Port Directory API: pricing, parameters and code examples
 
 `msc/list-ports` · data API · MSC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

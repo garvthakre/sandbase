@@ -1,4 +1,4 @@
-# Financial Datasets Get Company Facts API: pricing, parameters and code examples
+# Financial Datasets Company Facts API: pricing, parameters and code examples
 
 `financial-datasets/company-facts` · data API · Financial Datasets · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

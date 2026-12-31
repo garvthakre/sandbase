@@ -1,4 +1,4 @@
-# TikTok Search Module Safety Configuration API: pricing, parameters and code examples
+# TikTok Creative Center Safety Config API: pricing, parameters and code examples
 
 `tiktok/ads/configure-safety` · data API · TikTok · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# PoE2DB Get Entity API: pricing, parameters and code examples
+# PoE2DB Entity Details API: pricing, parameters and code examples
 
 `poe2db-tw/get-entity` · data API · PoE2DB · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

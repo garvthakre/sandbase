@@ -1,4 +1,4 @@
-# Bible Hub List Commentaries API: pricing, parameters and code examples
+# Bible Hub Commentary Index API: pricing, parameters and code examples
 
 `biblehub/list-commentaries` · data API · Bible Hub · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

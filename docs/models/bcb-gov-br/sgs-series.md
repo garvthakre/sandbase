@@ -1,4 +1,4 @@
-# Banco Central do Brasil Sgs Series API: pricing, parameters and code examples
+# Banco Central do Brasil SGS Series API: pricing, parameters and code examples
 
 `bcb-gov-br/sgs-series` · data API · Banco Central do Brasil · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

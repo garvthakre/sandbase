@@ -1,4 +1,4 @@
-# ElevenLabs Get Pricing API: pricing, parameters and code examples
+# ElevenLabs Plan Pricing API: pricing, parameters and code examples
 
 `elevenlabs/get-pricing` · data API · ElevenLabs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

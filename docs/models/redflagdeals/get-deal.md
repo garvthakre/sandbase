@@ -1,4 +1,4 @@
-# RedFlagDeals Get Deal API: pricing, parameters and code examples
+# RedFlagDeals Deal Details API: pricing, parameters and code examples
 
 `redflagdeals/get-deal` · data API · RedFlagDeals · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

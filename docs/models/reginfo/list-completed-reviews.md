@@ -1,4 +1,4 @@
-# US OMB OIRA Regulatory Review List Completed Reviews API: pricing, parameters and code examples
+# US OMB OIRA Regulatory Review Completed Rules API: pricing, parameters and code examples
 
 `reginfo/list-completed-reviews` · data API · US OMB OIRA Regulatory Review · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

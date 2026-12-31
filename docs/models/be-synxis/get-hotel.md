@@ -1,4 +1,4 @@
-# SynXis Get Hotel API: pricing, parameters and code examples
+# SynXis Hotel Details API: pricing, parameters and code examples
 
 `be-synxis/get-hotel` · data API · SynXis · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

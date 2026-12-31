@@ -1,4 +1,4 @@
-# NuGet Search Packages API: pricing, parameters and code examples
+# NuGet Package Search API: pricing, parameters and code examples
 
 `nuget/search-packages` · data API · NuGet · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

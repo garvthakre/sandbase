@@ -1,4 +1,4 @@
-# AEMPS Search News API: pricing, parameters and code examples
+# AEMPS News and Safety Alerts API: pricing, parameters and code examples
 
 `aemps-es/search-news` · data API · AEMPS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Utah Business Registration Check Name Availability API: pricing, parameters and code examples
+# Utah Business Registration Name Availability API: pricing, parameters and code examples
 
 `businessregistration-utah/check-name-availability` · data API · Utah Business Registration · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# MDPI Get Article API: pricing, parameters and code examples
+# MDPI Article Details API: pricing, parameters and code examples
 
 `mdpi/get-article` · data API · MDPI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

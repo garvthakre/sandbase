@@ -1,4 +1,4 @@
-# Best Buy Canada List Categories API: pricing, parameters and code examples
+# Best Buy Canada Product Categories API: pricing, parameters and code examples
 
 `bestbuy-ca/list-categories` · data API · Best Buy Canada · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

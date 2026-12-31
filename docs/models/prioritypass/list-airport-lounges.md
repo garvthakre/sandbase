@@ -1,4 +1,4 @@
-# Priority Pass List Airport Lounges API: pricing, parameters and code examples
+# Priority Pass Airport Lounges API: pricing, parameters and code examples
 
 `prioritypass/list-airport-lounges` · data API · Priority Pass · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

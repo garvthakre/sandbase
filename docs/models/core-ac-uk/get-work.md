@@ -1,4 +1,4 @@
-# CORE Open Access Research Get Work API: pricing, parameters and code examples
+# CORE Open Access Research Work Details API: pricing, parameters and code examples
 
 `core-ac-uk/get-work` · data API · CORE Open Access Research · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

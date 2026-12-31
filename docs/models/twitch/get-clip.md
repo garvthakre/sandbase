@@ -1,4 +1,4 @@
-# Twitch Get Clip API: pricing, parameters and code examples
+# Twitch Clip Details API: pricing, parameters and code examples
 
 `twitch/get-clip` · data API · Twitch · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

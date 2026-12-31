@@ -1,4 +1,4 @@
-# 21st.dev UI Component Registry List Categories API: pricing, parameters and code examples
+# 21st.dev UI Component Registry Categories API: pricing, parameters and code examples
 
 `www-21st/list-categories` · data API · 21st.dev UI Component Registry · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

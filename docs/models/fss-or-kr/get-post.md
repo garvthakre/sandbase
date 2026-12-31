@@ -1,4 +1,4 @@
-# FSS Korea Get Post API: pricing, parameters and code examples
+# FSS Korea Press Release Details API: pricing, parameters and code examples
 
 `fss-or-kr/get-post` · data API · FSS Korea · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

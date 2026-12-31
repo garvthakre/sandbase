@@ -1,4 +1,4 @@
-# Home Depot Search API: pricing, parameters and code examples
+# Home Depot Product Search API: pricing, parameters and code examples
 
 `home-depot/search` · data API · Home Depot · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

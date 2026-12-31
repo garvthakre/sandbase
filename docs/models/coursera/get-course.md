@@ -1,4 +1,4 @@
-# Coursera Get Course API: pricing, parameters and code examples
+# Coursera Course Details API: pricing, parameters and code examples
 
 `coursera/get-course` · data API · Coursera · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

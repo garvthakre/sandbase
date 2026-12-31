@@ -1,4 +1,4 @@
-# n8n Search API: pricing, parameters and code examples
+# n8n Forum Search API: pricing, parameters and code examples
 
 `community-n8n/search` · data API · n8n · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

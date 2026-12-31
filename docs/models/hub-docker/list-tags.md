@@ -1,4 +1,4 @@
-# Docker Hub List Tags API: pricing, parameters and code examples
+# Docker Hub Repository Tags API: pricing, parameters and code examples
 
 `hub-docker/list-tags` · data API · Docker Hub · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

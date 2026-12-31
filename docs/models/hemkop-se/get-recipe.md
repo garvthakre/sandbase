@@ -1,4 +1,4 @@
-# Hemköp Get Recipe API: pricing, parameters and code examples
+# Hemköp Recipe Details API: pricing, parameters and code examples
 
 `hemkop-se/get-recipe` · data API · Hemköp · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

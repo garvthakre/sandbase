@@ -1,4 +1,4 @@
-# Fresha Professionals Search Professionals API: pricing, parameters and code examples
+# Fresha Professional Search API: pricing, parameters and code examples
 
 `fresha/professionals-search-professionals` · data API · Fresha · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

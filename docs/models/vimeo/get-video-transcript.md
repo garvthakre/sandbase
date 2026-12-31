@@ -1,4 +1,4 @@
-# Vimeo Get Video Transcript API: pricing, parameters and code examples
+# Vimeo Video Transcript API: pricing, parameters and code examples
 
 `vimeo/get-video-transcript` · data API · Vimeo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

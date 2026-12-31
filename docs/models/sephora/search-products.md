@@ -1,4 +1,4 @@
-# Sephora Search Products API: pricing, parameters and code examples
+# Sephora Product Search API: pricing, parameters and code examples
 
 `sephora/search-products` · data API · Sephora · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

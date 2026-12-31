@@ -1,4 +1,4 @@
-# NIH 3D List Collections API: pricing, parameters and code examples
+# NIH 3D Collections API: pricing, parameters and code examples
 
 `threed-nih/list-collections` · data API · NIH 3D · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

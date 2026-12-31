@@ -1,4 +1,4 @@
-# BODACC List Departments API: pricing, parameters and code examples
+# BODACC Departments API: pricing, parameters and code examples
 
 `bodacc-fr/list-departments` · data API · BODACC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

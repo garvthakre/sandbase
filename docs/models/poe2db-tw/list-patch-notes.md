@@ -1,4 +1,4 @@
-# PoE2DB List Patch Notes API: pricing, parameters and code examples
+# PoE2DB Patch Notes API: pricing, parameters and code examples
 
 `poe2db-tw/list-patch-notes` · data API · PoE2DB · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

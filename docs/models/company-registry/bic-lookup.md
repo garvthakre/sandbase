@@ -1,4 +1,4 @@
-# Company Registry Company Details by SWIFT or BIC API: pricing, parameters and code examples
+# Company Registry SWIFT and BIC Details API: pricing, parameters and code examples
 
 `company-registry/bic-lookup` · data API · Company Registry · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

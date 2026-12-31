@@ -1,4 +1,4 @@
-# FMCSA SAFER Get Carrier Snapshot API: pricing, parameters and code examples
+# FMCSA SAFER Carrier Snapshot API: pricing, parameters and code examples
 
 `safer-fmcsa-dot/get-carrier-snapshot` · data API · FMCSA SAFER · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

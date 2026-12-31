@@ -1,4 +1,4 @@
-# O*NET OnLine Get Local Wages API: pricing, parameters and code examples
+# O*NET OnLine Local Wages API: pricing, parameters and code examples
 
 `onetonline/get-local-wages` · data API · O*NET OnLine · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

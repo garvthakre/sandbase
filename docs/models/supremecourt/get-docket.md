@@ -1,4 +1,4 @@
-# U.S. Supreme Court Get Docket API: pricing, parameters and code examples
+# U.S. Supreme Court Docket Records API: pricing, parameters and code examples
 
 `supremecourt/get-docket` · data API · U.S. Supreme Court · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

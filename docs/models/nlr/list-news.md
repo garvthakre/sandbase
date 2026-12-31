@@ -1,4 +1,4 @@
-# National Lab of the Rockies List News API: pricing, parameters and code examples
+# National Lab of the Rockies News Stories API: pricing, parameters and code examples
 
 `nlr/list-news` · data API · National Lab of the Rockies · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Best Buy Canada Get Product API: pricing, parameters and code examples
+# Best Buy Canada Product Details API: pricing, parameters and code examples
 
 `bestbuy-ca/get-product` · data API · Best Buy Canada · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

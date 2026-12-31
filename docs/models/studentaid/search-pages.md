@@ -1,4 +1,4 @@
-# Federal Student Aid Search Pages API: pricing, parameters and code examples
+# Federal Student Aid Page Search API: pricing, parameters and code examples
 
 `studentaid/search-pages` · data API · Federal Student Aid · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

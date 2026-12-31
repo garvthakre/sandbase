@@ -1,4 +1,4 @@
-# Printify POD Product & List Print Providers API: pricing, parameters and code examples
+# Printify POD Product & Print Providers API: pricing, parameters and code examples
 
 `printify/list-print-providers` · data API · Printify POD Product & · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

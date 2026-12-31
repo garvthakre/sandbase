@@ -1,4 +1,4 @@
-# Numbeo List City Rankings API: pricing, parameters and code examples
+# Numbeo City Rankings API: pricing, parameters and code examples
 
 `numbeo/list-city-rankings` · data API · Numbeo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

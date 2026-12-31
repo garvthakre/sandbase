@@ -1,4 +1,4 @@
-# Publicpurchase.com List Agency Open Bids API: pricing, parameters and code examples
+# Publicpurchase.com Agency Open Bids API: pricing, parameters and code examples
 
 `publicpurchase/list-agency-open-bids` · data API · Publicpurchase.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

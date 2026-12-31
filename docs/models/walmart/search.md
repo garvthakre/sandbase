@@ -1,4 +1,4 @@
-# Walmart Search API: pricing, parameters and code examples
+# Walmart Product Search API: pricing, parameters and code examples
 
 `walmart/search` · data API · Walmart · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

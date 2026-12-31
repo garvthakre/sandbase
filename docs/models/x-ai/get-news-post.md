@@ -1,4 +1,4 @@
-# xAI Get News Post API: pricing, parameters and code examples
+# xAI News Post Details API: pricing, parameters and code examples
 
 `x-ai/get-news-post` · data API · xAI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

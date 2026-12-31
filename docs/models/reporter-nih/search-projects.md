@@ -1,4 +1,4 @@
-# NIH RePORTER Search Projects API: pricing, parameters and code examples
+# NIH RePORTER Project Search API: pricing, parameters and code examples
 
 `reporter-nih/search-projects` · data API · NIH RePORTER · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

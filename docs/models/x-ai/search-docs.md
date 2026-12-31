@@ -1,4 +1,4 @@
-# xAI Search Docs API: pricing, parameters and code examples
+# xAI Documentation Search Results API: pricing, parameters and code examples
 
 `x-ai/search-docs` · data API · xAI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Reserve Bank of Australia List Feed API: pricing, parameters and code examples
+# Reserve Bank of Australia Announcements Feed API: pricing, parameters and code examples
 
 `rba-gov-au/list-feed` · data API · Reserve Bank of Australia · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

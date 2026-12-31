@@ -1,4 +1,4 @@
-# Can I use Search Features API: pricing, parameters and code examples
+# Can I use Feature Search API: pricing, parameters and code examples
 
 `caniuse/search-features` · data API · Can I use · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

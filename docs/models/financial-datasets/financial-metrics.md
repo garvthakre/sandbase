@@ -1,4 +1,4 @@
-# Financial Datasets Get Financial Metrics API: pricing, parameters and code examples
+# Financial Datasets Company Metrics API: pricing, parameters and code examples
 
 `financial-datasets/financial-metrics` · data API · Financial Datasets · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

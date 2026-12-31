@@ -1,4 +1,4 @@
-# Forex Factory Search Events API: pricing, parameters and code examples
+# Forex Factory Event Search API: pricing, parameters and code examples
 
 `forexfactory/search-events` · data API · Forex Factory · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

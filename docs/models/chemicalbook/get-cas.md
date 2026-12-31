@@ -1,4 +1,4 @@
-# ChemicalBook Get Cas API: pricing, parameters and code examples
+# ChemicalBook CAS Number Details API: pricing, parameters and code examples
 
 `chemicalbook/get-cas` · data API · ChemicalBook · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

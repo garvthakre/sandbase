@@ -1,4 +1,4 @@
-# deps.dev Search API: pricing, parameters and code examples
+# deps.dev Package Search API: pricing, parameters and code examples
 
 `deps/search` · data API · deps.dev · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

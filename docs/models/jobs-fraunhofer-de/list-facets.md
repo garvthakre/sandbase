@@ -1,4 +1,4 @@
-# Fraunhofer jobs List Facets API: pricing, parameters and code examples
+# Fraunhofer jobs Filter Facets API: pricing, parameters and code examples
 
 `jobs-fraunhofer-de/list-facets` · data API · Fraunhofer jobs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

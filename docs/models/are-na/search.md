@@ -1,4 +1,4 @@
-# Are.na Search API: pricing, parameters and code examples
+# Are.na Content Search API: pricing, parameters and code examples
 
 `are-na/search` · data API · Are.na · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

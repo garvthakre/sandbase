@@ -1,4 +1,4 @@
-# Youku Search Suggestions API: pricing, parameters and code examples
+# Youku Autocomplete Suggestions API: pricing, parameters and code examples
 
 `youku/search-suggest` · data API · Youku · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

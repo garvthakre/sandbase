@@ -1,4 +1,4 @@
-# NHL Stats & Standings Get Standings API: pricing, parameters and code examples
+# NHL Stats & Standings Team Rankings API: pricing, parameters and code examples
 
 `nhl/get-standings` · data API · NHL Stats & Standings · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

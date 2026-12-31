@@ -1,4 +1,4 @@
-# HKEXnews Lookup Stock API: pricing, parameters and code examples
+# HKEXnews Stock ID Lookup API: pricing, parameters and code examples
 
 `hkexnews-hk/lookup-stock` · data API · HKEXnews · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

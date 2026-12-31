@@ -1,4 +1,4 @@
-# ADREC List Lookup API: pricing, parameters and code examples
+# ADREC Filter Values API: pricing, parameters and code examples
 
 `adrec-gov-ae/list-lookup` · data API · ADREC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

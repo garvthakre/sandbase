@@ -1,4 +1,4 @@
-# MDN Web Docs Search API: pricing, parameters and code examples
+# MDN Web Docs Documentation Search API: pricing, parameters and code examples
 
 `developer-mozilla/search` · data API · MDN Web Docs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

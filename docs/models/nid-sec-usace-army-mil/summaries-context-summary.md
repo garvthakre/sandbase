@@ -1,4 +1,4 @@
-# USACE National Inventory of Dams Summaries Context Summary API: pricing, parameters and code examples
+# USACE National Inventory of Dams Regional Statistics API: pricing, parameters and code examples
 
 `nid-sec-usace-army-mil/summaries-context-summary` · data API · USACE National Inventory of Dams · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

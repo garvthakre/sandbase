@@ -1,4 +1,4 @@
-# Prisjagt Denmark Get Product API: pricing, parameters and code examples
+# Prisjagt Denmark Product Offers API: pricing, parameters and code examples
 
 `prisjagt-dk/get-product` · data API · Prisjagt Denmark · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

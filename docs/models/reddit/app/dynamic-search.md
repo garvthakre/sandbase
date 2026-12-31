@@ -1,4 +1,4 @@
-# Reddit Search API: pricing, parameters and code examples
+# Reddit App Dynamic Search Results API: pricing, parameters and code examples
 
 `reddit/app/dynamic-search` · data API · Reddit · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

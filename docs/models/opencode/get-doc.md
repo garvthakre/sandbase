@@ -1,4 +1,4 @@
-# OpenCode Docs & Config Schema Get Doc API: pricing, parameters and code examples
+# OpenCode Docs & Config Schema Guide Content API: pricing, parameters and code examples
 
 `opencode/get-doc` · data API · OpenCode Docs & Config Schema · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

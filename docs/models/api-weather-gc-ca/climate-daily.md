@@ -1,4 +1,4 @@
-# Environment and Climate Change Climate Daily API: pricing, parameters and code examples
+# Environment and Climate Change Daily Weather History API: pricing, parameters and code examples
 
 `api-weather-gc-ca/climate-daily` · data API · Environment and Climate Change · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

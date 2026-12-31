@@ -1,4 +1,4 @@
-# Comite Gestor do IBS Get Page API: pricing, parameters and code examples
+# Comite Gestor do IBS Page Content API: pricing, parameters and code examples
 
 `cgibs-gov-br/get-page` · data API · Comite Gestor do IBS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

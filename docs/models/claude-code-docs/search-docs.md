@@ -1,4 +1,4 @@
-# Claude Code Docs Search Docs API: pricing, parameters and code examples
+# Claude Code Docs Topic Search API: pricing, parameters and code examples
 
 `claude-code-docs/search-docs` · data API · Claude Code Docs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

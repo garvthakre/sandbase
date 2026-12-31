@@ -1,4 +1,4 @@
-# Comite Gestor do IBS List Ordinances API: pricing, parameters and code examples
+# Comite Gestor do IBS Administrative Ordinances API: pricing, parameters and code examples
 
 `cgibs-gov-br/list-ordinances` · data API · Comite Gestor do IBS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

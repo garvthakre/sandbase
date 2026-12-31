@@ -1,4 +1,4 @@
-# TJBA List News API: pricing, parameters and code examples
+# TJBA News and Press Releases API: pricing, parameters and code examples
 
 `tjba-jus-br/list-news` · data API · TJBA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Numbeo Search Cities API: pricing, parameters and code examples
+# Numbeo City Search API: pricing, parameters and code examples
 
 `numbeo/search-cities` · data API · Numbeo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

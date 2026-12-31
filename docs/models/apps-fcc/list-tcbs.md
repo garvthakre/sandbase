@@ -1,4 +1,4 @@
-# FCC Equipment Authorization List Tcbs API: pricing, parameters and code examples
+# FCC Equipment Authorization TCB Directory API: pricing, parameters and code examples
 
 `apps-fcc/list-tcbs` · data API · FCC Equipment Authorization · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

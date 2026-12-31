@@ -1,4 +1,4 @@
-# Oracle Cloud Infrastructure Search API: pricing, parameters and code examples
+# Oracle Cloud Infrastructure Price List Search API: pricing, parameters and code examples
 
 `apexapps-oracle/search` · data API · Oracle Cloud Infrastructure · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

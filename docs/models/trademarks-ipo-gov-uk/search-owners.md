@@ -1,4 +1,4 @@
-# UK IPO Search Owners API: pricing, parameters and code examples
+# UK IPO Owner Search API: pricing, parameters and code examples
 
 `trademarks-ipo-gov-uk/search-owners` · data API · UK IPO · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

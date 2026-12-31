@@ -1,4 +1,4 @@
-# Szukaj w Archiwach Search API: pricing, parameters and code examples
+# Szukaj w Archiwach Record Search API: pricing, parameters and code examples
 
 `szukajwarchiwach-gov-pl/search` · data API · Szukaj w Archiwach · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

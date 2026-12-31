@@ -1,4 +1,4 @@
-# Muse List Blog Posts API: pricing, parameters and code examples
+# Muse Blog Posts API: pricing, parameters and code examples
 
 `muse/list-blog-posts` · data API · Muse · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

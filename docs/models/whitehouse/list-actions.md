@@ -1,4 +1,4 @@
-# The White House Presidential List Actions API: pricing, parameters and code examples
+# The White House Presidential Recent Actions API: pricing, parameters and code examples
 
 `whitehouse/list-actions` · data API · The White House Presidential · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# SAT Mexico Search API: pricing, parameters and code examples
+# SAT Mexico Topic Search API: pricing, parameters and code examples
 
 `sat-gob-mx/search` · data API · SAT Mexico · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

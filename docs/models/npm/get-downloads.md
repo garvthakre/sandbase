@@ -1,4 +1,4 @@
-# npm Get Downloads API: pricing, parameters and code examples
+# npm Download Totals API: pricing, parameters and code examples
 
 `npm/get-downloads` · data API · npm · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

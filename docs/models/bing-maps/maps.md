@@ -1,4 +1,4 @@
-# Bing Maps Maps API: pricing, parameters and code examples
+# Bing Maps Entity and Local Listings API: pricing, parameters and code examples
 
 `bing-maps/maps` · data API · Bing Maps · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

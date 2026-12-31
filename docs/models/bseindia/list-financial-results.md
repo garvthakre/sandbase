@@ -1,4 +1,4 @@
-# BSE India List Financial Results API: pricing, parameters and code examples
+# BSE India Financial Result Filings API: pricing, parameters and code examples
 
 `bseindia/list-financial-results` · data API · BSE India · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

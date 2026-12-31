@@ -1,4 +1,4 @@
-# GovTribe Get Vendor API: pricing, parameters and code examples
+# GovTribe Vendor Details API: pricing, parameters and code examples
 
 `govtribe/get-vendor` · data API · GovTribe · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

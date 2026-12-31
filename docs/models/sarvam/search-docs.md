@@ -1,4 +1,4 @@
-# Sarvam AI Search Docs API: pricing, parameters and code examples
+# Sarvam AI Documentation Search API: pricing, parameters and code examples
 
 `sarvam/search-docs` · data API · Sarvam AI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

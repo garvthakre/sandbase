@@ -1,4 +1,4 @@
-# Resident Advisor Search API: pricing, parameters and code examples
+# Resident Advisor Entity Search API: pricing, parameters and code examples
 
 `resident-advisor/search` · data API · Resident Advisor · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

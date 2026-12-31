@@ -1,4 +1,4 @@
-# Virlo List Trending Hashtags API: pricing, parameters and code examples
+# Virlo Trending Hashtags API: pricing, parameters and code examples
 
 `virlo/list-trending-hashtags` · data API · Virlo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

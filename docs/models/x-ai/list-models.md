@@ -1,4 +1,4 @@
-# xAI List Models API: pricing, parameters and code examples
+# xAI Model Catalog API: pricing, parameters and code examples
 
 `x-ai/list-models` · data API · xAI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

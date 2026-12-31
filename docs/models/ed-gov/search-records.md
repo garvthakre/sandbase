@@ -1,4 +1,4 @@
-# ERIC Search Records API: pricing, parameters and code examples
+# ERIC Record Search API: pricing, parameters and code examples
 
 `ed-gov/search-records` · data API · ERIC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

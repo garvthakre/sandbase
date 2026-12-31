@@ -1,4 +1,4 @@
-# Coursera List Courses API: pricing, parameters and code examples
+# Coursera Course Catalog API: pricing, parameters and code examples
 
 `coursera/list-courses` · data API · Coursera · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

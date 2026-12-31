@@ -1,4 +1,4 @@
-# Federal Register Get Public Inspection Document API: pricing, parameters and code examples
+# Federal Register Public Inspection Document API: pricing, parameters and code examples
 
 `federalregister/get-public-inspection-document` · data API · Federal Register · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

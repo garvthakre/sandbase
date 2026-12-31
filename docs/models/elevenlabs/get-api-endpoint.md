@@ -1,4 +1,4 @@
-# ElevenLabs Get API Endpoint API: pricing, parameters and code examples
+# ElevenLabs Endpoint Reference API: pricing, parameters and code examples
 
 `elevenlabs/get-api-endpoint` · data API · ElevenLabs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

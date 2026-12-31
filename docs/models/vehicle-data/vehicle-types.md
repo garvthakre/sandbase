@@ -1,4 +1,4 @@
-# Vehicle Data Vehicle Types by Make API: pricing, parameters and code examples
+# Vehicle Data Types by Make API: pricing, parameters and code examples
 
 `vehicle-data/vehicle-types` · data API · Vehicle Data · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

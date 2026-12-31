@@ -1,4 +1,4 @@
-# San José Open Data Planning Permits Search Planning Permits API: pricing, parameters and code examples
+# San José Open Data Planning Permits API: pricing, parameters and code examples
 
 `data-sanjoseca/planning-permits-search-planning-permits` · data API · San José Open Data · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

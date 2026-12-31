@@ -1,4 +1,4 @@
-# eBay Search Suggestions API: pricing, parameters and code examples
+# eBay Autocomplete Suggestions API: pricing, parameters and code examples
 
 `ebay/search-suggest` · data API · eBay · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

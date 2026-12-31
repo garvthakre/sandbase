@@ -1,4 +1,4 @@
-# Unsplash List Topics API: pricing, parameters and code examples
+# Unsplash Topic Directory API: pricing, parameters and code examples
 
 `unsplash/list-topics` · data API · Unsplash · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Alibaba.com Search Suggestions API: pricing, parameters and code examples
+# Alibaba.com Autocomplete Suggestions API: pricing, parameters and code examples
 
 `alibaba-com/search-suggest` · data API · Alibaba.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

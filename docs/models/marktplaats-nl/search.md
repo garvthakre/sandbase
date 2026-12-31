@@ -1,4 +1,4 @@
-# Marktplaats Search API: pricing, parameters and code examples
+# Marktplaats Item Search API: pricing, parameters and code examples
 
 `marktplaats-nl/search` · data API · Marktplaats · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Apollo People API Search API: pricing, parameters and code examples
+# Apollo People Search API: pricing, parameters and code examples
 
 `apollo/people-search` · data API · Apollo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

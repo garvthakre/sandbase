@@ -1,4 +1,4 @@
-# MakerWorld Get Model Reviews API: pricing, parameters and code examples
+# MakerWorld Model Reviews API: pricing, parameters and code examples
 
 `makerworld/get-model-reviews` · data API · MakerWorld · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Micro Center US Search Products API: pricing, parameters and code examples
+# Micro Center US Product Search API: pricing, parameters and code examples
 
 `microcenter/search-products` · data API · Micro Center US · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

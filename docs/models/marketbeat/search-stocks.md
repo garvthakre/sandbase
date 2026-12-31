@@ -1,4 +1,4 @@
-# MarketBeat Search Stocks API: pricing, parameters and code examples
+# MarketBeat Stock Search API: pricing, parameters and code examples
 
 `marketbeat/search-stocks` · data API · MarketBeat · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

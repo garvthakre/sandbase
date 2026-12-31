@@ -1,4 +1,4 @@
-# Christie's List Auction Lots API: pricing, parameters and code examples
+# Christie's Auction Catalogue API: pricing, parameters and code examples
 
 `christies/list-auction-lots` · data API · Christie's · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

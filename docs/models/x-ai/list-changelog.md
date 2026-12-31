@@ -1,4 +1,4 @@
-# xAI List Changelog API: pricing, parameters and code examples
+# xAI Product Changelog API: pricing, parameters and code examples
 
 `x-ai/list-changelog` · data API · xAI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

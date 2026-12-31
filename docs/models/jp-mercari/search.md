@@ -1,4 +1,4 @@
-# Mercari Japan Search API: pricing, parameters and code examples
+# Mercari Japan Item Search API: pricing, parameters and code examples
 
 `jp-mercari/search` · data API · Mercari Japan · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

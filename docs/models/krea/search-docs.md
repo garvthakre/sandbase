@@ -1,4 +1,4 @@
-# Krea AI Video & Image Studio Search Docs API: pricing, parameters and code examples
+# Krea AI Video & Image Studio Documentation Search API: pricing, parameters and code examples
 
 `krea/search-docs` · data API · Krea AI Video & Image Studio · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

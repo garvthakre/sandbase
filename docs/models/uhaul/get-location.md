@@ -1,4 +1,4 @@
-# U-Haul Get Location API: pricing, parameters and code examples
+# U-Haul Location Details API: pricing, parameters and code examples
 
 `uhaul/get-location` · data API · U-Haul · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

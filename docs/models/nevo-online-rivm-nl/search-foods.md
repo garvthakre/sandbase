@@ -1,4 +1,4 @@
-# RIVM NEVO-online Search Foods API: pricing, parameters and code examples
+# RIVM NEVO-online Food Search API: pricing, parameters and code examples
 
 `nevo-online-rivm-nl/search-foods` · data API · RIVM NEVO-online · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

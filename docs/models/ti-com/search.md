@@ -1,4 +1,4 @@
-# Texas Instruments Search API: pricing, parameters and code examples
+# Texas Instruments Catalog Search API: pricing, parameters and code examples
 
 `ti-com/search` · data API · Texas Instruments · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

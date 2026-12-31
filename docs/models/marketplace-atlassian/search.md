@@ -1,4 +1,4 @@
-# Atlassian Marketplace Search API: pricing, parameters and code examples
+# Atlassian Marketplace App Search API: pricing, parameters and code examples
 
 `marketplace-atlassian/search` · data API · Atlassian Marketplace · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

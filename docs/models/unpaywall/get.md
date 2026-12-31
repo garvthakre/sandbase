@@ -1,4 +1,4 @@
-# Unpaywall Get API: pricing, parameters and code examples
+# Unpaywall DOI Open Access Status API: pricing, parameters and code examples
 
 `unpaywall/get` · data API · Unpaywall · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

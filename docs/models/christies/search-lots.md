@@ -1,4 +1,4 @@
-# Christie's Search Lots API: pricing, parameters and code examples
+# Christie's Lot Search API: pricing, parameters and code examples
 
 `christies/search-lots` · data API · Christie's · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

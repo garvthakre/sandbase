@@ -1,4 +1,4 @@
-# FCC Edocs Document API: pricing, parameters and code examples
+# FCC EDOCS Document API: pricing, parameters and code examples
 
 `fcc/edocs-document` · data API · FCC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

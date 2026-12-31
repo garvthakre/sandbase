@@ -1,4 +1,4 @@
-# FCC Equipment Authorization Search Authorizations API: pricing, parameters and code examples
+# FCC Equipment Authorization Filing Search API: pricing, parameters and code examples
 
 `apps-fcc/search-authorizations` · data API · FCC Equipment Authorization · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

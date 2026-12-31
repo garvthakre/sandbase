@@ -1,4 +1,4 @@
-# UPCitemdb Lookup UPC API: pricing, parameters and code examples
+# UPCitemdb Barcode Product Details API: pricing, parameters and code examples
 
 `upcitemdb/lookup-upc` · data API · UPCitemdb · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Supreme Court of India List Latest Orders API: pricing, parameters and code examples
+# Supreme Court of India Latest Orders API: pricing, parameters and code examples
 
 `sci-gov-in/list-latest-orders` · data API · Supreme Court of India · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

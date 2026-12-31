@@ -1,4 +1,4 @@
-# ChatGPT and Codex docs Search Docs API: pricing, parameters and code examples
+# ChatGPT and Codex Docs Topic Search API: pricing, parameters and code examples
 
 `learn-chatgpt/search-docs` · data API · ChatGPT and Codex docs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

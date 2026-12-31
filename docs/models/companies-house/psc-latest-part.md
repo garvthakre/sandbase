@@ -1,4 +1,4 @@
-# Companies House Psc Latest Part API: pricing, parameters and code examples
+# Companies House PSC Latest Part API: pricing, parameters and code examples
 
 `companies-house/psc-latest-part` · data API · Companies House · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

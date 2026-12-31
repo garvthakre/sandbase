@@ -1,4 +1,4 @@
-# MSC Search Sailing Schedule API: pricing, parameters and code examples
+# MSC Sailing Schedules API: pricing, parameters and code examples
 
 `msc/search-sailing-schedule` · data API · MSC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Sefaria Get Commentary API: pricing, parameters and code examples
+# Sefaria Commentary API: pricing, parameters and code examples
 
 `sefaria/get-commentary` · data API · Sefaria · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

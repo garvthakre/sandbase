@@ -1,4 +1,4 @@
-# Launch Library 2 Get Launch API: pricing, parameters and code examples
+# Launch Library 2 Live Countdown and Status API: pricing, parameters and code examples
 
 `ll-thespacedevs/get-launch` · data API · Launch Library 2 · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

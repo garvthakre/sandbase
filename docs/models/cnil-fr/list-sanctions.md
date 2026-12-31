@@ -1,4 +1,4 @@
-# CNIL List Sanctions API: pricing, parameters and code examples
+# CNIL Sanctions and Fines API: pricing, parameters and code examples
 
 `cnil-fr/list-sanctions` · data API · CNIL · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

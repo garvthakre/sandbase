@@ -1,4 +1,4 @@
-# HiBid Search Lots API: pricing, parameters and code examples
+# HiBid Lot Search API: pricing, parameters and code examples
 
 `hibid/search-lots` · data API · HiBid · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

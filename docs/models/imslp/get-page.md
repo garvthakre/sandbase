@@ -1,4 +1,4 @@
-# IMSLP Petrucci Music Library Get Page API: pricing, parameters and code examples
+# IMSLP Petrucci Music Library Page Details API: pricing, parameters and code examples
 
 `imslp/get-page` · data API · IMSLP Petrucci Music Library · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Coinbase Exchange Get Ticker API: pricing, parameters and code examples
+# Coinbase Exchange Product Ticker API: pricing, parameters and code examples
 
 `coinbase-exchange/get-ticker` · data API · Coinbase Exchange · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# TRAI List Press Releases API: pricing, parameters and code examples
+# TRAI Press Releases API: pricing, parameters and code examples
 
 `trai-gov-in/list-press-releases` · data API · TRAI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

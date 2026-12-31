@@ -1,4 +1,4 @@
-# Pennsylvania General Assembly List Roll Call Votes API: pricing, parameters and code examples
+# Pennsylvania General Assembly Roll Call Votes API: pricing, parameters and code examples
 
 `palegis-us/list-roll-call-votes` · data API · Pennsylvania General Assembly · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

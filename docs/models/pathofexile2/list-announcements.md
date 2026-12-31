@@ -1,4 +1,4 @@
-# Path of Exile 2 List Announcements API: pricing, parameters and code examples
+# Path of Exile 2 Announcements API: pricing, parameters and code examples
 
 `pathofexile2/list-announcements` · data API · Path of Exile 2 · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

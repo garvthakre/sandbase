@@ -1,4 +1,4 @@
-# US Census Cbp API: pricing, parameters and code examples
+# US Census CBP API: pricing, parameters and code examples
 
 `census/cbp` · data API · US Census Bureau · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Géoportail de l'Urbanisme Get Document API: pricing, parameters and code examples
+# Géoportail de l'Urbanisme Document Details API: pricing, parameters and code examples
 
 `geoportail-urbanisme-gouv-fr/get-document` · data API · Géoportail de l'Urbanisme · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

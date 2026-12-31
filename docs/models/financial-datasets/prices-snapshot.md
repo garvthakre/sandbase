@@ -1,4 +1,4 @@
-# Financial Datasets Get Stock Price Snapshot API: pricing, parameters and code examples
+# Financial Datasets Stock Price Snapshot API: pricing, parameters and code examples
 
 `financial-datasets/prices-snapshot` · data API · Financial Datasets · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Federal Register Get Agency API: pricing, parameters and code examples
+# Federal Register Agency Details API: pricing, parameters and code examples
 
 `federalregister/get-agency` · data API · Federal Register · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

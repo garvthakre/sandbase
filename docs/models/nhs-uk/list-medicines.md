@@ -1,4 +1,4 @@
-# NHS List Medicines API: pricing, parameters and code examples
+# NHS Medicines Directory API: pricing, parameters and code examples
 
 `nhs-uk/list-medicines` · data API · NHS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

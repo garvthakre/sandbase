@@ -1,4 +1,4 @@
-# Boursorama Get History API: pricing, parameters and code examples
+# Boursorama Price History API: pricing, parameters and code examples
 
 `boursorama/get-history` · data API · Boursorama · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

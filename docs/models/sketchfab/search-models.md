@@ -1,4 +1,4 @@
-# Sketchfab Search Models API: pricing, parameters and code examples
+# Sketchfab Model Search API: pricing, parameters and code examples
 
 `sketchfab/search-models` · data API · Sketchfab · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# UK Sanctions List Search Get Designation API: pricing, parameters and code examples
+# UK Sanctions List Search Designation Details API: pricing, parameters and code examples
 
 `search-uk-sanctions-list-service-gov-uk/get-designation` · data API · UK Sanctions List Search · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

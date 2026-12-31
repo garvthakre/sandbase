@@ -1,4 +1,4 @@
-# Web Reader Web Page Markdown Content API: pricing, parameters and code examples
+# Web Reader URL Markdown API: pricing, parameters and code examples
 
 `web-reader/read-url` · data API · Web Reader · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

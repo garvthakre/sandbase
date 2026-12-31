@@ -1,4 +1,4 @@
-# RFC Editor List Latest Rfcs API: pricing, parameters and code examples
+# RFC Editor Recent Publications API: pricing, parameters and code examples
 
 `rfc-editor/list-latest-rfcs` · data API · RFC Editor · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

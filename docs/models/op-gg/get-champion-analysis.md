@@ -1,4 +1,4 @@
-# OP.GG Get Champion Analysis API: pricing, parameters and code examples
+# OP.GG Champion Analysis API: pricing, parameters and code examples
 
 `op-gg/get-champion-analysis` · data API · OP.GG · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

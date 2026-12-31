@@ -1,4 +1,4 @@
-# Polymarket Get order book API: pricing, parameters and code examples
+# Polymarket Order Book API: pricing, parameters and code examples
 
 `polymarket/book` · data API · Polymarket · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

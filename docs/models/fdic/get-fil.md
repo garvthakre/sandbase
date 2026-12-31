@@ -1,4 +1,4 @@
-# FDIC Official Portal Get Fil API: pricing, parameters and code examples
+# FDIC Official Portal FIL Details API: pricing, parameters and code examples
 
 `fdic/get-fil` · data API · FDIC Official Portal · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

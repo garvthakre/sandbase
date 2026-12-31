@@ -1,4 +1,4 @@
-# Cartesia List Models API: pricing, parameters and code examples
+# Cartesia Model Catalog API: pricing, parameters and code examples
 
 `cartesia/list-models` · data API · Cartesia · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Supreme Court of India List Notices API: pricing, parameters and code examples
+# Supreme Court of India Notices and Circulars API: pricing, parameters and code examples
 
 `sci-gov-in/list-notices` · data API · Supreme Court of India · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Kalshi Get Kalshi Trades API: pricing, parameters and code examples
+# Kalshi Trades API: pricing, parameters and code examples
 
 `kalshi/trades` · data API · Kalshi · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

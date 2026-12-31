@@ -1,4 +1,4 @@
-# CME Group Sofr Rates API: pricing, parameters and code examples
+# CME Group SOFR Rates API: pricing, parameters and code examples
 
 `cme-group/sofr-rates` · data API · CME Group · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

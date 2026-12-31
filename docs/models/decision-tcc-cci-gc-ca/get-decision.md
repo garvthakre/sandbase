@@ -1,4 +1,4 @@
-# Tax Court of Canada Judgments Get Decision API: pricing, parameters and code examples
+# Tax Court of Canada Judgments Decision Details API: pricing, parameters and code examples
 
 `decision-tcc-cci-gc-ca/get-decision` · data API · Tax Court of Canada Judgments · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

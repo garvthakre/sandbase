@@ -1,4 +1,4 @@
-# BSE India Get Company Results API: pricing, parameters and code examples
+# BSE India Company Results API: pricing, parameters and code examples
 
 `bseindia/get-company-results` · data API · BSE India · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

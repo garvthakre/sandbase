@@ -1,4 +1,4 @@
-# Cito Mma Bouts API: pricing, parameters and code examples
+# Cito MMA Bouts API: pricing, parameters and code examples
 
 `cito/mma-bouts` · data API · Cito · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

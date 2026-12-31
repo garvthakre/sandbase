@@ -1,4 +1,4 @@
-# Exa Search API: pricing, parameters and code examples
+# Exa Web Search Results API: pricing, parameters and code examples
 
 `exa/search` · data API · Exa · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

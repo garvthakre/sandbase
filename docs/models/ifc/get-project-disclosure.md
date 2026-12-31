@@ -1,4 +1,4 @@
-# IFC Get Project Disclosure API: pricing, parameters and code examples
+# IFC Project Disclosure Details API: pricing, parameters and code examples
 
 `ifc/get-project-disclosure` · data API · IFC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

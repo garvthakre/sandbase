@@ -1,4 +1,4 @@
-# Pennsylvania General Assembly List Members API: pricing, parameters and code examples
+# Pennsylvania General Assembly Member Directory API: pricing, parameters and code examples
 
 `palegis-us/list-members` · data API · Pennsylvania General Assembly · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

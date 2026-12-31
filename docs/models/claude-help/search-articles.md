@@ -1,4 +1,4 @@
-# Claude Help Center Search Articles API: pricing, parameters and code examples
+# Claude Help Center Article Search API: pricing, parameters and code examples
 
 `claude-help/search-articles` · data API · Claude Help Center · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Fish Audio Get Pricing API: pricing, parameters and code examples
+# Fish Audio Pricing Plans API: pricing, parameters and code examples
 
 `fish-audio/get-pricing` · data API · Fish Audio · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

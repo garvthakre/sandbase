@@ -1,4 +1,4 @@
-# AlternativeTo Browse Software API: pricing, parameters and code examples
+# AlternativeTo Software Catalog API: pricing, parameters and code examples
 
 `alternativeto/browse-software` · data API · AlternativeTo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

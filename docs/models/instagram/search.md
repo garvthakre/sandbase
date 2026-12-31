@@ -1,4 +1,4 @@
-# Instagram Search API: pricing, parameters and code examples
+# Instagram Unified Search API: pricing, parameters and code examples
 
 `instagram/search` · data API · Instagram · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

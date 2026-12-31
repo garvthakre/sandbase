@@ -1,4 +1,4 @@
-# Washington L&I Search Contractors API: pricing, parameters and code examples
+# Washington L&I Contractor Directory API: pricing, parameters and code examples
 
 `data-wa/search-contractors` · data API · Washington L&I · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

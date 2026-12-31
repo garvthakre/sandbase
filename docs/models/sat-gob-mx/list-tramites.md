@@ -1,4 +1,4 @@
-# SAT Mexico List Tramites API: pricing, parameters and code examples
+# SAT Mexico Tramite Catalog API: pricing, parameters and code examples
 
 `sat-gob-mx/list-tramites` · data API · SAT Mexico · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# US Census Saipe Get API: pricing, parameters and code examples
+# US Census SAIPE Get API: pricing, parameters and code examples
 
 `census/saipe-get` · data API · US Census Bureau · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

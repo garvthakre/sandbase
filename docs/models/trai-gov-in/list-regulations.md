@@ -1,4 +1,4 @@
-# TRAI List Regulations API: pricing, parameters and code examples
+# TRAI Regulations API: pricing, parameters and code examples
 
 `trai-gov-in/list-regulations` · data API · TRAI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

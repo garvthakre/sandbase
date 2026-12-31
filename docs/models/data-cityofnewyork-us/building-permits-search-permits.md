@@ -1,4 +1,4 @@
-# NYC Open Data Building Permits Search Permits API: pricing, parameters and code examples
+# NYC Open Data Building Permit Search API: pricing, parameters and code examples
 
 `data-cityofnewyork-us/building-permits-search-permits` · data API · NYC Open Data · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

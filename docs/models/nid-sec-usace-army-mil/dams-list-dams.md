@@ -1,4 +1,4 @@
-# USACE National Inventory of Dams List Dams API: pricing, parameters and code examples
+# USACE National Inventory of Dams Filtered Directory API: pricing, parameters and code examples
 
 `nid-sec-usace-army-mil/dams-list-dams` · data API · USACE National Inventory of Dams · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

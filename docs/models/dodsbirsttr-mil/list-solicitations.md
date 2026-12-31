@@ -1,4 +1,4 @@
-# DoD SBIR/STTR topics List Solicitations API: pricing, parameters and code examples
+# DoD SBIR/STTR topics Solicitation Cycles API: pricing, parameters and code examples
 
 `dodsbirsttr-mil/list-solicitations` · data API · DoD SBIR/STTR topics · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

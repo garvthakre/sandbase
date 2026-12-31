@@ -1,4 +1,4 @@
-# Epoch AI Get Model API: pricing, parameters and code examples
+# Epoch AI Model Details API: pricing, parameters and code examples
 
 `epoch/get-model` · data API · Epoch AI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

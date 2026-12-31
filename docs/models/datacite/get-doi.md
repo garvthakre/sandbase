@@ -1,4 +1,4 @@
-# DataCite Get Doi API: pricing, parameters and code examples
+# DataCite DOI Metadata API: pricing, parameters and code examples
 
 `datacite/get-doi` · data API · DataCite · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

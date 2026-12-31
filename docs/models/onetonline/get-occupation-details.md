@@ -1,4 +1,4 @@
-# O*NET OnLine Get Occupation Details API: pricing, parameters and code examples
+# O*NET OnLine Occupation Details API: pricing, parameters and code examples
 
 `onetonline/get-occupation-details` · data API · O*NET OnLine · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

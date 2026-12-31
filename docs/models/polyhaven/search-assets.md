@@ -1,4 +1,4 @@
-# Poly Haven Search Assets API: pricing, parameters and code examples
+# Poly Haven Asset Search API: pricing, parameters and code examples
 
 `polyhaven/search-assets` · data API · Poly Haven · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

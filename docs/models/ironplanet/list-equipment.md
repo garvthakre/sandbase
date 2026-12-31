@@ -1,4 +1,4 @@
-# IronPlanet List Equipment API: pricing, parameters and code examples
+# IronPlanet Equipment Listings API: pricing, parameters and code examples
 
 `ironplanet/list-equipment` · data API · IronPlanet · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# TJSP e-SAJ Get Case API: pricing, parameters and code examples
+# TJSP e-SAJ Case Details API: pricing, parameters and code examples
 
 `esaj-tjsp-jus-br/get-case` · data API · TJSP e-SAJ · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

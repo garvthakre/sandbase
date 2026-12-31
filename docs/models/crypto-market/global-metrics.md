@@ -1,4 +1,4 @@
-# Crypto Market Global Market Metrics API: pricing, parameters and code examples
+# Crypto Market Global Metrics API: pricing, parameters and code examples
 
 `crypto-market/global-metrics` · data API · Crypto Market · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

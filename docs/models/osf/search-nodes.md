@@ -1,4 +1,4 @@
-# Open Science Framework Search Nodes API: pricing, parameters and code examples
+# Open Science Framework Node Search API: pricing, parameters and code examples
 
 `osf/search-nodes` · data API · Open Science Framework · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

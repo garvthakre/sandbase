@@ -1,4 +1,4 @@
-# U.S. Supreme Court List Orders API: pricing, parameters and code examples
+# U.S. Supreme Court Order Lists API: pricing, parameters and code examples
 
 `supremecourt/list-orders` · data API · U.S. Supreme Court · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

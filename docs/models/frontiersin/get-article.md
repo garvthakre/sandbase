@@ -1,4 +1,4 @@
-# Frontiers Get Article API: pricing, parameters and code examples
+# Frontiers Article Full Text API: pricing, parameters and code examples
 
 `frontiersin/get-article` · data API · Frontiers · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

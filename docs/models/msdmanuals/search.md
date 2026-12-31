@@ -1,4 +1,4 @@
-# MSD Manuals Search API: pricing, parameters and code examples
+# MSD Manuals Keyword Search API: pricing, parameters and code examples
 
 `msdmanuals/search` · data API · MSD Manuals · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

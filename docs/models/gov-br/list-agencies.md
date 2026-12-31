@@ -1,4 +1,4 @@
-# gov.br List Agencies API: pricing, parameters and code examples
+# gov.br Agency Directory API: pricing, parameters and code examples
 
 `gov-br/list-agencies` · data API · gov.br · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

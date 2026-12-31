@@ -1,4 +1,4 @@
-# bioRxiv & medRxiv Get Published Version API: pricing, parameters and code examples
+# bioRxiv & medRxiv Published Version Details API: pricing, parameters and code examples
 
 `biorxiv/get-published-version` · data API · bioRxiv & medRxiv · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

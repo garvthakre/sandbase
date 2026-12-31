@@ -1,4 +1,4 @@
-# Taiwan Stock Exchange Search Securities API: pricing, parameters and code examples
+# Taiwan Stock Exchange Security Code Lookup API: pricing, parameters and code examples
 
 `twse-com-tw/search-securities` · data API · Taiwan Stock Exchange · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

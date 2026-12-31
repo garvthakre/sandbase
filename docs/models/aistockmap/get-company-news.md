@@ -1,4 +1,4 @@
-# Aistockmap Get Company News API: pricing, parameters and code examples
+# Aistockmap Company News API: pricing, parameters and code examples
 
 `aistockmap/get-company-news` · data API · Aistockmap · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

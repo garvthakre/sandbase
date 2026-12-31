@@ -1,4 +1,4 @@
-# Ministry of Finance Japan Search API: pricing, parameters and code examples
+# Ministry of Finance Japan Entity Search API: pricing, parameters and code examples
 
 `mof-go-jp/search` · data API · Ministry of Finance Japan · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

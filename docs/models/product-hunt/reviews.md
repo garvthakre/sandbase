@@ -1,4 +1,4 @@
-# Product Hunt Product Reviews API: pricing, parameters and code examples
+# Product Hunt User Reviews API: pricing, parameters and code examples
 
 `product-hunt/reviews` · data API · Product Hunt · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

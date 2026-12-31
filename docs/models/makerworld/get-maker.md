@@ -1,4 +1,4 @@
-# MakerWorld Get Maker API: pricing, parameters and code examples
+# MakerWorld Maker Profile API: pricing, parameters and code examples
 
 `makerworld/get-maker` · data API · MakerWorld · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

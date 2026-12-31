@@ -1,4 +1,4 @@
-# NIH DSLD Search Labels API: pricing, parameters and code examples
+# NIH DSLD Label Search API: pricing, parameters and code examples
 
 `dsld-od-nih/search-labels` · data API · NIH DSLD · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

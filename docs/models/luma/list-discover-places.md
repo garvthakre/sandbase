@@ -1,4 +1,4 @@
-# Luma List Discover Places API: pricing, parameters and code examples
+# Luma Discovery Places API: pricing, parameters and code examples
 
 `luma/list-discover-places` · data API · Luma · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

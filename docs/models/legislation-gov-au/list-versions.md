@@ -1,4 +1,4 @@
-# Federal Register of Legislation List Versions API: pricing, parameters and code examples
+# Federal Register of Legislation Title Versions API: pricing, parameters and code examples
 
 `legislation-gov-au/list-versions` · data API · Federal Register of Legislation · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

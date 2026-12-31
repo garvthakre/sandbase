@@ -1,4 +1,4 @@
-# Priority Pass Get Lounge API: pricing, parameters and code examples
+# Priority Pass Lounge Details API: pricing, parameters and code examples
 
 `prioritypass/get-lounge` · data API · Priority Pass · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

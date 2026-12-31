@@ -1,4 +1,4 @@
-# Shopee Search Category Facets API: pricing, parameters and code examples
+# Shopee Category Facets API: pricing, parameters and code examples
 
 `shopee/search/facets` · data API · Shopee · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Railway List Blog Posts API: pricing, parameters and code examples
+# Railway Blog Directory API: pricing, parameters and code examples
 
 `railway/list-blog-posts` · data API · Railway · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

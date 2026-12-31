@@ -1,4 +1,4 @@
-# Glassdoor Search Jobs API: pricing, parameters and code examples
+# Glassdoor Job Listings API: pricing, parameters and code examples
 
 `glassdoor/search-jobs` · data API · Glassdoor · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

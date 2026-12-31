@@ -1,4 +1,4 @@
-# Grants.gov Search API: pricing, parameters and code examples
+# Grants.gov Opportunity Search API: pricing, parameters and code examples
 
 `grants/search` · data API · Grants.gov · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

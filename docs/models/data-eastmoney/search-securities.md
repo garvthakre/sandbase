@@ -1,4 +1,4 @@
-# Eastmoney Search Securities API: pricing, parameters and code examples
+# Eastmoney Securities Search API: pricing, parameters and code examples
 
 `data-eastmoney/search-securities` · data API · Eastmoney · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

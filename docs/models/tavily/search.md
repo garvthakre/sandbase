@@ -1,4 +1,4 @@
-# Tavily Search API: pricing, parameters and code examples
+# Tavily Web Search Results API: pricing, parameters and code examples
 
 `tavily/search` · data API · Tavily · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

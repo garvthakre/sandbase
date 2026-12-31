@@ -1,4 +1,4 @@
-# DergiPark List Sets API: pricing, parameters and code examples
+# DergiPark Journal Sets API: pricing, parameters and code examples
 
 `dergipark-org-tr/list-sets` · data API · DergiPark · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

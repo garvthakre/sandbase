@@ -1,4 +1,4 @@
-# Zippopotam.us Postal Code Lookup Postal Code API: pricing, parameters and code examples
+# Zippopotam.us Postal Code Lookup Location Details API: pricing, parameters and code examples
 
 `zippopotam-us/lookup-postal-code` · data API · Zippopotam.us Postal Code Lookup · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

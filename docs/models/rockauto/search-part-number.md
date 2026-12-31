@@ -1,4 +1,4 @@
-# RockAuto Search Part Number API: pricing, parameters and code examples
+# RockAuto Part Number Search API: pricing, parameters and code examples
 
 `rockauto/search-part-number` · data API · RockAuto · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

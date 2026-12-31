@@ -1,4 +1,4 @@
-# Apple Developer Documentation List Symbols API: pricing, parameters and code examples
+# Apple Developer Documentation Symbol Directory API: pricing, parameters and code examples
 
 `developer-apple/list-symbols` · data API · Apple Developer Documentation · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

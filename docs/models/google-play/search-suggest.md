@@ -1,4 +1,4 @@
-# Google Play Search Suggestions API: pricing, parameters and code examples
+# Google Play Suggested Search Terms API: pricing, parameters and code examples
 
 `google-play/search-suggest` · data API · Google Play · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

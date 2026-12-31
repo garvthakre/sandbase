@@ -1,4 +1,4 @@
-# OJK List Press Releases API: pricing, parameters and code examples
+# OJK Press Releases API: pricing, parameters and code examples
 
 `ojk-go-id/list-press-releases` · data API · OJK · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

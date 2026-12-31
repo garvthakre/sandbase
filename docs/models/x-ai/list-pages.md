@@ -1,4 +1,4 @@
-# xAI List Pages API: pricing, parameters and code examples
+# xAI Documentation Directory API: pricing, parameters and code examples
 
 `x-ai/list-pages` · data API · xAI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

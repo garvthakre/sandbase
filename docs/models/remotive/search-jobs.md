@@ -1,4 +1,4 @@
-# Remotive Search Jobs API: pricing, parameters and code examples
+# Remotive Job Listings API: pricing, parameters and code examples
 
 `remotive/search-jobs` · data API · Remotive · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

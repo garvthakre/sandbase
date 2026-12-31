@@ -1,4 +1,4 @@
-# Bank of England Get Bank Rate API: pricing, parameters and code examples
+# Bank of England Base Rate API: pricing, parameters and code examples
 
 `bankofengland-co-uk/get-bank-rate` · data API · Bank of England · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

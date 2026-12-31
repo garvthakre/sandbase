@@ -1,4 +1,4 @@
-# Slickdeals Get Deal API: pricing, parameters and code examples
+# Slickdeals Deal Details API: pricing, parameters and code examples
 
 `slickdeals/get-deal` · data API · Slickdeals · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

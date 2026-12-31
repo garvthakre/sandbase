@@ -1,4 +1,4 @@
-# Leboncoin Search API: pricing, parameters and code examples
+# Leboncoin Classifieds Search API: pricing, parameters and code examples
 
 `leboncoin/search` · data API · Leboncoin · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

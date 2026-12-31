@@ -1,4 +1,4 @@
-# Package Registry Dart and Flutter Package Search API: pricing, parameters and code examples
+# Package Registry Dart and Flutter Search API: pricing, parameters and code examples
 
 `package-registry/pub-dev-search` · data API · Package Registry · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# LottieFiles List Trending Searches API: pricing, parameters and code examples
+# LottieFiles Trending Searches API: pricing, parameters and code examples
 
 `lottiefiles/list-trending-searches` · data API · LottieFiles · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

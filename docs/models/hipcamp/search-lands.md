@@ -1,4 +1,4 @@
-# Hipcamp Search Lands API: pricing, parameters and code examples
+# Hipcamp Land Search API: pricing, parameters and code examples
 
 `hipcamp/search-lands` · data API · Hipcamp · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

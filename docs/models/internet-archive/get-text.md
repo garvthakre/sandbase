@@ -1,4 +1,4 @@
-# Internet Archive Get Text API: pricing, parameters and code examples
+# Internet Archive Text Details API: pricing, parameters and code examples
 
 `internet-archive/get-text` · data API · Internet Archive · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

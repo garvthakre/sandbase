@@ -1,4 +1,4 @@
-# Numbeo List Country Rankings API: pricing, parameters and code examples
+# Numbeo Country Rankings API: pricing, parameters and code examples
 
 `numbeo/list-country-rankings` · data API · Numbeo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

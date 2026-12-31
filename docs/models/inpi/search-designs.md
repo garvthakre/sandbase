@@ -1,4 +1,4 @@
-# INPI Search Designs API: pricing, parameters and code examples
+# INPI Design Search API: pricing, parameters and code examples
 
 `inpi/search-designs` · data API · INPI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

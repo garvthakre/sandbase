@@ -1,4 +1,4 @@
-# JD.com Search Suggestions API: pricing, parameters and code examples
+# JD.com Autocomplete Suggestions API: pricing, parameters and code examples
 
 `jd/search-suggest` · data API · JD.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,8 +1,8 @@
-# SandBase data APIs · `successfactors/get-job` to `the-numbers/search-movies`
+# SandBase data APIs · `sunat-gob-pe/get-daily-exchange-rate` to `thomasnet/company`
 
 Page 42 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-41.md) · [Next page](api-43.md)
 
-[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1882 of 7680)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
+[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1881 of 7678)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
 
 Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https://sandbaseai.github.io/cli/#inspect) before running a request.
 
@@ -10,8 +10,6 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
-| [`successfactors/get-job`](../models/successfactors/get-job.md) | ~0.01 | sync | With a pasted SuccessFactors posting URL (https://{site}/[...]/job/{slug}/{id}/), or career_site plus a search_jobs… |
-| [`successfactors/search-jobs`](../models/successfactors/search-jobs.md) | ~0.01 | sync | Start here with any career-site URL running on SAP SuccessFactors / jobs2web (rmkcdn.successfactors.com assets,… |
 | [`sunat-gob-pe/get-daily-exchange-rate`](../models/sunat-gob-pe/get-daily-exchange-rate.md) | ~0.002 | sync | Getting today's official Peruvian tax exchange rate (Tipo de Cambio SUNAT) for accounting, invoicing, or customs… |
 | [`sunat-gob-pe/list-monthly-exchange-rates`](../models/sunat-gob-pe/list-monthly-exchange-rates.md) | ~0.002 | sync | Retrieving historical monthly SUNAT exchange rate tables for Peruvian tax reconciliation and financial reporting. |
 | [`sunat-gob-pe/list-notices`](../models/sunat-gob-pe/list-notices.md) | ~0.002 | sync | Monitoring SUNAT operational advisories, filing notices, service updates, and tax announcements. |
@@ -160,5 +158,7 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`the-numbers/get-movie`](../models/the-numbers/get-movie.md) | ~0.01 | sync | You have a movie slug (from search_movies, a chart or a top list) or a the-numbers.com movie URL and want its money:… |
 | [`the-numbers/release-schedule`](../models/the-numbers/release-schedule.md) | ~0.01 | sync | What opens in theaters this weekend or this month, or what was released in a given year. |
 | [`the-numbers/search-movies`](../models/the-numbers/search-movies.md) | ~0.01 | sync | Start here when you have a title, not a slug. |
+| [`the-numbers/top-movies`](../models/the-numbers/top-movies.md) | ~0.01 | sync | Highest-grossing movies of all time or of a year. |
+| [`thomasnet/company`](../models/thomasnet/company.md) | examples: 0.002084–0.04168 | sync | Search for industrial suppliers and manufacturers by company name on Thomasnet. Returns supplier profiles containing… |
 
 Page 42 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-41.md) · [Next page](api-43.md)

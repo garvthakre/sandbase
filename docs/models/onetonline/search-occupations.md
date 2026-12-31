@@ -1,4 +1,4 @@
-# O*NET OnLine Search Occupations API: pricing, parameters and code examples
+# O*NET OnLine Occupation Search API: pricing, parameters and code examples
 
 `onetonline/search-occupations` · data API · O*NET OnLine · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

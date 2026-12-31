@@ -1,4 +1,4 @@
-# CISA KEV Aa Latest API: pricing, parameters and code examples
+# CISA KEV AA Latest API: pricing, parameters and code examples
 
 `cisa-kev/aa-latest` · data API · CISA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

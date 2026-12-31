@@ -1,4 +1,4 @@
-# The White House Presidential Search API: pricing, parameters and code examples
+# The White House Presidential Document Search API: pricing, parameters and code examples
 
 `whitehouse/search` · data API · The White House Presidential · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

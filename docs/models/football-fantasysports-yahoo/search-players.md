@@ -1,4 +1,4 @@
-# Yahoo Fantasy Football Search Players API: pricing, parameters and code examples
+# Yahoo Fantasy Football Player Search API: pricing, parameters and code examples
 
 `football-fantasysports-yahoo/search-players` · data API · Yahoo Fantasy Football · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

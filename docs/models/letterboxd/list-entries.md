@@ -1,4 +1,4 @@
-# Letterboxd List Entries API: pricing, parameters and code examples
+# Letterboxd User List Entries API: pricing, parameters and code examples
 
 `letterboxd/list-entries` · data API · Letterboxd · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

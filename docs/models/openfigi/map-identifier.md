@@ -1,4 +1,4 @@
-# Bloomberg OpenFIGI Map Identifier API: pricing, parameters and code examples
+# Bloomberg OpenFIGI Identifier Mapping API: pricing, parameters and code examples
 
 `openfigi/map-identifier` · data API · Bloomberg OpenFIGI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

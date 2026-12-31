@@ -1,4 +1,4 @@
-# macOS Icon Gallery List Collections API: pricing, parameters and code examples
+# macOS Icon Gallery Collections API: pricing, parameters and code examples
 
 `macosicongallery/list-collections` · data API · macOS Icon Gallery · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

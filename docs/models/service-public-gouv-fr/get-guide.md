@@ -1,4 +1,4 @@
-# Service-Public.fr Get Guide API: pricing, parameters and code examples
+# Service-Public.fr Guide Details API: pricing, parameters and code examples
 
 `service-public-gouv-fr/get-guide` · data API · Service-Public.fr · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

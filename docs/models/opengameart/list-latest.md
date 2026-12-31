@@ -1,4 +1,4 @@
-# OpenGameArt.org List Latest API: pricing, parameters and code examples
+# OpenGameArt.org Recent Uploads API: pricing, parameters and code examples
 
 `opengameart/list-latest` · data API · OpenGameArt.org · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

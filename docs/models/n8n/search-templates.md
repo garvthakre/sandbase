@@ -1,4 +1,4 @@
-# n8n Workflow Templates Search Templates API: pricing, parameters and code examples
+# n8n Workflow Templates Catalog Search API: pricing, parameters and code examples
 
 `n8n/search-templates` · data API · n8n Workflow Templates · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

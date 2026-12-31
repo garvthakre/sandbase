@@ -1,4 +1,4 @@
-# BSE India Get Quote API: pricing, parameters and code examples
+# BSE India Equity Quotes API: pricing, parameters and code examples
 
 `bseindia/get-quote` · data API · BSE India · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

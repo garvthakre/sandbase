@@ -1,4 +1,4 @@
-# LM Studio List Cli Guides API: pricing, parameters and code examples
+# LM Studio CLI Guides API: pricing, parameters and code examples
 
 `lmstudio/list-cli-guides` · data API · LM Studio · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

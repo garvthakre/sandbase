@@ -1,4 +1,4 @@
-# legislation.gov.uk Lookup Identifier API: pricing, parameters and code examples
+# legislation.gov.uk Identifier Lookup API: pricing, parameters and code examples
 
 `legislation-gov-uk/lookup-identifier` · data API · legislation.gov.uk · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

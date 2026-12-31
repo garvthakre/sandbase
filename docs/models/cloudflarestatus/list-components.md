@@ -1,4 +1,4 @@
-# Cloudflare System Status List Components API: pricing, parameters and code examples
+# Cloudflare System Status Components API: pricing, parameters and code examples
 
 `cloudflarestatus/list-components` · data API · Cloudflare System Status · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

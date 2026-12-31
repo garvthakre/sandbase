@@ -1,4 +1,4 @@
-# CompaniesMarketCap Get Company API: pricing, parameters and code examples
+# CompaniesMarketCap Company Metrics & History API: pricing, parameters and code examples
 
 `companiesmarketcap/get-company` · data API · CompaniesMarketCap · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

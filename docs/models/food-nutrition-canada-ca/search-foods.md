@@ -1,4 +1,4 @@
-# Canadian Nutrient File Search Foods API: pricing, parameters and code examples
+# Canadian Nutrient File Food Search API: pricing, parameters and code examples
 
 `food-nutrition-canada-ca/search-foods` · data API · Canadian Nutrient File · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

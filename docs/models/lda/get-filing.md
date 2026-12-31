@@ -1,4 +1,4 @@
-# Lobbying Disclosure Act filings Get Filing API: pricing, parameters and code examples
+# Lobbying Disclosure Act filings Report Details API: pricing, parameters and code examples
 
 `lda/get-filing` · data API · Lobbying Disclosure Act filings · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

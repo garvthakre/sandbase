@@ -1,4 +1,4 @@
-# Analyze Boston Code Violations Search Violations API: pricing, parameters and code examples
+# Analyze Boston Code Violations API: pricing, parameters and code examples
 
 `data-boston/code-violations-search-violations` · data API · Analyze Boston · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

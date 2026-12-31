@@ -1,4 +1,4 @@
-# Luma Resolve URL API: pricing, parameters and code examples
+# Luma URL Resolution API: pricing, parameters and code examples
 
 `luma/resolve-url` · data API · Luma · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

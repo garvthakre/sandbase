@@ -1,4 +1,4 @@
-# Open Data BR Code Enforcement Search Code Cases API: pricing, parameters and code examples
+# Open Data BR Code Enforcement Case Search API: pricing, parameters and code examples
 
 `data-brla/code-enforcement-search-code-cases` · data API · Open Data BR · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

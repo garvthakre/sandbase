@@ -1,4 +1,4 @@
-# 21st.dev UI Component Registry Search Components API: pricing, parameters and code examples
+# 21st.dev UI Component Registry Catalog Search API: pricing, parameters and code examples
 
 `www-21st/search-components` · data API · 21st.dev UI Component Registry · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

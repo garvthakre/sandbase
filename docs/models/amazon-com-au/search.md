@@ -1,4 +1,4 @@
-# Amazon Australia Search API: pricing, parameters and code examples
+# Amazon Australia Product Search API: pricing, parameters and code examples
 
 `amazon-com-au/search` · data API · Amazon Australia · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

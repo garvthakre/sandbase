@@ -1,4 +1,4 @@
-# Higgsfield List Blog Posts API: pricing, parameters and code examples
+# Higgsfield Blog Post Index API: pricing, parameters and code examples
 
 `higgsfield/list-blog-posts` · data API · Higgsfield · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

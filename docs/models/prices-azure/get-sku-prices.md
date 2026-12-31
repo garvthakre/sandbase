@@ -1,4 +1,4 @@
-# Azure Retail Prices Get SKU Prices API: pricing, parameters and code examples
+# Azure Retail Prices Regional SKU Rates API: pricing, parameters and code examples
 
 `prices-azure/get-sku-prices` · data API · Azure Retail Prices · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

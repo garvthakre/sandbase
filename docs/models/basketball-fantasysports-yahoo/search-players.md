@@ -1,4 +1,4 @@
-# Yahoo Fantasy Basketball Search Players API: pricing, parameters and code examples
+# Yahoo Fantasy Basketball Player ID Lookup API: pricing, parameters and code examples
 
 `basketball-fantasysports-yahoo/search-players` · data API · Yahoo Fantasy Basketball · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

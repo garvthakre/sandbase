@@ -1,4 +1,4 @@
-# FRED Get Series Vintage Dates API: pricing, parameters and code examples
+# FRED Series Vintage Dates API: pricing, parameters and code examples
 
 `fred/series-vintagedates` · data API · FRED · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

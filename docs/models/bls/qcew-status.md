@@ -1,4 +1,4 @@
-# BLS Qcew Status API: pricing, parameters and code examples
+# BLS QCEW Status API: pricing, parameters and code examples
 
 `bls/qcew-status` · data API · BLS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

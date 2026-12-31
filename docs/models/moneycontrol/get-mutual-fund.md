@@ -1,4 +1,4 @@
-# Moneycontrol Get Mutual Fund API: pricing, parameters and code examples
+# Moneycontrol Mutual Fund Details API: pricing, parameters and code examples
 
 `moneycontrol/get-mutual-fund` · data API · Moneycontrol · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

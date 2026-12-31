@@ -1,4 +1,4 @@
-# Open Science Framework List Node Files API: pricing, parameters and code examples
+# Open Science Framework Node Files API: pricing, parameters and code examples
 
 `osf/list-node-files` · data API · Open Science Framework · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

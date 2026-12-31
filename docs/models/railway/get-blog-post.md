@@ -1,4 +1,4 @@
-# Railway Get Blog Post API: pricing, parameters and code examples
+# Railway Blog Post Details API: pricing, parameters and code examples
 
 `railway/get-blog-post` · data API · Railway · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

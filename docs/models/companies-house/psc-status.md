@@ -1,4 +1,4 @@
-# Companies House Psc Status API: pricing, parameters and code examples
+# Companies House PSC Status API: pricing, parameters and code examples
 
 `companies-house/psc-status` · data API · Companies House · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

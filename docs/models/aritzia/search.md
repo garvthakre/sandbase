@@ -1,4 +1,4 @@
-# Aritzia US Search API: pricing, parameters and code examples
+# Aritzia US Product Search API: pricing, parameters and code examples
 
 `aritzia/search` · data API · Aritzia US · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

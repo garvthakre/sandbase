@@ -1,4 +1,4 @@
-# NAEP Questions Tool List Subjects API: pricing, parameters and code examples
+# NAEP Questions Tool Available Subjects API: pricing, parameters and code examples
 
 `nationsreportcard/list-subjects` · data API · NAEP Questions Tool · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

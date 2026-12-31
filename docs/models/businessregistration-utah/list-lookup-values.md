@@ -1,4 +1,4 @@
-# Utah Business Registration List Lookup Values API: pricing, parameters and code examples
+# Utah Business Registration Reference Values API: pricing, parameters and code examples
 
 `businessregistration-utah/list-lookup-values` · data API · Utah Business Registration · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

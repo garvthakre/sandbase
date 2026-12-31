@@ -1,4 +1,4 @@
-# Krea AI Video & Image Studio Get Pricing API: pricing, parameters and code examples
+# Krea AI Video & Image Studio Pricing & Plans API: pricing, parameters and code examples
 
 `krea/get-pricing` · data API · Krea AI Video & Image Studio · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

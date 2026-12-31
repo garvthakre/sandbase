@@ -1,4 +1,4 @@
-# skills.sh Search Skills API: pricing, parameters and code examples
+# skills.sh Skill Search API: pricing, parameters and code examples
 
 `skills-sh/search-skills` · data API · skills.sh · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

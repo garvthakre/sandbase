@@ -1,4 +1,4 @@
-# NBA.com Get Player Game Log API: pricing, parameters and code examples
+# NBA.com Player Game Log API: pricing, parameters and code examples
 
 `nba/get-player-game-log` · data API · NBA.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

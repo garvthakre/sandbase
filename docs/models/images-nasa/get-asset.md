@@ -1,4 +1,4 @@
-# NASA Image and Video Library Get Asset API: pricing, parameters and code examples
+# NASA Image and Video Library Asset Details API: pricing, parameters and code examples
 
 `images-nasa/get-asset` · data API · NASA Image and Video Library · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

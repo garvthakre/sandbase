@@ -1,4 +1,4 @@
-# ccMixter Search Uploads API: pricing, parameters and code examples
+# ccMixter Upload Search API: pricing, parameters and code examples
 
 `ccmixter/search-uploads` · data API · ccMixter · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Spreaker Get User API: pricing, parameters and code examples
+# Spreaker User Profile API: pricing, parameters and code examples
 
 `spreaker/get-user` · data API · Spreaker · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

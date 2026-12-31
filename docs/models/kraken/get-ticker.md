@@ -1,4 +1,4 @@
-# Kraken Get Ticker API: pricing, parameters and code examples
+# Kraken Spot Tickers API: pricing, parameters and code examples
 
 `kraken/get-ticker` · data API · Kraken · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

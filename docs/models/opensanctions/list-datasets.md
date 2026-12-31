@@ -1,4 +1,4 @@
-# OpenSanctions List Datasets API: pricing, parameters and code examples
+# OpenSanctions Dataset Catalog API: pricing, parameters and code examples
 
 `opensanctions/list-datasets` · data API · OpenSanctions · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Zhihu Search Suggestions API: pricing, parameters and code examples
+# Zhihu Keyword Search Suggestions API: pricing, parameters and code examples
 
 `zhihu/web/search-suggest` · data API · Zhihu · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

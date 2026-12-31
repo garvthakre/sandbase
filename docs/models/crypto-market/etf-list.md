@@ -1,4 +1,4 @@
-# Crypto Market Crypto ETF Listings API: pricing, parameters and code examples
+# Crypto Market ETF Listings API: pricing, parameters and code examples
 
 `crypto-market/etf-list` · data API · Crypto Market · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

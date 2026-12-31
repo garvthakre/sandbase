@@ -1,4 +1,4 @@
-# SeatGeek Search Events API: pricing, parameters and code examples
+# SeatGeek Event Search API: pricing, parameters and code examples
 
 `seatgeek/search-events` · data API · SeatGeek · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

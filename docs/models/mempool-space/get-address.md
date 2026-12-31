@@ -1,4 +1,4 @@
-# mempool.space Get Address API: pricing, parameters and code examples
+# mempool.space Address Details API: pricing, parameters and code examples
 
 `mempool-space/get-address` · data API · mempool.space · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

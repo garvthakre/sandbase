@@ -1,4 +1,4 @@
-# CarGurus List Makes API: pricing, parameters and code examples
+# CarGurus Vehicle Makes API: pricing, parameters and code examples
 
 `cargurus/list-makes` · data API · CarGurus · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

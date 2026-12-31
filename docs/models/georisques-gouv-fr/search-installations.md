@@ -1,4 +1,4 @@
-# Géorisques Search Installations API: pricing, parameters and code examples
+# Géorisques Regulated Industrial Facilities API: pricing, parameters and code examples
 
 `georisques-gouv-fr/search-installations` · data API · Géorisques · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

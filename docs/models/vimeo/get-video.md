@@ -1,4 +1,4 @@
-# Vimeo Get Video API: pricing, parameters and code examples
+# Vimeo Video Details API: pricing, parameters and code examples
 
 `vimeo/get-video` · data API · Vimeo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

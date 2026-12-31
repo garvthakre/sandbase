@@ -1,4 +1,4 @@
-# Poland Tax Portal Get Article API: pricing, parameters and code examples
+# Poland Tax Portal Article Details API: pricing, parameters and code examples
 
 `podatki-gov-pl/get-article` · data API · Poland Tax Portal · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

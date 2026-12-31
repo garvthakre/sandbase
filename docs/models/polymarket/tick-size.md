@@ -1,4 +1,4 @@
-# Polymarket Get tick size API: pricing, parameters and code examples
+# Polymarket Tick Size API: pricing, parameters and code examples
 
 `polymarket/tick-size` · data API · Polymarket · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# DigiKey US Search API: pricing, parameters and code examples
+# DigiKey US Product Search API: pricing, parameters and code examples
 
 `digikey/search` · data API · DigiKey US · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

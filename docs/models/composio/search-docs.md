@@ -1,4 +1,4 @@
-# Composio Search Docs API: pricing, parameters and code examples
+# Composio Documentation Search API: pricing, parameters and code examples
 
 `composio/search-docs` · data API · Composio · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

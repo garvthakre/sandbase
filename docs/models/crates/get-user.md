@@ -1,4 +1,4 @@
-# crates.io Get User API: pricing, parameters and code examples
+# crates.io User Profile API: pricing, parameters and code examples
 
 `crates/get-user` · data API · crates.io · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

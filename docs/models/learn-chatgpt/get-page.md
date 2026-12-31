@@ -1,4 +1,4 @@
-# ChatGPT and Codex docs Get Page API: pricing, parameters and code examples
+# ChatGPT and Codex Docs Page Content API: pricing, parameters and code examples
 
 `learn-chatgpt/get-page` · data API · ChatGPT and Codex docs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

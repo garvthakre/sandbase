@@ -1,4 +1,4 @@
-# Docker Hub List Categories API: pricing, parameters and code examples
+# Docker Hub Categories API: pricing, parameters and code examples
 
 `hub-docker/list-categories` · data API · Docker Hub · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

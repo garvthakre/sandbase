@@ -1,4 +1,4 @@
-# Capterra Search Software API: pricing, parameters and code examples
+# Capterra Software Search API: pricing, parameters and code examples
 
 `capterra/search-software` · data API · Capterra · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

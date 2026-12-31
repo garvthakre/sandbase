@@ -1,4 +1,4 @@
-# NBA.com List Games API: pricing, parameters and code examples
+# NBA.com Games and Scores API: pricing, parameters and code examples
 
 `nba/list-games` · data API · NBA.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

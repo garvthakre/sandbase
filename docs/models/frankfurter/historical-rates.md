@@ -1,4 +1,4 @@
-# Frankfurter ECB Exchange Rates Historical Rates API: pricing, parameters and code examples
+# Frankfurter ECB Exchange Rates Historical Quotes API: pricing, parameters and code examples
 
 `frankfurter/historical-rates` · data API · Frankfurter ECB Exchange Rates · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# NBA.com Get Standings API: pricing, parameters and code examples
+# NBA.com League Standings API: pricing, parameters and code examples
 
 `nba/get-standings` · data API · NBA.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Bundesagentur für Arbeit Get Salary Stats API: pricing, parameters and code examples
+# Bundesagentur für Arbeit Salary Statistics API: pricing, parameters and code examples
 
 `arbeitsagentur-de/get-salary-stats` · data API · Bundesagentur für Arbeit · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

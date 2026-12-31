@@ -1,4 +1,4 @@
-# Carbon Arc Events Get Events From Entity API: pricing, parameters and code examples
+# Carbon Arc Entity Events API: pricing, parameters and code examples
 
 `carbon-arc/events-get-events-from-entity` · data API · Carbon Arc · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

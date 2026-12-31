@@ -1,4 +1,4 @@
-# VA Loan Guaranty Hub Stations List Stations API: pricing, parameters and code examples
+# VA Loan Guaranty Hub Station Numbers API: pricing, parameters and code examples
 
 `lgy-va/stations-list-stations` · data API · VA Loan Guaranty Hub · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# MyCareersFuture Singapore Get Company API: pricing, parameters and code examples
+# MyCareersFuture Singapore Company Profile API: pricing, parameters and code examples
 
 `mycareersfuture-gov-sg/get-company` · data API · MyCareersFuture Singapore · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

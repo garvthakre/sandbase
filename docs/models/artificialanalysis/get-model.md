@@ -1,4 +1,4 @@
-# Artificial Analysis Get Model API: pricing, parameters and code examples
+# Artificial Analysis Model Benchmarks API: pricing, parameters and code examples
 
 `artificialanalysis/get-model` · data API · Artificial Analysis · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

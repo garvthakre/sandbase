@@ -1,4 +1,4 @@
-# Italian Official Gazette Get Act API: pricing, parameters and code examples
+# Italian Official Gazette Act Details API: pricing, parameters and code examples
 
 `gazzettaufficiale-it/get-act` · data API · Italian Official Gazette · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

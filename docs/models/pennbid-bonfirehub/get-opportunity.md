@@ -1,4 +1,4 @@
-# PennBid Get Opportunity API: pricing, parameters and code examples
+# PennBid Opportunity Details API: pricing, parameters and code examples
 
 `pennbid-bonfirehub/get-opportunity` · data API · PennBid · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

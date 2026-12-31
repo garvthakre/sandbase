@@ -1,4 +1,4 @@
-# CISA KEV Aa Advisory API: pricing, parameters and code examples
+# CISA KEV AA Advisory API: pricing, parameters and code examples
 
 `cisa-kev/aa-advisory` · data API · CISA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

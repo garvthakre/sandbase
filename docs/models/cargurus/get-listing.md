@@ -1,4 +1,4 @@
-# CarGurus Get Listing API: pricing, parameters and code examples
+# CarGurus Listing Details API: pricing, parameters and code examples
 
 `cargurus/get-listing` · data API · CarGurus · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

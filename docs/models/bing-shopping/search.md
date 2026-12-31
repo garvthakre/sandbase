@@ -1,4 +1,4 @@
-# Bing Shopping Search API: pricing, parameters and code examples
+# Bing Shopping Product Search API: pricing, parameters and code examples
 
 `bing-shopping/search` · data API · Bing Shopping · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

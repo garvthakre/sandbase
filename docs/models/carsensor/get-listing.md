@@ -1,4 +1,4 @@
-# カーセンサー Get Listing API: pricing, parameters and code examples
+# カーセンサー Listing Details API: pricing, parameters and code examples
 
 `carsensor/get-listing` · data API · カーセンサー · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

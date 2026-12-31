@@ -1,4 +1,4 @@
-# Godot Engine Get Asset API: pricing, parameters and code examples
+# Godot Engine Asset Details API: pricing, parameters and code examples
 
 `godotengine/get-asset` · data API · Godot Engine · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

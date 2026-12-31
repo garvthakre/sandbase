@@ -1,4 +1,4 @@
-# Aistockmap List Topics API: pricing, parameters and code examples
+# Aistockmap Topic Directory API: pricing, parameters and code examples
 
 `aistockmap/list-topics` · data API · Aistockmap · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

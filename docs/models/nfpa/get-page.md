@@ -1,4 +1,4 @@
-# NFPA Get Page API: pricing, parameters and code examples
+# NFPA Page Content API: pricing, parameters and code examples
 
 `nfpa/get-page` · data API · NFPA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

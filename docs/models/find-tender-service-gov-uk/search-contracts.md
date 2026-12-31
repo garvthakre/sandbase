@@ -1,4 +1,4 @@
-# Find a Tender UK Search Contracts API: pricing, parameters and code examples
+# Find a Tender UK Contract Search API: pricing, parameters and code examples
 
 `find-tender-service-gov-uk/search-contracts` · data API · Find a Tender UK · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

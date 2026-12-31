@@ -1,4 +1,4 @@
-# Yahoo! Shopping Japan Search API: pricing, parameters and code examples
+# Yahoo! Shopping Japan Product Search API: pricing, parameters and code examples
 
 `shopping-yahoo-co-jp/search` · data API · Yahoo! Shopping Japan · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Parkopedia parking Search Parking API: pricing, parameters and code examples
+# Parkopedia parking Lot Search API: pricing, parameters and code examples
 
 `parkopedia/search-parking` · data API · Parkopedia parking · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

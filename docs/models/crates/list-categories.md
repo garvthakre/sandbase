@@ -1,4 +1,4 @@
-# crates.io List Categories API: pricing, parameters and code examples
+# crates.io Category Directory API: pricing, parameters and code examples
 
 `crates/list-categories` · data API · crates.io · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

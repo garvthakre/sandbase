@@ -1,4 +1,4 @@
-# Cboe Get Daily Market Stats API: pricing, parameters and code examples
+# Cboe Daily Market Statistics API: pricing, parameters and code examples
 
 `cboe/get-daily-market-stats` · data API · Cboe · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Fanatics US Get Product API: pricing, parameters and code examples
+# Fanatics US Product Details API: pricing, parameters and code examples
 
 `fanatics/get-product` · data API · Fanatics US · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

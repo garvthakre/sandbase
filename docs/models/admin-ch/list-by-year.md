@@ -1,4 +1,4 @@
-# Fedlex List by Year API: pricing, parameters and code examples
+# Fedlex Legislation by Year API: pricing, parameters and code examples
 
 `admin-ch/list-by-year` · data API · Fedlex · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

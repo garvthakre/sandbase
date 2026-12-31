@@ -1,4 +1,4 @@
-# Aistockmap Get Market Indices API: pricing, parameters and code examples
+# Aistockmap Market Indices API: pricing, parameters and code examples
 
 `aistockmap/get-market-indices` · data API · Aistockmap · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

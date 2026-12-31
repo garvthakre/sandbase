@@ -1,4 +1,4 @@
-# Service-Public.fr Search Procedures API: pricing, parameters and code examples
+# Service-Public.fr Procedure Search API: pricing, parameters and code examples
 
 `service-public-gouv-fr/search-procedures` · data API · Service-Public.fr · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

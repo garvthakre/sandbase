@@ -1,4 +1,4 @@
-# FCC Ecfs Proceedings API: pricing, parameters and code examples
+# FCC ECFS Proceedings API: pricing, parameters and code examples
 
 `fcc/ecfs-proceedings` · data API · FCC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

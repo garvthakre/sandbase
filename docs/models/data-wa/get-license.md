@@ -1,4 +1,4 @@
-# Washington L&I Get License API: pricing, parameters and code examples
+# Washington L&I Contractor License Details API: pricing, parameters and code examples
 
 `data-wa/get-license` · data API · Washington L&I · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# OpenReview Get Venue API: pricing, parameters and code examples
+# OpenReview Venue Details API: pricing, parameters and code examples
 
 `openreview/get-venue` · data API · OpenReview · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

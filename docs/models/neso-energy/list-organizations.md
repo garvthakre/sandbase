@@ -1,4 +1,4 @@
-# National Energy System Operator List Organizations API: pricing, parameters and code examples
+# National Energy System Operator Organizations API: pricing, parameters and code examples
 
 `neso-energy/list-organizations` · data API · National Energy System Operator · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

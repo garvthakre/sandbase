@@ -1,4 +1,4 @@
-# 采招网 bidcenter.com.cn Search Notices API: pricing, parameters and code examples
+# 采招网 bidcenter.com.cn Notice Search API: pricing, parameters and code examples
 
 `bidcenter-com-cn/search-notices` · data API · 采招网 bidcenter.com.cn · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

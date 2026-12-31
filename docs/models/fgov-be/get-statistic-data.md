@@ -1,4 +1,4 @@
-# Belgium Federal Government Get Statistic Data API: pricing, parameters and code examples
+# Belgium Federal Government Statistical Data API: pricing, parameters and code examples
 
 `fgov-be/get-statistic-data` · data API · Belgium Federal Government · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

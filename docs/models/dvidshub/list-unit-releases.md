@@ -1,4 +1,4 @@
-# DVIDS List Unit Releases API: pricing, parameters and code examples
+# DVIDS Unit Releases API: pricing, parameters and code examples
 
 `dvidshub/list-unit-releases` · data API · DVIDS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

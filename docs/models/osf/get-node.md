@@ -1,4 +1,4 @@
-# Open Science Framework Get Node API: pricing, parameters and code examples
+# Open Science Framework Node Details API: pricing, parameters and code examples
 
 `osf/get-node` · data API · Open Science Framework · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

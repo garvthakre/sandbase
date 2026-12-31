@@ -1,4 +1,4 @@
-# USAJOBS Lookup Agencies API: pricing, parameters and code examples
+# USAJOBS Agency Codes API: pricing, parameters and code examples
 
 `usajobs/lookup-agencies` · data API · USAJOBS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

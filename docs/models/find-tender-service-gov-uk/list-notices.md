@@ -1,4 +1,4 @@
-# Find a Tender UK List Notices API: pricing, parameters and code examples
+# Find a Tender UK Notice Feed API: pricing, parameters and code examples
 
 `find-tender-service-gov-uk/list-notices` · data API · Find a Tender UK · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

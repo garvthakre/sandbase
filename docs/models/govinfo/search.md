@@ -1,4 +1,4 @@
-# GovInfo Search API: pricing, parameters and code examples
+# GovInfo Document Search API: pricing, parameters and code examples
 
 `govinfo/search` · data API · GovInfo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

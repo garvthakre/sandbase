@@ -1,4 +1,4 @@
-# Aistockmap Get Company API: pricing, parameters and code examples
+# Aistockmap Company Profile API: pricing, parameters and code examples
 
 `aistockmap/get-company` · data API · Aistockmap · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

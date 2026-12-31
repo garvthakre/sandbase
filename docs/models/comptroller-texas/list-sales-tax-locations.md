@@ -1,4 +1,4 @@
-# Texas Comptroller List Sales Tax Locations API: pricing, parameters and code examples
+# Texas Comptroller Taxpayer Sales Tax Outlets API: pricing, parameters and code examples
 
 `comptroller-texas/list-sales-tax-locations` · data API · Texas Comptroller · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

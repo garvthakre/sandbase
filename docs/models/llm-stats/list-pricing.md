@@ -1,4 +1,4 @@
-# LLM Stats List Pricing API: pricing, parameters and code examples
+# LLM Stats Token Pricing API: pricing, parameters and code examples
 
 `llm-stats/list-pricing` · data API · LLM Stats · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

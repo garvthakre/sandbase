@@ -1,4 +1,4 @@
-# Virlo List Emerging Trends API: pricing, parameters and code examples
+# Virlo Emerging Trends API: pricing, parameters and code examples
 
 `virlo/list-emerging-trends` · data API · Virlo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

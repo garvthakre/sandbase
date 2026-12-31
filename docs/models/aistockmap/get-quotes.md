@@ -1,4 +1,4 @@
-# Aistockmap Get Quotes API: pricing, parameters and code examples
+# Aistockmap Stock Quotes API: pricing, parameters and code examples
 
 `aistockmap/get-quotes` · data API · Aistockmap · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

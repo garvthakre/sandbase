@@ -1,4 +1,4 @@
-# Higgsfield Get Changelog API: pricing, parameters and code examples
+# Higgsfield Changelog API: pricing, parameters and code examples
 
 `higgsfield/get-changelog` · data API · Higgsfield · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

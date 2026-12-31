@@ -1,4 +1,4 @@
-# ChemicalBook Search Chemicals API: pricing, parameters and code examples
+# ChemicalBook Compound Search API: pricing, parameters and code examples
 
 `chemicalbook/search-chemicals` · data API · ChemicalBook · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Pennsylvania General Assembly List Session Calendar API: pricing, parameters and code examples
+# Pennsylvania General Assembly Session Calendar API: pricing, parameters and code examples
 
 `palegis-us/list-session-calendar` · data API · Pennsylvania General Assembly · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Printful Print-on-Demand Catalog List Categories API: pricing, parameters and code examples
+# Printful Print-on-Demand Catalog Categories API: pricing, parameters and code examples
 
 `printful/list-categories` · data API · Printful Print-on-Demand Catalog · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

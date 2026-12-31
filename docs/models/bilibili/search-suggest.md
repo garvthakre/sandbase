@@ -1,4 +1,4 @@
-# Bilibili Search Suggestions API: pricing, parameters and code examples
+# Bilibili Autocomplete Search Suggestions API: pricing, parameters and code examples
 
 `bilibili/search-suggest` · data API · Bilibili · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

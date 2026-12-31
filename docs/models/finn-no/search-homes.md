@@ -1,4 +1,4 @@
-# FINN.no Search Homes API: pricing, parameters and code examples
+# FINN.no Home Search API: pricing, parameters and code examples
 
 `finn-no/search-homes` · data API · FINN.no · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

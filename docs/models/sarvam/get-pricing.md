@@ -1,4 +1,4 @@
-# Sarvam AI Get Pricing API: pricing, parameters and code examples
+# Sarvam AI Pricing and Plans API: pricing, parameters and code examples
 
 `sarvam/get-pricing` · data API · Sarvam AI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

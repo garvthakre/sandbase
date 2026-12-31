@@ -1,4 +1,4 @@
-# Hongguo Short Drama Search Suggestions API: pricing, parameters and code examples
+# Hongguo Short Drama Autocomplete Suggestions API: pricing, parameters and code examples
 
 `hongguo/search-suggest` · data API · Hongguo Short Drama · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

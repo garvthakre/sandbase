@@ -1,4 +1,4 @@
-# DoD SBIR/STTR topics Search Topics API: pricing, parameters and code examples
+# DoD SBIR/STTR topics Keyword Search API: pricing, parameters and code examples
 
 `dodsbirsttr-mil/search-topics` · data API · DoD SBIR/STTR topics · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

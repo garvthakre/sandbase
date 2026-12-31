@@ -1,4 +1,4 @@
-# Adafruit Open Hardware Catalog Search Guides API: pricing, parameters and code examples
+# Adafruit Open Hardware Catalog Learning Guides API: pricing, parameters and code examples
 
 `adafruit/search-guides` · data API · Adafruit Open Hardware Catalog · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

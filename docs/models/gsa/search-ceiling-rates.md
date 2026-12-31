@@ -1,4 +1,4 @@
-# GSA CALC+ Search Ceiling Rates API: pricing, parameters and code examples
+# GSA CALC+ Labor Category Ceiling Rates API: pricing, parameters and code examples
 
 `gsa/search-ceiling-rates` · data API · GSA CALC+ · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

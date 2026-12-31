@@ -1,4 +1,4 @@
-# MyFloridaLicense Get License Complaints API: pricing, parameters and code examples
+# MyFloridaLicense License Complaints API: pricing, parameters and code examples
 
 `myfloridalicense/get-license-complaints` · data API · MyFloridaLicense · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

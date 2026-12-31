@@ -1,4 +1,4 @@
-# impots.gouv.fr Search Guidance API: pricing, parameters and code examples
+# impots.gouv.fr Tax Guidance API: pricing, parameters and code examples
 
 `impots-gouv-fr/search-guidance` · data API · impots.gouv.fr · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# FCCID.io RF Hardware Registry Search by Frequency API: pricing, parameters and code examples
+# FCCID.io RF Hardware Registry Frequency Search API: pricing, parameters and code examples
 
 `fccid/search-by-frequency` · data API · FCCID.io RF Hardware Registry · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

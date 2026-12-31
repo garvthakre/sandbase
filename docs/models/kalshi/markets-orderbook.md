@@ -1,4 +1,4 @@
-# Kalshi Get Kalshi Market OrderBook API: pricing, parameters and code examples
+# Kalshi Market Order Book API: pricing, parameters and code examples
 
 `kalshi/markets-orderbook` · data API · Kalshi · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

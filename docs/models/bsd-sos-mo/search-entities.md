@@ -1,4 +1,4 @@
-# Missouri Secretary of State Search Entities API: pricing, parameters and code examples
+# Missouri Secretary of State Entity Search API: pricing, parameters and code examples
 
 `bsd-sos-mo/search-entities` · data API · Missouri Secretary of State · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

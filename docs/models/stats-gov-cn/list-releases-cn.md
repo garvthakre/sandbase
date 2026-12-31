@@ -1,4 +1,4 @@
-# NBS China List Releases Cn API: pricing, parameters and code examples
+# NBS China Macro Releases in Chinese API: pricing, parameters and code examples
 
 `stats-gov-cn/list-releases-cn` · data API · NBS China · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

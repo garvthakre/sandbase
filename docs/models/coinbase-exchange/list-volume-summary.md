@@ -1,4 +1,4 @@
-# Coinbase Exchange List Volume Summary API: pricing, parameters and code examples
+# Coinbase Exchange Volume Summary API: pricing, parameters and code examples
 
 `coinbase-exchange/list-volume-summary` · data API · Coinbase Exchange · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

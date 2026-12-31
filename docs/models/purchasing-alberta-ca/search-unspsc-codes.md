@@ -1,4 +1,4 @@
-# Alberta Purchasing Connection Search Unspsc Codes API: pricing, parameters and code examples
+# Alberta Purchasing Connection UNSPSC Codes API: pricing, parameters and code examples
 
 `purchasing-alberta-ca/search-unspsc-codes` · data API · Alberta Purchasing Connection · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

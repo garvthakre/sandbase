@@ -1,4 +1,4 @@
-# Terabyteshop Get Product Reviews API: pricing, parameters and code examples
+# Terabyteshop Product Reviews API: pricing, parameters and code examples
 
 `terabyteshop-com-br/get-product-reviews` · data API · Terabyteshop · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

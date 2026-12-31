@@ -1,4 +1,4 @@
-# Press Information Bureau India Get RSS Feed API: pricing, parameters and code examples
+# Press Information Bureau India RSS Feed API: pricing, parameters and code examples
 
 `pib-gov-in/get-rss-feed` · data API · Press Information Bureau India · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

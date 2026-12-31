@@ -1,4 +1,4 @@
-# US DOL Labor Certification Search Filings API: pricing, parameters and code examples
+# US DOL Labor Certification Employer Filings API: pricing, parameters and code examples
 
 `dol/search-filings` · data API · US DOL Labor Certification · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

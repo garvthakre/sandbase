@@ -1,4 +1,4 @@
-# Boursorama Search Instruments API: pricing, parameters and code examples
+# Boursorama Instrument Search API: pricing, parameters and code examples
 
 `boursorama/search-instruments` · data API · Boursorama · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

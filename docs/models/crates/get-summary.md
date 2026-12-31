@@ -1,4 +1,4 @@
-# crates.io Get Summary API: pricing, parameters and code examples
+# crates.io Registry Summary API: pricing, parameters and code examples
 
 `crates/get-summary` · data API · crates.io · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

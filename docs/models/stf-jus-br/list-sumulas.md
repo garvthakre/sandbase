@@ -1,4 +1,4 @@
-# Brazil Supreme Federal Court List Sumulas API: pricing, parameters and code examples
+# Brazil Supreme Federal Court Sumulas API: pricing, parameters and code examples
 
 `stf-jus-br/list-sumulas` · data API · Brazil Supreme Federal Court · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

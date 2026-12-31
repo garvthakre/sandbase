@@ -1,4 +1,4 @@
-# Aistockmap Get Daily Report API: pricing, parameters and code examples
+# Aistockmap Daily Report API: pricing, parameters and code examples
 
 `aistockmap/get-daily-report` · data API · Aistockmap · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

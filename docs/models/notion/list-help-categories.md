@@ -1,4 +1,4 @@
-# Notion List Help Categories API: pricing, parameters and code examples
+# Notion Help Categories API: pricing, parameters and code examples
 
 `notion/list-help-categories` · data API · Notion · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

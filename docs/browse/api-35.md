@@ -1,8 +1,8 @@
-# SandBase data APIs · `patchstack/product-vulnerabilities` to `poe2db-tw/get-entity`
+# SandBase data APIs · `patchstack/product-vulnerabilities` to `poe2db-tw/list-patch-notes`
 
 Page 35 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-34.md) · [Next page](api-36.md)
 
-[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1882 of 7680)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
+[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1881 of 7678)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
 
 Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https://sandbaseai.github.io/cli/#inspect) before running a request.
 
@@ -125,7 +125,6 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`pipixia/app/hot-search-board-detail`](../models/pipixia/app/hot-search-board-detail.md) | 0.001 / call | sync | Returns detailed items from a Pipixia hot search board, including item identifiers, like metrics, and highlighted… |
 | [`pipixia/app/hot-search-board-list`](../models/pipixia/app/hot-search-board-list.md) | 0.001 / call (free quota) | sync | Get the Pipixia hot search boards: trending posts with daily likes and top comments. |
 | [`pipixia/app/hot-search-words`](../models/pipixia/app/hot-search-words.md) | 0.001 / call | sync | Returns the current list of trending search keywords from Pipixia. Helps track popular search topics and user query… |
-| [`pipixia/app/increase-post-view-count`](../models/pipixia/app/increase-post-view-count.md) | 0.001 / call | sync | Registers an increment for a Pipixia post view count using the specified cell ID. Returns a status code along with a… |
 | [`pipixia/app/post-comment-list`](../models/pipixia/app/post-comment-list.md) | 0.001 / call | sync | Returns comments for a Pipixia post using its video identifier. Supports cursor-based pagination and cell type… |
 | [`pipixia/app/post-detail`](../models/pipixia/app/post-detail.md) | 0.001 / call (free quota) | sync | Returns detailed data for a Pipixia post, including video and photo content, using a specific post identifier and… |
 | [`pipixia/app/post-statistics`](../models/pipixia/app/post-statistics.md) | 0.001 / call | sync | Returns engagement metrics and statistics for a single Pipixia post using its identifier. Includes figures such as… |
@@ -160,5 +159,6 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`podatki-gov-pl/lookup-vat-taxpayer`](../models/podatki-gov-pl/lookup-vat-taxpayer.md) | ~0.002 | sync | Verifying a Polish company's active VAT status, KRS/REGON numbers, registered address, and whitelisted bank accounts. |
 | [`podatki-gov-pl/verify-vat-bank-account`](../models/podatki-gov-pl/verify-vat-bank-account.md) | ~0.002 | sync | Compliance verification before paying a Polish VAT invoice (split-payment / White List check). |
 | [`poe2db-tw/get-entity`](../models/poe2db-tw/get-entity.md) | ~0.001 | sync | Use when you have a PoE2DB slug (from search_database) or a poe2db.tw/us/... |
+| [`poe2db-tw/list-patch-notes`](../models/poe2db-tw/list-patch-notes.md) | ~0.001 | sync | Use to discover PoE2DB patch note version pages and obtain their slugs for get_entity. |
 
 Page 35 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-34.md) · [Next page](api-36.md)

@@ -1,4 +1,4 @@
-# Frontiers Get Research Topic API: pricing, parameters and code examples
+# Frontiers Research Topic Details API: pricing, parameters and code examples
 
 `frontiersin/get-research-topic` · data API · Frontiers · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

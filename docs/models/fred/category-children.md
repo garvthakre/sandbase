@@ -1,4 +1,4 @@
-# FRED Get Category Children API: pricing, parameters and code examples
+# FRED Category Children API: pricing, parameters and code examples
 
 `fred/category-children` · data API · FRED · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

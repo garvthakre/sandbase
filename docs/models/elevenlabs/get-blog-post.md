@@ -1,4 +1,4 @@
-# ElevenLabs Get Blog Post API: pricing, parameters and code examples
+# ElevenLabs Blog Post Content API: pricing, parameters and code examples
 
 `elevenlabs/get-blog-post` · data API · ElevenLabs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

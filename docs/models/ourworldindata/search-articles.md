@@ -1,4 +1,4 @@
-# Our World in Data Search Articles API: pricing, parameters and code examples
+# Our World in Data Article Search API: pricing, parameters and code examples
 
 `ourworldindata/search-articles` · data API · Our World in Data · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# willhaben Search Homes API: pricing, parameters and code examples
+# willhaben Property Search API: pricing, parameters and code examples
 
 `willhaben-at/search-homes` · data API · willhaben · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

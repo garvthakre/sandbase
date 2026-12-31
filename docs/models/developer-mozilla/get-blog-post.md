@@ -1,4 +1,4 @@
-# MDN Web Docs Get Blog Post API: pricing, parameters and code examples
+# MDN Web Docs Blog Post Details API: pricing, parameters and code examples
 
 `developer-mozilla/get-blog-post` · data API · MDN Web Docs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

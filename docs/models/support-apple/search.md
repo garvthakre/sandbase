@@ -1,4 +1,4 @@
-# Apple Support Search API: pricing, parameters and code examples
+# Apple Support Article Search API: pricing, parameters and code examples
 
 `support-apple/search` · data API · Apple Support · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

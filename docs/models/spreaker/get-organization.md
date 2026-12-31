@@ -1,4 +1,4 @@
-# Spreaker Get Organization API: pricing, parameters and code examples
+# Spreaker Organization Details API: pricing, parameters and code examples
 
 `spreaker/get-organization` · data API · Spreaker · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

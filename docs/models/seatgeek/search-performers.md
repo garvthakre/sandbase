@@ -1,4 +1,4 @@
-# SeatGeek Search Performers API: pricing, parameters and code examples
+# SeatGeek Performer Search API: pricing, parameters and code examples
 
 `seatgeek/search-performers` · data API · SeatGeek · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

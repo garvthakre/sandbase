@@ -1,4 +1,4 @@
-# Glassnode List Assets API: pricing, parameters and code examples
+# Glassnode Asset Directory API: pricing, parameters and code examples
 
 `glassnode/list-assets` · data API · Glassnode · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

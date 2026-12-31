@@ -1,4 +1,4 @@
-# National Park Service Search API: pricing, parameters and code examples
+# National Park Service Sites API: pricing, parameters and code examples
 
 `national-park-service/search` · data API · National Park Service · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

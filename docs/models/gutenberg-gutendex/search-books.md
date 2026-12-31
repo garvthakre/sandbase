@@ -1,4 +1,4 @@
-# Gutendex Search Books API: pricing, parameters and code examples
+# Gutendex Book Search API: pricing, parameters and code examples
 
 `gutenberg-gutendex/search-books` · data API · Gutendex · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

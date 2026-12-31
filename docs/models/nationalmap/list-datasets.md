@@ -1,4 +1,4 @@
-# USGS National Map List Datasets API: pricing, parameters and code examples
+# USGS National Map Dataset Catalog API: pricing, parameters and code examples
 
 `nationalmap/list-datasets` · data API · USGS National Map · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

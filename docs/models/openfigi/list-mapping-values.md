@@ -1,4 +1,4 @@
-# Bloomberg OpenFIGI List Mapping Values API: pricing, parameters and code examples
+# Bloomberg OpenFIGI Mapping Filter Values API: pricing, parameters and code examples
 
 `openfigi/list-mapping-values` · data API · Bloomberg OpenFIGI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

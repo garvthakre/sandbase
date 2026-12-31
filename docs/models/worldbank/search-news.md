@@ -1,4 +1,4 @@
-# World Bank Search News API: pricing, parameters and code examples
+# World Bank News Search API: pricing, parameters and code examples
 
 `worldbank/search-news` · data API · World Bank · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

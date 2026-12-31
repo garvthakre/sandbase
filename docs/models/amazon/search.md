@@ -1,4 +1,4 @@
-# Amazon Search API: pricing, parameters and code examples
+# Amazon Keyword Search Results API: pricing, parameters and code examples
 
 `amazon/search` · data API · Amazon · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

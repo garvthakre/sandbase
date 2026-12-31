@@ -1,4 +1,4 @@
-# Clutch Search Companies API: pricing, parameters and code examples
+# Clutch Company Search API: pricing, parameters and code examples
 
 `clutch/search-companies` · data API · Clutch · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

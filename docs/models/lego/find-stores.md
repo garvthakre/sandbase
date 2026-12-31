@@ -1,4 +1,4 @@
-# LEGO.com Find Stores API: pricing, parameters and code examples
+# LEGO.com Store Availability API: pricing, parameters and code examples
 
 `lego/find-stores` · data API · LEGO.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

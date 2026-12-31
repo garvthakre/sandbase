@@ -1,4 +1,4 @@
-# Bundesagentur für Arbeit Search Occupations API: pricing, parameters and code examples
+# Bundesagentur für Arbeit Occupation Search API: pricing, parameters and code examples
 
 `arbeitsagentur-de/search-occupations` · data API · Bundesagentur für Arbeit · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

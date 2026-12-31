@@ -1,4 +1,4 @@
-# Cámara de Diputados LeyesBiblio List Laws API: pricing, parameters and code examples
+# Cámara de Diputados LeyesBiblio Federal Laws API: pricing, parameters and code examples
 
 `diputados-gob-mx/list-laws` · data API · Cámara de Diputados LeyesBiblio · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

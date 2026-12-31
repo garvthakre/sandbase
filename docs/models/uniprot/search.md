@@ -1,4 +1,4 @@
-# UniProt Search API: pricing, parameters and code examples
+# UniProt Protein Search API: pricing, parameters and code examples
 
 `uniprot/search` · data API · UniProt · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

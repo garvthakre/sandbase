@@ -1,4 +1,4 @@
-# Manatal Careers Page Get Job API: pricing, parameters and code examples
+# Manatal Careers Page Job Details API: pricing, parameters and code examples
 
 `careers-page/get-job` · data API · Manatal Careers Page · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

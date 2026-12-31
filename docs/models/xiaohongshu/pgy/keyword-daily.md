@@ -1,4 +1,4 @@
-# Xiaohongshu PGY keyword daily trend API: pricing, parameters and code examples
+# Xiaohongshu PGY Keyword Daily Trend API: pricing, parameters and code examples
 
 `xiaohongshu/pgy/keyword-daily` · data API · Xiaohongshu · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

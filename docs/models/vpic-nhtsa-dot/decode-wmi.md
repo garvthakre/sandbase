@@ -1,4 +1,4 @@
-# NHTSA vPIC Decode Wmi API: pricing, parameters and code examples
+# NHTSA vPIC WMI Decoder API: pricing, parameters and code examples
 
 `vpic-nhtsa-dot/decode-wmi` · data API · NHTSA vPIC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

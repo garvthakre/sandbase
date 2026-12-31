@@ -1,4 +1,4 @@
-# IFC Get Latest Disclosures API: pricing, parameters and code examples
+# IFC Latest Disclosures API: pricing, parameters and code examples
 
 `ifc/get-latest-disclosures` · data API · IFC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

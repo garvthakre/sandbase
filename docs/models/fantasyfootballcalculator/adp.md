@@ -1,4 +1,4 @@
-# Fantasy Football Calculator NFL Adp API: pricing, parameters and code examples
+# Fantasy Football Calculator NFL ADP API: pricing, parameters and code examples
 
 `fantasyfootballcalculator/adp` · data API · Fantasy Football Calculator NFL · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

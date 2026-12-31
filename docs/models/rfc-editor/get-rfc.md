@@ -1,4 +1,4 @@
-# RFC Editor Get Rfc API: pricing, parameters and code examples
+# RFC Editor Document Metadata API: pricing, parameters and code examples
 
 `rfc-editor/get-rfc` · data API · RFC Editor · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

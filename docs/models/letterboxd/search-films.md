@@ -1,4 +1,4 @@
-# Letterboxd Search Films API: pricing, parameters and code examples
+# Letterboxd Title Search API: pricing, parameters and code examples
 
 `letterboxd/search-films` · data API · Letterboxd · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

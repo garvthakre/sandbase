@@ -1,4 +1,4 @@
-# Openverse List Sources API: pricing, parameters and code examples
+# Openverse Audio Sources API: pricing, parameters and code examples
 
 `openverse/list-sources` · data API · Openverse · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Etsy Search Suggestions API: pricing, parameters and code examples
+# Etsy Shopping Query Suggestions API: pricing, parameters and code examples
 
 `etsy/search-suggestions` · data API · Etsy · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

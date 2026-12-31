@@ -1,4 +1,4 @@
-# Eurostat Search Datasets API: pricing, parameters and code examples
+# Eurostat Dataset Search API: pricing, parameters and code examples
 
 `eurostat/search-datasets` · data API · Eurostat · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

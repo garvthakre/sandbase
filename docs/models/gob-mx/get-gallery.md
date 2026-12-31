@@ -1,4 +1,4 @@
-# gob.mx Get Gallery API: pricing, parameters and code examples
+# gob.mx Photo Gallery Details API: pricing, parameters and code examples
 
 `gob-mx/get-gallery` · data API · gob.mx · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

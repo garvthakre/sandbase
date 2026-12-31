@@ -1,4 +1,4 @@
-# 公拍网 auctions Get Announcement API: pricing, parameters and code examples
+# 公拍网 auctions Announcement Details API: pricing, parameters and code examples
 
 `gpai/get-announcement` · data API · 公拍网 auctions · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

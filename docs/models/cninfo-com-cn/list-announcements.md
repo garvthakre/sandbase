@@ -1,4 +1,4 @@
-# Cninfo List Announcements API: pricing, parameters and code examples
+# Cninfo Issuer Announcements API: pricing, parameters and code examples
 
 `cninfo-com-cn/list-announcements` · data API · Cninfo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

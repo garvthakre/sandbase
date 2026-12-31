@@ -1,4 +1,4 @@
-# BOE Get Legislation API: pricing, parameters and code examples
+# BOE Legislation Details API: pricing, parameters and code examples
 
 `boe-es/get-legislation` · data API · BOE · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

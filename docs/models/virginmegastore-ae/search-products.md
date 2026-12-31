@@ -1,4 +1,4 @@
-# Virgin Megastore UAE Search Products API: pricing, parameters and code examples
+# Virgin Megastore UAE Product Search API: pricing, parameters and code examples
 
 `virginmegastore-ae/search-products` · data API · Virgin Megastore UAE · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

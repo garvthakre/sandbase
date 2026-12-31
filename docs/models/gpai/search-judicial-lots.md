@@ -1,4 +1,4 @@
-# 公拍网 auctions Search Judicial Lots API: pricing, parameters and code examples
+# 公拍网 auctions Judicial Lot Search API: pricing, parameters and code examples
 
 `gpai/search-judicial-lots` · data API · 公拍网 auctions · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Can I use List News API: pricing, parameters and code examples
+# Can I use News and Announcements API: pricing, parameters and code examples
 
 `caniuse/list-news` · data API · Can I use · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Prisjakt Sweden List Category API: pricing, parameters and code examples
+# Prisjakt Sweden Category Products API: pricing, parameters and code examples
 
 `prisjakt-nu/list-category` · data API · Prisjakt Sweden · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

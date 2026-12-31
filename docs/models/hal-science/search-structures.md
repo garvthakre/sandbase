@@ -1,4 +1,4 @@
-# HAL Open Archive Search Structures API: pricing, parameters and code examples
+# HAL Open Archive Structure Search API: pricing, parameters and code examples
 
 `hal-science/search-structures` · data API · HAL Open Archive · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

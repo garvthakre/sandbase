@@ -1,4 +1,4 @@
-# Numbeo Get City Indices API: pricing, parameters and code examples
+# Numbeo City Indices API: pricing, parameters and code examples
 
 `numbeo/get-city-indices` · data API · Numbeo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

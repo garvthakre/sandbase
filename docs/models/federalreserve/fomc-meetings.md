@@ -1,4 +1,4 @@
-# Federal Reserve Board Fomc Meetings API: pricing, parameters and code examples
+# Federal Reserve Board FOMC Meetings API: pricing, parameters and code examples
 
 `federalreserve/fomc-meetings` · data API · Federal Reserve Board · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

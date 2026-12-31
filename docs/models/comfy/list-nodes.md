@@ -1,4 +1,4 @@
-# ComfyUI Registry & Documentation List Nodes API: pricing, parameters and code examples
+# ComfyUI Registry & Documentation Node Catalog API: pricing, parameters and code examples
 
 `comfy/list-nodes` · data API · ComfyUI Registry & Documentation · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

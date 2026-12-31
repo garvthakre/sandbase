@@ -1,4 +1,4 @@
-# Polymarket Get tags related to a tag id API: pricing, parameters and code examples
+# Polymarket Related Tags by Tag ID API: pricing, parameters and code examples
 
 `polymarket/tags-related-tags-tags` · data API · Polymarket · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

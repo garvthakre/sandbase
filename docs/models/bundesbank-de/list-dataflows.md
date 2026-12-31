@@ -1,4 +1,4 @@
-# Deutsche Bundesbank Statistics & List Dataflows API: pricing, parameters and code examples
+# Deutsche Bundesbank Statistics & Dataflows API: pricing, parameters and code examples
 
 `bundesbank-de/list-dataflows` · data API · Deutsche Bundesbank Statistics & · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

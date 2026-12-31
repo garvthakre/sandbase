@@ -1,4 +1,4 @@
-# NoDesk Get Job API: pricing, parameters and code examples
+# NoDesk Job Details API: pricing, parameters and code examples
 
 `nodesk/get-job` · data API · NoDesk · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

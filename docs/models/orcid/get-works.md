@@ -1,4 +1,4 @@
-# ORCID Get Works API: pricing, parameters and code examples
+# ORCID Researcher Works API: pricing, parameters and code examples
 
 `orcid/get-works` · data API · ORCID · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

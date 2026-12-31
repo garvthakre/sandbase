@@ -1,4 +1,4 @@
-# StepStone Jobs at One Company API: pricing, parameters and code examples
+# StepStone Company Job Listings API: pricing, parameters and code examples
 
 `stepstone/company-jobs` · data API · StepStone · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Qwen AI Models & Research List Models API: pricing, parameters and code examples
+# Qwen AI Models & Research Chat Catalog API: pricing, parameters and code examples
 
 `qwen/list-models` · data API · Qwen AI Models & Research · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

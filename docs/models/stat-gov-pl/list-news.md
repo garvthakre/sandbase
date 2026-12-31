@@ -1,4 +1,4 @@
-# Statistics Poland List News API: pricing, parameters and code examples
+# Statistics Poland News Releases API: pricing, parameters and code examples
 
 `stat-gov-pl/list-news` · data API · Statistics Poland · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Polymarket Get sampling markets API: pricing, parameters and code examples
+# Polymarket Sampling Markets API: pricing, parameters and code examples
 
 `polymarket/sampling-markets` · data API · Polymarket · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# eCourts Get Case by Cnr API: pricing, parameters and code examples
+# eCourts Case Details by CNR API: pricing, parameters and code examples
 
 `services-ecourts-gov-in/get-case-by-cnr` · data API · eCourts · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

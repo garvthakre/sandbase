@@ -1,4 +1,4 @@
-# StockX Get Price Levels API: pricing, parameters and code examples
+# StockX Price Levels API: pricing, parameters and code examples
 
 `stockx/get-price-levels` · data API · StockX · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Railway Search Templates API: pricing, parameters and code examples
+# Railway Template Search API: pricing, parameters and code examples
 
 `railway/search-templates` · data API · Railway · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# VA Loan Guaranty Hub Condos Search Condos API: pricing, parameters and code examples
+# VA Loan Guaranty Hub Condo Search API: pricing, parameters and code examples
 
 `lgy-va/condos-search-condos` · data API · VA Loan Guaranty Hub · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

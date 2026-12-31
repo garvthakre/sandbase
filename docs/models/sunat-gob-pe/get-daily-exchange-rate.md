@@ -1,4 +1,4 @@
-# SUNAT Peru Tax & Customs Get Daily Exchange Rate API: pricing, parameters and code examples
+# SUNAT Peru Tax & Customs Daily Exchange Rates API: pricing, parameters and code examples
 
 `sunat-gob-pe/get-daily-exchange-rate` · data API · SUNAT Peru Tax & Customs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

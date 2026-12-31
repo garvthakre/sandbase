@@ -1,4 +1,4 @@
-# OVHcloud List Vps Plans API: pricing, parameters and code examples
+# OVHcloud VPS Plans API: pricing, parameters and code examples
 
 `ovhcloud/list-vps-plans` · data API · OVHcloud · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

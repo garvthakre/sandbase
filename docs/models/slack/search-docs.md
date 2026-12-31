@@ -1,4 +1,4 @@
-# Slack Developer Documentation Search Docs API: pricing, parameters and code examples
+# Slack Developer Documentation Keyword Search API: pricing, parameters and code examples
 
 `slack/search-docs` · data API · Slack Developer Documentation · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

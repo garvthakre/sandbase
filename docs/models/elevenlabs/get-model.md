@@ -1,4 +1,4 @@
-# ElevenLabs Get Model API: pricing, parameters and code examples
+# ElevenLabs Model Details API: pricing, parameters and code examples
 
 `elevenlabs/get-model` · data API · ElevenLabs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

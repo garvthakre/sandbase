@@ -1,4 +1,4 @@
-# Steel City Collectibles Search Products API: pricing, parameters and code examples
+# Steel City Collectibles Product Search API: pricing, parameters and code examples
 
 `steelcitycollectibles/search-products` · data API · Steel City Collectibles · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Xiaohongshu PGY content square leaderboards API: pricing, parameters and code examples
+# Xiaohongshu PGY Content Square Leaderboards API: pricing, parameters and code examples
 
 `xiaohongshu/pgy/content-square` · data API · Xiaohongshu · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

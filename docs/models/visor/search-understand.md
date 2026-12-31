@@ -1,4 +1,4 @@
-# Visor Search Understand API: pricing, parameters and code examples
+# Visor Shopper Query Filters API: pricing, parameters and code examples
 
 `visor/search-understand` · data API · Visor · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

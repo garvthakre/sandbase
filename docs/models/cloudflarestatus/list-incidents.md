@@ -1,4 +1,4 @@
-# Cloudflare System Status List Incidents API: pricing, parameters and code examples
+# Cloudflare System Status Incidents API: pricing, parameters and code examples
 
 `cloudflarestatus/list-incidents` · data API · Cloudflare System Status · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

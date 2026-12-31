@@ -1,4 +1,4 @@
-# Wikidata Find by External ID API: pricing, parameters and code examples
+# Wikidata External ID Lookup API: pricing, parameters and code examples
 
 `wikidata/find-by-external-id` · data API · Wikidata · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

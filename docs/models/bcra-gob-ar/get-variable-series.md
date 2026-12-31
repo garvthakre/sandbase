@@ -1,4 +1,4 @@
-# Central Bank of Argentina Get Variable Series API: pricing, parameters and code examples
+# Central Bank of Argentina Variable Time Series API: pricing, parameters and code examples
 
 `bcra-gob-ar/get-variable-series` · data API · Central Bank of Argentina · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

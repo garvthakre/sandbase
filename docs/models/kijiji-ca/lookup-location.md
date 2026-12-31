@@ -1,4 +1,4 @@
-# Kijiji Canada Lookup Location API: pricing, parameters and code examples
+# Kijiji Canada Location Lookup API: pricing, parameters and code examples
 
 `kijiji-ca/lookup-location` · data API · Kijiji Canada · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

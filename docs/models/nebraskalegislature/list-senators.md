@@ -1,4 +1,4 @@
-# Nebraska Legislature List Senators API: pricing, parameters and code examples
+# Nebraska Legislature Senators API: pricing, parameters and code examples
 
 `nebraskalegislature/list-senators` · data API · Nebraska Legislature · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

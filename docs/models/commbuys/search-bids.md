@@ -1,4 +1,4 @@
-# COMMBUYS Search Bids API: pricing, parameters and code examples
+# COMMBUYS Bid Search API: pricing, parameters and code examples
 
 `commbuys/search-bids` · data API · COMMBUYS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

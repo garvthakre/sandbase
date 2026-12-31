@@ -1,4 +1,4 @@
-# JLCPCB Parts Search Parts API: pricing, parameters and code examples
+# JLCPCB Part Search API: pricing, parameters and code examples
 
 `jlcpcb/search-parts` · data API · JLCPCB · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

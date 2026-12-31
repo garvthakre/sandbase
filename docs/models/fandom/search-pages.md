@@ -1,4 +1,4 @@
-# Fandom Wikis Search Pages API: pricing, parameters and code examples
+# Fandom Wikis Page Search API: pricing, parameters and code examples
 
 `fandom/search-pages` · data API · Fandom Wikis · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

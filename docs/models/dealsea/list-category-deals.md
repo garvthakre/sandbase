@@ -1,4 +1,4 @@
-# DealSea List Category Deals API: pricing, parameters and code examples
+# DealSea Category Deals API: pricing, parameters and code examples
 
 `dealsea/list-category-deals` · data API · DealSea · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

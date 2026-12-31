@@ -1,4 +1,4 @@
-# Utah Business Registration Get Filing History API: pricing, parameters and code examples
+# Utah Business Registration Filing History API: pricing, parameters and code examples
 
 `businessregistration-utah/get-filing-history` · data API · Utah Business Registration · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

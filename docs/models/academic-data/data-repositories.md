@@ -1,4 +1,4 @@
-# Academic Data Data Repositories API: pricing, parameters and code examples
+# Academic Data Repositories API: pricing, parameters and code examples
 
 `academic-data/data-repositories` · data API · Academic Data · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Federal Trade Commission List Blog Posts API: pricing, parameters and code examples
+# Federal Trade Commission Blog Posts API: pricing, parameters and code examples
 
 `ftc/list-blog-posts` · data API · Federal Trade Commission · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

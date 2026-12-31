@@ -1,4 +1,4 @@
-# PubChem Search API: pricing, parameters and code examples
+# PubChem Compound Search API: pricing, parameters and code examples
 
 `pubchem-ncbi-nlm-nih/search` · data API · PubChem · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

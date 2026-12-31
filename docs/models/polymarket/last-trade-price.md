@@ -1,4 +1,4 @@
-# Polymarket Get last trade price API: pricing, parameters and code examples
+# Polymarket Last Trade Price API: pricing, parameters and code examples
 
 `polymarket/last-trade-price` · data API · Polymarket · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

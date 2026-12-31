@@ -1,4 +1,4 @@
-# BigSoundBank Get Sound API: pricing, parameters and code examples
+# BigSoundBank Sound Details API: pricing, parameters and code examples
 
 `bigsoundbank/get-sound` · data API · BigSoundBank · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

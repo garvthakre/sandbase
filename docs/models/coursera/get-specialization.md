@@ -1,4 +1,4 @@
-# Coursera Get Specialization API: pricing, parameters and code examples
+# Coursera Specialization Details API: pricing, parameters and code examples
 
 `coursera/get-specialization` · data API · Coursera · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

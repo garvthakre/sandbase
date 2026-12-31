@@ -1,4 +1,4 @@
-# Qwen AI Models & Research List Latest Releases API: pricing, parameters and code examples
+# Qwen AI Models & Research Latest Releases API: pricing, parameters and code examples
 
 `qwen/list-latest-releases` · data API · Qwen AI Models & Research · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# mempool.space Get Block API: pricing, parameters and code examples
+# mempool.space Block Details API: pricing, parameters and code examples
 
 `mempool-space/get-block` · data API · mempool.space · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

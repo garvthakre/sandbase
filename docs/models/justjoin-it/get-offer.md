@@ -1,4 +1,4 @@
-# Just Join IT Get Offer API: pricing, parameters and code examples
+# Just Join IT Offer Details API: pricing, parameters and code examples
 
 `justjoin-it/get-offer` · data API · Just Join IT · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

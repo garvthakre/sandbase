@@ -1,4 +1,4 @@
-# Three.js Docs & Examples List Examples API: pricing, parameters and code examples
+# Three.js Docs & Examples Demo Scenes API: pricing, parameters and code examples
 
 `threejs/list-examples` · data API · Three.js Docs & Examples · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

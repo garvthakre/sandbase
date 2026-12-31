@@ -1,4 +1,4 @@
-# HAL Open Archive Search Authors API: pricing, parameters and code examples
+# HAL Open Archive Author Search API: pricing, parameters and code examples
 
 `hal-science/search-authors` · data API · HAL Open Archive · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

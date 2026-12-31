@@ -1,4 +1,4 @@
-# Kickstarter List Categories API: pricing, parameters and code examples
+# Kickstarter Categories API: pricing, parameters and code examples
 
 `kickstarter/list-categories` · data API · Kickstarter · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

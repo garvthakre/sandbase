@@ -1,4 +1,4 @@
-# Railway List Changelog API: pricing, parameters and code examples
+# Railway Changelog History API: pricing, parameters and code examples
 
 `railway/list-changelog` · data API · Railway · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

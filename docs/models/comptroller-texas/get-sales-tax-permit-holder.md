@@ -1,4 +1,4 @@
-# Texas Comptroller Get Sales Tax Permit Holder API: pricing, parameters and code examples
+# Texas Comptroller Sales Tax Permit Holder API: pricing, parameters and code examples
 
 `comptroller-texas/get-sales-tax-permit-holder` · data API · Texas Comptroller · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# MediaMarkt Netherlands Search API: pricing, parameters and code examples
+# MediaMarkt Netherlands Product Search API: pricing, parameters and code examples
 
 `mediamarkt-nl/search` · data API · MediaMarkt Netherlands · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

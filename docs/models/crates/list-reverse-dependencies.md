@@ -1,4 +1,4 @@
-# crates.io List Reverse Dependencies API: pricing, parameters and code examples
+# crates.io Reverse Dependencies API: pricing, parameters and code examples
 
 `crates/list-reverse-dependencies` · data API · crates.io · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Wikidata Sparql API: pricing, parameters and code examples
+# Wikidata SPARQL API: pricing, parameters and code examples
 
 `wikidata/sparql` · data API · Wikidata · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

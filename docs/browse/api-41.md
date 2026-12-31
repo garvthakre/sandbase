@@ -1,8 +1,8 @@
-# SandBase data APIs · `soundcloud/search-albums` to `substack/search`
+# SandBase data APIs · `soundcloud/search-users` to `successfactors/search-jobs`
 
 Page 41 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-40.md) · [Next page](api-42.md)
 
-[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1882 of 7680)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
+[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1881 of 7678)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
 
 Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https://sandbaseai.github.io/cli/#inspect) before running a request.
 
@@ -10,8 +10,6 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
-| [`soundcloud/search-albums`](../models/soundcloud/search-albums.md) | example: 0.00575 | sync | Search for SoundCloud albums matching a specified keyword query. Returns album metadata, track totals, artist details,… |
-| [`soundcloud/search-playlists`](../models/soundcloud/search-playlists.md) | examples: 0.002084–0.006252 | sync | Search playlists and audio sets on SoundCloud using keyword queries. Returns playlist metadata including track counts,… |
 | [`soundcloud/search-users`](../models/soundcloud/search-users.md) | examples: 0.002084–0.006252 | sync | Search for SoundCloud user profiles, artists, and creators using a text query. Returns account details including… |
 | [`soundcloud/tag`](../models/soundcloud/tag.md) | example: 0.00575 | sync | List the newest public tracks on SoundCloud associated with a specific tag. Filter by tag name to retrieve track… |
 | [`soundcloud/track`](../models/soundcloud/track.md) | 0.00015 / call | async | Get a SoundCloud track by artist and track slug with title, duration, plays, likes, reposts, comments, genre, artwork… |
@@ -160,5 +158,7 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`substack/profile`](../models/substack/profile.md) | example: 0.002084 | sync | Look up account metadata, follower counts, and associated newsletters for any Substack author using their handle or… |
 | [`substack/publication`](../models/substack/publication.md) | example: 0.002084 | sync | Look up profile metadata and author information for a Substack newsletter using its URL. |
 | [`substack/search`](../models/substack/search.md) | examples: 0.002084–0.006252 | sync | Search Substack newsletters and creator profiles using a keyword query. |
+| [`successfactors/get-job`](../models/successfactors/get-job.md) | ~0.01 | sync | With a pasted SuccessFactors posting URL (https://{site}/[...]/job/{slug}/{id}/), or career_site plus a search_jobs… |
+| [`successfactors/search-jobs`](../models/successfactors/search-jobs.md) | ~0.01 | sync | Start here with any career-site URL running on SAP SuccessFactors / jobs2web (rmkcdn.successfactors.com assets,… |
 
 Page 41 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-40.md) · [Next page](api-42.md)

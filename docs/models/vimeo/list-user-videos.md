@@ -1,4 +1,4 @@
-# Vimeo List User Videos API: pricing, parameters and code examples
+# Vimeo User Videos API: pricing, parameters and code examples
 
 `vimeo/list-user-videos` · data API · Vimeo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

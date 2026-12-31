@@ -1,4 +1,4 @@
-# Printables Get Model API: pricing, parameters and code examples
+# Printables Model Details API: pricing, parameters and code examples
 
 `printables/get-model` · data API · Printables · callable with one SandBase API key from curl, Python, TypeScript and Go.
 
@@ -261,7 +261,7 @@ Real response for the request above, trimmed: lists keep their first item and lo
 ### Notes
 
 - You can query by either `model_id` (a numeric string of up to 12 digits) or a direct model `url` on printables.com.
-- File objects include previews and slicer specifications but do not contain direct download URLs; fetch file download links using [printables/get-download-link](get-download-link.md).
+- File objects include previews and slicer specifications but do not contain direct download URLs; fetch file download links using printables/get-download-link.
 - Model comments are not returned in this payload and can be retrieved using [printables/get-model-comments](get-model-comments.md).
 - Data comes from Printables and is returned as the source publishes it.
 

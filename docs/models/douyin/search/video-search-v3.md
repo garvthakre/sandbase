@@ -1,4 +1,4 @@
-# Douyin Video search V3 API: pricing, parameters and code examples
+# Douyin Video Search V3 API: pricing, parameters and code examples
 
 `douyin/search/video-search-v3` · data API · Douyin · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

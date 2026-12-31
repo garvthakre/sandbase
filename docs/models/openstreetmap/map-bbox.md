@@ -1,4 +1,4 @@
-# OpenStreetMap Map Bbox API: pricing, parameters and code examples
+# OpenStreetMap Bounding Box Map Data API: pricing, parameters and code examples
 
 `openstreetmap/map-bbox` · data API · OpenStreetMap · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# RockAuto List Catalog Children API: pricing, parameters and code examples
+# RockAuto Catalog Hierarchy API: pricing, parameters and code examples
 
 `rockauto/list-catalog-children` · data API · RockAuto · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

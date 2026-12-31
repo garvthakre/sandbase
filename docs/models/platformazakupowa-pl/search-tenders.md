@@ -1,4 +1,4 @@
-# Platforma Zakupowa Search Tenders API: pricing, parameters and code examples
+# Platforma Zakupowa Tender Search API: pricing, parameters and code examples
 
 `platformazakupowa-pl/search-tenders` · data API · Platforma Zakupowa · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

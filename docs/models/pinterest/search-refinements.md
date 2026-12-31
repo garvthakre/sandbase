@@ -1,4 +1,4 @@
-# Pinterest Search Refinements API: pricing, parameters and code examples
+# Pinterest Keyword Search Refinements API: pricing, parameters and code examples
 
 `pinterest/search-refinements` · data API · Pinterest · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

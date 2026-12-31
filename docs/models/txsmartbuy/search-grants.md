@@ -1,4 +1,4 @@
-# Texas SmartBuy ESBD Search Grants API: pricing, parameters and code examples
+# Texas SmartBuy ESBD Grant Search API: pricing, parameters and code examples
 
 `txsmartbuy/search-grants` · data API · Texas SmartBuy ESBD · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Hemköp List Category Products API: pricing, parameters and code examples
+# Hemköp Category Products API: pricing, parameters and code examples
 
 `hemkop-se/list-category-products` · data API · Hemköp · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

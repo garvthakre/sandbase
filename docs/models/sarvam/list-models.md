@@ -1,4 +1,4 @@
-# Sarvam AI List Models API: pricing, parameters and code examples
+# Sarvam AI Model Catalog API: pricing, parameters and code examples
 
 `sarvam/list-models` · data API · Sarvam AI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

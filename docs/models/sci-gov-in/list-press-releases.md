@@ -1,4 +1,4 @@
-# Supreme Court of India List Press Releases API: pricing, parameters and code examples
+# Supreme Court of India Press Releases API: pricing, parameters and code examples
 
 `sci-gov-in/list-press-releases` · data API · Supreme Court of India · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

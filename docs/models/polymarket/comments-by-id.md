@@ -1,4 +1,4 @@
-# Polymarket Get comments by comment id API: pricing, parameters and code examples
+# Polymarket Comments by ID API: pricing, parameters and code examples
 
 `polymarket/comments-by-id` · data API · Polymarket · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

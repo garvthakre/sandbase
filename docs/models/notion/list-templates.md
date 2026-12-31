@@ -1,4 +1,4 @@
-# Notion List Templates API: pricing, parameters and code examples
+# Notion Templates API: pricing, parameters and code examples
 
 `notion/list-templates` · data API · Notion · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

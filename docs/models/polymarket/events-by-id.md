@@ -1,4 +1,4 @@
-# Polymarket Get event by id API: pricing, parameters and code examples
+# Polymarket Event by ID API: pricing, parameters and code examples
 
 `polymarket/events-by-id` · data API · Polymarket · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

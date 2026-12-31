@@ -1,4 +1,4 @@
-# WordPress.org Search Plugins API: pricing, parameters and code examples
+# WordPress.org Plugin Directory API: pricing, parameters and code examples
 
 `wordpress/search-plugins` · data API · WordPress.org · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

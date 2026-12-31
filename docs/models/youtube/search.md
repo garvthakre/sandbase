@@ -1,4 +1,4 @@
-# YouTube Search API: pricing, parameters and code examples
+# YouTube Video Search Results API: pricing, parameters and code examples
 
 `youtube/search` · data API · YouTube · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# npm Search Packages API: pricing, parameters and code examples
+# npm Package Search API: pricing, parameters and code examples
 
 `npm/search-packages` · data API · npm · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

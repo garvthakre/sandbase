@@ -1,4 +1,4 @@
-# SECForm4 Search API: pricing, parameters and code examples
+# SECForm4 Insider Trading Search API: pricing, parameters and code examples
 
 `secform4/search` · data API · SECForm4 · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

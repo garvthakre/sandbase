@@ -1,4 +1,4 @@
-# National Archives (NARA) Catalog Search 1950 Census API: pricing, parameters and code examples
+# National Archives (NARA) Catalog 1950 Census Search API: pricing, parameters and code examples
 
 `archives/search-1950-census` · data API · National Archives (NARA) Catalog · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

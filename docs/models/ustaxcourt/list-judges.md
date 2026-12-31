@@ -1,4 +1,4 @@
-# United States Tax Court List Judges API: pricing, parameters and code examples
+# United States Tax Court Judge Directory API: pricing, parameters and code examples
 
 `ustaxcourt/list-judges` · data API · United States Tax Court · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# App Store Search Suggestions API: pricing, parameters and code examples
+# App Store Autocomplete Suggestions API: pricing, parameters and code examples
 
 `app-store/search-suggestions` · data API · App Store · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

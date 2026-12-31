@@ -1,4 +1,4 @@
-# MSD Manuals Get Topic API: pricing, parameters and code examples
+# MSD Manuals Topic Details API: pricing, parameters and code examples
 
 `msdmanuals/get-topic` · data API · MSD Manuals · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Discogs Search API: pricing, parameters and code examples
+# Discogs Database Search API: pricing, parameters and code examples
 
 `discogs/search` · data API · Discogs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

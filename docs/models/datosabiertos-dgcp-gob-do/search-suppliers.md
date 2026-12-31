@@ -1,4 +1,4 @@
-# Dominican Republic DGCP Search Suppliers API: pricing, parameters and code examples
+# Dominican Republic DGCP Supplier Registry API: pricing, parameters and code examples
 
 `datosabiertos-dgcp-gob-do/search-suppliers` · data API · Dominican Republic DGCP · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

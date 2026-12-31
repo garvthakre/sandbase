@@ -1,4 +1,4 @@
-# Utah Business Registration Search Entities API: pricing, parameters and code examples
+# Utah Business Registration Entity Search API: pricing, parameters and code examples
 
 `businessregistration-utah/search-entities` · data API · Utah Business Registration · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

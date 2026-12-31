@@ -1,4 +1,4 @@
-# UK Sanctions List Records List API: pricing, parameters and code examples
+# UK Sanctions List Records API: pricing, parameters and code examples
 
 `sanctionslist-fcdo-gov-uk/records-list` · data API · UK Sanctions List · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

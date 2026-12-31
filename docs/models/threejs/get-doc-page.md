@@ -1,4 +1,4 @@
-# Three.js Docs & Examples Get Doc Page API: pricing, parameters and code examples
+# Three.js Docs & Examples Class Reference API: pricing, parameters and code examples
 
 `threejs/get-doc-page` · data API · Three.js Docs & Examples · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

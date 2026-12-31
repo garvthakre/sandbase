@@ -1,4 +1,4 @@
-# Diario Oficial de la Federacion List Indicators API: pricing, parameters and code examples
+# Diario Oficial de la Federacion Economic Indicators API: pricing, parameters and code examples
 
 `dof-gob-mx/list-indicators` · data API · Diario Oficial de la Federacion · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

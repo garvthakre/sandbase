@@ -1,4 +1,4 @@
-# Polymarket List markets (keyset pagination) API: pricing, parameters and code examples
+# Polymarket Keyset Markets API: pricing, parameters and code examples
 
 `polymarket/markets-keyset` · data API · Polymarket · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

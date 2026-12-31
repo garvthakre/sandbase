@@ -1,4 +1,4 @@
-# IRS Tac Offices API: pricing, parameters and code examples
+# IRS TAC Offices API: pricing, parameters and code examples
 
 `irs/tac-offices` · data API · IRS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

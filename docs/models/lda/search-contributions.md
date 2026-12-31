@@ -1,4 +1,4 @@
-# Lobbying Disclosure Act filings Search Contributions API: pricing, parameters and code examples
+# Lobbying Disclosure Act filings Contribution Search API: pricing, parameters and code examples
 
 `lda/search-contributions` · data API · Lobbying Disclosure Act filings · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

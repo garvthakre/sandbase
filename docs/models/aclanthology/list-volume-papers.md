@@ -1,4 +1,4 @@
-# ACL Anthology List Volume Papers API: pricing, parameters and code examples
+# ACL Anthology Volume Papers API: pricing, parameters and code examples
 
 `aclanthology/list-volume-papers` · data API · ACL Anthology · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

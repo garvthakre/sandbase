@@ -1,4 +1,4 @@
-# ISRCTN Search API: pricing, parameters and code examples
+# ISRCTN Study Search API: pricing, parameters and code examples
 
 `isrctn/search` · data API · ISRCTN · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

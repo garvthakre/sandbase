@@ -1,4 +1,4 @@
-# FDIC Official Portal List Press Releases API: pricing, parameters and code examples
+# FDIC Official Portal Press Releases API: pricing, parameters and code examples
 
 `fdic/list-press-releases` · data API · FDIC Official Portal · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# U-Haul Get Location Reviews API: pricing, parameters and code examples
+# U-Haul Location Reviews API: pricing, parameters and code examples
 
 `uhaul/get-location-reviews` · data API · U-Haul · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

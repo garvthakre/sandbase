@@ -1,4 +1,4 @@
-# CISA KEV Aa Indicators API: pricing, parameters and code examples
+# CISA KEV AA Indicators API: pricing, parameters and code examples
 
 `cisa-kev/aa-indicators` · data API · CISA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

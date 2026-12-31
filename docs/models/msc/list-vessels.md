@@ -1,4 +1,4 @@
-# MSC List Vessels API: pricing, parameters and code examples
+# MSC Vessel Directory API: pricing, parameters and code examples
 
 `msc/list-vessels` · data API · MSC · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

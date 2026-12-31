@@ -1,4 +1,4 @@
-# Talents Forever Talents API: pricing, parameters and code examples
+# Talents Forever Tree Details API: pricing, parameters and code examples
 
 `talentsforever/talents` · data API · Talents Forever · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

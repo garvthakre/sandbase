@@ -1,4 +1,4 @@
-# OP.GG List Champions API: pricing, parameters and code examples
+# OP.GG Champion Directory API: pricing, parameters and code examples
 
 `op-gg/list-champions` · data API · OP.GG · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

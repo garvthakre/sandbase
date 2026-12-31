@@ -1,4 +1,4 @@
-# FCCID.io RF Hardware Registry Get Fcc ID API: pricing, parameters and code examples
+# FCCID.io RF Hardware Registry Device Specifications API: pricing, parameters and code examples
 
 `fccid/get-fcc-id` · data API · FCCID.io RF Hardware Registry · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

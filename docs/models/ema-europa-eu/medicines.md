@@ -1,4 +1,4 @@
-# European Medicines Agency Medicines API: pricing, parameters and code examples
+# European Medicines Agency Products API: pricing, parameters and code examples
 
 `ema-europa-eu/medicines` · data API · European Medicines Agency · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

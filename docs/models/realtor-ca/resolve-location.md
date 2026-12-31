@@ -1,4 +1,4 @@
-# REALTOR.ca Resolve Location API: pricing, parameters and code examples
+# REALTOR.ca Location Lookup API: pricing, parameters and code examples
 
 `realtor-ca/resolve-location` · data API · REALTOR.ca · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

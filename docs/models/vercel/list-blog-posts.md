@@ -1,4 +1,4 @@
-# Vercel List Blog Posts API: pricing, parameters and code examples
+# Vercel Blog Posts API: pricing, parameters and code examples
 
 `vercel/list-blog-posts` · data API · Vercel · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

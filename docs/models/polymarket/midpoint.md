@@ -1,4 +1,4 @@
-# Polymarket Get midpoint price API: pricing, parameters and code examples
+# Polymarket Midpoint Price API: pricing, parameters and code examples
 
 `polymarket/midpoint` · data API · Polymarket · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

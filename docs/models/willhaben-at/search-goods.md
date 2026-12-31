@@ -1,4 +1,4 @@
-# willhaben Search Goods API: pricing, parameters and code examples
+# willhaben Goods Search API: pricing, parameters and code examples
 
 `willhaben-at/search-goods` · data API · willhaben · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

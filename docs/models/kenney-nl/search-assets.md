@@ -1,4 +1,4 @@
-# Kenney Search Assets API: pricing, parameters and code examples
+# Kenney Asset Search API: pricing, parameters and code examples
 
 `kenney-nl/search-assets` · data API · Kenney · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

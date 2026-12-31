@@ -1,4 +1,4 @@
-# Railway List Incidents API: pricing, parameters and code examples
+# Railway Incident History API: pricing, parameters and code examples
 
 `railway/list-incidents` · data API · Railway · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

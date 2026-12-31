@@ -1,4 +1,4 @@
-# GitHub Search Repos API: pricing, parameters and code examples
+# GitHub Repository Search API: pricing, parameters and code examples
 
 `github/search-repos` · data API · GitHub · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

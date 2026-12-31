@@ -1,4 +1,4 @@
-# Priority Pass Get Article API: pricing, parameters and code examples
+# Priority Pass Article Details API: pricing, parameters and code examples
 
 `prioritypass/get-article` · data API · Priority Pass · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

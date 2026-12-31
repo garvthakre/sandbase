@@ -1,4 +1,4 @@
-# Trading Economics Get Indicator History API: pricing, parameters and code examples
+# Trading Economics Indicator History API: pricing, parameters and code examples
 
 `tradingeconomics/get-indicator-history` · data API · Trading Economics · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

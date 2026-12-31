@@ -1,4 +1,4 @@
-# OpenRent List Locations API: pricing, parameters and code examples
+# OpenRent Locations API: pricing, parameters and code examples
 
 `openrent-co-uk/list-locations` · data API · OpenRent · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

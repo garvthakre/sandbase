@@ -1,4 +1,4 @@
-# Bahrain Tender Board Search Opened Bids API: pricing, parameters and code examples
+# Bahrain Tender Board Opened Bid Search API: pricing, parameters and code examples
 
 `tenderboard-gov-bh/search-opened-bids` · data API · Bahrain Tender Board · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

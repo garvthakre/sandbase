@@ -1,4 +1,4 @@
-# FDIC Official Portal List Failed Banks API: pricing, parameters and code examples
+# FDIC Official Portal Failed Banks API: pricing, parameters and code examples
 
 `fdic/list-failed-banks` · data API · FDIC Official Portal · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

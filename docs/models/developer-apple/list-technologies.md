@@ -1,4 +1,4 @@
-# Apple Developer Documentation List Technologies API: pricing, parameters and code examples
+# Apple Developer Documentation Technology Index API: pricing, parameters and code examples
 
 `developer-apple/list-technologies` · data API · Apple Developer Documentation · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

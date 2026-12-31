@@ -1,4 +1,4 @@
-# Amazon Jobs Get Job API: pricing, parameters and code examples
+# Amazon Jobs Posting Details API: pricing, parameters and code examples
 
 `amazon-jobs/get-job` · data API · Amazon Jobs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

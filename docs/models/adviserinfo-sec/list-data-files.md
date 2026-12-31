@@ -1,4 +1,4 @@
-# SEC IAPD List Data Files API: pricing, parameters and code examples
+# SEC IAPD Bulk Data Files API: pricing, parameters and code examples
 
 `adviserinfo-sec/list-data-files` · data API · SEC IAPD · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

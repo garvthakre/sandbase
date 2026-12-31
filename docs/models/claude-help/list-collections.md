@@ -1,4 +1,4 @@
-# Claude Help Center List Collections API: pricing, parameters and code examples
+# Claude Help Center Collections API: pricing, parameters and code examples
 
 `claude-help/list-collections` · data API · Claude Help Center · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

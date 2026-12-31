@@ -1,4 +1,4 @@
-# HKEXnews Get Document API: pricing, parameters and code examples
+# HKEXnews Document Download API: pricing, parameters and code examples
 
 `hkexnews-hk/get-document` · data API · HKEXnews · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

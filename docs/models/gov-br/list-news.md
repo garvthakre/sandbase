@@ -1,4 +1,4 @@
-# gov.br List News API: pricing, parameters and code examples
+# gov.br Agency News API: pricing, parameters and code examples
 
 `gov-br/list-news` · data API · gov.br · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# US Census Saipe Status API: pricing, parameters and code examples
+# US Census SAIPE Status API: pricing, parameters and code examples
 
 `census/saipe-status` · data API · US Census Bureau · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

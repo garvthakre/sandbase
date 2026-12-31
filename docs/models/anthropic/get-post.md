@@ -1,4 +1,4 @@
-# Anthropic Get Post API: pricing, parameters and code examples
+# Anthropic Post Content API: pricing, parameters and code examples
 
 `anthropic/get-post` · data API · Anthropic · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

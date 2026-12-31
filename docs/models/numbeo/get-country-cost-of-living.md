@@ -1,4 +1,4 @@
-# Numbeo Get Country Cost of Living API: pricing, parameters and code examples
+# Numbeo Country Cost of Living API: pricing, parameters and code examples
 
 `numbeo/get-country-cost-of-living` · data API · Numbeo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

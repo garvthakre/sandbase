@@ -1,4 +1,4 @@
-# CarGurus List Models API: pricing, parameters and code examples
+# CarGurus Vehicle Models API: pricing, parameters and code examples
 
 `cargurus/list-models` · data API · CarGurus · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

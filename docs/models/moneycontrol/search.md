@@ -1,4 +1,4 @@
-# Moneycontrol Search API: pricing, parameters and code examples
+# Moneycontrol Entity Search API: pricing, parameters and code examples
 
 `moneycontrol/search` · data API · Moneycontrol · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

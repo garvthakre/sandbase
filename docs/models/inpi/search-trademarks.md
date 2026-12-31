@@ -1,4 +1,4 @@
-# INPI Search Trademarks API: pricing, parameters and code examples
+# INPI Trademark Search API: pricing, parameters and code examples
 
 `inpi/search-trademarks` · data API · INPI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

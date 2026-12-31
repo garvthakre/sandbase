@@ -1,4 +1,4 @@
-# Bundesagentur für Arbeit Search Jobs API: pricing, parameters and code examples
+# Bundesagentur für Arbeit Job Postings API: pricing, parameters and code examples
 
 `arbeitsagentur-de/search-jobs` · data API · Bundesagentur für Arbeit · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# USDA NRCS Soil Data Access Survey Areas Soil Survey Area API: pricing, parameters and code examples
+# USDA NRCS Soil Data Access Survey Area Metadata API: pricing, parameters and code examples
 
 `sdmdataaccess-nrcs-usda/survey-areas-soil-survey-area` · data API · USDA NRCS Soil Data Access · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

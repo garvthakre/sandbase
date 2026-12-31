@@ -1,4 +1,4 @@
-# GLEIF Search API: pricing, parameters and code examples
+# GLEIF Entity Search API: pricing, parameters and code examples
 
 `gleif/search` · data API · GLEIF · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

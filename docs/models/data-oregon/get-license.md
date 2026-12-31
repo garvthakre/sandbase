@@ -1,4 +1,4 @@
-# Oregon Open Data Portal Get License API: pricing, parameters and code examples
+# Oregon Open Data Portal Contractor License Details API: pricing, parameters and code examples
 
 `data-oregon/get-license` · data API · Oregon Open Data Portal · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

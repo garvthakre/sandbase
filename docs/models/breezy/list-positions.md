@@ -1,4 +1,4 @@
-# Breezy HR List Positions API: pricing, parameters and code examples
+# Breezy HR Positions API: pricing, parameters and code examples
 
 `breezy/list-positions` · data API · Breezy HR · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

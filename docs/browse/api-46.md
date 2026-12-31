@@ -1,8 +1,8 @@
-# SandBase data APIs · `twitter/web/user-live-status` to `vast/get-doc`
+# SandBase data APIs · `twitter/web/user-post-tweet` to `vast/search-docs`
 
 Page 46 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-45.md) · [Next page](api-47.md)
 
-[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1882 of 7680)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
+[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1881 of 7678)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
 
 Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https://sandbaseai.github.io/cli/#inspect) before running a request.
 
@@ -10,8 +10,6 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
-| [`twitter/web/user-live-status`](../models/twitter/web/user-live-status.md) | 0.001 / call | sync | Check user live status on Twitter. Returns the platform data as structured JSON. |
-| [`twitter/web/user-media`](../models/twitter/web/user-media.md) | 0.001 / call | sync | Returns media posts and timeline items for a specified user profile, queried by screen name or user ID. Supports… |
 | [`twitter/web/user-post-tweet`](../models/twitter/web/user-post-tweet.md) | 0.001 / call (free quota) | sync | Returns posts and tweets from a specified Twitter (X) user timeline. Users can be identified by either their screen… |
 | [`twitter/web/user-profile`](../models/twitter/web/user-profile.md) | 0.001 / call (free quota) | sync | Get a Twitter / X user profile by screen name or user ID: name, bio, follower and following counts, post and media… |
 | [`twitter/web/user-profiles-by-rest-ids`](../models/twitter/web/user-profiles-by-rest-ids.md) | 0.001 / call | sync | Get profiles by rest ids on Twitter. Returns the platform data as structured JSON. |
@@ -160,5 +158,7 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`vaquill/divisions`](../models/vaquill/divisions.md) | 0.01 / call | async | Walk a US legal code level by level: titles, chapters, parts, then sections. |
 | [`vaquill/resolve`](../models/vaquill/resolve.md) | ~0.02 | async | Resolve up to 50 Bluebook citation strings to the exact US law sections they name. |
 | [`vast/get-doc`](../models/vast/get-doc.md) | ~0.002 | sync | Reading a specific Vast.ai guide, CLI reference, or REST API specification page. |
+| [`vast/gpu-pricing-summary`](../models/vast/gpu-pricing-summary.md) | ~0.002 | sync | Comparing live market pricing across GPU tiers on Vast.ai without scanning individual host listings. |
+| [`vast/search-docs`](../models/vast/search-docs.md) | ~0.002 | sync | Finding Vast.ai CLI, REST API, serverless, template, SSH, and pricing documentation. |
 
 Page 46 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-45.md) · [Next page](api-47.md)

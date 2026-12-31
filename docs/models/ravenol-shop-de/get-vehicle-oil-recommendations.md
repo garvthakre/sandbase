@@ -1,4 +1,4 @@
-# Ravenol Shop Get Vehicle Oil Recommendations API: pricing, parameters and code examples
+# Ravenol Shop Vehicle Oil Recommendations API: pricing, parameters and code examples
 
 `ravenol-shop-de/get-vehicle-oil-recommendations` · data API · Ravenol Shop · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

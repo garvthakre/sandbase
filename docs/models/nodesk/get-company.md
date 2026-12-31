@@ -1,4 +1,4 @@
-# NoDesk Get Company API: pricing, parameters and code examples
+# NoDesk Company Details API: pricing, parameters and code examples
 
 `nodesk/get-company` · data API · NoDesk · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

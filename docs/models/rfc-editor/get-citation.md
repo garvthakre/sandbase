@@ -1,4 +1,4 @@
-# RFC Editor Get Citation API: pricing, parameters and code examples
+# RFC Editor Citations API: pricing, parameters and code examples
 
 `rfc-editor/get-citation` · data API · RFC Editor · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

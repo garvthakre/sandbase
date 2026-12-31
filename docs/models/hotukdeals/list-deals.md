@@ -1,4 +1,4 @@
-# hotukdeals List Deals API: pricing, parameters and code examples
+# hotukdeals Deal Listings API: pricing, parameters and code examples
 
 `hotukdeals/list-deals` · data API · hotukdeals · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

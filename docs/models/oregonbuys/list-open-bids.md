@@ -1,4 +1,4 @@
-# OregonBuys List Open Bids API: pricing, parameters and code examples
+# OregonBuys Open Bids API: pricing, parameters and code examples
 
 `oregonbuys/list-open-bids` · data API · OregonBuys · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

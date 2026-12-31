@@ -1,4 +1,4 @@
-# Cleveland Museum of Art Search Creators API: pricing, parameters and code examples
+# Cleveland Museum of Art Creator Search API: pricing, parameters and code examples
 
 `clevelandart/search-creators` · data API · Cleveland Museum of Art · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

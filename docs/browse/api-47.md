@@ -1,8 +1,8 @@
-# SandBase data APIs · `vast/gpu-pricing-summary` to `wechat-channels/bound-channel`
+# SandBase data APIs · `vast/search-gpu-offers` to `wechat-channels/search-account`
 
 Page 47 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-46.md) · [Next page](api-48.md)
 
-[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1882 of 7680)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
+[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1881 of 7678)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
 
 Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https://sandbaseai.github.io/cli/#inspect) before running a request.
 
@@ -10,8 +10,6 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
-| [`vast/gpu-pricing-summary`](../models/vast/gpu-pricing-summary.md) | ~0.002 | sync | Comparing live market pricing across GPU tiers on Vast.ai without scanning individual host listings. |
-| [`vast/search-docs`](../models/vast/search-docs.md) | ~0.002 | sync | Finding Vast.ai CLI, REST API, serverless, template, SSH, and pricing documentation. |
 | [`vast/search-gpu-offers`](../models/vast/search-gpu-offers.md) | ~0.002 | sync | Finding real-time GPU cloud instances, hourly prices, VRAM, DLPerf, bandwidth, and locations on Vast.ai. |
 | [`vehicle-data/complaint-stats`](../models/vehicle-data/complaint-stats.md) | example: 0.045 | sync | List aggregated safety complaints, crashes, fires, injuries, and fatalities grouped by vehicle make, model, or… |
 | [`vehicle-data/complaints`](../models/vehicle-data/complaints.md) | example: 0.024 | sync | List vehicle safety complaints filed by owners with NHTSA by make, model, model year, or component. |
@@ -160,5 +158,7 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`web3-career/web3-salaries`](../models/web3-career/web3-salaries.md) | 0.01 / call | async | Fetch average salaries for various Web3 roles. Returns a list of roles with their average salary and a link to the… |
 | [`wechat-channels/account-videos`](../models/wechat-channels/account-videos.md) | 0.071429 / call | sync | Get a paginated WeChat Channels account feed by v2Name with continuation-buffer support. Use it to browse videos and… |
 | [`wechat-channels/bound-channel`](../models/wechat-channels/bound-channel.md) | 0.114286 / call | sync | Look up the WeChat Channels account linked to a WeChat Official Account using an original ID or an article URL. |
+| [`wechat-channels/convert-export-id`](../models/wechat-channels/convert-export-id.md) | 0.021429 / call | sync | Convert an encrypted WeChat Channels export ID from search results into a usable video object identity. Use it to… |
+| [`wechat-channels/search-account`](../models/wechat-channels/search-account.md) | 0.071429 / call | sync | Looks up a specific WeChat Channels account identity by keyword. Use it to resolve a creator name or account term to… |
 
 Page 47 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-46.md) · [Next page](api-48.md)

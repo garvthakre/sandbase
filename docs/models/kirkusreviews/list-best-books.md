@@ -1,4 +1,4 @@
-# Kirkus Reviews List Best Books API: pricing, parameters and code examples
+# Kirkus Reviews Annual Best Books API: pricing, parameters and code examples
 
 `kirkusreviews/list-best-books` · data API · Kirkus Reviews · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

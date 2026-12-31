@@ -1,4 +1,4 @@
-# HAL Open Archive Search Documents API: pricing, parameters and code examples
+# HAL Open Archive Document Search API: pricing, parameters and code examples
 
 `hal-science/search-documents` · data API · HAL Open Archive · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

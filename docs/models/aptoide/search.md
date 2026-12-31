@@ -1,4 +1,4 @@
-# Aptoide Search API: pricing, parameters and code examples
+# Aptoide App Search API: pricing, parameters and code examples
 
 `aptoide/search` · data API · Aptoide · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

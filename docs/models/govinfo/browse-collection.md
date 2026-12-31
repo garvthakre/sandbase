@@ -1,4 +1,4 @@
-# GovInfo Browse Collection API: pricing, parameters and code examples
+# GovInfo Collection Hierarchy API: pricing, parameters and code examples
 
 `govinfo/browse-collection` · data API · GovInfo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

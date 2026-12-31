@@ -1,4 +1,4 @@
-# New York State Open Data Search Datasets API: pricing, parameters and code examples
+# New York State Open Data Dataset Search API: pricing, parameters and code examples
 
 `ny-gov/search-datasets` · data API · New York State Open Data · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

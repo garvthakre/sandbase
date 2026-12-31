@@ -1,4 +1,4 @@
-# Gov.pl List Ministries API: pricing, parameters and code examples
+# Gov.pl Ministry Directory API: pricing, parameters and code examples
 
 `gov-pl/list-ministries` · data API · Gov.pl · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

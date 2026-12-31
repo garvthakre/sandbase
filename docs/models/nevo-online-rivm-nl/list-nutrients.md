@@ -1,4 +1,4 @@
-# RIVM NEVO-online List Nutrients API: pricing, parameters and code examples
+# RIVM NEVO-online Nutrients API: pricing, parameters and code examples
 
 `nevo-online-rivm-nl/list-nutrients` · data API · RIVM NEVO-online · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Freep Search Assignments API: pricing, parameters and code examples
+# Freep Assignment Search API: pricing, parameters and code examples
 
 `freep-nl/search-assignments` · data API · Freep · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

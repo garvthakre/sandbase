@@ -1,4 +1,4 @@
-# US EPA ECHO Facilities Search Facilities API: pricing, parameters and code examples
+# US EPA ECHO Facility Search API: pricing, parameters and code examples
 
 `echo-epa/facilities-search-facilities` · data API · US EPA ECHO · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

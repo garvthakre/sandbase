@@ -1,4 +1,4 @@
-# CNIL Get Article API: pricing, parameters and code examples
+# CNIL Article Content API: pricing, parameters and code examples
 
 `cnil-fr/get-article` · data API · CNIL · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

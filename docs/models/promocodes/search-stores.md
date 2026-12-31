@@ -1,4 +1,4 @@
-# Promocodes.com Search Stores API: pricing, parameters and code examples
+# Promocodes.com Store Search API: pricing, parameters and code examples
 
 `promocodes/search-stores` · data API · Promocodes.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

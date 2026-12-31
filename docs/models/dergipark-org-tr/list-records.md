@@ -1,4 +1,4 @@
-# DergiPark List Records API: pricing, parameters and code examples
+# DergiPark Journal Articles API: pricing, parameters and code examples
 
 `dergipark-org-tr/list-records` · data API · DergiPark · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

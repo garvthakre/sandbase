@@ -1,4 +1,4 @@
-# HKEXnews Search Fulltext API: pricing, parameters and code examples
+# HKEXnews Full-Text Search API: pricing, parameters and code examples
 
 `hkexnews-hk/search-fulltext` · data API · HKEXnews · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

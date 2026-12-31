@@ -1,4 +1,4 @@
-# Mercado Libre Argentina Get Site Overview API: pricing, parameters and code examples
+# Mercado Libre Argentina Site Overview API: pricing, parameters and code examples
 
 `mercadolibre-com-ar/get-site-overview` · data API · Mercado Libre Argentina · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

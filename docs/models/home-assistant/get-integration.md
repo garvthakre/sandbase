@@ -1,4 +1,4 @@
-# Home Assistant Get Integration API: pricing, parameters and code examples
+# Home Assistant Integration Details API: pricing, parameters and code examples
 
 `home-assistant/get-integration` · data API · Home Assistant · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Remotion Developer Docs Get Doc API: pricing, parameters and code examples
+# Remotion Developer Docs Page Content API: pricing, parameters and code examples
 
 `remotion/get-doc` · data API · Remotion Developer Docs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

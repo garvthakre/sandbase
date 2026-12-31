@@ -1,4 +1,4 @@
-# LLM Stats List Benchmarks API: pricing, parameters and code examples
+# LLM Stats Evaluation Benchmarks API: pricing, parameters and code examples
 
 `llm-stats/list-benchmarks` · data API · LLM Stats · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

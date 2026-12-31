@@ -1,4 +1,4 @@
-# Twitch Get Video Chat API: pricing, parameters and code examples
+# Twitch Video Chat Replay API: pricing, parameters and code examples
 
 `twitch/get-video-chat` · data API · Twitch · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

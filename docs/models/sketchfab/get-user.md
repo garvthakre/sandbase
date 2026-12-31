@@ -1,4 +1,4 @@
-# Sketchfab Get User API: pricing, parameters and code examples
+# Sketchfab User Profile API: pricing, parameters and code examples
 
 `sketchfab/get-user` · data API · Sketchfab · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

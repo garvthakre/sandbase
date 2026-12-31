@@ -1,4 +1,4 @@
-# Paycom Search API: pricing, parameters and code examples
+# Paycom Job Openings API: pricing, parameters and code examples
 
 `paycomonline/search` · data API · Paycom · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

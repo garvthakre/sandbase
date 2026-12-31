@@ -1,4 +1,4 @@
-# crates.io Get Downloads API: pricing, parameters and code examples
+# crates.io Download Statistics API: pricing, parameters and code examples
 
 `crates/get-downloads` · data API · crates.io · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

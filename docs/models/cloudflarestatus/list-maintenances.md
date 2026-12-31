@@ -1,4 +1,4 @@
-# Cloudflare System Status List Maintenances API: pricing, parameters and code examples
+# Cloudflare System Status Maintenance Windows API: pricing, parameters and code examples
 
 `cloudflarestatus/list-maintenances` · data API · Cloudflare System Status · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

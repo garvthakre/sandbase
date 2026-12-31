@@ -1,4 +1,4 @@
-# Claude Developer Platform docs Get Model API: pricing, parameters and code examples
+# Claude Developer Platform Docs Model Details API: pricing, parameters and code examples
 
 `platform-claude/get-model` · data API · Claude Developer Platform docs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# FCA Register List Register API: pricing, parameters and code examples
+# FCA Cryptoasset Register API: pricing, parameters and code examples
 
 `fca-register/list-register` · data API · FCA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

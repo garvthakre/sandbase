@@ -1,4 +1,4 @@
-# Fraunhofer jobs Search Jobs API: pricing, parameters and code examples
+# Fraunhofer jobs Keyword Search API: pricing, parameters and code examples
 
 `jobs-fraunhofer-de/search-jobs` · data API · Fraunhofer jobs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

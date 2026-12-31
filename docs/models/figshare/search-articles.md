@@ -1,4 +1,4 @@
-# Figshare Search Articles API: pricing, parameters and code examples
+# Figshare Article Search API: pricing, parameters and code examples
 
 `figshare/search-articles` · data API · Figshare · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

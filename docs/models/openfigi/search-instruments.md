@@ -1,4 +1,4 @@
-# Bloomberg OpenFIGI Search Instruments API: pricing, parameters and code examples
+# Bloomberg OpenFIGI Instrument Search API: pricing, parameters and code examples
 
 `openfigi/search-instruments` · data API · Bloomberg OpenFIGI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Google News Local News API: pricing, parameters and code examples
+# Google News Local Stories API: pricing, parameters and code examples
 
 `google-news/local-news` · data API · Google News · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

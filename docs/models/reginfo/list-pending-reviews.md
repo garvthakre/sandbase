@@ -1,4 +1,4 @@
-# US OMB OIRA Regulatory Review List Pending Reviews API: pricing, parameters and code examples
+# US OMB OIRA Regulatory Review Pending Rules API: pricing, parameters and code examples
 
 `reginfo/list-pending-reviews` · data API · US OMB OIRA Regulatory Review · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# shadcn/ui Get Color Palette API: pricing, parameters and code examples
+# shadcn/ui Color Palette API: pricing, parameters and code examples
 
 `shadcn/get-color-palette` · data API · shadcn/ui · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

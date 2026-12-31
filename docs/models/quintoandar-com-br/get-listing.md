@@ -1,4 +1,4 @@
-# QuintoAndar Brazil Real Estate Get Listing API: pricing, parameters and code examples
+# QuintoAndar Brazil Real Estate Property Details API: pricing, parameters and code examples
 
 `quintoandar-com-br/get-listing` · data API · QuintoAndar Brazil Real Estate · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

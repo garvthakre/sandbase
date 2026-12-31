@@ -1,4 +1,4 @@
-# Composio Get Doc API: pricing, parameters and code examples
+# Composio Documentation Page API: pricing, parameters and code examples
 
 `composio/get-doc` · data API · Composio · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

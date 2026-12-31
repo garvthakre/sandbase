@@ -1,4 +1,4 @@
-# NHL Stats & Standings Get Team Roster API: pricing, parameters and code examples
+# NHL Stats & Standings Team Roster API: pricing, parameters and code examples
 
 `nhl/get-team-roster` · data API · NHL Stats & Standings · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

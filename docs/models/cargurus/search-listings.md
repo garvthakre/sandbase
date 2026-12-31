@@ -1,4 +1,4 @@
-# CarGurus Search Listings API: pricing, parameters and code examples
+# CarGurus Inventory Search API: pricing, parameters and code examples
 
 `cargurus/search-listings` · data API · CarGurus · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

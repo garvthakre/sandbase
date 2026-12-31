@@ -1,4 +1,4 @@
-# Nintendo List Releases API: pricing, parameters and code examples
+# Nintendo Release Schedule API: pricing, parameters and code examples
 
 `nintendo/list-releases` · data API · Nintendo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

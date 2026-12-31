@@ -1,4 +1,4 @@
-# Bilibili Search by Type API: pricing, parameters and code examples
+# Bilibili App Categorized Search API: pricing, parameters and code examples
 
 `bilibili/app/search-by-type` · data API · Bilibili · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

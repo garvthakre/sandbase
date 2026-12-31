@@ -1,4 +1,4 @@
-# Freep Get Assignment API: pricing, parameters and code examples
+# Freep Assignment Details API: pricing, parameters and code examples
 
 `freep-nl/get-assignment` · data API · Freep · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

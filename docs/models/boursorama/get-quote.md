@@ -1,4 +1,4 @@
-# Boursorama Get Quote API: pricing, parameters and code examples
+# Boursorama Instrument Quote API: pricing, parameters and code examples
 
 `boursorama/get-quote` · data API · Boursorama · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

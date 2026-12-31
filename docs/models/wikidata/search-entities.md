@@ -1,4 +1,4 @@
-# Wikidata Search Entities API: pricing, parameters and code examples
+# Wikidata Entity Search API: pricing, parameters and code examples
 
 `wikidata/search-entities` · data API · Wikidata · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

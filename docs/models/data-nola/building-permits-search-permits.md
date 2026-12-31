@@ -1,4 +1,4 @@
-# City of New Orleans Building Permits Search Permits API: pricing, parameters and code examples
+# City of New Orleans Building Permit Search API: pricing, parameters and code examples
 
 `data-nola/building-permits-search-permits` · data API · City of New Orleans · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

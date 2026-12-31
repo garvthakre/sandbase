@@ -1,4 +1,4 @@
-# Analyze Boston Building Permits Search Permits API: pricing, parameters and code examples
+# Analyze Boston Building Permits API: pricing, parameters and code examples
 
 `data-boston/building-permits-search-permits` · data API · Analyze Boston · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

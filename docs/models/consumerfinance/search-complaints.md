@@ -1,4 +1,4 @@
-# CFPB Search Complaints API: pricing, parameters and code examples
+# CFPB Complaint Search API: pricing, parameters and code examples
 
 `consumerfinance/search-complaints` · data API · CFPB · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

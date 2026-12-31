@@ -1,4 +1,4 @@
-# South Carolina General Assembly List Members API: pricing, parameters and code examples
+# South Carolina General Assembly Members API: pricing, parameters and code examples
 
 `scstatehouse/list-members` · data API · South Carolina General Assembly · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

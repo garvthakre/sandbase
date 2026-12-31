@@ -1,4 +1,4 @@
-# Vehicle Data Vehicle Manufacturers API: pricing, parameters and code examples
+# Vehicle Data Manufacturers API: pricing, parameters and code examples
 
 `vehicle-data/manufacturers` · data API · Vehicle Data · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

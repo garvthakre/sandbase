@@ -1,4 +1,4 @@
-# CV-Library UK Browse Category API: pricing, parameters and code examples
+# CV-Library UK Category Jobs API: pricing, parameters and code examples
 
 `cv-library-co-uk/browse-category` · data API · CV-Library UK · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

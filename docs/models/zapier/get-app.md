@@ -1,4 +1,4 @@
-# Zapier App Integration Directory Get App API: pricing, parameters and code examples
+# Zapier App Integration Directory Metadata API: pricing, parameters and code examples
 
 `zapier/get-app` · data API · Zapier App Integration Directory · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

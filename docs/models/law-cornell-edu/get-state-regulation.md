@@ -1,4 +1,4 @@
-# Cornell LII Get State Regulation API: pricing, parameters and code examples
+# Cornell LII State Regulation API: pricing, parameters and code examples
 
 `law-cornell-edu/get-state-regulation` · data API · Cornell LII · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# FINN.no Search Goods API: pricing, parameters and code examples
+# FINN.no Goods Search API: pricing, parameters and code examples
 
 `finn-no/search-goods` · data API · FINN.no · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

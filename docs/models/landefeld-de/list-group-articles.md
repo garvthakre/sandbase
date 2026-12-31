@@ -1,4 +1,4 @@
-# Landefeld List Group Articles API: pricing, parameters and code examples
+# Landefeld Group Articles API: pricing, parameters and code examples
 
 `landefeld-de/list-group-articles` · data API · Landefeld · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

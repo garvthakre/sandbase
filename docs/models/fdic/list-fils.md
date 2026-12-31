@@ -1,4 +1,4 @@
-# FDIC Official Portal List Fils API: pricing, parameters and code examples
+# FDIC Official Portal Financial Institution Letters API: pricing, parameters and code examples
 
 `fdic/list-fils` · data API · FDIC Official Portal · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

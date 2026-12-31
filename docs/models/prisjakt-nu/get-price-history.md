@@ -1,4 +1,4 @@
-# Prisjakt Sweden Get Price History API: pricing, parameters and code examples
+# Prisjakt Sweden Price History API: pricing, parameters and code examples
 
 `prisjakt-nu/get-price-history` · data API · Prisjakt Sweden · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

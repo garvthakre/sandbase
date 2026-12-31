@@ -1,4 +1,4 @@
-# Craigslist Search Suggestions API: pricing, parameters and code examples
+# Craigslist Autocomplete Suggestions API: pricing, parameters and code examples
 
 `craigslist/search-suggest` · data API · Craigslist · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

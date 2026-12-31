@@ -1,4 +1,4 @@
-# OP.GG Search Summoners API: pricing, parameters and code examples
+# OP.GG Summoner Search API: pricing, parameters and code examples
 
 `op-gg/search-summoners` · data API · OP.GG · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

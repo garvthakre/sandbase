@@ -1,4 +1,4 @@
-# Gov.pl Get Page API: pricing, parameters and code examples
+# Gov.pl Page Content API: pricing, parameters and code examples
 
 `gov-pl/get-page` · data API · Gov.pl · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

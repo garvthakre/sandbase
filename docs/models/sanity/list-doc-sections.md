@@ -1,4 +1,4 @@
-# Sanity Documentation List Doc Sections API: pricing, parameters and code examples
+# Sanity Documentation Section Index API: pricing, parameters and code examples
 
 `sanity/list-doc-sections` · data API · Sanity Documentation · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

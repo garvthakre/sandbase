@@ -1,4 +1,4 @@
-# Kelley Blue Book Obd Codes API: pricing, parameters and code examples
+# Kelley Blue Book OBD Codes API: pricing, parameters and code examples
 
 `kbb/obd-codes` · data API · Kelley Blue Book · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

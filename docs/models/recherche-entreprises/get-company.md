@@ -1,4 +1,4 @@
-# French Company Search Get Company API: pricing, parameters and code examples
+# Recherche d'entreprises Company Profile API: pricing, parameters and code examples
 
 `recherche-entreprises/get-company` · data API · Recherche d'entreprises · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

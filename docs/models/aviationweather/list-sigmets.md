@@ -1,4 +1,4 @@
-# NOAA Aviation Weather Center List Sigmets API: pricing, parameters and code examples
+# NOAA Aviation Weather Center SIGMET Advisories API: pricing, parameters and code examples
 
 `aviationweather/list-sigmets` · data API · NOAA Aviation Weather Center · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

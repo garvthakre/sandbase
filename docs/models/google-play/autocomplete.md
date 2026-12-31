@@ -1,4 +1,4 @@
-# Google Play Search Suggestions API: pricing, parameters and code examples
+# Google Play Autocomplete Suggestions API: pricing, parameters and code examples
 
 `google-play/autocomplete` · data API · Google Play · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

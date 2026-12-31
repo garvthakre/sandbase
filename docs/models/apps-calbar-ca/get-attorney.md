@@ -1,4 +1,4 @@
-# State Bar of California Get Attorney API: pricing, parameters and code examples
+# State Bar of California Attorney Details API: pricing, parameters and code examples
 
 `apps-calbar-ca/get-attorney` · data API · State Bar of California · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

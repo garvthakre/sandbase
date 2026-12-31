@@ -1,4 +1,4 @@
-# Géorisques List Catnat API: pricing, parameters and code examples
+# Géorisques Natural Disaster Declarations API: pricing, parameters and code examples
 
 `georisques-gouv-fr/list-catnat` · data API · Géorisques · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

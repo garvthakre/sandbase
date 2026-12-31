@@ -1,4 +1,4 @@
-# Bank of Canada Search Series API: pricing, parameters and code examples
+# Bank of Canada Series Search API: pricing, parameters and code examples
 
 `bankofcanada-ca/search-series` · data API · Bank of Canada · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

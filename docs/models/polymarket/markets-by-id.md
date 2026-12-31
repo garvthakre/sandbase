@@ -1,4 +1,4 @@
-# Polymarket Get market by id API: pricing, parameters and code examples
+# Polymarket Market by ID API: pricing, parameters and code examples
 
 `polymarket/markets-by-id` · data API · Polymarket · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

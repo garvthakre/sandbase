@@ -1,4 +1,4 @@
-# Product Recalls US Consumer Recalls API: pricing, parameters and code examples
+# Product Recalls US Safety Notices API: pricing, parameters and code examples
 
 `product-recalls/us-recalls` · data API · Product Recalls · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

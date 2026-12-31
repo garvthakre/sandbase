@@ -1,4 +1,4 @@
-# Amazon México Search API: pricing, parameters and code examples
+# Amazon México Product Search API: pricing, parameters and code examples
 
 `amazon-com-mx/search` · data API · Amazon México · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

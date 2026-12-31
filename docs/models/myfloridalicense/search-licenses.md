@@ -1,4 +1,4 @@
-# MyFloridaLicense Search Licenses API: pricing, parameters and code examples
+# MyFloridaLicense License Search API: pricing, parameters and code examples
 
 `myfloridalicense/search-licenses` · data API · MyFloridaLicense · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

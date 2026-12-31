@@ -1,4 +1,4 @@
-# Vercel List Templates API: pricing, parameters and code examples
+# Vercel Starter Templates API: pricing, parameters and code examples
 
 `vercel/list-templates` · data API · Vercel · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

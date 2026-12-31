@@ -1,4 +1,4 @@
-# Reserve Bank of Australia Get Page API: pricing, parameters and code examples
+# Reserve Bank of Australia Release and Speech Text API: pricing, parameters and code examples
 
 `rba-gov-au/get-page` · data API · Reserve Bank of Australia · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

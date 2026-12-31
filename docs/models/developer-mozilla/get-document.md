@@ -1,4 +1,4 @@
-# MDN Web Docs Get Document API: pricing, parameters and code examples
+# MDN Web Docs Document Content API: pricing, parameters and code examples
 
 `developer-mozilla/get-document` · data API · MDN Web Docs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

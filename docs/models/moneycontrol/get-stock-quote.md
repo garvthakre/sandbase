@@ -1,4 +1,4 @@
-# Moneycontrol Get Stock Quote API: pricing, parameters and code examples
+# Moneycontrol Stock Quote API: pricing, parameters and code examples
 
 `moneycontrol/get-stock-quote` · data API · Moneycontrol · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Auto-Data.net List Brands API: pricing, parameters and code examples
+# Auto-Data.net Brand Directory API: pricing, parameters and code examples
 
 `auto-data/list-brands` · data API · Auto-Data.net · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

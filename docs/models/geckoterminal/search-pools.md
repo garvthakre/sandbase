@@ -1,4 +1,4 @@
-# GeckoTerminal Search Pools API: pricing, parameters and code examples
+# GeckoTerminal Pool Search API: pricing, parameters and code examples
 
 `geckoterminal/search-pools` · data API · GeckoTerminal · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

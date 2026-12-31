@@ -1,6 +1,6 @@
 # Data APIs with a shared free quota by platform
 
-203 endpoints across 27 platforms · snapshot 2026-12-30T12:32:20Z
+203 endpoints across 27 platforms · snapshot 2026-12-31T00:43:26Z
 
 Choose a platform, then open an endpoint for its schema and code examples. Required inputs are top-level fields. A dash means no required fields are listed.
 
@@ -18,7 +18,7 @@ Your organization shares 100 free calls per day across all eligible APIs. Extra 
 
 | Endpoint and code | Required inputs | Listed USD per call |
 |---|---|---|
-| [`app-store/search`](../models/app-store/search.md)<br>App Store Search | `term` | 0.00015 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=app-store%2Fsearch) |
+| [`app-store/search`](../models/app-store/search.md)<br>App Store Catalog Search | `term` | 0.00015 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=app-store%2Fsearch) |
 
 <a name="quota-bilibili"></a>
 
@@ -30,10 +30,10 @@ Your organization shares 100 free calls per day across all eligible APIs. Extra 
 |---|---|---|
 | [`bilibili/app/one-video`](../models/bilibili/app/one-video.md)<br>Bilibili App Single Video Details | — | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=bilibili%2Fapp%2Fone-video) |
 | [`bilibili/app/search-all`](../models/bilibili/app/search-all.md)<br>Bilibili App Search All | `keyword` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=bilibili%2Fapp%2Fsearch-all) |
-| [`bilibili/app/search-by-type`](../models/bilibili/app/search-by-type.md)<br>Bilibili Search by Type | `keyword` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=bilibili%2Fapp%2Fsearch-by-type) |
+| [`bilibili/app/search-by-type`](../models/bilibili/app/search-by-type.md)<br>Bilibili App Categorized Search | `keyword` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=bilibili%2Fapp%2Fsearch-by-type) |
 | [`bilibili/web/general-search`](../models/bilibili/web/general-search.md)<br>Bilibili Web General Search | `keyword`, `order`, `page`, `page_size` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=bilibili%2Fweb%2Fgeneral-search) |
 | [`bilibili/web/user-post-videos`](../models/bilibili/web/user-post-videos.md)<br>Bilibili User Post Videos | `uid` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=bilibili%2Fweb%2Fuser-post-videos) |
-| [`bilibili/web/user-post-videos-v2`](../models/bilibili/web/user-post-videos-v2.md)<br>Bilibili User homepage video data V2 | `uid` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=bilibili%2Fweb%2Fuser-post-videos-v2) |
+| [`bilibili/web/user-post-videos-v2`](../models/bilibili/web/user-post-videos-v2.md)<br>Bilibili User Post Videos (V2) | `uid` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=bilibili%2Fweb%2Fuser-post-videos-v2) |
 | [`bilibili/web/user-profile`](../models/bilibili/web/user-profile.md)<br>Bilibili User Profile | `uid` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=bilibili%2Fweb%2Fuser-profile) |
 | [`bilibili/web/user-relation-stat`](../models/bilibili/web/user-relation-stat.md)<br>Bilibili User Relation Statistics | `uid` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=bilibili%2Fweb%2Fuser-relation-stat) |
 | [`bilibili/web/video-comments`](../models/bilibili/web/video-comments.md)<br>Bilibili Video Comments (Web) | `bv_id` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=bilibili%2Fweb%2Fvideo-comments) |
@@ -47,7 +47,7 @@ Your organization shares 100 free calls per day across all eligible APIs. Extra 
 
 | Endpoint and code | Required inputs | Listed USD per call |
 |---|---|---|
-| [`bing-maps/maps`](../models/bing-maps/maps.md)<br>Bing Maps Maps | — | 0.00015 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=bing-maps%2Fmaps) |
+| [`bing-maps/maps`](../models/bing-maps/maps.md)<br>Bing Maps Entity and Local Listings | — | 0.00015 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=bing-maps%2Fmaps) |
 
 <a name="quota-douban"></a>
 
@@ -123,9 +123,9 @@ Your organization shares 100 free calls per day across all eligible APIs. Extra 
 
 | Endpoint and code | Required inputs | Listed USD per call |
 |---|---|---|
-| [`fred/series`](../models/fred/series.md)<br>FRED Get Series | `series_id` | 1e-05 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=fred%2Fseries) |
-| [`fred/series-observations`](../models/fred/series-observations.md)<br>FRED Get Series Observations | `series_id` | 1e-05 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=fred%2Fseries-observations) |
-| [`fred/series-search`](../models/fred/series-search.md)<br>FRED Search Series | `search_text` | 1e-05 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=fred%2Fseries-search) |
+| [`fred/series`](../models/fred/series.md)<br>FRED Series | `series_id` | 1e-05 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=fred%2Fseries) |
+| [`fred/series-observations`](../models/fred/series-observations.md)<br>FRED Series Observations | `series_id` | 1e-05 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=fred%2Fseries-observations) |
+| [`fred/series-search`](../models/fred/series-search.md)<br>FRED Series Search | `search_text` | 1e-05 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=fred%2Fseries-search) |
 
 <a name="quota-google-play"></a>
 
@@ -205,7 +205,7 @@ Your organization shares 100 free calls per day across all eligible APIs. Extra 
 | Endpoint and code | Required inputs | Listed USD per call |
 |---|---|---|
 | [`lemon8/app/post-comment-list`](../models/lemon8/app/post-comment-list.md)<br>Lemon8 Post Comments List | `group_id`, `item_id`, `media_id` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=lemon8%2Fapp%2Fpost-comment-list) |
-| [`lemon8/app/search`](../models/lemon8/app/search.md)<br>Lemon8 Search | `query` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=lemon8%2Fapp%2Fsearch) |
+| [`lemon8/app/search`](../models/lemon8/app/search.md)<br>Lemon8 Keyword Search Results | `query` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=lemon8%2Fapp%2Fsearch) |
 | [`lemon8/app/topic-post-list`](../models/lemon8/app/topic-post-list.md)<br>Lemon8 Topic Post List | `category`, `category_parameter`, `hashtag_name` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=lemon8%2Fapp%2Ftopic-post-list) |
 
 <a name="quota-pipixia"></a>
@@ -219,7 +219,7 @@ Your organization shares 100 free calls per day across all eligible APIs. Extra 
 | [`pipixia/app/home-feed`](../models/pipixia/app/home-feed.md)<br>Pipixia App Home Feed | — | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=pipixia%2Fapp%2Fhome-feed) |
 | [`pipixia/app/hot-search-board-list`](../models/pipixia/app/hot-search-board-list.md)<br>Pipixia Hot Search | — | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=pipixia%2Fapp%2Fhot-search-board-list) |
 | [`pipixia/app/post-detail`](../models/pipixia/app/post-detail.md)<br>Pipixia Post Detail | `cell_id` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=pipixia%2Fapp%2Fpost-detail) |
-| [`pipixia/app/search`](../models/pipixia/app/search.md)<br>Pipixia Search | `keyword` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=pipixia%2Fapp%2Fsearch) |
+| [`pipixia/app/search`](../models/pipixia/app/search.md)<br>Pipixia Keyword Search | `keyword` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=pipixia%2Fapp%2Fsearch) |
 
 <a name="quota-polymarket"></a>
 
@@ -229,27 +229,27 @@ Your organization shares 100 free calls per day across all eligible APIs. Extra 
 
 | Endpoint and code | Required inputs | Listed USD per call |
 |---|---|---|
-| [`polymarket/comments`](../models/polymarket/comments.md)<br>Polymarket List comments | — | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fcomments) |
-| [`polymarket/comments-by-id`](../models/polymarket/comments-by-id.md)<br>Polymarket Get comments by comment id | `id` | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fcomments-by-id) |
-| [`polymarket/comments-user-address`](../models/polymarket/comments-user-address.md)<br>Polymarket Get comments by user address | `user_address` | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fcomments-user-address) |
-| [`polymarket/events`](../models/polymarket/events.md)<br>Polymarket List events | — | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fevents) |
-| [`polymarket/events-by-id`](../models/polymarket/events-by-id.md)<br>Polymarket Get event by id | `id` | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fevents-by-id) |
-| [`polymarket/events-keyset`](../models/polymarket/events-keyset.md)<br>Polymarket List events (keyset pagination) | — | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fevents-keyset) |
-| [`polymarket/events-slug`](../models/polymarket/events-slug.md)<br>Polymarket Get event by slug | `slug` | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fevents-slug) |
-| [`polymarket/events-tags`](../models/polymarket/events-tags.md)<br>Polymarket Get event tags | `id` | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fevents-tags) |
+| [`polymarket/comments`](../models/polymarket/comments.md)<br>Polymarket Comments | — | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fcomments) |
+| [`polymarket/comments-by-id`](../models/polymarket/comments-by-id.md)<br>Polymarket Comments by ID | `id` | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fcomments-by-id) |
+| [`polymarket/comments-user-address`](../models/polymarket/comments-user-address.md)<br>Polymarket Comments by User Address | `user_address` | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fcomments-user-address) |
+| [`polymarket/events`](../models/polymarket/events.md)<br>Polymarket Events | — | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fevents) |
+| [`polymarket/events-by-id`](../models/polymarket/events-by-id.md)<br>Polymarket Event by ID | `id` | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fevents-by-id) |
+| [`polymarket/events-keyset`](../models/polymarket/events-keyset.md)<br>Polymarket Keyset Events | — | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fevents-keyset) |
+| [`polymarket/events-slug`](../models/polymarket/events-slug.md)<br>Polymarket Event by Slug | `slug` | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fevents-slug) |
+| [`polymarket/events-tags`](../models/polymarket/events-tags.md)<br>Polymarket Event Tags | `id` | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fevents-tags) |
 | [`polymarket/holders`](../models/polymarket/holders.md)<br>Polymarket Market Holders | `condition` | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fholders) |
 | [`polymarket/live-volume`](../models/polymarket/live-volume.md)<br>Polymarket Live Event Volume | `event_id` | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Flive-volume) |
-| [`polymarket/markets`](../models/polymarket/markets.md)<br>Polymarket List markets | — | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fmarkets) |
-| [`polymarket/markets-by-id`](../models/polymarket/markets-by-id.md)<br>Polymarket Get market by id | `id` | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fmarkets-by-id) |
-| [`polymarket/markets-keyset`](../models/polymarket/markets-keyset.md)<br>Polymarket List markets (keyset pagination) | — | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fmarkets-keyset) |
-| [`polymarket/markets-tags`](../models/polymarket/markets-tags.md)<br>Polymarket Get market tags by id | `id` | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fmarkets-tags) |
+| [`polymarket/markets`](../models/polymarket/markets.md)<br>Polymarket Markets | — | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fmarkets) |
+| [`polymarket/markets-by-id`](../models/polymarket/markets-by-id.md)<br>Polymarket Market by ID | `id` | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fmarkets-by-id) |
+| [`polymarket/markets-keyset`](../models/polymarket/markets-keyset.md)<br>Polymarket Keyset Markets | — | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fmarkets-keyset) |
+| [`polymarket/markets-tags`](../models/polymarket/markets-tags.md)<br>Polymarket Market Tags by ID | `id` | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fmarkets-tags) |
 | [`polymarket/oi`](../models/polymarket/oi.md)<br>Polymarket Open Interest | `condition` | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Foi) |
-| [`polymarket/public-profile`](../models/polymarket/public-profile.md)<br>Polymarket Get public profile by wallet address | `address` | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fpublic-profile) |
-| [`polymarket/series`](../models/polymarket/series.md)<br>Polymarket List series | — | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fseries) |
-| [`polymarket/series-by-id`](../models/polymarket/series-by-id.md)<br>Polymarket Get series by id | `id` | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fseries-by-id) |
-| [`polymarket/sports`](../models/polymarket/sports.md)<br>Polymarket Get sports metadata information | — | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fsports) |
-| [`polymarket/sports-market-types`](../models/polymarket/sports-market-types.md)<br>Polymarket Get valid sports market types | — | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fsports-market-types) |
-| [`polymarket/tags`](../models/polymarket/tags.md)<br>Polymarket List tags | — | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Ftags) |
+| [`polymarket/public-profile`](../models/polymarket/public-profile.md)<br>Polymarket Public Profile by Wallet | `address` | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fpublic-profile) |
+| [`polymarket/series`](../models/polymarket/series.md)<br>Polymarket Series | — | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fseries) |
+| [`polymarket/series-by-id`](../models/polymarket/series-by-id.md)<br>Polymarket Series by ID | `id` | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fseries-by-id) |
+| [`polymarket/sports`](../models/polymarket/sports.md)<br>Polymarket Sports Metadata | — | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fsports) |
+| [`polymarket/sports-market-types`](../models/polymarket/sports-market-types.md)<br>Polymarket Sports Market Types | — | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Fsports-market-types) |
+| [`polymarket/tags`](../models/polymarket/tags.md)<br>Polymarket Tags | — | 0.00044 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=polymarket%2Ftags) |
 
 <a name="quota-reddit"></a>
 
@@ -259,7 +259,7 @@ Your organization shares 100 free calls per day across all eligible APIs. Extra 
 
 | Endpoint and code | Required inputs | Listed USD per call |
 |---|---|---|
-| [`reddit/app/dynamic-search`](../models/reddit/app/dynamic-search.md)<br>Reddit Search | `query` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=reddit%2Fapp%2Fdynamic-search) |
+| [`reddit/app/dynamic-search`](../models/reddit/app/dynamic-search.md)<br>Reddit App Dynamic Search Results | `query` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=reddit%2Fapp%2Fdynamic-search) |
 | [`reddit/app/post-comments`](../models/reddit/app/post-comments.md)<br>Reddit App Post Comments | `post_id` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=reddit%2Fapp%2Fpost-comments) |
 
 <a name="quota-semrush"></a>
@@ -310,7 +310,7 @@ Your organization shares 100 free calls per day across all eligible APIs. Extra 
 | [`tiktok/app-v3/creator-search-insights`](../models/tiktok/app-v3/creator-search-insights.md)<br>TikTok Creator Search Insights | — | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=tiktok%2Fapp-v3%2Fcreator-search-insights) |
 | [`tiktok/app-v3/creator-search-insights-detail`](../models/tiktok/app-v3/creator-search-insights-detail.md)<br>TikTok Creator Search Insights Detail | `query_id_str` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=tiktok%2Fapp-v3%2Fcreator-search-insights-detail) |
 | [`tiktok/app-v3/creator-search-insights-videos`](../models/tiktok/app-v3/creator-search-insights-videos.md)<br>TikTok Creator Search Insights Videos | `keyword` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=tiktok%2Fapp-v3%2Fcreator-search-insights-videos) |
-| [`tiktok/app-v3/general-search-result`](../models/tiktok/app-v3/general-search-result.md)<br>TikTok Search | `keyword` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=tiktok%2Fapp-v3%2Fgeneral-search-result) |
+| [`tiktok/app-v3/general-search-result`](../models/tiktok/app-v3/general-search-result.md)<br>TikTok General Search | `keyword` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=tiktok%2Fapp-v3%2Fgeneral-search-result) |
 | [`tiktok/app-v3/hashtag-search-result`](../models/tiktok/app-v3/hashtag-search-result.md)<br>TikTok Hashtag Search Results | `keyword` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=tiktok%2Fapp-v3%2Fhashtag-search-result) |
 | [`tiktok/app-v3/hashtag-video-list`](../models/tiktok/app-v3/hashtag-video-list.md)<br>TikTok Hashtag Video List | `ch_id` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=tiktok%2Fapp-v3%2Fhashtag-video-list) |
 | [`tiktok/app-v3/live-daily-rank`](../models/tiktok/app-v3/live-daily-rank.md)<br>TikTok LIVE Ranking | — | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=tiktok%2Fapp-v3%2Flive-daily-rank) |
@@ -414,7 +414,7 @@ Your organization shares 100 free calls per day across all eligible APIs. Extra 
 | [`youtube/web-v2/channel-shorts`](../models/youtube/web-v2/channel-shorts.md)<br>YouTube Channel Shorts | — | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=youtube%2Fweb-v2%2Fchannel-shorts) |
 | [`youtube/web-v2/channel-videos`](../models/youtube/web-v2/channel-videos.md)<br>YouTube Channel Videos | `channel_id` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=youtube%2Fweb-v2%2Fchannel-videos) |
 | [`youtube/web-v2/search-channels`](../models/youtube/web-v2/search-channels.md)<br>YouTube Channel Search | — | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=youtube%2Fweb-v2%2Fsearch-channels) |
-| [`youtube/web-v2/search-suggestions`](../models/youtube/web-v2/search-suggestions.md)<br>YouTube Search Suggestions | `keyword` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=youtube%2Fweb-v2%2Fsearch-suggestions) |
+| [`youtube/web-v2/search-suggestions`](../models/youtube/web-v2/search-suggestions.md)<br>YouTube Autocomplete Suggestions | `keyword` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=youtube%2Fweb-v2%2Fsearch-suggestions) |
 | [`youtube/web-v2/shorts-search-v2`](../models/youtube/web-v2/shorts-search-v2.md)<br>YouTube Shorts Search (V2) | — | 0.002 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=youtube%2Fweb-v2%2Fshorts-search-v2) |
 | [`youtube/web-v2/signed-stream-url`](../models/youtube/web-v2/signed-stream-url.md)<br>YouTube Signed Video Stream URL | `itag` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=youtube%2Fweb-v2%2Fsigned-stream-url) |
 | [`youtube/web-v2/video-info`](../models/youtube/web-v2/video-info.md)<br>YouTube Video Information | `video_id` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=youtube%2Fweb-v2%2Fvideo-info) |
@@ -439,7 +439,7 @@ Your organization shares 100 free calls per day across all eligible APIs. Extra 
 | [`zhihu/web/question-answers`](../models/zhihu/web/question-answers.md)<br>Zhihu Question Answers | `question_id` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=zhihu%2Fweb%2Fquestion-answers) |
 | [`zhihu/web/question-detail`](../models/zhihu/web/question-detail.md)<br>Zhihu Question Detail | `question_id` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=zhihu%2Fweb%2Fquestion-detail) |
 | [`zhihu/web/salt-search-v3`](../models/zhihu/web/salt-search-v3.md)<br>Zhihu Salt Content Search | `keyword` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=zhihu%2Fweb%2Fsalt-search-v3) |
-| [`zhihu/web/search-suggest`](../models/zhihu/web/search-suggest.md)<br>Zhihu Search Suggestions | `keyword` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=zhihu%2Fweb%2Fsearch-suggest) |
+| [`zhihu/web/search-suggest`](../models/zhihu/web/search-suggest.md)<br>Zhihu Keyword Search Suggestions | `keyword` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=zhihu%2Fweb%2Fsearch-suggest) |
 | [`zhihu/web/topic-search-v3`](../models/zhihu/web/topic-search-v3.md)<br>Zhihu Topic Search (V3) | `keyword` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=zhihu%2Fweb%2Ftopic-search-v3) |
 | [`zhihu/web/user-answers`](../models/zhihu/web/user-answers.md)<br>Zhihu User Answers | `user_url_token` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=zhihu%2Fweb%2Fuser-answers) |
 | [`zhihu/web/user-follow-topics`](../models/zhihu/web/user-follow-topics.md)<br>Zhihu User Followed Topics | `user_url_token` | 0.001 · [Check quota](https://sandbaseai.github.io/cli/api-quota/?model=zhihu%2Fweb%2Fuser-follow-topics) |

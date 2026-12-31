@@ -1,4 +1,4 @@
-# Cboe Search Options Symbols API: pricing, parameters and code examples
+# Cboe Options Symbols API: pricing, parameters and code examples
 
 `cboe/search-options-symbols` · data API · Cboe · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

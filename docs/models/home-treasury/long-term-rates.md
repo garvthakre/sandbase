@@ -1,4 +1,4 @@
-# US Treasury Daily Interest Rates Long Term Rates API: pricing, parameters and code examples
+# US Treasury Daily Interest Rates Long-Term Yields API: pricing, parameters and code examples
 
 `home-treasury/long-term-rates` · data API · US Treasury Daily Interest Rates · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

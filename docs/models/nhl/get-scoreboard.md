@@ -1,4 +1,4 @@
-# NHL Stats & Standings Get Scoreboard API: pricing, parameters and code examples
+# NHL Stats & Standings Scoreboard API: pricing, parameters and code examples
 
 `nhl/get-scoreboard` · data API · NHL Stats & Standings · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

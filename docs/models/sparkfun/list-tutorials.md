@@ -1,4 +1,4 @@
-# SparkFun Electronics Catalog & List Tutorials API: pricing, parameters and code examples
+# SparkFun Electronics Catalog & Tutorial Search API: pricing, parameters and code examples
 
 `sparkfun/list-tutorials` · data API · SparkFun Electronics Catalog & · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# City of New Orleans Building Permits Contractor Activity API: pricing, parameters and code examples
+# City of New Orleans Building Contractor Activity API: pricing, parameters and code examples
 
 `data-nola/building-permits-contractor-activity` · data API · City of New Orleans · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

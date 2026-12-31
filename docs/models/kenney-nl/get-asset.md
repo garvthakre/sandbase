@@ -1,4 +1,4 @@
-# Kenney Get Asset API: pricing, parameters and code examples
+# Kenney Asset Details API: pricing, parameters and code examples
 
 `kenney-nl/get-asset` · data API · Kenney · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

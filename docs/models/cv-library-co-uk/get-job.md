@@ -1,4 +1,4 @@
-# CV-Library UK Get Job API: pricing, parameters and code examples
+# CV-Library UK Job Details API: pricing, parameters and code examples
 
 `cv-library-co-uk/get-job` · data API · CV-Library UK · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

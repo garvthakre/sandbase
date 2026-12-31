@@ -1,4 +1,4 @@
-# UN Comtrade Mbs Series API: pricing, parameters and code examples
+# UN Comtrade MBS Series API: pricing, parameters and code examples
 
 `un-comtrade/mbs-series` · data API · UN Comtrade · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

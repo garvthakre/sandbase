@@ -1,4 +1,4 @@
-# Google Blog List Posts API: pricing, parameters and code examples
+# Google Blog Recent Posts API: pricing, parameters and code examples
 
 `blog-google/list-posts` · data API · Google Blog · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

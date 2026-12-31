@@ -1,4 +1,4 @@
-# BambooHR Careers List Jobs API: pricing, parameters and code examples
+# BambooHR Careers Job Openings API: pricing, parameters and code examples
 
 `bamboohr/list-jobs` · data API · BambooHR Careers · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# MercadoCar Brazil Search Products API: pricing, parameters and code examples
+# MercadoCar Brazil Product Search API: pricing, parameters and code examples
 
 `mercadocar-com-br/search-products` · data API · MercadoCar Brazil · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

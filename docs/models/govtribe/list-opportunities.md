@@ -1,4 +1,4 @@
-# GovTribe List Opportunities API: pricing, parameters and code examples
+# GovTribe Opportunities API: pricing, parameters and code examples
 
 `govtribe/list-opportunities` · data API · GovTribe · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

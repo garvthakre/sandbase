@@ -1,4 +1,4 @@
-# MDN Web Docs Get Browser Compat API: pricing, parameters and code examples
+# MDN Web Docs Browser Compatibility Data API: pricing, parameters and code examples
 
 `developer-mozilla/get-browser-compat` · data API · MDN Web Docs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

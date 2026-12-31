@@ -1,4 +1,4 @@
-# GitHub Status List Incidents API: pricing, parameters and code examples
+# GitHub Status Incidents API: pricing, parameters and code examples
 
 `githubstatus/list-incidents` · data API · GitHub Status · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

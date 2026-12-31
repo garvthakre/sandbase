@@ -1,4 +1,4 @@
-# WordPress.org Search Themes API: pricing, parameters and code examples
+# WordPress.org Theme Directory API: pricing, parameters and code examples
 
 `wordpress/search-themes` · data API · WordPress.org · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

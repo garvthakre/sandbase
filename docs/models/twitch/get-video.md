@@ -1,4 +1,4 @@
-# Twitch Get Video API: pricing, parameters and code examples
+# Twitch Video Details API: pricing, parameters and code examples
 
 `twitch/get-video` · data API · Twitch · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

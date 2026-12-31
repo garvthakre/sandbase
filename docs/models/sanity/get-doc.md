@@ -1,4 +1,4 @@
-# Sanity Documentation Get Doc API: pricing, parameters and code examples
+# Sanity Documentation Page Content API: pricing, parameters and code examples
 
 `sanity/get-doc` · data API · Sanity Documentation · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

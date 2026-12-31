@@ -1,4 +1,4 @@
-# Oregon Open Data Portal Search Contractors API: pricing, parameters and code examples
+# Oregon Open Data Portal Contractor Search API: pricing, parameters and code examples
 
 `data-oregon/search-contractors` · data API · Oregon Open Data Portal · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# npm List Owner Packages API: pricing, parameters and code examples
+# npm Maintainer Packages API: pricing, parameters and code examples
 
 `npm/list-owner-packages` · data API · npm · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

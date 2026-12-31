@@ -1,4 +1,4 @@
-# INPI Search Patents API: pricing, parameters and code examples
+# INPI Patent Search API: pricing, parameters and code examples
 
 `inpi/search-patents` · data API · INPI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

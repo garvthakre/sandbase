@@ -1,4 +1,4 @@
-# Supermicro eStore Search Products API: pricing, parameters and code examples
+# Supermicro eStore Product Search API: pricing, parameters and code examples
 
 `store-supermicro/search-products` · data API · Supermicro eStore · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

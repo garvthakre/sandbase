@@ -1,4 +1,4 @@
-# COMMBUYS Get Blanket API: pricing, parameters and code examples
+# COMMBUYS Blanket Contract Details API: pricing, parameters and code examples
 
 `commbuys/get-blanket` · data API · COMMBUYS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

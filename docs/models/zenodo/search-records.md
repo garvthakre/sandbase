@@ -1,4 +1,4 @@
-# Zenodo Search Records API: pricing, parameters and code examples
+# Zenodo Record Search API: pricing, parameters and code examples
 
 `zenodo/search-records` · data API · Zenodo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# CoinGecko Coin Historical Chart Data within Time Range by Token Address API: pricing, parameters and code examples
+# CoinGecko Coin Historical Chart Range by Token Address API: pricing, parameters and code examples
 
 `coingecko/coins-contract-market-chart-range` · data API · CoinGecko · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

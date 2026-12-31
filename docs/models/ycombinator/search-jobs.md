@@ -1,4 +1,4 @@
-# Y Combinator Search Jobs API: pricing, parameters and code examples
+# Y Combinator Job Listings API: pricing, parameters and code examples
 
 `ycombinator/search-jobs` · data API · Y Combinator · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

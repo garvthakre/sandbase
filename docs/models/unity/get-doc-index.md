@@ -1,4 +1,4 @@
-# Unity Get Doc Index API: pricing, parameters and code examples
+# Unity Documentation Guide Index API: pricing, parameters and code examples
 
 `unity/get-doc-index` · data API · Unity · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

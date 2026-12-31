@@ -1,4 +1,4 @@
-# Coupons.com Search Stores API: pricing, parameters and code examples
+# Coupons.com Store Search API: pricing, parameters and code examples
 
 `coupons/search-stores` · data API · Coupons.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

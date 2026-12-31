@@ -1,4 +1,4 @@
-# Namecheap Search Domains API: pricing, parameters and code examples
+# Namecheap Domain Search API: pricing, parameters and code examples
 
 `namecheap/search-domains` · data API · Namecheap · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

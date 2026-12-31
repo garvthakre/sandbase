@@ -1,4 +1,4 @@
-# Nebraska Legislature List Statute Chapters API: pricing, parameters and code examples
+# Nebraska Legislature Statute Chapters API: pricing, parameters and code examples
 
 `nebraskalegislature/list-statute-chapters` · data API · Nebraska Legislature · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# note.com Get Creator API: pricing, parameters and code examples
+# note.com Creator Profile API: pricing, parameters and code examples
 
 `note/get-creator` · data API · note.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

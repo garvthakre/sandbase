@@ -1,4 +1,4 @@
-# US EPA ECHO Enforcement Cases Enforcement Case API: pricing, parameters and code examples
+# US EPA ECHO Enforcement Case Details API: pricing, parameters and code examples
 
 `echo-epa/enforcement-cases-enforcement-case` · data API · US EPA ECHO · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

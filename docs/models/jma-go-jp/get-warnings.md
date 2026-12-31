@@ -1,4 +1,4 @@
-# Japan Meteorological Agency Get Warnings API: pricing, parameters and code examples
+# Japan Meteorological Agency Weather Warnings API: pricing, parameters and code examples
 
 `jma-go-jp/get-warnings` · data API · Japan Meteorological Agency · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

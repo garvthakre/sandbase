@@ -1,4 +1,4 @@
-# EPA Envirofacts Greenhouse Gas Emissions Ghg Emissions API: pricing, parameters and code examples
+# EPA Envirofacts GHG Emissions API: pricing, parameters and code examples
 
 `data-epa/greenhouse-gas-emissions-ghg-emissions` · data API · EPA Envirofacts · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

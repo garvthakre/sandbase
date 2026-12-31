@@ -1,4 +1,4 @@
-# Office of the Comptroller List Bulletins API: pricing, parameters and code examples
+# Office of the Comptroller Banking Bulletins API: pricing, parameters and code examples
 
 `occ/list-bulletins` · data API · Office of the Comptroller · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

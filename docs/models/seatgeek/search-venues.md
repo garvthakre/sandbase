@@ -1,4 +1,4 @@
-# SeatGeek Search Venues API: pricing, parameters and code examples
+# SeatGeek Venue Search API: pricing, parameters and code examples
 
 `seatgeek/search-venues` · data API · SeatGeek · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

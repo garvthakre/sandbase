@@ -1,4 +1,4 @@
-# IronPlanet Get Equipment Preview API: pricing, parameters and code examples
+# IronPlanet Equipment Preview API: pricing, parameters and code examples
 
 `ironplanet/get-equipment-preview` · data API · IronPlanet · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

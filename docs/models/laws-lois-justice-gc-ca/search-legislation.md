@@ -1,4 +1,4 @@
-# Justice Laws Website Search Legislation API: pricing, parameters and code examples
+# Justice Laws Website Legislation Search API: pricing, parameters and code examples
 
 `laws-lois-justice-gc-ca/search-legislation` · data API · Justice Laws Website · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

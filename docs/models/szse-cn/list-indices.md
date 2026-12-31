@@ -1,4 +1,4 @@
-# Shenzhen Stock Exchange List Indices API: pricing, parameters and code examples
+# Shenzhen Stock Exchange Index Directory API: pricing, parameters and code examples
 
 `szse-cn/list-indices` · data API · Shenzhen Stock Exchange · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

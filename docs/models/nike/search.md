@@ -1,4 +1,4 @@
-# Nike Search API: pricing, parameters and code examples
+# Nike Product Search API: pricing, parameters and code examples
 
 `nike/search` · data API · Nike · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

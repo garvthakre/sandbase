@@ -1,4 +1,4 @@
-# Airport Flight Boards Flight Status API: pricing, parameters and code examples
+# Airport Flight Boards Status API: pricing, parameters and code examples
 
 `airportinfo-live/flight-status` · data API · Airport Flight Boards · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Coinglass List Coin Markets API: pricing, parameters and code examples
+# Coinglass Coin Market Rankings API: pricing, parameters and code examples
 
 `coinglass/list-coin-markets` · data API · Coinglass · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

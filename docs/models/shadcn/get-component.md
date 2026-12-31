@@ -1,4 +1,4 @@
-# shadcn/ui Get Component API: pricing, parameters and code examples
+# shadcn/ui Component Source API: pricing, parameters and code examples
 
 `shadcn/get-component` · data API · shadcn/ui · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

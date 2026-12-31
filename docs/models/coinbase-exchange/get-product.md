@@ -1,4 +1,4 @@
-# Coinbase Exchange Get Product API: pricing, parameters and code examples
+# Coinbase Exchange Product Details API: pricing, parameters and code examples
 
 `coinbase-exchange/get-product` · data API · Coinbase Exchange · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

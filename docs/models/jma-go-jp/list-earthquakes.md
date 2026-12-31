@@ -1,4 +1,4 @@
-# Japan Meteorological Agency List Earthquakes API: pricing, parameters and code examples
+# Japan Meteorological Agency Recent Earthquakes API: pricing, parameters and code examples
 
 `jma-go-jp/list-earthquakes` · data API · Japan Meteorological Agency · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

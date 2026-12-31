@@ -1,4 +1,4 @@
-# Fly.io List Regions API: pricing, parameters and code examples
+# Fly.io Deployment Regions API: pricing, parameters and code examples
 
 `fly/list-regions` · data API · Fly.io · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

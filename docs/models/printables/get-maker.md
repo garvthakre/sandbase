@@ -1,4 +1,4 @@
-# Printables Get Maker API: pricing, parameters and code examples
+# Printables Maker Profile API: pricing, parameters and code examples
 
 `printables/get-maker` · data API · Printables · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

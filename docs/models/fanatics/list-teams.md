@@ -1,4 +1,4 @@
-# Fanatics US List Teams API: pricing, parameters and code examples
+# Fanatics US League Teams API: pricing, parameters and code examples
 
 `fanatics/list-teams` · data API · Fanatics US · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

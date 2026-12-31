@@ -1,4 +1,4 @@
-# 10jqka China Stock Fundamentals Search Stocks API: pricing, parameters and code examples
+# 10jqka China Stock Fundamentals Ticker Search API: pricing, parameters and code examples
 
 `www-10jqka-com-cn/search-stocks` · data API · 10jqka China Stock Fundamentals · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Blizzard US Forums Search Posts API: pricing, parameters and code examples
+# Blizzard US Forums Post Search API: pricing, parameters and code examples
 
 `us-forums-blizzard/search-posts` · data API · Blizzard US Forums · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

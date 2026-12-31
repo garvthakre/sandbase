@@ -1,4 +1,4 @@
-# iNaturalist Get Taxon API: pricing, parameters and code examples
+# iNaturalist Taxon Details API: pricing, parameters and code examples
 
 `inaturalist/get-taxon` · data API · iNaturalist · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# PS Auction Get Item API: pricing, parameters and code examples
+# PS Auction Item Details API: pricing, parameters and code examples
 
 `psauction-se/get-item` · data API · PS Auction · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Goldin Get Auction API: pricing, parameters and code examples
+# Goldin Auction Details API: pricing, parameters and code examples
 
 `goldin/get-auction` · data API · Goldin · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

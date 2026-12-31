@@ -1,4 +1,4 @@
-# NBA.com Get Player API: pricing, parameters and code examples
+# NBA.com Player Profile API: pricing, parameters and code examples
 
 `nba/get-player` · data API · NBA.com · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

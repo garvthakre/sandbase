@@ -1,4 +1,4 @@
-# IPinfo Get Asn API: pricing, parameters and code examples
+# IPinfo ASN Details API: pricing, parameters and code examples
 
 `ipinfo/get-asn` · data API · IPinfo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

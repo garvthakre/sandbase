@@ -1,4 +1,4 @@
-# Resmî Gazete Get Document API: pricing, parameters and code examples
+# Resmî Gazete Document Content API: pricing, parameters and code examples
 
 `resmigazete-gov-tr/get-document` · data API · Resmî Gazete · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

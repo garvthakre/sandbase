@@ -1,4 +1,4 @@
-# Arch Linux List News API: pricing, parameters and code examples
+# Arch Linux News Feed API: pricing, parameters and code examples
 
 `archlinux/list-news` · data API · Arch Linux · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

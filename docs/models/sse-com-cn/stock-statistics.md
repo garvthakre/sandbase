@@ -1,4 +1,4 @@
-# Shanghai Stock Exchange Stock Statistics API: pricing, parameters and code examples
+# Shanghai Stock Exchange Listing Statistics API: pricing, parameters and code examples
 
 `sse-com-cn/stock-statistics` · data API · Shanghai Stock Exchange · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

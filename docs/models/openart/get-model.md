@@ -1,4 +1,4 @@
-# OpenArt AI Art & Prompt Catalog Get Model API: pricing, parameters and code examples
+# OpenArt AI Art & Prompt Catalog Model Details API: pricing, parameters and code examples
 
 `openart/get-model` · data API · OpenArt AI Art & Prompt Catalog · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

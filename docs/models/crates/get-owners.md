@@ -1,4 +1,4 @@
-# crates.io Get Owners API: pricing, parameters and code examples
+# crates.io Crate Owners API: pricing, parameters and code examples
 
 `crates/get-owners` · data API · crates.io · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

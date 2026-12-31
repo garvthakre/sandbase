@@ -1,4 +1,4 @@
-# OECD Get Observations API: pricing, parameters and code examples
+# OECD Observations API: pricing, parameters and code examples
 
 `oecd/get-observations` · data API · OECD · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

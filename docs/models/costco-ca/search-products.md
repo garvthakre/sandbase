@@ -1,4 +1,4 @@
-# Costco Canada Search Products API: pricing, parameters and code examples
+# Costco Canada Product Search API: pricing, parameters and code examples
 
 `costco-ca/search-products` · data API · Costco Canada · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# TJBA Get Decision API: pricing, parameters and code examples
+# TJBA Decision Details API: pricing, parameters and code examples
 
 `tjba-jus-br/get-decision` · data API · TJBA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

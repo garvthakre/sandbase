@@ -1,4 +1,4 @@
-# PennBid List Past Opportunities API: pricing, parameters and code examples
+# PennBid Past Opportunities API: pricing, parameters and code examples
 
 `pennbid-bonfirehub/list-past-opportunities` · data API · PennBid · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

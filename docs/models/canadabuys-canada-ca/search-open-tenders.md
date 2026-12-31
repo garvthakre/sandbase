@@ -1,4 +1,4 @@
-# CanadaBuys Search Open Tenders API: pricing, parameters and code examples
+# CanadaBuys Open Tender Notices API: pricing, parameters and code examples
 
 `canadabuys-canada-ca/search-open-tenders` · data API · CanadaBuys · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

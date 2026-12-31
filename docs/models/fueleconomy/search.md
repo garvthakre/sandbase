@@ -1,4 +1,4 @@
-# FuelEconomy.gov Search API: pricing, parameters and code examples
+# FuelEconomy.gov Vehicle Search API: pricing, parameters and code examples
 
 `fueleconomy/search` · data API · FuelEconomy.gov · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

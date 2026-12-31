@@ -1,4 +1,4 @@
-# Adafruit Open Hardware Catalog Get Category API: pricing, parameters and code examples
+# Adafruit Open Hardware Catalog Category Details API: pricing, parameters and code examples
 
 `adafruit/get-category` · data API · Adafruit Open Hardware Catalog · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

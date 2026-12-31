@@ -1,4 +1,4 @@
-# RFC Editor Search Rfcs API: pricing, parameters and code examples
+# RFC Editor Series Search API: pricing, parameters and code examples
 
 `rfc-editor/search-rfcs` · data API · RFC Editor · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

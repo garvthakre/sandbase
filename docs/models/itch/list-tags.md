@@ -1,4 +1,4 @@
-# itch.io List Tags API: pricing, parameters and code examples
+# itch.io Tag Directory API: pricing, parameters and code examples
 
 `itch/list-tags` · data API · itch.io · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

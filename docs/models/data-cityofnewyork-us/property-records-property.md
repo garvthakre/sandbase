@@ -1,4 +1,4 @@
-# NYC Open Data Property Records Property API: pricing, parameters and code examples
+# NYC Open Data Property Records Parcel Details API: pricing, parameters and code examples
 
 `data-cityofnewyork-us/property-records-property` · data API · NYC Open Data · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

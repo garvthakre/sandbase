@@ -1,4 +1,4 @@
-# UK Financial Conduct Authority Get Page API: pricing, parameters and code examples
+# UK Financial Conduct Authority Page Details API: pricing, parameters and code examples
 
 `fca-org-uk/get-page` · data API · UK Financial Conduct Authority · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

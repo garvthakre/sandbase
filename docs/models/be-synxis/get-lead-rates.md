@@ -1,4 +1,4 @@
-# SynXis Get Lead Rates API: pricing, parameters and code examples
+# SynXis Lead Rates API: pricing, parameters and code examples
 
 `be-synxis/get-lead-rates` · data API · SynXis · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

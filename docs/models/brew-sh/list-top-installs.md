@@ -1,4 +1,4 @@
-# Homebrew List Top Installs API: pricing, parameters and code examples
+# Homebrew Top Installs API: pricing, parameters and code examples
 
 `brew-sh/list-top-installs` · data API · Homebrew · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

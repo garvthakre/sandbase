@@ -1,4 +1,4 @@
-# FRED Get Tags API: pricing, parameters and code examples
+# FRED Tags API: pricing, parameters and code examples
 
 `fred/tags` · data API · FRED · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

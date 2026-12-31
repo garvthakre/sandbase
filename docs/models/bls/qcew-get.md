@@ -1,4 +1,4 @@
-# BLS Qcew Get API: pricing, parameters and code examples
+# BLS QCEW Get API: pricing, parameters and code examples
 
 `bls/qcew-get` · data API · BLS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

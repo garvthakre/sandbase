@@ -1,4 +1,4 @@
-# USTR List Free Trade Agreements API: pricing, parameters and code examples
+# USTR Free Trade Agreements API: pricing, parameters and code examples
 
 `ustr/list-free-trade-agreements` · data API · USTR · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

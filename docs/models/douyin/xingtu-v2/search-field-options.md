@@ -1,4 +1,4 @@
-# Douyin Search Field Options API: pricing, parameters and code examples
+# Douyin Xingtu Search Field Options API: pricing, parameters and code examples
 
 `douyin/xingtu-v2/search-field-options` · data API · Douyin · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

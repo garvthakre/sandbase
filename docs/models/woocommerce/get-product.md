@@ -1,4 +1,4 @@
-# WooCommerce stores Get Product API: pricing, parameters and code examples
+# WooCommerce stores Product Details API: pricing, parameters and code examples
 
 `woocommerce/get-product` · data API · WooCommerce stores · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

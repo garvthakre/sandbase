@@ -1,4 +1,4 @@
-# Capitol Trades Search Trades API: pricing, parameters and code examples
+# Capitol Trades Trade Search API: pricing, parameters and code examples
 
 `capitoltrades/search-trades` · data API · Capitol Trades · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

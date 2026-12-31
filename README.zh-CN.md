@@ -12,7 +12,7 @@
 
 <p align="center">
   用一个 API Key，通过 <a href="https://www.sandbase.ai">SandBase</a> 调用 AI 模型、数据 API 和沙箱。<br>
-  <!-- counts:zh --><b>8,567 个模型和 API</b> · 887 个 AI 模型 · 7,680 个数据 API，来自 1,074 个平台<br><a href="https://sandbaseai.github.io/cli/zh/catalog/#filters=q=free+API"><b>每个组织每天 100 次免费数据 API 调用</b></a> · <b>沙箱免费</b> · <b>Agent 免费</b><!-- /counts:zh -->
+  <!-- counts:zh --><b>8,567 个模型和 API</b> · 889 个 AI 模型 · 7,678 个数据 API，来自 1,074 个平台<br><a href="https://sandbaseai.github.io/cli/zh/catalog/#filters=q=free+API"><b>每个组织每天 100 次免费数据 API 调用</b></a> · <b>沙箱免费</b> · <b>Agent 免费</b><!-- /counts:zh -->
 </p>
 
 <p align="center">
@@ -183,18 +183,18 @@ TypeScript 和 Go 的用法一样，见 [`sdk/typescript`](sdk/typescript) 和 [
 ## 包含哪些
 
 <!-- inside:zh -->
-目录快照 · 2026-12-30 UTC · 含 2 条即将上线的记录
+目录快照 · 2026-12-31 UTC · 含 2 条即将上线的记录
 
 | 类别 | 数量 | 包括 |
 |---|---|---|
-| **AI 模型** | 887 | [语言模型 134](https://sandbaseai.github.io/cli/zh/catalog/#filters=type=llm)、[视频 327](https://sandbaseai.github.io/cli/zh/catalog/#filters=type=video)、[图像 253](https://sandbaseai.github.io/cli/zh/catalog/#filters=type=image)、[音频 171](https://sandbaseai.github.io/cli/zh/catalog/#filters=type=audio)、[嵌入 2](https://sandbaseai.github.io/cli/zh/catalog/#filters=type=embedding) · Alibaba, Google, Kling, ByteDance, PixVerse, Meshy, OpenAI, MiniMax 等 |
-| 社媒与内容 | 1,647 | [Douyin](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=platform%3A%22Douyin%22&type=api), [TikTok](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=platform%3A%22TikTok%22&type=api), [Instagram](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=platform%3A%22Instagram%22&type=api), Bilibili, Weibo, Xiaohongshu, YouTube, Pinterest, Zhihu, Kuaishou 等 |
+| **AI 模型** | 889 | [语言模型 134](https://sandbaseai.github.io/cli/zh/catalog/#filters=type=llm)、[视频 327](https://sandbaseai.github.io/cli/zh/catalog/#filters=type=video)、[图像 255](https://sandbaseai.github.io/cli/zh/catalog/#filters=type=image)、[音频 171](https://sandbaseai.github.io/cli/zh/catalog/#filters=type=audio)、[嵌入 2](https://sandbaseai.github.io/cli/zh/catalog/#filters=type=embedding) · Alibaba, Google, Kling, ByteDance, PixVerse, Meshy, OpenAI, MiniMax 等 |
+| 社媒与内容 | 1,646 | [Douyin](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=platform%3A%22Douyin%22&type=api), [TikTok](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=platform%3A%22TikTok%22&type=api), [Instagram](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=platform%3A%22Instagram%22&type=api), Bilibili, Weibo, Xiaohongshu, YouTube, Pinterest, Zhihu, Kuaishou 等 |
 | 搜索、SEO 与网页数据 | 412 | [DataForSEO](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=platform%3A%22DataForSEO%22&type=api), [Google](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=platform%3A%22Google%22&type=api), [Ahrefs](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=platform%3A%22Ahrefs%22&type=api), Naver, Firecrawl, Semrush, Baidu, Brave, Wikipedia, Artificial Analysis 等 |
 | 电商、应用与点评 | 439 | [1688](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=platform%3A%221688%22&type=api), [Amazon](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=platform%3A%22Amazon%22&type=api), [Channel3](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=platform%3A%22Channel3%22&type=api), Alibaba.com, Google Play, JD.com, Best Buy, eBay, Epic Games Store, Etsy 等 |
 | 金融、加密与市场 | 279 | [Polymarket](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=platform%3A%22Polymarket%22&type=api), [FRED](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=platform%3A%22FRED%22&type=api), [Kalshi](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=platform%3A%22Kalshi%22&type=api), Financial Datasets, Eastmoney, CoinGecko, Nasdaq, MarketBeat, XE, Yahoo Finance 等 |
 | 公司、人物与招聘 | 112 | [SEC EDGAR](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=platform%3A%22SEC%20EDGAR%22&type=api), [Tendata](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=platform%3A%22Tendata%22&type=api), [Glassdoor](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=platform%3A%22Glassdoor%22&type=api), Web3.career, Akta, Apollo, Levels.fyi, Y Combinator, Wellfound, Crunchbase 等 |
 | 出行、本地生活与天气 | 105 | [Eventbrite](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=platform%3A%22Eventbrite%22&type=api), [Google Maps](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=platform%3A%22Google%20Maps%22&type=api), [AAA](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=platform%3A%22AAA%22&type=api), Open-Meteo, Yellow Pages, Airbnb, Google Hotels, Google Flights, IQAir, AccuWeather 等 |
-| 更多 | 4,686 | [Particle](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=platform%3A%22Particle%22&type=api), [Cito](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=platform%3A%22Cito%22&type=api), [Crypto Market](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=platform%3A%22Crypto%20Market%22&type=api), Influencers.club, ScrapeCreators, NetEase Cloud Music, Fiscal.ai, FDA, Hongguo Short Drama, ESPN 等 |
+| 更多 | 4,685 | [Particle](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=platform%3A%22Particle%22&type=api), [Cito](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=platform%3A%22Cito%22&type=api), [Crypto Market](https://sandbaseai.github.io/cli/zh/catalog/#filters=q=platform%3A%22Crypto%20Market%22&type=api), Influencers.club, ScrapeCreators, NetEase Cloud Music, Fiscal.ai, FDA, Hongguo Short Drama, ESPN 等 |
 <!-- /inside:zh -->
 
 每个模型和 API 都有一页文档，写明 schema、价格，并附四种语言的示例。完整列表见[全部模型和 API](docs/INDEX.md)，也可以[按平台浏览](docs/platforms/README.md)：[抖音](docs/platforms/douyin.md) · [小红书](docs/platforms/xiaohongshu.md) · [TikTok](docs/platforms/tiktok.md) · [Instagram](docs/platforms/instagram.md) · [YouTube](docs/platforms/youtube.md) · [微博](docs/platforms/weibo.md) · [知乎](docs/platforms/zhihu.md) · [B 站](docs/platforms/bilibili.md) · [OpenAI](docs/platforms/openai.md) · [可灵](docs/platforms/kwaivgi.md)

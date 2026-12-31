@@ -1,4 +1,4 @@
-# Platforma Zakupowa List Buyer Proceedings API: pricing, parameters and code examples
+# Platforma Zakupowa Buyer Proceedings API: pricing, parameters and code examples
 
 `platformazakupowa-pl/list-buyer-proceedings` · data API · Platforma Zakupowa · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

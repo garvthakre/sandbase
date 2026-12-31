@@ -1,4 +1,4 @@
-# Australian Food Database List Foods In Group API: pricing, parameters and code examples
+# Australian Food Database Items by Group API: pricing, parameters and code examples
 
 `afcd-foodstandards-gov-au/list-foods-in-group` · data API · Australian Food Database · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

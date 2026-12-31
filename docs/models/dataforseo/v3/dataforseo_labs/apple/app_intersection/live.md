@@ -1,4 +1,4 @@
-# DataForSEO App Store App Intersection API: pricing, parameters and code examples
+# DataForSEO Apple App Intersection API: pricing, parameters and code examples
 
 `dataforseo/v3/dataforseo_labs/apple/app_intersection/live` · data API · DataForSEO · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

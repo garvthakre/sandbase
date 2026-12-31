@@ -1,4 +1,4 @@
-# TikTok Shop Search Suggestions API: pricing, parameters and code examples
+# TikTok Shop Autocomplete Suggestions API: pricing, parameters and code examples
 
 `tiktok-shop/search-suggestions` · data API · TikTok Shop · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

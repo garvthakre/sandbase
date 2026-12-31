@@ -1,4 +1,4 @@
-# USAspending Awards Idv Children API: pricing, parameters and code examples
+# USAspending Awards IDV Children API: pricing, parameters and code examples
 
 `usaspending/awards-idv-children` · data API · USAspending · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

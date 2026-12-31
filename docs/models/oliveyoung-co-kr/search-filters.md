@@ -1,4 +1,4 @@
-# Olive Young Search Filters API: pricing, parameters and code examples
+# Olive Young Product Search Filters API: pricing, parameters and code examples
 
 `oliveyoung-co-kr/search-filters` · data API · Olive Young · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

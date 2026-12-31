@@ -1,4 +1,4 @@
-# Douyin Xingtu Author Hot Comment Tokens (Xingtu V2) API: pricing, parameters and code examples
+# Douyin Xingtu Author Hot Comment Tokens V2 API: pricing, parameters and code examples
 
 `douyin/xingtu-v2/author-hot-comment-tokens` · data API · Douyin · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

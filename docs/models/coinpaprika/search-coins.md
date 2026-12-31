@@ -1,4 +1,4 @@
-# CoinPaprika Search Coins API: pricing, parameters and code examples
+# CoinPaprika Coin Search API: pricing, parameters and code examples
 
 `coinpaprika/search-coins` · data API · CoinPaprika · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

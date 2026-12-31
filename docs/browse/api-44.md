@@ -1,8 +1,8 @@
-# SandBase data APIs · `tiktok/creator/video-analytics-summary` to `trademarks-ipo-gov-uk/search-owners`
+# SandBase data APIs · `tiktok/creator/video-audience-stats` to `trader-joes/search`
 
 Page 44 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-43.md) · [Next page](api-45.md)
 
-[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1882 of 7680)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
+[Search all data APIs](https://sandbaseai.github.io/cli/catalog/#filters=type=api) · [Compare USD per call (1881 of 7678)](https://sandbaseai.github.io/cli/catalog/#filters=type=api&sort=call) · [Check free API quota](https://sandbaseai.github.io/cli/api-quota/) · [查询免费额度](https://sandbaseai.github.io/cli/zh/api-quota/)
 
 Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https://sandbaseai.github.io/cli/#inspect) before running a request.
 
@@ -10,8 +10,6 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 
 | name | price (USD) | modes | description |
 |---|---|---|---|
-| [`tiktok/creator/video-analytics-summary`](../models/tiktok/creator/video-analytics-summary.md) | 0.001 / call | sync | Returns a video performance overview for a TikTok Shop creator account over a time range. Provides metrics including… |
-| [`tiktok/creator/video-associated-product-list`](../models/tiktok/creator/video-associated-product-list.md) | 0.001 / call | sync | Returns products tied to specified TikTok Shop videos along with promotional performance metrics. Filter results by… |
 | [`tiktok/creator/video-audience-stats`](../models/tiktok/creator/video-audience-stats.md) | 0.001 / call | sync | Returns audience profile statistics for a TikTok video by ID, covering gender, age, and regional breakdowns. Supports… |
 | [`tiktok/creator/video-detailed-stats`](../models/tiktok/creator/video-detailed-stats.md) | 0.001 / call | sync | Returns segmented performance statistics for a TikTok video, including follower growth, completion rates, and… |
 | [`tiktok/creator/video-list-analytics`](../models/tiktok/creator/video-list-analytics.md) | 0.001 / call | sync | Returns video records and performance metrics for a TikTok Shop creator within a specific date range. Supports… |
@@ -160,5 +158,7 @@ Snapshot prices in USD. ~ marks a reference price. [Check current pricing](https
 | [`trademarks-ipo-gov-uk/get-trade-mark-history`](../models/trademarks-ipo-gov-uk/get-trade-mark-history.md) | ~0.01 | sync | For assignment, ownership-change and status timelines of a known trade mark number. |
 | [`trademarks-ipo-gov-uk/list-owner-marks`](../models/trademarks-ipo-gov-uk/list-owner-marks.md) | ~0.01 | sync | After search_owners returned a client_id, or from the owner link on a case detail. |
 | [`trademarks-ipo-gov-uk/search-owners`](../models/trademarks-ipo-gov-uk/search-owners.md) | ~0.01 | sync | Start here when you know a company or person name but not a trade mark number. |
+| [`trader-joes/product`](../models/trader-joes/product.md) | 0.01 / call | sync | Get a Trader Joe's product by product ID with name, price, size, description, ingredients, nutrition and dietary tags. |
+| [`trader-joes/search`](../models/trader-joes/search.md) | 0.01 / call | sync | Search Trader Joe's products by keyword with name, price, size, category and dietary tags, filtered by store and… |
 
 Page 44 of 52 · [All api ranges](../INDEX.md#api) · [Previous page](api-43.md) · [Next page](api-45.md)

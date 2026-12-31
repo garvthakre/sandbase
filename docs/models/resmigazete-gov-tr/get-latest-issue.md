@@ -1,4 +1,4 @@
-# Resmî Gazete Get Latest Issue API: pricing, parameters and code examples
+# Resmî Gazete Latest Issue API: pricing, parameters and code examples
 
 `resmigazete-gov-tr/get-latest-issue` · data API · Resmî Gazete · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

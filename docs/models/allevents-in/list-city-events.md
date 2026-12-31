@@ -1,4 +1,4 @@
-# AllEvents Global City Events List City Events API: pricing, parameters and code examples
+# AllEvents Global City Events Local Listings API: pricing, parameters and code examples
 
 `allevents-in/list-city-events` · data API · AllEvents Global City Events · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

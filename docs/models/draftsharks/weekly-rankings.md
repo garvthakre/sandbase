@@ -1,4 +1,4 @@
-# Draft Sharks NFL rankings Weekly Rankings API: pricing, parameters and code examples
+# Draft Sharks NFL rankings Weekly Projections API: pricing, parameters and code examples
 
 `draftsharks/weekly-rankings` · data API · Draft Sharks NFL rankings · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

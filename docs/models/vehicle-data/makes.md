@@ -1,4 +1,4 @@
-# Vehicle Data Registered Vehicle Makes API: pricing, parameters and code examples
+# Vehicle Data Registered Makes API: pricing, parameters and code examples
 
 `vehicle-data/makes` · data API · Vehicle Data · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

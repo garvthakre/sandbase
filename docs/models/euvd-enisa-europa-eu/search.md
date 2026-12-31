@@ -1,4 +1,4 @@
-# ENISA EU Vulnerability Database Search API: pricing, parameters and code examples
+# ENISA EU Vulnerability Database Record Search API: pricing, parameters and code examples
 
 `euvd-enisa-europa-eu/search` · data API · ENISA EU Vulnerability Database · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# LLM Stats Get Model API: pricing, parameters and code examples
+# LLM Stats Model Details API: pricing, parameters and code examples
 
 `llm-stats/get-model` · data API · LLM Stats · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

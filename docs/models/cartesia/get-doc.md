@@ -1,4 +1,4 @@
-# Cartesia Get Doc API: pricing, parameters and code examples
+# Cartesia Documentation Page API: pricing, parameters and code examples
 
 `cartesia/get-doc` · data API · Cartesia · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# TMDB Get Title API: pricing, parameters and code examples
+# TMDB Movie and Show Details API: pricing, parameters and code examples
 
 `tmdb/get-title` · data API · TMDB · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

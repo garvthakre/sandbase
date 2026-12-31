@@ -1,4 +1,4 @@
-# npm List Dependents API: pricing, parameters and code examples
+# npm Package Dependents API: pricing, parameters and code examples
 
 `npm/list-dependents` · data API · npm · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

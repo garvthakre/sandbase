@@ -1,4 +1,4 @@
-# AccuWeather Search Locations API: pricing, parameters and code examples
+# AccuWeather Location Search API: pricing, parameters and code examples
 
 `accuweather/search-locations` · data API · AccuWeather · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

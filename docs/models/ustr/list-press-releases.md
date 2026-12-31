@@ -1,4 +1,4 @@
-# USTR List Press Releases API: pricing, parameters and code examples
+# USTR Press Releases API: pricing, parameters and code examples
 
 `ustr/list-press-releases` · data API · USTR · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

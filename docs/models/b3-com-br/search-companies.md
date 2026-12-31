@@ -1,4 +1,4 @@
-# B3 Search Companies API: pricing, parameters and code examples
+# B3 Company Search API: pricing, parameters and code examples
 
 `b3-com-br/search-companies` · data API · B3 · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

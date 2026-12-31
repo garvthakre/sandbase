@@ -1,4 +1,4 @@
-# IronPlanet List Upcoming Auctions API: pricing, parameters and code examples
+# IronPlanet Upcoming Auctions API: pricing, parameters and code examples
 
 `ironplanet/list-upcoming-auctions` · data API · IronPlanet · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

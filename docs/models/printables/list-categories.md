@@ -1,4 +1,4 @@
-# Printables List Categories API: pricing, parameters and code examples
+# Printables Category Directory API: pricing, parameters and code examples
 
 `printables/list-categories` · data API · Printables · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

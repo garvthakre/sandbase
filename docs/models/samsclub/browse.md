@@ -1,4 +1,4 @@
-# Sam's Club Browse API: pricing, parameters and code examples
+# Sam's Club Category Products API: pricing, parameters and code examples
 
 `samsclub/browse` · data API · Sam's Club · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

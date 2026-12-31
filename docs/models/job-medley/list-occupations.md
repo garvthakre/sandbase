@@ -1,4 +1,4 @@
-# JobMedley Japan List Occupations API: pricing, parameters and code examples
+# JobMedley Japan Occupation Directory API: pricing, parameters and code examples
 
 `job-medley/list-occupations` · data API · JobMedley Japan · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

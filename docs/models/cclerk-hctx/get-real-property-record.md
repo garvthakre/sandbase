@@ -1,4 +1,4 @@
-# Harris County Clerk Get Real Property Record API: pricing, parameters and code examples
+# Harris County Clerk Real Property Record API: pricing, parameters and code examples
 
 `cclerk-hctx/get-real-property-record` · data API · Harris County Clerk · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

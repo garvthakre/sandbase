@@ -1,4 +1,4 @@
-# TenderNed List Planned Procurements API: pricing, parameters and code examples
+# TenderNed Planned Procurements API: pricing, parameters and code examples
 
 `tenderned-nl/list-planned-procurements` · data API · TenderNed · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

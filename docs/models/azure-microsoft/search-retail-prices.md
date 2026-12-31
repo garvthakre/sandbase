@@ -1,4 +1,4 @@
-# Microsoft Azure Search Retail Prices API: pricing, parameters and code examples
+# Microsoft Azure Retail Prices API: pricing, parameters and code examples
 
 `azure-microsoft/search-retail-prices` · data API · Microsoft Azure · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

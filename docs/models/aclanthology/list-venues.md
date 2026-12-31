@@ -1,4 +1,4 @@
-# ACL Anthology List Venues API: pricing, parameters and code examples
+# ACL Anthology Venues API: pricing, parameters and code examples
 
 `aclanthology/list-venues` · data API · ACL Anthology · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

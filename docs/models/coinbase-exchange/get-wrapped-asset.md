@@ -1,4 +1,4 @@
-# Coinbase Exchange Get Wrapped Asset API: pricing, parameters and code examples
+# Coinbase Exchange Wrapped Asset Details API: pricing, parameters and code examples
 
 `coinbase-exchange/get-wrapped-asset` · data API · Coinbase Exchange · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

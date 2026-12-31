@@ -1,4 +1,4 @@
-# Verisign RDAP Check Registration Status API: pricing, parameters and code examples
+# Verisign RDAP Domain Availability API: pricing, parameters and code examples
 
 `rdap-verisign/check-registration-status` · data API · Verisign RDAP · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

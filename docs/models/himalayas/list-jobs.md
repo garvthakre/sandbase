@@ -1,4 +1,4 @@
-# Himalayas Remote Jobs List Jobs API: pricing, parameters and code examples
+# Himalayas Remote Jobs Recent Postings API: pricing, parameters and code examples
 
 `himalayas/list-jobs` · data API · Himalayas Remote Jobs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

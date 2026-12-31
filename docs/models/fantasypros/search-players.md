@@ -1,4 +1,4 @@
-# FantasyPros Search Players API: pricing, parameters and code examples
+# FantasyPros Player Search API: pricing, parameters and code examples
 
 `fantasypros/search-players` · data API · FantasyPros · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

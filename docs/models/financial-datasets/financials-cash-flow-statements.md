@@ -1,4 +1,4 @@
-# Financial Datasets Get Cash Flow Statements API: pricing, parameters and code examples
+# Financial Datasets Cash Flow Statements API: pricing, parameters and code examples
 
 `financial-datasets/financials-cash-flow-statements` · data API · Financial Datasets · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

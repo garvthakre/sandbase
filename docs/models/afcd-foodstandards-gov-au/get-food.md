@@ -1,4 +1,4 @@
-# Australian Food Database Get Food API: pricing, parameters and code examples
+# Australian Food Database Item Details API: pricing, parameters and code examples
 
 `afcd-foodstandards-gov-au/get-food` · data API · Australian Food Database · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

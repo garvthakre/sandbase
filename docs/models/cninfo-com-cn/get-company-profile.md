@@ -1,4 +1,4 @@
-# Cninfo Get Company Profile API: pricing, parameters and code examples
+# Cninfo Company Profile API: pricing, parameters and code examples
 
 `cninfo-com-cn/get-company-profile` · data API · Cninfo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

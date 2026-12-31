@@ -1,4 +1,4 @@
-# Banca d'Italia Read Article API: pricing, parameters and code examples
+# Banca d'Italia Article Content API: pricing, parameters and code examples
 
 `bancaditalia-it/read-article` · data API · Banca d'Italia · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

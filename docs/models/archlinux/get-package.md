@@ -1,4 +1,4 @@
-# Arch Linux Get Package API: pricing, parameters and code examples
+# Arch Linux Package Details API: pricing, parameters and code examples
 
 `archlinux/get-package` · data API · Arch Linux · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

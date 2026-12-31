@@ -1,4 +1,4 @@
-# MyFoodData Lookup Barcode API: pricing, parameters and code examples
+# MyFoodData Barcode Lookup API: pricing, parameters and code examples
 
 `myfooddata/lookup-barcode` · data API · MyFoodData · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

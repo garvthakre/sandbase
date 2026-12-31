@@ -1,4 +1,4 @@
-# NuGet Get Package API: pricing, parameters and code examples
+# NuGet Package Details API: pricing, parameters and code examples
 
 `nuget/get-package` · data API · NuGet · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Railway Get Status API: pricing, parameters and code examples
+# Railway Platform Status API: pricing, parameters and code examples
 
 `railway/get-status` · data API · Railway · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

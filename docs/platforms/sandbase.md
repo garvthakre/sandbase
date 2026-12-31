@@ -1,11 +1,12 @@
 # SandBase models and data APIs on SandBase · Pricing and examples
 
-1 model · 2 data APIs
+3 models · 2 data APIs
 
 Choose a category, then open an ID for pricing, inputs and code examples.
 
 - [Audio models (1)](#audio-models)
 - [Data APIs (2)](#data-apis)
+- [Image models (2)](#image-models)
 - [Quick start](#quick-start)
 
 ## Audio models
@@ -20,6 +21,13 @@ Choose a category, then open an ID for pricing, inputs and code examples.
 |---|---|---|
 | [`sandbase/image-to-prompt`](../models/sandbase/image-to-prompt.md) | Turn a picture into a text-to-image prompt and a negative prompt, written for Midjourney, Stable Diffusion or plain natural language. | $0.003 per run |
 | [`sandbase/video-to-prompt`](../models/sandbase/video-to-prompt.md) | Watch a clip and write a text-to-video prompt for Sora, Veo, Kling or any model, with a negative prompt and a shot list. | $0.01 per run |
+
+## Image models
+
+| Endpoint | What it does | Price |
+|---|---|---|
+| [`sandbase/upscale-image-air`](../models/sandbase/upscale-image-air.md) | Fast, deterministic photo restoration and super-resolution up to 4K powered by 4xNomosWebPhoto_RealPLKSR. Ideal for high-throughput,… | $0.002 per run |
+| [`sandbase/upscale-image-pro`](../models/sandbase/upscale-image-pro.md) | Restore and upscale images up to 4K with SeedVR2-3B one-step diffusion super-resolution. Preserves fine texture and alpha transparency… | $0.008 per run |
 
 ## Quick start
 

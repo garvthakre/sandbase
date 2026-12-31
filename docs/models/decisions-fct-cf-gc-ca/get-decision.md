@@ -1,4 +1,4 @@
-# Federal Court of Canada Get Decision API: pricing, parameters and code examples
+# Federal Court of Canada Decision Details API: pricing, parameters and code examples
 
 `decisions-fct-cf-gc-ca/get-decision` · data API · Federal Court of Canada · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

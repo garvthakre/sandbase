@@ -1,4 +1,4 @@
-# DealNews Find Stores API: pricing, parameters and code examples
+# DealNews Store Lookup API: pricing, parameters and code examples
 
 `dealnews/find-stores` · data API · DealNews · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

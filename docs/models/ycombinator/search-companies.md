@@ -1,4 +1,4 @@
-# Y Combinator Search Companies API: pricing, parameters and code examples
+# Y Combinator Company Search API: pricing, parameters and code examples
 
 `ycombinator/search-companies` · data API · Y Combinator · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

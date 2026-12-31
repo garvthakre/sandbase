@@ -1,4 +1,4 @@
-# Tenders WA List Contracts API: pricing, parameters and code examples
+# Tenders WA Contract Listings API: pricing, parameters and code examples
 
 `tenders-wa-gov-au/list-contracts` · data API · Tenders WA · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

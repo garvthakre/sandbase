@@ -1,4 +1,4 @@
-# App Store Bulk App Metrics API: pricing, parameters and code examples
+# App Store Bulk Metrics API: pricing, parameters and code examples
 
 `app-store/bulk-metrics` · data API · App Store · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

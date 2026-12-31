@@ -1,4 +1,4 @@
-# Cars & Bids Search Auctions API: pricing, parameters and code examples
+# Cars & Bids Auction Search API: pricing, parameters and code examples
 
 `carsandbids/search-auctions` · data API · Cars & Bids · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

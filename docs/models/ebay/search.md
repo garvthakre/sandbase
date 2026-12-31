@@ -1,4 +1,4 @@
-# eBay Search API: pricing, parameters and code examples
+# eBay Listing Search API: pricing, parameters and code examples
 
 `ebay/search` · data API · eBay · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Fish Audio Search Docs API: pricing, parameters and code examples
+# Fish Audio Documentation Search API: pricing, parameters and code examples
 
 `fish-audio/search-docs` · data API · Fish Audio · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

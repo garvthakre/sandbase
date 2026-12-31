@@ -1,4 +1,4 @@
-# Nasdaq Search Symbols API: pricing, parameters and code examples
+# Nasdaq Symbol Search API: pricing, parameters and code examples
 
 `nasdaq/search-symbols` · data API · Nasdaq · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

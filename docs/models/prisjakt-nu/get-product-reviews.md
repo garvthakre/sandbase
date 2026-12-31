@@ -1,4 +1,4 @@
-# Prisjakt Sweden Get Product Reviews API: pricing, parameters and code examples
+# Prisjakt Sweden Product Reviews API: pricing, parameters and code examples
 
 `prisjakt-nu/get-product-reviews` · data API · Prisjakt Sweden · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

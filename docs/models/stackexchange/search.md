@@ -1,4 +1,4 @@
-# Stack Exchange Search API: pricing, parameters and code examples
+# Stack Exchange Question Search API: pricing, parameters and code examples
 
 `stackexchange/search` · data API · Stack Exchange · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

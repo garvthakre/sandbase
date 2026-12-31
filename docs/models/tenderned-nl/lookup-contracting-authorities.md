@@ -1,4 +1,4 @@
-# TenderNed Lookup Contracting Authorities API: pricing, parameters and code examples
+# TenderNed Contracting Authorities API: pricing, parameters and code examples
 
 `tenderned-nl/lookup-contracting-authorities` · data API · TenderNed · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

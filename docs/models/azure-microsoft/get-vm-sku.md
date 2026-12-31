@@ -1,4 +1,4 @@
-# Microsoft Azure Get Vm SKU API: pricing, parameters and code examples
+# Microsoft Azure VM SKU Details API: pricing, parameters and code examples
 
 `azure-microsoft/get-vm-sku` · data API · Microsoft Azure · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

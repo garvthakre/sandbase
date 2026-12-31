@@ -1,4 +1,4 @@
-# Godot Engine Get Class Doc API: pricing, parameters and code examples
+# Godot Engine Class Documentation API: pricing, parameters and code examples
 
 `godotengine/get-class-doc` · data API · Godot Engine · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

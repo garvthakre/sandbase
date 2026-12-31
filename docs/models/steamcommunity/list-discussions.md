@@ -1,4 +1,4 @@
-# Steam Community List Discussions API: pricing, parameters and code examples
+# Steam Community Discussion Topics API: pricing, parameters and code examples
 
 `steamcommunity/list-discussions` · data API · Steam Community · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

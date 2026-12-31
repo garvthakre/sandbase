@@ -1,4 +1,4 @@
-# KaBuM! Brazil Get Product API: pricing, parameters and code examples
+# KaBuM! Brazil Product Details API: pricing, parameters and code examples
 
 `kabum-com-br/get-product` · data API · KaBuM! Brazil · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# NYC Open Data Housing Court Housing Litigations API: pricing, parameters and code examples
+# NYC Open Data Housing Court Litigations API: pricing, parameters and code examples
 
 `data-cityofnewyork-us/housing-court-housing-litigations` · data API · NYC Open Data · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

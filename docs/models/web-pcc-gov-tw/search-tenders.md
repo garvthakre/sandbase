@@ -1,4 +1,4 @@
-# Taiwan Government e-Procurement Search Tenders API: pricing, parameters and code examples
+# Taiwan Government e-Procurement Tender Search API: pricing, parameters and code examples
 
 `web-pcc-gov-tw/search-tenders` · data API · Taiwan Government e-Procurement · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

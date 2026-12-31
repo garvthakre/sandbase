@@ -1,4 +1,4 @@
-# Google Cloud Search API: pricing, parameters and code examples
+# Google Cloud SKU Search API: pricing, parameters and code examples
 
 `cloudbilling-googleapis/search` · data API · Google Cloud · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

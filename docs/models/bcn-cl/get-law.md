@@ -1,4 +1,4 @@
-# LeyChile Get Law API: pricing, parameters and code examples
+# LeyChile Law Details API: pricing, parameters and code examples
 
 `bcn-cl/get-law` · data API · LeyChile · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

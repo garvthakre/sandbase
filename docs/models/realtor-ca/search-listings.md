@@ -1,4 +1,4 @@
-# REALTOR.ca Search Listings API: pricing, parameters and code examples
+# REALTOR.ca Property Search API: pricing, parameters and code examples
 
 `realtor-ca/search-listings` · data API · REALTOR.ca · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# OJK List Publications API: pricing, parameters and code examples
+# OJK Publications API: pricing, parameters and code examples
 
 `ojk-go-id/list-publications` · data API · OJK · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

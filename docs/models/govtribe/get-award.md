@@ -1,4 +1,4 @@
-# GovTribe Get Award API: pricing, parameters and code examples
+# GovTribe Award Details API: pricing, parameters and code examples
 
 `govtribe/get-award` · data API · GovTribe · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

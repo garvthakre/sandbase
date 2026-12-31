@@ -1,4 +1,4 @@
-# Woot List Daily Deals API: pricing, parameters and code examples
+# Woot Daily Deals API: pricing, parameters and code examples
 
 `woot/list-daily-deals` · data API · Woot · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

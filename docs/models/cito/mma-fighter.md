@@ -1,4 +1,4 @@
-# Cito Mma Fighter API: pricing, parameters and code examples
+# Cito MMA Fighter API: pricing, parameters and code examples
 
 `cito/mma-fighter` · data API · Cito · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

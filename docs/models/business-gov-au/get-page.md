@@ -1,4 +1,4 @@
-# business.gov.au Get Page API: pricing, parameters and code examples
+# business.gov.au Page Content API: pricing, parameters and code examples
 
 `business-gov-au/get-page` · data API · business.gov.au · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

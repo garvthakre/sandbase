@@ -1,4 +1,4 @@
-# Google Hotels Search API: pricing, parameters and code examples
+# Google Hotels Property Search API: pricing, parameters and code examples
 
 `google-hotels/search` · data API · Google Hotels · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Charity Commission Search Charities API: pricing, parameters and code examples
+# Charity Commission Organization Search API: pricing, parameters and code examples
 
 `charitycommission-gov-uk/search-charities` · data API · Charity Commission · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

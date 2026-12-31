@@ -1,0 +1,233 @@
+{
+  "name": "sandbase/upscale-image-pro",
+  "display_name": "Image Upscale Pro (SeedVR2-3B)",
+  "type": "image",
+  "vendor": "SandBase",
+  "vendor_slug": "sandbase",
+  "description": "Restore and upscale images up to 4K with SeedVR2-3B one-step diffusion super-resolution. Preserves fine texture and alpha transparency with factor or target-resolution control.",
+  "tags": [
+    "image-to-image",
+    "upscaling"
+  ],
+  "capabilities": [
+    "image-to-image",
+    "upscaling"
+  ],
+  "modes": [
+    "async"
+  ],
+  "default_mode": "async",
+  "endpoints": {
+    "run": "POST /v1/run",
+    "get_run": "GET /v1/run/{id}"
+  },
+  "input_schema": {
+    "type": "object",
+    "required": [
+      "input_url"
+    ],
+    "properties": {
+      "seed": {
+        "type": "integer",
+        "title": "Seed",
+        "minimum": 0,
+        "description": "Optional non-negative random seed for SeedVR2 diffusion (defaults to 42 when omitted)."
+      },
+      "quality": {
+        "enum": [
+          "high",
+          "balanced"
+        ],
+        "type": "string",
+        "title": "Render quality",
+        "default": "high",
+        "description": "SeedVR2 render budget: 'high' renders up to 4096x4096 px directly; 'balanced' renders up to 2560x1440 px and finishes with GPU resize."
+      },
+      "input_url": {
+        "type": "string",
+        "title": "Source image",
+        "format": "uri",
+        "pattern": "^https?://",
+        "description": "Source image file or public HTTP(S) URL (JPEG, PNG, or WebP, up to 64 MiB and 64 MP)."
+      },
+      "upscale_mode": {
+        "enum": [
+          "factor",
+          "target"
+        ],
+        "type": "string",
+        "title": "Upscale mode",
+        "default": "factor",
+        "description": "Sizing mode: 'factor' scales by upscale_factor; 'target' scales the shorter side to target_resolution. When omitted, defaults to 'target' if only target_resolution is provided, otherwise 'factor'."
+      },
+      "output_format": {
+        "enum": [
+          "jpg",
+          "png",
+          "webp"
+        ],
+        "type": "string",
+        "title": "Output format",
+        "default": "jpg",
+        "description": "Output image encoding format."
+      },
+      "output_quality": {
+        "type": "integer",
+        "title": "Output quality",
+        "default": 95,
+        "maximum": 100,
+        "minimum": 1,
+        "description": "Compression quality (1–100) for JPEG and WebP outputs."
+      },
+      "upscale_factor": {
+        "type": "number",
+        "title": "Upscale factor",
+        "default": 2,
+        "maximum": 16,
+        "minimum": 0.01,
+        "description": "Scale multiplier applied when upscale_mode is 'factor' (output capped at 4096x4096 pixels and 8192 px per side)."
+      },
+      "target_resolution": {
+        "enum": [
+          "720p",
+          "1080p",
+          "1440p",
+          "2k",
+          "2160p",
+          "4k"
+        ],
+        "type": "string",
+        "title": "Target resolution",
+        "default": "1080p",
+        "description": "Target shorter-side resolution tier used when upscale_mode is 'target' (2k maps to 1440p; 4k maps to 2160p)."
+      }
+    }
+  },
+  "response_schema": {
+    "type": "object",
+    "title": "GenerationResponse",
+    "required": [
+      "id",
+      "status"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "Unique identifier for the generation task."
+      },
+      "error": {
+        "type": "string",
+        "description": "Error message if the task failed. Empty on success."
+      },
+      "model": {
+        "type": "string",
+        "description": "Model ID used for the prediction."
+      },
+      "status": {
+        "enum": [
+          "pending",
+          "running",
+          "completed",
+          "failed",
+          "timeout"
+        ],
+        "type": "string",
+        "description": "Status of the task: pending, running, completed, failed, or timeout."
+      },
+      "outputs": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "title": "OutputItem",
+          "required": [
+            "url"
+          ],
+          "properties": {
+            "url": {
+              "type": "string",
+              "format": "uri",
+              "description": "Download URL for the upscaled image."
+            },
+            "meta": {
+              "type": "object",
+              "description": "Output metadata including width, height, seed, inference_s, and total_s."
+            },
+            "content_type": {
+              "type": "string",
+              "description": "MIME type of the upscaled image (image/jpeg, image/png, or image/webp)."
+            }
+          }
+        },
+        "description": "Array of generated content. Empty when status is not completed."
+      }
+    }
+  },
+  "pricing": {
+    "currency": "USD",
+    "model": "formula",
+    "formula": "0.008",
+    "formula_variables": [],
+    "reference_price": 0.008,
+    "price_examples": [
+      {
+        "params": {},
+        "usd": 0.008
+      }
+    ]
+  },
+  "examples": [
+    {
+      "input": {
+        "input_url": "https://static.sandbase.ai/examples/921a4ac9-a7fd-4cc9-b16d-f1f47cd9a7e6/input/7c05d340-8534-4924-9ab2-13b4707fe7c1.jpg",
+        "output_format": "jpg",
+        "output_quality": 95,
+        "quality": "high",
+        "seed": 42,
+        "target_resolution": "4k",
+        "upscale_mode": "target"
+      },
+      "output": [
+        {
+          "content_type": "image/jpeg",
+          "meta": {
+            "height": 2160,
+            "inference_s": 5.2905,
+            "seed": 42,
+            "total_s": 8.2084,
+            "width": 3840
+          },
+          "url": "https://static.sandbase.ai/examples/921a4ac9-a7fd-4cc9-b16d-f1f47cd9a7e6/output/a794b9fe-c6a1-4e28-9019-5ce6f42964de.jpg"
+        }
+      ],
+      "default": true
+    },
+    {
+      "input": {
+        "input_url": "https://static.sandbase.ai/examples/ea7b944a-18de-4e16-9114-5995cf971978/input/1c1955e0-e709-4fea-87bf-5e7565f8f549.jpg",
+        "output_format": "png",
+        "quality": "high",
+        "seed": 77,
+        "upscale_factor": 2,
+        "upscale_mode": "factor"
+      },
+      "output": [
+        {
+          "content_type": "image/png",
+          "meta": {
+            "height": 1080,
+            "inference_s": 1.4147,
+            "seed": 77,
+            "total_s": 9.7628,
+            "width": 1920
+          },
+          "url": "https://static.sandbase.ai/examples/ea7b944a-18de-4e16-9114-5995cf971978/output/43f12314-4cf0-4bf7-8d74-8dd667fa5a06.png"
+        }
+      ]
+    }
+  ],
+  "readme": "# Image Upscale Pro (SeedVR2-3B)\n\nSubmit an image file or accessible URL to restore and upscale it up to 4K with SeedVR2-3B (`ByteDance-Seed/SeedVR2-3B`, Apache-2.0). The model runs asynchronously and preserves alpha transparency.\n\n## Request\n\n```json\n{\n  \"model\": \"sandbase/upscale-image-pro\",\n  \"input_url\": \"https://example.org/photo.jpg\",\n  \"upscale_mode\": \"target\",\n  \"target_resolution\": \"4k\",\n  \"output_format\": \"jpg\",\n  \"output_quality\": 95,\n  \"quality\": \"high\"\n}\n```\n\nUse `POST /v1/run` and pass model parameters at the top level.\n\n## Parameters\n\n| Field | Type | Default | Notes |\n|---|---|---|---|\n| `input_url` | image file or URL, required | — | JPEG, PNG, or WebP, up to 64 MiB and 64 MP. |\n| `upscale_mode` | `factor` / `target` | inferred | Scales by `upscale_factor` or shorter-side `target_resolution`. |\n| `upscale_factor` | number `0.01`–`16` | `2` | Multiplier when `upscale_mode` is `factor`. |\n| `target_resolution` | `720p` / `1080p` / `1440p` / `2k` / `2160p` / `4k` | `1080p` | Shorter-side tier when `upscale_mode` is `target`. |\n| `output_format` | `jpg` / `png` / `webp` | `jpg` | Output image format. |\n| `output_quality` | integer `1`–`100` | `95` | JPEG/WebP compression quality. |\n| `quality` | `high` / `balanced` | `high` | `high` renders up to 4096×4096 px directly; `balanced` caps diffusion at 2560×1440 px before GPU resize. |\n| `seed` | integer `>= 0` | `42` | Random seed for reproducible diffusion restoration. |\n\n## Result\n\nPoll `GET /v1/run/{id}` until a terminal status. On success, download `outputs[0].url`, check `outputs[0].content_type`, and read `outputs[0].meta` for `width`, `height`, `seed`, `inference_s`, and `total_s`.\n\n## Limits\n\n- One image per request; maximum input 64 MiB / 64 MP.\n- Output dimensions are even-aligned and capped at 16.78 MP (`4096x4096`) and 8192 px per side.\n\n## Billing\n\n$0.008 per image.\n\n| Request | Price |\n|---|---|\n| One image | $0.008 |\n\nFailed runs are not charged.\n\n## Also on SandBase\n\nRelated: `sandbase/upscale-image-air` (ultra-fast RealPLKSR 4x), `bytedance/seedvr/upscale/image`, `topaz/upscale/image`.\n",
+  "cover_url": "https://static.sandbase.ai/collections/2026/12/b881539c-ac9d-43b2-936a-35e6e19de866.jpg",
+  "page_url": "https://www.sandbase.ai/model/sandbase/upscale-image-pro",
+  "published_at": "2026-12-30T00:00:00Z",
+  "created_at": "2026-12-30T14:53:24.217Z"
+}

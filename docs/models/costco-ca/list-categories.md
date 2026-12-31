@@ -1,4 +1,4 @@
-# Costco Canada List Categories API: pricing, parameters and code examples
+# Costco Canada Category Directory API: pricing, parameters and code examples
 
 `costco-ca/list-categories` · data API · Costco Canada · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

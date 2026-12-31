@@ -1,4 +1,4 @@
-# eBay Spain listings Search API: pricing, parameters and code examples
+# eBay Spain listings Keyword Search API: pricing, parameters and code examples
 
 `ebay-es/search` · data API · eBay Spain listings · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

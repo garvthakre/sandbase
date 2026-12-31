@@ -1,4 +1,4 @@
-# Xiaohongshu PGY blogger note cases v2 (cross-platform) API: pricing, parameters and code examples
+# Xiaohongshu PGY Blogger Note Cases API: pricing, parameters and code examples
 
 `xiaohongshu/pgy/blogger-notes-v2` · data API · Xiaohongshu · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

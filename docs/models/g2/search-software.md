@@ -1,4 +1,4 @@
-# G2 Search Software API: pricing, parameters and code examples
+# G2 Software Search API: pricing, parameters and code examples
 
 `g2/search-software` · data API · G2 · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# BSE India Get Corporate Actions API: pricing, parameters and code examples
+# BSE India Corporate Actions API: pricing, parameters and code examples
 
 `bseindia/get-corporate-actions` · data API · BSE India · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

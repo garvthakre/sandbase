@@ -1,4 +1,4 @@
-# Cloudflare System Status Get Summary API: pricing, parameters and code examples
+# Cloudflare System Status Summary API: pricing, parameters and code examples
 
 `cloudflarestatus/get-summary` · data API · Cloudflare System Status · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

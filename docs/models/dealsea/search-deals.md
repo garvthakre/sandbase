@@ -1,4 +1,4 @@
-# DealSea Search Deals API: pricing, parameters and code examples
+# DealSea Product Search API: pricing, parameters and code examples
 
 `dealsea/search-deals` · data API · DealSea · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

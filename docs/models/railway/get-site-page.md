@@ -1,4 +1,4 @@
-# Railway Get Site Page API: pricing, parameters and code examples
+# Railway Site Page Content API: pricing, parameters and code examples
 
 `railway/get-site-page` · data API · Railway · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Railway List Category Templates API: pricing, parameters and code examples
+# Railway Templates by Category API: pricing, parameters and code examples
 
 `railway/list-category-templates` · data API · Railway · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# LibriVox audiobooks List Reader Works API: pricing, parameters and code examples
+# LibriVox audiobooks Reader Works API: pricing, parameters and code examples
 
 `librivox/list-reader-works` · data API · LibriVox audiobooks · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

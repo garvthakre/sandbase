@@ -1,4 +1,4 @@
-# Reserve Bank of India Get Document API: pricing, parameters and code examples
+# Reserve Bank of India Document Text API: pricing, parameters and code examples
 
 `rbi-org-in/get-document` · data API · Reserve Bank of India · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

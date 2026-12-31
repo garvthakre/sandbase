@@ -1,4 +1,4 @@
-# RunPod List GPU Pricing API: pricing, parameters and code examples
+# RunPod GPU Cloud Pricing API: pricing, parameters and code examples
 
 `runpod/list-gpu-pricing` · data API · RunPod · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

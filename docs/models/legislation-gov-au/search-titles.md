@@ -1,4 +1,4 @@
-# Federal Register of Legislation Search Titles API: pricing, parameters and code examples
+# Federal Register of Legislation Title Search API: pricing, parameters and code examples
 
 `legislation-gov-au/search-titles` · data API · Federal Register of Legislation · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

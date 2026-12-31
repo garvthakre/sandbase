@@ -1,4 +1,4 @@
-# Y Combinator Search Founders API: pricing, parameters and code examples
+# Y Combinator Founder Search API: pricing, parameters and code examples
 
 `ycombinator/search-founders` · data API · Y Combinator · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

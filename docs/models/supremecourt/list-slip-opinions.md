@@ -1,4 +1,4 @@
-# U.S. Supreme Court List Slip Opinions API: pricing, parameters and code examples
+# U.S. Supreme Court Slip Opinions API: pricing, parameters and code examples
 
 `supremecourt/list-slip-opinions` · data API · U.S. Supreme Court · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

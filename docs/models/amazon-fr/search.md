@@ -1,4 +1,4 @@
-# Amazon France Search API: pricing, parameters and code examples
+# Amazon France Product Search API: pricing, parameters and code examples
 
 `amazon-fr/search` · data API · Amazon France · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

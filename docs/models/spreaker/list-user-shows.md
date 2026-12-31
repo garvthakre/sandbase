@@ -1,4 +1,4 @@
-# Spreaker List User Shows API: pricing, parameters and code examples
+# Spreaker User Shows API: pricing, parameters and code examples
 
 `spreaker/list-user-shows` · data API · Spreaker · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

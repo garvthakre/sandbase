@@ -1,4 +1,4 @@
-# ccMixter Get Upload API: pricing, parameters and code examples
+# ccMixter Upload Details API: pricing, parameters and code examples
 
 `ccmixter/get-upload` · data API · ccMixter · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

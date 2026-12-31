@@ -1,4 +1,4 @@
-# ComprasMX Search Procedures API: pricing, parameters and code examples
+# ComprasMX Procedure Search API: pricing, parameters and code examples
 
 `comprasmx-buengobierno-gob-mx/search-procedures` · data API · ComprasMX · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

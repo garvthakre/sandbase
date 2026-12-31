@@ -1,4 +1,4 @@
-# Campspot Search Parks API: pricing, parameters and code examples
+# Campspot Park Search API: pricing, parameters and code examples
 
 `campspot/search-parks` · data API · Campspot · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

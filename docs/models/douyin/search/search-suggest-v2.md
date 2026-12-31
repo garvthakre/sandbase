@@ -1,4 +1,4 @@
-# Douyin Search keyword suggestions V2 API: pricing, parameters and code examples
+# Douyin Suggested Search Keywords V2 API: pricing, parameters and code examples
 
 `douyin/search/search-suggest-v2` · data API · Douyin · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# VA Loan Guaranty Hub Loan Limits County Loan Limits API: pricing, parameters and code examples
+# VA Loan Guaranty Hub County Limits API: pricing, parameters and code examples
 
 `lgy-va/loan-limits-county-loan-limits` · data API · VA Loan Guaranty Hub · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

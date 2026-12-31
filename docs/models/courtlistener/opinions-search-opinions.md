@@ -1,4 +1,4 @@
-# CourtListener Opinions Search Opinions API: pricing, parameters and code examples
+# CourtListener Opinion Search API: pricing, parameters and code examples
 
 `courtlistener/opinions-search-opinions` · data API · CourtListener · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

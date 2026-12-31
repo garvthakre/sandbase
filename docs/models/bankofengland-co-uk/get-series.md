@@ -1,4 +1,4 @@
-# Bank of England Get Series API: pricing, parameters and code examples
+# Bank of England Time Series Data API: pricing, parameters and code examples
 
 `bankofengland-co-uk/get-series` · data API · Bank of England · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

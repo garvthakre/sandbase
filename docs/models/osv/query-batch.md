@@ -1,4 +1,4 @@
-# OSV.dev Query Batch API: pricing, parameters and code examples
+# OSV.dev Batch Package Vulnerabilities API: pricing, parameters and code examples
 
 `osv/query-batch` · data API · OSV.dev · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

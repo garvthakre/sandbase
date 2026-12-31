@@ -1,4 +1,4 @@
-# Italian Official Gazette Get Issue API: pricing, parameters and code examples
+# Italian Official Gazette Issue Table of Contents API: pricing, parameters and code examples
 
 `gazzettaufficiale-it/get-issue` · data API · Italian Official Gazette · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

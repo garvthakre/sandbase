@@ -1,4 +1,4 @@
-# TMDB Get Watch Providers API: pricing, parameters and code examples
+# TMDB Streaming Availability API: pricing, parameters and code examples
 
 `tmdb/get-watch-providers` · data API · TMDB · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

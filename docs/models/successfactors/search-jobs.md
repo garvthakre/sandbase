@@ -1,4 +1,4 @@
-# SuccessFactors Jobs Search Jobs API: pricing, parameters and code examples
+# SAP SuccessFactors Job Postings API: pricing, parameters and code examples
 
 `successfactors/search-jobs` · data API · SAP SuccessFactors · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

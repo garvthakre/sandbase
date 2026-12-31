@@ -1,4 +1,4 @@
-# ILO Search Indicators API: pricing, parameters and code examples
+# ILO Indicator Directory API: pricing, parameters and code examples
 
 `ilo/search-indicators` · data API · ILO · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

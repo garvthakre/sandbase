@@ -1,4 +1,4 @@
-# ElevenLabs List Changelog API: pricing, parameters and code examples
+# ElevenLabs Changelog Entries API: pricing, parameters and code examples
 
 `elevenlabs/list-changelog` · data API · ElevenLabs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

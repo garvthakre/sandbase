@@ -1,4 +1,4 @@
-# Blizzard US Forums List Topics API: pricing, parameters and code examples
+# Blizzard US Forums Discussion Topics API: pricing, parameters and code examples
 
 `us-forums-blizzard/list-topics` · data API · Blizzard US Forums · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

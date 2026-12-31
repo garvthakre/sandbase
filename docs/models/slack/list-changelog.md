@@ -1,4 +1,4 @@
-# Slack Developer Documentation List Changelog API: pricing, parameters and code examples
+# Slack Developer Documentation Platform Changelog API: pricing, parameters and code examples
 
 `slack/list-changelog` · data API · Slack Developer Documentation · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

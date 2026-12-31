@@ -1,4 +1,4 @@
-# South Carolina General Assembly Get Bill API: pricing, parameters and code examples
+# South Carolina General Assembly Bill Details API: pricing, parameters and code examples
 
 `scstatehouse/get-bill` · data API · South Carolina General Assembly · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Printify POD Product & List Brands API: pricing, parameters and code examples
+# Printify POD Product & Blank Brands API: pricing, parameters and code examples
 
 `printify/list-brands` · data API · Printify POD Product & · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

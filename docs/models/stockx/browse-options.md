@@ -1,4 +1,4 @@
-# StockX Browse Options API: pricing, parameters and code examples
+# StockX Catalog Filter Options API: pricing, parameters and code examples
 
 `stockx/browse-options` · data API · StockX · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

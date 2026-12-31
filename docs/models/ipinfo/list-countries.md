@@ -1,4 +1,4 @@
-# IPinfo List Countries API: pricing, parameters and code examples
+# IPinfo Country IP Space API: pricing, parameters and code examples
 
 `ipinfo/list-countries` · data API · IPinfo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

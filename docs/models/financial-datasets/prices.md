@@ -1,4 +1,4 @@
-# Financial Datasets Get Historical Stock Prices API: pricing, parameters and code examples
+# Financial Datasets Historical Stock Prices API: pricing, parameters and code examples
 
 `financial-datasets/prices` · data API · Financial Datasets · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

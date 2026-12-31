@@ -1,4 +1,4 @@
-# National Labor Relations Board Get Case API: pricing, parameters and code examples
+# National Labor Relations Board Case Details API: pricing, parameters and code examples
 
 `nlrb/get-case` · data API · National Labor Relations Board · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

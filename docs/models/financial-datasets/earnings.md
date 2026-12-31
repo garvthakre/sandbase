@@ -1,4 +1,4 @@
-# Financial Datasets Get Earnings Data API: pricing, parameters and code examples
+# Financial Datasets Earnings API: pricing, parameters and code examples
 
 `financial-datasets/earnings` · data API · Financial Datasets · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

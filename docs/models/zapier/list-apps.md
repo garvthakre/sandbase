@@ -1,4 +1,4 @@
-# Zapier App Integration Directory List Apps API: pricing, parameters and code examples
+# Zapier App Integration Directory Catalog API: pricing, parameters and code examples
 
 `zapier/list-apps` · data API · Zapier App Integration Directory · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

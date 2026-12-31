@@ -1,4 +1,4 @@
-# FMCSA SAFER Search Carriers API: pricing, parameters and code examples
+# FMCSA SAFER Carrier Search API: pricing, parameters and code examples
 
 `safer-fmcsa-dot/search-carriers` · data API · FMCSA SAFER · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

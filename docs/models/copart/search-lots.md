@@ -1,4 +1,4 @@
-# Copart Search Lots API: pricing, parameters and code examples
+# Copart Lot Search API: pricing, parameters and code examples
 
 `copart/search-lots` · data API · Copart · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

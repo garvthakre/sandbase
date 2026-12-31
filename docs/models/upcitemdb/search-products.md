@@ -1,4 +1,4 @@
-# UPCitemdb Search Products API: pricing, parameters and code examples
+# UPCitemdb Keyword Product Search API: pricing, parameters and code examples
 
 `upcitemdb/search-products` · data API · UPCitemdb · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

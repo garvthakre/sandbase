@@ -1,4 +1,4 @@
-# Black Forest Labs Get Doc API: pricing, parameters and code examples
+# Black Forest Labs Documentation Page API: pricing, parameters and code examples
 
 `bfl/get-doc` · data API · Black Forest Labs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

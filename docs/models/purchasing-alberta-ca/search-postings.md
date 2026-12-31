@@ -1,4 +1,4 @@
-# Alberta Purchasing Connection Search Postings API: pricing, parameters and code examples
+# Alberta Purchasing Connection Postings API: pricing, parameters and code examples
 
 `purchasing-alberta-ca/search-postings` · data API · Alberta Purchasing Connection · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

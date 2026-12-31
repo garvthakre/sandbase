@@ -1,4 +1,4 @@
-# UK IPO Get Trade Mark History API: pricing, parameters and code examples
+# UK IPO Trade Mark History API: pricing, parameters and code examples
 
 `trademarks-ipo-gov-uk/get-trade-mark-history` · data API · UK IPO · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

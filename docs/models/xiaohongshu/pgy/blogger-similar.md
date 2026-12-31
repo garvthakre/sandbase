@@ -1,4 +1,4 @@
-# Xiaohongshu PGY similar bloggers API: pricing, parameters and code examples
+# Xiaohongshu PGY Similar Bloggers API: pricing, parameters and code examples
 
 `xiaohongshu/pgy/blogger-similar` · data API · Xiaohongshu · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

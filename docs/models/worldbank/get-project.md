@@ -1,4 +1,4 @@
-# World Bank Get Project API: pricing, parameters and code examples
+# World Bank Project Details API: pricing, parameters and code examples
 
 `worldbank/get-project` · data API · World Bank · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

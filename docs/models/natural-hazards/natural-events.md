@@ -1,4 +1,4 @@
-# Natural Hazards Natural Events API: pricing, parameters and code examples
+# Natural Hazards Events API: pricing, parameters and code examples
 
 `natural-hazards/natural-events` · data API · Natural Hazards · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

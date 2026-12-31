@@ -1,4 +1,4 @@
-# DataForSEO Google Ads Keywords for Keywords API: pricing, parameters and code examples
+# DataForSEO Google Ads Keyword Suggestions API: pricing, parameters and code examples
 
 `dataforseo/v3/keywords_data/google_ads/keywords_for_keywords/live` · data API · DataForSEO · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

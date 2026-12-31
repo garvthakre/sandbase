@@ -1,4 +1,4 @@
-# TenderNed Get Notice Documents API: pricing, parameters and code examples
+# TenderNed Notice Documents API: pricing, parameters and code examples
 
 `tenderned-nl/get-notice-documents` · data API · TenderNed · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

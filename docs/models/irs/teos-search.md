@@ -1,4 +1,4 @@
-# IRS Teos Search API: pricing, parameters and code examples
+# IRS TEOS Search API: pricing, parameters and code examples
 
 `irs/teos-search` · data API · IRS · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

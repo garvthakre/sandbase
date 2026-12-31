@@ -1,4 +1,4 @@
-# Walmart Search Suggestions API: pricing, parameters and code examples
+# Walmart Autocomplete Suggestions API: pricing, parameters and code examples
 
 `walmart/search-suggest` · data API · Walmart · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

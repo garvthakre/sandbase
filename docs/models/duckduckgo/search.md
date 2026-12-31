@@ -1,4 +1,4 @@
-# DuckDuckGo Search API: pricing, parameters and code examples
+# DuckDuckGo Web Search API: pricing, parameters and code examples
 
 `duckduckgo/search` · data API · DuckDuckGo · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

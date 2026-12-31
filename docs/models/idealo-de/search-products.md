@@ -1,4 +1,4 @@
-# idealo Germany Search Products API: pricing, parameters and code examples
+# idealo Germany Product Search API: pricing, parameters and code examples
 
 `idealo-de/search-products` · data API · idealo Germany · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

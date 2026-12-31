@@ -1,4 +1,4 @@
-# Géorisques Get Seismic and Radon API: pricing, parameters and code examples
+# Géorisques Seismic and Radon Hazards API: pricing, parameters and code examples
 
 `georisques-gouv-fr/get-seismic-and-radon` · data API · Géorisques · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

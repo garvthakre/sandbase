@@ -1,4 +1,4 @@
-# TRAI List Directions API: pricing, parameters and code examples
+# TRAI Directions API: pricing, parameters and code examples
 
 `trai-gov-in/list-directions` · data API · TRAI · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

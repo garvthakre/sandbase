@@ -1,4 +1,4 @@
-# Model Context Protocol Docs Search Docs API: pricing, parameters and code examples
+# Model Context Protocol Docs Topic Search API: pricing, parameters and code examples
 
 `modelcontextprotocol/search-docs` · data API · Model Context Protocol Docs · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

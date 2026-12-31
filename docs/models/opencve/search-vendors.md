@@ -1,4 +1,4 @@
-# OpenCVE Search Vendors API: pricing, parameters and code examples
+# OpenCVE Vendor Search API: pricing, parameters and code examples
 
 `opencve/search-vendors` · data API · OpenCVE · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

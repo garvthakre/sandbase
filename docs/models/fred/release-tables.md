@@ -1,4 +1,4 @@
-# FRED Get Release Tables API: pricing, parameters and code examples
+# FRED Release Tables API: pricing, parameters and code examples
 
 `fred/release-tables` · data API · FRED · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

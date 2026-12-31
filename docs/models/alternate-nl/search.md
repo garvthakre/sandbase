@@ -1,4 +1,4 @@
-# Alternate NL Search API: pricing, parameters and code examples
+# Alternate NL Product Search API: pricing, parameters and code examples
 
 `alternate-nl/search` · data API · Alternate NL · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

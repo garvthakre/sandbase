@@ -1,4 +1,4 @@
-# MCP Registry Hugging Face MCP Spaces API: pricing, parameters and code examples
+# MCP Registry Hugging Face Spaces API: pricing, parameters and code examples
 
 `mcp-registry/mcp-spaces` · data API · MCP Registry · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

@@ -1,4 +1,4 @@
-# Google News Breaking News Timeline API: pricing, parameters and code examples
+# Google News Breaking Timeline API: pricing, parameters and code examples
 
 `google-news/breaking-news` · data API · Google News · callable with one SandBase API key from curl, Python, TypeScript and Go.
 

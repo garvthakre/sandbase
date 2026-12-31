@@ -1,6 +1,6 @@
-# Pipixia API: 17 endpoints with pricing and code examples
+# Pipixia API: 16 endpoints with pricing and code examples
 
-Call 17 Pipixia endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
+Call 16 Pipixia endpoints through SandBase with one API key: no separate account, one balance, the same request format for every endpoint. Each page has the input schema, the price and curl / Python / TypeScript / Go examples.
 
 [Search Pipixia in the CLI catalog](https://sandbaseai.github.io/cli/catalog/#filters=q=platform%3A%22Pipixia%22) · Add keywords or filter by type and price. No API key required.
 
@@ -15,7 +15,6 @@ Call 17 Pipixia endpoints through SandBase with one API key: no separate account
 | [`pipixia/app/hot-search-board-detail`](../models/pipixia/app/hot-search-board-detail.md) | Returns detailed items from a Pipixia hot search board, including item identifiers, like metrics, and highlighted comments for a specified… | $0.001 per call |
 | [`pipixia/app/hot-search-board-list`](../models/pipixia/app/hot-search-board-list.md) | Get the Pipixia hot search boards: trending posts with daily likes and top comments. | $0.001 per call (free daily quota) |
 | [`pipixia/app/hot-search-words`](../models/pipixia/app/hot-search-words.md) | Returns the current list of trending search keywords from Pipixia. Helps track popular search topics and user query trends across the… | $0.001 per call |
-| [`pipixia/app/increase-post-view-count`](../models/pipixia/app/increase-post-view-count.md) | Registers an increment for a Pipixia post view count using the specified cell ID. Returns a status code along with a response timestamp. | $0.001 per call |
 | [`pipixia/app/post-comment-list`](../models/pipixia/app/post-comment-list.md) | Returns comments for a Pipixia post using its video identifier. Supports cursor-based pagination and cell type filtering to browse feedback. | $0.001 per call |
 | [`pipixia/app/post-detail`](../models/pipixia/app/post-detail.md) | Returns detailed data for a Pipixia post, including video and photo content, using a specific post identifier and optional post type. | $0.001 per call (free daily quota) |
 | [`pipixia/app/post-statistics`](../models/pipixia/app/post-statistics.md) | Returns engagement metrics and statistics for a single Pipixia post using its identifier. Includes figures such as likes, comments, and… | $0.001 per call |
